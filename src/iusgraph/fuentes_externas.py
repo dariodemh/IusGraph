@@ -111,6 +111,11 @@ def segmentar_senado_co(raw_html: str | list[str]) -> list[dict[str, Any]]:
     return out
 
 
+_HEAD_ORDINAL = re.compile(
+    r"^(PRIMERA|SEGUNDA|TERCERA|CUARTA|QUINTA|SEXTA|S[EÉ]PTIMA|SETIMA|OCTAVA|NOVENA|D[EÉ]CIMA)\s*\.?\s*[-–—]\s*(.*)$"
+)
+
+
 def segmentar_texto_plano(
     texto: str, marcador_inicio: str | None = None, marcador_transitorias: str | None = None
 ) -> list[dict[str, Any]]:
@@ -130,6 +135,12 @@ def segmentar_texto_plano(
             if actual:
                 arts.append(actual)
                 actual = None
+            continue
+        mo = _HEAD_ORDINAL.match(ln) if en_trans else None
+        if mo:  # Disposiciones sin número de artículo: "PRIMERA.- …" (Decisiones andinas)
+            if actual:
+                arts.append(actual)
+            actual = {"numero": f"{mo.group(1).capitalize()} transitoria", "titulo": "", "lineas": [mo.group(2)] if mo.group(2) else []}
             continue
         m = _HEAD_PLANO.match(ln)
         if m:

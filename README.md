@@ -45,6 +45,7 @@ aristas = load_dataset("dariodemh/iusgraph", data_files="data/aristas.parquet", 
 - **Colombia (SUIN-Juriscol):** Constitución 1991, Ley 964 de 2005 (LMV), Decreto 2555 de 2010 (DUF), Decreto Ley 663 de 1993 (EOSF), Ley 1328 de 2009 (Consumidor Financiero) y Decreto 4087 de 2010 (MILA).
 - **Chile (CMF) & MILA:** NCG Nº 352 de 2013 (Oferta Pública de Valores Extranjeros / MILA), Memorando de Entendimiento de Supervisores SMV–SFC–CMF (2010) y Acuerdo de Bolsas MILA (2010).
 - **Libre competencia y derecho civil (v0.3.1):** Código Civil (DL 295, `H682684`), Ley de Represión de Conductas Anticompetitivas (DL 1034, `H967427`) con sus dos TUO (DS 030-2019-PCM, derogado, y DS 111-2024-PCM, vigente), Ley de Represión de la Competencia Desleal (DL 1044, `H967537`), Decisión 608 de la Comunidad Andina, Ley 1340 de 2009 y Decreto 2153 de 1992 (Colombia, Secretaría del Senado) y DL 211 (Chile, BCN LeyChile, versión del 17-08-2023).
+- **Propiedad industrial (v0.3.2):** Decisión 486 de la Comunidad Andina (PDF oficial) y DL 1075 (`H967717`), con la Ley autoritativa 29157 (`H955917`, sin texto en el acceso libre del SPIJ).
 
 **Dónde vive cada cosa.** GitHub guarda el motor y el **núcleo curado** (`vault/`). El **corpus completo** —texto consolidado artículo por artículo, con todas sus versiones— vive en Hugging Face (`datasets/dariodemh/iusgraph`: Parquet, `iusgraph.db` y el Markdown en `vault/`), y se regenera con `scripts/build_full_hf_corpus.py`.
 
@@ -80,7 +81,7 @@ iusgraph mcp --db dist/iusgraph.db --proposals-dir proposals
 iusgraph mcp --db dist/iusgraph.db --proposals-dir proposals --transport streamable-http --host 127.0.0.1 --port 8765
 ```
 
-**Herramientas de consulta (solo lectura):** `buscar_por_materia`, `buscar_texto`, `obtener_contexto_articulo`, `trazar_jerarquia`, `listar_antinomias`, `analizar_antinomia`, `evaluar_proyecto_ley`, `comparar_jurisdicciones`.
+**Herramientas de consulta (solo lectura):** `buscar_por_materia`, `buscar_texto`, `obtener_contexto_articulo`, `trazar_jerarquia`, `fundamento_normativo`, `listar_antinomias`, `analizar_antinomia`, `evaluar_proyecto_ley`, `comparar_jurisdicciones`.
 
 **Herramientas de escritura (v0.3, con revisión humana obligatoria):** `articulo_preparar`, `arista_preparar`, `antinomia_preparar`, `relaciones_preparar`, `wiki_preparar`, `observacion_preparar` → `confirmar_revision`. Los antiguos `proponer_*` siguen disponibles como alias deprecados y también exigen confirmación. Ningún agente modifica `vault/` sin revisión humana.
 
@@ -103,6 +104,15 @@ Diseño completo en [docs/ARQUITECTURA_V0.3.md](docs/ARQUITECTURA_V0.3.md); cóm
 - **Relaciones trazables:** una relación que afirma «el texto lo dice» (`REMITE_A`, `EXCEPCIONA`, `APLICA_SUPLETORIAMENTE`, …) debe partir del artículo que la contiene y citar literalmente el fragmento (`ancla_texto`); se rechazan las remisiones genéricas entre normas enteras.
 - **Linajes que cruzan normas:** cuando una norma reemplaza íntegramente a otra (p. ej. un TUO nuevo), `CONTINUA_EN` enlaza cada disposición con su sucesora y las consultas del MCP la siguen para responder qué rige hoy.
 - **Visor más claro:** cada relación se lee como una oración (artículo de origen → «remite a» → artículo de destino), con su significado, la cita literal y la explicación; las normas se muestran por su nombre.
+
+## Novedades v0.3.2 — de dónde nace cada norma
+
+- **Fundamento normativo (`SE_FUNDAMENTA_EN`):** cada norma se enlaza con la disposición superior que **ella misma invoca** en su encabezado («de conformidad con el artículo 104 de la Constitución», «mediante Ley Nº 29157 … ha delegado», «en uso de las atribuciones conferidas por la Ley Nº 26702», «resulta una norma complementaria» a la Decisión 486). El encabezado oficial se guarda literal en `encabezado_oficial` y el validador exige que la cita (`ancla_texto`) aparezca en él, que la norma superior tenga rango igual o mayor y que la versión citada sea la que regía cuando se dictó la norma. Los fundamentos que no están en el corpus (otras leyes autoritativas, la LOPE, el Acuerdo de Cartagena) se registran en `fundamentos_externos`. Las leyes del Congreso no se enlazan genéricamente a la Constitución: solo si su texto invoca un artículo concreto.
+- **Niveles normativos:** supranacional (derecho comunitario andino, que prevalece por primacía de aplicación, no por rango constitucional), constitucional, rango de ley, reglamentario, administrativo e integración. Los **TUO conservan el rango de la norma que ordenan** (`tuo_de`): el decreto supremo solo aprueba el articulado.
+- **MCP:** nueva herramienta `fundamento_normativo` (cadena ascendente con citas, fundamentos fuera del corpus y normas que nacen de la consultada); `trazar_jerarquia` la incluye.
+- **Visor:** vista **NIVELES** (franjas de arriba hacia abajo) y sección «De dónde nace» en la ficha de cada norma. Enlaces directos: `#niveles` y `#n=<id>` (p. ej. `#n=pe/dl/1075`).
+- **Normas nuevas:** Decisión 486 (régimen común andino de propiedad industrial), DL 1075 (disposiciones complementarias) y Ley 29157 (ley autoritativa de los DL 1034, 1044 y 1075).
+- **Consolidador:** ya no corta la versión original cuando la reforma de un párrafo transcribe el encabezado del artículo (Constitución, reforma bicameral); reconoce notas cuyo «(*)» está en una línea aparte; extiende la versión anterior hasta que entra en vigor una reforma diferida (sin brechas sin texto vigente).
 
 ## Contribuir
 

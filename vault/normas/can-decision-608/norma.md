@@ -19,6 +19,15 @@ nota_vigencia: Adoptada en Lima el 29-03-2005; publicada en la Gaceta Oficial de
   Acuerdo de Cartagena Nº 1180 (04-04-2005). Las Decisiones son directamente aplicables
   desde su publicación en la Gaceta Oficial. Su art. 51 difirió su aplicación para
   Ecuador. Sustituye la Decisión 285 (art. 46).
+encabezado_oficial: 'LA COMISION DE LA COMUNIDAD ANDINA,
+
+
+  VISTOS: Los Artículos 93 y 94 del Acuerdo de Cartagena, la Decisión 285 de la Comisión, el texto revisado de la
+  Propuesta 115 de la Secretaría General y del Proyecto de Decisión aprobado con motivo de la IV Reunión de Expertos
+  Gubernamentales en materia de libre competencia;'
+fundamentos_externos:
+- norma: Acuerdo de Cartagena, arts. 93 y 94
+  cita: 'VISTOS: Los Artículos 93 y 94 del Acuerdo de Cartagena'
 materias:
 - materia/libre-competencia
 - materia/libre-competencia/conductas-anticompetitivas

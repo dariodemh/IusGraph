@@ -129,7 +129,49 @@ TIPOS_ARISTA_VALIDOS = {
     "APARTA_PRECEDENTE",
     "REITERA",
     "CITA",
+    # v0.3.2: de dónde nace una norma (su fundamento expreso en el encabezado o en un artículo)
+    "SE_FUNDAMENTA_EN",
 }
+
+# Cómo una norma se apoya en la superior que invoca (atributo `via` de SE_FUNDAMENTA_EN)
+VIAS_FUNDAMENTO = {
+    "competencia_constitucional",   # la Constitución atribuye la potestad (p.ej. art. 104 o 118.8)
+    "delegacion_facultades",        # ley autoritativa que delega en el Ejecutivo la facultad de legislar
+    "potestad_reglamentaria",       # reglamenta una ley
+    "atribucion_legal",             # una ley atribuye al regulador la facultad de normar
+    "autorizacion_tuo",             # norma que ordena o autoriza aprobar el Texto Único Ordenado
+    "complementa_norma_comunitaria",  # norma interna dictada para complementar una Decisión andina
+    "desarrolla_mandato",           # desarrolla un mandato o derecho expreso de una norma superior
+}
+
+# Franjas del orden normativo (sin la etiqueta "pirámide"): de dónde a dónde baja la producción normativa.
+NIVELES_NORMATIVOS = ["SUPRANACIONAL", "CONSTITUCIONAL", "LEGAL", "REGLAMENTARIO", "ADMINISTRATIVO", "INTEGRACION"]
+
+
+def nivel_normativo(norma: dict[str, Any]) -> str:
+    """Franja del orden normativo de una norma. El derecho comunitario andino no tiene rango constitucional:
+    prevalece por primacía de aplicación, por eso va en su propia franja aunque su `rango_jerarquico` sea 1."""
+    jur = str(norma.get("jurisdiccion") or infer_jurisdiccion(str(norma.get("id") or "")))
+    tipo = str(norma.get("tipo_dispositivo") or "")
+    if jur == "can" or tipo == "DECISION_CAN":
+        return "SUPRANACIONAL"
+    if jur in {"mila", "int"}:
+        return "INTEGRACION"
+    try:
+        rango = int(norma.get("rango_jerarquico"))
+    except (TypeError, ValueError):
+        return "ADMINISTRATIVO"
+    return {1: "CONSTITUCIONAL", 2: "LEGAL", 3: "REGLAMENTARIO"}.get(rango, "ADMINISTRATIVO")
+
+
+def rango_esperado(norma: dict[str, Any], normas_por_id: dict[str, dict[str, Any]] | None = None) -> int | None:
+    """Rango que corresponde a la norma. Un TUO (`tuo_de`) tiene el rango de la norma que ordena: el decreto
+    supremo solo aprueba el articulado; la fuerza normativa es la de la ley sistematizada."""
+    if norma.get("tuo_de") and normas_por_id and norma["tuo_de"] in normas_por_id:
+        base = normas_por_id[norma["tuo_de"]].get("rango_jerarquico")
+        return int(base) if base is not None else None
+    jur = str(norma.get("jurisdiccion") or infer_jurisdiccion(str(norma.get("id") or "")))
+    return get_piramide_for_jurisdiccion(jur).get(str(norma.get("tipo_dispositivo") or ""))
 
 NIVELES_CONFIANZA = {"parser", "llm", "verificado_humano", "observacion_humana"}
 # `observacion_humana` solo es válido en entidades `observacion` (y siempre obligatorio ahí).

@@ -175,3 +175,67 @@ def test_modificacion_con_puntos_suspensivos_se_fusiona_por_inciso():
     assert "a) Cliente" in v.texto and "r) UIF" in v.texto
     assert "DS 020-2017-JUS" in v.texto and "DS 018-2006-JUS" not in v.texto and "(...)" not in v.texto
     assert v.requiere_cotejo
+
+
+def test_parrafo_modificado_que_transcribe_el_encabezado_no_corta_la_version_original():
+    """Const. art. 104: la reforma de un párrafo repite «"Artículo 104. El» y no debe abrir otro artículo."""
+    t = """
+ Artículo 104.- El Congreso puede delegar en el Poder Ejecutivo la facultad de legislar, mediante decretos legislativos, sobre la materia específica y por el plazo determinado establecidos en la ley autoritativa. (*)
+
+ (*) Párrafo modificado por el Artículo 1 de la Ley N° 31988 [H1372297], publicada el 20 marzo 2024, cuyo texto es el siguiente:
+
+ "Artículo 104. El
+ Congreso puede delegar en el Poder Ejecutivo la facultad de legislar,
+ mediante decretos legislativos, sobre materia específica y por el plazo
+ determinado establecidos en la ley autoritativa."
+ No pueden delegarse las materias que son indelegables a la Comisión Permanente.
+
+ El Presidente de la República da cuenta al Congreso o a la Comisión Permanente de cada decreto legislativo . (*)
+
+ (*) Párrafo modificado por el Artículo 1 de la Ley N° 31988 [H1372297], publicada el 20 marzo 2024, cuyo texto es el siguiente:
+
+ "El
+ presidente de la República da cuenta al Senado o a la Comisión
+ Permanente, de cada decreto legislativo emitido."
+ Artículo 105.- Ningún proyecto de ley puede sancionarse sin dictamen.
+"""
+    arts = _idx(t, "1993-12-31")
+    a = arts["104"]
+    original, reforma = a.versiones
+    assert "No pueden delegarse" in original.texto and "da cuenta al Congreso" in original.texto
+    assert original.texto.startswith("El Congreso puede delegar")
+    assert "da cuenta al Senado" in reforma.texto and "No pueden delegarse" in reforma.texto
+    assert "Artículo 104" not in reforma.texto
+    assert "105" in arts and len(arts) == 2
+
+
+def test_determinante_suelto_no_es_sumilla():
+    t = """
+ Artículo 7.- El
+ Estado garantiza la libre competencia.
+ Artículo 8.- La ley regula el resto.
+"""
+    a = _idx(t, "1993-12-31")["7"]
+    assert a.titulo == "" and a.versiones[0].texto.startswith("El Estado garantiza")
+
+
+def test_disposiciones_transitorias_ordinales_de_decision_andina():
+    t = "TITULO I\nArtículo 1.- Trato nacional.\nDISPOSICIONES TRANSITORIAS\nPRIMERA.- Todo derecho concedido se regirá por la ley anterior.\nSEGUNDA.- Los microorganismos serán patentables.\n"
+    arts = segmentar_texto_plano(t, r"^T[IÍ]TULO I\s*$", r"^DISPOSICIONES TRANSITORIAS\s*$")
+    assert [a["slug"] for a in arts] == ["1", "primera-transitoria", "segunda-transitoria"]
+
+
+def test_marca_de_nota_en_linea_aparte():
+    """Const. art. 90: «(*)» solo en una línea y la nota (partida en renglones) en las siguientes."""
+    t = """
+ Artículo 90.- El Poder Legislativo reside en el Congreso, el cual consta de Cámara Única. (*)
+ (*)
+ Artículo modificado por el Artículo 1 de la Ley N° 31988 [H1372297], publicada el 20
+marzo 2024, cuyo texto es el siguiente:
+
+ "Artículo 90. El Poder Legislativo reside en el Congreso de la República, el cual está conformado por el Senado y la Cámara de Diputados."
+ Artículo 91.- No pueden ser elegidos miembros del Parlamento los ministros.
+"""
+    a = _idx(t, "1993-12-31")["90"]
+    assert [(v.desde, v.origen) for v in a.versiones] == [(date(1993, 12, 31), None), (date(2024, 3, 21), "Ley N° 31988")]
+    assert "Senado" in a.versiones[-1].texto and "Cámara Única" in a.versiones[0].texto

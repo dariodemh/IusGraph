@@ -163,11 +163,27 @@ def _info_nota(cuerpo: str) -> dict[str, Any]:
     return info
 
 
+_NOTA_PARCIAL_RE = re.compile(
+    r"^\(\*+\)\s*(?:P[áa]rrafo|Numeral|Inciso|Literal|Extremo|Acápite|(?:Primer|Segundo|Tercer|Cuarto|Quinto|[ÚU]ltimo)\w*\s+p[áa]rrafo)\b",
+    re.IGNORECASE,
+)
+
+
 def _bloques(lineas: list[str]) -> list[tuple[re.Match, list[str]]]:
     out: list[tuple[re.Match, list[str]]] = []
     actual: tuple[re.Match, list[str]] | None = None
+    tras_nota_parcial = False  # la reforma de un párrafo transcribe a veces el encabezado: «"Artículo 104. El…»
     for ln in lineas:
+        st = ln.strip()
         m = HEADING_RE.match(ln)
+        if m and actual and tras_nota_parcial and m.group("q"):
+            actual[1].append(ln)  # texto del párrafo sustituto: sigue dentro del mismo artículo
+            tras_nota_parcial = False
+            continue
+        if NOTA_RE.match(st):
+            tras_nota_parcial = bool(_NOTA_PARCIAL_RE.match(st))
+        elif (st and st[0] in "\"“«") or m:
+            tras_nota_parcial = False
         if m:
             if actual:
                 out.append(actual)
@@ -177,6 +193,10 @@ def _bloques(lineas: list[str]) -> list[tuple[re.Match, list[str]]]:
     if actual:
         out.append(actual)
     return out
+
+
+# Determinantes que el SPIJ a veces deja solos al final del encabezado ("Artículo 104.- El").
+_PALABRAS_SUELTAS = {"El", "La", "Los", "Las", "Lo", "Un", "Una", "Unos", "Unas", "Toda", "Todo", "Todos", "Todas"}
 
 
 def _titulo_y_cuerpo(rest: str) -> tuple[str, list[str]]:
@@ -192,6 +212,8 @@ def _titulo_y_cuerpo(rest: str) -> tuple[str, list[str]]:
     if _es_mayusculas(limpio) and len(limpio) <= 140:  # "ALCANCE DE LA PROHIBICIÓN."
         t = limpio.rstrip(". ")
         return t[:1] + t[1:].lower(), (["(*)"] if marcado else [])
+    if limpio in _PALABRAS_SUELTAS:  # "Artículo 104.- El" + salto + "Congreso puede…": es el inicio del cuerpo
+        return "", [r_sin]
     es_titulo = len(limpio) <= 110 and (r_sin.endswith((".-", "-")) or not re.search(r"[.;:,]$", r_sin))
     if es_titulo:
         return limpio, (["(*)"] if marcado else [])
@@ -255,6 +277,11 @@ def _limpiar(lineas: list[str]) -> str:
             continue
         # Unir renglones cortados (textos recientes del SPIJ vienen con saltos de línea duros)
         prev_i = len(out) - 1
+        j = prev_i - 1 if out and out[-1] == "" else prev_i
+        if j >= 0 and out[j] in _PALABRAS_SUELTAS:  # "El" + "Congreso puede…" → "El Congreso puede…"
+            del out[j + 1:]
+            out[j] = out[j] + " " + s
+            continue
         if out and out[-1] == "" and len(out) >= 2 and s[:1].islower() and not _LISTA_RE.match(s) \
                 and not re.search(r"[.:;]$", out[-2]):
             out.pop()
@@ -355,6 +382,16 @@ def consolidar(
     """
     texto = re.sub(r"\s*\(\*+\)\s*NOTA\s+SPIJ\s*", " ", texto)
     lineas = [re.sub(r"[ \t]+", " ", ln.replace(" ", " ")).strip() for ln in texto.splitlines()]
+    # "(*)" solo en una línea y la nota en la siguiente: se reúnen para que la nota se reconozca
+    for k in range(len(lineas) - 1):
+        if lineas[k] is not None and re.fullmatch(r"\(\*+\)", lineas[k]):
+            j = k + 1
+            while j < len(lineas) and not lineas[j]:
+                j += 1
+            if j < len(lineas) and re.match(r"^(?:Art[íi]culo|P[áa]rrafo|Numeral|Inciso|Literal|Disposici[óo]n|Cap[íi]tulo|T[íi]tulo|De conformidad)\b.*\b(?:modificad|derogad|incorporad|sustituid|suspendid|conformidad)", lineas[j], re.IGNORECASE):
+                lineas[k] = f"{lineas[k]} {lineas[j]}"
+                lineas[k + 1:j + 1] = [None] * (j - k)  # se quitan (no se dejan en blanco: la nota sigue en las líneas siguientes)
+    lineas = [ln for ln in lineas if ln is not None]
     corte = None
     if not marcador_cuerpo:
         corte = _detectar_inicio_cuerpo(lineas)
@@ -484,6 +521,9 @@ def consolidar(
                 while k < len(cuerpo) and not cuerpo[k].strip():
                     k += 1
                 nuevo, i, cerrado = _texto_entre_comillas(cuerpo, k)
+                hm = HEADING_RE.match(nuevo[0].strip()) if nuevo else None
+                if hm and not info["total"]:  # «"Artículo 104. El / Congreso puede…»: el encabezado no es texto del párrafo
+                    nuevo[0] = (hm.group("q") or "") + hm.group("rest")
                 if not cerrado:
                     notas.append(f"[consolidación] texto nuevo sin cierre de comillas: {info['texto'][:100]}")
             eventos.append({**info, "nuevo": nuevo})

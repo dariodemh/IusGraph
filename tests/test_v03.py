@@ -233,3 +233,47 @@ def test_remision_exige_articulo_de_origen_y_cita_literal():
     assert "arista/b" not in "\n".join(validate_vault_data(_vd(normas=[norma], articulos=[origen, destino], aristas=[buena])))
     implicita = {**sin_cita, "id": "arista/m", "ancla_en": "ninguna", "justificacion": "Relación sistemática sin remisión expresa."}
     assert "arista/m" not in "\n".join(validate_vault_data(_vd(normas=[norma], articulos=[origen, destino], aristas=[implicita])))
+
+
+def test_fundamento_normativo_exige_cita_del_encabezado_rango_y_version_de_la_epoca():
+    """De dónde nace una norma: cita literal del encabezado, en norma de rango igual o superior, versión de la época."""
+    const = {"id": "pe/const/1993", "jurisdiccion": "pe", "tipo_dispositivo": "CONSTITUCION", "rango_jerarquico": 1, "_source_file": "c.md"}
+    art104 = {"id": "pe/const/1993/art/104@1993-12-31", "norma_id": "pe/const/1993", "numero_articulo": "104",
+              "vigente_desde": "1993-12-31", "vigente_hasta": "2026-07-27", "estado": "SUSTITUIDO",
+              "contenido_md": "Artículo 104.- El Congreso puede delegar…", "_source_file": "104.md"}
+    art104_n = {**art104, "id": "pe/const/1993/art/104@2026-07-28", "vigente_desde": "2026-07-28", "vigente_hasta": None,
+                "estado": "VIGENTE", "_source_file": "104b.md"}
+    dl = {"id": "pe/dl/1034", "jurisdiccion": "pe", "tipo_dispositivo": "DECRETO_LEGISLATIVO", "rango_jerarquico": 2,
+          "fecha_publicacion": "2008-06-25", "_source_file": "dl.md",
+          "encabezado_oficial": "Que, de conformidad con lo establecido en el Artículo 104 de la Constitución Política del Perú, mediante Ley Nº 29157…"}
+    res = {"id": "pe/res-sbs/1-2020", "jurisdiccion": "pe", "tipo_dispositivo": "RESOLUCION_SBS", "rango_jerarquico": 5,
+           "fecha_publicacion": "2020-01-01", "_source_file": "r.md", "encabezado_oficial": "En uso de las atribuciones conferidas por la SBS"}
+    normas = [const, dl, res]
+    ok = {"id": "arista/ok", "origen_id": "pe/dl/1034", "destino_id": art104["id"], "tipo": "SE_FUNDAMENTA_EN",
+          "via": "competencia_constitucional", "nivel_confianza": "verificado_humano", "ancla_en": "origen",
+          "ancla_texto": "de conformidad con lo establecido en el Artículo 104 de la Constitución", "_source_file": "a.md"}
+
+    def errs(*aristas):
+        return "\n".join(validate_vault_data(_vd(normas=normas, articulos=[art104, art104_n], aristas=list(aristas))))
+
+    assert "arista/ok" not in errs(ok)  # la versión sustituida es legítima: era la que regía en 2008
+    assert "no aparece literalmente en el encabezado" in errs({**ok, "id": "arista/x", "ancla_texto": "por mandato del art. 104"})
+    assert "no regía cuando se dictó" in errs({**ok, "id": "arista/v", "destino_id": art104_n["id"]})
+    assert "`via` válida" in errs({**ok, "id": "arista/w", "via": "porque sí"})
+    inversa = {**ok, "id": "arista/r", "origen_id": "pe/dl/1034", "destino_id": "pe/res-sbs/1-2020"}
+    assert "de rango inferior" in errs(inversa)
+
+
+def test_tuo_conserva_el_rango_de_la_norma_que_ordena_y_niveles():
+    from iusgraph.models import nivel_normativo
+
+    dl = {"id": "pe/dl/1034", "jurisdiccion": "pe", "tipo_dispositivo": "DECRETO_LEGISLATIVO", "rango_jerarquico": 2, "_source_file": "a.md"}
+    tuo = {"id": "pe/ds/111-2024-pcm", "jurisdiccion": "pe", "tipo_dispositivo": "DECRETO_SUPREMO", "rango_jerarquico": 3,
+           "tuo_de": "pe/dl/1034", "_source_file": "b.md"}
+    errs = "\n".join(validate_vault_data(_vd(normas=[dl, tuo])))
+    assert "el TUO tiene el rango de la norma que ordena" in errs
+    tuo["rango_jerarquico"] = 2
+    assert "pe/ds/111-2024-pcm" not in "\n".join(validate_vault_data(_vd(normas=[dl, tuo])))
+    assert nivel_normativo(tuo) == "LEGAL"
+    assert nivel_normativo({"id": "can/decision/486", "tipo_dispositivo": "DECISION_CAN", "rango_jerarquico": 1}) == "SUPRANACIONAL"
+    assert nivel_normativo({"id": "pe/res-sbs/789-2018", "rango_jerarquico": 5}) == "ADMINISTRATIVO"

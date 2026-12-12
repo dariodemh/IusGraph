@@ -18,12 +18,14 @@ from .models import (
     NIVELES_CONFIANZA,
     TIPOS_ANTINOMIA,
     TIPOS_ARISTA_VALIDOS,
+    VIAS_FUNDAMENTO,
     VaultData,
     get_piramide_for_jurisdiccion,
     infer_jurisdiccion,
     linaje_de,
     normalizar_texto,
     parse_iso_date,
+    rango_esperado,
     separar_notas_editoriales,
 )
 from .parser import load_vault
@@ -94,6 +96,7 @@ def validate_vault_data(data: VaultData) -> list[str]:
     _check_duplicates_and_ids(data.proyectos_ley, "Proyecto de Ley", "proyecto_ley", errors)
 
     articulos_por_id = {a["id"]: a for a in data.articulos if isinstance(a.get("id"), str)}
+    normas_por_id = {n["id"]: n for n in data.normas if isinstance(n.get("id"), str)}
     por_linaje: dict[str, list[dict[str, Any]]] = {}
     for a in articulos_por_id.values():
         lin = linaje_de(a)
@@ -123,13 +126,22 @@ def validate_vault_data(data: VaultData) -> list[str]:
         if tipo not in piramide:
             errors.append(f"Norma {nid}: tipo_dispositivo desconocido '{tipo}' para jurisdicción '{jur}'.")
         else:
-            rango_esperado = piramide[tipo]
+            esperado = rango_esperado(n, normas_por_id)
             rango_actual = n.get("rango_jerarquico")
-            if rango_actual is not None and int(rango_actual) != rango_esperado:
+            if n.get("tuo_de") and n["tuo_de"] not in normas_por_id:
+                errors.append(f"Norma {nid}: tuo_de apunta a una norma inexistente '{n['tuo_de']}'.")
+            if rango_actual is not None and esperado is not None and int(rango_actual) != esperado:
+                motivo = (f"el TUO tiene el rango de la norma que ordena ({n['tuo_de']})" if n.get("tuo_de")
+                          else f"tipo_dispositivo '{tipo}'")
                 errors.append(
-                    f"Norma {nid}: rango_jerarquico ({rango_actual}) inconsistente con "
-                    f"tipo_dispositivo '{tipo}' (esperado {rango_esperado})."
+                    f"Norma {nid}: rango_jerarquico ({rango_actual}) inconsistente con {motivo} (esperado {esperado})."
                 )
+        encabezado = normalizar_texto(str(n.get("encabezado_oficial") or "")).lower()
+        for fe in n.get("fundamentos_externos") or []:
+            if not isinstance(fe, dict) or not fe.get("norma") or not fe.get("cita"):
+                errors.append(f"Norma {nid}: cada fundamento_externo requiere `norma` y `cita` literal.")
+            elif normalizar_texto(str(fe["cita"])).lower() not in encabezado:
+                errors.append(f"Norma {nid}: la cita del fundamento externo '{fe['norma']}' no aparece en `encabezado_oficial`.")
         _safe_parse_date(n.get("fecha_publicacion"), f"Norma {nid}", "fecha_publicacion", errors)
         _safe_parse_date(n.get("fecha_ultima_modificacion"), f"Norma {nid}", "fecha_ultima_modificacion", errors)
         _safe_parse_date(n.get("fecha_auditoria_fuente"), f"Norma {nid}", "fecha_auditoria_fuente", errors)
@@ -234,6 +246,10 @@ def validate_vault_data(data: VaultData) -> list[str]:
                 texto_origen = normalizar_texto(separar_notas_editoriales((nodo or {}).get("contenido_md") or "")[0]).lower()
                 if nodo and normalizar_texto(ar["ancla_texto"]).lower() not in texto_origen:
                     errors.append(f"Arista {ar.get('id')}: ancla_texto no aparece literalmente en el texto oficial de {origen}.")
+        # 4d. Fundamento normativo: cita literal del encabezado (o artículo) de origen, en una norma de rango
+        #     igual o superior, en la versión que regía cuando se dictó la norma de origen.
+        if ar.get("tipo") == "SE_FUNDAMENTA_EN":
+            _check_fundamento(ar, normas_por_id, articulos_por_id, errors)
     for ant in data.antinomias:
         if ant.get("estado") == "resuelta" or ant.get("vigencia_historica"):
             continue
@@ -369,9 +385,50 @@ TIPOS_REQUIEREN_ANCLA = {
     "DELIMITA_AMBITO", "ENCARGA_REGLAMENTACION",
 }
 
+def _norma_de(nid: str, normas_por_id: dict[str, dict[str, Any]], articulos_por_id: dict[str, dict[str, Any]]):
+    if nid in normas_por_id:
+        return normas_por_id[nid]
+    art = articulos_por_id.get(nid)
+    return normas_por_id.get(art.get("norma_id")) if art else None
+
+
+def _check_fundamento(ar, normas_por_id, articulos_por_id, errors: list[str]) -> None:
+    arid, origen, destino = ar.get("id"), str(ar.get("origen_id") or ""), str(ar.get("destino_id") or "")
+    if ar.get("via") not in VIAS_FUNDAMENTO:
+        errors.append(f"Arista {arid}: SE_FUNDAMENTA_EN requiere `via` válida ({', '.join(sorted(VIAS_FUNDAMENTO))}).")
+    cita = normalizar_texto(str(ar.get("ancla_texto") or "")).lower()
+    if not cita:
+        errors.append(f"Arista {arid}: falta `ancla_texto`: cite literalmente dónde la norma invoca su fundamento.")
+    else:
+        if origen in normas_por_id:
+            texto, donde = normas_por_id[origen].get("encabezado_oficial") or "", "el encabezado oficial (`encabezado_oficial`)"
+        else:
+            texto = separar_notas_editoriales((articulos_por_id.get(origen) or {}).get("contenido_md") or "")[0]
+            donde = "el texto del artículo de origen"
+        if cita not in normalizar_texto(texto).lower():
+            errors.append(f"Arista {arid}: ancla_texto no aparece literalmente en {donde} de {origen}.")
+    n_o, n_d = _norma_de(origen, normas_por_id, articulos_por_id), _norma_de(destino, normas_por_id, articulos_por_id)
+    if n_o and n_d and n_o.get("rango_jerarquico") is not None and n_d.get("rango_jerarquico") is not None:
+        if int(n_d["rango_jerarquico"]) > int(n_o["rango_jerarquico"]):
+            errors.append(
+                f"Arista {arid}: {n_o['id']} (rango {n_o['rango_jerarquico']}) no puede fundarse en "
+                f"{n_d['id']} (rango {n_d['rango_jerarquico']}), de rango inferior."
+            )
+    art_d = articulos_por_id.get(destino)
+    fecha = str((n_o or {}).get("fecha_publicacion") or "")
+    if art_d and fecha:
+        desde, hasta = str(art_d.get("vigente_desde") or ""), str(art_d.get("vigente_hasta") or "")
+        if (desde and fecha < desde) or (hasta and fecha > hasta):
+            errors.append(
+                f"Arista {arid}: {destino} no regía cuando se dictó {n_o['id']} ({fecha}); "
+                "apunte a la versión del artículo vigente en esa fecha."
+            )
+
+
 TIPOS_ARISTA_EVENTO = {
     "MODIFICA", "DEROGA_EXPRESAMENTE", "DEROGA_TACITAMENTE", "SISTEMATIZA_TUO", "RENUMERADO_COMO", "CONTINUA_EN",
     "DECLARA_INCONSTITUCIONAL", "INCORPORA", "FIJA_PRECEDENTE",
+    "SE_FUNDAMENTA_EN",  # apunta a la versión que regía al dictarse la norma (hecho histórico)
 }
 
 

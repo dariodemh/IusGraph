@@ -57,7 +57,7 @@ Jurisdicciones: Perú, Colombia, Chile, MILA y Comunidad Andina (`can`).
 ## Configuraciones / Tablas
 
 - `materias`: taxonomía jerárquica de ramas e instituciones jurídicas.
-- `normas`: metadatos multijurisdicción (`jurisdiccion`: `pe`, `co`, `mila`, etc.), rango jerárquico según la pirámide de cada país, vigencia e identificadores oficiales (`id_spij`, `id_suin`).
+- `normas`: metadatos multijurisdicción (`jurisdiccion`: `pe`, `co`, `mila`, etc.), rango jerárquico según la pirámide de cada país, vigencia e identificadores oficiales (`id_spij`, `id_suin`). En `payload_json`: `encabezado_oficial` (vistos y considerandos literales), `fundamentos_externos` y `tuo_de` (un TUO conserva el rango de la norma que ordena). Las aristas `SE_FUNDAMENTA_EN` unen cada norma con la disposición superior que invoca como fundamento, con su `via` y la cita literal.
 - `articulos`: nodos atómicos versionados bitemporalmente (`vigente_desde`, `vigente_hasta`).
 - `aristas`: relaciones domésticas (`MODIFICA`, `DEROGA_EXPRESAMENTE`, `REGLAMENTA`, `SISTEMATIZA_TUO`, etc.) y comparadas/regionales (`EQUIVALENTE_FUNCIONAL`, `ARMONIZA_CON`, `IMPLEMENTA_ACUERDO`) con `nivel_confianza`.
 - `antinomias`: registro de conflictos normativos y criterios derrotables de resolución.

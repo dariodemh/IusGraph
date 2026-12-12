@@ -74,12 +74,15 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-ds-030-2019-pcm", norma_id="pe/ds/030-2019-pcm", spij="H1228943", vig="2019-02-20", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"], cerrar_en="2024-10-12", tuo_de="pe/dl/1034"),
     dict(folder="pe-ds-111-2024-pcm", norma_id="pe/ds/111-2024-pcm", spij="H1388506", vig="2024-10-13", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"], tuo_de="pe/dl/1034", tuo_previo="pe-ds-030-2019-pcm"),
     dict(folder="pe-dl-1044", norma_id="pe/dl/1044", spij="H967537", vig="2008-07-27", materias=["materia/competencia-desleal"]),
+    dict(folder="pe-dl-1075", norma_id="pe/dl/1075", spij="H967717", vig="2009-02-01", materias=["materia/propiedad-intelectual", "materia/propiedad-intelectual/propiedad-industrial"]),
 ]
 
 EXT_DIR = ROOT / "corpus_full" / "_ext_cache"
 # Normas no peruanas (fuente oficial descargada a _ext_cache/; ver docs de cada norma.md)
 FULL_EXT_NORMS: list[dict] = [
     dict(folder="can-decision-608", norma_id="can/decision/608", jur="can", fuente="plano", archivos=["can-decision-608.txt"], vig="2005-04-04", marcador_inicio=r"^CAP[IÍ]TULO I\s*$", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"]),
+    dict(folder="can-decision-486", norma_id="can/decision/486", jur="can", fuente="plano", archivos=["can-decision-486.txt"], vig="2000-12-01", marcador_inicio=r"^T[IÍ]TULO I\s*$", marcador_trans=r"^DISPOSICIONES TRANSITORIAS\s*$", materias=["materia/propiedad-intelectual", "materia/propiedad-intelectual/propiedad-industrial"],
+         nota_vigencia="Art. 274: «La presente Decisión entrará en vigencia el 1° de diciembre de 2000». Texto original de 2000 (PDF oficial de la Comunidad Andina); no incorpora modificaciones posteriores."),
     dict(folder="cl-dl-211", norma_id="cl/dl/211", jur="cl", fuente="plano", archivos=["cl-dl-211.txt"], vig="2023-08-17", marcador_inicio=r"^T[IÍ]TULO I\s*$", marcador_trans=r"^Disposiciones transitorias", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"],
          nota_vigencia="Texto consolidado BCN LeyChile al 17-08-2023: se registra vigente desde esa versión; no se individualizó la fecha de cada modificación anterior."),
     dict(folder="co-ley-1340-2009", norma_id="co/ley/1340-2009", jur="co", fuente="senado", archivos=["co-ley-1340-2009.html"], vig="2009-07-24", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"]),
@@ -188,6 +191,9 @@ def _normalizar_versiones(vs: list, vig: date, cerrar_en: date | None) -> list:
         if out:
             p = out[-1]
             if p.hasta is None or p.hasta >= v.desde:
+                p.hasta = v.desde - timedelta(days=1)
+            elif p.estado not in ("DEROGADO", "INCONSTITUCIONAL") and p.hasta < v.desde - timedelta(days=1):
+                # Vigencia diferida de la reforma: el texto anterior sigue rigiendo hasta que entra la nueva
                 p.hasta = v.desde - timedelta(days=1)
             if p.estado == "VIGENTE":
                 p.estado = "SUSTITUIDO"

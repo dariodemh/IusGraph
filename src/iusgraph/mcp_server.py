@@ -10,7 +10,8 @@ from pathlib import Path
 from typing import Any
 
 from .bill_evaluator import evaluate_bill
-from .models import infer_jurisdiccion, is_active_at_date, resolver_antinomia_heuristica
+from .fundamentos import cadena_de_fundamento
+from .models import infer_jurisdiccion, is_active_at_date, nivel_normativo, resolver_antinomia_heuristica
 from .proposals import (
     listar_propuestas as _listar_propuestas,
     proponer_antinomia as _proponer_antinomia,
@@ -450,6 +451,7 @@ def query_trazar_jerarquia(db_path: Path, nodo_id: str, profundidad: int = 4) ->
                 "titulo": n.get("titulo"),
                 "tipo_dispositivo": n.get("tipo_dispositivo"),
                 "rango_jerarquico": n.get("rango_jerarquico"),
+                "nivel": nivel_normativo(n),
             }
         r = cur.execute("SELECT payload_json FROM articulos WHERE id = ?", (nid,)).fetchone()
         if r:
@@ -463,6 +465,7 @@ def query_trazar_jerarquia(db_path: Path, nodo_id: str, profundidad: int = 4) ->
                 "titulo": f"Art. {a.get('numero_articulo')} - {a.get('titulo_articulo')}",
                 "tipo_dispositivo": n.get("tipo_dispositivo"),
                 "rango_jerarquico": n.get("rango_jerarquico"),
+                "nivel": nivel_normativo(n) if n else None,
             }
         return None
 
@@ -500,6 +503,7 @@ def query_trazar_jerarquia(db_path: Path, nodo_id: str, profundidad: int = 4) ->
                     nodos[nxt] = info
                     queue.append((nxt, depth + 1))
 
+    fundamento = cadena_de_fundamento(conn, nodo_id)
     conn.close()
     piramide = sorted(
         nodos.values(),
@@ -508,8 +512,18 @@ def query_trazar_jerarquia(db_path: Path, nodo_id: str, profundidad: int = 4) ->
     return {
         "nodo_raiz": nodo_id,
         "piramide_ordenada": piramide,
+        "de_donde_nace": fundamento.get("de_donde_nace", []),
+        "fundamentos_fuera_del_corpus": fundamento.get("fundamentos_fuera_del_corpus", []),
         "relaciones": list(aristas_vistas.values()),
     }
+
+
+def query_fundamento_normativo(db_path: Path, nodo_id: str, profundidad: int = 5) -> dict[str, Any]:
+    conn = sqlite3.connect(db_path)
+    try:
+        return cadena_de_fundamento(conn, nodo_id, profundidad=profundidad)
+    finally:
+        conn.close()
 
 
 def query_listar_antinomias(
@@ -766,6 +780,13 @@ def create_mcp_server(
     def trazar_jerarquia(nodo_id: str, profundidad: int = 4) -> dict[str, Any]:
         """Reconstruye la cadena normativa alrededor de una norma o artículo según la pirámide jurídica."""
         return query_trazar_jerarquia(db_path, nodo_id, profundidad=profundidad)
+
+    @mcp.tool()
+    def fundamento_normativo(nodo_id: str, profundidad: int = 5) -> dict[str, Any]:
+        """De dónde nace una norma (o la norma de un artículo): la cadena de normas superiores que ella misma invoca
+        como fundamento (Constitución, ley autoritativa, ley que reglamenta, Decisión andina que complementa), con la
+        cita literal de su encabezado; los fundamentos fuera del corpus; y qué normas nacen a su vez de ella."""
+        return query_fundamento_normativo(db_path, nodo_id, profundidad=profundidad)
 
     @mcp.tool()
     def listar_antinomias(materia_id: str | None = None, estado: str | None = None) -> dict[str, Any]:
