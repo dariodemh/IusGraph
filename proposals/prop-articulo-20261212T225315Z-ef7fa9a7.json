@@ -1,0 +1,34 @@
+{
+  "proposal_id": "prop-articulo-20261212T225315Z-ef7fa9a7",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-12T22:53:15.726578+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "SPIJ - Ley Nº 27287 (H792056, publicada el 19/06/2000, vigente desde el 17/10/2000)",
+  "id_fuente": "H792056",
+  "justificacion": "Regula la cláusula de prórroga unilateral sin intervención del obligado, objeto de antinomia con el art. 50 inc. d) del Código de Protección y Defensa del Consumidor (Ley Nº 29571).",
+  "advertencias": [
+    "La norma padre 'pe/ley/27287' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/ley/27287/art/49@2000-10-17",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/ley/27287",
+    "numero_articulo": "49",
+    "titulo_articulo": "Prórroga sin intervención del obligado",
+    "vigente_desde": "2000-10-17",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/financiero/sistema-financiero",
+      "materia/consumidor/financiero"
+    ],
+    "linaje_id": "pe/ley/27287/prov/49",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:04cedb6aa68bf158145c451fe0094166b9c72ef92026175ac7354b1aa7e7d0f9",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 49.- Prórroga sin intervención del obligado\n\n49.1 El plazo de vencimiento de los títulos valores puede prorrogarse en la fecha de su vencimiento o aun después de él, siempre que:\n\na) el obligado que admitió tal prórroga haya otorgado su consentimiento expreso en el mismo título valor;\nb) no se haya extinguido el plazo para ejercitar la acción derivada del título valor a la fecha en que se realice la prórroga; y,\nc) el título valor no haya sido protestado o no se haya obtenido la formalidad sustitutoria, de ser el caso.\n\n49.2 Las prórrogas surtirán plenos efectos por el solo mérito de la consignación del nuevo plazo de vencimiento que deje el tenedor en el mismo título, firmando dicha prórroga o prórrogas que conceda.\n\n49.3 El cómputo del plazo de prescripción de la acción cambiaria se reinicia a partir de la fecha de vencimiento de cada una de las prórrogas.\n\n49.4 La cláusula de prórroga acordada con el obligado principal en oportunidad de la emisión o aceptación del título surte sus efectos inclusive frente a los obligados solidarios o garantes que hubieren intervenido en el título que consigne dicha cláusula, así como frente a quienes intervengan en el título valor luego de las prórrogas.\n\n49.5 Procederá la revocatoria de esta cláusula siempre que el obligado principal o el obligado solidario o sus garantes dirijan una carta notarial al tenedor, señalándole que no conceda más prórrogas, desde la fecha de recepción de dicha comunicación notarial, en cuyo caso el tenedor deberá comunicarle la fecha de vencimiento que tenga el título valor, quedando impedido de prorrogarlo. La inobservancia de esta obligación por parte del tenedor no afecta los derechos de tercero de buena fe, encontrándose en ese caso el obligado que dirigió la comunicación notarial facultado a realizar el pago antes de la fecha de vencimiento consignado en el título.\n\n49.6 Además de observar los requisitos señalados en el primer párrafo del presente artículo, el tenedor sólo podrá prorrogar a fecha fija y por el mismo importe original del título valor o monto menor, más reajustes, intereses y comisiones pertinentes según las condiciones que consten en el mismo documento. Efectuada la prórroga queda facultado a comunicar el nuevo vencimiento al obligado principal, obligados solidarios y garantes que hubiere; y, a requerimiento de éstos, deberá informarles de las prórrogas que conceda."
+  }
+}
