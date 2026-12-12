@@ -181,7 +181,9 @@ def main() -> None:
     _registrar_buzon(server)
     _registrar_claves(server)
     print(f"[iusgraph-mcp] Sirviendo Streamable HTTP público en http://{HOST}:{PORT}/mcp", file=sys.stderr, flush=True)
-    server.run(transport="streamable-http", host=HOST, port=PORT)
+    # Sin sesión: cada petición es independiente (las revisiones viven en SQLite). Así un redespliegue o
+    # reinicio no deja a los chats abiertos con un mcp-session-id vencido ("MCP session terminated").
+    server.run(transport="streamable-http", host=HOST, port=PORT, stateless_http=True)
 
 
 if __name__ == "__main__":

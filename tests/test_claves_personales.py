@@ -64,3 +64,15 @@ def test_la_url_personal_hace_llegar_la_clave_a_la_herramienta(tmp_path, monkeyp
         _rpc(client, f"/mcp?u={codigo}", "tools/call",
              {"name": "buscar_norma_externa", "arguments": {"pais": "cl", "nombre": "x", "bcn_api_key": "explicita-123"}}, sesion, 2)
         assert vistas[-1] == "explicita-123"
+
+
+def test_servidor_global_sin_sesion_acepta_un_id_vencido(tmp_path, monkeypatch):
+    """Tras un redespliegue, el chat sigue mandando su mcp-session-id viejo: debe funcionar igual."""
+    monkeypatch.setenv("IUSGRAPH_HOME", str(tmp_path / "home"))
+    vault = tmp_path / "vault"
+    shutil.copytree(ROOT / "vault", vault)
+    compile_vault(vault, tmp_path / "dist")
+    server = create_mcp_server(tmp_path / "dist" / "iusgraph.db")
+    with TestClient(server.streamable_http_app(stateless_http=True), base_url="http://127.0.0.1:8000") as client:
+        _, res = _rpc(client, "/mcp", "tools/list", {}, "sesion-de-antes-del-redespliegue", 1)
+        assert "error" not in res and res["result"]["tools"], res
