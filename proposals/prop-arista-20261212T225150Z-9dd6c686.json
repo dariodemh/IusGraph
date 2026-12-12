@@ -1,0 +1,23 @@
+{
+  "proposal_id": "prop-arista-20261212T225150Z-9dd6c686",
+  "tipo_propuesta": "arista",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-12T22:51:50.119660+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "El artículo 6 de la Ley Nº 28587 (modificado por la Ley Nº 31143) modula el pacto de tasas de interés compensatorio, moratorio y comisiones previsto en el artículo 51 de la Ley Nº 27287 en operaciones de crédito de consumo y MYPES: impone topes máximos fijados por el BCRP, prohíbe la capitalización de intereses y penalidades por mora, y somete comisiones y gastos a aprobación previa de la SBS.",
+  "advertencias": [
+    "destino_id 'pe/ley/27287/art/51@2000-10-17' no existe aún en la base compilada."
+  ],
+  "entidad": {
+    "id": "arista/inter/ley-28587-6-modula-ltv-51",
+    "origen_id": "pe/ley/28587/art/6@2021-03-19",
+    "destino_id": "pe/ley/27287/art/51@2000-10-17",
+    "tipo": "MODULA_APLICACION",
+    "nivel_confianza": "llm",
+    "justificacion": "El artículo 6 de la Ley Nº 28587 (modificado por la Ley Nº 31143) modula el pacto de tasas de interés compensatorio, moratorio y comisiones previsto en el artículo 51 de la Ley Nº 27287 en operaciones de crédito de consumo y MYPES: impone topes máximos fijados por el BCRP, prohíbe la capitalización de intereses y penalidades por mora, y somete comisiones y gastos a aprobación previa de la SBS.",
+    "ancla_en": "ninguna",
+    "alcance": "inter_norma"
+  }
+}
