@@ -103,6 +103,39 @@ pub fn save_config(cfg: &DesktopConfig) -> Result<(), String> {
     Ok(())
 }
 
+pub fn detect_sidecar_path() -> Option<PathBuf> {
+    #[cfg(target_os = "windows")]
+    let bin_name = "iusgraph-engine.exe";
+    #[cfg(not(target_os = "windows"))]
+    let bin_name = "iusgraph-engine";
+
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            let bundled = dir.join(bin_name);
+            if bundled.exists() {
+                return Some(bundled);
+            }
+            // En desarrollo (`cargo tauri dev`), buscar en `src-tauri/binaries/`
+            let mut cur = Some(dir);
+            for _ in 0..5 {
+                if let Some(d) = cur {
+                    let bins_dir = d.join("binaries");
+                    if let Ok(entries) = fs::read_dir(&bins_dir) {
+                        for entry in entries.flatten() {
+                            let name = entry.file_name().to_string_lossy().to_string();
+                            if name.starts_with("iusgraph-engine") && entry.path().is_file() {
+                                return Some(entry.path());
+                            }
+                        }
+                    }
+                    cur = d.parent();
+                }
+            }
+        }
+    }
+    None
+}
+
 fn detect_workspace_dir() -> PathBuf {
     let mut candidates: Vec<PathBuf> = Vec::new();
     if let Ok(cwd) = std::env::current_dir() {
@@ -128,7 +161,9 @@ fn detect_workspace_dir() -> PathBuf {
             return cand;
         }
     }
-    std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."))
+    let data = app_data_dir();
+    let _ = fs::create_dir_all(&data);
+    data
 }
 
 fn detect_python_path(workspace: &Path) -> String {

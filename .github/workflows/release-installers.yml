@@ -15,6 +15,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build bundled Python sidecar (Windows x64)
+        run: |
+          python -m pip install --upgrade pip
+          pip install ".[mcp]" pyinstaller certifi
+          python desktop/sidecar/build_sidecar.py --target x86_64-pc-windows-msvc
+
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -31,8 +41,10 @@ jobs:
         working-directory: desktop
         run: npm ci
 
-      - name: Build Tauri v2 Windows installers
+      - name: Build Tauri v2 Windows installers + updater
         working-directory: desktop
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         run: npm run tauri build
 
       - uses: actions/upload-artifact@v4
@@ -40,12 +52,33 @@ jobs:
           name: IusGraph-Windows-Installers
           path: |
             desktop/src-tauri/target/release/bundle/nsis/*.exe
+            desktop/src-tauri/target/release/bundle/nsis/*.sig
             desktop/src-tauri/target/release/bundle/msi/*.msi
 
   build-macos:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest
+            target: aarch64-apple-darwin
+            arch_suffix: aarch64
+          - runner: macos-15-intel
+            target: x86_64-apple-darwin
+            arch_suffix: x64
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build bundled Python sidecar (macOS ${{ matrix.arch_suffix }})
+        run: |
+          python -m pip install --upgrade pip
+          pip install ".[mcp]" pyinstaller certifi
+          python desktop/sidecar/build_sidecar.py --target ${{ matrix.target }}
 
       - uses: actions/setup-node@v4
         with:
@@ -55,7 +88,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-apple-darwin,x86_64-apple-darwin
+          targets: ${{ matrix.target }}
 
       - uses: swatinem/rust-cache@v2
         with:
@@ -65,20 +98,38 @@ jobs:
         working-directory: desktop
         run: npm ci
 
-      - name: Build Tauri v2 macOS universal installer
+      - name: Build Tauri v2 macOS installer + updater
         working-directory: desktop
-        run: npm run tauri build -- --target universal-apple-darwin
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: npm run tauri build -- --target ${{ matrix.target }}
+
+      - name: Tag updater tarball with architecture
+        shell: bash
+        run: |
+          MACOS_DIR="desktop/src-tauri/target/${{ matrix.target }}/release/bundle/macos"
+          if [ -f "$MACOS_DIR/IusGraph.app.tar.gz" ]; then
+            mv "$MACOS_DIR/IusGraph.app.tar.gz" "$MACOS_DIR/IusGraph_${{ matrix.arch_suffix }}.app.tar.gz"
+          fi
+          if [ -f "$MACOS_DIR/IusGraph.app.tar.gz.sig" ]; then
+            mv "$MACOS_DIR/IusGraph.app.tar.gz.sig" "$MACOS_DIR/IusGraph_${{ matrix.arch_suffix }}.app.tar.gz.sig"
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
-          name: IusGraph-macOS-Installer
-          path: desktop/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          name: IusGraph-macOS-${{ matrix.arch_suffix }}
+          path: |
+            desktop/src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+            desktop/src-tauri/target/${{ matrix.target }}/release/bundle/macos/*.app.tar.gz
+            desktop/src-tauri/target/${{ matrix.target }}/release/bundle/macos/*.app.tar.gz.sig
 
   publish-release:
     needs: [build-windows, build-macos]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           path: release-assets
@@ -87,19 +138,34 @@ jobs:
       - name: Verify downloaded installers
         run: ls -laR release-assets
 
+      - name: Generate Tauri updater latest.json
+        run: |
+          python3 desktop/sidecar/generate_latest_json.py \
+            --assets-dir release-assets \
+            --repo "${{ github.repository }}" \
+            --tag "${{ github.ref_name }}" \
+            --out release-assets/latest.json
+          cat release-assets/latest.json
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           fail_on_unmatched_files: true
           body: |
-            ## Instalación rápida (2 clics)
+            ## Instalación rápida (2 clics, sin instalar Python)
 
             - **Windows**: descarga `IusGraph_*_x64-setup.exe` (recomendado) o `*.msi`, haz doble clic y sigue el asistente.
               - *Si Windows SmartScreen muestra un aviso de editor desconocido, haz clic en **"Más información" → "Ejecutar de todas formas"**.*
-            - **macOS (Apple Silicon e Intel)**: descarga `IusGraph_*_universal.dmg`, ábrelo y arrastra **IusGraph** a la carpeta **Aplicaciones**.
+            - **macOS (Apple Silicon M1–M4)**: descarga `IusGraph_*_aarch64.dmg`, ábrelo y arrastra **IusGraph** a **Aplicaciones**.
+            - **macOS (Intel)**: descarga `IusGraph_*_x64.dmg`, ábrelo y arrastra **IusGraph** a **Aplicaciones**.
               - *Si macOS bloquea la app por ser de un desarrollador no verificado, haz clic derecho en IusGraph → **Abrir** → **Abrir**.*
+
+            La app incluye el motor jurídico integrado, descarga automáticamente la base `iusgraph.db` en el primer arranque y se **autoactualiza** desde GitHub Releases.
           files: |
             release-assets/**/*.exe
             release-assets/**/*.msi
             release-assets/**/*.dmg
+            release-assets/**/*.app.tar.gz
+            release-assets/**/*.sig
+            release-assets/latest.json

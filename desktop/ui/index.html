@@ -176,6 +176,7 @@
     </div>
     <div class="top-right">
       <div id="top-pills" style="display:flex;gap:6px;"></div>
+      <button class="btn-top" id="btn-update-app" style="display:none;background:#1b8a4c;border-color:#23a35b;color:#fff;" title="Descargar e instalar nueva versión">↑ Actualizar</button>
       <button class="btn-top" id="btn-sync-db" title="Descargar última base iusgraph.db desde Hugging Face">↻ Sync DB</button>
     </div>
   </header>
@@ -221,6 +222,18 @@
             <p>Las credenciales del SPIJ y rutas locales se guardan únicamente en tu computadora.</p>
           </div>
           <button class="btn" id="btn-save-config">Guardar ajustes</button>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <div class="card-title">Actualizaciones de la aplicación</div>
+            <span class="badge" id="app-version-badge">v…</span>
+          </div>
+          <p class="card-desc" id="update-status-msg">IusGraph busca automáticamente nuevas versiones al abrirse.</p>
+          <div class="card-actions">
+            <button class="btn sec" id="btn-check-updates">Buscar actualizaciones</button>
+            <button class="btn" id="btn-install-update-settings" style="display:none;">Instalar actualización y reiniciar</button>
+          </div>
         </div>
 
         <div class="card">
@@ -506,8 +519,76 @@ document.getElementById("btn-sync-db").addEventListener("click", async () => {
   }
 });
 
+let pendingUpdate = null;
+
+async function initAppVersion() {
+  if (!invoke) return;
+  try {
+    const v = await invoke("get_app_version");
+    const badge = document.getElementById("app-version-badge");
+    if (badge) badge.textContent = "v" + v;
+  } catch {}
+}
+
+async function checkUpdates(silent = true) {
+  if (!invoke) return;
+  const statusEl = document.getElementById("update-status-msg");
+  const topBtn = document.getElementById("btn-update-app");
+  const settingsBtn = document.getElementById("btn-install-update-settings");
+  if (!silent && statusEl) statusEl.textContent = "Buscando nuevas versiones en GitHub Releases…";
+  try {
+    const info = await invoke("check_for_updates");
+    if (info && info.version) {
+      pendingUpdate = info;
+      if (topBtn) {
+        topBtn.textContent = "↑ Actualizar a v" + info.version;
+        topBtn.style.display = "inline-block";
+      }
+      if (settingsBtn) settingsBtn.style.display = "inline-block";
+      if (statusEl) statusEl.textContent = `Nueva versión disponible: v${info.version} (actual: v${info.current_version}).`;
+      if (!silent) toast("Nueva versión disponible: v" + info.version);
+    } else {
+      pendingUpdate = null;
+      if (topBtn) topBtn.style.display = "none";
+      if (settingsBtn) settingsBtn.style.display = "none";
+      if (statusEl) statusEl.textContent = "Ya tienes la última versión instalada.";
+      if (!silent) toast("Ya tienes la última versión instalada.");
+    }
+  } catch (e) {
+    if (!silent) {
+      if (statusEl) statusEl.textContent = "No se pudo verificar: " + e;
+      toast("Error buscando actualizaciones: " + e);
+    }
+  }
+}
+
+async function runInstallUpdate() {
+  if (!invoke) return;
+  const topBtn = document.getElementById("btn-update-app");
+  const settingsBtn = document.getElementById("btn-install-update-settings");
+  const statusEl = document.getElementById("update-status-msg");
+  if (topBtn) { topBtn.disabled = true; topBtn.textContent = "Instalando…"; }
+  if (settingsBtn) { settingsBtn.disabled = true; settingsBtn.textContent = "Descargando e instalando…"; }
+  if (statusEl) statusEl.textContent = "Descargando e instalando actualización… La app se reiniciará automáticamente.";
+  toast("Descargando e instalando actualización…");
+  try {
+    await invoke("install_update");
+  } catch (e) {
+    if (topBtn) { topBtn.disabled = false; topBtn.textContent = pendingUpdate ? ("↑ Actualizar a v" + pendingUpdate.version) : "↑ Actualizar"; }
+    if (settingsBtn) { settingsBtn.disabled = false; settingsBtn.textContent = "Instalar actualización y reiniciar"; }
+    if (statusEl) statusEl.textContent = "Error al actualizar: " + e;
+    toast("Error al actualizar: " + e);
+  }
+}
+
+document.getElementById("btn-update-app")?.addEventListener("click", runInstallUpdate);
+document.getElementById("btn-install-update-settings")?.addEventListener("click", runInstallUpdate);
+document.getElementById("btn-check-updates")?.addEventListener("click", () => checkUpdates(false));
+
+initAppVersion();
 loadConfigForm();
 refreshServices();
+setTimeout(() => checkUpdates(true), 4000);
 setInterval(refreshServices, 2000);
 setInterval(() => { if (currentView === "services") refreshLogs(); }, 2000);
 </script>

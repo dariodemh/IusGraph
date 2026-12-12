@@ -15,4 +15,8 @@ dist_web/
 installer/Output/
 desktop/node_modules/
 desktop/src-tauri/target/
+desktop/src-tauri/binaries/
+desktop/sidecar/build/
+desktop/sidecar/dist/
+desktop/sidecar/spec/
 uwu.md

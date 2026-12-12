@@ -1,4 +1,4 @@
-use crate::config::DesktopConfig;
+use crate::config::{app_data_dir, detect_sidecar_path, DesktopConfig};
 use serde::Serialize;
 use std::collections::{HashMap, VecDeque};
 use std::io::{BufRead, BufReader};
@@ -215,53 +215,115 @@ impl ServiceManager {
         }
     }
 
+    fn build_engine_command(&self, cfg: &DesktopConfig, args: &[&str]) -> Command {
+        let work_dir = if Path::new(&cfg.workspace_dir).exists() {
+            Path::new(&cfg.workspace_dir).to_path_buf()
+        } else {
+            let data = app_data_dir();
+            let _ = std::fs::create_dir_all(&data);
+            data
+        };
+
+        if let Some(sidecar) = detect_sidecar_path() {
+            let mut c = Command::new(sidecar);
+            c.current_dir(&work_dir)
+                .env("PYTHONUNBUFFERED", "1")
+                .env("PYTHONIOENCODING", "utf-8")
+                .args(args);
+            c
+        } else {
+            let mut c = Command::new(&cfg.python_path);
+            c.current_dir(&work_dir)
+                .env("PYTHONUNBUFFERED", "1")
+                .env("PYTHONIOENCODING", "utf-8");
+            if args.first() == Some(&"sync-db") {
+                let ep = work_dir.join("desktop").join("sidecar").join("entrypoint.py");
+                c.arg(ep).args(args);
+            } else {
+                c.args(["-m", "iusgraph.cli"]).args(args);
+            }
+            c
+        }
+    }
+
+    pub fn ensure_db_ready(&self) -> Result<(), String> {
+        let cfg = self.get_config();
+        let db = Path::new(&cfg.db_path);
+        let needs_download = match std::fs::metadata(db) {
+            Ok(meta) => meta.len() < 4096,
+            Err(_) => true,
+        };
+        if !needs_download {
+            return Ok(());
+        }
+
+        {
+            let mut services = self.inner.lock().unwrap();
+            if let Some(s) = services.get_mut("viewer") {
+                s.status = "starting".to_string();
+                s.last_error = None;
+                s.push_log("[supervisor] Primera ejecución: descargando base jurídica (iusgraph.db) desde Hugging Face...".to_string());
+            }
+        }
+
+        match self.sync_hf_db() {
+            Ok(msg) => {
+                let mut services = self.inner.lock().unwrap();
+                if let Some(s) = services.get_mut("viewer") {
+                    s.push_log(format!("[supervisor] {msg}"));
+                }
+                Ok(())
+            }
+            Err(err) => {
+                let mut services = self.inner.lock().unwrap();
+                if let Some(s) = services.get_mut("viewer") {
+                    s.status = "error".to_string();
+                    s.last_error = Some(format!("No se pudo descargar la base jurídica: {err}"));
+                    s.push_log(format!("[supervisor] Error descargando base jurídica: {err}"));
+                }
+                Err(err)
+            }
+        }
+    }
+
     pub fn start_service(&self, service_id: &str) -> Result<ServiceSnapshot, String> {
         // Detener si ya estaba corriendo
         self.stop_service(service_id)?;
 
         let cfg = self.get_config();
+        let viewer_port = cfg.viewer_port.to_string();
+        let mcp_port = cfg.iusgraph_mcp_port.to_string();
         let mut cmd = match service_id {
-            "viewer" => {
-                let mut c = Command::new(&cfg.python_path);
-                c.current_dir(&cfg.workspace_dir)
-                    .env("PYTHONUNBUFFERED", "1")
-                    .env("PYTHONIOENCODING", "utf-8")
-                    .args([
-                        "-m",
-                        "iusgraph.cli",
-                        "ui",
-                        "--db",
-                        &cfg.db_path,
-                        "--host",
-                        "127.0.0.1",
-                        "--port",
-                        &cfg.viewer_port.to_string(),
-                        "--no-browser",
-                    ]);
-                c
-            }
+            "viewer" => self.build_engine_command(
+                &cfg,
+                &[
+                    "ui",
+                    "--db",
+                    &cfg.db_path,
+                    "--host",
+                    "127.0.0.1",
+                    "--port",
+                    &viewer_port,
+                    "--no-browser",
+                ],
+            ),
             "iusgraph_mcp" => {
-                let mut c = Command::new(&cfg.python_path);
-                c.current_dir(&cfg.workspace_dir)
-                    .env("PYTHONUNBUFFERED", "1")
-                    .env("PYTHONIOENCODING", "utf-8")
-                    .args([
-                        "-m",
-                        "iusgraph.cli",
-                        "mcp",
-                        "--db",
-                        &cfg.db_path,
-                        "--transport",
-                        "streamable-http",
-                        "--host",
-                        "127.0.0.1",
-                        "--port",
-                        &cfg.iusgraph_mcp_port.to_string(),
-                    ]);
+                let mut args: Vec<&str> = vec![
+                    "mcp",
+                    "--db",
+                    &cfg.db_path,
+                    "--transport",
+                    "streamable-http",
+                    "--host",
+                    "127.0.0.1",
+                    "--port",
+                    &mcp_port,
+                ];
                 if cfg.iusgraph_mcp_use_relay && !cfg.iusgraph_relay_url.trim().is_empty() {
-                    c.args(["--relay", cfg.iusgraph_relay_url.trim()]);
+                    args.push("--relay");
+                    args.push(cfg.iusgraph_relay_url.trim());
                 }
-                c
+                self.build_engine_command(&cfg, &args)
             }
             "spij_mcp" => {
                 if cfg.spij_dir.trim().is_empty() {
@@ -376,20 +438,7 @@ impl ServiceManager {
 
     pub fn sync_hf_db(&self) -> Result<String, String> {
         let cfg = self.get_config();
-        let py_code = r#"
-import sys, urllib.request
-from pathlib import Path
-url = "https://huggingface.co/datasets/dariodemh/iusgraph/resolve/main/iusgraph.db"
-dest = Path(sys.argv[1])
-dest.parent.mkdir(parents=True, exist_ok=True)
-tmp = dest.with_suffix(".db.tmp")
-urllib.request.urlretrieve(url, tmp)
-tmp.replace(dest)
-print(f"Base actualizada en {dest} ({dest.stat().st_size // 1024} KB).")
-"#;
-        let mut cmd = Command::new(&cfg.python_path);
-        cmd.current_dir(&cfg.workspace_dir)
-            .args(["-c", py_code, &cfg.db_path]);
+        let mut cmd = self.build_engine_command(&cfg, &["sync-db", "--dest", &cfg.db_path]);
         #[cfg(target_os = "windows")]
         {
             cmd.creation_flags(CREATE_NO_WINDOW);

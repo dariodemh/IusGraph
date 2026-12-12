@@ -2,12 +2,21 @@ mod config;
 mod services;
 
 use config::{load_config, save_config, DesktopConfig};
+use serde::Serialize;
 use services::{ServiceManager, ServiceSnapshot};
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    Manager, State, WindowEvent,
+    AppHandle, Manager, State, WindowEvent,
 };
+use tauri_plugin_updater::UpdaterExt;
+
+#[derive(Debug, Clone, Serialize)]
+struct UpdateInfo {
+    version: String,
+    current_version: String,
+    body: Option<String>,
+}
 
 #[tauri::command]
 fn get_services_state(mgr: State<'_, ServiceManager>) -> Vec<ServiceSnapshot> {
@@ -59,6 +68,51 @@ fn sync_hf_db(mgr: State<'_, ServiceManager>) -> Result<String, String> {
     Ok(out)
 }
 
+#[tauri::command]
+fn get_app_version(app: AppHandle) -> String {
+    app.package_info().version.to_string()
+}
+
+#[tauri::command]
+async fn check_for_updates(app: AppHandle) -> Result<Option<UpdateInfo>, String> {
+    let updater = app
+        .updater()
+        .map_err(|e| format!("Actualizador no disponible: {e}"))?;
+    match updater.check().await {
+        Ok(Some(update)) => Ok(Some(UpdateInfo {
+            version: update.version.clone(),
+            current_version: update.current_version.clone(),
+            body: update.body.clone(),
+        })),
+        Ok(None) => Ok(None),
+        Err(e) => Err(format!("No se pudo verificar actualizaciones: {e}")),
+    }
+}
+
+#[tauri::command]
+async fn install_update(app: AppHandle, mgr: State<'_, ServiceManager>) -> Result<(), String> {
+    let updater = app
+        .updater()
+        .map_err(|e| format!("Actualizador no disponible: {e}"))?;
+    let Some(update) = updater
+        .check()
+        .await
+        .map_err(|e| format!("Error buscando actualización: {e}"))?
+    else {
+        return Err("Ya tienes la última versión instalada.".to_string());
+    };
+
+    // Detener procesos sidecar antes de instalar para evitar archivos bloqueados en Windows
+    mgr.stop_all();
+
+    update
+        .download_and_install(|_, _| {}, || {})
+        .await
+        .map_err(|e| format!("Error instalando actualización: {e}"))?;
+
+    app.restart();
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let initial_cfg = load_config();
@@ -67,6 +121,8 @@ pub fn run() {
     let manager_for_exit = manager.clone();
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(manager)
         .invoke_handler(tauri::generate_handler![
             get_services_state,
@@ -78,16 +134,25 @@ pub fn run() {
             get_config,
             update_config,
             sync_hf_db,
+            get_app_version,
+            check_for_updates,
+            install_update,
         ])
         .setup(move |app| {
-            // Arrancar servicios automáticos en segundo plano
-            let _ = manager_for_setup.start_service("viewer");
-            if initial_cfg.iusgraph_mcp_autostart {
-                let _ = manager_for_setup.start_service("iusgraph_mcp");
-            }
-            if initial_cfg.spij_mcp_autostart {
-                let _ = manager_for_setup.start_service("spij_mcp");
-            }
+            // Verificar/descargar iusgraph.db si falta y arrancar servicios en segundo plano
+            let mgr_bg = manager_for_setup.clone();
+            let cfg_bg = initial_cfg.clone();
+            std::thread::spawn(move || {
+                if mgr_bg.ensure_db_ready().is_ok() {
+                    let _ = mgr_bg.start_service("viewer");
+                    if cfg_bg.iusgraph_mcp_autostart {
+                        let _ = mgr_bg.start_service("iusgraph_mcp");
+                    }
+                }
+                if cfg_bg.spij_mcp_autostart {
+                    let _ = mgr_bg.start_service("spij_mcp");
+                }
+            });
 
             // Construir menú del System Tray
             let show_item = MenuItem::with_id(app, "show", "Abrir IusGraph", true, None::<&str>)?;
