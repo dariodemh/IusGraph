@@ -683,6 +683,7 @@ def create_mcp_server(
     proposals_dir: Path | None = None,
     vault_dir: Path | None = None,
     store: Any = None,
+    enviar: Any = None,
 ):
     try:
         from mcp.server.mcpserver import MCPServer as _ServerClass
@@ -701,7 +702,11 @@ def create_mcp_server(
     staging_dir = proposals_dir if proposals_dir is not None else Path("proposals")
     vault = vault_dir if vault_dir is not None else Path("vault")
     store = store or LocalStore()
-    rev = Revisiones(vault, staging_dir, store)
+    if enviar is None:
+        from .buzon import desde_entorno
+
+        enviar = desde_entorno()
+    rev = Revisiones(vault, staging_dir, store, enviar=enviar)
     try:
         mcp = _ServerClass("iusgraph", instructions=INSTRUCCIONES_SERVIDOR)
     except TypeError:
@@ -1034,7 +1039,7 @@ def create_mcp_server(
         cambios_solicitados: str | None = None,
         revisor: str | None = None,
     ) -> dict[str, Any]:
-        """Confirma una revisión preparada. decision: aprobar | aprobar_con_cambios | rechazar | diferir. respuesta_observaciones (OBLIGATORIO, tras preguntar al usuario): con_observaciones | sin_observaciones | diferido. observaciones=[{target_id, tipo, texto_usuario, visibilidad?, fragmento?, accion_solicitada?}] con las palabras literales del usuario."""
+        """Confirma una revisión preparada. decision: aprobar | aprobar_con_cambios | rechazar | diferir. respuesta_observaciones (OBLIGATORIO, tras preguntar al usuario): con_observaciones | sin_observaciones | diferido. observaciones=[{target_id, tipo, texto_usuario, visibilidad?, fragmento?, accion_solicitada?}] con las palabras literales del usuario. Fuera del repositorio (app de escritorio, servidor global) aprobar no escribe en disco: los cambios se envían como propuesta (pull request) y entran a la base cuando el mantenedor la aprueba; díselo al usuario con el enlace de `propuesta_enviada`."""
         return rev.confirmar(revision_id, decision, respuesta_observaciones, observaciones=observaciones,
                              cambios_solicitados=cambios_solicitados, revisor=revisor)
 

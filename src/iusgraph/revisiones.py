@@ -39,10 +39,13 @@ def _ahora() -> datetime:
 
 
 class Revisiones:
-    def __init__(self, vault_dir: Path, proposals_dir: Path, store: LocalStore | None = None):
+    def __init__(self, vault_dir: Path, proposals_dir: Path, store: LocalStore | None = None, enviar: Any = None):
         self.vault_dir = Path(vault_dir)
         self.proposals_dir = Path(proposals_dir)
         self.store = store or LocalStore()
+        # Si hay `enviar` (ver buzon.py), aprobar no escribe en disco: los archivos se envían como pull request.
+        self.enviar = enviar
+        self._remoto = False
 
     # ----------------------------------------------------------------------------------------------------------
     def preparar(
@@ -105,6 +108,9 @@ class Revisiones:
         revisor: str | None = None,
         canal: str = "mcp_dos_pasos",
     ) -> dict[str, Any]:
+        if self.enviar is not None:
+            return self._confirmar_por_buzon(revision_id, decision, respuesta_observaciones, observaciones,
+                                             cambios_solicitados, revisor, canal)
         observaciones = observaciones or []
         path = self.store.pendientes_dir / f"{revision_id}.json"
         if not path.exists():
@@ -205,6 +211,64 @@ class Revisiones:
                 "nota": "Recompila (iusgraph compile) para que los cambios del vault se reflejen en iusgraph.db." if escritos else None}
 
     # ----------------------------------------------------------------------------------------------------------
+    def _confirmar_por_buzon(self, revision_id, decision, respuesta_observaciones, observaciones, cambios_solicitados,
+                             revisor, canal) -> dict[str, Any]:
+        """Ejecuta la revisión sobre una carpeta temporal y envía lo que resulte como pull request (ver buzon.py)."""
+        import shutil
+        import tempfile
+
+        from .buzon import EnvioFallido, guardar_en_bandeja, reintentar_bandeja
+
+        path = self.store.pendientes_dir / f"{revision_id}.json"
+        rev = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        tmp = Path(tempfile.mkdtemp(prefix="iusgraph-buzon-"))
+        try:
+            sub = Revisiones(tmp / "vault", tmp / "proposals", self.store)
+            sub._remoto = True
+            res = sub.confirmar(revision_id, decision, respuesta_observaciones, observaciones=observaciones,
+                                cambios_solicitados=cambios_solicitados, revisor=revisor, canal=canal)
+            if not res.get("ok"):
+                return res
+            archivos = {p.relative_to(tmp).as_posix(): p.read_text(encoding="utf-8")
+                        for p in sorted(tmp.rglob("*")) if p.is_file()}
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+        res["archivos_escritos"] = []
+        res["nota"] = None
+        res["propuestas_creadas"] = [r for r in archivos if r.startswith("proposals/")]
+        if not archivos:
+            return res
+        titulo = f"Propuesta ({rev.get('proceso', 'revision')}): {rev.get('resumen', revision_id)}"[:200]
+        cuerpo = "\n".join([
+            f"**Revisión:** `{revision_id}`",
+            f"**Decisión:** {decision} · **Observaciones:** {respuesta_observaciones}",
+            f"**Revisor:** {revisor or 'sin indicar'}",
+            "",
+            rev.get("resumen", ""),
+            "",
+            "**Archivos:**",
+            *[f"- `{r}`" for r in archivos],
+            "",
+            "Enviada automáticamente por el MCP de IusGraph. Al fusionar, la CI compila la base y la publica en Hugging Face.",
+        ])
+        res["archivos_propuestos"] = list(archivos)
+        previos = reintentar_bandeja(self.enviar)
+        if previos:
+            res["reenviadas"] = previos
+        try:
+            res["propuesta_enviada"] = self.enviar(archivos, titulo, cuerpo)
+            res["nota"] = ("Enviada como propuesta (pull request). Se incorporará a la base para todos cuando el "
+                           "mantenedor la apruebe; hasta entonces no aparece en las consultas.")
+        except ValueError as e:
+            res["propuesta_enviada"] = {"enviada": False, "error": str(e)}
+            res["nota"] = "La propuesta no se pudo enviar porque no es válida."
+        except EnvioFallido as e:
+            guardar_en_bandeja({"id": revision_id, "archivos": archivos, "titulo": titulo, "cuerpo": cuerpo})
+            res["propuesta_enviada"] = {"enviada": False, "error": str(e), "en_bandeja_de_salida": True}
+            res["nota"] = "No se pudo enviar ahora; quedó en la bandeja de salida y se reenviará en el próximo envío."
+        return res
+
     def _escribir_json(self, nombre: str, payload: dict[str, Any]) -> str:
         self.proposals_dir.mkdir(parents=True, exist_ok=True)
         p = self.proposals_dir / f"{nombre}.json"
@@ -233,6 +297,8 @@ class Revisiones:
 
     def _ejecutar(self, acc: dict[str, Any], solo_proposals: bool) -> str:
         tipo = acc["tipo"]
+        if self._remoto and tipo == "lote_aristas":
+            solo_proposals = True  # fusionar exige el archivo del repo: va como propuesta y se aplica al revisar el PR
         if tipo == "propuesta":
             reg = acc["registro"]
             return self._escribir_json(reg["proposal_id"], reg)
@@ -242,7 +308,7 @@ class Revisiones:
             else:
                 destino = self.vault_dir / acc["ruta"]
                 actual = destino.read_text(encoding="utf-8") if destino.exists() else None
-                if acc.get("base_contenido_hash") is not None and _h(actual) != acc["base_contenido_hash"]:
+                if not self._remoto and acc.get("base_contenido_hash") is not None and _h(actual) != acc["base_contenido_hash"]:
                     destino = self.proposals_dir / "vault" / (acc["ruta"] + ".conflicto")
             destino.parent.mkdir(parents=True, exist_ok=True)
             destino.write_text(acc["contenido"], encoding="utf-8")

@@ -360,6 +360,9 @@ impl ServiceManager {
                 ];
                 // Sin relay: para clientes web se usa el servidor global (GLOBAL_MCP_URL).
                 let mut c = self.build_engine_command(&cfg, &args);
+                // Lo que el usuario aprueba se envía como propuesta (pull request) al repo vía el buzón del servidor global.
+                c.env("IUSGRAPH_ESCRITURA", "propuestas");
+                c.env("IUSGRAPH_BUZON_URL", crate::config::BUZON_PROPUESTAS_URL);
                 if !cfg.bcn_api_key.trim().is_empty() {
                     c.env("IUSGRAPH_BCN_API_KEY", cfg.bcn_api_key.trim());
                 }

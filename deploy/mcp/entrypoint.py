@@ -60,12 +60,63 @@ def _refresh_loop() -> None:
             print(f"[iusgraph-mcp] Error refrescando DB: {exc}", file=sys.stderr, flush=True)
 
 
+# ---------------------------------------------------------------- buzón de propuestas (POST /propuestas)
+_LIMITE_POR_HORA = int(os.environ.get("IUSGRAPH_BUZON_LIMITE_HORA", "20"))
+_envios: dict[str, list[float]] = {}
+
+
+def _permitido(ip: str) -> bool:
+    ahora = time.time()
+    recientes = [t for t in _envios.get(ip, []) if ahora - t < 3600]
+    if len(recientes) >= _LIMITE_POR_HORA:
+        _envios[ip] = recientes
+        return False
+    _envios[ip] = recientes + [ahora]
+    return True
+
+
+def _registrar_buzon(server) -> None:
+    """Recibe paquetes de propuestas de las apps de escritorio y los convierte en pull requests."""
+    from starlette.requests import Request
+    from starlette.responses import JSONResponse
+
+    from iusgraph.buzon import REPO_POR_DEFECTO, EnvioFallido, crear_pull_request
+
+    @server.custom_route("/propuestas", methods=["POST"])
+    async def propuestas(request: Request):
+        token = os.environ.get("IUSGRAPH_GITHUB_TOKEN", "").strip()
+        if not token:
+            return JSONResponse({"error": "El buzón de propuestas no está configurado en el servidor."}, status_code=503)
+        ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "?")).split(",")[0].strip()
+        if not _permitido(ip):
+            return JSONResponse({"error": "Demasiadas propuestas en la última hora; intenta más tarde."}, status_code=429)
+        try:
+            datos = await request.json()
+            archivos, titulo, cuerpo = datos["archivos"], str(datos["titulo"]), str(datos.get("cuerpo", ""))
+            if not isinstance(archivos, dict):
+                raise ValueError("archivos debe ser un objeto {ruta: contenido}.")
+        except (ValueError, KeyError, TypeError) as e:
+            return JSONResponse({"error": f"Paquete inválido: {e}"}, status_code=400)
+        repo = os.environ.get("IUSGRAPH_GITHUB_REPO", "").strip() or REPO_POR_DEFECTO
+        import anyio
+
+        try:
+            res = await anyio.to_thread.run_sync(lambda: crear_pull_request(archivos, titulo, cuerpo, token=token, repo=repo))
+        except ValueError as e:
+            return JSONResponse({"error": str(e)}, status_code=400)
+        except EnvioFallido as e:
+            print(f"[iusgraph-mcp] Buzón: {e}", file=sys.stderr, flush=True)
+            return JSONResponse({"error": "No se pudo crear el pull request en GitHub."}, status_code=502)
+        return JSONResponse(res)
+
+
 def main() -> None:
     sync_db(force=not DB_PATH.exists())
     if REFRESH_SECONDS > 0:
         threading.Thread(target=_refresh_loop, daemon=True).start()
 
     server = create_mcp_server(DB_PATH)
+    _registrar_buzon(server)
     print(f"[iusgraph-mcp] Sirviendo Streamable HTTP público en http://{HOST}:{PORT}/mcp", file=sys.stderr, flush=True)
     server.run(transport="streamable-http", host=HOST, port=PORT)
 

@@ -2,6 +2,9 @@ use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
 
+/// Buzón del servidor global que convierte las propuestas aprobadas en pull requests al repo.
+pub const BUZON_PROPUESTAS_URL: &str = "https://mcp.iusgraph.dariomorales.com/propuestas";
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct DesktopConfig {

@@ -12,6 +12,8 @@ ENV PORT=80
 ENV HOST=0.0.0.0
 ENV IUSGRAPH_DB_PATH=/data/iusgraph.db
 ENV IUSGRAPH_REFRESH_SECONDS=3600
+# Aprobar no escribe en el contenedor: se envía como pull request (requiere IUSGRAPH_GITHUB_TOKEN).
+ENV IUSGRAPH_ESCRITURA=propuestas
 
 EXPOSE 80
 
