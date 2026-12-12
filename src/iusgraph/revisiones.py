@@ -202,7 +202,7 @@ class Revisiones:
         )
         path.unlink()
         return {"ok": True, "revision_id": revision_id, "decision": decision, **resultado,
-                "nota": "Recompila (lexgraph compile) para que los cambios del vault se reflejen en lexgraph.db." if escritos else None}
+                "nota": "Recompila (iusgraph compile) para que los cambios del vault se reflejen en iusgraph.db." if escritos else None}
 
     # ----------------------------------------------------------------------------------------------------------
     def _escribir_json(self, nombre: str, payload: dict[str, Any]) -> str:

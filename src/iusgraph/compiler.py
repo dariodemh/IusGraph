@@ -7,7 +7,7 @@ v0.3: además de las entidades del vault, calcula tablas DERIVADAS (reproducible
 - índice de citas jurisprudenciales (`jur_citas`) y continuidad interpretativa (`jur_continuidad`),
 - alertas de vigencia de las páginas wiki (`wiki_alertas`) y estado de anclaje de observaciones públicas.
 
-Las observaciones LOCALES nunca pasan por aquí (viven en `~/.lexgraph/lexgraph.local.db`).
+Las observaciones LOCALES nunca pasan por aquí (viven en `~/.iusgraph/iusgraph.local.db`).
 """
 
 from __future__ import annotations
@@ -492,11 +492,11 @@ def compile_vault(vault_dir: Path, dist_dir: Path) -> dict[str, int]:
     dataset_dir = dist_dir / "dataset"
     for name in TABLAS_DATASET:
         _write_jsonl_and_parquet(tablas[name], dataset_dir, name)
-    return poblar_db(dist_dir / "lexgraph.db", tablas)
+    return poblar_db(dist_dir / "iusgraph.db", tablas)
 
 
 def compile_parquet_to_sqlite(parquet_dir: Path, db_path: Path) -> dict[str, int]:
-    """Reconstruye `lexgraph.db` (SQLite + FTS5) directamente desde tablas Parquet (ej. descargadas de Hugging Face)."""
+    """Reconstruye `iusgraph.db` (SQLite + FTS5) directamente desde tablas Parquet (ej. descargadas de Hugging Face)."""
     if pq is None:
         raise RuntimeError("Se requiere 'pyarrow' para reconstruir SQLite desde Parquet.")
 

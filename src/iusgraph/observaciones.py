@@ -1,6 +1,6 @@
 """Observaciones humanas (pilar 4): entidades propias, append-only, ancladas por linaje.
 
-- Locales (privadas): `$LEXGRAPH_HOME/observaciones/` (por defecto `~/.lexgraph/`), indexadas en `lexgraph.local.db`.
+- Locales (privadas): `$IUSGRAPH_HOME/observaciones/` (por defecto `~/.iusgraph/`), indexadas en `iusgraph.local.db`.
   Nunca se compilan a `dist/`, Parquet ni al visor.
 - Públicas: `vault/observaciones/`, solo vía `proposals/` + PR (las carga el parser del vault como `entity_type: observacion`).
 
@@ -43,12 +43,12 @@ def nuevo_ulid() -> str:
     return "".join(reversed(out))
 
 
-def lexgraph_home() -> Path:
-    return Path(os.environ.get("LEXGRAPH_HOME") or (Path.home() / ".lexgraph"))
+def iusgraph_home() -> Path:
+    return Path(os.environ.get("IUSGRAPH_HOME") or (Path.home() / ".iusgraph"))
 
 
 def autor_por_defecto() -> str:
-    return os.environ.get("LEXGRAPH_AUTOR") or "usuario-local"
+    return os.environ.get("IUSGRAPH_AUTOR") or "usuario-local"
 
 
 def target_slug(target_id: str) -> str:
@@ -255,10 +255,10 @@ class LocalStore:
     """Almacén privado del usuario: observaciones locales, revisiones (auditoría HITL) y revisiones pendientes."""
 
     def __init__(self, home: Path | None = None):
-        self.home = Path(home) if home else lexgraph_home()
+        self.home = Path(home) if home else iusgraph_home()
         self.obs_dir = self.home / "observaciones"
         self.pendientes_dir = self.home / "revisiones_pendientes"
-        self.db_path = self.home / "lexgraph.local.db"
+        self.db_path = self.home / "iusgraph.local.db"
 
     def _conn(self) -> sqlite3.Connection:
         self.home.mkdir(parents=True, exist_ok=True)
@@ -348,7 +348,7 @@ _PATRONES_SENSIBLES = [
 
 def chequear_confidencialidad(texto: str, home: Path | None = None) -> list[dict[str, str]]:
     hallazgos = [{"tipo": t, "fragmento": m.group(0)} for t, rx in _PATRONES_SENSIBLES for m in rx.finditer(texto)]
-    lista = (Path(home) if home else lexgraph_home()) / "confidencial.txt"
+    lista = (Path(home) if home else iusgraph_home()) / "confidencial.txt"
     if lista.exists():
         for nombre in (l.strip() for l in lista.read_text(encoding="utf-8").splitlines()):
             if nombre and not nombre.startswith("#") and nombre.lower() in texto.lower():

@@ -1,4 +1,4 @@
-# LexGraph v0.3 — Arquitectura: Wiki viva, relaciones intra-norma, jurisprudencia y observaciones humanas
+# IusGraph v0.3 — Arquitectura: Wiki viva, relaciones intra-norma, jurisprudencia y observaciones humanas
 
 > Estado: **aprobado; Fase 0 + MVP implementados** (2026-12-12). Base: v0.2.0 (`8871604`) → v0.3.0.
 > Alcance: los 4 pilares (wiki, intra-norma, jurisprudencia, HITL/observaciones) y los cambios de modelo que comparten.
@@ -273,7 +273,7 @@ CREATE VIRTUAL TABLE wiki_fts USING fts5(id UNINDEXED, titulo, alias, contenido_
 ### 1.6 Observaciones
 
 ```yaml
-# Local:   ~/.lexgraph/observaciones/<target-slug>/<obs-id>.md   (o $LEXGRAPH_HOME/observaciones; fuera del repo)
+# Local:   ~/.iusgraph/observaciones/<target-slug>/<obs-id>.md   (o $IUSGRAPH_HOME/observaciones; fuera del repo)
 # Pública: vault/observaciones/<target-slug>/<obs-id>.md       (solo vía proposals/ + PR)
 ---
 entity_type: observacion
@@ -308,7 +308,7 @@ En la práctica, la SBS sostiene que puede tipificar por reglamento al amparo de
 ```
 
 ```sql
--- Se crea en lexgraph.db (públicas) y en lexgraph.local.db (locales); el MCP hace ATTACH de la local.
+-- Se crea en iusgraph.db (públicas) y en iusgraph.local.db (locales); el MCP hace ATTACH de la local.
 CREATE TABLE observaciones (
   id TEXT PRIMARY KEY, target_id TEXT, target_tipo TEXT, linaje_id TEXT, target_fragmento TEXT,
   target_hash TEXT, tipo TEXT, autor TEXT, fecha TEXT, vigente INTEGER, visibilidad TEXT, origen TEXT,
@@ -319,7 +319,7 @@ CREATE TABLE observaciones (
 CREATE INDEX idx_obs_target ON observaciones(target_id);
 CREATE INDEX idx_obs_linaje ON observaciones(linaje_id);
 
-CREATE TABLE revisiones (       -- auditoría HITL; las locales van en lexgraph.local.db
+CREATE TABLE revisiones (       -- auditoría HITL; las locales van en iusgraph.local.db
   id TEXT PRIMARY KEY, proceso TEXT, objetos_json TEXT, preparado_en TEXT, confirmado_en TEXT,
   revisor TEXT, decision TEXT,  -- aprobar | rechazar | aprobar_con_cambios | diferir
   respuesta_observaciones TEXT, -- con_observaciones | sin_observaciones | diferido
@@ -335,11 +335,11 @@ CREATE TABLE revisiones (       -- auditoría HITL; las locales van en lexgraph.
 |-----------|:--:|:--:|:--:|:--:|:--:|
 | `vault/` (git) | ✅ | ✅ | ✅ | ❌ | ❌ (resumen en la propuesta) |
 | `dist/dataset/*.parquet` (HF) | ✅ | ✅ | ✅ (`observaciones.parquet` separado) | ❌ | ❌ |
-| `dist/lexgraph.db` | ✅ | ✅ | ✅ | ❌ | ❌ |
-| `~/.lexgraph/lexgraph.local.db` | — | — | — | ✅ | ✅ |
+| `dist/iusgraph.db` | ✅ | ✅ | ✅ | ❌ | ❌ |
+| `~/.iusgraph/iusgraph.local.db` | — | — | — | ✅ | ✅ |
 | Visor estático web | ✅ | ✅ | ✅ (panel aparte, nunca mezclado con el texto) | ❌ | ❌ |
 
-Control de CI: el job de publicación falla si cualquier fila de `dist/` tiene `visibilidad = 'local'` o si existe la ruta `~/.lexgraph` dentro del árbol del repo.
+Control de CI: el job de publicación falla si cualquier fila de `dist/` tiene `visibilidad = 'local'` o si existe la ruta `~/.iusgraph` dentro del árbol del repo.
 
 ---
 
@@ -354,7 +354,7 @@ Control de CI: el job de publicación falla si cualquier fila de `dist/` tiene `
 
 ### 2.2 Gramática determinista (parser)
 
-Arquitectura del extractor en `src/lexgraph_pe/intra/`:
+Arquitectura del extractor en `src/iusgraph/intra/`:
 
 ```
 texto oficial ─► limpieza (separa notas editoriales SPIJ/SUIN, marca bloques citados)
@@ -564,41 +564,41 @@ cliente PREGUNTA por observaciones ─► confirmar_revision(…, respuesta_obse
                                     ─► escribe vault/wiki/<slug>.md (o proposals/wiki/ si es para PR)
 ```
 
-`consultar_concepto` **nunca** escribe. Si `permitir_fuentes_externas=true`, puede traer normas faltantes vía conectores a una **caché efímera** (`~/.lexgraph/cache/`) para responder. Esas normas salen marcadas `origen: fuente_externa_no_ingestada`, y la respuesta sugiere `ingesta_preparar` para persistirlas, también bajo HITL.
+`consultar_concepto` **nunca** escribe. Si `permitir_fuentes_externas=true`, puede traer normas faltantes vía conectores a una **caché efímera** (`~/.iusgraph/cache/`) para responder. Esas normas salen marcadas `origen: fuente_externa_no_ingestada`, y la respuesta sugiere `ingesta_preparar` para persistirlas, también bajo HITL.
 
 ### 4.2 Estructura del archivo y preservación
 
 Las secciones se delimitan con comentarios HTML, que Obsidian no muestra:
 
 ```markdown
-<!-- lexgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:a1…" -->
+<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:a1…" -->
 ## Marco normativo vigente (al 2026-12-12)
 - [[pe-ley-26702/art-9|Art. 9 Ley 26702]] — `pe/ley/26702/art/9@1996-12-10` · libertad de tasas en el sistema financiero
 - [[pe-cc-1984/art-1243|Art. 1243 Código Civil]] — `pe/cc/1984/art/1243@1984-11-14` · tasa máxima fuera del sistema financiero
-<!-- /lexgraph:section -->
+<!-- /iusgraph:section -->
 
-<!-- lexgraph:section id="evolucion" managed="true" origen="parser" hash="…" -->
+<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="…" -->
 ## Evolución normativa
 | Fecha | Hito | ID |
-<!-- /lexgraph:section -->
+<!-- /iusgraph:section -->
 
-<!-- lexgraph:section id="sintesis" managed="true" origen="llm" hash="…" -->
+<!-- iusgraph:section id="sintesis" managed="true" origen="llm" hash="…" -->
 ## Síntesis
 …prosa del cliente LLM; las citas literales van en bloque `> [!cita] pe/…@…` y se validan…
-<!-- /lexgraph:section -->
+<!-- /iusgraph:section -->
 
-<!-- lexgraph:section id="jurisprudencia" managed="true" origen="parser" hash="…" -->
-<!-- lexgraph:section id="antinomias" managed="true" origen="parser" hash="…" -->
+<!-- iusgraph:section id="jurisprudencia" managed="true" origen="parser" hash="…" -->
+<!-- iusgraph:section id="antinomias" managed="true" origen="parser" hash="…" -->
 
-<!-- lexgraph:section id="observaciones" managed="render" hash="…" -->
+<!-- iusgraph:section id="observaciones" managed="render" hash="…" -->
 ## Observaciones
 (render de las entidades `observacion` con target en esta wiki o en sus dependencias; la fuente de verdad son los archivos de observación)
-<!-- /lexgraph:section -->
+<!-- /iusgraph:section -->
 
-<!-- lexgraph:section id="notas-libres" managed="false" -->
+<!-- iusgraph:section id="notas-libres" managed="false" -->
 ## Notas del autor
 (texto humano libre: el writer JAMÁS lo toca)
-<!-- /lexgraph:section -->
+<!-- /iusgraph:section -->
 ```
 
 **Reglas del writer (`wiki/writer.py`):**
@@ -620,7 +620,7 @@ Al compilar, para cada wiki y cada dependencia se generan alertas en `wiki_alert
 - `nueva_jurisprudencia`, `precedente_apartado`, `nueva_antinomia`.
 - `observacion_alerta_vigencia`: hay una observación `alerta_vigencia` vigente sobre una dependencia.
 
-`estado_calculado = 'requiere_revision'` si hay alertas. Esto ocurre **en la base compilada** y no modifica el `.md`, porque compilar no debe escribir en `vault/`. `lexgraph wiki check --marcar` sí escribe `estado: requiere_revision` en el frontmatter, como acción explícita y versionada en git. El visor y el MCP muestran `estado_calculado`.
+`estado_calculado = 'requiere_revision'` si hay alertas. Esto ocurre **en la base compilada** y no modifica el `.md`, porque compilar no debe escribir en `vault/`. `iusgraph wiki check --marcar` sí escribe `estado: requiere_revision` en el frontmatter, como acción explícita y versionada en git. El visor y el MCP muestran `estado_calculado`.
 
 Para que sea incremental, `compiler.py` mantiene `dist/.estado_compilacion.json` con `{target_id: hash}` de la compilación anterior y solo recalcula alertas para wikis cuyas dependencias cambiaron. Con el volumen actual del vault esto es optimización; se vuelve necesario con corpus completos.
 
@@ -691,7 +691,7 @@ Reglas del servidor:
 
 - Rechaza si falta `respuesta_observaciones`, si es `con_observaciones` con lista vacía, o si es `sin_observaciones` con lista no vacía.
 - `diferido` permite persistir en `proposals/` (no en `vault/`) y deja la revisión en `listar_revisiones_pendientes`.
-- Las revisiones preparadas se guardan en `~/.lexgraph/revisiones_pendientes/<id>.json`, sobreviven a reinicios y expiran.
+- Las revisiones preparadas se guardan en `~/.iusgraph/revisiones_pendientes/<id>.json`, sobreviven a reinicios y expiran.
 - Las `observaciones` se crean **antes** de aplicar los cambios y quedan enlazadas con `proceso_id = revision_id`. Si una observación es `correccion_grafo` con `accion_solicitada`, el servidor genera además la propuesta o supresión correspondiente para el mantenedor.
 
 ### 5.3 Elicitation MCP (cuando el cliente la soporta)
@@ -711,11 +711,11 @@ Con elicitation, la respuesta llega del humano sin intermediación del LLM: es e
 
 ### 5.4 Chequeo de confidencialidad al publicar observaciones
 
-`observacion_publicar_preparar` corre heurísticas deterministas (RUC/DNI/NIT, correos, números de expediente de casos no publicados, nombres que coinciden con una lista local de clientes en `~/.lexgraph/confidencial.txt`) y devuelve los hallazgos como `puntos_de_revision`. No bloquea, porque el humano decide, pero obliga a que el humano lo vea.
+`observacion_publicar_preparar` corre heurísticas deterministas (RUC/DNI/NIT, correos, números de expediente de casos no publicados, nombres que coinciden con una lista local de clientes en `~/.iusgraph/confidencial.txt`) y devuelve los hallazgos como `puntos_de_revision`. No bloquea, porque el humano decide, pero obliga a que el humano lo vea.
 
 ### 5.5 Pipeline CLI (mismo contrato)
 
-`lexgraph ingest …`, `lexgraph intra extract …` y `lexgraph jur ingest …` terminan con el mismo resumen, los mismos `puntos_de_revision` y la misma pregunta interactiva. Con `--no-interactive` (CI), la revisión queda `diferido` y los cambios van solo a `proposals/`. Nunca se escribe en `vault/` sin una respuesta explícita.
+`iusgraph ingest …`, `iusgraph intra extract …` y `iusgraph jur ingest …` terminan con el mismo resumen, los mismos `puntos_de_revision` y la misma pregunta interactiva. Con `--no-interactive` (CI), la revisión queda `diferido` y los cambios van solo a `proposals/`. Nunca se escribe en `vault/` sin una respuesta explícita.
 
 ---
 
@@ -725,7 +725,7 @@ Con elicitation, la respuesta llega del humano sin intermediación del LLM: es e
 
 1. **Append-only.** Editar una observación crea otra con `sustituye_a` y pone `vigente: false` en la anterior. Borrar es `vigente: false`; el archivo no se elimina.
 2. **Fuera de los archivos regenerables.** Ninguna rutina de ingesta, aplicación de propuestas ni wiki escribe en `observaciones/`. `aplicar_propuesta(tipo="articulo")`, que hoy sobrescribe el `.md` del artículo, puede seguir haciéndolo sin riesgo.
-3. **Anclaje por linaje.** Cuando llega una versión nueva del target, la observación sigue visible con `estado_anclaje: target_actualizado` y la indicación "escrita sobre la versión de {fecha}". Si el target desaparece (por ejemplo, una arista derivada que el parser ya no produce), queda `target_eliminado` y aparece en el reporte `lexgraph obs huerfanas`. **Nunca** se descarta en silencio.
+3. **Anclaje por linaje.** Cuando llega una versión nueva del target, la observación sigue visible con `estado_anclaje: target_actualizado` y la indicación "escrita sobre la versión de {fecha}". Si el target desaparece (por ejemplo, una arista derivada que el parser ya no produce), queda `target_eliminado` y aparece en el reporte `iusgraph obs huerfanas`. **Nunca** se descarta en silencio.
 4. **Palabras del humano.** El cuerpo de la observación es el texto literal del usuario. Si el LLM lo estructuró, lo hace en `resumen_llm`, aparte.
 5. **Sin LLM en la autoría.** Una observación con `nivel_confianza: observacion_humana` solo se crea a través de `confirmar_revision`, `observacion_preparar` o la CLI interactiva, siempre con texto del usuario.
 
@@ -733,10 +733,10 @@ Con elicitation, la respuesta llega del humano sin intermediación del LLM: es e
 
 | | Local | Pública |
 |---|---|---|
-| Ubicación | `~/.lexgraph/observaciones/` (configurable; nunca dentro del repo) | `vault/observaciones/` |
+| Ubicación | `~/.iusgraph/observaciones/` (configurable; nunca dentro del repo) | `vault/observaciones/` |
 | Entrada | `observacion_preparar` / `confirmar_revision` | `proposals/prop-observacion-*.json` → PR → `aplicar_propuesta` |
 | `origen` | `usuario_local` | `propuesta_comunitaria` (o `usuario_local` promovida, con `deriva_de`) |
-| Compilación | `lexgraph.local.db` | `lexgraph.db`, `observaciones.parquet`, visor |
+| Compilación | `iusgraph.local.db` | `iusgraph.db`, `observaciones.parquet`, visor |
 | Precedencia en el MCP | se muestran primero, con la etiqueta "tu nota" | se muestran después, con el autor y el PR |
 | Conflicto | si una pública contradice una local, se muestran ambas; no hay fusión automática | — |
 
@@ -751,7 +751,7 @@ Con elicitation, la respuesta llega del humano sin intermediación del LLM: es e
 - `linaje_id`, `ruta_estructural`, `orden_documento`, `hash_contenido`, `causa_version`, `notas_editoriales` en el parser, el validador y el compilador. Migración del vault actual: generar linajes; cerrar `247@2019` y `248@2019`; reanclar `tc-02050-2002` a `230@2001-10-11` (crear esa versión original si falta).
 - `observacion_humana` en `NIVELES_CONFIANZA` + reglas del validador.
 - Limpiador de texto: separar las notas editoriales de SPIJ y marcar los bloques citados de disposiciones modificatorias (corrige el falso corte de `segmentar_articulos`).
-- Tablas `revisiones` y `lexgraph.local.db` + `ATTACH` en el MCP.
+- Tablas `revisiones` y `iusgraph.local.db` + `ATTACH` en el MCP.
 - **Golden set** en `tests/golden/intra/` con fragmentos reales: LPAG (TP, 247/248 frente a 229/230, numerales decimales), Ley 26702, Ley 29733 + su reglamento (alias "la Ley"), un DL con disposiciones modificatorias citadas, y un fragmento del DUR 2555 para el formato colombiano.
 
 ### Fase 1 — MVP (~3–4 semanas)
@@ -761,7 +761,7 @@ Orden elegido: HITL primero, porque los otros tres pilares dependen de `confirma
 1. **HITL y observaciones locales:** `*_preparar` + `confirmar_revision` envolviendo los `proponer_*` existentes; `observacion_preparar`, `listar_observaciones`; observaciones en la salida de `obtener_contexto_articulo`; pregunta interactiva al final de la CLI.
 2. **Intra-norma determinista (solo PE):** reglas R-ABS, R-FRAG, R-RANGO, R-DEIX, R-ESTR, R-DISP, R-TP, R-ALIAS y el lexicón de 2.2; aristas derivadas al compilar; supresiones en `vault/aristas/intra/`; `referencias_no_resueltas`; tabla `definiciones`.
 3. **Expansión de contexto:** `expandir="esencial"` (P1–P5) con `completitud`.
-4. **Wiki v1:** `consultar_concepto` (sin conectores externos), `wiki_preparar` con esqueleto determinista y síntesis del cliente, writer con marcadores y hashes, alertas al compilar, `lexgraph wiki check`.
+4. **Wiki v1:** `consultar_concepto` (sin conectores externos), `wiki_preparar` con esqueleto determinista y síntesis del cliente, writer con marcadores y hashes, alertas al compilar, `iusgraph wiki check`.
 
 **Criterios de aceptación del MVP:**
 
@@ -790,7 +790,7 @@ Orden elegido: HITL primero, porque los otros tres pilares dependen de `confirma
 
 ### Fase 4 — Evolución
 
-- Tiempo de transacción explícito (`registrado_desde` o `registrado_hasta`, derivados de `git log` al compilar) para consultas del tipo "¿qué sabía LexGraph el día X sobre la vigencia el día Y?". Hoy el modelo es de tiempo válido más `fecha_auditoria_fuente`, que solo aproxima la bitemporalidad.
+- Tiempo de transacción explícito (`registrado_desde` o `registrado_hasta`, derivados de `git log` al compilar) para consultas del tipo "¿qué sabía IusGraph el día X sobre la vigencia el día Y?". Hoy el modelo es de tiempo válido más `fecha_auditoria_fuente`, que solo aproxima la bitemporalidad.
 - Wikis comparadas multi-jurisdicción (reutilizando `EQUIVALENTE_FUNCIONAL`).
 - Métricas de calidad del grafo: tasa de supresiones humanas por regla del parser, que sirve para priorizar mejoras.
 
@@ -817,17 +817,17 @@ Orden elegido: HITL primero, porque los otros tres pilares dependen de `confirma
 ## 9. Archivos afectados (orientativo)
 
 ```
-src/lexgraph_pe/models.py            NIVELES_CONFIANZA, nuevos TIPOS_ARISTA_VALIDOS, ORGANOS_JURISPRUDENCIA, patrones de ID (obs/, wiki/, estr/, prov/)
-src/lexgraph_pe/spij_ingest.py       limpieza (notas, bloques citados), ruta_estructural, orden_documento, hash
-src/lexgraph_pe/intra/               NUEVO: lexer.py, ast.py, resolver.py, lexicon.py, grammars/{pe,co,cl}.py
-src/lexgraph_pe/jurisprudencia/      NUEVO: extract.py, anclaje.py, continuidad.py
-src/lexgraph_pe/wiki/                NUEVO: skeleton.py, writer.py (marcadores/hashes), staleness.py
-src/lexgraph_pe/observaciones.py     NUEVO: almacén local/público, anclaje, huérfanas
-src/lexgraph_pe/revisiones.py        NUEVO: preparar/confirmar, persistencia de pendientes, elicitation
-src/lexgraph_pe/connectors/          NUEVO: base.py (protocolo DocumentoOficial), spij.py, suin.py, bcn.py
-src/lexgraph_pe/compiler.py          tablas nuevas, aristas derivadas, alertas, lexgraph.local.db
-src/lexgraph_pe/mcp_server.py        tools de 5.1/5.2; proponer_* → alias deprecados
-src/lexgraph_pe/validator.py         anclas literales, citas de wiki, nivel observacion_humana, visibilidad
-src/lexgraph_pe/viewer.py            panel de articulado, observaciones públicas, exclusión de locales
+src/iusgraph/models.py            NIVELES_CONFIANZA, nuevos TIPOS_ARISTA_VALIDOS, ORGANOS_JURISPRUDENCIA, patrones de ID (obs/, wiki/, estr/, prov/)
+src/iusgraph/spij_ingest.py       limpieza (notas, bloques citados), ruta_estructural, orden_documento, hash
+src/iusgraph/intra/               NUEVO: lexer.py, ast.py, resolver.py, lexicon.py, grammars/{pe,co,cl}.py
+src/iusgraph/jurisprudencia/      NUEVO: extract.py, anclaje.py, continuidad.py
+src/iusgraph/wiki/                NUEVO: skeleton.py, writer.py (marcadores/hashes), staleness.py
+src/iusgraph/observaciones.py     NUEVO: almacén local/público, anclaje, huérfanas
+src/iusgraph/revisiones.py        NUEVO: preparar/confirmar, persistencia de pendientes, elicitation
+src/iusgraph/connectors/          NUEVO: base.py (protocolo DocumentoOficial), spij.py, suin.py, bcn.py
+src/iusgraph/compiler.py          tablas nuevas, aristas derivadas, alertas, iusgraph.local.db
+src/iusgraph/mcp_server.py        tools de 5.1/5.2; proponer_* → alias deprecados
+src/iusgraph/validator.py         anclas literales, citas de wiki, nivel observacion_humana, visibilidad
+src/iusgraph/viewer.py            panel de articulado, observaciones públicas, exclusión de locales
 tests/golden/                        corpus de casos borde (2.3) con resultados esperados
 ```

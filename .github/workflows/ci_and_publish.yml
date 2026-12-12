@@ -19,16 +19,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev,mcp,hf]"
       - name: Validar integridad del vault
-        run: lexgraph validate
+        run: iusgraph validate
       - name: Ejecutar pruebas
         run: pytest
       - name: Compilar dataset y SQLite
-        run: lexgraph compile
+        run: iusgraph compile
       - name: "Privacidad: dist/ no contiene observaciones locales"
         run: |
           python - <<'PY'
           import glob, sqlite3, sys
-          n = sqlite3.connect("dist/lexgraph.db").execute("SELECT count(*) FROM observaciones WHERE visibilidad = 'local'").fetchone()[0]
+          n = sqlite3.connect("dist/iusgraph.db").execute("SELECT count(*) FROM observaciones WHERE visibilidad = 'local'").fetchone()[0]
           fugas = [f for f in glob.glob("dist/dataset/*.jsonl") if '"visibilidad": "local"' in open(f, encoding="utf-8").read()]
           if n or fugas:
               print(f"Observaciones locales filtradas a dist/: {n} en SQLite, archivos: {fugas}")
@@ -36,7 +36,7 @@ jobs:
           print("OK: sin observaciones locales en dist/")
           PY
       - name: "Wiki: páginas que requieren revisión (informativo)"
-        run: lexgraph wiki check || echo "Hay páginas wiki con alertas de vigencia (ver salida)."
+        run: iusgraph wiki check || echo "Hay páginas wiki con alertas de vigencia (ver salida)."
 
       - name: Publicar en Hugging Face (solo main si existe HF_TOKEN)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.HF_TOKEN != ''

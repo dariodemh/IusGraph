@@ -20,17 +20,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - name: Install LexGraph
+      - name: Install IusGraph
         run: |
           python -m pip install --upgrade pip
           pip install -e .
-      - name: Download latest lexgraph.db from Hugging Face
+      - name: Download latest iusgraph.db from Hugging Face
         run: |
           mkdir -p dist
-          curl -fL "https://huggingface.co/datasets/dariodemh/lexgraph/resolve/main/lexgraph.db" -o dist/lexgraph.db
+          curl -fL "https://huggingface.co/datasets/dariodemh/iusgraph/resolve/main/iusgraph.db" -o dist/iusgraph.db
       - name: Export static brutalist web viewer
         run: |
-          lexgraph export-web --db dist/lexgraph.db --out dist_web --cname lexgraph.dariomorales.com
+          iusgraph export-web --db dist/iusgraph.db --out dist_web --cname iusgraph.dariomorales.com
           cat <<'EOF' > dist_web/.htaccess
           AddDefaultCharset UTF-8
           <IfModule mod_deflate.c>
@@ -47,4 +47,4 @@ jobs:
           publish_branch: web
           publish_dir: ./dist_web
           force_orphan: true
-          commit_message: "chore(web): publish lexgraph.dariomorales.com from HF corpus"
+          commit_message: "chore(web): publish iusgraph.dariomorales.com from HF corpus"

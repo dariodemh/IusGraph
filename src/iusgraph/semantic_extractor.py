@@ -1,4 +1,4 @@
-"""Extractor semántico asistido por LLM para LexGraph (Claude Code CLI + OpenCode Go CLI + Subagente Hydrogen).
+"""Extractor semántico asistido por LLM para IusGraph (Claude Code CLI + OpenCode Go CLI + Subagente Hydrogen).
 
 Reglas de diseño obligatorias (ver `uwu.md`):
 1. Separación estricta parser vs. LLM: el texto oficial y la segmentación de artículos son siempre
@@ -187,7 +187,7 @@ def invoke_opencode_cli(
         # En Windows evita límites de línea de comando adjuntando el contenido largo como archivo.
         if attachment_text is not None:
             with tempfile.NamedTemporaryFile(
-                mode="w", suffix=".txt", prefix="lexgraph_ctx_", delete=False, encoding="utf-8"
+                mode="w", suffix=".txt", prefix="iusgraph_ctx_", delete=False, encoding="utf-8"
             ) as fh:
                 fh.write(attachment_text)
                 tmp_path = Path(fh.name)
@@ -315,7 +315,7 @@ def _default_runner(config: SemanticConfig, profile: str) -> RunnerFn:
         # OpenCode Go CLI: adjunta el prefijo fijo + contexto como archivo temporal.
         combined = f"{system_prefix}\n\n---\n\n{user_payload}"
         return invoke_opencode_cli(
-            "Lee el archivo adjunto con las instrucciones del esquema LexGraph y el documento jurídico. "
+            "Lee el archivo adjunto con las instrucciones del esquema IusGraph y el documento jurídico. "
             "Responde ÚNICAMENTE con el objeto JSON válido solicitado, sin texto adicional ni bloques markdown.",
             model=model,
             config=config,
@@ -349,7 +349,7 @@ def build_cached_taxonomy_prefix(materias: list[dict[str, str]], normas: list[di
     ant_types = ", ".join(sorted(TIPOS_ANTINOMIA))
     ant_crit = ", ".join(sorted(CRITERIOS_ANTINOMIA))
     return (
-        "Eres el extractor semántico de LexGraph (grafo jurídico bitemporal multijurisdicción).\n"
+        "Eres el extractor semántico de IusGraph (grafo jurídico bitemporal multijurisdicción).\n"
         "REGLA ABSOLUTA: nunca inventes IDs que no existan en el catálogo salvo que el texto cite "
         "explícitamente una norma externa en formato canónico (<jur>/<tipo>/<numero>). Nunca reescribas texto oficial.\n\n"
         f"TAXONOMÍA DE MATERIAS DISPONIBLES:\n{mat_lines}\n\n"

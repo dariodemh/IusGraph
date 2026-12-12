@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "lexgraph-pe"
+name = "iusgraph"
 version = "0.3.0"
 description = "Grafo de conocimiento jurídico bitemporal del Derecho Peruano (Obsidian + Hugging Face + MCP)"
 readme = "README.md"
@@ -27,7 +27,7 @@ dev = [
 ]
 
 [project.scripts]
-lexgraph = "lexgraph_pe.cli:main"
+iusgraph = "iusgraph.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

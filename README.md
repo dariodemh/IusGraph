@@ -1,10 +1,10 @@
-# LexGraph
+# IusGraph
 
 Grafo de conocimiento jurídico bitemporal **multijurisdicción** (Perú, Colombia, Chile y marco regional MILA) con tres interfaces sobre una sola fuente de verdad:
 
 1. **Bóveda Markdown (`vault/`):** archivos con YAML frontmatter auditables por humanos (normas, artículos versionados, materias, aristas domésticas y comparadas, antinomias, jurisprudencia y proyectos de ley).
-2. **Dataset público en Hugging Face Hub ([`dariodemh/lexgraph`](https://huggingface.co/datasets/dariodemh/lexgraph)):** corpus completo en Parquet + base SQLite FTS5 precompilada (`lexgraph.db`, 2,129+ artículos oficiales), accesible **sin necesidad de cuenta ni token**.
-3. **Visor Web + App de Escritorio + Servidor MCP local:** explora el grafo en [lexgraph.dariomorales.com](https://lexgraph.dariomorales.com), instala la app de escritorio (Windows/macOS) o conecta tu agente AI vía MCP local para consultar y proponer cambios en `proposals/`.
+2. **Dataset público en Hugging Face Hub ([`dariodemh/iusgraph`](https://huggingface.co/datasets/dariodemh/iusgraph)):** corpus completo en Parquet + base SQLite FTS5 precompilada (`iusgraph.db`, 2,129+ artículos oficiales), accesible **sin necesidad de cuenta ni token**.
+3. **Visor Web + App de Escritorio + Servidor MCP local:** explora el grafo en [iusgraph.dariomorales.com](https://iusgraph.dariomorales.com), instala la app de escritorio (Windows/macOS) o conecta tu agente AI vía MCP local para consultar y proponer cambios en `proposals/`.
 
 ## Licencias
 
@@ -14,30 +14,30 @@ Grafo de conocimiento jurídico bitemporal **multijurisdicción** (Perú, Colomb
 
 ## Cómo acceder al dataset en Hugging Face (público, sin token)
 
-El corpus completo vive en **[huggingface.co/datasets/dariodemh/lexgraph](https://huggingface.co/datasets/dariodemh/lexgraph)**. Cualquier persona o agente puede usarlo directamente sin registrarse:
+El corpus completo vive en **[huggingface.co/datasets/dariodemh/iusgraph](https://huggingface.co/datasets/dariodemh/iusgraph)**. Cualquier persona o agente puede usarlo directamente sin registrarse:
 
 ### Opción 1 — Descarga directa de la base SQLite lista para consultar
 ```bash
-curl -L "https://huggingface.co/datasets/dariodemh/lexgraph/resolve/main/lexgraph.db" -o dist/lexgraph.db
+curl -L "https://huggingface.co/datasets/dariodemh/iusgraph/resolve/main/iusgraph.db" -o dist/iusgraph.db
 ```
 
 ### Opción 2 — Con el script de sincronización incluido
 ```bash
-python scripts/pull_from_hf.py --repo-id dariodemh/lexgraph --out-dir dist
+python scripts/pull_from_hf.py --repo-id dariodemh/iusgraph --out-dir dist
 ```
 
 ### Opción 3 — En Python con `datasets` (Parquet)
 ```python
 from datasets import load_dataset
 
-articulos = load_dataset("dariodemh/lexgraph", data_files="data/articulos.parquet", split="train")
-normas = load_dataset("dariodemh/lexgraph", data_files="data/normas.parquet", split="train")
-aristas = load_dataset("dariodemh/lexgraph", data_files="data/aristas.parquet", split="train")
+articulos = load_dataset("dariodemh/iusgraph", data_files="data/articulos.parquet", split="train")
+normas = load_dataset("dariodemh/iusgraph", data_files="data/normas.parquet", split="train")
+aristas = load_dataset("dariodemh/iusgraph", data_files="data/aristas.parquet", split="train")
 ```
 
 ### Opción 4 — Visor web o instalador de escritorio (sin consola)
-- **Web (cero instalación):** [lexgraph.dariomorales.com](https://lexgraph.dariomorales.com)
-- **Escritorio (Windows `.exe` / macOS `.dmg`):** descarga el último instalador desde [GitHub Releases](https://github.com/dariodemh/LexGraph/releases/latest). Al abrirse descarga y actualiza automáticamente `lexgraph.db` desde Hugging Face.
+- **Web (cero instalación):** [iusgraph.dariomorales.com](https://iusgraph.dariomorales.com)
+- **Escritorio (Windows `.exe` / macOS `.dmg`):** descarga el último instalador desde [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest). Al abrirse descarga y actualiza automáticamente `iusgraph.db` desde Hugging Face.
 
 ## Corpus incluido
 
@@ -53,15 +53,15 @@ source .venv/bin/activate   # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev,mcp,hf]"
 
 # Validar bóveda y compilar base local
-lexgraph validate
-lexgraph compile
+iusgraph validate
+iusgraph compile
 
 # Buscar texto completo (FTS5)
-lexgraph search "secreto bancario"
-lexgraph search "informacion relevante" --jurisdiccion co
+iusgraph search "secreto bancario"
+iusgraph search "informacion relevante" --jurisdiccion co
 
 # Abrir visor local interactivo
-lexgraph ui --db dist/lexgraph.db
+iusgraph ui --db dist/iusgraph.db
 
 # Ejecutar pruebas
 pytest
@@ -71,10 +71,10 @@ pytest
 
 ```bash
 # Modo stdio (Claude Desktop, Cursor, Antigravity, OpenCode)
-lexgraph mcp --db dist/lexgraph.db --proposals-dir proposals
+iusgraph mcp --db dist/iusgraph.db --proposals-dir proposals
 
 # Modo HTTP local (streamable-http)
-lexgraph mcp --db dist/lexgraph.db --proposals-dir proposals --transport streamable-http --host 127.0.0.1 --port 8765
+iusgraph mcp --db dist/iusgraph.db --proposals-dir proposals --transport streamable-http --host 127.0.0.1 --port 8765
 ```
 
 **Herramientas de consulta (solo lectura):** `buscar_por_materia`, `buscar_texto`, `obtener_contexto_articulo`, `trazar_jerarquia`, `listar_antinomias`, `analizar_antinomia`, `evaluar_proyecto_ley`, `comparar_jurisdicciones`.
@@ -89,8 +89,8 @@ Diseño completo en [docs/ARQUITECTURA_V0.3.md](docs/ARQUITECTURA_V0.3.md); cóm
 - **Vigencia estricta:** el validador detecta versiones solapadas, referencias a versiones sustituidas y sentencias ancladas a textos posteriores a su fecha.
 - **Relaciones intra-norma:** el parser deriva al compilar remisiones, excepciones, definiciones y modulaciones (`EXCEPCIONA`, `MODULA_APLICACION`, …); no se persisten en `vault/` y se corrigen con supresiones.
 - **Flujo HITL en el MCP:** toda escritura es `*_preparar` → revisión humana → `confirmar_revision`, con `respuesta_observaciones` obligatoria. `tareas_para_agente` indica qué analizar con juicio.
-- **Observaciones humanas:** locales en `~/.lexgraph` por defecto; solo se publican vía propuesta y PR, con chequeo de confidencialidad.
-- **Wiki jurídica (opt-in):** páginas con secciones protegidas, citas literales validadas y `lexgraph wiki check`.
+- **Observaciones humanas:** locales en `~/.iusgraph` por defecto; solo se publican vía propuesta y PR, con chequeo de confidencialidad.
+- **Wiki jurídica (opt-in):** páginas con secciones protegidas, citas literales validadas y `iusgraph wiki check`.
 - **Nuevos comandos CLI:** `wiki check`, `obs add|list|reindex|huerfanas`, `tareas`, `revisiones`.
 
 ## Contribuir

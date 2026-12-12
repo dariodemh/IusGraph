@@ -18,9 +18,9 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from lexgraph_pe.compiler import compile_vault  # noqa: E402
-from lexgraph_pe.spij_ingest import ARTICULO_RE, slugify  # noqa: E402
-from lexgraph_pe.validator import validate_vault  # noqa: E402
+from iusgraph.compiler import compile_vault  # noqa: E402
+from iusgraph.spij_ingest import ARTICULO_RE, slugify  # noqa: E402
+from iusgraph.validator import validate_vault  # noqa: E402
 
 
 def segmentar_todos_articulos_spij(texto_limpio: str) -> list[dict[str, str]]:

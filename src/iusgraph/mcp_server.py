@@ -1,4 +1,4 @@
-"""Servidor MCP y capa de consultas (FTS5 + bitemporalidad + jerarquía) para LexGraph-PE."""
+"""Servidor MCP y capa de consultas (FTS5 + bitemporalidad + jerarquía) para IusGraph."""
 
 from __future__ import annotations
 
@@ -614,7 +614,7 @@ def query_comparar_jurisdicciones(
     }
 
 
-INSTRUCCIONES_SERVIDOR = """LexGraph: grafo jurídico bitemporal (PE, CO, CL, MILA). Reglas de uso:
+INSTRUCCIONES_SERVIDOR = """IusGraph: grafo jurídico bitemporal (PE, CO, CL, MILA). Reglas de uso:
 1. Lectura libre: consultar_concepto, obtener_contexto_articulo (trae excepciones, definiciones, modulaciones y remisiones del
    artículo), buscar_texto, buscar_por_materia, obtener_subgrafo_norma, detectar_vacios, tareas_para_agente, wiki_obtener.
 2. Cita SIEMPRE la versión vigente (IDs `…/art/<n>@<fecha>`). Si una respuesta trae `advertencias` de vigencia, dilas.
@@ -652,9 +652,9 @@ def create_mcp_server(
     store = store or LocalStore()
     rev = Revisiones(vault, staging_dir, store)
     try:
-        mcp = _ServerClass("lexgraph", instructions=INSTRUCCIONES_SERVIDOR)
+        mcp = _ServerClass("iusgraph", instructions=INSTRUCCIONES_SERVIDOR)
     except TypeError:
-        mcp = _ServerClass("lexgraph")
+        mcp = _ServerClass("iusgraph")
 
     # ------------------------------------------------------------------ lectura
     @mcp.tool()

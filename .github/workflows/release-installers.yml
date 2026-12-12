@@ -1,4 +1,4 @@
-name: Build & Release LexGraph Desktop Installers
+name: Build & Release IusGraph Desktop Installers
 
 on:
   workflow_dispatch:
@@ -29,14 +29,14 @@ jobs:
           pip install -e . pyinstaller
       - name: Build Windows binary
         run: |
-          pyinstaller --noconfirm --clean --onedir --name "LexGraph" --distpath "dist_desktop" --paths "src" scripts/lexgraph_desktop.py
+          pyinstaller --noconfirm --clean --onedir --name "IusGraph" --distpath "dist_desktop" --paths "src" scripts/iusgraph_desktop.py
       - name: Build Windows Wizard Installer (Inno Setup)
         run: |
           choco install innosetup -y
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DMyAppVersion=${{ steps.ver.outputs.version }}" installer\lexgraph.iss
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DMyAppVersion=${{ steps.ver.outputs.version }}" installer\iusgraph.iss
       - uses: actions/upload-artifact@v4
         with:
-          name: LexGraph-Windows-Installer
+          name: IusGraph-Windows-Installer
           path: installer/Output/*.exe
 
   build-macos:
@@ -60,13 +60,13 @@ jobs:
           pip install -e . pyinstaller
       - name: Build macOS .app bundle
         run: |
-          pyinstaller --noconfirm --clean --windowed --name "LexGraph" --distpath "dist_desktop" --paths "src" scripts/lexgraph_desktop.py
+          pyinstaller --noconfirm --clean --windowed --name "IusGraph" --distpath "dist_desktop" --paths "src" scripts/iusgraph_desktop.py
       - name: Package .dmg installer
         run: |
-          hdiutil create -volname "LexGraph" -srcfolder "dist_desktop/LexGraph.app" -ov -format UDZO "dist_desktop/LexGraph-${{ steps.ver.outputs.version }}-macOS.dmg"
+          hdiutil create -volname "IusGraph" -srcfolder "dist_desktop/IusGraph.app" -ov -format UDZO "dist_desktop/IusGraph-${{ steps.ver.outputs.version }}-macOS.dmg"
       - uses: actions/upload-artifact@v4
         with:
-          name: LexGraph-macOS-DMG
+          name: IusGraph-macOS-DMG
           path: dist_desktop/*.dmg
 
   publish-release:

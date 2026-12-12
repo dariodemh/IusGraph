@@ -2,7 +2,7 @@
 language:
 - es
 license: cc-by-4.0
-pretty_name: LexGraph (Grafo Jurídico Bitemporal Multijurisdicción)
+pretty_name: IusGraph (Grafo Jurídico Bitemporal Multijurisdicción)
 tags:
 - legal
 - peru
@@ -42,11 +42,11 @@ configs:
     path: data/proyectos_ley.parquet
 ---
 
-# LexGraph Dataset
+# IusGraph Dataset
 
 Dataset relacional y grafo de conocimiento jurídico bitemporal **multijurisdicción** (iniciando con **Perú [SPIJ]**, **Colombia [SUIN-Juriscol]** y normativa regional **MILA**).
 
-Este repositorio en Hugging Face Hub actúa como almacenamiento escalable del ordenamiento completo (tablas Apache Parquet + snapshot opcional `lexgraph.db` con SQLite FTS5), manteniendo el repositorio de GitHub ligero para el motor, esquemas, núcleo piloto y flujo de revisión/propuestas.
+Este repositorio en Hugging Face Hub actúa como almacenamiento escalable del ordenamiento completo (tablas Apache Parquet + snapshot opcional `iusgraph.db` con SQLite FTS5), manteniendo el repositorio de GitHub ligero para el motor, esquemas, núcleo piloto y flujo de revisión/propuestas.
 
 ## Configuraciones / Tablas
 
@@ -63,15 +63,15 @@ Este repositorio en Hugging Face Hub actúa como almacenamiento escalable del or
 ```python
 from datasets import load_dataset
 
-normas = load_dataset("tu-usuario/lexgraph", "normas", split="train")
-articulos = load_dataset("tu-usuario/lexgraph", "articulos", split="train")
+normas = load_dataset("tu-usuario/iusgraph", "normas", split="train")
+articulos = load_dataset("tu-usuario/iusgraph", "articulos", split="train")
 ```
 
 ## Uso local con el servidor MCP
 
 ```bash
-python scripts/pull_from_hf.py --repo-id tu-usuario/lexgraph --out-dir dist
-lexgraph mcp --db dist/lexgraph.db
+python scripts/pull_from_hf.py --repo-id tu-usuario/iusgraph --out-dir dist
+iusgraph mcp --db dist/iusgraph.db
 ```
 
 ## Aviso legal

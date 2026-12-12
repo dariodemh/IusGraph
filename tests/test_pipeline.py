@@ -2,17 +2,17 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
-from lexgraph_pe.bill_evaluator import evaluate_bill, evaluate_bill_payload
-from lexgraph_pe.cli import main as cli_main
-from lexgraph_pe.compiler import compile_parquet_to_sqlite, compile_vault
-from lexgraph_pe.proposals import (
+from iusgraph.bill_evaluator import evaluate_bill, evaluate_bill_payload
+from iusgraph.cli import main as cli_main
+from iusgraph.compiler import compile_parquet_to_sqlite, compile_vault
+from iusgraph.proposals import (
     aplicar_propuesta,
     listar_propuestas,
     proponer_antinomia,
     proponer_arista,
     proponer_articulo,
 )
-from lexgraph_pe.mcp_server import (
+from iusgraph.mcp_server import (
     create_mcp_server,
     query_analizar_antinomia,
     query_buscar_por_materia,
@@ -22,14 +22,14 @@ from lexgraph_pe.mcp_server import (
     query_listar_antinomias,
     query_trazar_jerarquia,
 )
-from lexgraph_pe.models import VaultData, resolver_antinomia_heuristica
-from lexgraph_pe.spij_ingest import (
+from iusgraph.models import VaultData, resolver_antinomia_heuristica
+from iusgraph.spij_ingest import (
     extraer_aristas_preliminares,
     extraer_citas_preliminares,
     segmentar_norma,
     write_norma_bundle_to_vault,
 )
-from lexgraph_pe.validator import validate_vault, validate_vault_data
+from iusgraph.validator import validate_vault, validate_vault_data
 
 ROOT = Path(__file__).resolve().parents[1]
 VAULT = ROOT / "vault"
@@ -83,7 +83,7 @@ def test_compile_parquet_fts5_and_evaluate_bill(tmp_path: Path):
         table = pq.read_table(pq_path)
         assert table.num_rows == counts[table_name]
 
-    db_path = tmp_path / "lexgraph.db"
+    db_path = tmp_path / "iusgraph.db"
     sample_pl = {
         "id": "pe/pl/test-0001",
         "numero_pl": "0001/2026-CR",
@@ -116,7 +116,7 @@ def test_compile_parquet_fts5_and_evaluate_bill(tmp_path: Path):
 
 def test_bitemporal_article_lookup_and_fts5_search(tmp_path: Path):
     compile_vault(VAULT, tmp_path)
-    db_path = tmp_path / "lexgraph.db"
+    db_path = tmp_path / "iusgraph.db"
 
     # Consulta bitemporal del Art. 87 de la Constitución (1993 -> Ley 28484 [2005] -> Ley 31988 [2026])
     ctx_2000 = query_contexto_articulo(db_path, norma_id="pe/const/1993", numero_articulo="87", fecha="2000-01-01")
@@ -156,7 +156,7 @@ def test_bitemporal_article_lookup_and_fts5_search(tmp_path: Path):
 
 def test_mcp_queries_hierarchy_antinomies_and_server(tmp_path: Path):
     compile_vault(VAULT, tmp_path)
-    db_path = tmp_path / "lexgraph.db"
+    db_path = tmp_path / "iusgraph.db"
 
     # Expansión jerárquica de submaterias
     mat_fin = query_buscar_por_materia(db_path, "materia/financiero", incluir_submaterias=True)
@@ -250,13 +250,13 @@ def test_spij_segmenter_disposiciones_and_vault_writer(tmp_path: Path):
 def test_cli_end_to_end(tmp_path: Path):
     assert cli_main(["validate", "--vault", str(VAULT)]) == 0
     assert cli_main(["compile", "--vault", str(VAULT), "--dist", str(tmp_path)]) == 0
-    assert cli_main(["search", "tipicidad", "--db", str(tmp_path / "lexgraph.db")]) == 0
-    assert cli_main(["export-web", "--db", str(tmp_path / "lexgraph.db"), "--out", str(tmp_path / "web")]) == 0
+    assert cli_main(["search", "tipicidad", "--db", str(tmp_path / "iusgraph.db")]) == 0
+    assert cli_main(["export-web", "--db", str(tmp_path / "iusgraph.db"), "--out", str(tmp_path / "web")]) == 0
 
 
 def test_multijurisdiction_mila_and_colombia_suin(tmp_path: Path):
     compile_vault(VAULT, tmp_path)
-    db_path = tmp_path / "lexgraph.db"
+    db_path = tmp_path / "iusgraph.db"
 
     # Filtrado por jurisdicción Colombia (SUIN-Juriscol)
     co_mv = query_buscar_por_materia(db_path, "materia/mercado-valores", jurisdiccion="co")
@@ -287,7 +287,7 @@ def test_agent_proposals_staging_validation_and_apply(tmp_path: Path):
 
     dist_dir = tmp_path / "dist"
     compile_vault(VAULT, dist_dir)
-    db_path = dist_dir / "lexgraph.db"
+    db_path = dist_dir / "iusgraph.db"
     proposals_dir = tmp_path / "proposals"
 
     # 1. Propuesta inválida debe ser rechazada antes de escribir a staging
@@ -366,7 +366,7 @@ def test_compile_parquet_to_sqlite_roundtrip(tmp_path: Path):
     dist_a = tmp_path / "dist_a"
     counts_a = compile_vault(VAULT, dist_a)
 
-    db_rebuilt = tmp_path / "dist_b" / "lexgraph.db"
+    db_rebuilt = tmp_path / "dist_b" / "iusgraph.db"
     counts_b = compile_parquet_to_sqlite(dist_a / "dataset", db_rebuilt)
     assert counts_b == counts_a
 
@@ -378,7 +378,7 @@ def test_compile_parquet_to_sqlite_roundtrip(tmp_path: Path):
 
 
 def test_semantic_extractor_profiles_parsing_and_staging(tmp_path: Path):
-    from lexgraph_pe.semantic_extractor import (
+    from iusgraph.semantic_extractor import (
         SemanticConfig,
         analyze_antinomies,
         extract_article_semantics,
@@ -406,7 +406,7 @@ def test_semantic_extractor_profiles_parsing_and_staging(tmp_path: Path):
 
     dist_dir = tmp_path / "dist"
     compile_vault(VAULT, dist_dir)
-    db_path = dist_dir / "lexgraph.db"
+    db_path = dist_dir / "iusgraph.db"
     proposals_dir = tmp_path / "proposals"
 
     def fake_fast_runner(prefix: str, user_prompt: str, model: str):

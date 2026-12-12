@@ -1,4 +1,4 @@
-"""Visor web interactivo de LexGraph (modo servidor local + exportador 100% estático para web/Cloudflare/HF Spaces)."""
+"""Visor web interactivo de IusGraph (modo servidor local + exportador 100% estático para web/Cloudflare/HF Spaces)."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from typing import Any
 
 
 def build_web_snapshot(db_path: Path, max_article_chars: int = 2200) -> dict[str, Any]:
-    """Exporta un snapshot JSON compacto de `lexgraph.db` para el visor interactivo."""
+    """Exporta un snapshot JSON compacto de `iusgraph.db` para el visor interactivo."""
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
 
@@ -118,7 +118,7 @@ VIEWER_HTML = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEXGRAPH</title>
+<title>IUSGRAPH</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.2/cytoscape.min.js"></script>
@@ -194,7 +194,7 @@ h3{font:500 10px var(--mono);letter-spacing:.14em;color:var(--sec);padding:16px 
 </head>
 <body>
 <header>
-  <div class="brand"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="0" y="1" width="16" height="3"/><rect x="2" y="5" width="12" height="3"/><rect x="4.5" y="9" width="7" height="2.5"/><rect x="7" y="12" width="2" height="4"/></svg>LEXGRAPH</div>
+  <div class="brand"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="0" y="1" width="16" height="3"/><rect x="2" y="5" width="12" height="3"/><rect x="4.5" y="9" width="7" height="2.5"/><rect x="7" y="12" width="2" height="4"/></svg>IUSGRAPH</div>
   <div class="counts" id="counts"></div>
   <button id="theme"></button>
 </header>
@@ -402,7 +402,7 @@ def serve_local_viewer(db_path: Path, host: str = "127.0.0.1", port: int = 8766,
 
     server = ThreadingHTTPServer((host, port), Handler)
     url = f"http://{host}:{port}"
-    print(f"LexGraph Viewer activo en {url} (Ctrl+C para salir)")
+    print(f"IusGraph Viewer activo en {url} (Ctrl+C para salir)")
     if open_browser:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:

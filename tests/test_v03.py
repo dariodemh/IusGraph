@@ -7,14 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from lexgraph_pe import consultas, herramientas
-from lexgraph_pe.compiler import compile_vault
-from lexgraph_pe.mcp_server import create_mcp_server, query_contexto_articulo
-from lexgraph_pe.models import VaultData
-from lexgraph_pe.observaciones import LocalStore
-from lexgraph_pe.parser import load_vault
-from lexgraph_pe.revisiones import Revisiones
-from lexgraph_pe.validator import validate_vault, validate_vault_data
+from iusgraph import consultas, herramientas
+from iusgraph.compiler import compile_vault
+from iusgraph.mcp_server import create_mcp_server, query_contexto_articulo
+from iusgraph.models import VaultData
+from iusgraph.observaciones import LocalStore
+from iusgraph.parser import load_vault
+from iusgraph.revisiones import Revisiones
+from iusgraph.validator import validate_vault, validate_vault_data
 
 ROOT = Path(__file__).resolve().parents[1]
 VAULT = ROOT / "vault"
@@ -22,14 +22,14 @@ VAULT = ROOT / "vault"
 
 @pytest.fixture()
 def entorno(tmp_path: Path, monkeypatch):
-    monkeypatch.setenv("LEXGRAPH_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("IUSGRAPH_HOME", str(tmp_path / "home"))
     vault = tmp_path / "vault"
     shutil.copytree(VAULT, vault)
     dist = tmp_path / "dist"
     compile_vault(vault, dist)
     store = LocalStore(tmp_path / "home")
     rev = Revisiones(vault, tmp_path / "proposals", store)
-    return {"vault": vault, "dist": dist, "db": dist / "lexgraph.db", "store": store, "rev": rev, "tmp": tmp_path}
+    return {"vault": vault, "dist": dist, "db": dist / "iusgraph.db", "store": store, "rev": rev, "tmp": tmp_path}
 
 
 # ------------------------------------------------------------------ vigencia y linaje

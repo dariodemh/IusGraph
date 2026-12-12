@@ -2,7 +2,7 @@
 
 Filosofía: el servidor entrega CONTEXTO COMPLETO y DETERMINISTA; el agente MCP hace el análisis fino.
 Todo lo que el parser no puede decidir se le entrega al agente como tarea (`tareas_para_agente`), con las
-llamadas sugeridas al conector oficial (SPIJ MCP, etc.) y a la tool de LexGraph que recibe el resultado.
+llamadas sugeridas al conector oficial (SPIJ MCP, etc.) y a la tool de IusGraph que recibe el resultado.
 """
 
 from __future__ import annotations

@@ -14,5 +14,5 @@
 - [ ] Sin "Norma A/B": las normas se nombran por su nombre real.
 - [ ] Las observaciones públicas no contienen datos confidenciales (clientes, expedientes reservados, datos personales).
 - [ ] No se persistieron aristas derivadas (`arista/intra/…`, `arista/ref/…`) salvo supresiones con `motivo_supresion` o aristas `llm`/verificadas con ancla literal.
-- [ ] `lexgraph validate` pasa sin errores.
-- [ ] `pytest` y `lexgraph compile` pasan sin errores.
+- [ ] `iusgraph validate` pasa sin errores.
+- [ ] `pytest` y `iusgraph compile` pasan sin errores.

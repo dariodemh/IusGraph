@@ -3,7 +3,7 @@
 Reglas (docs/ARQUITECTURA_V0.3.md §4):
 - El servidor arma las secciones factuales desde la base (marco normativo, evolución, jurisprudencia, antinomias).
   La síntesis la escribe el agente MCP y queda marcada `origen="llm"`.
-- Secciones delimitadas por `<!-- lexgraph:section … -->`. El writer solo reescribe secciones gestionadas cuyo hash
+- Secciones delimitadas por `<!-- iusgraph:section … -->`. El writer solo reescribe secciones gestionadas cuyo hash
   coincide con el registrado; si un humano las editó, NO las pisa: devuelve la versión nueva como conflicto.
 - `managed="false"` (notas libres) y todo texto fuera de marcadores se preserva byte a byte.
 - Citas literales `> [!cita] <id>` deben ser subcadena exacta del texto oficial citado (lo verifica el validador).
@@ -25,7 +25,7 @@ import yaml
 from .models import hash_contenido, is_active_at_date, normalizar_texto, separar_notas_editoriales
 
 SECCION_RE = re.compile(
-    r"<!--\s*lexgraph:section\s+(?P<attrs>[^>]*?)-->\n?(?P<body>.*?)<!--\s*/lexgraph:section\s*-->",
+    r"<!--\s*iusgraph:section\s+(?P<attrs>[^>]*?)-->\n?(?P<body>.*?)<!--\s*/iusgraph:section\s*-->",
     re.DOTALL,
 )
 ATTR_RE = re.compile(r'(\w+)="([^"]*)"')
@@ -68,7 +68,7 @@ def _attrs_str(attrs: dict[str, str]) -> str:
 
 
 def _reconstruir(attrs: dict[str, str], body: str) -> str:
-    return f"<!-- lexgraph:section {_attrs_str(attrs)} -->\n{body}<!-- /lexgraph:section -->"
+    return f"<!-- iusgraph:section {_attrs_str(attrs)} -->\n{body}<!-- /iusgraph:section -->"
 
 
 def render_seccion(sid: str, contenido: str, managed: str, origen: str) -> str:
@@ -76,7 +76,7 @@ def render_seccion(sid: str, contenido: str, managed: str, origen: str) -> str:
     attrs = f'id="{sid}" managed="{managed}" origen="{origen}"'
     if managed != "false":
         attrs += f' hash="{_hash(contenido)}"'
-    return f"<!-- lexgraph:section {attrs} -->\n{contenido}<!-- /lexgraph:section -->"
+    return f"<!-- iusgraph:section {attrs} -->\n{contenido}<!-- /iusgraph:section -->"
 
 
 def extraer_dependencias(body: str) -> list[str]:

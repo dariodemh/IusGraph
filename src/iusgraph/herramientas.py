@@ -1,7 +1,7 @@
 """Herramientas de escritura (`*_preparar`) del MCP v0.3. Ninguna escribe: preparan una revisión HITL.
 
 El agente hace el trabajo previo (buscar en el SPIJ, clasificar relaciones, redactar la síntesis de la wiki);
-LexGraph valida lo verificable de forma determinista (IDs, vigencia, citas literales) y el humano confirma.
+IusGraph valida lo verificable de forma determinista (IDs, vigencia, citas literales) y el humano confirma.
 """
 
 from __future__ import annotations

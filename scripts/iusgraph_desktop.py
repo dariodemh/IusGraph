@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Punto de entrada de escritorio para LexGraph Desktop (empaquetable en Windows .exe y macOS .app/.dmg).
+"""Punto de entrada de escritorio para IusGraph Desktop (empaquetable en Windows .exe y macOS .app/.dmg).
 
 Al abrirse con doble clic:
-1. Verifica en segundo plano si existe una versión más nueva de la app en GitHub Releases (`dariodemh/LexGraph`).
-2. Verifica si `lexgraph.db` local existe o si cambió el ETag en Hugging Face (`dariodemh/lexgraph`), descargando la base actualizada.
+1. Verifica en segundo plano si existe una versión más nueva de la app en GitHub Releases (`dariodemh/IusGraph`).
+2. Verifica si `iusgraph.db` local existe o si cambió el ETag en Hugging Face (`dariodemh/iusgraph`), descargando la base actualizada.
 3. Levanta el visor web interactivo en http://127.0.0.1:8766 y lo abre automáticamente en el navegador.
 4. Opcionalmente arranca el servidor MCP local (`--mcp`) o ejecuta auto-actualización del instalador (`--upgrade-app`).
 """
@@ -23,13 +23,13 @@ import webbrowser
 from pathlib import Path
 from typing import Any
 
-from lexgraph_pe.mcp_server import create_mcp_server
-from lexgraph_pe.viewer import serve_local_viewer
+from iusgraph.mcp_server import create_mcp_server
+from iusgraph.viewer import serve_local_viewer
 
 APP_VERSION = "0.2.0"
-DEFAULT_HF_REPO = os.environ.get("LEXGRAPH_HF_REPO", "dariodemh/lexgraph")
-DEFAULT_GH_REPO = os.environ.get("LEXGRAPH_GH_REPO", "dariodemh/LexGraph")
-HF_DB_URL = f"https://huggingface.co/datasets/{DEFAULT_HF_REPO}/resolve/main/lexgraph.db"
+DEFAULT_HF_REPO = os.environ.get("IUSGRAPH_HF_REPO", "dariodemh/iusgraph")
+DEFAULT_GH_REPO = os.environ.get("IUSGRAPH_GH_REPO", "dariodemh/IusGraph")
+HF_DB_URL = f"https://huggingface.co/datasets/{DEFAULT_HF_REPO}/resolve/main/iusgraph.db"
 GH_LATEST_RELEASE_URL = f"https://api.github.com/repos/{DEFAULT_GH_REPO}/releases/latest"
 
 
@@ -45,14 +45,14 @@ def _parse_version(v: str) -> tuple[int, ...]:
 def get_data_dir() -> Path:
     if sys.platform == "win32":
         base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
-        return base / "LexGraph"
+        return base / "IusGraph"
     if sys.platform == "darwin":
-        return Path.home() / "Library" / "Application Support" / "LexGraph"
-    return Path.home() / ".lexgraph"
+        return Path.home() / "Library" / "Application Support" / "IusGraph"
+    return Path.home() / ".iusgraph"
 
 
 def _remote_etag(url: str, timeout: float = 4.0) -> str | None:
-    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": f"LexGraph/{APP_VERSION}"})
+    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": f"IusGraph/{APP_VERSION}"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.headers.get("ETag") or resp.headers.get("X-Linked-Etag")
@@ -74,7 +74,7 @@ def ensure_db(db_path: Path, force_update: bool = False, check_remote: bool = Tr
     if not needs_download:
         return db_path
 
-    print(f"Descargando base actualizada LexGraph desde {HF_DB_URL} ...")
+    print(f"Descargando base actualizada IusGraph desde {HF_DB_URL} ...")
     tmp = db_path.with_suffix(".db.tmp")
     urllib.request.urlretrieve(HF_DB_URL, tmp)
     tmp.replace(db_path)
@@ -85,12 +85,12 @@ def ensure_db(db_path: Path, force_update: bool = False, check_remote: bool = Tr
 
 
 def check_github_release(timeout: float = 4.0) -> dict[str, Any] | None:
-    """Consulta GitHub Releases para detectar una versión más reciente de LexGraph Desktop."""
+    """Consulta GitHub Releases para detectar una versión más reciente de IusGraph Desktop."""
     req = urllib.request.Request(
         GH_LATEST_RELEASE_URL,
         headers={
             "Accept": "application/vnd.github+json",
-            "User-Agent": f"LexGraph/{APP_VERSION}",
+            "User-Agent": f"IusGraph/{APP_VERSION}",
         },
     )
     try:
@@ -127,13 +127,13 @@ def upgrade_app(silent: bool = False) -> bool:
     """Descarga y ejecuta el instalador más reciente desde GitHub Releases."""
     info = check_github_release(timeout=8.0)
     if not info:
-        print(f"LexGraph {APP_VERSION} ya está en la última versión disponible.")
+        print(f"IusGraph {APP_VERSION} ya está en la última versión disponible.")
         return False
 
     print(f"Nueva versión detectada: v{info['latest_version']} (actual: v{APP_VERSION})")
     if sys.platform == "win32" and info.get("windows_installer_url"):
         url = info["windows_installer_url"]
-        installer_path = Path(tempfile.gettempdir()) / f"LexGraph-Setup-{info['latest_version']}-win64.exe"
+        installer_path = Path(tempfile.gettempdir()) / f"IusGraph-Setup-{info['latest_version']}-win64.exe"
         print(f"Descargando instalador Windows desde {url} ...")
         urllib.request.urlretrieve(url, installer_path)
         flags = ["/SILENT", "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS"] if silent else ["/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS"]
@@ -153,14 +153,14 @@ def _notify_update_async() -> None:
     info = check_github_release(timeout=4.0)
     if info:
         print(
-            f"[Actualización disponible] LexGraph v{info['latest_version']} "
+            f"[Actualización disponible] IusGraph v{info['latest_version']} "
             f"(actual: v{APP_VERSION}). Ejecuta con --upgrade-app o visita {info['html_url']}"
         )
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="LexGraph Desktop — Visor Jurídico y Servidor MCP")
-    parser.add_argument("--version", action="version", version=f"LexGraph Desktop {APP_VERSION}")
+    parser = argparse.ArgumentParser(description="IusGraph Desktop — Visor Jurídico y Servidor MCP")
+    parser.add_argument("--version", action="version", version=f"IusGraph Desktop {APP_VERSION}")
     parser.add_argument("--update", action="store_true", help="Forzar descarga de la última base desde Hugging Face")
     parser.add_argument("--upgrade-app", action="store_true", help="Buscar y aplicar la última versión del instalador en GitHub Releases")
     parser.add_argument("--silent", action="store_true", help="Aplicar actualización de Windows en modo silencioso")
@@ -176,7 +176,7 @@ def main() -> None:
             return
 
     data_dir = get_data_dir()
-    db_path = args.db or (data_dir / "lexgraph.db")
+    db_path = args.db or (data_dir / "iusgraph.db")
     ensure_db(db_path, force_update=args.update, check_remote=not args.no_check)
 
     if not args.no_check and not args.mcp:

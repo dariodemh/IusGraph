@@ -1,7 +1,7 @@
 """Golden set del extractor intra-norma (docs/ARQUITECTURA_V0.3.md §2.3). Cada test es un caso borde real."""
 
-from lexgraph_pe.intra import extraer_relaciones
-from lexgraph_pe.models import hash_contenido, separar_notas_editoriales
+from iusgraph.intra import extraer_relaciones
+from iusgraph.models import hash_contenido, separar_notas_editoriales
 
 N = "pe/ley/90001"
 

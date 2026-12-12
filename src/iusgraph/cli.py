@@ -1,4 +1,4 @@
-"""Interfaz de línea de comandos para LexGraph (grafo jurídico multijurisdicción)."""
+"""Interfaz de línea de comandos para IusGraph (grafo jurídico multijurisdicción)."""
 
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ def _guardar_observaciones_cli(obs: list[dict], proceso: str, respuesta: str) ->
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="lexgraph", description="Herramientas de LexGraph (multijurisdicción)")
+    parser = argparse.ArgumentParser(prog="iusgraph", description="Herramientas de IusGraph (multijurisdicción)")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_val = sub.add_parser("validate", help="Valida integridad referencial, canónica y temporal del vault")
@@ -86,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_bill = sub.add_parser("evaluate-bill", help="Evalúa un Proyecto de Ley contra el grafo compilado")
     p_bill.add_argument("proyecto_id", help="ID canónico del proyecto (ej. pe/pl/2026-0001)")
-    p_bill.add_argument("--db", type=Path, default=Path("dist/lexgraph.db"))
+    p_bill.add_argument("--db", type=Path, default=Path("dist/iusgraph.db"))
     p_bill.add_argument("--fecha", default=None, help="Fecha ISO-8601 para evaluación bitemporal (YYYY-MM-DD)")
 
     p_search = sub.add_parser("search", help="Busca texto completo (SQLite FTS5) en normas, artículos y jurisprudencia")
@@ -95,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
     p_search.add_argument("--fecha", default=None, help="Filtrar por vigencia en fecha ISO-8601")
     p_search.add_argument("--jurisdiccion", default=None, help="Filtrar por jurisdicción (pe, co, mila, etc.)")
     p_search.add_argument("--limite", type=int, default=10)
-    p_search.add_argument("--db", type=Path, default=Path("dist/lexgraph.db"))
+    p_search.add_argument("--db", type=Path, default=Path("dist/iusgraph.db"))
 
     p_ing = sub.add_parser("ingest-text", help="Segmenta texto oficial y genera archivos Markdown en vault/")
     p_ing.add_argument("--meta", type=Path, required=True, help="Archivo JSON con metadatos de la norma")
@@ -109,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     p_mcp = sub.add_parser("mcp", help="Inicia el servidor MCP local sobre la base SQLite compilada")
-    p_mcp.add_argument("--db", type=Path, default=Path("dist/lexgraph.db"))
+    p_mcp.add_argument("--db", type=Path, default=Path("dist/iusgraph.db"))
     p_mcp.add_argument("--proposals-dir", type=Path, default=Path("proposals"), help="Directorio de staging para propuestas de agentes")
     p_mcp.add_argument("--vault", type=Path, default=Path("vault"), help="Vault donde se escriben los cambios confirmados (HITL)")
     p_mcp.add_argument(
@@ -136,31 +136,31 @@ def main(argv: list[str] | None = None) -> int:
     p_wiki = sub.add_parser("wiki", help="Wiki jurídica viva: estado de vigencia de las páginas")
     wsub = p_wiki.add_subparsers(dest="wiki_cmd", required=True)
     p_wcheck = wsub.add_parser("check", help="Lista páginas con alertas (normas citadas que cambiaron, nueva jurisprudencia…)")
-    p_wcheck.add_argument("--db", type=Path, default=Path("dist/lexgraph.db"))
+    p_wcheck.add_argument("--db", type=Path, default=Path("dist/iusgraph.db"))
     p_wcheck.add_argument("--vault", type=Path, default=Path("vault"))
     p_wcheck.add_argument("--marcar", action="store_true", help="Escribe estado: requiere_revision en el frontmatter de las páginas afectadas")
 
-    p_obs = sub.add_parser("obs", help="Observaciones humanas (locales por defecto, en ~/.lexgraph)")
+    p_obs = sub.add_parser("obs", help="Observaciones humanas (locales por defecto, en ~/.iusgraph)")
     osub = p_obs.add_subparsers(dest="obs_cmd", required=True)
     p_oadd = osub.add_parser("add", help="Registra una observación con tus palabras")
     p_oadd.add_argument("target_id")
     p_oadd.add_argument("--tipo", required=True, choices=sorted(TIPOS_OBSERVACION))
     p_oadd.add_argument("--texto", required=True)
     p_oadd.add_argument("--publica", action="store_true", help="Crea una propuesta pública en proposals/ (PR)")
-    p_oadd.add_argument("--db", type=Path, default=Path("dist/lexgraph.db"))
+    p_oadd.add_argument("--db", type=Path, default=Path("dist/iusgraph.db"))
     p_oadd.add_argument("--proposals-dir", type=Path, default=Path("proposals"))
     p_olist = osub.add_parser("list", help="Lista tus observaciones locales")
     p_olist.add_argument("--target", default=None)
     p_olist.add_argument("--todas", action="store_true", help="Incluye no vigentes")
-    osub.add_parser("reindex", help="Reconstruye lexgraph.local.db desde los archivos de observaciones")
+    osub.add_parser("reindex", help="Reconstruye iusgraph.local.db desde los archivos de observaciones")
     p_ohuer = osub.add_parser("huerfanas", help="Observaciones cuyo target ya no existe o cambió")
-    p_ohuer.add_argument("--db", type=Path, default=Path("dist/lexgraph.db"))
+    p_ohuer.add_argument("--db", type=Path, default=Path("dist/iusgraph.db"))
 
     p_tar = sub.add_parser("tareas", help="Trabajo pendiente para un agente (auditar vigencia con SPIJ, clasificar relaciones…)")
     p_tar.add_argument("--norma", default=None)
     p_tar.add_argument("--tipo", action="append", default=None)
     p_tar.add_argument("--limite", type=int, default=25)
-    p_tar.add_argument("--db", type=Path, default=Path("dist/lexgraph.db"))
+    p_tar.add_argument("--db", type=Path, default=Path("dist/iusgraph.db"))
 
     p_rev = sub.add_parser("revisiones", help="Revisiones HITL pendientes o diferidas")
     p_rev.add_argument("--vault", type=Path, default=Path("vault"))
@@ -172,19 +172,19 @@ def main(argv: list[str] | None = None) -> int:
     p_ext.add_argument("--profile", choices=["fast", "bulk", "deep"], default=None, help="Perfil de modelo (default: fast para article, deep para antinomies)")
     p_ext.add_argument("--model", default=None, help="Sobrescribe el modelo (ej. opencode-go/claude-haiku-5-5, opencode-go/hy4)")
     p_ext.add_argument("--stage", action="store_true", help="Guarda automáticamente las propuestas válidas en proposals/ (nivel_confianza: llm)")
-    p_ext.add_argument("--db", type=Path, default=Path("dist/lexgraph.db"))
+    p_ext.add_argument("--db", type=Path, default=Path("dist/iusgraph.db"))
     p_ext.add_argument("--proposals-dir", type=Path, default=Path("proposals"))
 
-    p_ui = sub.add_parser("ui", help="Abre el visor web interactivo local sobre lexgraph.db")
-    p_ui.add_argument("--db", type=Path, default=Path("dist/lexgraph.db"))
+    p_ui = sub.add_parser("ui", help="Abre el visor web interactivo local sobre iusgraph.db")
+    p_ui.add_argument("--db", type=Path, default=Path("dist/iusgraph.db"))
     p_ui.add_argument("--host", default="127.0.0.1")
     p_ui.add_argument("--port", type=int, default=8766)
     p_ui.add_argument("--no-browser", action="store_true")
 
     p_web = sub.add_parser("export-web", help="Exporta el visor 100%% estático (para Cloudflare Pages / GitHub Pages / HF Spaces)")
-    p_web.add_argument("--db", type=Path, default=Path("dist/lexgraph.db"))
+    p_web.add_argument("--db", type=Path, default=Path("dist/iusgraph.db"))
     p_web.add_argument("--out", type=Path, default=Path("dist_web"))
-    p_web.add_argument("--cname", default=None, help="Dominio personalizado opcional (ej. lexgraph.dariomorales.com)")
+    p_web.add_argument("--cname", default=None, help="Dominio personalizado opcional (ej. iusgraph.dariomorales.com)")
 
     args = parser.parse_args(argv)
 
@@ -252,7 +252,7 @@ def main(argv: list[str] | None = None) -> int:
             server.run(transport="stdio")
         else:
             print(
-                f"Iniciando LexGraph MCP local ({args.transport}) en http://{args.host}:{args.port}/mcp "
+                f"Iniciando IusGraph MCP local ({args.transport}) en http://{args.host}:{args.port}/mcp "
                 f"sobre {args.db} (staging de propuestas en {args.proposals_dir}).",
                 file=sys.stderr,
             )
