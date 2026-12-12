@@ -31,7 +31,7 @@ MESES = {
     "septiembre": 9, "setiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12,
 }
 
-_NUM = r"(?:(?:APROB-)?\d+(?:\s*-\s*[A-Za-z](?![a-z]))?(?:\s+(?:bis|ter|qu[aá]ter))?|[IVXLCDM]+|[ÚU]nico)"
+_NUM = r"(?:(?:APROB-)?(?:D[A-Z]{1,3}-(?:\d+|U)(?![\w])|\d+(?:\s*-\s*[A-Za-z](?![a-z]))?(?:\s+(?:bis|ter|qu[aá]ter))?)|[IVXLCDM]+|[ÚU]nico)"
 HEADING_RE = re.compile(
     r"^(?P<q>[\"“«]\s*)?(?:Art[íi]culo|ART[ÍI]CULO)\s+(?P<num>" + _NUM + r")\s*[°º]?\s*(?:[.\-–—]+\s*)+(?P<rest>.*)$"
 )
@@ -368,6 +368,118 @@ def _detectar_inicio_cuerpo(lineas: list[str]) -> int | None:
     return segundo
 
 
+# --- Disposiciones complementarias -----------------------------------------------------------------------------
+# El SPIJ no numera las disposiciones complementarias como artículos ("PRIMERA.- Vigencia"). Sin este paso el último
+# artículo de la norma se tragaba todas sus disposiciones, los artículos de OTRAS leyes que las modificatorias
+# transcriben ("Artículo 52. Fuentes de financiamiento del INDECOPI") y hasta las firmas. Aquí se convierten en
+# unidades propias con un número sintético ("DCF-1" = Primera Disposición Complementaria Final).
+_SECCION_DISP_RE = re.compile(
+    r"^(?P<unica>[ÚU]NICA\s+)?DISPOSICI[ÓO]N(?:ES)?\s+(?P<comp>COMPLEMENTARIAS?\s+)?(?P<kind>[A-ZÁÉÍÓÚ ]+?)\s*:?\s*$", re.IGNORECASE)
+_ORD_UNIDADES = {"primera": 1, "segunda": 2, "tercera": 3, "cuarta": 4, "quinta": 5, "sexta": 6, "septima": 7, "setima": 7,
+                 "octava": 8, "novena": 9}
+_ORD_RE = re.compile(
+    r"^(?P<q>[\"“«]\s*)?(?P<ord>(?:(?:d[eé]cim[oa]|vig[eé]sim[oa])\s*)?(?:primera|segunda|tercera|cuarta|quinta|sexta|s[eé]ptima|s[eé]tima|octava|novena)"
+    r"|d[eé]cima|und[eé]cima|duod[eé]cima|vig[eé]sima|[úu]nica)\s*(?:[.\-–—:]+)\s*(?P<rest>.*)$", re.IGNORECASE)
+_FIRMA_RE = re.compile(
+    r"^(?:POR TANTO\b|Comun[íi]quese al se[ñn]or Presidente|Mando se publique y cumpla|Dado en la Casa de Gobierno|"
+    r"Reg[íi]strese,?\s+comun[íi]quese)", re.IGNORECASE)
+_ORD_NOMBRE = {1: "Primera", 2: "Segunda", 3: "Tercera", 4: "Cuarta", 5: "Quinta", 6: "Sexta", 7: "Sétima", 8: "Octava",
+               9: "Novena", 10: "Décima", 11: "Undécima", 12: "Duodécima", 20: "Vigésima"}
+_TIPO_DISP = {"DCF": "Disposición Complementaria Final", "DCT": "Disposición Complementaria Transitoria",
+              "DCM": "Disposición Complementaria Modificatoria", "DCD": "Disposición Complementaria Derogatoria",
+              "DF": "Disposición Final", "DT": "Disposición Transitoria", "DFT": "Disposición Final y Transitoria",
+              "DM": "Disposición Modificatoria", "DD": "Disposición Derogatoria", "DC": "Disposición Complementaria"}
+
+
+def _ordinal_a_numero(o: str) -> int | str:
+    k = _sin_tildes(o).lower().replace(" ", "")
+    if k == "unica":
+        return "U"
+    fijos = {"decima": 10, "undecima": 11, "duodecima": 12, "vigesima": 20}
+    if k in fijos:
+        return fijos[k]
+    base = 20 if k.startswith("vigesim") else 10 if k.startswith("decim") else 0
+    resto = re.sub(r"^(?:decim[oa]|vigesim[oa])", "", k)
+    return base + _ORD_UNIDADES.get(resto.replace("septima", "setima"), 0)
+
+
+def nombre_disposicion(numero: str) -> str | None:
+    """'DCF-1' -> 'Primera Disposición Complementaria Final' (None si no es una disposición)."""
+    m = re.fullmatch(r"(?:APROB-)?(D[A-Z]{1,3})-(\d+|U)", numero.strip())
+    if not m or m.group(1) not in _TIPO_DISP:
+        return None
+    n = m.group(2)
+    if n == "U":
+        ord_ = "Única"
+    else:
+        v = int(n)
+        if v in _ORD_NOMBRE:
+            ord_ = _ORD_NOMBRE[v]
+        elif v < 20:
+            ord_ = "Décimo " + _ORD_NOMBRE[v - 10].lower()
+        else:
+            ord_ = "Vigésimo " + _ORD_NOMBRE[v - 20].lower()
+    return f"{ord_} {_TIPO_DISP[m.group(1)]}"
+
+
+def _sigla_seccion(m: re.Match) -> str | None:
+    k = _sin_tildes(m.group("kind")).upper()
+    final, trans = "FINAL" in k, "TRANSITORIA" in k
+    if final and trans:
+        sig = "DFT"
+    elif final:
+        sig = "DF"
+    elif trans:
+        sig = "DT"
+    elif "MODIFICATORIA" in k:
+        sig = "DM"
+    elif "DEROGATORIA" in k:
+        sig = "DD"
+    elif m.group("comp") and not k.strip("S "):
+        sig = "D"
+    else:
+        return None
+    return ("DC" + sig[1:]) if m.group("comp") else sig
+
+
+def _marcar_disposiciones(lineas: list[str]) -> list[str]:
+    out: list[str] = []
+    sigla: str | None = None
+    cerrado = False  # tras la fórmula de promulgación (firmas) hasta el siguiente encabezado
+    for ln in lineas:
+        st = ln.strip()
+        ms = _SECCION_DISP_RE.match(st) if st and not st.startswith("(") else None
+        sig = _sigla_seccion(ms) if ms else None
+        if sig:
+            sigla, cerrado = sig, False
+            out.append("")  # el rótulo de la sección no es texto de ningún artículo
+            if ms.group("unica"):
+                out.append(f"Artículo {sigla}-U.- ")
+            continue
+        if re.match(r"^(?:T[ÍI]TULO|CAP[ÍI]TULO|LIBRO|SECCI[ÓO]N)\b", st) and not NOTA_RE.match(st):
+            sigla, cerrado = None, False
+        if HEADING_RE.match(st):
+            if sigla in ("DCM", "DM", "DCD", "DD"):
+                # artículo de OTRA norma transcrito por una disposición modificatoria: es texto de la disposición
+                out.append("› " + ln)
+                continue
+            cerrado = False
+        if sigla:
+            mo = _ORD_RE.match(st)
+            if mo:
+                n = _ordinal_a_numero(mo.group("ord"))
+                if n:
+                    out.append(f"{mo.group('q') or ''}Artículo {sigla}-{n}.- {mo.group('rest')}")
+                    cerrado = False
+                    continue
+        if _FIRMA_RE.match(st):
+            cerrado, sigla = True, None
+            out.append("")
+            continue
+        out.append("" if cerrado and not HEADING_RE.match(st) else ln)
+    return out
+
+
 def consolidar(
     texto: str,
     vigencia_original: date,
@@ -392,6 +504,7 @@ def consolidar(
                 lineas[k] = f"{lineas[k]} {lineas[j]}"
                 lineas[k + 1:j + 1] = [None] * (j - k)  # se quitan (no se dejan en blanco: la nota sigue en las líneas siguientes)
     lineas = [ln for ln in lineas if ln is not None]
+    lineas = _marcar_disposiciones(lineas)
     corte = None
     if not marcador_cuerpo:
         corte = _detectar_inicio_cuerpo(lineas)

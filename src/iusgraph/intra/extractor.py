@@ -132,13 +132,16 @@ class IndiceArticulos:
                 return vecino
         return None
 
+    # Un rango mayor describe un bloque de la norma («Libro I: artículos 1 al 139»), no una remisión: no se expande.
+    MAX_RANGO = 60
+
     def rango(self, norma_id: str, desde: str, hasta: str, fecha: str | None) -> list[str]:
         orden = self._orden(norma_id, fecha)
         if desde in orden and hasta in orden:
             i, j = orden.index(desde), orden.index(hasta)
-            return orden[i : j + 1] if i <= j else []
+            return orden[i : j + 1] if i <= j and j - i < self.MAX_RANGO else []
         a, b = _orden_natural(desde), _orden_natural(hasta)
-        if a[0] == b[0] == 1 and len(a[1]) == len(b[1]) == 1 and a[1][0] <= b[1][0] and b[1][0] - a[1][0] <= 200:
+        if a[0] == b[0] == 1 and len(a[1]) == len(b[1]) == 1 and a[1][0] <= b[1][0] and b[1][0] - a[1][0] < self.MAX_RANGO:
             return [str(n) for n in range(a[1][0], b[1][0] + 1)]
         return [desde, hasta]
 
@@ -230,6 +233,8 @@ def _lexer(texto: str, art: dict[str, Any], g: Gramatica, idx: IndiceArticulos, 
         start = m.start() - (len(previo) - fm.start()) if fm else m.start()
         fragmento = re.sub(r"\s+(?:del|de\s+la|de\s+los|de\s+las)$", "", re.sub(r"\s+", " ", fm.group("frags")).strip(), flags=re.I) if fm else None
         numeros, es_rango = expandir_lista(m.group("lista"), g)
+        if es_rango and slug_origen.startswith("aprob-"):
+            continue  # el dispositivo aprobatorio describe cómo se divide la norma («Libro II: artículos 140 a 232»)
         trailing = texto[m.end() : m.end() + 200]
         destino_norma, motivo, es_tp = _contenedor(trailing, norma_origen, jurisdiccion, alias)
         regla = "R-FRAG" if fragmento else ("R-RANGO" if es_rango else "R-ABS")

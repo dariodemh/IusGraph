@@ -75,6 +75,17 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-ds-111-2024-pcm", norma_id="pe/ds/111-2024-pcm", spij="H1388506", vig="2024-10-13", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"], tuo_de="pe/dl/1034", tuo_previo="pe-ds-030-2019-pcm"),
     dict(folder="pe-dl-1044", norma_id="pe/dl/1044", spij="H967537", vig="2008-07-27", materias=["materia/competencia-desleal"]),
     dict(folder="pe-dl-1075", norma_id="pe/dl/1075", spij="H967717", vig="2009-02-01", materias=["materia/propiedad-intelectual", "materia/propiedad-intelectual/propiedad-industrial"]),
+    # --- v0.3.3: piloto de agentes (encabezados y fundamentos verificados contra el SPIJ; ver corpus_full/_piloto_swarm)
+    dict(folder="pe-ds-011-2011-pcm", norma_id="pe/ds/011-2011-pcm", spij="H1025769", vig="2011-02-20", materias=["materia/consumidor"]),
+    dict(folder="pe-res-sbs-3274-2017", norma_id="pe/res-sbs/3274-2017", spij="H1187362", vig="2017-11-01", materias=["materia/consumidor/financiero", "materia/financiero/sistema-financiero"]),
+    dict(folder="pe-dl-1033", norma_id="pe/dl/1033", spij="H967426", vig="2008-06-26", materias=["materia/administrativo", "materia/libre-competencia", "materia/competencia-desleal", "materia/consumidor", "materia/propiedad-intelectual"]),
+    dict(folder="pe-ley-31112", norma_id="pe/ley/31112", spij="H1274329", vig="2021-06-14", materias=["materia/libre-competencia", "materia/libre-competencia/control-concentraciones"]),
+    dict(folder="pe-ds-039-2021-pcm", norma_id="pe/ds/039-2021-pcm", spij="H1277995", vig="2021-06-14", materias=["materia/libre-competencia", "materia/libre-competencia/control-concentraciones"]),
+    dict(folder="pe-ley-27693", norma_id="pe/ley/27693", spij="H824112", vig="2002-04-13", materias=["materia/financiero/lavado-activos"]),
+    dict(folder="pe-dl-1106", norma_id="pe/dl/1106", spij="H1053470", vig="2012-04-20", materias=["materia/financiero/lavado-activos"]),
+    dict(folder="pe-ley-30424", norma_id="pe/ley/30424", spij="H1151488", vig="2018-01-01", materias=["materia/financiero/lavado-activos"]),
+    dict(folder="pe-ds-002-2019-jus", norma_id="pe/ds/002-2019-jus", spij="H1225712", vig="2019-01-10", materias=["materia/financiero/lavado-activos"]),
+    dict(folder="pe-dl-822", norma_id="pe/dl/822", spij="H770838", vig="1996-05-24", materias=["materia/propiedad-intelectual"]),
 ]
 
 EXT_DIR = ROOT / "corpus_full" / "_ext_cache"
@@ -211,7 +222,15 @@ def _normalizar_versiones(vs: list, vig: date, cerrar_en: date | None) -> list:
 
 
 def _numero_visible(numero: str) -> str:
-    return re.sub(r"^APROB-", "", numero) + (" (dispositivo aprobatorio)" if numero.startswith("APROB-") else "")
+    from iusgraph.consolidacion import nombre_disposicion
+    base = nombre_disposicion(numero) or re.sub(r"^APROB-", "", numero)
+    return base + (" (dispositivo aprobatorio)" if numero.startswith("APROB-") else "")
+
+
+def _rotulo(numero: str) -> str:
+    """'Artículo 5' para artículos; el nombre completo para disposiciones ('Primera Disposición Complementaria Final')."""
+    v = _numero_visible(numero)
+    return v if re.match(r"^\D", v) and not re.match(r"^[IVXLCDM]+\b", v) else f"Artículo {v}"
 
 
 def _norm(t: str) -> str:
@@ -280,7 +299,7 @@ def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[
                 "jurisdiccion": norma_id.split("/")[0],
                 "norma_id": norma_id,
                 "numero_articulo": _numero_visible(art.numero),
-                "titulo_articulo": (art.titulo or f"Artículo {_numero_visible(art.numero)}").strip(),
+                "titulo_articulo": (art.titulo or _rotulo(art.numero)).strip(),
                 "vigente_desde": v.desde.isoformat(),
                 "vigente_hasta": v.hasta.isoformat() if v.hasta else None,
                 "estado": v.estado,
@@ -297,7 +316,7 @@ def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[
                 fm["texto_segun"] = segun
             if i == len(versiones) - 1 and art.notas:
                 fm["notas_fuente"] = [x[:400] for x in art.notas[:15]]
-            heading = f"Artículo {_numero_visible(art.numero).replace(' (dispositivo aprobatorio)', '')}.- {art.titulo}".rstrip(" .-")
+            heading = f"{_rotulo(art.numero).replace(' (dispositivo aprobatorio)', '')}.- {art.titulo}".rstrip(" .-")
             _escribir_articulo(norm_dir, fm, f"{heading}\n\n{texto}", art.slug, v.desde)
             regs.append((aid, v.desde, v.hasta, v.estado))
             ULTIMAS.setdefault(norma_id, {})[art.slug] = (aid, (art.titulo or "").strip().lower(), _norm(texto))
@@ -442,6 +461,9 @@ async def main() -> None:
     if CORPUS_DIR.exists():
         shutil.rmtree(CORPUS_DIR)
     shutil.copytree(ROOT / "vault", CORPUS_DIR)
+    # Aristas que solo resuelven contra el corpus completo (apuntan a artículos que no están en el núcleo curado)
+    if (ROOT / "corpus_extra").exists():
+        shutil.copytree(ROOT / "corpus_extra", CORPUS_DIR, dirs_exist_ok=True)
 
     # 2. Anotar `fecha_auditoria_fuente` en todas las normas de `corpus_full/vault/normas/*/norma.md`
     for norma_md in (CORPUS_DIR / "normas").glob("*/norma.md"):

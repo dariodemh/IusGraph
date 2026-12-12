@@ -239,3 +239,40 @@ marzo 2024, cuyo texto es el siguiente:
     a = _idx(t, "1993-12-31")["90"]
     assert [(v.desde, v.origen) for v in a.versiones] == [(date(1993, 12, 31), None), (date(2024, 3, 21), "Ley N° 31988")]
     assert "Senado" in a.versiones[-1].texto and "Cámara Única" in a.versiones[0].texto
+
+
+def test_disposiciones_complementarias_no_se_pegan_al_ultimo_articulo():
+    # Antes el último artículo se tragaba las disposiciones, los artículos de OTRA ley transcritos por una
+    # modificatoria (aparecían como "art. 52" de esta ley) y las firmas.
+    t = """
+ Artículo 33. Multas coercitivas
+ La Comisión puede imponer multas coercitivas.
+
+ DISPOSICIONES COMPLEMENTARIAS FINALES
+
+ PRIMERA. Prohibición de interferencia
+ Las decisiones se discuten únicamente a través del recurso.
+
+ DUODÉCIMA. Vigencia
+ La presente ley entra en vigencia a los quince días.
+
+ DISPOSICIONES COMPLEMENTARIAS MODIFICATORIAS
+
+ PRIMERA. Modificación del artículo 52 del Decreto Legislativo 1033
+ Modifícase el artículo 52 del Decreto Legislativo 1033 en los siguientes términos:
+ Artículo 52. Fuentes de financiamiento del INDECOPI
+ Son recursos del INDECOPI las tasas.
+
+ ÚNICA DISPOSICIÓN COMPLEMENTARIA DEROGATORIA
+ Derógase el artículo 9 del Decreto Legislativo 1034.
+
+ POR TANTO:
+ Mando se publique y cumpla.
+ Dado en la Casa de Gobierno, en Lima.
+"""
+    arts = _idx(t, "2021-06-14")
+    assert sorted(arts) == ["33", "dcd-u", "dcf-1", "dcf-12", "dcm-1"]
+    assert arts["33"].versiones[0].texto.strip() == "La Comisión puede imponer multas coercitivas."
+    assert arts["dcf-12"].titulo == "Vigencia"
+    assert "Fuentes de financiamiento del INDECOPI" in arts["dcm-1"].versiones[0].texto
+    assert "Mando se publique" not in arts["dcd-u"].versiones[0].texto

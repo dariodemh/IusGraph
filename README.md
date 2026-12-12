@@ -110,9 +110,31 @@ Diseño completo en [docs/ARQUITECTURA_V0.3.md](docs/ARQUITECTURA_V0.3.md); cóm
 - **Fundamento normativo (`SE_FUNDAMENTA_EN`):** cada norma se enlaza con la disposición superior que **ella misma invoca** en su encabezado («de conformidad con el artículo 104 de la Constitución», «mediante Ley Nº 29157 … ha delegado», «en uso de las atribuciones conferidas por la Ley Nº 26702», «resulta una norma complementaria» a la Decisión 486). El encabezado oficial se guarda literal en `encabezado_oficial` y el validador exige que la cita (`ancla_texto`) aparezca en él, que la norma superior tenga rango igual o mayor y que la versión citada sea la que regía cuando se dictó la norma. Los fundamentos que no están en el corpus (otras leyes autoritativas, la LOPE, el Acuerdo de Cartagena) se registran en `fundamentos_externos`. Las leyes del Congreso no se enlazan genéricamente a la Constitución: solo si su texto invoca un artículo concreto.
 - **Niveles normativos:** supranacional (derecho comunitario andino, que prevalece por primacía de aplicación, no por rango constitucional), constitucional, rango de ley, reglamentario, administrativo e integración. Los **TUO conservan el rango de la norma que ordenan** (`tuo_de`): el decreto supremo solo aprueba el articulado.
 - **MCP:** nueva herramienta `fundamento_normativo` (cadena ascendente con citas, fundamentos fuera del corpus y normas que nacen de la consultada); `trazar_jerarquia` la incluye.
-- **Visor:** vista **NIVELES** (franjas de arriba hacia abajo) y sección «De dónde nace» en la ficha de cada norma. Enlaces directos: `#niveles` y `#n=<id>` (p. ej. `#n=pe/dl/1075`).
+- **Visor:** vista **Niveles** (de arriba hacia abajo) y sección «De dónde nace» en la ficha de cada norma. Enlace directo: `#n=<id>` (p. ej. `#n=pe/dl/1075`).
 - **Normas nuevas:** Decisión 486 (régimen común andino de propiedad industrial), DL 1075 (disposiciones complementarias) y Ley 29157 (ley autoritativa de los DL 1034, 1044 y 1075).
 - **Consolidador:** ya no corta la versión original cuando la reforma de un párrafo transcribe el encabezado del artículo (Constitución, reforma bicameral); reconoce notas cuyo «(*)» está en una línea aparte; extiende la versión anterior hasta que entra en vigor una reforma diferida (sin brechas sin texto vigente).
+
+## Novedades v0.3.3 — diez normas más, disposiciones complementarias y visor nuevo
+
+- **Normas nuevas (10):**
+  - Reglamento del Libro de Reclamaciones (DS 011-2011-PCM).
+  - Reglamento de Gestión de Conducta de Mercado (Res. SBS 3274-2017).
+  - Ley de Organización y Funciones del INDECOPI (DL 1033).
+  - Control previo de concentraciones: Ley 31112 y su reglamento (DS 039-2021-PCM).
+  - UIF-Perú (Ley 27693).
+  - Lavado de activos (DL 1106).
+  - Responsabilidad administrativa de las personas jurídicas: Ley 30424 y su reglamento (DS 002-2019-JUS).
+  - Ley sobre el Derecho de Autor (DL 822).
+- **Cómo se identificaron:** los fundamentos los propuso un lote de agentes que solo consultaba el SPIJ. Un verificador los cotejó luego contra el texto oficial y todos se revisaron a mano antes de incorporarse.
+  - El encabezado oficial se extrae del SPIJ y no lo copia el modelo.
+  - Se descartaron dos clases de cita: las que no son fundamento, como la fórmula de promulgación por insistencia (art. 108), y las normas que el considerando solo menciona como materia regulada.
+- **Disposiciones complementarias:** el consolidador ahora segmenta las disposiciones finales, transitorias, modificatorias y derogatorias como unidades propias («Primera Disposición Complementaria Final»). Antes, el último artículo de cada ley se quedaba con todas ellas y con las firmas. Además, los artículos de otras leyes que una disposición modificatoria transcribe aparecían como artículos de la ley que los modifica.
+- **Aristas a artículos del corpus completo:** se guardan en `corpus_extra/`, que la compilación copia sobre el corpus completo. Así el núcleo curado sigue validando por sí solo.
+- **Visor:** diseño nuevo en concreto visto.
+  - La vista por defecto es **Niveles**: cada nivel normativo es una losa y sus normas se apoyan encima.
+  - Las relaciones de origen (fundamento, reglamento, TUO) se dibujan como vigas negras.
+  - El color se usa solo para la jurisdicción y para las antinomias.
+  - Enlaces directos: `#red` (vista de red) y `#n=<id>`.
 
 ## Contribuir
 
