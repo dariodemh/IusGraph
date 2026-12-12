@@ -497,6 +497,7 @@ async function loadConfigForm() {
       cfg.mcp_url_personal = await registrarClavePersonal(cfg.bcn_api_key);
       await invoke("update_config", { cfg });
       currentConfig = cfg;
+      await refreshServices();
     } catch (e) { /* sin red o servidor caído: se reintenta al próximo inicio o al guardar */ }
   }
 }
