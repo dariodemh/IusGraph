@@ -120,6 +120,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_mcp.add_argument("--host", default="127.0.0.1", help="Host local (por defecto 127.0.0.1)")
     p_mcp.add_argument("--port", type=int, default=8765, help="Puerto local para streamable-http/sse")
+    p_mcp.add_argument(
+        "--relay",
+        nargs="?",
+        const="https://mcp.iusgraph.dariomorales.com",
+        default=None,
+        help="Conecta el servidor MCP local a un relay HTTPS permanente (por defecto https://mcp.iusgraph.dariomorales.com)",
+    )
 
     p_lprop = sub.add_parser("list-proposals", help="Lista propuestas de agentes en staging (proposals/)")
     p_lprop.add_argument("--proposals-dir", type=Path, default=Path("proposals"))
@@ -248,15 +255,28 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "mcp":
         server = create_mcp_server(args.db, proposals_dir=args.proposals_dir, vault_dir=args.vault)
-        if args.transport == "stdio":
+        transport = "streamable-http" if args.relay else args.transport
+        if transport == "stdio":
             server.run(transport="stdio")
         else:
+            relay_stop = None
+            if args.relay:
+                from .relay_client import start_relay_background
+
+                local_mcp_url = f"http://{args.host}:{args.port}/mcp"
+                public_url, relay_stop, _ = start_relay_background(local_mcp_url, relay_url=args.relay)
+                print(f"[RELAY] URL fija permanente: {public_url}", file=sys.stderr, flush=True)
             print(
-                f"Iniciando IusGraph MCP local ({args.transport}) en http://{args.host}:{args.port}/mcp "
+                f"Iniciando IusGraph MCP local ({transport}) en http://{args.host}:{args.port}/mcp "
                 f"sobre {args.db} (staging de propuestas en {args.proposals_dir}).",
                 file=sys.stderr,
+                flush=True,
             )
-            server.run(transport=args.transport, host=args.host, port=args.port)
+            try:
+                server.run(transport=transport, host=args.host, port=args.port)
+            finally:
+                if relay_stop is not None:
+                    relay_stop.set()
         return 0
 
     if args.command == "list-proposals":

@@ -1,0 +1,172 @@
+use serde::{Deserialize, Serialize};
+use std::fs;
+use std::path::{Path, PathBuf};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DesktopConfig {
+    pub minimize_to_tray: bool,
+    pub viewer_port: u16,
+    pub iusgraph_mcp_port: u16,
+    pub iusgraph_mcp_autostart: bool,
+    pub iusgraph_mcp_use_relay: bool,
+    pub iusgraph_relay_url: String,
+    pub spij_mcp_port: u16,
+    pub spij_mcp_autostart: bool,
+    pub spij_relay_url: String,
+    pub spij_usuario: String,
+    pub spij_clave: String,
+    pub python_path: String,
+    pub node_path: String,
+    pub workspace_dir: String,
+    pub db_path: String,
+    pub spij_dir: String,
+}
+
+impl Default for DesktopConfig {
+    fn default() -> Self {
+        let workspace = detect_workspace_dir();
+        let python = detect_python_path(&workspace);
+        let db = detect_db_path(&workspace);
+        let spij = detect_spij_dir(&workspace);
+
+        Self {
+            minimize_to_tray: true,
+            viewer_port: 8766,
+            iusgraph_mcp_port: 8767,
+            iusgraph_mcp_autostart: true,
+            iusgraph_mcp_use_relay: true,
+            iusgraph_relay_url: "https://mcp.iusgraph.dariomorales.com".to_string(),
+            spij_mcp_port: 3000,
+            spij_mcp_autostart: false,
+            spij_relay_url: "https://spijmcp.dariomorales.com".to_string(),
+            spij_usuario: String::new(),
+            spij_clave: String::new(),
+            python_path: python,
+            node_path: "node".to_string(),
+            workspace_dir: workspace.to_string_lossy().to_string(),
+            db_path: db,
+            spij_dir: spij,
+        }
+    }
+}
+
+pub fn app_data_dir() -> PathBuf {
+    #[cfg(target_os = "windows")]
+    {
+        if let Ok(local) = std::env::var("LOCALAPPDATA") {
+            return PathBuf::from(local).join("IusGraph");
+        }
+    }
+    if let Ok(home) = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")) {
+        return PathBuf::from(home).join(".iusgraph");
+    }
+    PathBuf::from(".iusgraph")
+}
+
+pub fn config_file_path() -> PathBuf {
+    app_data_dir().join("desktop_config.json")
+}
+
+pub fn load_config() -> DesktopConfig {
+    let path = config_file_path();
+    let mut cfg = if let Ok(raw) = fs::read_to_string(&path) {
+        serde_json::from_str::<DesktopConfig>(&raw).unwrap_or_default()
+    } else {
+        DesktopConfig::default()
+    };
+
+    // Rellenar rutas autodetectadas si están vacías o ya no existen
+    let defaults = DesktopConfig::default();
+    if cfg.workspace_dir.trim().is_empty() || !Path::new(&cfg.workspace_dir).exists() {
+        cfg.workspace_dir = defaults.workspace_dir;
+    }
+    if cfg.python_path.trim().is_empty() || (cfg.python_path != "python" && !Path::new(&cfg.python_path).exists()) {
+        cfg.python_path = defaults.python_path;
+    }
+    if cfg.db_path.trim().is_empty() || !Path::new(&cfg.db_path).exists() {
+        cfg.db_path = defaults.db_path;
+    }
+    if cfg.spij_dir.trim().is_empty() || !Path::new(&cfg.spij_dir).exists() {
+        cfg.spij_dir = defaults.spij_dir;
+    }
+    cfg
+}
+
+pub fn save_config(cfg: &DesktopConfig) -> Result<(), String> {
+    let path = config_file_path();
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).map_err(|e| format!("No se pudo crear directorio de config: {e}"))?;
+    }
+    let body = serde_json::to_string_pretty(cfg).map_err(|e| format!("Error serializando config: {e}"))?;
+    fs::write(&path, body).map_err(|e| format!("No se pudo guardar config: {e}"))?;
+    Ok(())
+}
+
+fn detect_workspace_dir() -> PathBuf {
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    if let Ok(cwd) = std::env::current_dir() {
+        candidates.push(cwd.clone());
+        if let Some(p) = cwd.parent() {
+            candidates.push(p.to_path_buf());
+            if let Some(gp) = p.parent() {
+                candidates.push(gp.to_path_buf());
+            }
+        }
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        let mut cur = exe.parent();
+        for _ in 0..6 {
+            if let Some(dir) = cur {
+                candidates.push(dir.to_path_buf());
+                cur = dir.parent();
+            }
+        }
+    }
+    for cand in candidates {
+        if cand.join("pyproject.toml").exists() && cand.join("src").join("iusgraph").exists() {
+            return cand;
+        }
+    }
+    std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."))
+}
+
+fn detect_python_path(workspace: &Path) -> String {
+    #[cfg(target_os = "windows")]
+    let venv_py = workspace.join(".venv").join("Scripts").join("python.exe");
+    #[cfg(not(target_os = "windows"))]
+    let venv_py = workspace.join(".venv").join("bin").join("python");
+
+    if venv_py.exists() {
+        return venv_py.to_string_lossy().to_string();
+    }
+    "python".to_string()
+}
+
+fn detect_db_path(workspace: &Path) -> String {
+    let dist_db = workspace.join("dist").join("iusgraph.db");
+    if dist_db.exists() {
+        return dist_db.to_string_lossy().to_string();
+    }
+    let app_db = app_data_dir().join("iusgraph.db");
+    app_db.to_string_lossy().to_string()
+}
+
+fn detect_spij_dir(workspace: &Path) -> String {
+    if let Some(parent) = workspace.parent() {
+        let sibling = parent.join("spijmcp");
+        if sibling.join("src").join("server.js").exists() {
+            return sibling.to_string_lossy().to_string();
+        }
+    }
+    #[cfg(target_os = "windows")]
+    {
+        if let Ok(local) = std::env::var("LOCALAPPDATA") {
+            let installed = PathBuf::from(local).join("Programs").join("SPIJ-MCP");
+            if installed.join("src").join("server.js").exists() {
+                return installed.to_string_lossy().to_string();
+            }
+        }
+    }
+    String::new()
+}

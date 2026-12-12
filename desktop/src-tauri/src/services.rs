@@ -1,0 +1,402 @@
+use crate::config::DesktopConfig;
+use serde::Serialize;
+use std::collections::{HashMap, VecDeque};
+use std::io::{BufRead, BufReader};
+use std::path::Path;
+use std::process::{Child, Command, Stdio};
+use std::sync::{Arc, Mutex};
+use std::thread;
+
+#[cfg(target_os = "windows")]
+use std::os::windows::process::CommandExt;
+
+#[cfg(target_os = "windows")]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+const MAX_LOG_LINES: usize = 300;
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ServiceSnapshot {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    pub status: String, // "stopped" | "starting" | "running" | "error"
+    pub local_url: String,
+    pub public_url: Option<String>,
+    pub pid: Option<u32>,
+    pub last_error: Option<String>,
+    pub available: bool,
+}
+
+struct ManagedService {
+    id: String,
+    name: String,
+    description: String,
+    status: String,
+    local_url: String,
+    public_url: Option<String>,
+    last_error: Option<String>,
+    child: Option<Child>,
+    logs: VecDeque<String>,
+}
+
+impl ManagedService {
+    fn new(id: &str, name: &str, description: &str, local_url: String) -> Self {
+        Self {
+            id: id.to_string(),
+            name: name.to_string(),
+            description: description.to_string(),
+            status: "stopped".to_string(),
+            local_url,
+            public_url: None,
+            last_error: None,
+            child: None,
+            logs: VecDeque::with_capacity(MAX_LOG_LINES),
+        }
+    }
+
+    fn push_log(&mut self, line: String) {
+        if self.logs.len() >= MAX_LOG_LINES {
+            self.logs.pop_front();
+        }
+        // Detectar URL fija del relay automáticamente en los logs
+        if let Some(url) = extract_relay_url(&line) {
+            self.public_url = Some(url);
+        }
+        if line.contains("estado=conectado") || line.contains("IusGraph Viewer activo") || line.contains("Uvicorn running") || line.contains("URL fija") {
+            if self.status == "starting" {
+                self.status = "running".to_string();
+            }
+        }
+        self.logs.push_back(line);
+    }
+
+    fn refresh_exit_state(&mut self) {
+        if let Some(child) = self.child.as_mut() {
+            match child.try_wait() {
+                Ok(Some(code)) => {
+                    let msg = format!("[supervisor] Proceso finalizado con código {code}");
+                    self.push_log(msg.clone());
+                    self.status = if code.success() { "stopped".to_string() } else { "error".to_string() };
+                    if !code.success() {
+                        self.last_error = Some(msg);
+                    }
+                    self.child = None;
+                }
+                Ok(None) => {}
+                Err(e) => {
+                    self.last_error = Some(format!("Error monitoreando proceso: {e}"));
+                }
+            }
+        }
+    }
+}
+
+fn extract_relay_url(line: &str) -> Option<String> {
+    for token in line.split_whitespace() {
+        let cleaned = token
+            .trim_matches(|c: char| matches!(c, '"' | '\'' | ',' | ';' | ')' | '(' | '[' | ']'))
+            .trim_start_matches("url=");
+        if (cleaned.starts_with("https://") || cleaned.starts_with("http://"))
+            && cleaned.contains("/u/")
+            && cleaned.ends_with("/mcp")
+        {
+            return Some(cleaned.to_string());
+        }
+    }
+    None
+}
+
+#[derive(Clone)]
+pub struct ServiceManager {
+    inner: Arc<Mutex<HashMap<String, ManagedService>>>,
+    config: Arc<Mutex<DesktopConfig>>,
+}
+
+impl ServiceManager {
+    pub fn new(cfg: DesktopConfig) -> Self {
+        let mut map = HashMap::new();
+        map.insert(
+            "viewer".to_string(),
+            ManagedService::new(
+                "viewer",
+                "IusGraph Visor & DB",
+                "Servidor local de grafos, articulado bitemporal y base SQLite.",
+                format!("http://127.0.0.1:{}", cfg.viewer_port),
+            ),
+        );
+        map.insert(
+            "iusgraph_mcp".to_string(),
+            ManagedService::new(
+                "iusgraph_mcp",
+                "IusGraph MCP",
+                "Servidor MCP local (Streamable HTTP + Relay opcional) para Claude, ChatGPT y Gemini.",
+                format!("http://127.0.0.1:{}/mcp", cfg.iusgraph_mcp_port),
+            ),
+        );
+        map.insert(
+            "spij_mcp".to_string(),
+            ManagedService::new(
+                "spij_mcp",
+                "SPIJ MCP",
+                "Conector local del SPIJ (usa tu propia IP, cuenta suscriptora y carpeta Descargas/SPIJ).",
+                format!("http://127.0.0.1:{}/mcp", cfg.spij_mcp_port),
+            ),
+        );
+
+        Self {
+            inner: Arc::new(Mutex::new(map)),
+            config: Arc::new(Mutex::new(cfg)),
+        }
+    }
+
+    pub fn get_config(&self) -> DesktopConfig {
+        self.config.lock().unwrap().clone()
+    }
+
+    pub fn update_config(&self, cfg: DesktopConfig) {
+        let mut guard = self.config.lock().unwrap();
+        *guard = cfg.clone();
+        drop(guard);
+
+        let mut services = self.inner.lock().unwrap();
+        if let Some(s) = services.get_mut("viewer") {
+            s.local_url = format!("http://127.0.0.1:{}", cfg.viewer_port);
+        }
+        if let Some(s) = services.get_mut("iusgraph_mcp") {
+            s.local_url = format!("http://127.0.0.1:{}/mcp", cfg.iusgraph_mcp_port);
+        }
+        if let Some(s) = services.get_mut("spij_mcp") {
+            s.local_url = format!("http://127.0.0.1:{}/mcp", cfg.spij_mcp_port);
+        }
+    }
+
+    pub fn snapshots(&self) -> Vec<ServiceSnapshot> {
+        let cfg = self.get_config();
+        let mut services = self.inner.lock().unwrap();
+        let order = ["viewer", "iusgraph_mcp", "spij_mcp"];
+        let mut out = Vec::new();
+        for id in order {
+            if let Some(s) = services.get_mut(id) {
+                s.refresh_exit_state();
+                let available = match id {
+                    "spij_mcp" => !cfg.spij_dir.trim().is_empty() && Path::new(&cfg.spij_dir).join("src").join("server.js").exists(),
+                    _ => true,
+                };
+                out.push(ServiceSnapshot {
+                    id: s.id.clone(),
+                    name: s.name.clone(),
+                    description: s.description.clone(),
+                    status: s.status.clone(),
+                    local_url: s.local_url.clone(),
+                    public_url: s.public_url.clone(),
+                    pid: s.child.as_ref().map(|c| c.id()),
+                    last_error: s.last_error.clone(),
+                    available,
+                });
+            }
+        }
+        out
+    }
+
+    pub fn get_logs(&self, service_id: &str) -> Vec<String> {
+        let mut services = self.inner.lock().unwrap();
+        if let Some(s) = services.get_mut(service_id) {
+            s.refresh_exit_state();
+            return s.logs.iter().cloned().collect();
+        }
+        Vec::new()
+    }
+
+    pub fn clear_logs(&self, service_id: &str) {
+        let mut services = self.inner.lock().unwrap();
+        if let Some(s) = services.get_mut(service_id) {
+            s.logs.clear();
+        }
+    }
+
+    pub fn start_service(&self, service_id: &str) -> Result<ServiceSnapshot, String> {
+        // Detener si ya estaba corriendo
+        self.stop_service(service_id)?;
+
+        let cfg = self.get_config();
+        let mut cmd = match service_id {
+            "viewer" => {
+                let mut c = Command::new(&cfg.python_path);
+                c.current_dir(&cfg.workspace_dir)
+                    .env("PYTHONUNBUFFERED", "1")
+                    .env("PYTHONIOENCODING", "utf-8")
+                    .args([
+                        "-m",
+                        "iusgraph.cli",
+                        "ui",
+                        "--db",
+                        &cfg.db_path,
+                        "--host",
+                        "127.0.0.1",
+                        "--port",
+                        &cfg.viewer_port.to_string(),
+                        "--no-browser",
+                    ]);
+                c
+            }
+            "iusgraph_mcp" => {
+                let mut c = Command::new(&cfg.python_path);
+                c.current_dir(&cfg.workspace_dir)
+                    .env("PYTHONUNBUFFERED", "1")
+                    .env("PYTHONIOENCODING", "utf-8")
+                    .args([
+                        "-m",
+                        "iusgraph.cli",
+                        "mcp",
+                        "--db",
+                        &cfg.db_path,
+                        "--transport",
+                        "streamable-http",
+                        "--host",
+                        "127.0.0.1",
+                        "--port",
+                        &cfg.iusgraph_mcp_port.to_string(),
+                    ]);
+                if cfg.iusgraph_mcp_use_relay && !cfg.iusgraph_relay_url.trim().is_empty() {
+                    c.args(["--relay", cfg.iusgraph_relay_url.trim()]);
+                }
+                c
+            }
+            "spij_mcp" => {
+                if cfg.spij_dir.trim().is_empty() {
+                    return Err("Configura la ruta de la carpeta spijmcp en Ajustes antes de iniciar SPIJ MCP.".to_string());
+                }
+                let server_js = Path::new(&cfg.spij_dir).join("src").join("server.js");
+                if !server_js.exists() {
+                    return Err(format!("No se encontró {}", server_js.display()));
+                }
+                let mut c = Command::new(&cfg.node_path);
+                c.current_dir(&cfg.spij_dir)
+                    .arg(server_js)
+                    .args(["--port", &cfg.spij_mcp_port.to_string(), "--host", "127.0.0.1"]);
+                if !cfg.spij_relay_url.trim().is_empty() {
+                    c.args(["--relay", cfg.spij_relay_url.trim()]);
+                } else {
+                    c.arg("--http");
+                }
+                if !cfg.spij_usuario.trim().is_empty() {
+                    c.env("SPIJ_USUARIO", cfg.spij_usuario.trim());
+                }
+                if !cfg.spij_clave.trim().is_empty() {
+                    c.env("SPIJ_CLAVE", cfg.spij_clave.trim());
+                }
+                c
+            }
+            _ => return Err(format!("Servicio desconocido: {service_id}")),
+        };
+
+        cmd.stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        #[cfg(target_os = "windows")]
+        {
+            cmd.creation_flags(CREATE_NO_WINDOW);
+        }
+
+        let mut child = cmd.spawn().map_err(|e| format!("No se pudo iniciar {service_id}: {e}"))?;
+        let stdout = child.stdout.take();
+        let stderr = child.stderr.take();
+
+        {
+            let mut services = self.inner.lock().unwrap();
+            if let Some(s) = services.get_mut(service_id) {
+                s.child = Some(child);
+                s.status = "running".to_string();
+                s.last_error = None;
+                s.public_url = None;
+                s.push_log(format!("[supervisor] Iniciando {}...", s.name));
+            }
+        }
+
+        if let Some(out) = stdout {
+            let map_clone = Arc::clone(&self.inner);
+            let sid = service_id.to_string();
+            thread::spawn(move || {
+                let reader = BufReader::new(out);
+                for line in reader.lines().map_while(Result::ok) {
+                    if let Ok(mut guard) = map_clone.lock() {
+                        if let Some(s) = guard.get_mut(&sid) {
+                            s.push_log(line);
+                        }
+                    }
+                }
+            });
+        }
+
+        if let Some(err) = stderr {
+            let map_clone = Arc::clone(&self.inner);
+            let sid = service_id.to_string();
+            thread::spawn(move || {
+                let reader = BufReader::new(err);
+                for line in reader.lines().map_while(Result::ok) {
+                    if let Ok(mut guard) = map_clone.lock() {
+                        if let Some(s) = guard.get_mut(&sid) {
+                            s.push_log(line);
+                        }
+                    }
+                }
+            });
+        }
+
+        self.snapshots()
+            .into_iter()
+            .find(|s| s.id == service_id)
+            .ok_or_else(|| "Servicio no encontrado".to_string())
+    }
+
+    pub fn stop_service(&self, service_id: &str) -> Result<(), String> {
+        let mut services = self.inner.lock().unwrap();
+        if let Some(s) = services.get_mut(service_id) {
+            if let Some(mut child) = s.child.take() {
+                let _ = child.kill();
+                let _ = child.wait();
+                s.push_log("[supervisor] Servicio detenido.".to_string());
+            }
+            s.status = "stopped".to_string();
+            s.public_url = None;
+        }
+        Ok(())
+    }
+
+    pub fn stop_all(&self) {
+        let ids: Vec<String> = {
+            let services = self.inner.lock().unwrap();
+            services.keys().cloned().collect()
+        };
+        for id in ids {
+            let _ = self.stop_service(&id);
+        }
+    }
+
+    pub fn sync_hf_db(&self) -> Result<String, String> {
+        let cfg = self.get_config();
+        let script = Path::new(&cfg.workspace_dir).join("scripts").join("iusgraph_desktop.py");
+        if !script.exists() {
+            return Err(format!("No se encontró {}", script.display()));
+        }
+        let mut cmd = Command::new(&cfg.python_path);
+        cmd.current_dir(&cfg.workspace_dir)
+            .args([script.to_string_lossy().as_ref(), "--update", "--db", &cfg.db_path]);
+        #[cfg(target_os = "windows")]
+        {
+            cmd.creation_flags(CREATE_NO_WINDOW);
+        }
+        let output = cmd.output().map_err(|e| format!("Error ejecutando sync HF: {e}"))?;
+        let text = format!(
+            "{}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        if output.status.success() {
+            Ok(text.trim().to_string())
+        } else {
+            Err(text.trim().to_string())
+        }
+    }
+}

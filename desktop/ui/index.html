@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>IusGraph Desktop</title>
+<style>
+  :root {
+    --bg: #f4f2ec;
+    --surface: #ffffff;
+    --ink: #141414;
+    --muted: #5a5852;
+    --line: #d8d4c8;
+    --topbar: #141414;
+    --topbar-ink: #f4f2ec;
+    --ok: #1b8a4c;
+    --warn: #d48a17;
+    --err: #c23030;
+    --off: #8a867c;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--bg); color: var(--ink); overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  header.topbar {
+    height: 44px; flex: 0 0 44px;
+    background: var(--topbar); color: var(--topbar-ink);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px; border-bottom: 1px solid #2b2b2b;
+    user-select: none;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; letter-spacing: .01em;
+  }
+  .emblem {
+    width: 18px; height: 18px; display: flex; flex-direction: column; justify-content: space-between; padding: 2px 0;
+  }
+  .emblem span { display: block; height: 2px; background: var(--topbar-ink); margin: 0 auto; }
+  .emblem span:nth-child(1) { width: 100%; }
+  .emblem span:nth-child(2) { width: 78%; }
+  .emblem span:nth-child(3) { width: 56%; }
+  .emblem span:nth-child(4) { width: 34%; }
+
+  nav.tabs { display: flex; gap: 4px; margin-left: 14px; }
+  nav.tabs button {
+    background: transparent; color: #b8b5ac; border: 0; padding: 6px 12px;
+    font-size: 12.5px; font-weight: 600; cursor: pointer; border-radius: 4px;
+  }
+  nav.tabs button:hover { color: #fff; background: #262626; }
+  nav.tabs button.active { color: #141414; background: #f4f2ec; }
+
+  .top-left, .top-right { display: flex; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; color: #dddad1; background: #232323; border: 1px solid #353535;
+    padding: 4px 9px; border-radius: 999px; cursor: pointer;
+  }
+  .pill:hover { background: #2e2e2e; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--off); }
+  .dot.running { background: var(--ok); }
+  .dot.starting { background: var(--warn); }
+  .dot.error { background: var(--err); }
+
+  .btn-top {
+    background: #2b2b2b; color: #f4f2ec; border: 1px solid #444; border-radius: 4px;
+    padding: 5px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .btn-top:hover { background: #3b3b3b; }
+
+  main { flex: 1 1 auto; position: relative; overflow: hidden; }
+  section.view { position: absolute; inset: 0; display: none; }
+  section.view.active { display: flex; flex-direction: column; }
+
+  /* Viewer iframe */
+  #viewer-frame { width: 100%; height: 100%; border: 0; background: var(--bg); }
+  .viewer-loading {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; background: var(--bg);
+  }
+  .viewer-loading.hidden { display: none; }
+
+  /* Services dashboard */
+  .panel-wrap {
+    flex: 1 1 auto; overflow-y: auto; padding: 20px 24px;
+    display: flex; flex-direction: column; gap: 18px; max-width: 1180px; width: 100%; margin: 0 auto;
+  }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .section-head h1 { margin: 0; font-size: 19px; font-weight: 700; }
+  .section-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+    padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card-title { font-weight: 700; font-size: 15px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600;
+    padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg);
+  }
+  .card-desc { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin: 0; }
+  .url-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: #f8f7f3; border: 1px solid var(--line); border-radius: 4px;
+    padding: 6px 8px; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px;
+    word-break: break-all;
+  }
+  .url-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+  button.btn {
+    border: 1px solid var(--ink); background: var(--ink); color: #fff;
+    padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 4px; cursor: pointer;
+  }
+  button.btn:hover { opacity: .88; }
+  button.btn.sec { background: #fff; color: var(--ink); border-color: var(--line); }
+  button.btn.sec:hover { background: var(--bg); }
+  button.btn.danger { background: #fff; color: var(--err); border-color: #e4b6b6; }
+  button.btn.danger:hover { background: #fdf2f2; }
+  button.btn.sm { padding: 4px 8px; font-size: 11px; }
+  button.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* Logs */
+  .logs-box {
+    background: #141414; color: #e6e3da; border-radius: 6px; overflow: hidden;
+    display: flex; flex-direction: column; min-height: 220px; flex: 1 1 240px;
+  }
+  .logs-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; background: #1e1e1e; border-bottom: 1px solid #2c2c2c;
+  }
+  .logs-tabs { display: flex; gap: 6px; }
+  .logs-tabs button {
+    background: transparent; color: #aba79d; border: 1px solid transparent;
+    padding: 4px 9px; font-size: 11.5px; font-weight: 600; border-radius: 4px; cursor: pointer;
+  }
+  .logs-tabs button.active { background: #303030; color: #fff; border-color: #464646; }
+  pre#log-output {
+    margin: 0; padding: 12px; overflow: auto; flex: 1 1 auto;
+    font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; line-height: 1.5;
+    white-space: pre-wrap; word-break: break-word;
+  }
+
+  /* Settings */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--ink); }
+  .field input[type="text"], .field input[type="password"], .field input[type="number"] {
+    padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px;
+    font-size: 12.5px; background: #fff; color: var(--ink);
+  }
+  .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .toast {
+    position: fixed; bottom: 16px; right: 16px; background: #141414; color: #fff;
+    padding: 9px 14px; border-radius: 5px; font-size: 12.5px; opacity: 0;
+    pointer-events: none; transition: opacity .2s ease; z-index: 99;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-left">
+      <div class="brand">
+        <div class="emblem"><span></span><span></span><span></span><span></span></div>
+        <span>IusGraph Desktop</span>
+      </div>
+      <nav class="tabs">
+        <button data-view="viewer" class="active">Visualizador</button>
+        <button data-view="services">Servicios locales</button>
+        <button data-view="settings">Ajustes</button>
+      </nav>
+    </div>
+    <div class="top-right">
+      <div id="top-pills" style="display:flex;gap:6px;"></div>
+      <button class="btn-top" id="btn-sync-db" title="Descargar última base iusgraph.db desde Hugging Face">↻ Sync DB</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-viewer" class="view active">
+      <div id="viewer-loading" class="viewer-loading">
+        <div style="font-weight:700;font-size:15px;">Iniciando visualizador local de IusGraph…</div>
+        <div style="font-size:12.5px;color:var(--muted);" id="viewer-loading-msg">Cargando base SQLite en 127.0.0.1:8766</div>
+        <button class="btn sec" id="btn-reload-viewer">Reintentar</button>
+      </div>
+      <iframe id="viewer-frame" title="Visualizador IusGraph"></iframe>
+    </section>
+
+    <section id="view-services" class="view">
+      <div class="panel-wrap">
+        <div class="section-head">
+          <div>
+            <h1>Servicios locales en segundo plano</h1>
+            <p>Corren en tu PC sin abrir ventanas de consola. Al cerrar la app quedan activos junto al reloj de Windows.</p>
+          </div>
+        </div>
+        <div class="cards" id="service-cards"></div>
+        <div class="logs-box">
+          <div class="logs-bar">
+            <div class="logs-tabs" id="log-tabs">
+              <button data-log="viewer" class="active">IusGraph Visor</button>
+              <button data-log="iusgraph_mcp">IusGraph MCP</button>
+              <button data-log="spij_mcp">SPIJ MCP</button>
+            </div>
+            <button class="btn-top" id="btn-clear-logs">Limpiar logs</button>
+          </div>
+          <pre id="log-output">Sin registros todavía.</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view">
+      <div class="panel-wrap">
+        <div class="section-head">
+          <div>
+            <h1>Ajustes de IusGraph Desktop</h1>
+            <p>Las credenciales del SPIJ y rutas locales se guardan únicamente en tu computadora.</p>
+          </div>
+          <button class="btn" id="btn-save-config">Guardar ajustes</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Comportamiento y arranque</div>
+          <label class="check-row"><input type="checkbox" id="cfg-minimize" /> Minimizar a la bandeja del sistema (system tray) al cerrar la ventana</label>
+          <label class="check-row"><input type="checkbox" id="cfg-ig-autostart" /> Iniciar IusGraph MCP automáticamente al abrir la app</label>
+          <label class="check-row"><input type="checkbox" id="cfg-ig-relay" /> Conectar IusGraph MCP al relay HTTPS permanente</label>
+          <label class="check-row"><input type="checkbox" id="cfg-spij-autostart" /> Iniciar SPIJ MCP automáticamente al abrir la app</label>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Relays y Puertos locales</div>
+          <div class="form-grid">
+            <div class="field"><label>Relay IusGraph MCP</label><input type="text" id="cfg-ig-relay-url" /></div>
+            <div class="field"><label>Relay SPIJ MCP</label><input type="text" id="cfg-spij-relay-url" /></div>
+            <div class="field"><label>Puerto Visor IusGraph</label><input type="number" id="cfg-viewer-port" /></div>
+            <div class="field"><label>Puerto IusGraph MCP</label><input type="number" id="cfg-ig-port" /></div>
+            <div class="field"><label>Puerto SPIJ MCP</label><input type="number" id="cfg-spij-port" /></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Cuenta SPIJ (opcional — solo para texto completo de jurisprudencia)</div>
+          <div class="form-grid">
+            <div class="field"><label>Usuario SPIJ</label><input type="text" id="cfg-spij-user" autocomplete="off" /></div>
+            <div class="field"><label>Clave SPIJ</label><input type="password" id="cfg-spij-pass" autocomplete="off" /></div>
+            <div class="field"><label>Carpeta local spijmcp</label><input type="text" id="cfg-spij-dir" /></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Rutas del entorno local</div>
+          <div class="form-grid">
+            <div class="field"><label>Workspace IusGraph</label><input type="text" id="cfg-workspace" /></div>
+            <div class="field"><label>Base de datos (iusgraph.db)</label><input type="text" id="cfg-db" /></div>
+            <div class="field"><label>Ejecutable Python</label><input type="text" id="cfg-python" /></div>
+            <div class="field"><label>Ejecutable Node.js</label><input type="text" id="cfg-node" /></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+const invoke = window.__TAURI__?.core?.invoke;
+let currentView = "viewer";
+let activeLogService = "viewer";
+let viewerLoaded = false;
+let currentConfig = null;
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function switchView(view) {
+  currentView = view;
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  document.querySelectorAll("section.view").forEach(s => s.classList.toggle("active", s.id === "view-" + view));
+  if (view === "services") refreshLogs();
+}
+
+document.querySelectorAll("nav.tabs button").forEach(btn => {
+  btn.addEventListener("click", () => switchView(btn.dataset.view));
+});
+
+document.querySelectorAll("#log-tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeLogService = btn.dataset.log;
+    document.querySelectorAll("#log-tabs button").forEach(b => b.classList.toggle("active", b === btn));
+    refreshLogs();
+  });
+});
+
+function statusLabel(st) {
+  return ({ running: "Activo", starting: "Iniciando", stopped: "Detenido", error: "Error" })[st] || st;
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[c]);
+}
+
+async function copyText(text, label) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(label || "Copiado al portapapeles");
+  } catch {
+    toast("No se pudo copiar automáticamente");
+  }
+}
+
+async function tryLoadViewer(url) {
+  const frame = document.getElementById("viewer-frame");
+  const loading = document.getElementById("viewer-loading");
+  const msg = document.getElementById("viewer-loading-msg");
+  try {
+    await fetch(url + "/graph_data.json", { mode: "no-cors", cache: "no-store" });
+    if (frame.src !== url + "/" && frame.src !== url) {
+      frame.src = url;
+    }
+    loading.classList.add("hidden");
+    viewerLoaded = true;
+    return;
+  } catch {}
+  msg.textContent = "Esperando respuesta en " + url + "…";
+}
+
+async function refreshServices() {
+  if (!invoke) return;
+  const list = await invoke("get_services_state");
+
+  // Top bar pills
+  const pills = document.getElementById("top-pills");
+  pills.innerHTML = list.map(s => `
+    <div class="pill" data-jump="${esc(s.id)}" title="${esc(s.name)}: ${statusLabel(s.status)}">
+      <span class="dot ${esc(s.status)}"></span>
+      <span>${esc(s.id === "viewer" ? "Visor" : s.id === "iusgraph_mcp" ? "IusGraph MCP" : "SPIJ MCP")}</span>
+    </div>
+  `).join("");
+  pills.querySelectorAll(".pill").forEach(p => p.addEventListener("click", () => {
+    activeLogService = p.dataset.jump;
+    document.querySelectorAll("#log-tabs button").forEach(b => b.classList.toggle("active", b.dataset.log === activeLogService));
+    switchView("services");
+  }));
+
+  // Viewer auto-load
+  const viewerSvc = list.find(s => s.id === "viewer");
+  if (viewerSvc && viewerSvc.status === "running" && !viewerLoaded) {
+    tryLoadViewer(viewerSvc.local_url);
+  }
+
+  // Service cards
+  const cards = document.getElementById("service-cards");
+  cards.innerHTML = list.map(s => {
+    const isRunning = s.status === "running" || s.status === "starting";
+    const urlToCopy = s.public_url || s.local_url;
+    return `
+      <div class="card">
+        <div class="card-top">
+          <div class="card-title">${esc(s.name)}</div>
+          <span class="badge"><span class="dot ${esc(s.status)}"></span>${statusLabel(s.status)}${s.pid ? " · PID " + s.pid : ""}</span>
+        </div>
+        <p class="card-desc">${esc(s.description)}</p>
+        <div>
+          <div class="url-label">Local</div>
+          <div class="url-box">
+            <span>${esc(s.local_url)}</span>
+            <button class="btn sec sm" data-copy="${esc(s.local_url)}">Copiar</button>
+          </div>
+        </div>
+        ${s.public_url ? `
+          <div>
+            <div class="url-label">URL fija permanente (Relay)</div>
+            <div class="url-box">
+              <span>${esc(s.public_url)}</span>
+              <button class="btn sm" data-copy="${esc(s.public_url)}">Copiar URL</button>
+            </div>
+          </div>
+        ` : ""}
+        ${!s.available ? `<div style="font-size:12px;color:var(--warn);">No se detectó la carpeta spijmcp. Configúrala en <b>Ajustes</b>.</div>` : ""}
+        ${s.last_error ? `<div style="font-size:12px;color:var(--err);">${esc(s.last_error)}</div>` : ""}
+        <div class="card-actions">
+          ${isRunning
+            ? `<button class="btn sec" data-act="restart" data-id="${esc(s.id)}">Reiniciar</button>
+               <button class="btn danger" data-act="stop" data-id="${esc(s.id)}">Detener</button>`
+            : `<button class="btn" data-act="start" data-id="${esc(s.id)}" ${!s.available ? "disabled" : ""}>Iniciar</button>`
+          }
+          ${s.id !== "viewer" ? `<button class="btn sec" data-copy="${esc(urlToCopy)}">Copiar endpoint</button>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  cards.querySelectorAll("[data-copy]").forEach(btn => {
+    btn.addEventListener("click", () => copyText(btn.dataset.copy, "URL copiada al portapapeles"));
+  });
+  cards.querySelectorAll("[data-act]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const id = btn.dataset.id;
+      const act = btn.dataset.act;
+      try {
+        if (act === "start") await invoke("start_service", { serviceId: id });
+        if (act === "stop") await invoke("stop_service", { serviceId: id });
+        if (act === "restart") {
+          if (id === "viewer") viewerLoaded = false;
+          await invoke("restart_service", { serviceId: id });
+        }
+        toast("Acción ejecutada: " + id);
+        await refreshServices();
+        await refreshLogs();
+      } catch (e) {
+        toast("Error: " + e);
+      }
+    });
+  });
+}
+
+async function refreshLogs() {
+  if (!invoke) return;
+  const lines = await invoke("get_service_logs", { serviceId: activeLogService });
+  const pre = document.getElementById("log-output");
+  pre.textContent = lines.length ? lines.join("\n") : "Sin registros todavía.";
+  pre.scrollTop = pre.scrollHeight;
+}
+
+async function loadConfigForm() {
+  if (!invoke) return;
+  const cfg = await invoke("get_config");
+  currentConfig = cfg;
+  document.getElementById("cfg-minimize").checked = !!cfg.minimize_to_tray;
+  document.getElementById("cfg-ig-autostart").checked = !!cfg.iusgraph_mcp_autostart;
+  document.getElementById("cfg-ig-relay").checked = !!cfg.iusgraph_mcp_use_relay;
+  document.getElementById("cfg-spij-autostart").checked = !!cfg.spij_mcp_autostart;
+  document.getElementById("cfg-ig-relay-url").value = cfg.iusgraph_relay_url || "";
+  document.getElementById("cfg-spij-relay-url").value = cfg.spij_relay_url || "";
+  document.getElementById("cfg-viewer-port").value = cfg.viewer_port || 8766;
+  document.getElementById("cfg-ig-port").value = cfg.iusgraph_mcp_port || 8767;
+  document.getElementById("cfg-spij-port").value = cfg.spij_mcp_port || 3000;
+  document.getElementById("cfg-spij-user").value = cfg.spij_usuario || "";
+  document.getElementById("cfg-spij-pass").value = cfg.spij_clave || "";
+  document.getElementById("cfg-spij-dir").value = cfg.spij_dir || "";
+  document.getElementById("cfg-workspace").value = cfg.workspace_dir || "";
+  document.getElementById("cfg-db").value = cfg.db_path || "";
+  document.getElementById("cfg-python").value = cfg.python_path || "";
+  document.getElementById("cfg-node").value = cfg.node_path || "";
+}
+
+document.getElementById("btn-save-config").addEventListener("click", async () => {
+  if (!invoke) return;
+  const cfg = {
+    minimize_to_tray: document.getElementById("cfg-minimize").checked,
+    viewer_port: Number(document.getElementById("cfg-viewer-port").value) || 8766,
+    iusgraph_mcp_port: Number(document.getElementById("cfg-ig-port").value) || 8767,
+    iusgraph_mcp_autostart: document.getElementById("cfg-ig-autostart").checked,
+    iusgraph_mcp_use_relay: document.getElementById("cfg-ig-relay").checked,
+    iusgraph_relay_url: document.getElementById("cfg-ig-relay-url").value.trim(),
+    spij_mcp_port: Number(document.getElementById("cfg-spij-port").value) || 3000,
+    spij_mcp_autostart: document.getElementById("cfg-spij-autostart").checked,
+    spij_relay_url: document.getElementById("cfg-spij-relay-url").value.trim(),
+    spij_usuario: document.getElementById("cfg-spij-user").value.trim(),
+    spij_clave: document.getElementById("cfg-spij-pass").value,
+    python_path: document.getElementById("cfg-python").value.trim(),
+    node_path: document.getElementById("cfg-node").value.trim(),
+    workspace_dir: document.getElementById("cfg-workspace").value.trim(),
+    db_path: document.getElementById("cfg-db").value.trim(),
+    spij_dir: document.getElementById("cfg-spij-dir").value.trim(),
+  };
+  try {
+    await invoke("update_config", { cfg });
+    toast("Ajustes guardados. Reinicia los servicios para aplicar cambios.");
+    await refreshServices();
+  } catch (e) {
+    toast("Error guardando ajustes: " + e);
+  }
+});
+
+document.getElementById("btn-clear-logs").addEventListener("click", async () => {
+  if (!invoke) return;
+  await invoke("clear_service_logs", { serviceId: activeLogService });
+  await refreshLogs();
+});
+
+document.getElementById("btn-reload-viewer").addEventListener("click", () => {
+  viewerLoaded = false;
+  refreshServices();
+});
+
+document.getElementById("btn-sync-db").addEventListener("click", async () => {
+  if (!invoke) return;
+  toast("Sincronizando base desde Hugging Face…");
+  try {
+    const out = await invoke("sync_hf_db");
+    viewerLoaded = false;
+    toast(out || "Base actualizada");
+    setTimeout(refreshServices, 1200);
+  } catch (e) {
+    toast("Error en Sync DB: " + e);
+  }
+});
+
+loadConfigForm();
+refreshServices();
+setInterval(refreshServices, 2000);
+setInterval(() => { if (currentView === "services") refreshLogs(); }, 2000);
+</script>
+</body>
+</html>

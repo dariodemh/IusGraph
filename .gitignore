@@ -13,4 +13,6 @@ vault/.obsidian/workspace-mobile.json
 corpus_full/
 dist_web/
 installer/Output/
+desktop/node_modules/
+desktop/src-tauri/target/
 uwu.md

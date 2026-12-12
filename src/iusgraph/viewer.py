@@ -517,11 +517,13 @@ def serve_local_viewer(db_path: Path, host: str = "127.0.0.1", port: int = 8766,
             if parsed in ("/", "/index.html"):
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Access-Control-Allow-Origin", "*")
                 self.end_headers()
                 self.wfile.write(html_bytes)
             elif parsed == "/graph_data.json":
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Access-Control-Allow-Origin", "*")
                 self.end_headers()
                 self.wfile.write(snapshot_bytes)
             else:
