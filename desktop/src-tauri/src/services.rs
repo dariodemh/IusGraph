@@ -372,7 +372,7 @@ impl ServiceManager {
                 if !server_js.exists() {
                     return Err(format!("No se encontró {}", server_js.display()));
                 }
-                let mut c = Command::new(&cfg.node_path);
+                let mut c = Command::new(crate::config::resolve_spij_node(&cfg));
                 c.current_dir(&cfg.spij_dir)
                     .arg(server_js)
                     .args(["--port", &cfg.spij_mcp_port.to_string(), "--host", "127.0.0.1"]);

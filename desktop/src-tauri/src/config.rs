@@ -188,20 +188,50 @@ fn detect_db_path(workspace: &Path) -> String {
 }
 
 fn detect_spij_dir(workspace: &Path) -> String {
-    if let Some(parent) = workspace.parent() {
-        let sibling = parent.join("spijmcp");
-        if sibling.join("src").join("server.js").exists() {
-            return sibling.to_string_lossy().to_string();
-        }
-    }
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    // 1. Instalación de SPIJ MCP (instalador Inno Setup, trae runtime\node.exe)
     #[cfg(target_os = "windows")]
     {
         if let Ok(local) = std::env::var("LOCALAPPDATA") {
-            let installed = PathBuf::from(local).join("Programs").join("SPIJ-MCP");
-            if installed.join("src").join("server.js").exists() {
-                return installed.to_string_lossy().to_string();
-            }
+            candidates.push(PathBuf::from(local).join("Programs").join("SPIJ-MCP"));
+        }
+    }
+    // 2. Repo hermano del workspace (modo desarrollo)
+    if let Some(parent) = workspace.parent() {
+        candidates.push(parent.join("spijmcp"));
+    }
+    // 3. Ubicaciones habituales de clones en la carpeta del usuario
+    let home = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME"));
+    if let Ok(home) = home {
+        let home = PathBuf::from(home);
+        for base in [
+            home.join("Documents").join("GitHub"),
+            home.join("Documentos").join("GitHub"),
+            home.join("GitHub"),
+            home.join("Documents"),
+            home.clone(),
+        ] {
+            candidates.push(base.join("spijmcp"));
+        }
+    }
+    for cand in candidates {
+        if cand.join("src").join("server.js").exists() {
+            return cand.to_string_lossy().to_string();
         }
     }
     String::new()
+}
+
+/// Node para lanzar SPIJ MCP: si la carpeta trae su propio runtime (instalador),
+/// se usa ese; si no, el configurado (por defecto "node" del PATH).
+pub fn resolve_spij_node(cfg: &DesktopConfig) -> String {
+    if cfg.node_path.trim().is_empty() || cfg.node_path == "node" {
+        let exe = if cfg!(target_os = "windows") { "node.exe" } else { "node" };
+        let bundled = Path::new(&cfg.spij_dir).join("runtime").join(exe);
+        if bundled.exists() {
+            return bundled.to_string_lossy().to_string();
+        }
+        return "node".to_string();
+    }
+    cfg.node_path.clone()
 }
