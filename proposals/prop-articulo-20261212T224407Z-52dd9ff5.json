@@ -1,0 +1,34 @@
+{
+  "proposal_id": "prop-articulo-20261212T224407Z-52dd9ff5",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-12T22:44:07.437916+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "SPIJ - Ley Nº 27287 (H792056, publicada el 19/06/2000, vigente desde el 17/10/2000)",
+  "id_fuente": "H792056",
+  "justificacion": "Regula las causales de contradicción cambiaria, incluyendo el llenado abusivo de títulos valores incompletos (inc. e) y la oponibilidad de defensas personales/causales frente al tenedor originario o de mala fe.",
+  "advertencias": [
+    "La norma padre 'pe/ley/27287' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/ley/27287/art/19@2000-10-17",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/ley/27287",
+    "numero_articulo": "19",
+    "titulo_articulo": "Causales de contradicción",
+    "vigente_desde": "2000-10-17",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/financiero/sistema-financiero",
+      "materia/consumidor/financiero"
+    ],
+    "linaje_id": "pe/ley/27287/prov/19",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:2fd3ff76ea10733bdd828e71c55e12cbf357e6b64a40417d7fdb1439a68a3129",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 19.- Causales de contradicción\n\n19.1 Cualquiera que fuere la vía en la que se ejerciten las acciones derivadas del título valor, el demandado puede contradecir fundándose en:\n\na) el contenido literal del título valor o en los defectos de forma legal de éste;\nb) la falsedad de la firma que se le atribuye;\nc) la falta de capacidad o representación del propio demandado en el momento que se firmó el título valor;\nd) la falta del protesto, o el protesto defectuoso, o de la formalidad sustitutoria, en los casos de títulos valores sujetos a ello;\ne) que el título valor incompleto al emitirse haya sido completado en forma contraria a los acuerdos adoptados, acompañando necesariamente el respectivo documento donde consten tales acuerdos transgredidos por el demandante; y\nf) la falta de cumplimiento de algún requisito señalado por la ley para el ejercicio de la acción cambiaria.\n\n19.2 El deudor también puede contradecir al tenedor del título valor, proponiendo las defensas que se deriven de sus relaciones personales y las que resulten procedentes, según la ley procesal.\n\n19.3 El demandado no puede ejercer los medios de defensa fundados en sus relaciones personales con los otros obligados del título valor, ni contra quienes no mantenga relación causal vinculada al título valor, a menos que al adquirirlo, el demandante hubiese obrado a sabiendas del daño de aquél."
+  }
+}
