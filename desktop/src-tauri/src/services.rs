@@ -169,7 +169,7 @@ impl ServiceManager {
             ManagedService::new(
                 "iusgraph_mcp",
                 "IusGraph MCP",
-                "Servidor MCP local (Streamable HTTP + Relay opcional) para Claude, ChatGPT y Gemini.",
+                "Servidor MCP local (Streamable HTTP) para Claude Desktop y clientes locales. Para Claude web, ChatGPT o Gemini usa el servidor global.",
                 format!("http://127.0.0.1:{}/mcp", cfg.iusgraph_mcp_port),
             ),
         );
@@ -347,7 +347,7 @@ impl ServiceManager {
                 ],
             ),
             "iusgraph_mcp" => {
-                let mut args: Vec<&str> = vec![
+                let args: Vec<&str> = vec![
                     "mcp",
                     "--db",
                     &cfg.db_path,
@@ -358,10 +358,7 @@ impl ServiceManager {
                     "--port",
                     &mcp_port,
                 ];
-                if cfg.iusgraph_mcp_use_relay && !cfg.iusgraph_relay_url.trim().is_empty() {
-                    args.push("--relay");
-                    args.push(cfg.iusgraph_relay_url.trim());
-                }
+                // Sin relay: para clientes web se usa el servidor global (GLOBAL_MCP_URL).
                 let mut c = self.build_engine_command(&cfg, &args);
                 if !cfg.bcn_api_key.trim().is_empty() {
                     c.env("IUSGRAPH_BCN_API_KEY", cfg.bcn_api_key.trim());

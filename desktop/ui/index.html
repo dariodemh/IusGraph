@@ -240,14 +240,12 @@
           <div class="card-title">Comportamiento y arranque</div>
           <label class="check-row"><input type="checkbox" id="cfg-minimize" /> Minimizar a la bandeja del sistema (system tray) al cerrar la ventana</label>
           <label class="check-row"><input type="checkbox" id="cfg-ig-autostart" /> Iniciar IusGraph MCP automáticamente al abrir la app</label>
-          <label class="check-row"><input type="checkbox" id="cfg-ig-relay" /> Conectar IusGraph MCP al relay HTTPS permanente</label>
           <label class="check-row"><input type="checkbox" id="cfg-spij-autostart" /> Iniciar SPIJ MCP automáticamente al abrir la app</label>
         </div>
 
         <div class="card">
           <div class="card-title">Relays y Puertos locales</div>
           <div class="form-grid">
-            <div class="field"><label>Relay IusGraph MCP</label><input type="text" id="cfg-ig-relay-url" /></div>
             <div class="field"><label>Relay SPIJ MCP</label><input type="text" id="cfg-spij-relay-url" /></div>
             <div class="field"><label>Puerto Visor IusGraph</label><input type="number" id="cfg-viewer-port" /></div>
             <div class="field"><label>Puerto IusGraph MCP</label><input type="number" id="cfg-ig-port" /></div>
@@ -288,6 +286,7 @@
   <div class="toast" id="toast"></div>
 
 <script>
+const GLOBAL_MCP_URL = "https://mcp.iusgraph.dariomorales.com/mcp";
 const invoke = window.__TAURI__?.core?.invoke;
 let currentView = "viewer";
 let activeLogService = "viewer";
@@ -382,7 +381,8 @@ async function refreshServices() {
   const cards = document.getElementById("service-cards");
   cards.innerHTML = list.map(s => {
     const isRunning = s.status === "running" || s.status === "starting";
-    const urlToCopy = s.public_url || s.local_url;
+    const globalUrl = s.id === "iusgraph_mcp" ? GLOBAL_MCP_URL : "";
+    const urlToCopy = globalUrl || s.public_url || s.local_url;
     return `
       <div class="card">
         <div class="card-top">
@@ -397,7 +397,16 @@ async function refreshServices() {
             <button class="btn sec sm" data-copy="${esc(s.local_url)}">Copiar</button>
           </div>
         </div>
-        ${s.public_url ? `
+        ${globalUrl ? `
+          <div>
+            <div class="url-label">Servidor global (Claude web, ChatGPT, Gemini)</div>
+            <div class="url-box">
+              <span>${esc(globalUrl)}</span>
+              <button class="btn sm" data-copy="${esc(globalUrl)}">Copiar URL</button>
+            </div>
+          </div>
+        ` : ""}
+        ${s.public_url && !globalUrl ? `
           <div>
             <div class="url-label">URL fija permanente (Relay)</div>
             <div class="url-box">
@@ -458,9 +467,7 @@ async function loadConfigForm() {
   currentConfig = cfg;
   document.getElementById("cfg-minimize").checked = !!cfg.minimize_to_tray;
   document.getElementById("cfg-ig-autostart").checked = !!cfg.iusgraph_mcp_autostart;
-  document.getElementById("cfg-ig-relay").checked = !!cfg.iusgraph_mcp_use_relay;
   document.getElementById("cfg-spij-autostart").checked = !!cfg.spij_mcp_autostart;
-  document.getElementById("cfg-ig-relay-url").value = cfg.iusgraph_relay_url || "";
   document.getElementById("cfg-spij-relay-url").value = cfg.spij_relay_url || "";
   document.getElementById("cfg-viewer-port").value = cfg.viewer_port || 8766;
   document.getElementById("cfg-ig-port").value = cfg.iusgraph_mcp_port || 8767;
@@ -482,8 +489,8 @@ document.getElementById("btn-save-config").addEventListener("click", async () =>
     viewer_port: Number(document.getElementById("cfg-viewer-port").value) || 8766,
     iusgraph_mcp_port: Number(document.getElementById("cfg-ig-port").value) || 8767,
     iusgraph_mcp_autostart: document.getElementById("cfg-ig-autostart").checked,
-    iusgraph_mcp_use_relay: document.getElementById("cfg-ig-relay").checked,
-    iusgraph_relay_url: document.getElementById("cfg-ig-relay-url").value.trim(),
+    iusgraph_mcp_use_relay: false,
+    iusgraph_relay_url: "",
     spij_mcp_port: Number(document.getElementById("cfg-spij-port").value) || 3000,
     spij_mcp_autostart: document.getElementById("cfg-spij-autostart").checked,
     spij_relay_url: document.getElementById("cfg-spij-relay-url").value.trim(),

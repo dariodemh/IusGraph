@@ -9,6 +9,7 @@ pub struct DesktopConfig {
     pub viewer_port: u16,
     pub iusgraph_mcp_port: u16,
     pub iusgraph_mcp_autostart: bool,
+    /// Obsoleto desde v0.5.4 (el relay de IusGraph no existe; se usa el servidor global). Se conserva por compatibilidad.
     pub iusgraph_mcp_use_relay: bool,
     pub iusgraph_relay_url: String,
     pub spij_mcp_port: u16,
@@ -37,8 +38,8 @@ impl Default for DesktopConfig {
             viewer_port: 8766,
             iusgraph_mcp_port: 8767,
             iusgraph_mcp_autostart: true,
-            iusgraph_mcp_use_relay: true,
-            iusgraph_relay_url: "https://mcp.iusgraph.dariomorales.com".to_string(),
+            iusgraph_mcp_use_relay: false,
+            iusgraph_relay_url: String::new(),
             spij_mcp_port: 3000,
             spij_mcp_autostart: false,
             spij_relay_url: "https://spijmcp.dariomorales.com".to_string(),
