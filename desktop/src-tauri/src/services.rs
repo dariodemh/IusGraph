@@ -376,13 +376,20 @@ impl ServiceManager {
 
     pub fn sync_hf_db(&self) -> Result<String, String> {
         let cfg = self.get_config();
-        let script = Path::new(&cfg.workspace_dir).join("scripts").join("iusgraph_desktop.py");
-        if !script.exists() {
-            return Err(format!("No se encontró {}", script.display()));
-        }
+        let py_code = r#"
+import sys, urllib.request
+from pathlib import Path
+url = "https://huggingface.co/datasets/dariodemh/iusgraph/resolve/main/iusgraph.db"
+dest = Path(sys.argv[1])
+dest.parent.mkdir(parents=True, exist_ok=True)
+tmp = dest.with_suffix(".db.tmp")
+urllib.request.urlretrieve(url, tmp)
+tmp.replace(dest)
+print(f"Base actualizada en {dest} ({dest.stat().st_size // 1024} KB).")
+"#;
         let mut cmd = Command::new(&cfg.python_path);
         cmd.current_dir(&cfg.workspace_dir)
-            .args([script.to_string_lossy().as_ref(), "--update", "--db", &cfg.db_path]);
+            .args(["-c", py_code, &cfg.db_path]);
         #[cfg(target_os = "windows")]
         {
             cmd.creation_flags(CREATE_NO_WINDOW);

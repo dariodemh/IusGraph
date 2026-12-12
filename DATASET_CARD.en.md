@@ -7,6 +7,7 @@ Bitemporal **multi-jurisdiction** legal relational dataset and knowledge graph c
 This Hugging Face Hub repository serves as scalable storage for the full legal corpus (**Apache Parquet** tables + precompiled **`iusgraph.db`** SQLite FTS5 database + full Markdown vault in **`vault/`**), keeping the GitHub repository ([`dariodemh/IusGraph`](https://github.com/dariodemh/IusGraph)) lightweight for the engine, schemas, desktop app, MCP server, and curated core.
 
 - **Web viewer (zero install):** [iusgraph.dariomorales.com](https://iusgraph.dariomorales.com)
+- **Desktop app (Tauri v2 — Windows/macOS):** [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest)
 - **Source code & docs:** [github.com/dariodemh/IusGraph](https://github.com/dariodemh/IusGraph)
 
 ## Current Corpus Statistics

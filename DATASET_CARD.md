@@ -53,6 +53,7 @@ Dataset relacional y grafo de conocimiento jurídico bitemporal **multijurisdicc
 Este repositorio en Hugging Face Hub actúa como almacenamiento escalable del ordenamiento completo (**Apache Parquet** + base precompilada **`iusgraph.db`** con SQLite FTS5 + bóveda Markdown completa en **`vault/`**), manteniendo el repositorio de GitHub ([`dariodemh/IusGraph`](https://github.com/dariodemh/IusGraph)) ligero para el motor, esquemas, app de escritorio, servidor MCP y núcleo curado.
 
 - **Visor web (cero instalación):** [iusgraph.dariomorales.com](https://iusgraph.dariomorales.com)
+- **App de escritorio (Tauri v2 — Windows/macOS):** [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest)
 - **Código fuente y documentación:** [github.com/dariodemh/IusGraph](https://github.com/dariodemh/IusGraph)
 
 ## Estadísticas actuales del corpus

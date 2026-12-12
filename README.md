@@ -39,7 +39,7 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 
 ### Opción 4 — Visor web o app de escritorio (sin consola)
 - **Web (cero instalación):** [iusgraph.dariomorales.com](https://iusgraph.dariomorales.com)
-- **Escritorio (Windows `.exe` / macOS `.dmg`):** descarga el instalador vigente (v0.3.3) desde [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest); al abrirse descarga y actualiza automáticamente `iusgraph.db` desde Hugging Face. La nueva app nativa en **Tauri v2** (con panel de servicios Visor + IusGraph MCP + SPIJ MCP y bandeja del sistema) ya está disponible en el repositorio (`desktop/`) para compilar desde código fuente y llegará próximamente a GitHub Releases.
+- **Escritorio — Tauri v2 (Windows `.exe`/`.msi` y macOS `.dmg`):** descarga el último instalador desde [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest). Incluye bandeja del sistema, panel de servicios locales (**Visor & DB**, **IusGraph MCP** con Relay HTTPS y **SPIJ MCP** opcional), logs en vivo y sincronización en un clic de `iusgraph.db` desde Hugging Face.
 
 ## Corpus incluido
 
@@ -109,7 +109,7 @@ docker run -p 8080:80 -e PORT=80 iusgraph-mcp
 
 ## App de Escritorio (Tauri v2)
 
-El directorio `desktop/` contiene la nueva aplicación nativa de escritorio en Rust + Tauri v2 (actualmente disponible compilando desde código fuente; los instaladores precompilados se publicarán en próximos GitHub Releases):
+El directorio `desktop/` contiene la aplicación nativa de escritorio en Rust + Tauri v2 (disponible precompilada en [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest)):
 - **Bandeja del sistema** y ventana de control para iniciar, detener y reiniciar servicios en segundo plano.
 - **Gestor unificado de servicios:**
   - `IusGraph Visor & DB`: visor local de grafos y articulado bitemporal.
@@ -126,8 +126,8 @@ npm run tauri build  # instaladores nativos
 
 ## Historial de novedades
 
-### v0.4 (en progreso) — App de escritorio Tauri v2, Relay MCP y Docker público
-- **App de escritorio nativa (`desktop/`):** supervisor Tauri v2 para Visor, IusGraph MCP y SPIJ MCP, con logs en tiempo real, configuración persistente y sincronización con Hugging Face.
+### v0.4.0 — App de escritorio Tauri v2, Relay MCP y Docker público
+- **App de escritorio nativa (`desktop/`):** supervisor Tauri v2 (reemplaza el antiguo empaquetado PyInstaller) para Visor, IusGraph MCP y SPIJ MCP, con bandeja del sistema, logs en tiempo real, configuración persistente y sincronización con Hugging Face.
 - **Cliente Relay MCP (`--relay`):** URL HTTPS permanente (`/u/<id>/mcp`) sobre WebSocket con identidad estable en `~/.iusgraph/relay.json`.
 - **Contenedor MCP público (`deploy/mcp/`):** Dockerfile y `entrypoint.py` con auto-actualización por `ETag` desde Hugging Face Hub.
 
