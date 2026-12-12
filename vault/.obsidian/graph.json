@@ -1,0 +1,45 @@
+{
+  "collapse-filter": false,
+  "search": "",
+  "showTags": true,
+  "showAttachments": false,
+  "hideUnresolved": false,
+  "showOrphans": true,
+  "colorGroups": [
+    {
+      "query": "path:materias",
+      "color": {
+        "a": 1,
+        "rgb": 4485828
+      }
+    },
+    {
+      "query": "path:normas",
+      "color": {
+        "a": 1,
+        "rgb": 33023
+      }
+    },
+    {
+      "query": "path:antinomias",
+      "color": {
+        "a": 1,
+        "rgb": 14701138
+      }
+    },
+    {
+      "query": "path:jurisprudencia",
+      "color": {
+        "a": 1,
+        "rgb": 11621088
+      }
+    },
+    {
+      "query": "path:proyectos_ley",
+      "color": {
+        "a": 1,
+        "rgb": 15441440
+      }
+    }
+  ]
+}

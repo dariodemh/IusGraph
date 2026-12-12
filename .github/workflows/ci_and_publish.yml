@@ -1,0 +1,38 @@
+name: Validar, Compilar y Publicar Dataset
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,mcp,hf]"
+      - name: Validar integridad del vault
+        run: lexgraph validate
+      - name: Ejecutar pruebas
+        run: pytest
+      - name: Compilar dataset y SQLite
+        run: lexgraph compile
+
+      - name: Publicar en Hugging Face (solo main si existe HF_TOKEN)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.HF_TOKEN != ''
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_REPO_ID: ${{ vars.HF_REPO_ID }}
+        run: |
+          if [ -n "$HF_REPO_ID" ]; then
+            python scripts/push_to_hf.py --repo-id "$HF_REPO_ID"
+          else
+            echo "Define la variable de repositorio HF_REPO_ID para habilitar la publicación automática."
+          fi

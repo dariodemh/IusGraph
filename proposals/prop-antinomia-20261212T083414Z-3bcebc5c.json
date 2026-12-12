@@ -1,0 +1,31 @@
+{
+  "proposal_id": "prop-antinomia-20261212T083414Z-3bcebc5c",
+  "tipo_propuesta": "antinomia",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-12T08:34:14.962340+00:00",
+  "propuesto_por": "subagente-hydrogen",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "SPIJ — Constitución Política del Perú de 1993 (art. 2 inc. 5, reformado por Leyes 31305 y 31988) y Ley Nº 26702 (art. 140)",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "antinomia",
+    "id": "antinomia/secreto-bancario-const-vs-reporte-uif-ley-26702",
+    "titulo": "Reserva constitucional de levantamiento del secreto bancario a pedido de autoridad (Const. art. 2 inc. 5) vs. Exclusión automática y reporte proactivo de operaciones sospechosas a la UIF-Perú (Ley 26702 art. 140)",
+    "norma_a_id": "pe/const/1993/art/2-5@2021-07-24",
+    "norma_b_id": "pe/ley/26702/art/140@1996-12-10",
+    "tipo_antinomia": "parcial-parcial",
+    "prevalece_id": null,
+    "estado": "en_debate",
+    "criterios_aplicables": [
+      "lex_superior",
+      "ponderacion_principios"
+    ],
+    "nivel_confianza": "llm",
+    "materias": [
+      "materia/financiero/secreto-bancario",
+      "materia/financiero/lavado-activos",
+      "materia/constitucional"
+    ],
+    "contenido_md": "## Conflicto normativo\n\nEl artículo 2 inciso 5 de la Constitución de 1993 (texto reformado por la Ley Nº 31305 y actualizado por la Ley Nº 31988) garantiza el derecho fundamental al secreto bancario y establece un listado taxativo de autoridades **a cuyo pedido** puede efectuarse su levantamiento, incluyendo en el numeral 5 al Superintendente de Banca, Seguros y AFP para los fines específicos de la inteligencia financiera.\n\nSin embargo, el penúltimo párrafo del artículo 140 de la Ley Nº 26702 dispone que la prohibición del secreto bancario *no rige* tratándose de movimientos sospechosos de lavado de activos, obligando a las empresas del sistema financiero a comunicar proactivamente dichas operaciones pasivas a la UIF-Perú sin mediar requerimiento previo del Superintendente ni orden judicial, y eximiéndolas de responsabilidad legal.\n\n## Tensión jurídica y ponderación\n\nDesde una lectura literal de jerarquía (*lex superior*), la entrega proactiva de operaciones pasivas sin pedido previo tensiona la cláusula constitucional de levantamiento taxativo. En la práctica constitucional y regulatoria se busca salvar la validez del art. 140 mediante interpretación sistemática y ponderación de principios (delimitando el contenido constitucionalmente protegido del secreto bancario frente al deber estatal de prevención del lavado de activos y financiamiento del terrorismo), pero la articulación entre 'levantamiento a pedido' y 'reporte proactivo (ROS)' permanece como tensión dogmática abierta."
+  }
+}

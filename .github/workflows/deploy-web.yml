@@ -1,0 +1,50 @@
+name: Build & Publish Static Web (Hostinger Autodeploy)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+  schedule:
+    # Reconstruye diariamente a las 09:00 UTC por si se actualizó el corpus en Hugging Face
+    - cron: "0 9 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install LexGraph
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+      - name: Download latest lexgraph.db from Hugging Face
+        run: |
+          mkdir -p dist
+          curl -fL "https://huggingface.co/datasets/dariodemh/lexgraph/resolve/main/lexgraph.db" -o dist/lexgraph.db
+      - name: Export static brutalist web viewer
+        run: |
+          lexgraph export-web --db dist/lexgraph.db --out dist_web --cname lexgraph.dariomorales.com
+          cat <<'EOF' > dist_web/.htaccess
+          AddDefaultCharset UTF-8
+          <IfModule mod_deflate.c>
+            AddOutputFilterByType DEFLATE text/html application/json text/css application/javascript
+          </IfModule>
+          <FilesMatch "\.(json)$">
+            Header set Cache-Control "public, max-age=300"
+          </FilesMatch>
+          EOF
+      - name: Publish to `web` branch for Hostinger Git Autodeploy
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: web
+          publish_dir: ./dist_web
+          force_orphan: true
+          commit_message: "chore(web): publish lexgraph.dariomorales.com from HF corpus"

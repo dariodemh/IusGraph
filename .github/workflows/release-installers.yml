@@ -1,0 +1,87 @@
+name: Build & Release LexGraph Desktop Installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Resolve release version
+        id: ver
+        shell: pwsh
+        run: |
+          $v = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.TrimStart("v") } else { "0.2.0" }
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+      - name: Install dependencies & PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . pyinstaller
+      - name: Build Windows binary
+        run: |
+          pyinstaller --noconfirm --clean --onedir --name "LexGraph" --distpath "dist_desktop" --paths "src" scripts/lexgraph_desktop.py
+      - name: Build Windows Wizard Installer (Inno Setup)
+        run: |
+          choco install innosetup -y
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DMyAppVersion=${{ steps.ver.outputs.version }}" installer\lexgraph.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LexGraph-Windows-Installer
+          path: installer/Output/*.exe
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Resolve release version
+        id: ver
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=0.2.0" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install dependencies & PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . pyinstaller
+      - name: Build macOS .app bundle
+        run: |
+          pyinstaller --noconfirm --clean --windowed --name "LexGraph" --distpath "dist_desktop" --paths "src" scripts/lexgraph_desktop.py
+      - name: Package .dmg installer
+        run: |
+          hdiutil create -volname "LexGraph" -srcfolder "dist_desktop/LexGraph.app" -ov -format UDZO "dist_desktop/LexGraph-${{ steps.ver.outputs.version }}-macOS.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LexGraph-macOS-DMG
+          path: dist_desktop/*.dmg
+
+  publish-release:
+    needs: [build-windows, build-macos]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release-assets/*.exe
+            release-assets/*.dmg

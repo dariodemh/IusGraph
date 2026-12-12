@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lexgraph-pe"
+version = "0.2.0"
+description = "Grafo de conocimiento jurídico bitemporal del Derecho Peruano (Obsidian + Hugging Face + MCP)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+    "pyyaml>=6.0.1",
+]
+
+[project.optional-dependencies]
+mcp = [
+    "mcp>=1.2.0",
+]
+hf = [
+    "datasets>=2.20.0",
+    "huggingface-hub>=0.24.0",
+    "pyarrow>=16.0.0",
+]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+lexgraph = "lexgraph_pe.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

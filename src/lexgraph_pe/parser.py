@@ -1,0 +1,80 @@
+"""Lector de archivos Markdown + YAML frontmatter del vault Obsidian."""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from .models import VaultData
+
+
+def _normalize_yaml_value(value: Any) -> Any:
+    """Convierte objetos date/datetime de PyYAML a cadenas ISO-8601 serializables en JSON."""
+    if isinstance(value, datetime):
+        return value.date().isoformat()
+    if isinstance(value, date):
+        return value.isoformat()
+    if isinstance(value, list):
+        return [_normalize_yaml_value(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _normalize_yaml_value(v) for k, v in value.items()}
+    return value
+
+
+def parse_markdown_frontmatter(path: Path) -> tuple[dict[str, Any], str]:
+    raw = path.read_text(encoding="utf-8")
+    if not raw.startswith("---"):
+        return {}, raw.strip()
+    parts = raw.split("---", 2)
+    if len(parts) < 3:
+        return {}, raw.strip()
+    meta = _normalize_yaml_value(yaml.safe_load(parts[1]) or {})
+    body = parts[2].strip()
+    return meta, body
+
+
+def load_vault(vault_dir: Path) -> VaultData:
+    data = VaultData()
+    for md_file in sorted(vault_dir.rglob("*.md")):
+        if any(part.startswith(".") for part in md_file.relative_to(vault_dir).parts):
+            continue
+        meta, body = parse_markdown_frontmatter(md_file)
+        entity_type = meta.get("entity_type")
+        if not entity_type:
+            continue
+
+        rel_source = md_file.relative_to(vault_dir).as_posix()
+        if entity_type == "aristas_lote":
+            for item in meta.get("aristas", []):
+                record = dict(item)
+                record["_source_file"] = rel_source
+                data.aristas.append(record)
+            continue
+
+        record = dict(meta)
+        record["contenido_md"] = body
+        record["_source_file"] = rel_source
+
+        if entity_type == "materia":
+            data.materias.append(record)
+        elif entity_type == "norma":
+            data.normas.append(record)
+        elif entity_type == "articulo":
+            data.articulos.append(record)
+        elif entity_type == "arista":
+            data.aristas.append(record)
+        elif entity_type == "antinomia":
+            data.antinomias.append(record)
+        elif entity_type == "jurisprudencia":
+            data.jurisprudencia.append(record)
+        elif entity_type == "proyecto_ley":
+            data.proyectos_ley.append(record)
+        else:
+            data.unknown_entities.append(
+                {"entity_type": entity_type, "_source_file": rel_source, "id": record.get("id")}
+            )
+
+    return data

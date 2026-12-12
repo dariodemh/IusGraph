@@ -1,0 +1,24 @@
+---
+entity_type: norma
+id: mila/mou/2010-supervisores
+jurisdiccion: mila
+titulo: Memorando de Entendimiento de Supervisión e Intercambio de Información del Mercado Integrado Latinoamericano (MILA)
+tipo_dispositivo: MEMORANDO_ENTENDIMIENTO
+numero: "MOU-MILA-2010"
+rango_jerarquico: 3
+ambito_competencial: REGIONAL_MILA
+sector: Mercado de Valores Regional
+fecha_publicacion: "2010-01-15"
+vigente_desde: "2010-01-15"
+vigente_hasta: null
+estado: VIGENTE
+fuente_oficial: "SMV / SFC / CMF (referenciado en SPIJ H1018854)"
+materias:
+  - materia/mercado-valores
+  - materia/mercado-valores/integracion-mila
+  - materia/mercado-valores/transparencia
+---
+
+# Memorando de Entendimiento de Supervisores MILA (15 de enero de 2010)
+
+Suscrito en Lima el 15 de enero de 2010 entre la CONASEV (hoy SMV de Perú), la Superintendencia Financiera de Colombia (SFC) y la Superintendencia de Valores y Seguros de Chile (hoy CMF), posteriormente ampliado con la CNBV de México. Establece los mecanismos de coordinación, asistencia mutua e intercambio de información para la supervisión transfronteriza del Mercado Integrado Latinoamericano (MILA) bajo el esquema de enrutamiento intermediado.
