@@ -9,6 +9,12 @@ on:
     # Reconstruye diariamente a las 09:00 UTC por si se actualizó el corpus en Hugging Face
     - cron: "0 9 * * *"
 
+# Una sola publicación a la vez en la rama `web`: si llegan varias fusiones seguidas gana la última (todas leen el
+# mismo iusgraph.db de Hugging Face), en vez de chocar con "cannot lock ref".
+concurrency:
+  group: deploy-web
+  cancel-in-progress: true
+
 permissions:
   contents: write
 

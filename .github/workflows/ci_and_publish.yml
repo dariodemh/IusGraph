@@ -1,4 +1,4 @@
-name: Validar, Compilar y Publicar Dataset
+name: Validar y Compilar Dataset
 
 on:
   pull_request:
@@ -6,12 +6,13 @@ on:
   push:
     branches: [ main ]
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   validate-and-test:
     runs-on: ubuntu-latest
-    env:
-      HF_TOKEN: ${{ secrets.HF_TOKEN }}
-      HF_REPO_ID: ${{ vars.HF_REPO_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -41,11 +42,6 @@ jobs:
       - name: "Wiki: páginas que requieren revisión (informativo)"
         run: iusgraph wiki check || echo "Hay páginas wiki con alertas de vigencia (ver salida)."
 
-      - name: Publicar en Hugging Face (solo main si existe HF_TOKEN)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && env.HF_TOKEN != ''
-        run: |
-          if [ -n "$HF_REPO_ID" ]; then
-            python scripts/push_to_hf.py --repo-id "$HF_REPO_ID"
-          else
-            echo "Define la variable de repositorio HF_REPO_ID para habilitar la publicación automática."
-          fi
+      # No se publica en Hugging Face desde aquí: el corpus completo (corpus_full/) no está en git, y compilar solo el
+      # núcleo reemplazaría miles de artículos por unas decenas. El mantenedor publica desde su PC con
+      # `iusgraph publish-hf` (sesión local de HF, sin secretos en el repositorio).

@@ -23,6 +23,52 @@ from .validator import validate_vault
 from .viewer import export_static_web, serve_local_viewer
 
 
+def _publicar_hf(args: argparse.Namespace) -> int:
+    import glob
+    import subprocess
+
+    from .publicar import sincronizar_nucleo
+
+    if not (args.full / "normas").exists():
+        print(f"[ERROR] No encuentro el corpus completo en {args.full}.", file=sys.stderr)
+        return 1
+    sync = sincronizar_nucleo(args.vault, args.full, aplicar=not args.dry_run)
+    print(f"Sincronización núcleo -> corpus completo: {len(sync.copiados)} nuevos, {len(sync.actualizados)} actualizados.")
+    for rel in sync.copiados + sync.actualizados:
+        print(f"  + {rel}")
+    if sync.normas_distintas:
+        print(f"  ({len(sync.normas_distintas)} fichas norma.md difieren del corpus completo —normalmente por sus campos de "
+              "auditoría— y no se pisaron; si cambiaste datos de una norma ya existente, llévalos a corpus_full a mano)")
+    pendientes = listar_propuestas(Path("proposals"), estado="pendiente", tipo=None).get("propuestas", [])
+    if pendientes:
+        print(f"Aviso: {len(pendientes)} propuestas siguen en staging (proposals/) y NO se publican: "
+              "promuévelas antes con `iusgraph apply-proposal`.")
+    if args.dry_run:
+        print("--dry-run: no se copió nada al corpus completo.")
+    errors = validate_vault(args.full)
+    if errors:
+        for err in errors:
+            print(f"[ERROR] {err}", file=sys.stderr)
+        return 1
+    counts = compile_vault(args.full, args.dist)
+    db = args.dist / "iusgraph.db"
+    n = sqlite3.connect(db).execute("SELECT count(*) FROM observaciones WHERE visibilidad = 'local'").fetchone()[0]
+    fugas = [f for f in glob.glob(str(args.dist / "dataset" / "*.jsonl"))
+             if '"visibilidad": "local"' in Path(f).read_text(encoding="utf-8")]
+    if n or fugas:
+        print(f"[ERROR] Observaciones locales en {args.dist}: {n} en SQLite, archivos: {fugas}", file=sys.stderr)
+        return 1
+    print(f"Compilado: {counts.get('articulos')} artículos, {counts.get('normas')} normas, {counts.get('aristas')} aristas.")
+    if args.dry_run:
+        return 0
+    cmd = [sys.executable, str(Path(__file__).resolve().parents[2] / "scripts" / "push_to_hf.py"),
+           "--repo-id", args.repo_id, "--dist-dir", str(args.dist / "dataset"), "--db", str(db),
+           "--include-db", "--include-vault", str(args.full)]
+    if args.permitir_reduccion:
+        cmd.append("--permitir-reduccion")
+    return subprocess.call(cmd)
+
+
 def _flag_observaciones(p: argparse.ArgumentParser) -> None:
     p.add_argument(
         "--respuesta-observaciones",
@@ -83,6 +129,17 @@ def main(argv: list[str] | None = None) -> int:
     p_comp = sub.add_parser("compile", help="Compila el vault a JSONL/Parquet (HF) y SQLite FTS5")
     p_comp.add_argument("--vault", type=Path, default=Path("vault"))
     p_comp.add_argument("--dist", type=Path, default=Path("dist"))
+
+    p_pub = sub.add_parser(
+        "publish-hf",
+        help="Publica el corpus completo en Hugging Face: sincroniza vault/ -> corpus_full/vault, valida, compila y sube",
+    )
+    p_pub.add_argument("--repo-id", default="dariodemh/iusgraph")
+    p_pub.add_argument("--vault", type=Path, default=Path("vault"), help="Núcleo curado (repo)")
+    p_pub.add_argument("--full", type=Path, default=Path("corpus_full/vault"), help="Corpus completo (fuera de git)")
+    p_pub.add_argument("--dist", type=Path, default=Path("dist_full"))
+    p_pub.add_argument("--dry-run", action="store_true", help="Solo muestra qué sincronizaría y compila; no sube")
+    p_pub.add_argument("--permitir-reduccion", action="store_true")
 
     p_bill = sub.add_parser("evaluate-bill", help="Evalúa un Proyecto de Ley contra el grafo compilado")
     p_bill.add_argument("proyecto_id", help="ID canónico del proyecto (ej. pe/pl/2026-0001)")
@@ -213,6 +270,9 @@ def main(argv: list[str] | None = None) -> int:
         counts = compile_vault(args.vault, args.dist)
         print(json.dumps({"status": "ok", "counts": counts, "dist": str(args.dist)}, ensure_ascii=False, indent=2))
         return 0
+
+    if args.command == "publish-hf":
+        return _publicar_hf(args)
 
     if args.command == "evaluate-bill":
         report = evaluate_bill(args.db, args.proyecto_id, fecha=args.fecha)

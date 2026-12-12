@@ -24,6 +24,11 @@ def main() -> None:
         help="Sube también el vault Markdown del corpus completo (por defecto corpus_full/vault) a `vault/` en HF. "
         "El corpus completo vive en Hugging Face; GitHub conserva solo el núcleo curado.",
     )
+    parser.add_argument(
+        "--permitir-reduccion",
+        action="store_true",
+        help="Sube aunque el dataset local tenga menos artículos, normas o aristas que el publicado (p. ej. una depuración deliberada).",
+    )
     args = parser.parse_args()
 
     if not args.dist_dir.exists() or not any(args.dist_dir.glob("*.parquet")):
@@ -34,6 +39,18 @@ def main() -> None:
         raise SystemExit(1)
 
     from huggingface_hub import HfApi
+
+    from iusgraph.publicar import comparar_conteos, contar_filas, contar_filas_hf
+
+    perdidas = comparar_conteos(contar_filas(args.dist_dir), contar_filas_hf(args.repo_id))
+    if perdidas and not args.permitir_reduccion:
+        print(
+            "[ERROR] El dataset local es más chico que el publicado; no se sube nada:\n  - " + "\n  - ".join(perdidas)
+            + "\n¿Compilaste el núcleo (vault/) en vez del corpus completo? Usa `iusgraph publish-hf`."
+            "\nSi la reducción es deliberada, repite con --permitir-reduccion.",
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
 
     api = HfApi()
     api.create_repo(repo_id=args.repo_id, repo_type="dataset", exist_ok=True)
