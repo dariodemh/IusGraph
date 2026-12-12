@@ -1,7 +1,7 @@
 {
   "proposal_id": "prop-articulo-20261212T225019Z-3e67b4fc",
   "tipo_propuesta": "articulo",
-  "estado": "pendiente",
+  "estado": "aplicada",
   "timestamp_utc": "2026-12-12T22:50:19.928676+00:00",
   "propuesto_por": "agente-mcp",
   "nivel_confianza_asignado": "llm",
@@ -29,5 +29,7 @@
     "hash_contenido": "sha256:8fbc267965c86de1d2543f0d4b381a8e8e61185902bace89a85fe6a47bb02595",
     "requiere_cotejo": true,
     "contenido_md": "Artículo 55.- Sometimiento a leyes y tribunales\n\nSalvo disposición legal en contrario, para el ejercicio de las acciones derivadas del título valor podrá acordarse el sometimiento a la competencia de determinado distrito judicial del país, así como a la jurisdicción arbitral; o a leyes y/o tribunales de otro país."
-  }
+  },
+  "aplicada_utc": "2026-12-12T22:58:27.276717+00:00",
+  "archivo_vault": "vault\\normas\\pe-ley-27287\\art-55-2000-10-17.md"
 }

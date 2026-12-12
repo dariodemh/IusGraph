@@ -1,7 +1,7 @@
 {
   "proposal_id": "prop-articulo-20261212T225019Z-4a47a6c5",
   "tipo_propuesta": "articulo",
-  "estado": "pendiente",
+  "estado": "aplicada",
   "timestamp_utc": "2026-12-12T22:50:19.379809+00:00",
   "propuesto_por": "agente-mcp",
   "nivel_confianza_asignado": "llm",
@@ -29,5 +29,7 @@
     "hash_contenido": "sha256:3225bf4d8e02fa47292a32ce6d780b48b988c9c2bea02d42c0bb16c1377843c2",
     "requiere_cotejo": true,
     "contenido_md": "Artículo 51.- Pacto de intereses compensatorios y moratorios y reajustes\n\n51.1 Cualquiera que sea la naturaleza del título valor que contenga una obligación de pago dinerario, podrá acordarse las tasas de interés compensatoria y moratoria y/o reajustes y comisiones permitidas por la ley, que regirán durante el período de mora. En su defecto, durante dicho período será aplicable el interés legal.\n\n51.2 Si la ley o la naturaleza del título valor lo permiten, en aquéllos que representen pago de sumas de dinero, podrá acordarse intereses compensatorios, reajustes u otra clase de contraprestaciones que admita la ley, que regirán durante el período comprendido entre su emisión y su vencimiento. Si ello no consta del texto del título y en los casos de que la ley no admita tal acuerdo, el título valor tendrá al día de su vencimiento su valor nominal, sin que proceda el pago de intereses, reajustes u otras contraprestaciones hasta dicho día."
-  }
+  },
+  "aplicada_utc": "2026-12-12T22:58:26.815307+00:00",
+  "archivo_vault": "vault\\normas\\pe-ley-27287\\art-51-2000-10-17.md"
 }

@@ -1,7 +1,7 @@
 {
   "proposal_id": "prop-articulo-20261212T224143Z-9c9cdc2c",
   "tipo_propuesta": "articulo",
-  "estado": "pendiente",
+  "estado": "aplicada",
   "timestamp_utc": "2026-12-12T22:41:43.080834+00:00",
   "propuesto_por": "agente-mcp",
   "nivel_confianza_asignado": "llm",
@@ -30,5 +30,7 @@
     "hash_contenido": "sha256:12a29150875be925622d590b3ce22d72a3718b7db98f52a12bf2e61169282c4b",
     "requiere_cotejo": true,
     "contenido_md": "Artículo 10.- Título Valor emitido incompleto\n\n10.1 Para ejercitar cualquier derecho o acción derivada de un título valor emitido o aceptado en forma incompleta, éste deberá haberse completado conforme a los acuerdos adoptados. En caso contrario, el obligado podrá contradecir conforme al Artículo 19 inciso e).\n\n10.2 Quien emite o acepta un título valor incompleto tiene el derecho de agregar en él cláusula que limite su transferencia, así como recibir del tomador una copia del título, debidamente firmado en el momento de su entrega, y del documento que contiene los acuerdos donde consten la forma de completarlo y las condiciones de transferencia. En tal caso, salvo que se trate del cheque, su transferencia surte los efectos de la cesión de derechos.\n\n10.3 Si un título valor, incompleto al emitirse, hubiere sido completado contraviniendo los acuerdos adoptados por los intervinientes, la inobservancia de esos acuerdos no puede ser opuesta a terceros de buena fe que no hayan participado o conocido de dichos acuerdos.\n\n10.4 Las menciones y requisitos del título valor o de los derechos que en él deben consignarse para su eficacia, deben ser completados hasta antes de su presentación para su pago o cumplimiento."
-  }
+  },
+  "aplicada_utc": "2026-12-12T22:58:23.395462+00:00",
+  "archivo_vault": "vault\\normas\\pe-ley-27287\\art-10-2009-04-23.md"
 }

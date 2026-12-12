@@ -1,7 +1,7 @@
 {
   "proposal_id": "prop-articulo-20261212T225021Z-f1b71f3c",
   "tipo_propuesta": "articulo",
-  "estado": "pendiente",
+  "estado": "aplicada",
   "timestamp_utc": "2026-12-12T22:50:21.012867+00:00",
   "propuesto_por": "agente-mcp",
   "nivel_confianza_asignado": "llm",
@@ -29,5 +29,7 @@
     "hash_contenido": "sha256:f51e9f48e0c5fb304f9423819157448de919dbaa10877a8ed27cba0363570eb6",
     "requiere_cotejo": true,
     "contenido_md": "Artículo 159.- Requisitos adicionales\n\nEn el Pagaré podrá dejarse constancia de:\n\na) La causa que dio origen a su emisión;\n\nb) La tasa de interés compensatorio que devengará hasta su vencimiento; así como de las tasas de interés compensatorio y moratorio para el período de mora, de acuerdo al Artículo 51, aplicándose en caso contrario el interés legal; y\n\nc) Otras referencias causales."
-  }
+  },
+  "aplicada_utc": "2026-12-12T22:58:28.258425+00:00",
+  "archivo_vault": "vault\\normas\\pe-ley-27287\\art-159-2000-10-17.md"
 }

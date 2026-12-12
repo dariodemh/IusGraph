@@ -27,6 +27,7 @@ PIRAMIDE_PERU: dict[str, int] = {
     "RESOLUCION_DIRECTORAL": 6,
     "RESOLUCION_SBS": 5,
     "RESOLUCION_SMV": 5,
+    "CIRCULAR": 5,  # circulares SBS: normas generales del mismo órgano que emite las resoluciones SBS
     "DIRECTIVA": 6,
 }
 

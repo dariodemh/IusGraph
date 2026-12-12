@@ -1,7 +1,7 @@
 {
   "proposal_id": "prop-articulo-20261212T224258Z-eafcef5f",
   "tipo_propuesta": "articulo",
-  "estado": "pendiente",
+  "estado": "aplicada",
   "timestamp_utc": "2026-12-12T22:42:58.474621+00:00",
   "propuesto_por": "agente-mcp",
   "nivel_confianza_asignado": "llm",
@@ -30,5 +30,7 @@
     "hash_contenido": "sha256:f3588112f045fb7567417497d06c007924c80b1f438bde5d7507770dc78261c7",
     "requiere_cotejo": true,
     "contenido_md": "Artículo 21.- Nulidad del título valor por intereses ilegales\n\n21.1 Podrá deducirse la nulidad del título valor obtenido por el tenedor en representación o en pago de préstamos con intereses usurarios o prohibidos por la ley, sin perjuicio de la responsabilidad penal a la que hubiera lugar, según la ley de la materia.\n\n21.2 En caso de que el título valor que contenga tales intereses hubiera sido transferido, la nulidad señalada que no surja de su texto, no podrá invocarse contra el tenedor de buena fe que lo haya adquirido observando las normas que rigen su circulación."
-  }
+  },
+  "aplicada_utc": "2026-12-12T22:58:25.189736+00:00",
+  "archivo_vault": "vault\\normas\\pe-ley-27287\\art-21-2000-10-17.md"
 }
