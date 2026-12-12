@@ -13,6 +13,45 @@ use std::os::windows::process::CommandExt;
 #[cfg(target_os = "windows")]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
+#[cfg(unix)]
+use std::os::unix::process::CommandExt as UnixCommandExt;
+
+/// Mata el proceso y todos sus descendientes. El motor empaquetado con PyInstaller
+/// (--onefile) corre como lanzador + proceso hijo; matar solo el lanzador deja al
+/// hijo huérfano ocupando el puerto y bloqueando archivos.
+fn kill_process_tree(child: &mut Child) {
+    let pid = child.id();
+    #[cfg(target_os = "windows")]
+    {
+        let _ = Command::new("taskkill")
+            .args(["/PID", &pid.to_string(), "/T", "/F"])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .creation_flags(CREATE_NO_WINDOW)
+            .status();
+    }
+    #[cfg(unix)]
+    {
+        // El hijo se lanza en su propio grupo de procesos (pgid == pid)
+        let _ = Command::new("kill")
+            .args(["-TERM", &format!("-{pid}")])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+        thread::sleep(std::time::Duration::from_millis(400));
+        let _ = Command::new("kill")
+            .args(["-KILL", &format!("-{pid}")])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
 const MAX_LOG_LINES: usize = 300;
 
 #[derive(Debug, Clone, Serialize)]
@@ -360,6 +399,10 @@ impl ServiceManager {
         {
             cmd.creation_flags(CREATE_NO_WINDOW);
         }
+        #[cfg(unix)]
+        {
+            cmd.process_group(0);
+        }
 
         let mut child = cmd.spawn().map_err(|e| format!("No se pudo iniciar {service_id}: {e}"))?;
         let stdout = child.stdout.take();
@@ -416,8 +459,7 @@ impl ServiceManager {
         let mut services = self.inner.lock().unwrap();
         if let Some(s) = services.get_mut(service_id) {
             if let Some(mut child) = s.child.take() {
-                let _ = child.kill();
-                let _ = child.wait();
+                kill_process_tree(&mut child);
                 s.push_log("[supervisor] Servicio detenido.".to_string());
             }
             s.status = "stopped".to_string();
