@@ -20,6 +20,7 @@ import json
 import os
 import re
 import secrets
+import threading
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -153,21 +154,27 @@ def guardar_en_bandeja(paquete: dict[str, Any]) -> Path:
     return p
 
 
+_CANDADO_BANDEJA = threading.Lock()
+
+
 def reintentar_bandeja(enviar: Enviar) -> list[dict[str, Any]]:
     """Reenvía paquetes que quedaron sin enviar. Se detiene al primer fallo (el buzón sigue caído)."""
     enviados = []
-    d = _bandeja()
-    if not d.exists():
-        return enviados
-    for p in sorted(d.glob("*.json")):
-        paquete = json.loads(p.read_text(encoding="utf-8"))
-        try:
-            res = enviar(paquete["archivos"], paquete["titulo"], paquete["cuerpo"])
-        except ValueError:
-            p.rename(p.with_suffix(".invalido"))
-            continue
-        except EnvioFallido:
-            break
-        p.unlink()
-        enviados.append({"id": paquete.get("id"), **res})
+    with _CANDADO_BANDEJA:  # evita que dos hilos envíen el mismo paquete (PR duplicado)
+        d = _bandeja()
+        if not d.exists():
+            return enviados
+        for p in sorted(d.glob("*.json")):
+            if not p.exists():
+                continue
+            paquete = json.loads(p.read_text(encoding="utf-8"))
+            try:
+                res = enviar(paquete["archivos"], paquete["titulo"], paquete["cuerpo"])
+            except ValueError:
+                p.rename(p.with_suffix(".invalido"))
+                continue
+            except EnvioFallido:
+                break
+            p.unlink()
+            enviados.append({"id": paquete.get("id"), **res})
     return enviados

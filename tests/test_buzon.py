@@ -89,3 +89,28 @@ def test_desde_entorno(monkeypatch):
         buzon.desde_entorno()({"vault/a.md": "x"}, "t", "c")
     monkeypatch.setenv("IUSGRAPH_BUZON_URL", "http://127.0.0.1:9/propuestas")
     assert buzon.desde_entorno() is not None
+
+
+def test_entrypoint_reintenta_bandeja_al_arrancar(tmp_path, monkeypatch):
+    import importlib.util
+    from pathlib import Path
+
+    from iusgraph import buzon
+
+    monkeypatch.setenv("IUSGRAPH_HOME", str(tmp_path))
+    buzon.guardar_en_bandeja({"id": "p1", "archivos": {"proposals/x.json": "{}"}, "titulo": "t", "cuerpo": "c"})
+    enviados = []
+    monkeypatch.setattr(buzon, "desde_entorno", lambda: (lambda a, t, c: enviados.append(t) or {"pull_request": "u"}))
+    ruta = Path(__file__).resolve().parents[1] / "deploy" / "mcp" / "entrypoint.py"
+    spec = importlib.util.spec_from_file_location("entrypoint_mcp", ruta)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    monkeypatch.delenv("IUSGRAPH_GITHUB_TOKEN", raising=False)
+    mod.reintentar_buzon()
+    assert enviados == []  # sin token no hace nada
+
+    monkeypatch.setenv("IUSGRAPH_GITHUB_TOKEN", "x")
+    mod.reintentar_buzon()
+    assert enviados == ["t"]
+    assert not list((tmp_path / "buzon_salida").glob("*.json"))

@@ -60,6 +60,33 @@ def _refresh_loop() -> None:
             print(f"[iusgraph-mcp] Error refrescando DB: {exc}", file=sys.stderr, flush=True)
 
 
+BUZON_REINTENTO_SECONDS = int(os.environ.get("IUSGRAPH_BUZON_REINTENTO_SECONDS", "3600"))
+
+
+def reintentar_buzon() -> None:
+    """Reenvía las propuestas que quedaron en la bandeja de salida (si hay buzón configurado)."""
+    from iusgraph.buzon import desde_entorno, reintentar_bandeja
+
+    if not os.environ.get("IUSGRAPH_GITHUB_TOKEN", "").strip():
+        return
+    enviar = desde_entorno()
+    if enviar is None:
+        return
+    try:
+        enviados = reintentar_bandeja(enviar)
+    except Exception as exc:
+        print(f"[iusgraph-mcp] Error reenviando la bandeja de salida: {exc}", file=sys.stderr, flush=True)
+        return
+    for e in enviados:
+        print(f"[iusgraph-mcp] Propuesta reenviada: {e.get('pull_request') or e}", file=sys.stderr, flush=True)
+
+
+def _buzon_loop() -> None:
+    while True:
+        reintentar_buzon()
+        time.sleep(BUZON_REINTENTO_SECONDS)
+
+
 # ---------------------------------------------------------------- buzón de propuestas (POST /propuestas)
 _LIMITE_POR_HORA = int(os.environ.get("IUSGRAPH_BUZON_LIMITE_HORA", "20"))
 _envios: dict[str, list[float]] = {}
@@ -114,6 +141,10 @@ def main() -> None:
     sync_db(force=not DB_PATH.exists())
     if REFRESH_SECONDS > 0:
         threading.Thread(target=_refresh_loop, daemon=True).start()
+
+    if BUZON_REINTENTO_SECONDS > 0:
+        # Reintenta al arrancar y luego cada hora (la bandeja vive en el volumen /root/.iusgraph).
+        threading.Thread(target=_buzon_loop, daemon=True).start()
 
     server = create_mcp_server(DB_PATH)
     _registrar_buzon(server)
