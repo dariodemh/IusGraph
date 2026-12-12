@@ -1,10 +1,12 @@
 # IusGraph
 
-Grafo de conocimiento jurídico bitemporal **multijurisdicción** (Perú, Colombia, Chile y marco regional MILA) con tres interfaces sobre una sola fuente de verdad:
+**Español** | [English](README.en.md)
 
-1. **Bóveda Markdown (`vault/`):** archivos con YAML frontmatter auditables por humanos (normas, artículos versionados, materias, aristas domésticas y comparadas, antinomias, jurisprudencia y proyectos de ley).
-2. **Dataset público en Hugging Face Hub ([`dariodemh/iusgraph`](https://huggingface.co/datasets/dariodemh/iusgraph)):** corpus completo en Parquet + base SQLite FTS5 precompilada (`iusgraph.db`, 2,129+ artículos oficiales), accesible **sin necesidad de cuenta ni token**.
-3. **Visor Web + App de Escritorio + Servidor MCP local:** explora el grafo en [iusgraph.dariomorales.com](https://iusgraph.dariomorales.com), instala la app de escritorio (Windows/macOS) o conecta tu agente AI vía MCP local para consultar y proponer cambios en `proposals/`.
+Grafo de conocimiento jurídico bitemporal **multijurisdicción** (Perú, Colombia, Chile, Comunidad Andina y marco regional MILA) con tres interfaces sobre una sola fuente de verdad:
+
+1. **Bóveda Markdown (`vault/`):** archivos con YAML frontmatter auditables por humanos (normas, artículos versionados, disposiciones complementarias, materias, aristas domésticas y comparadas, antinomias, jurisprudencia y proyectos de ley).
+2. **Dataset público en Hugging Face Hub ([`dariodemh/iusgraph`](https://huggingface.co/datasets/dariodemh/iusgraph)):** corpus completo en Apache Parquet, bóveda Markdown versionada y base SQLite FTS5 precompilada (`iusgraph.db`: **47 normas**, **6,878 versiones de artículos**, **3,195 aristas** y **22 materias**), accesible **sin necesidad de cuenta ni token**.
+3. **Visor Web + App de Escritorio (Tauri v2) + Servidor MCP (local, relay HTTPS y Docker):** explora el grafo en [iusgraph.dariomorales.com](https://iusgraph.dariomorales.com), usa la app de escritorio (Windows/macOS) o conecta tu agente AI vía MCP para consultar el ordenamiento y proponer cambios en `proposals/`.
 
 ## Licencias
 
@@ -30,24 +32,31 @@ python scripts/pull_from_hf.py --repo-id dariodemh/iusgraph --out-dir dist
 ```python
 from datasets import load_dataset
 
-articulos = load_dataset("dariodemh/iusgraph", data_files="data/articulos.parquet", split="train")
-normas = load_dataset("dariodemh/iusgraph", data_files="data/normas.parquet", split="train")
-aristas = load_dataset("dariodemh/iusgraph", data_files="data/aristas.parquet", split="train")
+articulos = load_dataset("dariodemh/iusgraph", "articulos", split="train")
+normas = load_dataset("dariodemh/iusgraph", "normas", split="train")
+aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 ```
 
-### Opción 4 — Visor web o instalador de escritorio (sin consola)
+### Opción 4 — Visor web o app de escritorio (sin consola)
 - **Web (cero instalación):** [iusgraph.dariomorales.com](https://iusgraph.dariomorales.com)
-- **Escritorio (Windows `.exe` / macOS `.dmg`):** descarga el último instalador desde [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest). Al abrirse descarga y actualiza automáticamente `iusgraph.db` desde Hugging Face.
+- **Escritorio (Windows `.exe` / macOS `.dmg`):** descarga el instalador vigente (v0.3.3) desde [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest); al abrirse descarga y actualiza automáticamente `iusgraph.db` desde Hugging Face. La nueva app nativa en **Tauri v2** (con panel de servicios Visor + IusGraph MCP + SPIJ MCP y bandeja del sistema) ya está disponible en el repositorio (`desktop/`) para compilar desde código fuente y llegará próximamente a GitHub Releases.
 
 ## Corpus incluido
 
-- **Perú (auditado contra SPIJ):** Constitución 1993 (`H682678`), LPAG Ley 27444 (`H805476`) + TUO DS 006-2026-JUS (`H1437910`) + TUO histórico DS 004-2019-JUS (`H1226958`), LMV DL 861 (`H772545`) + TUO DS 020-2023-EF (`H1340226`), Ley de Bancos 26702 (`H773064`), Código de Protección al Consumidor Ley 29571 (`H682697`), Ley Complementaria del Consumidor Financiero Ley 28587 (`H896572`), Ley General de Sociedades Ley 26887 (`H777285`), Ley de Protección de Datos Personales Ley 29733 (`H1034642`) + Reglamento DS 016-2024-JUS (`H1390746`), Norma UIF Res. SBS 789-2018 (`H1201862`) y Reglamento MILA Res. CONASEV 107-2010 (`H1018854`).
-- **Colombia (SUIN-Juriscol):** Constitución 1991, Ley 964 de 2005 (LMV), Decreto 2555 de 2010 (DUF), Decreto Ley 663 de 1993 (EOSF), Ley 1328 de 2009 (Consumidor Financiero) y Decreto 4087 de 2010 (MILA).
-- **Chile (CMF) & MILA:** NCG Nº 352 de 2013 (Oferta Pública de Valores Extranjeros / MILA), Memorando de Entendimiento de Supervisores SMV–SFC–CMF (2010) y Acuerdo de Bolsas MILA (2010).
-- **Libre competencia y derecho civil (v0.3.1):** Código Civil (DL 295, `H682684`), Ley de Represión de Conductas Anticompetitivas (DL 1034, `H967427`) con sus dos TUO (DS 030-2019-PCM, derogado, y DS 111-2024-PCM, vigente), Ley de Represión de la Competencia Desleal (DL 1044, `H967537`), Decisión 608 de la Comunidad Andina, Ley 1340 de 2009 y Decreto 2153 de 1992 (Colombia, Secretaría del Senado) y DL 211 (Chile, BCN LeyChile, versión del 17-08-2023).
-- **Propiedad industrial (v0.3.2):** Decisión 486 de la Comunidad Andina (PDF oficial) y DL 1075 (`H967717`), con la Ley autoritativa 29157 (`H955917`, sin texto en el acceso libre del SPIJ).
+Actualmente el corpus consolidado reúne **47 normas**, **6,878 versiones de artículos** (incluyendo disposiciones complementarias segmentadas), **3,195 aristas trazables** y **22 materias** en 5 jurisdicciones:
 
-**Dónde vive cada cosa.** GitHub guarda el motor y el **núcleo curado** (`vault/`). El **corpus completo** —texto consolidado artículo por artículo, con todas sus versiones— vive en Hugging Face (`datasets/dariodemh/iusgraph`: Parquet, `iusgraph.db` y el Markdown en `vault/`), y se regenera con `scripts/build_full_hf_corpus.py`.
+- **Perú — 33 normas (auditado contra SPIJ):**
+  - *Constitucional y Administrativo:* Constitución Política de 1993 (`H682678`), LPAG Ley 27444 (`H805476`) + TUO DS 006-2026-JUS (`H1437910`) + TUO histórico DS 004-2019-JUS (`H1226958`).
+  - *Civil, Societario y Protección de Datos:* Código Civil DL 295 (`H682684`), Ley General de Sociedades Ley 26887 (`H777285`), Ley de Protección de Datos Personales Ley 29733 (`H1034642`) + Reglamento DS 016-2024-JUS (`H1390746`).
+  - *Mercado de Valores, Banca y Consumidor:* LMV DL 861 (`H772545`) + TUO DS 020-2023-EF (`H1340226`), Ley de Bancos Ley 26702 (`H773064`), Reglamento MILA Res. CONASEV 107-2010 (`H1018854`), Código de Protección al Consumidor Ley 29571 (`H682697`), Ley Complementaria del Consumidor Financiero Ley 28587 (`H896572`), Reglamento del Libro de Reclamaciones DS 011-2011-PCM y Reglamento de Gestión de Conducta de Mercado Res. SBS 3274-2017.
+  - *Libre Competencia y Propiedad Intelectual:* Ley de Organización y Funciones del INDECOPI DL 1033, Ley de Represión de Conductas Anticompetitivas DL 1034 (`H967427`) con sus dos TUO (DS 030-2019-PCM derogado y DS 111-2024-PCM vigente), Control Previo de Concentraciones Ley 31112 + Reglamento DS 039-2021-PCM, Ley de Represión de la Competencia Desleal DL 1044 (`H967537`), Propiedad Industrial DL 1075 (`H967717`), Ley autoritativa Ley 29157 (`H955917`) y Ley sobre el Derecho de Autor DL 822.
+  - *PLAFT y Compliance Corporativo:* UIF-Perú Ley 27693, Norma UIF Res. SBS 789-2018 (`H1201862`), Lavado de Activos DL 1106, y Responsabilidad Administrativa de Personas Jurídicas Ley 30424 + Reglamento DS 002-2019-JUS.
+- **Colombia — 8 normas (SUIN-Juriscol / Secretaría del Senado):** Constitución 1991, Ley 964 de 2005 (LMV), Decreto 2555 de 2010 (DUF), Decreto Ley 663 de 1993 (EOSF), Ley 1328 de 2009 (Consumidor Financiero), Decreto 4087 de 2010 (MILA), Ley 1340 de 2009 y Decreto 2153 de 1992 (Libre Competencia).
+- **Chile — 2 normas (CMF / BCN LeyChile):** NCG Nº 352 de 2013 (Oferta Pública de Valores Extranjeros / MILA) y DL 211 (Libre Competencia, versión 17-08-2023).
+- **Comunidad Andina (`can`) — 2 normas (Gaceta Oficial):** Decisión 608 (Libre Competencia) y Decisión 486 (Régimen Común sobre Propiedad Industrial).
+- **MILA — 2 instrumentos:** Memorando de Entendimiento de Supervisores SMV–SFC–CMF (2010) y Acuerdo de Bolsas MILA (2010).
+
+**Dónde vive cada cosa.** GitHub guarda el motor, la app de escritorio, el despliegue MCP y el **núcleo curado** (`vault/`). El **corpus completo** —texto consolidado artículo por artículo, con todas sus versiones— vive en Hugging Face (`datasets/dariodemh/iusgraph`: Parquet, `iusgraph.db` y el Markdown en `vault/`), y se regenera con `scripts/build_full_hf_corpus.py`.
 
 ## Inicio rápido (desarrolladores)
 
@@ -71,7 +80,7 @@ iusgraph ui --db dist/iusgraph.db
 pytest
 ```
 
-## Servidor MCP local (para agentes AI)
+## Servidor MCP (local, relay HTTPS y Docker público)
 
 ```bash
 # Modo stdio (Claude Desktop, Cursor, Antigravity, OpenCode)
@@ -79,63 +88,75 @@ iusgraph mcp --db dist/iusgraph.db --proposals-dir proposals
 
 # Modo HTTP local (streamable-http)
 iusgraph mcp --db dist/iusgraph.db --proposals-dir proposals --transport streamable-http --host 127.0.0.1 --port 8765
+
+# Modo HTTP local con Relay HTTPS permanente (URL fija para Claude, ChatGPT y Gemini)
+iusgraph mcp --db dist/iusgraph.db --proposals-dir proposals --relay
 ```
 
-**Herramientas de consulta (solo lectura):** `buscar_por_materia`, `buscar_texto`, `obtener_contexto_articulo`, `trazar_jerarquia`, `fundamento_normativo`, `listar_antinomias`, `analizar_antinomia`, `evaluar_proyecto_ley`, `comparar_jurisdicciones`.
+Con `--relay`, IusGraph conecta tu servidor local por WebSocket al relay HTTPS (por defecto `https://mcp.iusgraph.dariomorales.com`) y guarda tu identidad en `~/.iusgraph/relay.json` para que la URL pública `/u/<id>/mcp` no cambie entre reinicios.
 
-**Herramientas de escritura (v0.3, con revisión humana obligatoria):** `articulo_preparar`, `arista_preparar`, `antinomia_preparar`, `relaciones_preparar`, `wiki_preparar`, `observacion_preparar` → `confirmar_revision`. Los antiguos `proponer_*` siguen disponibles como alias deprecados y también exigen confirmación. Ningún agente modifica `vault/` sin revisión humana.
+### Despliegue público de solo lectura (Docker / VPS / Easypanel)
+En `deploy/mcp/` se incluye un `Dockerfile` y `entrypoint.py` listos para producción: descarga `iusgraph.db` desde Hugging Face al arrancar, verifica periódicamente el `ETag` para actualizarla sin reiniciar el contenedor y expone Streamable HTTP en `/mcp`.
 
-## Novedades v0.3
+```bash
+docker build -f deploy/mcp/Dockerfile -t iusgraph-mcp .
+docker run -p 8080:80 -e PORT=80 iusgraph-mcp
+```
 
-Diseño completo en [docs/ARQUITECTURA_V0.3.md](docs/ARQUITECTURA_V0.3.md); cómo aportar, en [CONTRIBUTING.md](CONTRIBUTING.md).
+### Herramientas MCP disponibles
+- **Consulta (solo lectura):** `buscar_por_materia`, `buscar_texto`, `obtener_contexto_articulo`, `trazar_jerarquia`, `fundamento_normativo`, `listar_antinomias`, `analizar_antinomia`, `evaluar_proyecto_ley`, `comparar_jurisdicciones`.
+- **Escritura (v0.3+, con revisión humana obligatoria):** `articulo_preparar`, `arista_preparar`, `antinomia_preparar`, `relaciones_preparar`, `wiki_preparar`, `observacion_preparar` → `confirmar_revision`. Los antiguos `proponer_*` siguen disponibles como alias deprecados y también exigen confirmación. Ningún agente modifica `vault/` sin revisión humana.
 
-- **Linaje (`linaje_id`):** una misma disposición se sigue a través de modificaciones y renumeraciones de TUO (ej. art. 248 del TUO 2019 = art. 230 del TUO 2026).
-- **Vigencia estricta:** el validador detecta versiones solapadas, referencias a versiones sustituidas y sentencias ancladas a textos posteriores a su fecha.
-- **Relaciones intra-norma:** el parser deriva al compilar remisiones, excepciones, definiciones y modulaciones (`EXCEPCIONA`, `MODULA_APLICACION`, …); no se persisten en `vault/` y se corrigen con supresiones.
-- **Flujo HITL en el MCP:** toda escritura es `*_preparar` → revisión humana → `confirmar_revision`, con `respuesta_observaciones` obligatoria. `tareas_para_agente` indica qué analizar con juicio.
-- **Observaciones humanas:** locales en `~/.iusgraph` por defecto; solo se publican vía propuesta y PR, con chequeo de confidencialidad.
-- **Wiki jurídica (opt-in):** páginas con secciones protegidas, citas literales validadas y `iusgraph wiki check`.
-- **Nuevos comandos CLI:** `wiki check`, `obs add|list|reindex|huerfanas`, `tareas`, `revisiones`.
+## App de Escritorio (Tauri v2)
 
-## Novedades v0.3.1
+El directorio `desktop/` contiene la nueva aplicación nativa de escritorio en Rust + Tauri v2 (actualmente disponible compilando desde código fuente; los instaladores precompilados se publicarán en próximos GitHub Releases):
+- **Bandeja del sistema** y ventana de control para iniciar, detener y reiniciar servicios en segundo plano.
+- **Gestor unificado de servicios:**
+  - `IusGraph Visor & DB`: visor local de grafos y articulado bitemporal.
+  - `IusGraph MCP`: servidor MCP Streamable HTTP con soporte integrado de Relay HTTPS y detección automática de URL pública.
+  - `SPIJ MCP` (opcional): conector local del SPIJ usando tu propia IP y carpeta de descargas.
+- **Sincronización con Hugging Face:** botón dedicado para descargar la última `iusgraph.db` y recargar el visor automáticamente.
 
-- **Consolidación por versiones desde el SPIJ** (`iusgraph.consolidacion`): el SPIJ publica cada artículo con su historia («(*) Artículo modificado por … cuyo texto es el siguiente»). Ahora cada artículo se guarda como una cadena de versiones con sus fechas (día siguiente a la publicación, salvo vigencia diferida), derogaciones e incorporaciones; las notas que no cambian el texto (p. ej., interpretaciones del TC) van aparte en `notas_fuente`. Lo que no se puede consolidar con certeza queda marcado `requiere_cotejo`.
-- **Auditoría del núcleo curado:** cada artículo curado se compara con su texto vigente consolidado (`auditoria_vigencia.json`). Se corrigieron versiones desactualizadas (Ley 26702 arts. 11 y 140, Código del Consumidor art. 1, Ley 28587 art. 2, Res. SBS 789-2018 art. 2).
-- **Relaciones trazables:** una relación que afirma «el texto lo dice» (`REMITE_A`, `EXCEPCIONA`, `APLICA_SUPLETORIAMENTE`, …) debe partir del artículo que la contiene y citar literalmente el fragmento (`ancla_texto`); se rechazan las remisiones genéricas entre normas enteras.
-- **Linajes que cruzan normas:** cuando una norma reemplaza íntegramente a otra (p. ej. un TUO nuevo), `CONTINUA_EN` enlaza cada disposición con su sucesora y las consultas del MCP la siguen para responder qué rige hoy.
-- **Visor más claro:** cada relación se lee como una oración (artículo de origen → «remite a» → artículo de destino), con su significado, la cita literal y la explicación; las normas se muestran por su nombre.
+```bash
+cd desktop
+npm install
+npm run tauri dev    # desarrollo
+npm run tauri build  # instaladores nativos
+```
 
-## Novedades v0.3.2 — de dónde nace cada norma
+## Historial de novedades
 
-- **Fundamento normativo (`SE_FUNDAMENTA_EN`):** cada norma se enlaza con la disposición superior que **ella misma invoca** en su encabezado («de conformidad con el artículo 104 de la Constitución», «mediante Ley Nº 29157 … ha delegado», «en uso de las atribuciones conferidas por la Ley Nº 26702», «resulta una norma complementaria» a la Decisión 486). El encabezado oficial se guarda literal en `encabezado_oficial` y el validador exige que la cita (`ancla_texto`) aparezca en él, que la norma superior tenga rango igual o mayor y que la versión citada sea la que regía cuando se dictó la norma. Los fundamentos que no están en el corpus (otras leyes autoritativas, la LOPE, el Acuerdo de Cartagena) se registran en `fundamentos_externos`. Las leyes del Congreso no se enlazan genéricamente a la Constitución: solo si su texto invoca un artículo concreto.
-- **Niveles normativos:** supranacional (derecho comunitario andino, que prevalece por primacía de aplicación, no por rango constitucional), constitucional, rango de ley, reglamentario, administrativo e integración. Los **TUO conservan el rango de la norma que ordenan** (`tuo_de`): el decreto supremo solo aprueba el articulado.
-- **MCP:** nueva herramienta `fundamento_normativo` (cadena ascendente con citas, fundamentos fuera del corpus y normas que nacen de la consultada); `trazar_jerarquia` la incluye.
-- **Visor:** vista **Niveles** (de arriba hacia abajo) y sección «De dónde nace» en la ficha de cada norma. Enlace directo: `#n=<id>` (p. ej. `#n=pe/dl/1075`).
-- **Normas nuevas:** Decisión 486 (régimen común andino de propiedad industrial), DL 1075 (disposiciones complementarias) y Ley 29157 (ley autoritativa de los DL 1034, 1044 y 1075).
-- **Consolidador:** ya no corta la versión original cuando la reforma de un párrafo transcribe el encabezado del artículo (Constitución, reforma bicameral); reconoce notas cuyo «(*)» está en una línea aparte; extiende la versión anterior hasta que entra en vigor una reforma diferida (sin brechas sin texto vigente).
+### v0.4 (en progreso) — App de escritorio Tauri v2, Relay MCP y Docker público
+- **App de escritorio nativa (`desktop/`):** supervisor Tauri v2 para Visor, IusGraph MCP y SPIJ MCP, con logs en tiempo real, configuración persistente y sincronización con Hugging Face.
+- **Cliente Relay MCP (`--relay`):** URL HTTPS permanente (`/u/<id>/mcp`) sobre WebSocket con identidad estable en `~/.iusgraph/relay.json`.
+- **Contenedor MCP público (`deploy/mcp/`):** Dockerfile y `entrypoint.py` con auto-actualización por `ETag` desde Hugging Face Hub.
 
-## Novedades v0.3.3 — diez normas más, disposiciones complementarias y visor nuevo
+### v0.3.3 — Diez normas más, disposiciones complementarias y visor en concreto visto
+- **Normas nuevas (10):** DS 011-2011-PCM (Libro de Reclamaciones), Res. SBS 3274-2017 (Conducta de Mercado), DL 1033 (INDECOPI), Ley 31112 + DS 039-2021-PCM (Control de Concentraciones), Ley 27693 (UIF-Perú), DL 1106 (Lavado de Activos), Ley 30424 + DS 002-2019-JUS (Responsabilidad Administrativa de Personas Jurídicas) y DL 822 (Derecho de Autor).
+- **Verificación de fundamentos:** propuestos por agentes sobre el SPIJ, cotejados por verificador contra texto oficial y revisados manualmente (descartando fórmulas de promulgación por insistencia y simples menciones de materia regulada).
+- **Disposiciones complementarias:** segmentación independiente de disposiciones finales, transitorias, modificatorias y derogatorias («Primera Disposición Complementaria Final»), evitando absorber firmas o artículos transcritos de otras leyes.
+- **Aristas al corpus completo (`corpus_extra/`):** se combinan al compilar el corpus completo sin romper la validación aislada del núcleo curado.
+- **Visor en concreto visto:** vista por defecto **Niveles** (losas por nivel normativo y vigas negras para relaciones de origen), color reservado a jurisdicción y antinomias. Enlaces directos: `#red` y `#n=<id>`.
 
-- **Normas nuevas (10):**
-  - Reglamento del Libro de Reclamaciones (DS 011-2011-PCM).
-  - Reglamento de Gestión de Conducta de Mercado (Res. SBS 3274-2017).
-  - Ley de Organización y Funciones del INDECOPI (DL 1033).
-  - Control previo de concentraciones: Ley 31112 y su reglamento (DS 039-2021-PCM).
-  - UIF-Perú (Ley 27693).
-  - Lavado de activos (DL 1106).
-  - Responsabilidad administrativa de las personas jurídicas: Ley 30424 y su reglamento (DS 002-2019-JUS).
-  - Ley sobre el Derecho de Autor (DL 822).
-- **Cómo se identificaron:** los fundamentos los propuso un lote de agentes que solo consultaba el SPIJ. Un verificador los cotejó luego contra el texto oficial y todos se revisaron a mano antes de incorporarse.
-  - El encabezado oficial se extrae del SPIJ y no lo copia el modelo.
-  - Se descartaron dos clases de cita: las que no son fundamento, como la fórmula de promulgación por insistencia (art. 108), y las normas que el considerando solo menciona como materia regulada.
-- **Disposiciones complementarias:** el consolidador ahora segmenta las disposiciones finales, transitorias, modificatorias y derogatorias como unidades propias («Primera Disposición Complementaria Final»). Antes, el último artículo de cada ley se quedaba con todas ellas y con las firmas. Además, los artículos de otras leyes que una disposición modificatoria transcribe aparecían como artículos de la ley que los modifica.
-- **Aristas a artículos del corpus completo:** se guardan en `corpus_extra/`, que la compilación copia sobre el corpus completo. Así el núcleo curado sigue validando por sí solo.
-- **Visor:** diseño nuevo en concreto visto.
-  - La vista por defecto es **Niveles**: cada nivel normativo es una losa y sus normas se apoyan encima.
-  - Las relaciones de origen (fundamento, reglamento, TUO) se dibujan como vigas negras.
-  - El color se usa solo para la jurisdicción y para las antinomias.
-  - Enlaces directos: `#red` (vista de red) y `#n=<id>`.
+### v0.3.2 — De dónde nace cada norma
+- **Fundamento normativo (`SE_FUNDAMENTA_EN`):** enlaza cada norma con la disposición superior que invoca literalmente en su `encabezado_oficial` (validando rango y vigencia a la fecha de emisión); los fundamentos fuera del corpus se registran en `fundamentos_externos`.
+- **Niveles normativos:** supranacional (derecho comunitario andino por primacía de aplicación), constitucional, rango de ley, reglamentario, administrativo e integración. Los **TUO conservan el rango de la norma que ordenan** (`tuo_de`).
+- **MCP y Visor:** nueva herramienta `fundamento_normativo`, vista **Niveles** y sección «De dónde nace» en cada norma.
+- **Normas nuevas:** Decisión 486 (CAN), DL 1075 y Ley 29157.
+
+### v0.3.1 — Consolidación por versiones, libre competencia y relaciones trazables
+- **Consolidación por versiones desde el SPIJ (`iusgraph.consolidacion`):** cada artículo se guarda como cadena de versiones con fechas de vigencia, derogaciones, incorporaciones y `notas_fuente`; casos ambiguos marcados con `requiere_cotejo`.
+- **Auditoría del núcleo curado (`auditoria_vigencia.json`):** cotejo sistemático contra texto vigente consolidado.
+- **Relaciones trazables:** toda arista que afirma lo que dice el texto (`REMITE_A`, `EXCEPCIONA`, `APLICA_SUPLETORIAMENTE`, …) requiere artículo de origen y cita literal (`ancla_texto`).
+- **Linajes que cruzan normas (`CONTINUA_EN`):** enlaza disposiciones entre normas sucesoras (p. ej. un TUO nuevo).
+
+### v0.3 — Linaje, vigencia estricta, flujo HITL y wiki opt-in
+Diseño completo en [docs/ARQUITECTURA_V0.3.md](docs/ARQUITECTURA_V0.3.md); guía de contribución en [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Linaje (`linaje_id`), vigencia estricta y relaciones intra-norma** derivadas al compilar.
+- **Flujo HITL en MCP:** `*_preparar` → revisión humana → `confirmar_revision`.
+- **Observaciones humanas locales** (`~/.iusgraph`) con chequeo de confidencialidad y **wiki jurídica opt-in** (`iusgraph wiki check`).
+- **Comandos CLI:** `wiki check`, `obs add|list|reindex|huerfanas`, `tareas`, `revisiones`.
 
 ## Contribuir
 
-Ver [CONTRIBUTING.md](CONTRIBUTING.md). Las propuestas de nuevos artículos, aristas comparadas o antinomias pueden enviarse vía Pull Request o mediante las herramientas `proponer_*` del servidor MCP.
+Ver [CONTRIBUTING.md](CONTRIBUTING.md). Las propuestas de nuevos artículos, aristas comparadas o antinomias pueden enviarse vía Pull Request o mediante el flujo HITL (`*_preparar` → `confirmar_revision`) del servidor MCP.

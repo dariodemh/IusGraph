@@ -81,6 +81,15 @@ def main() -> None:
             repo_type="dataset",
             commit_message="Actualiza Dataset Card",
         )
+    readme_en = args.readme.with_name(f"{args.readme.stem}.en{args.readme.suffix}")
+    if readme_en.exists():
+        api.upload_file(
+            path_or_fileobj=str(readme_en),
+            path_in_repo="README.en.md",
+            repo_id=args.repo_id,
+            repo_type="dataset",
+            commit_message="Actualiza Dataset Card (English)",
+        )
     print(f"Dataset publicado en https://huggingface.co/datasets/{args.repo_id}")
 
 

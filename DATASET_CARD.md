@@ -7,6 +7,8 @@ tags:
 - legal
 - peru
 - colombia
+- chile
+- andean-community
 - mila
 - knowledge-graph
 - law
@@ -44,42 +46,72 @@ configs:
 
 # IusGraph Dataset
 
-Dataset relacional y grafo de conocimiento jurídico bitemporal **multijurisdicción** (iniciando con **Perú [SPIJ]**, **Colombia [SUIN-Juriscol]** y normativa regional **MILA**).
+**Español** | [English](README.en.md)
 
-Este repositorio en Hugging Face Hub actúa como almacenamiento escalable del ordenamiento completo (tablas Apache Parquet + snapshot opcional `iusgraph.db` con SQLite FTS5), manteniendo el repositorio de GitHub ligero para el motor, esquemas, núcleo piloto y flujo de revisión/propuestas.
+Dataset relacional y grafo de conocimiento jurídico bitemporal **multijurisdicción** que cubre **Perú (SPIJ)**, **Colombia (SUIN-Juriscol / Secretaría del Senado)**, **Chile (CMF / BCN LeyChile)**, **Comunidad Andina (`can`, Gaceta Oficial)** y el marco regional **MILA**.
+
+Este repositorio en Hugging Face Hub actúa como almacenamiento escalable del ordenamiento completo (**Apache Parquet** + base precompilada **`iusgraph.db`** con SQLite FTS5 + bóveda Markdown completa en **`vault/`**), manteniendo el repositorio de GitHub ([`dariodemh/IusGraph`](https://github.com/dariodemh/IusGraph)) ligero para el motor, esquemas, app de escritorio, servidor MCP y núcleo curado.
+
+- **Visor web (cero instalación):** [iusgraph.dariomorales.com](https://iusgraph.dariomorales.com)
+- **Código fuente y documentación:** [github.com/dariodemh/IusGraph](https://github.com/dariodemh/IusGraph)
+
+## Estadísticas actuales del corpus
+
+| Métrica | Cantidad |
+|---|---:|
+| Normas (`normas`) | 47 |
+| Versiones de artículos y disposiciones complementarias (`articulos`) | 6,878 |
+| Relaciones jurídicas trazables (`aristas`) | 3,195 |
+| Materias (`materias`) | 22 |
+| Jurisdicciones | 5 (`pe`: 33, `co`: 8, `cl`: 2, `can`: 2, `mila`: 2) |
 
 ## Corpus completo en Markdown (`vault/`)
 
-Además de las tablas, este repositorio publica el **vault Markdown del corpus completo** en `vault/`: un archivo por versión de artículo, con frontmatter bitemporal (`vigente_desde`, `vigente_hasta`, `estado`, `version_introducida_por`, `requiere_cotejo`, `notas_fuente`). Los textos peruanos se consolidan por versiones a partir del SPIJ; los de Colombia (Secretaría del Senado), Chile (BCN LeyChile) y la Comunidad Andina (Gaceta Oficial) se toman de su fuente oficial. `auditoria_vigencia.json` registra las diferencias entre el núcleo curado y el texto vigente consolidado.
+Además de las tablas Parquet y `iusgraph.db`, este repositorio publica el **vault Markdown del corpus completo** en `vault/`: un archivo por versión de artículo o disposición complementaria, con frontmatter bitemporal (`vigente_desde`, `vigente_hasta`, `estado`, `version_introducida_por`, `requiere_cotejo`, `notas_fuente`).
 
-Jurisdicciones: Perú, Colombia, Chile, MILA y Comunidad Andina (`can`).
+- Los textos peruanos se consolidan por versiones a partir del SPIJ, segmentando independientemente las disposiciones complementarias (finales, transitorias, modificatorias y derogatorias).
+- Los textos de Colombia (SUIN-Juriscol / Secretaría del Senado), Chile (CMF / BCN LeyChile) y la Comunidad Andina (Gaceta Oficial) se toman de sus fuentes oficiales.
+- `auditoria_vigencia.json` registra el cotejo entre el núcleo curado y el texto vigente consolidado.
 
 ## Configuraciones / Tablas
 
 - `materias`: taxonomía jerárquica de ramas e instituciones jurídicas.
-- `normas`: metadatos multijurisdicción (`jurisdiccion`: `pe`, `co`, `mila`, etc.), rango jerárquico según la pirámide de cada país, vigencia e identificadores oficiales (`id_spij`, `id_suin`). En `payload_json`: `encabezado_oficial` (vistos y considerandos literales), `fundamentos_externos` y `tuo_de` (un TUO conserva el rango de la norma que ordena). Las aristas `SE_FUNDAMENTA_EN` unen cada norma con la disposición superior que invoca como fundamento, con su `via` y la cita literal.
-- `articulos`: nodos atómicos versionados bitemporalmente (`vigente_desde`, `vigente_hasta`).
-- `aristas`: relaciones domésticas (`MODIFICA`, `DEROGA_EXPRESAMENTE`, `REGLAMENTA`, `SISTEMATIZA_TUO`, etc.) y comparadas/regionales (`EQUIVALENTE_FUNCIONAL`, `ARMONIZA_CON`, `IMPLEMENTA_ACUERDO`) con `nivel_confianza`.
+- `normas`: metadatos multijurisdicción (`jurisdiccion`: `pe`, `co`, `cl`, `can`, `mila`), rango jerárquico según la pirámide de cada país, vigencia e identificadores oficiales (`id_spij`, `id_suin`). En `payload_json`: `encabezado_oficial` (vistos y considerandos literales), `fundamentos_externos` y `tuo_de` (un TUO conserva el rango de la norma que ordena). Las aristas `SE_FUNDAMENTA_EN` unen cada norma con la disposición superior que invoca literalmente como fundamento.
+- `articulos`: nodos atómicos (artículos y disposiciones complementarias) versionados bitemporalmente (`vigente_desde`, `vigente_hasta`, `linaje_id`).
+- `aristas`: relaciones domésticas (`SE_FUNDAMENTA_EN`, `MODIFICA`, `DEROGA_EXPRESAMENTE`, `REGLAMENTA`, `SISTEMATIZA_TUO`, `CONTINUA_EN`, `REMITE_A`, `EXCEPCIONA`, etc.) y comparadas/regionales (`EQUIVALENTE_FUNCIONAL`, `ARMONIZA_CON`, `IMPLEMENTA_ACUERDO`) con `ancla_texto` y `nivel_confianza`.
 - `antinomias`: registro de conflictos normativos y criterios derrotables de resolución.
 - `jurisprudencia`: precedentes vinculantes y *ratio decidendi* enlazados a artículos específicos.
 - `proyectos_ley`: proyectos legislativos estructurados para análisis de impacto normativo.
 
-## Carga rápida con Hugging Face `datasets`
+## Acceso rápido (público, sin token)
 
+### Con Hugging Face `datasets` (Parquet)
 ```python
 from datasets import load_dataset
 
-normas = load_dataset("tu-usuario/iusgraph", "normas", split="train")
-articulos = load_dataset("tu-usuario/iusgraph", "articulos", split="train")
+normas = load_dataset("dariodemh/iusgraph", "normas", split="train")
+articulos = load_dataset("dariodemh/iusgraph", "articulos", split="train")
+aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 ```
 
-## Uso local con el servidor MCP
-
+### Descarga directa de SQLite FTS5 (`iusgraph.db`)
 ```bash
-python scripts/pull_from_hf.py --repo-id tu-usuario/iusgraph --out-dir dist
-iusgraph mcp --db dist/iusgraph.db
+curl -L "https://huggingface.co/datasets/dariodemh/iusgraph/resolve/main/iusgraph.db" -o dist/iusgraph.db
 ```
 
-## Aviso legal
+### Uso local con el servidor MCP (o con Relay HTTPS)
+```bash
+python scripts/pull_from_hf.py --repo-id dariodemh/iusgraph --out-dir dist
 
-Los textos oficiales de normas y resoluciones judiciales pertenecen al dominio público conforme a las legislaciones nacionales aplicables (p. ej. DL Nº 822 en Perú y Ley 23 de 1982 en Colombia). Las anotaciones, equivalencias comparadas y taxonomías comunitarias se distribuyen bajo CC-BY-4.0.
+# Modo stdio (Claude Desktop, Cursor, Antigravity, OpenCode)
+iusgraph mcp --db dist/iusgraph.db
+
+# Modo Streamable HTTP con Relay HTTPS permanente (URL fija)
+iusgraph mcp --db dist/iusgraph.db --relay
+```
+
+## Licencias y aviso legal
+
+- **Textos normativos y resoluciones judiciales oficiales:** Dominio público conforme a las legislaciones nacionales aplicables (p. ej. DL Nº 822 en Perú y Ley 23 de 1982 en Colombia).
+- **Anotaciones, taxonomías, aristas y equivalencias comparadas:** [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Código del motor IusGraph:** [MIT License](https://github.com/dariodemh/IusGraph/blob/main/LICENSE).
