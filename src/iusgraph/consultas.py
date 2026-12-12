@@ -40,13 +40,9 @@ def _version_en_fecha(conn: sqlite3.Connection, aid: str, fecha: str | None) -> 
         return art
     if is_active_at_date(art.get("vigente_desde"), art.get("vigente_hasta"), fecha):
         return art
-    row = conn.execute("SELECT linaje_id FROM articulos WHERE id = ?", (aid,)).fetchone()
-    if row and row[0]:
-        for r in conn.execute("SELECT payload_json FROM articulos WHERE linaje_id = ? ORDER BY vigente_desde DESC", (row[0],)).fetchall():
-            v = json.loads(r[0])
-            if is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), fecha):
-                return v
-    return art
+    from .linajes import version_que_rige
+
+    return version_que_rige(conn, aid, fecha) or art
 
 
 def _obs(conn: sqlite3.Connection, ids: list[str], store: LocalStore | None) -> list[dict[str, Any]]:

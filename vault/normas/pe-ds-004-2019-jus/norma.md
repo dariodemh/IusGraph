@@ -1,20 +1,22 @@
 ---
 entity_type: norma
 id: pe/ds/004-2019-jus
-titulo: Texto Único Ordenado de la Ley Nº 27444, Ley del Procedimiento Administrativo General (TUO 2019 - Derogado)
+titulo: Texto Único Ordenado de la Ley Nº 27444, Ley del Procedimiento Administrativo
+  General (TUO 2019 - Derogado)
+nombre_corto: TUO 2019 de la LPAG (derogado)
 tipo_dispositivo: DECRETO_SUPREMO
-numero: "004-2019-JUS"
+numero: 004-2019-JUS
 rango_jerarquico: 3
 ambito_competencial: NACIONAL
 sector: Justicia y Derechos Humanos
-fecha_publicacion: "2019-01-25"
-vigente_desde: "2019-01-25"
-vigente_hasta: "2026-04-30"
+fecha_publicacion: '2019-01-25'
+vigente_desde: '2019-01-25'
+vigente_hasta: '2026-04-30'
 estado: DEROGADO
-id_spij: "H1226958"
+id_spij: H1226958
 materias:
-  - materia/administrativo
-  - materia/administrativo/procedimiento-sancionador
+- materia/administrativo
+- materia/administrativo/procedimiento-sancionador
 ---
 
 # Decreto Supremo Nº 004-2019-JUS (Derogado por DS Nº 006-2026-JUS)

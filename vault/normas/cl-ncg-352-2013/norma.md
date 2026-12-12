@@ -4,6 +4,7 @@ id: cl/ncg/352-2013
 jurisdiccion: cl
 titulo: Norma de Carácter General Nº 352 de 2013 — Oferta Pública de Valores Extranjeros
   en Chile (SVS / CMF)
+nombre_corto: NCG 352 de la CMF (Chile)
 tipo_dispositivo: NORMA_CARACTER_GENERAL
 numero: 352-2013
 rango_jerarquico: 5

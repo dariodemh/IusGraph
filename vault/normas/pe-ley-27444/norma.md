@@ -1,20 +1,22 @@
 ---
 entity_type: norma
 id: pe/ley/27444
-titulo: Ley del Procedimiento Administrativo General (y su TUO vigente aprobado por DS Nº 006-2026-JUS)
+titulo: Ley del Procedimiento Administrativo General (y su TUO vigente aprobado por
+  DS Nº 006-2026-JUS)
+nombre_corto: Ley del Procedimiento Administrativo General
 tipo_dispositivo: LEY
-numero: "27444"
+numero: '27444'
 rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Justicia y Derechos Humanos
-fecha_publicacion: "2001-04-11"
-vigente_desde: "2001-10-11"
+fecha_publicacion: '2001-04-11'
+vigente_desde: '2001-10-11'
 vigente_hasta: null
 estado: VIGENTE
-id_spij: "H805476"
+id_spij: H805476
 materias:
-  - materia/administrativo
-  - materia/administrativo/procedimiento-sancionador
+- materia/administrativo
+- materia/administrativo/procedimiento-sancionador
 ---
 
 # Ley Nº 27444 — Ley del Procedimiento Administrativo General

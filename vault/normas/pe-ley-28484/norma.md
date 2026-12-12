@@ -1,20 +1,22 @@
 ---
 entity_type: norma
 id: pe/ley/28484
-titulo: Ley de reforma de los artículos 87, 91, 92, 96 y 101 de la Constitución Política del Perú
+titulo: Ley de reforma de los artículos 87, 91, 92, 96 y 101 de la Constitución Política
+  del Perú
+nombre_corto: Ley Nº 28484 (reforma constitucional del art. 87)
 tipo_dispositivo: LEY
-numero: "28484"
+numero: '28484'
 rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Constitucional
-fecha_publicacion: "2005-04-05"
-vigente_desde: "2005-04-06"
+fecha_publicacion: '2005-04-05'
+vigente_desde: '2005-04-06'
 vigente_hasta: null
 estado: VIGENTE
-id_spij: "H889336"
+id_spij: H889336
 materias:
-  - materia/constitucional
-  - materia/financiero/sistema-financiero
+- materia/constitucional
+- materia/financiero/sistema-financiero
 ---
 
 # Ley Nº 28484

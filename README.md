@@ -44,6 +44,9 @@ aristas = load_dataset("dariodemh/iusgraph", data_files="data/aristas.parquet", 
 - **Perú (auditado contra SPIJ):** Constitución 1993 (`H682678`), LPAG Ley 27444 (`H805476`) + TUO DS 006-2026-JUS (`H1437910`) + TUO histórico DS 004-2019-JUS (`H1226958`), LMV DL 861 (`H772545`) + TUO DS 020-2023-EF (`H1340226`), Ley de Bancos 26702 (`H773064`), Código de Protección al Consumidor Ley 29571 (`H682697`), Ley Complementaria del Consumidor Financiero Ley 28587 (`H896572`), Ley General de Sociedades Ley 26887 (`H777285`), Ley de Protección de Datos Personales Ley 29733 (`H1034642`) + Reglamento DS 016-2024-JUS (`H1390746`), Norma UIF Res. SBS 789-2018 (`H1201862`) y Reglamento MILA Res. CONASEV 107-2010 (`H1018854`).
 - **Colombia (SUIN-Juriscol):** Constitución 1991, Ley 964 de 2005 (LMV), Decreto 2555 de 2010 (DUF), Decreto Ley 663 de 1993 (EOSF), Ley 1328 de 2009 (Consumidor Financiero) y Decreto 4087 de 2010 (MILA).
 - **Chile (CMF) & MILA:** NCG Nº 352 de 2013 (Oferta Pública de Valores Extranjeros / MILA), Memorando de Entendimiento de Supervisores SMV–SFC–CMF (2010) y Acuerdo de Bolsas MILA (2010).
+- **Libre competencia y derecho civil (v0.3.1):** Código Civil (DL 295, `H682684`), Ley de Represión de Conductas Anticompetitivas (DL 1034, `H967427`) con sus dos TUO (DS 030-2019-PCM, derogado, y DS 111-2024-PCM, vigente), Ley de Represión de la Competencia Desleal (DL 1044, `H967537`), Decisión 608 de la Comunidad Andina, Ley 1340 de 2009 y Decreto 2153 de 1992 (Colombia, Secretaría del Senado) y DL 211 (Chile, BCN LeyChile, versión del 17-08-2023).
+
+**Dónde vive cada cosa.** GitHub guarda el motor y el **núcleo curado** (`vault/`). El **corpus completo** —texto consolidado artículo por artículo, con todas sus versiones— vive en Hugging Face (`datasets/dariodemh/iusgraph`: Parquet, `iusgraph.db` y el Markdown en `vault/`), y se regenera con `scripts/build_full_hf_corpus.py`.
 
 ## Inicio rápido (desarrolladores)
 
@@ -92,6 +95,14 @@ Diseño completo en [docs/ARQUITECTURA_V0.3.md](docs/ARQUITECTURA_V0.3.md); cóm
 - **Observaciones humanas:** locales en `~/.iusgraph` por defecto; solo se publican vía propuesta y PR, con chequeo de confidencialidad.
 - **Wiki jurídica (opt-in):** páginas con secciones protegidas, citas literales validadas y `iusgraph wiki check`.
 - **Nuevos comandos CLI:** `wiki check`, `obs add|list|reindex|huerfanas`, `tareas`, `revisiones`.
+
+## Novedades v0.3.1
+
+- **Consolidación por versiones desde el SPIJ** (`iusgraph.consolidacion`): el SPIJ publica cada artículo con su historia («(*) Artículo modificado por … cuyo texto es el siguiente»). Ahora cada artículo se guarda como una cadena de versiones con sus fechas (día siguiente a la publicación, salvo vigencia diferida), derogaciones e incorporaciones; las notas que no cambian el texto (p. ej., interpretaciones del TC) van aparte en `notas_fuente`. Lo que no se puede consolidar con certeza queda marcado `requiere_cotejo`.
+- **Auditoría del núcleo curado:** cada artículo curado se compara con su texto vigente consolidado (`auditoria_vigencia.json`). Se corrigieron versiones desactualizadas (Ley 26702 arts. 11 y 140, Código del Consumidor art. 1, Ley 28587 art. 2, Res. SBS 789-2018 art. 2).
+- **Relaciones trazables:** una relación que afirma «el texto lo dice» (`REMITE_A`, `EXCEPCIONA`, `APLICA_SUPLETORIAMENTE`, …) debe partir del artículo que la contiene y citar literalmente el fragmento (`ancla_texto`); se rechazan las remisiones genéricas entre normas enteras.
+- **Linajes que cruzan normas:** cuando una norma reemplaza íntegramente a otra (p. ej. un TUO nuevo), `CONTINUA_EN` enlaza cada disposición con su sucesora y las consultas del MCP la siguen para responder qué rige hoy.
+- **Visor más claro:** cada relación se lee como una oración (artículo de origen → «remite a» → artículo de destino), con su significado, la cita literal y la explicación; las normas se muestran por su nombre.
 
 ## Contribuir
 

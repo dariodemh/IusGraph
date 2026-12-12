@@ -15,6 +15,15 @@ def main() -> None:
     parser.add_argument("--readme", type=Path, default=Path("DATASET_CARD.md"))
     parser.add_argument("--db", type=Path, default=Path("dist/iusgraph.db"))
     parser.add_argument("--include-db", action="store_true", help="También sube dist/iusgraph.db al repositorio HF")
+    parser.add_argument(
+        "--include-vault",
+        type=Path,
+        nargs="?",
+        const=Path("corpus_full/vault"),
+        default=None,
+        help="Sube también el vault Markdown del corpus completo (por defecto corpus_full/vault) a `vault/` en HF. "
+        "El corpus completo vive en Hugging Face; GitHub conserva solo el núcleo curado.",
+    )
     args = parser.parse_args()
 
     if not args.dist_dir.exists() or not any(args.dist_dir.glob("*.parquet")):
@@ -43,6 +52,27 @@ def main() -> None:
             repo_type="dataset",
             commit_message="Actualiza base SQLite FTS5 IusGraph",
         )
+    if args.include_vault:
+        if not (args.include_vault / "normas").exists():
+            print(f"[ERROR] {args.include_vault} no parece un vault (falta normas/).", file=sys.stderr)
+            raise SystemExit(1)
+        api.upload_folder(
+            folder_path=str(args.include_vault),
+            repo_id=args.repo_id,
+            repo_type="dataset",
+            path_in_repo="vault",
+            delete_patterns=["*.md"],  # sincroniza: artículos que ya no existen en el corpus se retiran de HF
+            commit_message="Actualiza vault Markdown del corpus completo (consolidado por versiones)",
+        )
+        auditoria = args.include_vault.parent / "auditoria_vigencia.json"
+        if auditoria.exists():
+            api.upload_file(
+                path_or_fileobj=str(auditoria),
+                path_in_repo="auditoria_vigencia.json",
+                repo_id=args.repo_id,
+                repo_type="dataset",
+                commit_message="Actualiza auditoría de vigencia del núcleo curado",
+            )
     if args.readme.exists():
         api.upload_file(
             path_or_fileobj=str(args.readme),

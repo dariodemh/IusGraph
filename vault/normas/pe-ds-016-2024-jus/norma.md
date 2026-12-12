@@ -4,6 +4,7 @@ id: pe/ds/016-2024-jus
 jurisdiccion: pe
 titulo: Reglamento de la Ley Nº 29733, Ley de Protección de Datos Personales (Decreto
   Supremo Nº 016-2024-JUS)
+nombre_corto: Reglamento de la Ley de Protección de Datos Personales
 tipo_dispositivo: DECRETO_SUPREMO
 numero: 016-2024-JUS
 rango_jerarquico: 3

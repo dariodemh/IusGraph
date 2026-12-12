@@ -1,0 +1,177 @@
+"""Regresión bitemporal del consolidador SPIJ (formatos reales observados en el Código Civil, la LGS y la Ley 26702)."""
+
+from datetime import date
+
+from iusgraph.consolidacion import consolidar
+from iusgraph.fuentes_externas import segmentar_senado_co, segmentar_texto_plano
+
+
+def _idx(texto, vig="1984-11-14", **kw):
+    return {a.slug: a for a in consolidar(texto, date.fromisoformat(vig), **kw)}
+
+
+def test_modificacion_total_cierra_version_anterior_y_fecha_dia_siguiente():
+    t = """
+ Artículo 252.- Inscripción
+ La sociedad anónima abierta debe inscribir todas sus acciones en el Registro Público del Mercado de Valores. (*)
+ (*) Artículo modificado por el Artículo Único de la Ley Nº 27303 [H792736] , publicada el 10 julio 2000 , cuyo texto es el siguiente:
+ “Artículo 252.- Inscripción
+ La sociedad anónima abierta debe inscribir todas sus acciones en el Registro Público del Mercado de Valores.
+ No será obligatoria la inscripción de la clase o clases de acciones sujetas a estipulaciones que limiten la libre transmisibilidad. "
+ Artículo 253.- Control de CONASEV
+ La Comisión está encargada de supervisar a la sociedad anónima abierta.
+"""
+    a = _idx(t, "1998-01-01")["252"]
+    assert [(v.desde, v.hasta, v.estado) for v in a.versiones] == [
+        (date(1998, 1, 1), date(2000, 7, 10), "SUSTITUIDO"),
+        (date(2000, 7, 11), None, "VIGENTE"),
+    ]
+    assert "No será obligatoria" in a.versiones[-1].texto
+    assert "No será obligatoria" not in a.versiones[0].texto
+    assert "(*)" not in a.versiones[-1].texto and "texto es el siguiente" not in a.versiones[-1].texto
+    assert a.versiones[-1].origen == "Ley N° 27303"
+
+
+def test_derogacion_total_y_nota_del_tc_separada_del_texto():
+    t = """
+ Apellidos del hijo
+ Artículo 20.- Al hijo matrimonial le corresponden el primer apellido del padre y el primero de la madre. (*)
+ (*) Artículo modificado por el Artículo 1 de la Ley N° 28720, [H915243] publicada el 25 abril 2006, cuyo texto es el siguiente:
+ "Artículo 20.- Apellidos del hijo
+ Al hijo le corresponde el primer apellido del padre y el primero de la madre. "(*)
+ (*) De conformidad con el Resolutivo 2 del Expediente N° 02970-2019-PHC/TC [H1294059] , publicado el 13 octubre 2021, se resuelve INTERPRETAR el presente artículo conforme a la Constitución.
+ Actos inscribibles en los registros del estado civil
+ Artículo 70.- Los registros del estado civil son públicos. (*)
+ (*) Artículo derogado por la Séptima Disposición Final de la Ley Nº 26497 [H767677], publicada el 12 julio 1995.
+ Lugares de funcionamiento
+ Artículo 71.- Habrá registros a cargo de las autoridades competentes.
+"""
+    idx = _idx(t)
+    a20 = idx["20"]
+    assert a20.versiones[-1].texto == "Al hijo le corresponde el primer apellido del padre y el primero de la madre."
+    assert a20.versiones[-1].desde == date(2006, 4, 26)
+    assert any("INTERPRETAR" in n for n in a20.notas)
+    assert "INTERPRETAR" not in a20.versiones[-1].texto
+    a70 = idx["70"]
+    assert a70.versiones[-1].estado == "DEROGADO" and a70.versiones[-1].hasta == date(1995, 7, 12)
+    assert a70.titulo == "Actos inscribibles en los registros del estado civil"
+    assert idx["71"].titulo == "Lugares de funcionamiento"
+
+
+def test_modificacion_parcial_de_inciso_y_fecha_numerica():
+    t = """
+ Artículo 104.- El Consejo ejerce las siguientes funciones:
+ 1.- Indicar la denominación de la fundación.
+ 2. Designar a los administradores si no se hubiese previsto. (*)
+ (*) Inciso modificado por el Artículo Único de la Ley Nº 26813 [H775175], publicada el 20-06-1997, cuyo texto es el siguiente:
+ " 2. Designar a los administradores siempre que no se hubiese previsto. "
+ 3.- Supervisar la gestión.
+ Artículo 105.- Otro artículo.
+"""
+    a = _idx(t)["104"]
+    assert [v.desde for v in a.versiones] == [date(1984, 11, 14), date(1997, 6, 21)]
+    vigente = a.versiones[-1].texto
+    assert "siempre que no se hubiese previsto" in vigente and "si no se hubiese previsto" not in vigente
+    assert "3.- Supervisar la gestión." in vigente
+    assert a.versiones[-1].requiere_cotejo  # consolidación parcial automática: se marca para cotejo
+
+
+def test_vigencia_diferida_no_computable_se_marca_para_cotejo():
+    t = """
+ Artículo 87.- El Estado fomenta y garantiza el ahorro. El Congreso lo ratifica. (*)
+ (*) Artículo modificado por el Artículo 1 de la Ley Nº 31988 [H1372297], publicada el 20 marzo 2024. La reforma constitucional comprendida en la citada norma entró en vigor a partir de las elecciones generales de 2026, cuyo texto es el siguiente:
+ "Artículo 87.- El Estado fomenta y garantiza el ahorro. El Senado lo ratifica."
+ Artículo 88.- Otro.
+"""
+    v = _idx(t, "1993-12-31")["87"].versiones[-1]
+    assert "Senado" in v.texto and v.requiere_cotejo
+
+
+def test_dispositivo_aprobatorio_y_fe_de_erratas_no_contaminan_el_cuerpo():
+    t = """
+ Artículo 1.- Promúlgase el CÓDIGO CIVIL según el texto adjunto.
+ Artículo 2.- El Código entrará en vigencia el 14 de noviembre de 1984.
+ TITULO PRELIMINAR
+ Abrogación de la ley
+ Artículo I.- La ley se deroga sólo por otra ley.
+ Sujeto de Derecho
+ Artículo 1.- La persona humana es sujeto de derecho desde su nacimiento.
+ FE DE ERRATAS
+ DICE:
+ Artículo 1.- La persona humana es sujeta de derecho.
+"""
+    idx = _idx(t, marcador_cuerpo=r"^T[IÍ]TULO PRELIMINAR\s*$")
+    assert idx["1"].versiones[-1].texto == "La persona humana es sujeto de derecho desde su nacimiento."
+    assert "aprob-1" in idx and "i" in idx and not any(k.endswith("-r2") for k in idx)
+
+
+def test_senado_colombia_separa_anotaciones_y_excluye_derogados():
+    html = """<p>ARTÍCULO 46. PROHIBICIÓN. &lt;Inciso adicionado por el artículo 2 de la Ley 1340 de 2009&gt; Están prohibidas
+    las conductas que afecten la libre competencia, [ independientemente de su forma ] 2 y en los mercados.</p>
+    <p>Notas de Vigencia</p><p>ARTÍCULO 33. PLANTAS. &lt;Artículo derogado por el artículo 19 del Decreto 3523 de 2009&gt; Texto viejo.</p>"""
+    arts = {a["slug"]: a for a in segmentar_senado_co(html)}
+    assert arts["46"]["titulo"] == "Prohibición" and arts["46"]["estado"] == "VIGENTE"
+    assert "<" not in arts["46"]["texto"] and "independientemente de su forma y en los mercados" in arts["46"]["texto"]
+    assert arts["46"]["modificado"] and arts["33"]["estado"] == "DEROGADO"
+
+
+def test_texto_plano_chile_bis_y_transitorios():
+    t = "TITULO I\nArtículo 3°.- El que ejecute un hecho.\nArtículo 3° bis.- Podrán aplicarse medidas.\nArtículo 9º bis.- Derogado\nDisposiciones transitorias\nArtículo 1º.- Las causas seguirán."
+    arts = {a["slug"]: a for a in segmentar_texto_plano(t, r"^T[IÍ]TULO I\s*$", r"^Disposiciones transitorias")}
+    assert set(arts) == {"3", "3-bis", "9-bis", "1-transitorio"}
+    assert arts["9-bis"]["estado"] == "DEROGADO"
+
+
+def test_linaje_cruza_a_la_norma_que_reemplazo_integramente():
+    """TUO 2019 derogado: su art. 26-B continúa (CONTINUA_EN) como art. 50 del TUO 2024."""
+    import json
+    import sqlite3
+
+    from iusgraph.linajes import version_que_rige
+
+    c = sqlite3.connect(":memory:")
+    c.execute("CREATE TABLE articulos (id TEXT, linaje_id TEXT, payload_json TEXT)")
+    c.execute("CREATE TABLE aristas (origen_id TEXT, destino_id TEXT, tipo TEXT, estado TEXT)")
+    viejo = {"id": "pe/ds/030-2019-pcm/art/26-b@2021-01-08", "vigente_desde": "2021-01-08", "vigente_hasta": "2024-10-12", "estado": "DEROGADO"}
+    nuevo = {"id": "pe/ds/111-2024-pcm/art/50@2024-10-13", "vigente_desde": "2024-10-13", "vigente_hasta": None, "estado": "VIGENTE"}
+    for a, lin in ((viejo, "pe/ds/030-2019-pcm/prov/26-b"), (nuevo, "pe/ds/111-2024-pcm/prov/50")):
+        c.execute("INSERT INTO articulos VALUES (?,?,?)", (a["id"], lin, json.dumps(a)))
+    c.execute("INSERT INTO aristas VALUES (?,?,?,?)", (viejo["id"], nuevo["id"], "CONTINUA_EN", "activa"))
+    assert version_que_rige(c, viejo["id"], "2026-12-12")["id"] == nuevo["id"]
+    assert version_que_rige(c, viejo["id"], "2022-06-01")["id"] == viejo["id"]
+    assert version_que_rige(c, viejo["id"], "2019-01-01") is None
+
+
+def test_concordancias_en_medio_del_articulo_no_cortan_el_texto():
+    t = """
+ Artículo 345.- SUPERINTENDENCIA DE BANCA Y SEGUROS.
+ La Superintendencia es una institución constitucionalmente autónoma.
+ CONCORDANCIAS: Ley N° 29946, Cuarta Disp. Compl. Final [H1068058]
+ R. SBS Nº 829-2005 [H894256]
+ La Superintendencia ejerce el control de las empresas del Sistema Financiero.
+ CONCORDANCIAS: R. SBS Nº 829-2005 [H894256]
+ Artículo 346.- AUTONOMÍA.
+ Texto.
+"""
+    v = _idx(t, "1996-12-10")["345"].versiones[-1].texto
+    assert "ejerce el control" in v and "29946" not in v and "829-2005" not in v
+
+
+def test_modificacion_con_puntos_suspensivos_se_fusiona_por_inciso():
+    t = """
+ Artículo 2.- Definiciones
+ Para la aplicación de esta norma se consideran las siguientes definiciones:
+ a) Cliente: persona que contrata.
+ q) Reglamento: aprobado por DS 018-2006-JUS.
+ r) UIF: Unidad de Inteligencia Financiera. (*)
+ (*) Artículo modificado por el Artículo Primero de la Resolución SBS N° 02351-2023 [H1353973], publicada el 13 julio 2023, cuyo texto es el siguiente:
+ “Artículo 2.- Definiciones
+ Para la aplicación de esta norma se consideran las siguientes definiciones:
+ (...)
+ q) Reglamento: aprobado por DS 020-2017-JUS.”
+ Artículo 3.- Otro.
+"""
+    v = _idx(t, "2018-03-04")["2"].versiones[-1]
+    assert "a) Cliente" in v.texto and "r) UIF" in v.texto
+    assert "DS 020-2017-JUS" in v.texto and "DS 018-2006-JUS" not in v.texto and "(...)" not in v.texto
+    assert v.requiere_cotejo

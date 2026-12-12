@@ -77,8 +77,9 @@ def test_validador_detecta_versiones_paralelas_y_referencias_a_sustituidas():
     assert "sigue abierta" in errs
 
     viejo["vigente_hasta"], viejo["estado"] = "2026-04-30", "SUSTITUIDO"
-    otro = _art("5", "2020-01-01")
-    arista = {"id": "arista/a", "origen_id": otro["id"], "destino_id": viejo["id"], "tipo": "REMITE_A", "nivel_confianza": "verificado_humano", "_source_file": "a.md"}
+    otro = _art("5", "2020-01-01", texto="Artículo 5.- Se aplica lo dispuesto en el artículo 248.")
+    arista = {"id": "arista/a", "origen_id": otro["id"], "destino_id": viejo["id"], "tipo": "REMITE_A", "nivel_confianza": "verificado_humano",
+              "ancla_texto": "lo dispuesto en el artículo 248", "_source_file": "a.md"}
     ant = {"id": "antinomia/a", "norma_a_id": otro["id"], "norma_b_id": viejo["id"], "estado": "en_debate", "nivel_confianza": "llm",
            "criterios_aplicables": [], "_source_file": "x.md"}
     errs = "\n".join(validate_vault_data(_vd(articulos=[viejo, nuevo, otro], aristas=[arista], antinomias=[ant])))
@@ -213,3 +214,22 @@ def test_tareas_para_agente_incluye_auditoria_con_spij(entorno):
 def test_servidor_mcp_expone_contrato_v03(entorno):
     server = create_mcp_server(entorno["db"], proposals_dir=entorno["tmp"] / "p", vault_dir=entorno["vault"], store=entorno["store"])
     assert server is not None
+
+
+def test_remision_exige_articulo_de_origen_y_cita_literal():
+    """Una REMITE_A entre normas enteras («remite qué cosa?») no es trazable: se exige artículo + texto literal."""
+    origen = _art("252", "2000-07-11", texto="Artículo 252.- La sociedad anónima abierta debe inscribir todas sus acciones en el Registro Público del Mercado de Valores.")
+    destino = _art("13", "2023-02-11", texto="Artículo 13.- Finalidad.- El Registro es aquel en el cual se inscriben los valores.")
+    generica = {"id": "arista/g", "origen_id": "pe/ley/1", "destino_id": destino["id"], "tipo": "REMITE_A",
+                "nivel_confianza": "verificado_humano", "_source_file": "a.md"}
+    norma = {"id": "pe/ley/1", "jurisdiccion": "pe", "tipo_dispositivo": "LEY", "rango_jerarquico": 2, "titulo": "x", "_source_file": "n.md"}
+    errs = "\n".join(validate_vault_data(_vd(normas=[norma], articulos=[origen, destino], aristas=[generica])))
+    assert "debe partir del artículo que la contiene" in errs
+    sin_cita = {**generica, "id": "arista/s", "origen_id": origen["id"]}
+    assert "falta `ancla_texto`" in "\n".join(validate_vault_data(_vd(normas=[norma], articulos=[origen, destino], aristas=[sin_cita])))
+    inventada = {**sin_cita, "id": "arista/i", "ancla_texto": "remite a la Ley del Mercado de Valores"}
+    assert "no aparece literalmente" in "\n".join(validate_vault_data(_vd(normas=[norma], articulos=[origen, destino], aristas=[inventada])))
+    buena = {**sin_cita, "id": "arista/b", "ancla_texto": "debe inscribir todas sus acciones en el Registro Público del Mercado de Valores"}
+    assert "arista/b" not in "\n".join(validate_vault_data(_vd(normas=[norma], articulos=[origen, destino], aristas=[buena])))
+    implicita = {**sin_cita, "id": "arista/m", "ancla_en": "ninguna", "justificacion": "Relación sistemática sin remisión expresa."}
+    assert "arista/m" not in "\n".join(validate_vault_data(_vd(normas=[norma], articulos=[origen, destino], aristas=[implicita])))

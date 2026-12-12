@@ -4,6 +4,7 @@ id: co/decreto/4087-2010
 jurisdiccion: co
 titulo: Decreto 4087 de 2010 — Enrutamiento Intermediado y Acuerdos de Integración
   de Bolsas de Valores (MILA)
+nombre_corto: Decreto 4087 de 2010 (Colombia)
 tipo_dispositivo: DECRETO_REGLAMENTARIO
 numero: 4087-2010
 rango_jerarquico: 3

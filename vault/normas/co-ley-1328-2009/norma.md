@@ -4,6 +4,7 @@ id: co/ley/1328-2009
 jurisdiccion: co
 titulo: Ley 1328 de 2009 — Régimen de Protección al Consumidor Financiero y Normas
   del Mercado de Valores
+nombre_corto: Ley 1328 de 2009 — consumidor financiero (Colombia)
 tipo_dispositivo: LEY
 numero: 1328-2009
 rango_jerarquico: 2

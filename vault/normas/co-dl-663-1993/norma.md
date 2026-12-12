@@ -3,23 +3,24 @@ entity_type: norma
 id: co/dl/663-1993
 jurisdiccion: co
 titulo: Decreto Ley 663 de 1993 — Estatuto Orgánico del Sistema Financiero (EOSF)
+nombre_corto: Estatuto Orgánico del Sistema Financiero (Colombia)
 tipo_dispositivo: DECRETO_LEY
-numero: "663 de 1993"
+numero: 663 de 1993
 rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Hacienda y Crédito Público
-fecha_publicacion: "1993-04-05"
-vigente_desde: "1993-04-05"
+fecha_publicacion: '1993-04-05'
+vigente_desde: '1993-04-05'
 vigente_hasta: null
 estado: VIGENTE
-id_suin: "1682823"
-fuente_oficial: "SUIN-Juriscol"
-url_fuente: "https://www.suin-juriscol.gov.co/viewDocument.asp?id=1682823"
+id_suin: '1682823'
+fuente_oficial: SUIN-Juriscol
+url_fuente: https://www.suin-juriscol.gov.co/viewDocument.asp?id=1682823
 materias:
-  - materia/financiero
-  - materia/financiero/sistema-financiero
-  - materia/financiero/secreto-bancario
-  - materia/administrativo/procedimiento-sancionador
+- materia/financiero
+- materia/financiero/sistema-financiero
+- materia/financiero/secreto-bancario
+- materia/administrativo/procedimiento-sancionador
 ---
 
 # Decreto Ley 663 de 1993 — Estatuto Orgánico del Sistema Financiero (EOSF)

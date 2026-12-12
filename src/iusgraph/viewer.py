@@ -31,6 +31,7 @@ def build_web_snapshot(db_path: Path, max_article_chars: int = 2200) -> dict[str
                 "id": r["id"],
                 "jurisdiccion": r["jurisdiccion"],
                 "titulo": r["titulo"],
+                "nombre_corto": p.get("nombre_corto"),
                 "tipo_dispositivo": r["tipo_dispositivo"],
                 "rango_jerarquico": r["rango_jerarquico"],
                 "vigente_desde": r["vigente_desde"],
@@ -71,7 +72,8 @@ def build_web_snapshot(db_path: Path, max_article_chars: int = 2200) -> dict[str
         dict(r)
         for r in conn.execute(
             # Las aristas intra-norma derivadas no se dibujan en el grafo de normas (irán al panel de articulado, Fase 2)
-            "SELECT id, origen_id, destino_id, tipo, nivel_confianza, justificacion FROM aristas "
+            "SELECT id, origen_id, destino_id, tipo, nivel_confianza, justificacion, ancla_texto, ancla_en, fuerza, "
+            "alcance, vigencia_historica FROM aristas "
             "WHERE NOT (alcance = 'intra_norma' AND derivada = 1) AND estado = 'activa' ORDER BY id"
         ).fetchall()
     ]
@@ -123,8 +125,8 @@ VIEWER_HTML = r"""<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.2/cytoscape.min.js"></script>
 <style>
-:root{--bg:#EBE6DC;--panel:#F3EFE6;--act:#E2DBCE;--ink:#151513;--sec:#5A564E;--line:rgba(21,21,19,.16);--grid:rgba(21,21,19,.06);--pe:#9E2A1C;--co:#8C6516;--cl:#214E66;--mila:#4A3F5C;--anti:#B81D13;--mono:'IBM Plex Mono',monospace;--sans:'Space Grotesk',sans-serif;--serif:'Newsreader',Georgia,serif}
-[data-theme=noche]{--bg:#141412;--panel:#1B1B18;--act:#27261F;--ink:#E6E1D6;--sec:#9A958A;--line:rgba(230,225,214,.16);--grid:rgba(230,225,214,.05);--pe:#C4553F;--co:#C0923A;--cl:#5E8FAA;--mila:#9384AE;--anti:#E0453A}
+:root{--bg:#EBE6DC;--panel:#F3EFE6;--act:#E2DBCE;--ink:#151513;--sec:#5A564E;--line:rgba(21,21,19,.16);--grid:rgba(21,21,19,.06);--pe:#9E2A1C;--co:#8C6516;--cl:#214E66;--mila:#4A3F5C;--can:#2F5D3A;--anti:#B81D13;--mono:'IBM Plex Mono',monospace;--sans:'Space Grotesk',sans-serif;--serif:'Newsreader',Georgia,serif}
+[data-theme=noche]{--bg:#141412;--panel:#1B1B18;--act:#27261F;--ink:#E6E1D6;--sec:#9A958A;--line:rgba(230,225,214,.16);--grid:rgba(230,225,214,.05);--pe:#C4553F;--co:#C0923A;--cl:#5E8FAA;--mila:#9384AE;--can:#6FA57A;--anti:#E0453A}
 *{box-sizing:border-box;margin:0;padding:0;border-radius:0}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font:14px/1.4 var(--sans);display:grid;grid-template-rows:50px 40px 1fr;height:100vh;overflow:hidden}
@@ -178,11 +180,18 @@ table.kv{width:100%;border-collapse:collapse;font:11px/1.45 var(--mono)}
 .kv td{word-break:break-word}.kv a,.lk{color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 h3{font:500 10px var(--mono);letter-spacing:.14em;color:var(--sec);padding:16px 22px 7px;border-top:1px solid var(--ink);display:flex;justify-content:space-between}
 .sum{font:15px/1.6 var(--serif);padding:2px 22px 18px}
+.rel{padding:18px 22px 16px;border-bottom:1px solid var(--ink)}
+.rel .end{font:600 18px/1.22 var(--sans);cursor:pointer}.rel .end:hover{text-decoration:underline}
+.rel .sub{font:12px/1.35 var(--serif);color:var(--sec);margin-top:3px}
+.rel .verb{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;margin:12px 0;padding:6px 10px;border:1px solid var(--ink);display:inline-block;background:var(--act)}
+.quote{margin:0 22px 18px;padding:10px 14px;border-left:3px solid var(--ink);font:15px/1.55 var(--serif);background:var(--act)}
+.quote .src{display:block;font:10px var(--mono);letter-spacing:.08em;color:var(--sec);margin-bottom:6px;text-transform:uppercase}
+.hint{font:13px/1.5 var(--serif);color:var(--sec);padding:2px 22px 14px}
 .prose{font:17px/1.72 var(--serif);padding:22px 30px 40px;max-width:62ch}
 .prose p,.sum p{margin-bottom:.9em}.prose h4{font:600 13px var(--sans);letter-spacing:.04em;margin:1.2em 0 .5em}.prose ul{padding-left:1.2em;margin-bottom:.9em}
 #aq{display:block;width:calc(100% - 44px);margin:0 22px 6px;padding:7px 0;border-bottom:1px solid var(--ink);font:12px var(--mono)}
 .mini{display:grid;grid-template-columns:72px 1fr;gap:8px;padding:6px 22px;border-bottom:1px solid var(--line);font:11px var(--mono);cursor:pointer}
-.mini:hover{background:var(--act)}.mini span:last-child{font-family:var(--sans);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini:hover{background:var(--act)}.mini.rl{grid-template-columns:150px 1fr}.mini span:last-child{font-family:var(--sans);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #al{max-height:260px;overflow:auto}
 .vs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--ink)}
 .vs>div{padding:14px 16px 16px 22px;cursor:pointer}.vs>div:first-child{border-right:1px solid var(--ink)}.vs>div:hover{background:var(--act)}
@@ -200,7 +209,7 @@ h3{font:500 10px var(--mono);letter-spacing:.14em;color:var(--sec);padding:16px 
 </header>
 <div class="ctl">
   <input id="q" placeholder="BUSCAR ID, TÍTULO, ARTÍCULO" autocomplete="off">
-  <div class="seg" id="seg"><button data-j="todas" class="on">TODAS</button><button data-j="pe">PE</button><button data-j="co">CO</button><button data-j="cl">CL</button><button data-j="mila">MILA</button></div>
+  <div class="seg" id="seg"><button data-j="todas" class="on">TODAS</button><button data-j="pe">PE</button><button data-j="co">CO</button><button data-j="cl">CL</button><button data-j="mila">MILA</button><button data-j="can">CAN</button></div>
   <label>VIGENTE AL <input type="date" id="date"></label>
   <button id="clear">LIMPIAR</button>
 </div>
@@ -209,7 +218,7 @@ h3{font:500 10px var(--mono);letter-spacing:.14em;color:var(--sec);padding:16px 
   <section id="stage">
     <div id="cy"></div>
     <div class="tools"><button data-a="fit">AJUSTAR</button><button data-a="cose">RED</button><button data-a="ring">ANILLO</button><button data-a="in">+</button><button data-a="out">-</button></div>
-    <div class="legend"><span><i style="background:var(--pe)"></i>PE</span><span><i style="background:var(--co)"></i>CO</span><span><i style="background:var(--cl)"></i>CL</span><span><i style="background:var(--mila)"></i>MILA</span></div>
+    <div class="legend"><span><i style="background:var(--pe)"></i>PE</span><span><i style="background:var(--co)"></i>CO</span><span><i style="background:var(--cl)"></i>CL</span><span><i style="background:var(--mila)"></i>MILA</span><span><i style="background:var(--can)"></i>CAN</span></div>
   </section>
   <div id="ins"></div>
 </main>
@@ -218,18 +227,52 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nz=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const jk=j=>{j=String(j||'').toLowerCase();return['pe','co','cl','mila'].includes(j)?j:''};
+const jk=j=>{j=String(j||'').toLowerCase();return['pe','co','cl','mila','can'].includes(j)?j:''};
 const jcol=j=>jk(j)?`var(--${jk(j)})`:'var(--sec)';
 const fmt=n=>Number(n||0).toLocaleString('en-US');
 const per=x=>`${x.vigente_desde||'—'}${x.vigente_hasta?' / '+x.vigente_hasta:''}`;
-const N=new Map(),A=new Map(),X=new Map(),E=new Map(),ART=new Map();
+const N=new Map(),A=new Map(),X=new Map(),E=new Map(),ART=new Map(),G=new Map();
 let D,cy,S={tab:'normas',j:'todas',q:'',date:'',sel:null};
 const AB={decreto:'DEC',ley:'LEY',resolucion:'RES',legislativo:'LEG',supremo:'SUP',circular:'CIRC',codigo:'COD',constitucion:'CONST',const:'CONST',reglamento:'REG',acuerdo:'ACU',externa:'EXT',organica:'ORG',estatutaria:'EST',ds:'DS',dl:'DL',ncg:'NCG',res:'RES',sbs:'SBS',smv:'SMV',conasev:'CONASEV',mou:'MOU',de:'',del:'',la:'',el:'',y:''};
 function short(id,j){
-  const m=String(id).match(/^(pe|co|cl|mila)[-_:./]/i),J=(jk(j)||(m?m[1]:'')).toUpperCase();
+  const m=String(id).match(/^(pe|co|cl|mila|can)[-_:./]/i),J=(jk(j)||(m?m[1]:'')).toUpperCase();
   const a=[],n=[];String(id).slice(m?m[0].length:0).split(/[-_.\s/]+/).filter(Boolean).forEach(x=>{const k=nz(x);if(/\d/.test(x))n.push(x.toUpperCase());else if(k in AB){AB[k]&&a.push(AB[k])}else a.push(x.slice(0,4).toUpperCase())});
   return(J+' · '+[a.slice(0,2).join(' '),n.join('-')].filter(Boolean).join(' ')).slice(0,30);
 }
+// Vocabulario de relaciones en lenguaje jurídico llano: [verbo, qué significa]
+const TIPOS={
+ REMITE_A:['remite a','La disposición de origen envía expresamente a la de destino para completar su regulación: para aplicarla hay que leer también la de destino.'],
+ APLICA_SUPLETORIAMENTE:['se aplica supletoriamente a','La disposición de origen rige en todo lo que la de destino no regula expresamente.'],
+ EXCEPCIONA:['establece una excepción a','La disposición de origen excluye ciertos supuestos de la regla de destino.'],
+ DESARROLLA:['desarrolla','La disposición de origen concreta o detalla lo que establece la de destino (por ejemplo, una ley que desarrolla un derecho constitucional).'],
+ REGLAMENTA:['reglamenta','Norma reglamentaria que desarrolla la ley de destino por mandato o habilitación de esta.'],
+ MODIFICA:['modifica','La norma de origen cambió el texto de la de destino.'],
+ DEROGA_EXPRESAMENTE:['deroga expresamente','La norma de origen dejó sin efecto, de forma expresa, a la de destino.'],
+ DEROGA_TACITAMENTE:['deroga tácitamente','La norma de origen es incompatible con la de destino o regula íntegramente su materia; la de destino dejó de regir.'],
+ SISTEMATIZA_TUO:['sistematiza (TUO)','Texto Único Ordenado: compila en un solo texto la ley de destino con sus modificaciones. No crea derecho nuevo.'],
+ CONTINUA_EN:['continúa en','La norma de origen fue reemplazada íntegramente; esta disposición sigue regulada en la de destino (posiblemente con otro número).'],
+ RENUMERADO_COMO:['fue renumerado como','La misma disposición cambió de número en un nuevo texto ordenado.'],
+ EQUIVALENTE_FUNCIONAL:['equivale funcionalmente a','Cumple la misma función en otra jurisdicción. Sirve para comparar; no significa que los textos sean idénticos.'],
+ ARMONIZA_CON:['armoniza con','Ambas normas adoptan reglas compatibles por un compromiso de integración.'],
+ IMPLEMENTA_ACUERDO:['implementa','La norma ejecuta un acuerdo o compromiso internacional o regional.'],
+ INCORPORA:['incorpora','La norma de origen añadió la disposición de destino.'],
+ DECLARA_INCONSTITUCIONAL:['declara inconstitucional','Sentencia que expulsa la disposición de destino del ordenamiento.'],
+ INTERPRETA:['interpreta','Fija el sentido en que debe entenderse la disposición de destino.'],
+ FIJA_PRECEDENTE:['fija precedente sobre','La sentencia establece una regla vinculante sobre la disposición de destino.'],
+ DEFINE_TERMINO:['define un término de','La disposición de origen define un término que emplea la de destino.'],
+ MODULA_APLICACION:['modula la aplicación de','Condiciona cuándo o cómo se aplica la disposición de destino (vigencia, suspensión, régimen transitorio).'],
+ DELIMITA_AMBITO:['delimita el ámbito de','Precisa a quiénes o a qué supuestos se aplica la disposición de destino.'],
+ ENCARGA_REGLAMENTACION:['encarga reglamentar','Ordena dictar normas reglamentarias sobre la materia de destino.'],
+ CITA:['cita','Menciona la disposición de destino sin establecer una relación normativa más fuerte.'],
+ REITERA:['reitera','Repite el criterio de la de destino.'],
+ APARTA_PRECEDENTE:['se aparta de','Se aparta del criterio fijado en la de destino.'],
+ CONDICIONA_INTERPRETACION:['condiciona la interpretación de','Declara que la disposición de destino solo es válida entendida en cierto sentido.'],
+ INAPLICA_CONTROL_DIFUSO:['inaplica (control difuso)','Un juez dejó de aplicar la disposición de destino en un caso concreto por incompatibilidad constitucional.'],
+ ANTINOMIA:['antinomia con','Conflicto normativo entre ambas disposiciones.']};
+const verbo=t=>(TIPOS[String(t||'').toUpperCase()]||[String(t||'').toLowerCase().replace(/_/g,' ')])[0];
+const CONF={verificado_humano:'Verificada por una persona',parser:'Detectada automáticamente desde el texto oficial (sin revisión humana)',llm:'Propuesta por un agente de IA (pendiente de revisión humana)'};
+const nm=id=>{const n=N.get(id);return n?(n.nombre_corto||n.titulo||id):id};
+const lbl=id=>{const a=A.get(id);if(a)return `${nm(a.norma_id)}, art. ${a.numero_articulo}`;if(N.has(id))return nm(id);const m=String(id||'').match(/^(.*)\/art\/([^@]+)@/);return m?`${nm(m[1])}, art. ${m[2]}`:String(id||'')};
 const live=x=>!S.date||((!x.vigente_desde||x.vigente_desde<=S.date)&&(!x.vigente_hasta||x.vigente_hasta>=S.date));
 const pass=(x,j,txt)=>(S.j==='todas'||jk(j)===S.j)&&live(x)&&(!S.q||nz(txt).includes(S.q));
 const normOf=id=>N.has(id)?id:(A.get(id)?.norma_id||(String(id||'').includes('/art/')?String(id).split('/art/')[0]:id));
@@ -239,8 +282,8 @@ function md(s){
     .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>');
 }
 function style(){
-  const c={ink:css('--ink'),bg:css('--bg'),sec:css('--sec'),anti:css('--anti'),pe:css('--pe'),co:css('--co'),cl:css('--cl'),mila:css('--mila')};
-  const lbl={label:'data(tipo)','font-family':'IBM Plex Mono','font-size':8.5,color:c.ink,'text-background-color':c.bg,'text-background-opacity':1,'text-background-padding':2,'text-rotation':'autorotate',opacity:1,width:1.8};
+  const c={ink:css('--ink'),bg:css('--bg'),sec:css('--sec'),anti:css('--anti'),pe:css('--pe'),co:css('--co'),cl:css('--cl'),mila:css('--mila'),can:css('--can')};
+  const lbl={label:'data(verbo)','font-family':'IBM Plex Mono','font-size':8.5,color:c.ink,'text-background-color':c.bg,'text-background-opacity':1,'text-background-padding':2,'text-rotation':'autorotate',opacity:1,width:1.8};
   return[
     {selector:'node',style:{width:16,height:16,shape:'rectangle','background-color':e=>c[e.data('j')]||c.sec,'border-width':1.5,'border-color':c.ink,label:'data(label)','font-family':'IBM Plex Mono','font-size':9.5,color:c.ink,'text-valign':'bottom','text-margin-y':5,'text-background-color':c.bg,'text-background-opacity':.9,'text-background-padding':3,'text-background-shape':'rectangle','overlay-opacity':0}},
     {selector:'edge',style:{width:1.2,'line-color':c.sec,'target-arrow-color':c.sec,'target-arrow-shape':'triangle','arrow-scale':.7,'curve-style':'bezier',label:'',opacity:.75,'overlay-opacity':0}},
@@ -257,12 +300,16 @@ const run=l=>cy.elements(':visible').layout(l).run();
 function reset(){cy.elements().removeClass('faded hl focus show')}
 function ego(n){reset();cy.elements().addClass('faded');n.closedNeighborhood().removeClass('faded').addClass('hl');n.addClass('focus')}
 function initGraph(){
-  const els=D.normas.map(n=>({data:{id:n.id,label:short(n.id,n.jurisdiccion),j:jk(n.jurisdiccion)}}));
-  D.aristas.forEach(e=>{const s=normOf(e.origen_id),t=normOf(e.destino_id);if(N.has(s)&&N.has(t)&&s!==t)els.push({data:{id:'e:'+e.id,source:s,target:t,tipo:String(e.tipo||'').toUpperCase(),ref:e.id}})});
-  D.antinomias.forEach(a=>{const s=normOf(a.norma_a_id),t=normOf(a.norma_b_id);if(N.has(s)&&N.has(t)&&s!==t)els.push({data:{id:'x:'+a.id,source:s,target:t,tipo:'ANTINOMIA',ref:a.id},classes:'anti'})});
+  const nl=n=>{const c=(n.nombre_corto||'').replace(/\s*\(.*?\)\s*/g,' ').trim();return(jk(n.jurisdiccion)||'').toUpperCase()+' · '+(c?(c.length>34?c.slice(0,33)+'…':c):short(n.id,n.jurisdiccion).replace(/^\w+ · /,''))};
+  const els=D.normas.map(n=>({data:{id:n.id,label:nl(n),j:jk(n.jurisdiccion)}}));
+  // Varias relaciones del mismo tipo entre las mismas dos normas se dibujan como una sola arista con contador
+  const grp=new Map();
+  D.aristas.forEach(e=>{const s=normOf(e.origen_id),t=normOf(e.destino_id);if(!(N.has(s)&&N.has(t)&&s!==t))return;const k=s+'|'+t+'|'+e.tipo;(grp.get(k)||grp.set(k,{s,t,tipo:e.tipo,ids:[]}).get(k)).ids.push(e.id)});
+  grp.forEach((g,k)=>{const n=g.ids.length;if(n>1)G.set('g:'+k,g);els.push({data:{id:n>1?'g:'+k:'e:'+g.ids[0],source:g.s,target:g.t,tipo:String(g.tipo||'').toUpperCase(),verbo:verbo(g.tipo)+(n>1?' ×'+n:''),ref:n>1?'g:'+k:g.ids[0],n},style:n>1?{width:Math.min(1.2+Math.log2(n),5)}:{}})});
+  D.antinomias.forEach(a=>{const s=normOf(a.norma_a_id),t=normOf(a.norma_b_id);if(N.has(s)&&N.has(t)&&s!==t)els.push({data:{id:'x:'+a.id,source:s,target:t,tipo:'ANTINOMIA',verbo:'antinomia',ref:a.id},classes:'anti'})});
   cy=cytoscape({container:$('#cy'),elements:els,style:style(),layout:COSE,minZoom:.2,maxZoom:3,wheelSensitivity:.25});
   cy.on('tap','node',e=>open('n',e.target.id()));
-  cy.on('tap','edge',e=>{const d=e.target.data();open(e.target.hasClass('anti')?'x':'e',d.ref)});
+  cy.on('tap','edge',e=>{const d=e.target.data();open(e.target.hasClass('anti')?'x':(G.has(d.ref)?'g':'e'),d.ref)});
   cy.on('tap',e=>{if(e.target===cy){reset();S.sel=null;cy.$(':selected').unselect();summary();renderList()}});
   cy.on('mouseover','node',e=>e.target.connectedEdges().addClass('show'));
   cy.on('mouseover','edge',e=>e.target.addClass('show'));
@@ -284,7 +331,7 @@ function renderList(){
 const kv=rows=>'<table class="kv">'+rows.filter(r=>r[1]!==''&&r[1]!=null).map(r=>`<tr><th>${r[0]}</th><td>${r[2]?r[1]:esc(r[1])}</td></tr>`).join('')+'</table>';
 const lk=(t,id,txt)=>`<span class="lk" data-t="${t}" data-id="${esc(id)}">${esc(txt)}</span>`;
 function summary(){
-  const g={};['pe','co','cl','mila'].forEach(j=>g[j]={n:0,a:0,v:0});
+  const g={};['pe','co','cl','mila','can'].forEach(j=>g[j]={n:0,a:0,v:0});
   D.normas.forEach(n=>{const j=jk(n.jurisdiccion);if(g[j]){g[j].n++;if(/vigente/i.test(n.estado||''))g[j].v++}});
   D.articulos.forEach(a=>{const j=jk(a.jurisdiccion);if(g[j])g[j].a++});
   const aud=D.normas.map(n=>n.fecha_auditoria_fuente).filter(Boolean).sort().pop()||'—';
@@ -297,13 +344,13 @@ function showNorma(n){
   const src=/^https?:\/\//.test(n.fuente_oficial||'')?`<a href="${esc(n.fuente_oficial)}" target="_blank" rel="noopener">${esc(n.fuente_oficial.replace(/^https?:\/\//,'').slice(0,42))}</a>`:esc(n.fuente_oficial||'');
   const mod=n.ultima_norma_modificatoria_id?esc(n.fecha_ultima_modificacion||'')+' · '+(N.has(n.ultima_norma_modificatoria_id)?lk('n',n.ultima_norma_modificatoria_id,short(n.ultima_norma_modificatoria_id)):esc(n.ultima_norma_modificatoria_id)):esc(n.fecha_ultima_modificacion||'');
   const rel=[];
-  D.aristas.forEach(e=>{const s=normOf(e.origen_id),t=normOf(e.destino_id);if(s===n.id&&t!==n.id)rel.push(['e',e.id,'→ '+e.tipo,t]);else if(t===n.id&&s!==n.id)rel.push(['e',e.id,'← '+e.tipo,s])});
+  D.aristas.forEach(e=>{const s=normOf(e.origen_id),t=normOf(e.destino_id);if(s===n.id&&t!==n.id)rel.push(['e',e.id,verbo(e.tipo)+' →',t,e]);else if(t===n.id&&s!==n.id)rel.push(['e',e.id,'← '+verbo(e.tipo),s,e])});
   D.antinomias.forEach(a=>{const sa=normOf(a.norma_a_id),sb=normOf(a.norma_b_id);if(sa===n.id||sb===n.id)rel.push(['x',a.id,'ANTINOMIA',sa===n.id?sb:sa])});
   $('#ins').innerHTML=`<div class="ih"><div class="kick" style="color:${jcol(n.jurisdiccion)}">${esc(short(n.id,n.jurisdiccion))} · ${esc(n.tipo_dispositivo)}</div><h2>${esc(n.titulo)}</h2></div>
   ${kv([['ID',n.id],['RANGO',n.rango_jerarquico],['ESTADO',String(n.estado||'').toUpperCase()],['VIGENCIA',per(n)],['ÚLT. MODIF.',mod,1],['AUDITORÍA',n.fecha_auditoria_fuente],['FUENTE',src,1],['SPIJ',n.id_spij],['SUIN',n.id_suin],['MATERIAS',(n.materias||[]).join(', ')]])}
   ${n.resumen?`<h3><span>RESUMEN</span></h3><div class="sum">${md(n.resumen)}</div>`:''}
   <h3><span>ARTÍCULOS</span><span>${fmt((ART.get(n.id)||[]).length)}</span></h3><input id="aq" placeholder="FILTRAR" autocomplete="off"><div id="al">${artRows(n.id,'')}</div>
-  <h3><span>RELACIONES</span><span>${rel.length}</span></h3>${rel.map(r=>`<div class="mini" data-t="${r[0]}" data-id="${esc(r[1])}"><span style="${r[0]==='x'?'color:var(--anti)':''}">${esc(String(r[2]).toUpperCase().slice(0,11))}</span><span>${esc(short(r[3]))} · ${esc(N.get(r[3])?.titulo||'')}</span></div>`).join('')||'<div class="more">—</div>'}`;
+  <h3><span>RELACIONES</span><span>${rel.length}</span></h3>${rel.slice(0,300).map(r=>`<div class="mini rl" data-t="${r[0]}" data-id="${esc(r[1])}"><span style="${r[0]==='x'?'color:var(--anti)':''}">${esc(r[2])}</span><span>${esc(r[4]?lbl(r[2].startsWith('←')?r[4].origen_id:r[4].destino_id):nm(r[3]))}</span></div>`).join('')||'<div class="more">—</div>'}`;
   $('#aq').oninput=e=>$('#al').innerHTML=artRows(n.id,nz(e.target.value));
 }
 function showArt(a){
@@ -312,24 +359,42 @@ function showArt(a){
   ${kv([['NORMA',n?n.titulo:a.norma_id],['ESTADO',String(a.estado||'').toUpperCase()],['VIGENCIA',per(a)],['MATERIAS',(a.materias||[]).join(', ')]])}<div class="prose">${md(a.contenido_md)}</div>`;
 }
 function showAnti(x){
-  const side=id=>{const nid=normOf(id),n=N.get(nid),a=A.get(id);const art=a?` · ART. ${a.numero_articulo} · ${per(a)}`:'';return`<div data-t="${a?'a':'n'}" data-id="${esc(a?id:nid)}"><div class="kick" style="color:${jcol(n?.jurisdiccion)}">${esc(short(nid,n?.jurisdiccion)+art)}</div><div class="t">${esc(n?.titulo||id)}</div>${a?`<div class="t" style="opacity:.75">${esc(a.titulo_articulo||'')}</div>`:''}${x.prevalece_id===id?'<div class="p">PREVALECE</div>':''}</div>`};
+  const side=id=>{const nid=normOf(id),n=N.get(nid),a=A.get(id);const art=a?` · ART. ${a.numero_articulo} · ${per(a)}`:'';return`<div data-t="${a?'a':'n'}" data-id="${esc(a?id:nid)}"><div class="kick" style="color:${jcol(n?.jurisdiccion)}">${esc(short(nid,n?.jurisdiccion)+art)}</div><div class="t">${esc(n?(n.nombre_corto||n.titulo):id)}</div>${a?`<div class="t" style="opacity:.75">${esc(a.titulo_articulo||'')}</div>`:''}${x.prevalece_id===id?'<div class="p">PREVALECE</div>':''}</div>`};
   $('#ins').innerHTML=`<div class="ih"><div class="kick" style="color:var(--anti)">ANTINOMIA · ${esc(x.tipo_antinomia)}</div><h2>${esc(x.titulo)}</h2></div><div class="vs">${side(x.norma_a_id)}${side(x.norma_b_id)}</div>
   ${kv([['ID',x.id],['TIPO',x.tipo_antinomia],['ESTADO',String(x.estado||'').toUpperCase()],['PREVALECE',x.prevalece_id?lk('n',x.prevalece_id,short(x.prevalece_id)):'—',1]])}
   <h3><span>CRITERIOS</span><span>${(x.criterios||[]).length}</span></h3><ul class="crit">${(x.criterios||[]).map(c=>`<li>${esc(typeof c==='string'?c:JSON.stringify(c))}</li>`).join('')}</ul>
   <h3><span>ANÁLISIS</span></h3><div class="prose">${md(x.analisis_md)}</div>`;
 }
 function showEdge(e){
-  const ref=id=>N.has(id)?lk('n',id,short(id)):A.has(id)?lk('a',id,short(A.get(id).norma_id)+' · ART. '+A.get(id).numero_articulo):esc(id);
-  $('#ins').innerHTML=`<div class="ih"><div class="kick">RELACIÓN · ${esc(e.id)}</div><h2>${esc(String(e.tipo||'').toUpperCase())}</h2></div>
-  ${kv([['TIPO',e.tipo],['ORIGEN',ref(e.origen_id),1],['DESTINO',ref(e.destino_id),1],['CONFIANZA',e.nivel_confianza]])}<h3><span>JUSTIFICACIÓN</span></h3><div class="sum">${md(e.justificacion)}</div>`;
+  const T=TIPOS[String(e.tipo||'').toUpperCase()]||[verbo(e.tipo),''];
+  const fin=id=>{const a=A.get(id),n=N.get(normOf(id));const t=a?'a':'n',ref=a?id:normOf(id);
+    const sub=a?[a.titulo_articulo,'vigente '+per(a)+(a.estado&&!/vigente/i.test(a.estado)?' · '+a.estado:'')].filter(Boolean).join(' · '):(n?n.titulo:'');
+    return`<div class="end" data-t="${t}" data-id="${esc(ref)}" style="color:${jcol(n?.jurisdiccion)}">${esc(lbl(id))}</div><div class="sub">${esc(sub)}</div>`};
+  const anclaEn=e.ancla_en==='destino'?e.destino_id:e.origen_id;
+  const cita=e.ancla_texto?`<h3><span>DÓNDE LO DICE</span></h3><div class="quote"><span class="src">Texto de ${esc(lbl(anclaEn))}</span>«${esc(e.ancla_texto)}»</div>`
+    :(e.ancla_en==='ninguna'?`<h3><span>DÓNDE LO DICE</span></h3><div class="hint">Relación implícita: no hay una remisión expresa en el texto; se sustenta en la explicación de abajo.</div>`:'');
+  $('#ins').innerHTML=`<div class="ih"><div class="kick">RELACIÓN${e.vigencia_historica?' · HISTÓRICA (describe una versión ya no vigente)':''}</div></div>
+  <div class="rel">${fin(e.origen_id)}<div class="verb">${esc(T[0])} ↓</div>${fin(e.destino_id)}</div>
+  ${T[1]?`<h3><span>QUÉ SIGNIFICA «${esc(T[0].toUpperCase())}»</span></h3><div class="hint">${esc(T[1])}</div>`:''}
+  ${cita}
+  ${e.justificacion?`<h3><span>EXPLICACIÓN</span></h3><div class="sum">${md(e.justificacion)}</div>`:''}
+  ${kv([['CONFIANZA',CONF[e.nivel_confianza]||e.nivel_confianza],['ALCANCE',e.alcance||''],['FUERZA',e.fuerza||''],['TIPO TÉCNICO',e.tipo],['ID',e.id]])}`;
+}
+function showGrupo(g){
+  const T=TIPOS[String(g.tipo||'').toUpperCase()]||[verbo(g.tipo),''];
+  $('#ins').innerHTML=`<div class="ih"><div class="kick">${g.ids.length} RELACIONES DEL MISMO TIPO</div></div>
+  <div class="rel"><div class="end" data-t="n" data-id="${esc(g.s)}" style="color:${jcol(N.get(g.s)?.jurisdiccion)}">${esc(nm(g.s))}</div><div class="verb">${esc(T[0])} ↓</div><div class="end" data-t="n" data-id="${esc(g.t)}" style="color:${jcol(N.get(g.t)?.jurisdiccion)}">${esc(nm(g.t))}</div></div>
+  ${T[1]?`<h3><span>QUÉ SIGNIFICA «${esc(T[0].toUpperCase())}»</span></h3><div class="hint">${esc(T[1])}</div>`:''}
+  <h3><span>ARTÍCULO POR ARTÍCULO</span><span>${g.ids.length}</span></h3>${[...g.ids].sort((x,y)=>{const nx=parseFloat(A.get(E.get(x).origen_id)?.numero_articulo)||1e9,ny=parseFloat(A.get(E.get(y).origen_id)?.numero_articulo)||1e9;return nx-ny}).map(i=>{const e=E.get(i);const a=A.get(e.origen_id),b=A.get(e.destino_id);
+    return`<div class="mini rl" data-t="e" data-id="${esc(i)}"><span>art. ${esc(a?a.numero_articulo:'—')} →</span><span>art. ${esc(b?b.numero_articulo:'—')}${b&&b.titulo_articulo?' · '+esc(b.titulo_articulo):''}</span></div>`}).join('')}`;
 }
 function open(t,id,center){
-  const map={n:N,a:A,x:X,e:E},o=map[t]?.get(id);if(!o)return;
+  const map={n:N,a:A,x:X,e:E,g:G},o=map[t]?.get(id);if(!o)return;
   S.sel={t,id};cy.$(':selected').unselect();
   let node;
   if(t==='n'){showNorma(o);node=cy.getElementById(id)}
   else if(t==='a'){showArt(o);node=cy.getElementById(o.norma_id)}
-  else{t==='x'?showAnti(o):showEdge(o);const ed=cy.getElementById((t==='x'?'x:':'e:')+id);if(ed.nonempty()){reset();cy.elements().addClass('faded');ed.union(ed.connectedNodes()).removeClass('faded').addClass('hl');ed.select()}}
+  else{t==='x'?showAnti(o):t==='g'?showGrupo(o):showEdge(o);const ed=cy.getElementById(t==='g'?id:(t==='x'?'x:':'e:')+id);if(ed.nonempty()){reset();cy.elements().addClass('faded');ed.union(ed.connectedNodes()).removeClass('faded').addClass('hl');ed.select()}}
   if(node&&node.nonempty()){ego(node);if(center)cy.animate({center:{eles:node},duration:260})}
   $('#ins').scrollTop=0;renderList();
 }

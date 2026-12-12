@@ -70,14 +70,14 @@ def version_vigente_de(db_path: Path, aid: str) -> str | None:
     hoy = date.today().isoformat()
     if is_active_at_date(art.get("vigente_desde"), art.get("vigente_hasta"), hoy) and str(art.get("estado", "")).upper() not in {"SUSTITUIDO", "DEROGADO"}:
         return None
+    from .linajes import version_que_rige
+
     c = _conn(db_path)
-    rows = c.execute("SELECT payload_json FROM articulos WHERE linaje_id = (SELECT linaje_id FROM articulos WHERE id = ?) ORDER BY vigente_desde DESC", (aid,)).fetchall()
-    c.close()
-    for r in rows:
-        v = json.loads(r[0])
-        if v["id"] != aid and is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), hoy):
-            return v["id"]
-    return None
+    try:
+        v = version_que_rige(c, aid, hoy)  # sigue el linaje y, si la norma fue reemplazada, CONTINUA_EN
+    finally:
+        c.close()
+    return v["id"] if v and v["id"] != aid else None
 
 
 def verificar_ancla(db_path: Path, ancla_texto: str | None, ancla_en: str | None, origen_id: str, destino_id: str) -> str | None:

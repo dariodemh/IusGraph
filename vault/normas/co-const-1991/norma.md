@@ -3,25 +3,26 @@ entity_type: norma
 id: co/const/1991
 jurisdiccion: co
 titulo: Constitución Política de Colombia de 1991
+nombre_corto: Constitución Política de Colombia
 tipo_dispositivo: CONSTITUCION
-numero: "1991"
+numero: '1991'
 rango_jerarquico: 1
 ambito_competencial: NACIONAL
 sector: Constitucional
-fecha_publicacion: "1991-07-07"
-vigente_desde: "1991-07-07"
+fecha_publicacion: '1991-07-07'
+vigente_desde: '1991-07-07'
 vigente_hasta: null
 estado: VIGENTE
-id_suin: "10005918"
-fuente_oficial: "SUIN-Juriscol"
-url_fuente: "https://www.suin-juriscol.gov.co/viewDocument.asp?id=10005918"
+id_suin: '10005918'
+fuente_oficial: SUIN-Juriscol
+url_fuente: https://www.suin-juriscol.gov.co/viewDocument.asp?id=10005918
 materias:
-  - materia/constitucional
-  - materia/constitucional/regimen-economico
-  - materia/administrativo/procedimiento-sancionador
-  - materia/financiero
-  - materia/financiero/secreto-bancario
-  - materia/mercado-valores
+- materia/constitucional
+- materia/constitucional/regimen-economico
+- materia/administrativo/procedimiento-sancionador
+- materia/financiero
+- materia/financiero/secreto-bancario
+- materia/mercado-valores
 ---
 
 # Constitución Política de Colombia de 1991

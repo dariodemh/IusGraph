@@ -211,6 +211,29 @@ def validate_vault_data(data: VaultData) -> list[str]:
             nodo = articulos_por_id.get(ar.get(f"{ar['ancla_en']}_id"))
             if nodo and normalizar_texto(ar["ancla_texto"]) not in normalizar_texto(separar_notas_editoriales(nodo.get("contenido_md") or "")[0]):
                 errors.append(f"Arista {ar.get('id')}: ancla_texto no aparece literalmente en el texto oficial de {nodo['id']}.")
+        # 4c. Relaciones que afirman "el texto lo dice" deben ser trazables: artículo de origen + cita literal
+        if ar.get("tipo") in TIPOS_REQUIEREN_ANCLA and ar.get("nivel_confianza") != "parser":
+            origen = str(ar.get("origen_id") or "")
+            implicita = ar.get("ancla_en") == "ninguna"  # relación implícita declarada: sin cita, con justificación
+            if implicita:
+                if not str(ar.get("justificacion") or "").strip():
+                    errors.append(f"Arista {ar.get('id')}: relación implícita (`ancla_en: ninguna`) sin justificación.")
+            elif "/art/" not in origen:
+                errors.append(
+                    f"Arista {ar.get('id')}: una relación {ar.get('tipo')} debe partir del artículo que la contiene, "
+                    f"no de la norma entera ('{origen}'). Indique el artículo y cite su texto en `ancla_texto`."
+                )
+            elif not str(ar.get("ancla_texto") or "").strip():
+                errors.append(
+                    f"Arista {ar.get('id')}: falta `ancla_texto`: cite literalmente el fragmento del artículo de origen "
+                    f"donde se produce la relación {ar.get('tipo')}."
+                )
+            else:
+                origen = str(ar.get("destino_id") or "") if ar.get("ancla_en") == "destino" else origen
+                nodo = articulos_por_id.get(origen)
+                texto_origen = normalizar_texto(separar_notas_editoriales((nodo or {}).get("contenido_md") or "")[0]).lower()
+                if nodo and normalizar_texto(ar["ancla_texto"]).lower() not in texto_origen:
+                    errors.append(f"Arista {ar.get('id')}: ancla_texto no aparece literalmente en el texto oficial de {origen}.")
     for ant in data.antinomias:
         if ant.get("estado") == "resuelta" or ant.get("vigencia_historica"):
             continue
@@ -341,8 +364,13 @@ def validate_vault_data(data: VaultData) -> list[str]:
     return errors
 
 
+TIPOS_REQUIEREN_ANCLA = {
+    "REMITE_A", "EXCEPCIONA", "APLICA_SUPLETORIAMENTE", "DEFINE_TERMINO", "MODULA_APLICACION",
+    "DELIMITA_AMBITO", "ENCARGA_REGLAMENTACION",
+}
+
 TIPOS_ARISTA_EVENTO = {
-    "MODIFICA", "DEROGA_EXPRESAMENTE", "DEROGA_TACITAMENTE", "SISTEMATIZA_TUO", "RENUMERADO_COMO",
+    "MODIFICA", "DEROGA_EXPRESAMENTE", "DEROGA_TACITAMENTE", "SISTEMATIZA_TUO", "RENUMERADO_COMO", "CONTINUA_EN",
     "DECLARA_INCONSTITUCIONAL", "INCORPORA", "FIJA_PRECEDENTE",
 }
 

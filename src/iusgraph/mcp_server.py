@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from collections import deque
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -268,6 +269,24 @@ def query_buscar_texto(
     }
 
 
+def _sucesora_por_reemplazo(conn: sqlite3.Connection, versiones: list[dict[str, Any]], fecha: str) -> dict[str, Any] | None:
+    """Si ninguna versión rige en `fecha` porque la norma fue reemplazada íntegramente (p. ej. TUO derogado),
+    devuelve la disposición que rige en su lugar (CONTINUA_EN / RENUMERADO_COMO), anotando de dónde viene."""
+    from .linajes import version_que_rige
+
+    for v in reversed(versiones):
+        suc = version_que_rige(conn, v["id"], fecha)
+        if suc and suc["id"] != v["id"]:
+            suc = dict(suc)
+            suc["llega_por_sucesion"] = {
+                "consultado": v["id"],
+                "nota": f"La disposición consultada no rige en {fecha}: su norma fue reemplazada íntegramente; "
+                        f"rige en su lugar {suc['id']}.",
+            }
+            return suc
+    return None
+
+
 def query_contexto_articulo(
     db_path: Path,
     articulo_id: str | None = None,
@@ -310,14 +329,17 @@ def query_contexto_articulo(
             if vigentes:
                 art = vigentes[-1]
             else:
-                conn.close()
-                return {
-                    "error": f"No existe versión vigente de {norma_id} art. {numero_articulo} en la fecha {fecha}.",
-                    "versiones_disponibles": [
-                        {"id": v["id"], "vigente_desde": v.get("vigente_desde"), "vigente_hasta": v.get("vigente_hasta")}
-                        for v in versiones
-                    ],
-                }
+                sucesora = _sucesora_por_reemplazo(conn, versiones, fecha)
+                if sucesora is None:
+                    conn.close()
+                    return {
+                        "error": f"No existe versión vigente de {norma_id} art. {numero_articulo} en la fecha {fecha}.",
+                        "versiones_disponibles": [
+                            {"id": v["id"], "vigente_desde": v.get("vigente_desde"), "vigente_hasta": v.get("vigente_hasta")}
+                            for v in versiones
+                        ],
+                    }
+                art = sucesora
     elif norma_id and numero_articulo:
         v_rows = cur.execute(
             "SELECT payload_json FROM articulos WHERE norma_id = ? AND numero_articulo = ? ORDER BY vigente_desde ASC",
@@ -332,15 +354,19 @@ def query_contexto_articulo(
                 v for v in versiones if is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), fecha)
             ]
             if not vigentes:
-                conn.close()
-                return {
-                    "error": f"No existe versión vigente de {norma_id} art. {numero_articulo} en la fecha {fecha}.",
-                    "versiones_disponibles": [
-                        {"id": v["id"], "vigente_desde": v.get("vigente_desde"), "vigente_hasta": v.get("vigente_hasta")}
-                        for v in versiones
-                    ],
-                }
-            art = vigentes[-1]
+                sucesora = _sucesora_por_reemplazo(conn, versiones, fecha)
+                if sucesora is None:
+                    conn.close()
+                    return {
+                        "error": f"No existe versión vigente de {norma_id} art. {numero_articulo} en la fecha {fecha}.",
+                        "versiones_disponibles": [
+                            {"id": v["id"], "vigente_desde": v.get("vigente_desde"), "vigente_hasta": v.get("vigente_hasta")}
+                            for v in versiones
+                        ],
+                    }
+                art = sucesora
+            else:
+                art = vigentes[-1]
         else:
             art = versiones[-1]
     else:
@@ -356,6 +382,16 @@ def query_contexto_articulo(
             for r in cur.execute("SELECT payload_json FROM articulos WHERE linaje_id = ? ORDER BY vigente_desde ASC", (lin_row[0],)).fetchall()
         ] or versiones
     resolved_id = art["id"]
+    if not is_active_at_date(art.get("vigente_desde"), art.get("vigente_hasta"), fecha or date.today().isoformat()) or \
+            str(art.get("estado", "")).upper() in {"DEROGADO", "SUSTITUIDO"}:
+        from .linajes import version_que_rige
+
+        sucesora = version_que_rige(conn, resolved_id, fecha or date.today().isoformat())
+        if sucesora and sucesora["id"] != resolved_id:
+            art["rige_en_su_lugar"] = {
+                "id": sucesora["id"], "norma_id": sucesora.get("norma_id"), "numero_articulo": sucesora.get("numero_articulo"),
+                "nota": "Esta versión no rige en la fecha consultada; la disposición continúa en la versión indicada (linaje o norma que la reemplazó).",
+            }
     norma_row = cur.execute("SELECT payload_json FROM normas WHERE id = ?", (art["norma_id"],)).fetchone()
     aristas = [
         json.loads(r[0])

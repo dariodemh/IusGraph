@@ -108,6 +108,7 @@ TIPOS_ARISTA_VALIDOS = {
     "REGLAMENTA",
     "DESARROLLA",
     "REMITE_A",
+    "APLICA_SUPLETORIAMENTE",  # la norma de origen se aplica en lo no previsto por la de destino
     "SISTEMATIZA_TUO",
     "DECLARA_INCONSTITUCIONAL",
     "INTERPRETA",
@@ -123,6 +124,7 @@ TIPOS_ARISTA_VALIDOS = {
     "DELIMITA_AMBITO",
     "ENCARGA_REGLAMENTACION",
     "RENUMERADO_COMO",
+    "CONTINUA_EN",  # la disposición continúa en otra norma que reemplazó íntegramente a la suya (p.ej. TUO nuevo)
     "CONDICIONA_INTERPRETACION",
     "APARTA_PRECEDENTE",
     "REITERA",

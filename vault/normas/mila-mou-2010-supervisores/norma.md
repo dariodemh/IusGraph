@@ -2,21 +2,23 @@
 entity_type: norma
 id: mila/mou/2010-supervisores
 jurisdiccion: mila
-titulo: Memorando de Entendimiento de Supervisión e Intercambio de Información del Mercado Integrado Latinoamericano (MILA)
+titulo: Memorando de Entendimiento de Supervisión e Intercambio de Información del
+  Mercado Integrado Latinoamericano (MILA)
+nombre_corto: Memorando de Entendimiento de Supervisores MILA
 tipo_dispositivo: MEMORANDO_ENTENDIMIENTO
-numero: "MOU-MILA-2010"
+numero: MOU-MILA-2010
 rango_jerarquico: 3
 ambito_competencial: REGIONAL_MILA
 sector: Mercado de Valores Regional
-fecha_publicacion: "2010-01-15"
-vigente_desde: "2010-01-15"
+fecha_publicacion: '2010-01-15'
+vigente_desde: '2010-01-15'
 vigente_hasta: null
 estado: VIGENTE
-fuente_oficial: "SMV / SFC / CMF (referenciado en SPIJ H1018854)"
+fuente_oficial: SMV / SFC / CMF (referenciado en SPIJ H1018854)
 materias:
-  - materia/mercado-valores
-  - materia/mercado-valores/integracion-mila
-  - materia/mercado-valores/transparencia
+- materia/mercado-valores
+- materia/mercado-valores/integracion-mila
+- materia/mercado-valores/transparencia
 ---
 
 # Memorando de Entendimiento de Supervisores MILA (15 de enero de 2010)

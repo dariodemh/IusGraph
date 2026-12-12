@@ -3,6 +3,7 @@ entity_type: norma
 id: pe/ley/26887
 jurisdiccion: pe
 titulo: Ley General de Sociedades (Ley Nº 26887)
+nombre_corto: Ley General de Sociedades
 tipo_dispositivo: LEY
 numero: '26887'
 rango_jerarquico: 2

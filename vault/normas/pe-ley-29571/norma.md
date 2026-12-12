@@ -3,6 +3,7 @@ entity_type: norma
 id: pe/ley/29571
 jurisdiccion: pe
 titulo: Código de Protección y Defensa del Consumidor (Ley Nº 29571)
+nombre_corto: Código de Protección y Defensa del Consumidor
 tipo_dispositivo: LEY
 numero: '29571'
 rango_jerarquico: 2

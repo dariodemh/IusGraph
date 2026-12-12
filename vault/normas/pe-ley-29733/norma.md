@@ -3,6 +3,7 @@ entity_type: norma
 id: pe/ley/29733
 jurisdiccion: pe
 titulo: Ley de Protección de Datos Personales (Ley Nº 29733)
+nombre_corto: Ley de Protección de Datos Personales
 tipo_dispositivo: LEY
 numero: '29733'
 rango_jerarquico: 2

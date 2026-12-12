@@ -4,6 +4,7 @@ id: pe/ley/28587
 jurisdiccion: pe
 titulo: Ley Complementaria a la Ley de Protección al Consumidor en Materia de Servicios
   Financieros (Ley Nº 28587)
+nombre_corto: Ley complementaria de protección al consumidor en servicios financieros
 tipo_dispositivo: LEY
 numero: '28587'
 rango_jerarquico: 2

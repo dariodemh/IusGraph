@@ -4,6 +4,7 @@ id: mila/acuerdo/2010-bolsas
 jurisdiccion: mila
 titulo: Acuerdo de Implementación del Mercado Integrado Latinoamericano (BVL – bvc
   – BCS y Depósitos Centrales)
+nombre_corto: Acuerdo de Integración de Bolsas MILA
 tipo_dispositivo: CONVENIO_INTEGRACION
 numero: 2010-BOLSAS-MILA
 rango_jerarquico: 3

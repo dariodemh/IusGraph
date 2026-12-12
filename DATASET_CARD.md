@@ -48,6 +48,12 @@ Dataset relacional y grafo de conocimiento jurídico bitemporal **multijurisdicc
 
 Este repositorio en Hugging Face Hub actúa como almacenamiento escalable del ordenamiento completo (tablas Apache Parquet + snapshot opcional `iusgraph.db` con SQLite FTS5), manteniendo el repositorio de GitHub ligero para el motor, esquemas, núcleo piloto y flujo de revisión/propuestas.
 
+## Corpus completo en Markdown (`vault/`)
+
+Además de las tablas, este repositorio publica el **vault Markdown del corpus completo** en `vault/`: un archivo por versión de artículo, con frontmatter bitemporal (`vigente_desde`, `vigente_hasta`, `estado`, `version_introducida_por`, `requiere_cotejo`, `notas_fuente`). Los textos peruanos se consolidan por versiones a partir del SPIJ; los de Colombia (Secretaría del Senado), Chile (BCN LeyChile) y la Comunidad Andina (Gaceta Oficial) se toman de su fuente oficial. `auditoria_vigencia.json` registra las diferencias entre el núcleo curado y el texto vigente consolidado.
+
+Jurisdicciones: Perú, Colombia, Chile, MILA y Comunidad Andina (`can`).
+
 ## Configuraciones / Tablas
 
 - `materias`: taxonomía jerárquica de ramas e instituciones jurídicas.

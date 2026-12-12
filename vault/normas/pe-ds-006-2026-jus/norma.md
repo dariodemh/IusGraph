@@ -1,20 +1,22 @@
 ---
 entity_type: norma
 id: pe/ds/006-2026-jus
-titulo: Texto Único Ordenado de la Ley Nº 27444, Ley del Procedimiento Administrativo General (TUO 2026)
+titulo: Texto Único Ordenado de la Ley Nº 27444, Ley del Procedimiento Administrativo
+  General (TUO 2026)
+nombre_corto: TUO de la Ley del Procedimiento Administrativo General
 tipo_dispositivo: DECRETO_SUPREMO
-numero: "006-2026-JUS"
+numero: 006-2026-JUS
 rango_jerarquico: 3
 ambito_competencial: NACIONAL
 sector: Justicia y Derechos Humanos
-fecha_publicacion: "2026-04-30"
-vigente_desde: "2026-05-01"
+fecha_publicacion: '2026-04-30'
+vigente_desde: '2026-05-01'
 vigente_hasta: null
 estado: VIGENTE
-id_spij: "H1437910"
+id_spij: H1437910
 materias:
-  - materia/administrativo
-  - materia/administrativo/procedimiento-sancionador
+- materia/administrativo
+- materia/administrativo/procedimiento-sancionador
 ---
 
 # Decreto Supremo Nº 006-2026-JUS

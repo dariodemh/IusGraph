@@ -5,6 +5,7 @@ jurisdiccion: pe
 titulo: Norma para la Prevención del Lavado de Activos y del Financiamiento del Terrorismo
   aplicable a los sujetos obligados bajo supervisión de la UIF-Perú (Resolución SBS
   Nº 789-2018)
+nombre_corto: Norma PLAFT de la UIF-Perú (Res. SBS 789-2018)
 tipo_dispositivo: RESOLUCION_SBS
 numero: 789-2018
 rango_jerarquico: 5

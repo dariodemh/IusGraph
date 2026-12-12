@@ -10,7 +10,7 @@ import json
 import re
 import shutil
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import yaml
@@ -19,6 +19,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from iusgraph.compiler import compile_vault  # noqa: E402
+from iusgraph.consolidacion import consolidar  # noqa: E402
+from iusgraph.fuentes_externas import segmentar_senado_co, segmentar_texto_plano  # noqa: E402
+from iusgraph.models import normalizar_texto, separar_notas_editoriales  # noqa: E402
 from iusgraph.spij_ingest import ARTICULO_RE, slugify  # noqa: E402
 from iusgraph.validator import validate_vault  # noqa: E402
 
@@ -50,18 +53,37 @@ CACHE_DIR = ROOT / "corpus_full" / "_spij_cache"
 CORPUS_DIR = ROOT / "corpus_full" / "vault"
 AUDIT_DATE = date.today().isoformat()
 
-# Normas peruanas cuyo texto completo se segmenta determinísticamente desde SPIJ
-FULL_PE_NORMS = [
-    ("pe-const-1993", "pe/const/1993", "H682678", "1993-12-31", ["materia/constitucional", "materia/constitucional/regimen-economico"]),
-    ("pe-ds-006-2026-jus", "pe/ds/006-2026-jus", "H1437910", "2026-05-01", ["materia/administrativo", "materia/administrativo/procedimiento-sancionador"]),
-    ("pe-ds-020-2023-ef", "pe/ds/020-2023-ef", "H1340226", "2023-02-11", ["materia/mercado-valores", "materia/mercado-valores/transparencia"]),
-    ("pe-ley-26702", "pe/ley/26702", "H773064", "1996-12-10", ["materia/financiero/sistema-financiero"]),
-    ("pe-ley-29571", "pe/ley/29571", "H682697", "2010-10-02", ["materia/consumidor"]),
-    ("pe-ley-28587", "pe/ley/28587", "H896572", "2005-07-22", ["materia/consumidor/financiero", "materia/financiero/sistema-financiero"]),
-    ("pe-ley-26887", "pe/ley/26887", "H777285", "1998-01-01", ["materia/societario"]),
-    ("pe-ley-29733", "pe/ley/29733", "H1034642", "2011-07-04", ["materia/datos-personales"]),
-    ("pe-ds-016-2024-jus", "pe/ds/016-2024-jus", "H1390746", "2025-03-30", ["materia/datos-personales"]),
-    ("pe-res-sbs-789-2018", "pe/res-sbs/789-2018", "H1201862", "2018-03-04", ["materia/financiero/lavado-activos"]),
+# Normas peruanas cuyo texto completo se consolida determinísticamente desde SPIJ (ver iusgraph.consolidacion).
+# Campos: folder, norma_id, spij_id, vigencia_original, materias, y opcionales:
+#   marcador_cuerpo (inicio del cuerpo principal), cerrar_en (fecha de derogación de la norma: cierra versiones),
+#   tuo_de (norma base que el TUO sistematiza), tuo_previo (folder del TUO anterior, para CONTINUA_EN).
+FULL_PE_NORMS: list[dict] = [
+    dict(folder="pe-const-1993", norma_id="pe/const/1993", spij="H682678", vig="1993-12-31", materias=["materia/constitucional", "materia/constitucional/regimen-economico"]),
+    dict(folder="pe-ds-006-2026-jus", norma_id="pe/ds/006-2026-jus", spij="H1437910", vig="2026-05-01", materias=["materia/administrativo", "materia/administrativo/procedimiento-sancionador"]),
+    dict(folder="pe-ds-020-2023-ef", norma_id="pe/ds/020-2023-ef", spij="H1340226", vig="2023-02-11", materias=["materia/mercado-valores", "materia/mercado-valores/transparencia"]),
+    dict(folder="pe-ley-26702", norma_id="pe/ley/26702", spij="H773064", vig="1996-12-10", materias=["materia/financiero/sistema-financiero"]),
+    dict(folder="pe-ley-29571", norma_id="pe/ley/29571", spij="H682697", vig="2010-10-02", materias=["materia/consumidor"]),
+    dict(folder="pe-ley-28587", norma_id="pe/ley/28587", spij="H896572", vig="2005-07-22", materias=["materia/consumidor/financiero", "materia/financiero/sistema-financiero"]),
+    dict(folder="pe-ley-26887", norma_id="pe/ley/26887", spij="H777285", vig="1998-01-01", materias=["materia/societario"]),
+    dict(folder="pe-ley-29733", norma_id="pe/ley/29733", spij="H1034642", vig="2011-07-04", materias=["materia/datos-personales"]),
+    dict(folder="pe-ds-016-2024-jus", norma_id="pe/ds/016-2024-jus", spij="H1390746", vig="2025-03-30", materias=["materia/datos-personales"]),
+    dict(folder="pe-res-sbs-789-2018", norma_id="pe/res-sbs/789-2018", spij="H1201862", vig="2018-03-04", materias=["materia/financiero/lavado-activos"]),
+    # --- v0.3.1: Código Civil, libre competencia y competencia desleal
+    dict(folder="pe-dl-295", norma_id="pe/dl/295", spij="H682684", vig="1984-11-14", materias=["materia/civil"], marcador_cuerpo=r"^T[IÍ]TULO PRELIMINAR\s*$"),
+    dict(folder="pe-dl-1034", norma_id="pe/dl/1034", spij="H967427", vig="2008-07-25", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"]),
+    dict(folder="pe-ds-030-2019-pcm", norma_id="pe/ds/030-2019-pcm", spij="H1228943", vig="2019-02-20", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"], cerrar_en="2024-10-12", tuo_de="pe/dl/1034"),
+    dict(folder="pe-ds-111-2024-pcm", norma_id="pe/ds/111-2024-pcm", spij="H1388506", vig="2024-10-13", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"], tuo_de="pe/dl/1034", tuo_previo="pe-ds-030-2019-pcm"),
+    dict(folder="pe-dl-1044", norma_id="pe/dl/1044", spij="H967537", vig="2008-07-27", materias=["materia/competencia-desleal"]),
+]
+
+EXT_DIR = ROOT / "corpus_full" / "_ext_cache"
+# Normas no peruanas (fuente oficial descargada a _ext_cache/; ver docs de cada norma.md)
+FULL_EXT_NORMS: list[dict] = [
+    dict(folder="can-decision-608", norma_id="can/decision/608", jur="can", fuente="plano", archivos=["can-decision-608.txt"], vig="2005-04-04", marcador_inicio=r"^CAP[IÍ]TULO I\s*$", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"]),
+    dict(folder="cl-dl-211", norma_id="cl/dl/211", jur="cl", fuente="plano", archivos=["cl-dl-211.txt"], vig="2023-08-17", marcador_inicio=r"^T[IÍ]TULO I\s*$", marcador_trans=r"^Disposiciones transitorias", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"],
+         nota_vigencia="Texto consolidado BCN LeyChile al 17-08-2023: se registra vigente desde esa versión; no se individualizó la fecha de cada modificación anterior."),
+    dict(folder="co-ley-1340-2009", norma_id="co/ley/1340-2009", jur="co", fuente="senado", archivos=["co-ley-1340-2009.html"], vig="2009-07-24", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"]),
+    dict(folder="co-decreto-2153-1992", norma_id="co/decreto/2153-1992", jur="co", fuente="senado", archivos=["co-decreto_2153_1992.html", "co-decreto_2153_1992_pr001.html"], vig="1992-12-31", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"]),
 ]
 
 
@@ -110,6 +132,305 @@ async def fetch_spij_full_text(spij_id: str) -> str:
     return full_text
 
 
+# --------------------------------------------------------------------------------------------
+# Escritura de versiones consolidadas (v0.3.1)
+# --------------------------------------------------------------------------------------------
+import difflib
+import hashlib
+
+VERSIONES: dict[str, dict[str, list[tuple[str, date, date | None, str]]]] = {}  # norma_id -> slug -> [(id, desde, hasta, estado)]
+ULTIMAS: dict[str, dict[str, tuple[str, str, str]]] = {}  # norma_id -> slug -> (id última versión, título, texto normalizado)
+_TEXTO_SEGUN_RE = re.compile(r"\(\s*Texto\s+seg[úu]n[^()]*(?:\([^()]*\)[^()]*)*\)", re.IGNORECASE | re.DOTALL)
+_FUENTE_DL_RE = re.compile(
+    r"art[íi]culo\s+(\d+(?:\s*-\s*[A-Z])?(?:\s+bis)?)\s+del\s+Decreto\s+Legislativo\s+N[º°o.]*\s*(\d+)", re.IGNORECASE
+)
+
+
+def _curados(norm_dir: Path) -> set[str]:
+    slugs: set[str] = set()
+    for md in norm_dir.glob("*.md"):
+        if md.name == "norma.md" or md.name.startswith("full-art-"):
+            continue
+        txt = md.read_text(encoding="utf-8")
+        if txt.startswith("---"):
+            fm = yaml.safe_load(txt.split("---", 2)[1]) or {}
+            m = re.match(r".*/art/([^@]+)@", str(fm.get("id") or ""))
+            if m:
+                slugs.add(m.group(1))
+    return slugs
+
+
+# Vigencias diferidas que la nota del SPIJ no expresa como fecha (se marcan además para cotejo)
+VIGENCIAS_DIFERIDAS: dict[str, tuple[date, str]] = {
+    "Ley N° 31988": (date(2026, 7, 28), "Reforma bicameral: «entró en vigor a partir de las elecciones generales de 2026»; "
+                     "se registra desde la instalación del Congreso bicameral (28-07-2026)."),
+}
+
+
+def _normalizar_versiones(vs: list, vig: date, cerrar_en: date | None) -> list:
+    out: list = []
+    for v in vs:
+        if not v.texto.strip():
+            continue
+        diferida = VIGENCIAS_DIFERIDAS.get(re.sub(r"\s+", " ", (v.origen or "").replace("Nº", "N°")))
+        if diferida:
+            v.desde = diferida[0]
+            v.requiere_cotejo = True
+            v.nota_vigencia = diferida[1]
+        if v.desde is None:
+            v.desde = (out[-1].hasta + timedelta(days=1)) if out and out[-1].hasta else (out[-1].desde if out else vig)
+            v.requiere_cotejo = True
+        if v.desde < vig:
+            v.desde = vig
+        while out and v.desde <= out[-1].desde:
+            out.pop()  # fecha fuera de orden: prevalece el texto posterior en la fuente
+            v.requiere_cotejo = True
+        if out:
+            p = out[-1]
+            if p.hasta is None or p.hasta >= v.desde:
+                p.hasta = v.desde - timedelta(days=1)
+            if p.estado == "VIGENTE":
+                p.estado = "SUSTITUIDO"
+        out.append(v)
+    for v in out:
+        if v.hasta and v.hasta < v.desde:
+            v.hasta = v.desde
+            v.requiere_cotejo = True
+    if cerrar_en and out:
+        out = [v for v in out if v.desde <= cerrar_en]
+        if out and (out[-1].hasta is None or out[-1].hasta > cerrar_en):
+            out[-1].hasta = cerrar_en
+            out[-1].estado = "DEROGADO"
+    return out
+
+
+def _numero_visible(numero: str) -> str:
+    return re.sub(r"^APROB-", "", numero) + (" (dispositivo aprobatorio)" if numero.startswith("APROB-") else "")
+
+
+def _norm(t: str) -> str:
+    return normalizar_texto(separar_notas_editoriales(_TEXTO_SEGUN_RE.sub(" ", t))[0]).lower()
+
+
+def _cuerpo_curado(md: Path) -> tuple[dict, str]:
+    txt = md.read_text(encoding="utf-8")
+    parts = txt.split("---", 2)
+    fm = yaml.safe_load(parts[1]) or {}
+    body = re.sub(r"^\s*Art[íi]culo\s+[\w\-]+\s*[°º]?\s*[.\-–—]+\s*(?:[A-ZÁÉÍÓÚÑ ,]{4,}\.\s*)?", "", parts[2].lstrip(), count=1)
+    return fm, body
+
+
+def _escribir_articulo(norm_dir: Path, fm: dict, cuerpo: str, slug: str, desde: date) -> None:
+    header = yaml.safe_dump(fm, sort_keys=False, allow_unicode=True).strip()
+    (norm_dir / f"full-art-{slug}--{desde.isoformat()}.md").write_text(f"---\n{header}\n---\n\n{cuerpo}\n", encoding="utf-8")
+
+
+def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[int, dict[str, list[str]]]:
+    norma_id, norm_dir = cfg["norma_id"], CORPUS_DIR / "normas" / cfg["folder"]
+    vig = date.fromisoformat(cfg["vig"])
+    cerrar = date.fromisoformat(cfg["cerrar_en"]) if cfg.get("cerrar_en") else None
+    curados = _curados(norm_dir)
+    registro = VERSIONES.setdefault(norma_id, {})
+    fuentes: dict[str, list[str]] = {}
+    n = 0
+    for art in arts:
+        versiones = _normalizar_versiones(list(art.versiones), vig, cerrar)
+        if not versiones:
+            continue
+        if art.slug in curados:
+            _auditar_curado(norm_dir, norma_id, art, versiones, auditoria)
+            # Registrar las versiones curadas para enlazar TUO (SISTEMATIZA_TUO / CONTINUA_EN) también sobre ellas
+            for md in norm_dir.glob("*.md"):
+                if md.name == "norma.md" or md.name.startswith("full-art-"):
+                    continue
+                cfm, _ = _cuerpo_curado(md)
+                cid = str(cfm.get("id") or "")
+                if re.match(rf"^{re.escape(norma_id)}/art/{re.escape(art.slug)}@", cid):
+                    hasta = cfm.get("vigente_hasta")
+                    registro.setdefault(art.slug, []).append((cid, date.fromisoformat(str(cfm["vigente_desde"])),
+                                                              date.fromisoformat(str(hasta)) if hasta else None, str(cfm.get("estado"))))
+                    if not hasta:
+                        ULTIMAS.setdefault(norma_id, {})[art.slug] = (cid, (art.titulo or "").strip().lower(), _norm(versiones[-1].texto))
+                        for seg in _TEXTO_SEGUN_RE.finditer(versiones[-1].texto):
+                            for m in _FUENTE_DL_RE.finditer(seg.group(0)):
+                                from iusgraph.consolidacion import slug_numero
+
+                                fuentes.setdefault(f"pe/dl/{m.group(2)}#{slug_numero(m.group(1))}", []).append(cid)
+                                break
+            continue
+        if cfg.get("tuo_de") and art.slug.startswith("aprob-"):
+            continue  # artículos del DS aprobatorio: no forman parte del texto ordenado
+        regs = registro.setdefault(art.slug, [])
+        for i, v in enumerate(versiones):
+            segun = [re.sub(r"\s+", " ", m.group(0)).strip() for m in _TEXTO_SEGUN_RE.finditer(v.texto)]
+            texto = _TEXTO_SEGUN_RE.sub("", v.texto)
+            texto = re.sub(r"\n{3,}", "\n\n", texto).strip()
+            if not texto:
+                continue
+            aid = f"{norma_id}/art/{art.slug}@{v.desde.isoformat()}"
+            fm = {
+                "entity_type": "articulo",
+                "id": aid,
+                "jurisdiccion": norma_id.split("/")[0],
+                "norma_id": norma_id,
+                "numero_articulo": _numero_visible(art.numero),
+                "titulo_articulo": (art.titulo or f"Artículo {_numero_visible(art.numero)}").strip(),
+                "vigente_desde": v.desde.isoformat(),
+                "vigente_hasta": v.hasta.isoformat() if v.hasta else None,
+                "estado": v.estado,
+                "materias": cfg["materias"],
+                "consolidacion": "spij-automatica",
+            }
+            if v.origen:
+                fm["version_introducida_por"] = v.origen
+            if getattr(v, "nota_vigencia", None):
+                fm["nota_vigencia"] = v.nota_vigencia
+            if v.requiere_cotejo:
+                fm["requiere_cotejo"] = True
+            if segun:
+                fm["texto_segun"] = segun
+            if i == len(versiones) - 1 and art.notas:
+                fm["notas_fuente"] = [x[:400] for x in art.notas[:15]]
+            heading = f"Artículo {_numero_visible(art.numero).replace(' (dispositivo aprobatorio)', '')}.- {art.titulo}".rstrip(" .-")
+            _escribir_articulo(norm_dir, fm, f"{heading}\n\n{texto}", art.slug, v.desde)
+            regs.append((aid, v.desde, v.hasta, v.estado))
+            ULTIMAS.setdefault(norma_id, {})[art.slug] = (aid, (art.titulo or "").strip().lower(), _norm(texto))
+            n += 1
+            for s in segun:
+                for m in _FUENTE_DL_RE.finditer(s):
+                    from iusgraph.consolidacion import slug_numero
+
+                    clave = f"pe/dl/{m.group(2)}#{slug_numero(m.group(1))}"
+                    fuentes.setdefault(clave, []).append(aid)
+                    break
+    return n, fuentes
+
+
+def _auditar_curado(norm_dir: Path, norma_id: str, art, versiones: list, auditoria: list) -> None:
+    """Compara el artículo curado vigente del vault con el texto vigente consolidado del SPIJ."""
+    actual = versiones[-1]
+    for md in norm_dir.glob("*.md"):
+        if md.name == "norma.md" or md.name.startswith("full-art-"):
+            continue
+        fm, body = _cuerpo_curado(md)
+        if not re.match(rf"^{re.escape(norma_id)}/art/{re.escape(art.slug)}@", str(fm.get("id") or "")):
+            continue
+        if fm.get("vigente_hasta") or str(fm.get("estado", "")).upper() != "VIGENTE":
+            continue
+        ratio = difflib.SequenceMatcher(None, _norm(body), _norm(actual.texto), autojunk=False).ratio()
+        problema = None
+        if actual.estado == "DEROGADO":
+            problema = f"derogado desde {(actual.hasta + timedelta(days=1)).isoformat() if actual.hasta else '?'}"
+        elif ratio < 0.85:
+            problema = f"texto distinto al vigente consolidado (similitud {ratio:.2f}); versión vigente desde {actual.desde}"
+        elif str(fm.get("vigente_desde")) < actual.desde.isoformat() and ratio < 0.98:
+            problema = f"versión vigente posterior ({actual.desde}, {actual.origen})"
+        if problema:
+            auditoria.append({"articulo_curado": fm.get("id"), "archivo": str(md.relative_to(CORPUS_DIR)), "problema": problema,
+                              "version_vigente_desde": actual.desde.isoformat(), "introducida_por": actual.origen,
+                              "texto_vigente": actual.texto[:1500]})
+
+
+def aristas_tuo(cfg: dict, fuentes: dict[str, list[str]], fuentes_previo: dict[str, list[str]]) -> list[dict]:
+    """SISTEMATIZA_TUO (artículo del TUO → artículo de la ley base) y CONTINUA_EN (TUO anterior → TUO vigente)."""
+    out: list[dict] = []
+    tuo = cfg["norma_id"]
+    for clave, ids in fuentes.items():
+        base_norma, base_slug = clave.split("#")
+        destino_versiones = VERSIONES.get(base_norma, {}).get(base_slug, [])
+        for aid in ids:
+            fecha = date.fromisoformat(aid.split("@")[1])
+            dest = next((d for d in destino_versiones if d[1] <= fecha and (d[2] is None or d[2] >= fecha)), None)
+            dest = dest or (destino_versiones[-1] if destino_versiones else None)
+            if dest:
+                out.append({"origen_id": aid, "destino_id": dest[0], "tipo": "SISTEMATIZA_TUO",
+                            "justificacion": f"El art. {aid.split('/art/')[1].split('@')[0]} del TUO ({tuo}) sistematiza el art. {base_slug} del Decreto Legislativo base, según la nota oficial «Texto según …» del propio TUO.",
+                            })
+    if cfg.get("tuo_previo"):
+        out += _continua_en(cfg)
+    return out
+
+
+def _continua_en(cfg: dict) -> list[dict]:
+    """CONTINUA_EN: cada disposición del TUO derogado → su sucesora en el TUO nuevo (mismo título o texto ≥ 0.85)."""
+    previo_id = next(c["norma_id"] for c in FULL_PE_NORMS if c["folder"] == cfg["tuo_previo"])
+    viejos, nuevos = ULTIMAS.get(previo_id, {}), ULTIMAS.get(cfg["norma_id"], {})
+    out: list[dict] = []
+    for slug, (vid, vtit, vtxt) in viejos.items():
+        if slug.startswith("aprob-"):
+            continue
+        mejor, puntaje = None, 0.0
+        for nslug, (nid, ntit, ntxt) in nuevos.items():
+            r = difflib.SequenceMatcher(None, vtxt[:3000], ntxt[:3000], autojunk=False).ratio()
+            if vtit and vtit == ntit:
+                r = max(r, 0.9) + 0.05
+            if r > puntaje:
+                mejor, puntaje = (nslug, nid), r
+        if mejor and puntaje >= 0.85:
+            renum = "" if mejor[0] == slug else f" (antes art. {slug}, ahora art. {mejor[0]})"
+            out.append({"origen_id": vid, "destino_id": mejor[1], "tipo": "CONTINUA_EN",
+                        "justificacion": f"El TUO aprobado por {previo_id} fue derogado y reemplazado íntegramente por el TUO aprobado por {cfg['norma_id']}; esta disposición continúa en el art. {mejor[0]} del TUO vigente{renum}. Emparejamiento por título y texto (similitud {min(puntaje, 1):.2f})."})
+    return out
+
+
+def escribir_aristas_derivadas(aristas: list[dict]) -> None:
+    vistos = set()
+    lote = []
+    for a in aristas:
+        k = (a["origen_id"], a["destino_id"], a["tipo"])
+        if k in vistos:
+            continue
+        vistos.add(k)
+        a = {"id": "arista/tuo-" + hashlib.sha1("|".join(k).encode()).hexdigest()[:12], **a, "nivel_confianza": "parser", "alcance": "inter_norma"}
+        if not a.get("vigencia_historica"):
+            a.pop("vigencia_historica", None)
+        lote.append(a)
+    header = yaml.safe_dump({"entity_type": "aristas_lote", "aristas": lote}, sort_keys=False, allow_unicode=True).strip()
+    (CORPUS_DIR / "aristas" / "aristas-derivadas-tuo.md").write_text(
+        f"---\n{header}\n---\n\n# Aristas derivadas de TUO\n\nGeneradas por `scripts/build_full_hf_corpus.py` a partir de las notas oficiales «(Texto según el artículo N del Decreto Legislativo …)» de cada TUO.\n",
+        encoding="utf-8",
+    )
+
+
+def escribir_norma_externa(cfg: dict) -> int:
+    norm_dir = CORPUS_DIR / "normas" / cfg["folder"]
+    archivos = [EXT_DIR / f for f in cfg["archivos"]]
+    if cfg["fuente"] == "senado":
+        arts = segmentar_senado_co([f.read_text(encoding="latin-1") for f in archivos])
+    else:
+        arts = segmentar_texto_plano(archivos[0].read_text(encoding="utf-8"), cfg.get("marcador_inicio"), cfg.get("marcador_trans"))
+    curados = _curados(norm_dir)
+    vig = cfg["vig"]
+    n = 0
+    for a in arts:
+        if a["estado"] != "VIGENTE" or a["slug"] in curados or not a["texto"].strip():
+            continue
+        fm = {
+            "entity_type": "articulo",
+            "id": f"{cfg['norma_id']}/art/{a['slug']}@{vig}",
+            "jurisdiccion": cfg["jur"],
+            "norma_id": cfg["norma_id"],
+            "numero_articulo": a["numero"],
+            "titulo_articulo": a["titulo"] or f"Artículo {a['numero']}",
+            "vigente_desde": vig,
+            "vigente_hasta": None,
+            "estado": "VIGENTE",
+            "materias": cfg["materias"],
+            "consolidacion": f"{cfg['fuente']}-automatica",
+        }
+        if a.get("modificado"):
+            fm["requiere_cotejo"] = True
+            fm["nota_vigencia"] = "Texto modificado según las notas de la fuente; la fecha de inicio de esta versión no se individualizó."
+        elif cfg.get("nota_vigencia"):
+            fm["nota_vigencia"] = cfg["nota_vigencia"]
+        if a.get("notas"):
+            fm["notas_fuente"] = [x[:400] for x in a["notas"][:15]]
+        heading = f"Artículo {a['numero']}.- {a['titulo']}".rstrip(" .-")
+        _escribir_articulo(norm_dir, fm, f"{heading}\n\n{a['texto']}", a["slug"], date.fromisoformat(vig))
+        n += 1
+    return n
+
+
 async def main() -> None:
     # 1. Copiar núcleo curado de `vault/` a `corpus_full/vault/`
     if CORPUS_DIR.exists():
@@ -126,66 +447,30 @@ async def main() -> None:
             header = yaml.safe_dump(fm, sort_keys=False, allow_unicode=True).strip()
             norma_md.write_text(f"---\n{header}\n---\n{parts[2]}", encoding="utf-8")
 
-    # 3. Descargar (o usar caché) y segmentar todos los artículos de las 10 normas peruanas
+    # 3. Consolidar por versiones (SPIJ) y segmentar fuentes externas
     total_added = 0
-    for folder, norma_id, spij_id, v_desde, materias in FULL_PE_NORMS:
-        print(f"Procesando {norma_id} ({spij_id})...", flush=True)
-        raw_text = await fetch_spij_full_text(spij_id)
-        cleaned = clean_official_text(raw_text)
-        articulos = segmentar_todos_articulos_spij(cleaned)
-
-        norm_dir = CORPUS_DIR / "normas" / folder
-        # Recolectar IDs ya curados en `vault/` para no pisar versiones bitemporales auditadas manualmente
-        existing_ids: set[str] = set()
-        for md in norm_dir.glob("*.md"):
-            if md.name == "norma.md":
-                continue
-            txt = md.read_text(encoding="utf-8")
-            if txt.startswith("---"):
-                fm = yaml.safe_load(txt.split("---", 2)[1]) or {}
-                if fm.get("id"):
-                    existing_ids.add(fm["id"])
-
-        added_here = 0
-        seen_slugs: set[str] = set()
-        for art in articulos:
-            slug = art["slug_articulo"]
-            if not slug or len(art["contenido"]) < 25:
-                continue
-            # Evitar colisiones cuando una norma incluye un DS aprobatorio (Art. 1..4) y luego el Reglamento (Art. 1..N)
-            unique_slug = slug
-            suffix = 2
-            while unique_slug in seen_slugs:
-                unique_slug = f"{slug}-r{suffix}"
-                suffix += 1
-            seen_slugs.add(unique_slug)
-
-            aid = f"{norma_id}/art/{unique_slug}@{v_desde}"
-            if aid in existing_ids:
-                continue
-            # También respetar si ya existe un artículo curado con el mismo número en la carpeta
-            if any(eid.startswith(f"{norma_id}/art/{unique_slug}@") for eid in existing_ids):
-                continue
-
-            fname = f"full-art-{unique_slug}.md"
-            fm = {
-                "entity_type": "articulo",
-                "id": aid,
-                "jurisdiccion": "pe",
-                "norma_id": norma_id,
-                "numero_articulo": str(art["numero_articulo"]),
-                "titulo_articulo": art["titulo_articulo"] or f"Artículo {art['numero_articulo']}",
-                "vigente_desde": v_desde,
-                "vigente_hasta": None,
-                "estado": "VIGENTE",
-                "materias": materias,
-            }
-            header = yaml.safe_dump(fm, sort_keys=False, allow_unicode=True).strip()
-            (norm_dir / fname).write_text(f"---\n{header}\n---\n\n{art['contenido']}\n", encoding="utf-8")
-            existing_ids.add(aid)
-            added_here += 1
-        total_added += added_here
-        print(f"  -> {len(articulos)} detectados, +{added_here} artículos nuevos agregados.", flush=True)
+    tuo_fuentes: dict[str, dict[str, list[str]]] = {}  # folder -> {slug_dl: [ids de versiones del TUO]}
+    aristas_derivadas: list[dict] = []
+    auditoria: list[dict] = []
+    for cfg in FULL_PE_NORMS:
+        print(f"Procesando {cfg['norma_id']} ({cfg['spij']})...", flush=True)
+        raw_text = await fetch_spij_full_text(cfg["spij"])
+        arts = consolidar(raw_text, date.fromisoformat(cfg["vig"]), cfg.get("marcador_cuerpo"))
+        n, fuentes = escribir_norma_consolidada(cfg, arts, auditoria)
+        tuo_fuentes[cfg["folder"]] = fuentes
+        total_added += n
+        print(f"  -> {len(arts)} artículos, {n} versiones escritas.", flush=True)
+        if cfg.get("tuo_de"):
+            aristas_derivadas += aristas_tuo(cfg, fuentes, tuo_fuentes.get(cfg.get("tuo_previo") or "", {}))
+    for cfg in FULL_EXT_NORMS:
+        print(f"Procesando {cfg['norma_id']} ({cfg['fuente']})...", flush=True)
+        n = escribir_norma_externa(cfg)
+        total_added += n
+        print(f"  -> {n} artículos escritos.", flush=True)
+    if aristas_derivadas:
+        escribir_aristas_derivadas(aristas_derivadas)
+    (ROOT / "corpus_full" / "auditoria_vigencia.json").write_text(json.dumps(auditoria, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Auditoría de vigencia: {len(auditoria)} artículos curados difieren del texto vigente consolidado (ver corpus_full/auditoria_vigencia.json).")
 
     print(f"\nTotal artículos nuevos agregados: {total_added}", flush=True)
     errors = validate_vault(CORPUS_DIR)
