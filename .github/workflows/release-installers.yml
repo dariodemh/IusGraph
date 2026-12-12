@@ -54,6 +54,8 @@ jobs:
           cache-dependency-path: desktop/package-lock.json
 
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
 
       - uses: swatinem/rust-cache@v2
         with:
@@ -63,14 +65,14 @@ jobs:
         working-directory: desktop
         run: npm ci
 
-      - name: Build Tauri v2 macOS installer
+      - name: Build Tauri v2 macOS universal installer
         working-directory: desktop
-        run: npm run tauri build
+        run: npm run tauri build -- --target universal-apple-darwin
 
       - uses: actions/upload-artifact@v4
         with:
           name: IusGraph-macOS-Installer
-          path: desktop/src-tauri/target/release/bundle/dmg/*.dmg
+          path: desktop/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
 
   publish-release:
     needs: [build-windows, build-macos]
@@ -82,11 +84,22 @@ jobs:
           path: release-assets
           merge-multiple: true
 
+      - name: Verify downloaded installers
+        run: ls -laR release-assets
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
+          fail_on_unmatched_files: true
+          body: |
+            ## Instalación rápida (2 clics)
+
+            - **Windows**: descarga `IusGraph_*_x64-setup.exe` (recomendado) o `*.msi`, haz doble clic y sigue el asistente.
+              - *Si Windows SmartScreen muestra un aviso de editor desconocido, haz clic en **"Más información" → "Ejecutar de todas formas"**.*
+            - **macOS (Apple Silicon e Intel)**: descarga `IusGraph_*_universal.dmg`, ábrelo y arrastra **IusGraph** a la carpeta **Aplicaciones**.
+              - *Si macOS bloquea la app por ser de un desarrollador no verificado, haz clic derecho en IusGraph → **Abrir** → **Abrir**.*
           files: |
-            release-assets/*.exe
-            release-assets/*.msi
-            release-assets/*.dmg
+            release-assets/**/*.exe
+            release-assets/**/*.msi
+            release-assets/**/*.dmg
