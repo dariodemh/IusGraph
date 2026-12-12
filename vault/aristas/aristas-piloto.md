@@ -37,27 +37,41 @@ aristas:
     tipo: MODIFICA
     nivel_confianza: verificado_humano
     justificacion: La Ley Nº 28184 modificó el artículo 361 de la Ley Nº 26702 respecto al régimen de sanciones de la SBS.
+  - id: arista/lpag-230-desarrolla-const-2-24-d
+    origen_id: pe/ley/27444/art/230@2026-05-01
+    destino_id: pe/const/1993/art/2-24-d@1993-12-31
+    tipo: DESARROLLA
+    nivel_confianza: verificado_humano
+    justificacion: El artículo 230 del TUO de la LPAG (DS Nº 006-2026-JUS) desarrolla los principios constitucionales de legalidad y tipicidad en sede administrativa sancionadora.
   - id: arista/lpag-248-desarrolla-const-2-24-d
     origen_id: pe/ley/27444/art/248@2019-01-25
     destino_id: pe/const/1993/art/2-24-d@1993-12-31
     tipo: DESARROLLA
     nivel_confianza: verificado_humano
-    justificacion: Desarrolla los principios constitucionales de legalidad y tipicidad en sede administrativa sancionadora.
+    vigencia_historica: true
+    justificacion: Relación histórica (2019-01-25 a 2026-04-30) del artículo 248 del TUO DS Nº 004-2019-JUS, sustituido por el artículo 230 del TUO DS Nº 006-2026-JUS.
+  - id: arista/lpag-229-remite-lpag-230
+    origen_id: pe/ley/27444/art/229@2026-05-01
+    destino_id: pe/ley/27444/art/230@2026-05-01
+    tipo: REMITE_A
+    nivel_confianza: verificado_humano
+    justificacion: El artículo 229.2 del TUO de la LPAG (DS Nº 006-2026-JUS) exige que todos los procedimientos especiales observen necesariamente los principios del artículo 230.
   - id: arista/lpag-247-remite-lpag-248
     origen_id: pe/ley/27444/art/247@2019-01-25
     destino_id: pe/ley/27444/art/248@2019-01-25
     tipo: REMITE_A
     nivel_confianza: verificado_humano
-    justificacion: El artículo 247.2 exige que todos los procedimientos especiales observen necesariamente los principios del artículo 248.
+    vigencia_historica: true
+    justificacion: Relación histórica (TUO DS Nº 004-2019-JUS, 2019-01-25 a 2026-04-30) equivalente a la remisión vigente 229.2 → 230.
   - id: arista/ley-26702-345-desarrolla-const-87
     origen_id: pe/ley/26702/art/345@1996-12-10
-    destino_id: pe/const/1993/art/87@2005-04-06
+    destino_id: pe/const/1993/art/87@2026-07-28
     tipo: DESARROLLA
     nivel_confianza: verificado_humano
     justificacion: Desarrolla la autonomía constitucional, objeto y ámbito de supervisión de la SBS previstos en el artículo 87 de la Constitución.
   - id: arista/ley-26702-140-desarrolla-const-2-5
     origen_id: pe/ley/26702/art/140@1996-12-10
-    destino_id: pe/const/1993/art/2-5@1993-12-31
+    destino_id: pe/const/1993/art/2-5@2021-07-24
     tipo: DESARROLLA
     nivel_confianza: verificado_humano
     justificacion: Desarrolla el alcance legal del secreto bancario consagrado en el artículo 2 inciso 5 de la Constitución.
@@ -73,26 +87,26 @@ aristas:
     tipo: DESARROLLA
     nivel_confianza: verificado_humano
     justificacion: La revelación de hechos de importancia mitiga asimetrías informativas y protege la libre competencia en el mercado de valores.
-  - id: arista/dl-861-342-remite-lpag-247
+  - id: arista/dl-861-342-remite-lpag-229
     origen_id: pe/dl/861/art/342@2023-02-11
-    destino_id: pe/ley/27444/art/247@2019-01-25
+    destino_id: pe/ley/27444/art/229@2026-05-01
     tipo: REMITE_A
     nivel_confianza: verificado_humano
-    justificacion: El ejercicio de la potestad sancionadora especial de la SMV se sujeta al marco garantista y supletorio del artículo 247 de la LPAG.
-  - id: arista/dl-861-344-remite-lpag-248
+    justificacion: El ejercicio de la potestad sancionadora especial de la SMV se sujeta al marco garantista y supletorio del artículo 229 del TUO de la LPAG (DS Nº 006-2026-JUS; antes art. 247 del TUO DS Nº 004-2019-JUS).
+  - id: arista/dl-861-344-remite-lpag-230
     origen_id: pe/dl/861/art/344@2023-02-11
-    destino_id: pe/ley/27444/art/248@2019-01-25
+    destino_id: pe/ley/27444/art/230@2026-05-01
     tipo: REMITE_A
     nivel_confianza: verificado_humano
-    justificacion: Los criterios de graduación de sanciones de la SMV deben aplicarse en armonía con el principio de razonabilidad del artículo 248 de la LPAG.
-  - id: arista/ley-26702-361-remite-lpag-248
+    justificacion: Los criterios de graduación de sanciones de la SMV deben aplicarse en armonía con el principio de razonabilidad del artículo 230.3 del TUO de la LPAG (DS Nº 006-2026-JUS; antes art. 248 del TUO DS Nº 004-2019-JUS).
+  - id: arista/ley-26702-361-remite-lpag-230
     origen_id: pe/ley/26702/art/361@2004-03-03
-    destino_id: pe/ley/27444/art/248@2019-01-25
+    destino_id: pe/ley/27444/art/230@2026-05-01
     tipo: REMITE_A
     nivel_confianza: verificado_humano
-    justificacion: La habilitación de tipificación reglamentaria de la SBS interactúa directamente con la reserva de ley y excepción expresa del artículo 248 numeral 4 de la LPAG.
+    justificacion: La habilitación de tipificación reglamentaria de la SBS interactúa directamente con la reserva de ley y la salvedad expresa del artículo 230 numeral 4 del TUO de la LPAG (DS Nº 006-2026-JUS; antes art. 248.4 del TUO DS Nº 004-2019-JUS).
 ---
 
 # Aristas estructurales del dominio piloto
 
-Conecta la Constitución Política de 1993 con los tres pilares normativos del piloto: LPAG (Ley Nº 27444 / TUO DS 004-2019-JUS), Ley del Mercado de Valores (DL Nº 861 / TUO DS 020-2023-EF) y Ley General del Sistema Financiero (Ley Nº 26702).
+Conecta la Constitución Política de 1993 con los tres pilares normativos del piloto: LPAG (Ley Nº 27444 / TUO vigente DS 006-2026-JUS), Ley del Mercado de Valores (DL Nº 861 / TUO DS 020-2023-EF) y Ley General del Sistema Financiero (Ley Nº 26702).

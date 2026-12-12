@@ -116,9 +116,41 @@ TIPOS_ARISTA_VALIDOS = {
     "EQUIVALENTE_FUNCIONAL",
     "ARMONIZA_CON",
     "IMPLEMENTA_ACUERDO",
+    # v0.3: relaciones intra-norma y jurisprudenciales
+    "EXCEPCIONA",
+    "DEFINE_TERMINO",
+    "MODULA_APLICACION",
+    "DELIMITA_AMBITO",
+    "ENCARGA_REGLAMENTACION",
+    "RENUMERADO_COMO",
+    "CONDICIONA_INTERPRETACION",
+    "APARTA_PRECEDENTE",
+    "REITERA",
+    "CITA",
 }
 
-NIVELES_CONFIANZA = {"parser", "llm", "verificado_humano"}
+NIVELES_CONFIANZA = {"parser", "llm", "verificado_humano", "observacion_humana"}
+# `observacion_humana` solo es válido en entidades `observacion` (y siempre obligatorio ahí).
+NIVELES_CONFIANZA_GRAFO = NIVELES_CONFIANZA - {"observacion_humana"}
+
+ALCANCES_ARISTA = {"intra_norma", "inter_norma", "jurisprudencial", "wiki"}
+FUERZAS_REMISION = {"integradora", "referencial", "condicionante"}
+ANCLA_EN = {"origen", "destino", "ninguna"}
+
+TIPOS_OBSERVACION = {
+    "practica_regulatoria",
+    "critica_doctrinal",
+    "alerta_vigencia",
+    "correccion_grafo",
+    "nota_personal",
+    "advertencia_aplicacion",
+}
+VISIBILIDADES_OBSERVACION = {"local", "publica"}
+ORIGENES_OBSERVACION = {"usuario_local", "propuesta_comunitaria"}
+
+ESTADOS_WIKI = {"borrador", "publicada", "requiere_revision", "archivada"}
+
+ESTADOS_ARTICULO_NO_VIGENTE = {"SUSTITUIDO", "DEROGADO", "INCONSTITUCIONAL"}
 
 CRITERIOS_ANTINOMIA = {
     "lex_superior",
@@ -141,7 +173,10 @@ CANONICAL_ID_PATTERNS: dict[str, re.Pattern[str]] = {
     "jurisprudencia": re.compile(rf"^{_JUR_PREFIX}/jur/[a-z0-9\-]+/[a-z0-9\-]+$"),
     "antinomia": re.compile(r"^antinomia/[a-z0-9\-]+$"),
     "proyecto_ley": re.compile(rf"^{_JUR_PREFIX}/pl/\d{{4}}-[a-z0-9\-]+$"),
-    "arista": re.compile(r"^arista/[a-z0-9\-]+$"),
+    "arista": re.compile(r"^arista/[a-z0-9\-]+(?:/[a-z0-9\-]+)?$"),
+    "linaje": re.compile(rf"^{_JUR_PREFIX}/[a-z0-9\-]+/[a-z0-9\-]+/prov/[a-z0-9\-]+$"),
+    "observacion": re.compile(r"^obs/[0-9A-HJKMNP-TV-Z]{26}$"),
+    "wiki": re.compile(r"^wiki/[a-z0-9\-]+$"),
 }
 
 
@@ -171,6 +206,76 @@ def is_active_at_date(
     return True
 
 
+def articulo_slug_from_id(articulo_id: str) -> str:
+    """'pe/ley/27444/art/230@2026-05-01' -> '230'."""
+    return articulo_id.split("/art/", 1)[-1].split("@", 1)[0]
+
+
+def linaje_de(articulo: dict[str, Any]) -> str | None:
+    """Linaje explícito (`linaje_id`) o, por defecto, `<norma_id>/prov/<slug del artículo>`.
+
+    El linaje identifica una disposición a través de modificaciones y renumeraciones de TUO.
+    Solo debe declararse explícitamente cuando la numeración cambió (p. ej. 248 (TUO 2019) -> 230 (TUO 2026)).
+    """
+    explicit = articulo.get("linaje_id")
+    if explicit:
+        return str(explicit)
+    aid, norma_id = articulo.get("id"), articulo.get("norma_id")
+    if not isinstance(aid, str) or not norma_id or "/art/" not in aid:
+        return None
+    return f"{norma_id}/prov/{articulo_slug_from_id(aid)}"
+
+
+_EDITORIAL_LINE_RE = re.compile(
+    r"^\s*(?:\(\*+\)|CONCORDANCIAS?\b|\*\(.*\)\*\s*$|\(Incluye además:|"
+    r"\(\d+\)\s+(?:De\s+conformidad|Art[íi]culo|Modificad|Sustituid|Derogad|Incorporad|Texto|Numeral|Inciso|P[áa]rrafo|Literal|Fe\s+de\s+Erratas))",
+    re.IGNORECASE,
+)
+_EDITORIAL_INLINE_RE = re.compile(
+    r"\((?:Texto\s+seg[úu]n|Actualmente,|\*+\)|Art[íi]culo\s+(?:modificado|sustituido|incorporado|derogado)|"
+    r"(?:Modificado|Sustituido|Incorporado|Derogado|Adicionado)\s+(?:por|seg[úu]n))[^()]*(?:\([^()]*\)[^()]*)*\)"
+    r"|\s*CONCORDANCIAS?\b.*$|\(\*+\)",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
+def separar_notas_editoriales(texto: str) -> tuple[str, list[str]]:
+    """Separa notas editoriales de compiladores (SPIJ `(*)`, `CONCORDANCIAS`, `(Texto según …)`, notas `*( … )*`
+    del vault) del texto normativo. No altera el texto almacenado: devuelve (texto_normativo, notas)."""
+    normativo: list[str] = []
+    notas: list[str] = []
+    for line in (texto or "").splitlines():
+        if _EDITORIAL_LINE_RE.match(line):
+            notas.append(line.strip())
+            continue
+        for m in _EDITORIAL_INLINE_RE.finditer(line):
+            notas.append(m.group(0).strip())
+        normativo.append(_EDITORIAL_INLINE_RE.sub("", line))
+    return "\n".join(normativo).strip(), notas
+
+
+def normalizar_texto(texto: str) -> str:
+    """Normaliza espacios y comillas para comparar/anclar texto oficial sin alterarlo."""
+    t = (texto or "").replace("\u201c", '"').replace("\u201d", '"').replace("\u2018", "'").replace("\u2019", "'")
+    t = t.replace("\u00a0", " ")
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def hash_contenido(texto: str) -> str:
+    """SHA-256 del texto normativo normalizado (sin notas editoriales)."""
+    import hashlib
+
+    normativo, _ = separar_notas_editoriales(texto)
+    return "sha256:" + hashlib.sha256(normalizar_texto(normativo).encode("utf-8")).hexdigest()
+
+
+def version_es_vigente(rec: dict[str, Any], fecha: str | date | None = None) -> bool:
+    """Una versión está vigente si no está en un estado terminal y su rango temporal cubre `fecha` (hoy por defecto)."""
+    if str(rec.get("estado") or "").upper() in ESTADOS_ARTICULO_NO_VIGENTE and fecha is None:
+        return False
+    return is_active_at_date(rec.get("vigente_desde"), rec.get("vigente_hasta"), fecha or date.today())
+
+
 @dataclass
 class VaultData:
     materias: list[dict[str, Any]] = field(default_factory=list)
@@ -180,6 +285,9 @@ class VaultData:
     antinomias: list[dict[str, Any]] = field(default_factory=list)
     jurisprudencia: list[dict[str, Any]] = field(default_factory=list)
     proyectos_ley: list[dict[str, Any]] = field(default_factory=list)
+    wiki: list[dict[str, Any]] = field(default_factory=list)
+    observaciones: list[dict[str, Any]] = field(default_factory=list)
+    supresiones: list[dict[str, Any]] = field(default_factory=list)
     unknown_entities: list[dict[str, Any]] = field(default_factory=list)
 
 

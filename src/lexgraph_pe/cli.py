@@ -4,18 +4,73 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
+import sqlite3
 import sys
 from pathlib import Path
 
 from .bill_evaluator import evaluate_bill
 from .compiler import compile_vault
 from .mcp_server import create_mcp_server, query_buscar_texto
+from .models import TIPOS_OBSERVACION
+from .observaciones import LocalStore, construir_observacion
+from .revisiones import PREGUNTA_OBSERVACIONES
 from .parser import load_vault
 from .proposals import aplicar_propuesta, listar_propuestas
 from .semantic_extractor import analyze_antinomies, extract_article_semantics
 from .spij_ingest import write_norma_bundle_to_vault
 from .validator import validate_vault
 from .viewer import export_static_web, serve_local_viewer
+
+
+def _flag_observaciones(p: argparse.ArgumentParser) -> None:
+    p.add_argument(
+        "--respuesta-observaciones",
+        choices=["sin_observaciones", "diferido"],
+        default=None,
+        help="Respuesta HITL en modo no interactivo (CI). Sin este flag y sin terminal, el comando se niega a escribir.",
+    )
+
+
+def _preguntar_observaciones(args: argparse.Namespace, proceso: str, target: str) -> tuple[str | None, list[dict]]:
+    """Pregunta SIEMPRE por observaciones antes de escribir. Devuelve (respuesta, observaciones) o (None, []) si no hay respuesta."""
+    if args.respuesta_observaciones:
+        return args.respuesta_observaciones, []
+    if not sys.stdin.isatty():
+        print(
+            f"[HITL] {proceso}: se requiere una respuesta sobre observaciones. Ejecuta en una terminal interactiva o usa "
+            "--respuesta-observaciones sin_observaciones|diferido.",
+            file=sys.stderr,
+        )
+        return None, []
+    print(f"\n[{proceso}] {PREGUNTA_OBSERVACIONES}", file=sys.stderr)
+    obs: list[dict] = []
+    while True:
+        texto = input("Observación (Enter para terminar / 'diferir'): ").strip()
+        if not texto:
+            break
+        if texto.lower() == "diferir":
+            return "diferido", obs
+        tipo = input(f"Tipo {sorted(TIPOS_OBSERVACION)} [nota_personal]: ").strip() or "nota_personal"
+        destino = input(f"¿Sobre qué ID? [{target}]: ").strip() or target
+        obs.append({"target_id": destino, "tipo": tipo, "texto_usuario": texto})
+    return ("con_observaciones" if obs else "sin_observaciones"), obs
+
+
+def _guardar_observaciones_cli(obs: list[dict], proceso: str, respuesta: str) -> list[str]:
+    store = LocalStore()
+    ids = []
+    for o in obs:
+        rec = construir_observacion(target_id=o["target_id"], tipo=o["tipo"], texto_usuario=o["texto_usuario"], proceso_id=f"cli-{proceso}")
+        store.agregar(rec)
+        ids.append(rec["id"])
+    from datetime import datetime, timezone
+
+    ahora = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    store.registrar_revision({"id": f"cli-{proceso}-{ahora}", "proceso": proceso, "preparado_en": ahora, "confirmado_en": ahora,
+                              "decision": "diferir" if respuesta == "diferido" else "aprobar", "respuesta_observaciones": respuesta,
+                              "observaciones": ids, "canal": "cli"})
+    return ids
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -46,6 +101,7 @@ def main(argv: list[str] | None = None) -> int:
     p_ing.add_argument("--meta", type=Path, required=True, help="Archivo JSON con metadatos de la norma")
     p_ing.add_argument("--text", type=Path, required=True, help="Archivo de texto oficial de la norma")
     p_ing.add_argument("--vault", type=Path, default=Path("vault"))
+    _flag_observaciones(p_ing)
     p_ing.add_argument(
         "--only-existing-edges",
         action="store_true",
@@ -55,6 +111,7 @@ def main(argv: list[str] | None = None) -> int:
     p_mcp = sub.add_parser("mcp", help="Inicia el servidor MCP local sobre la base SQLite compilada")
     p_mcp.add_argument("--db", type=Path, default=Path("dist/lexgraph.db"))
     p_mcp.add_argument("--proposals-dir", type=Path, default=Path("proposals"), help="Directorio de staging para propuestas de agentes")
+    p_mcp.add_argument("--vault", type=Path, default=Path("vault"), help="Vault donde se escriben los cambios confirmados (HITL)")
     p_mcp.add_argument(
         "--transport",
         choices=["stdio", "streamable-http", "sse"],
@@ -74,6 +131,40 @@ def main(argv: list[str] | None = None) -> int:
     p_aprop.add_argument("--vault", type=Path, default=Path("vault"))
     p_aprop.add_argument("--proposals-dir", type=Path, default=Path("proposals"))
     p_aprop.add_argument("--verify", action="store_true", help="Promover nivel_confianza a 'verificado_humano'")
+    _flag_observaciones(p_aprop)
+
+    p_wiki = sub.add_parser("wiki", help="Wiki jurídica viva: estado de vigencia de las páginas")
+    wsub = p_wiki.add_subparsers(dest="wiki_cmd", required=True)
+    p_wcheck = wsub.add_parser("check", help="Lista páginas con alertas (normas citadas que cambiaron, nueva jurisprudencia…)")
+    p_wcheck.add_argument("--db", type=Path, default=Path("dist/lexgraph.db"))
+    p_wcheck.add_argument("--vault", type=Path, default=Path("vault"))
+    p_wcheck.add_argument("--marcar", action="store_true", help="Escribe estado: requiere_revision en el frontmatter de las páginas afectadas")
+
+    p_obs = sub.add_parser("obs", help="Observaciones humanas (locales por defecto, en ~/.lexgraph)")
+    osub = p_obs.add_subparsers(dest="obs_cmd", required=True)
+    p_oadd = osub.add_parser("add", help="Registra una observación con tus palabras")
+    p_oadd.add_argument("target_id")
+    p_oadd.add_argument("--tipo", required=True, choices=sorted(TIPOS_OBSERVACION))
+    p_oadd.add_argument("--texto", required=True)
+    p_oadd.add_argument("--publica", action="store_true", help="Crea una propuesta pública en proposals/ (PR)")
+    p_oadd.add_argument("--db", type=Path, default=Path("dist/lexgraph.db"))
+    p_oadd.add_argument("--proposals-dir", type=Path, default=Path("proposals"))
+    p_olist = osub.add_parser("list", help="Lista tus observaciones locales")
+    p_olist.add_argument("--target", default=None)
+    p_olist.add_argument("--todas", action="store_true", help="Incluye no vigentes")
+    osub.add_parser("reindex", help="Reconstruye lexgraph.local.db desde los archivos de observaciones")
+    p_ohuer = osub.add_parser("huerfanas", help="Observaciones cuyo target ya no existe o cambió")
+    p_ohuer.add_argument("--db", type=Path, default=Path("dist/lexgraph.db"))
+
+    p_tar = sub.add_parser("tareas", help="Trabajo pendiente para un agente (auditar vigencia con SPIJ, clasificar relaciones…)")
+    p_tar.add_argument("--norma", default=None)
+    p_tar.add_argument("--tipo", action="append", default=None)
+    p_tar.add_argument("--limite", type=int, default=25)
+    p_tar.add_argument("--db", type=Path, default=Path("dist/lexgraph.db"))
+
+    p_rev = sub.add_parser("revisiones", help="Revisiones HITL pendientes o diferidas")
+    p_rev.add_argument("--vault", type=Path, default=Path("vault"))
+    p_rev.add_argument("--proposals-dir", type=Path, default=Path("proposals"))
 
     p_ext = sub.add_parser("extract", help="Ejecuta el extractor semántico LLM (OpenCode Go CLI) sobre un artículo")
     p_ext.add_argument("modo", choices=["article", "antinomies"], help="'article' (materias+aristas) o 'antinomies' (análisis profundo)")
@@ -90,7 +181,7 @@ def main(argv: list[str] | None = None) -> int:
     p_ui.add_argument("--port", type=int, default=8766)
     p_ui.add_argument("--no-browser", action="store_true")
 
-    p_web = sub.add_parser("export-web", help="Exporta el visor 100% estático (para Cloudflare Pages / GitHub Pages / HF Spaces)")
+    p_web = sub.add_parser("export-web", help="Exporta el visor 100%% estático (para Cloudflare Pages / GitHub Pages / HF Spaces)")
     p_web.add_argument("--db", type=Path, default=Path("dist/lexgraph.db"))
     p_web.add_argument("--out", type=Path, default=Path("dist_web"))
     p_web.add_argument("--cname", default=None, help="Dominio personalizado opcional (ej. lexgraph.dariomorales.com)")
@@ -136,6 +227,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "ingest-text":
         meta = json.loads(args.meta.read_text(encoding="utf-8"))
         texto = args.text.read_text(encoding="utf-8")
+        respuesta, obs = _preguntar_observaciones(args, f"ingesta de {meta.get('id') or meta.get('numero')}", meta.get("id") or "ingesta")
+        if respuesta is None:
+            return 2
+        if respuesta == "diferido":
+            args.vault = Path("proposals") / "ingesta"
+            print(f"[diferido] El bundle se escribe en {args.vault} (no en vault/) hasta que alguien lo revise.", file=sys.stderr)
         nodos_existentes = None
         if args.only_existing_edges:
             vd = load_vault(args.vault)
@@ -145,11 +242,12 @@ def main(argv: list[str] | None = None) -> int:
                 | {j["id"] for j in vd.jurisprudencia}
             )
         summary = write_norma_bundle_to_vault(args.vault, meta, texto, nodos_existentes=nodos_existentes)
+        summary["observaciones_registradas"] = _guardar_observaciones_cli(obs, "ingest-text", respuesta)
         print(json.dumps(summary, ensure_ascii=False, indent=2))
         return 0
 
     if args.command == "mcp":
-        server = create_mcp_server(args.db, proposals_dir=args.proposals_dir)
+        server = create_mcp_server(args.db, proposals_dir=args.proposals_dir, vault_dir=args.vault)
         if args.transport == "stdio":
             server.run(transport="stdio")
         else:
@@ -167,6 +265,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "apply-proposal":
+        respuesta, obs = _preguntar_observaciones(args, f"aplicación de {args.proposal_id}", args.proposal_id)
+        if respuesta is None:
+            return 2
+        if respuesta == "diferido":
+            print("[diferido] La propuesta queda pendiente en proposals/; no se aplica sin revisión.", file=sys.stderr)
+            _guardar_observaciones_cli(obs, "apply-proposal", respuesta)
+            return 0
+        _guardar_observaciones_cli(obs, "apply-proposal", respuesta)
         res = aplicar_propuesta(
             args.proposal_id,
             vault_dir=args.vault,
@@ -196,6 +302,80 @@ def main(argv: list[str] | None = None) -> int:
                 proposals_dir=args.proposals_dir,
             )
         print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "wiki":
+        conn = sqlite3.connect(args.db)
+        filas = conn.execute(
+            "SELECT w.id, w.estado, w.estado_calculado, a.motivo, a.target_id, a.detalle, json_extract(w.payload_json, '$._source_file') "
+            "FROM wiki w LEFT JOIN wiki_alertas a ON a.wiki_id = w.id ORDER BY w.id"
+        ).fetchall()
+        conn.close()
+        paginas: dict[str, dict] = {}
+        for wid, est, calc, motivo, target, detalle, src in filas:
+            pg = paginas.setdefault(wid, {"id": wid, "estado": est, "estado_calculado": calc, "archivo": src, "alertas": []})
+            if motivo:
+                pg["alertas"].append({"motivo": motivo, "target_id": target, "detalle": detalle})
+        if args.marcar:
+            for pg in paginas.values():
+                if pg["alertas"] and pg["archivo"]:
+                    f = args.vault / pg["archivo"]
+                    raw = f.read_text(encoding="utf-8")
+                    f.write_text(re.sub(r"(?m)^estado:\s*\S+\s*$", "estado: requiere_revision", raw, count=1), encoding="utf-8")
+                    pg["marcada"] = True
+        print(json.dumps(list(paginas.values()), ensure_ascii=False, indent=2))
+        return 1 if any(p["alertas"] for p in paginas.values()) and not args.marcar else 0
+
+    if args.command == "obs":
+        store = LocalStore()
+        if args.obs_cmd == "add":
+            from .herramientas import observacion_preparar
+            from .revisiones import Revisiones
+
+            rev = Revisiones(Path("vault"), args.proposals_dir, store)
+            prep = observacion_preparar(args.db, rev, target_id=args.target_id, tipo=args.tipo, texto_usuario=args.texto,
+                                        visibilidad="publica" if args.publica else "local")
+            if not prep.get("revision_id"):
+                print(json.dumps(prep, ensure_ascii=False, indent=2), file=sys.stderr)
+                return 1
+            for pto in prep.get("puntos_de_revision", []):
+                print(f"[revisar] {pto['pregunta']}", file=sys.stderr)
+            res = rev.confirmar(prep["revision_id"], "aprobar", "sin_observaciones", canal="cli")
+            print(json.dumps(res, ensure_ascii=False, indent=2, default=str))
+            return 0 if res.get("ok") else 1
+        if args.obs_cmd == "list":
+            obs = store.listar(target_ids=[args.target] if args.target else None, linajes=[args.target] if args.target else None, solo_vigentes=not args.todas)
+            print(json.dumps(obs, ensure_ascii=False, indent=2, default=str))
+            return 0
+        if args.obs_cmd == "reindex":
+            print(json.dumps({"observaciones_indexadas": store.reindexar()}, ensure_ascii=False))
+            return 0
+        if args.obs_cmd == "huerfanas":
+            conn = sqlite3.connect(args.db)
+            out = []
+            for o in store.listar():
+                tid = o.get("target_id")
+                existe = any(conn.execute(f"SELECT 1 FROM {tb} WHERE id = ?", (tid,)).fetchone() for tb in ("articulos", "normas", "aristas", "jurisprudencia", "antinomias", "wiki"))
+                if not existe:
+                    out.append({"id": o["id"], "target_id": tid, "estado_anclaje": "target_eliminado"})
+                elif o.get("target_hash"):
+                    row = conn.execute("SELECT hash_contenido FROM articulos WHERE id = ?", (tid,)).fetchone()
+                    if row and row[0] != o["target_hash"]:
+                        out.append({"id": o["id"], "target_id": tid, "estado_anclaje": "target_actualizado"})
+            conn.close()
+            print(json.dumps(out, ensure_ascii=False, indent=2))
+            return 0
+
+    if args.command == "tareas":
+        from .consultas import tareas_para_agente
+
+        print(json.dumps(tareas_para_agente(args.db, norma_id=args.norma, tipos=args.tipo, limite=args.limite), ensure_ascii=False, indent=2, default=str))
+        return 0
+
+    if args.command == "revisiones":
+        from .revisiones import Revisiones
+
+        print(json.dumps(Revisiones(args.vault, args.proposals_dir).pendientes(), ensure_ascii=False, indent=2, default=str))
         return 0
 
     if args.command == "ui":

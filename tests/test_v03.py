@@ -1,0 +1,215 @@
+"""Tests de punta a punta de la v0.3: vigencia por linaje, HITL, wiki viva, relaciones del agente y privacidad."""
+
+import json
+import shutil
+import sqlite3
+from pathlib import Path
+
+import pytest
+
+from lexgraph_pe import consultas, herramientas
+from lexgraph_pe.compiler import compile_vault
+from lexgraph_pe.mcp_server import create_mcp_server, query_contexto_articulo
+from lexgraph_pe.models import VaultData
+from lexgraph_pe.observaciones import LocalStore
+from lexgraph_pe.parser import load_vault
+from lexgraph_pe.revisiones import Revisiones
+from lexgraph_pe.validator import validate_vault, validate_vault_data
+
+ROOT = Path(__file__).resolve().parents[1]
+VAULT = ROOT / "vault"
+
+
+@pytest.fixture()
+def entorno(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("LEXGRAPH_HOME", str(tmp_path / "home"))
+    vault = tmp_path / "vault"
+    shutil.copytree(VAULT, vault)
+    dist = tmp_path / "dist"
+    compile_vault(vault, dist)
+    store = LocalStore(tmp_path / "home")
+    rev = Revisiones(vault, tmp_path / "proposals", store)
+    return {"vault": vault, "dist": dist, "db": dist / "lexgraph.db", "store": store, "rev": rev, "tmp": tmp_path}
+
+
+# ------------------------------------------------------------------ vigencia y linaje
+def test_versiones_por_linaje_y_jurisprudencia_anclada(entorno):
+    ctx = query_contexto_articulo(entorno["db"], articulo_id="pe/ley/27444/art/230@2026-05-01", store=entorno["store"])
+    ids = [v["id"] for v in ctx["versiones_historicas"]]
+    assert ids == ["pe/ley/27444/art/248@2019-01-25", "pe/ley/27444/art/230@2026-05-01"]  # renumeración de TUO enlazada
+    (stc,) = ctx["jurisprudencia"]
+    assert stc["id"] == "pe/jur/tc/02050-2002-aa-tc"
+    assert stc["version_interpretada"] is None  # la versión original de 2001 no está ingestada: no se inventa
+    assert stc["continuidad_con_version_consultada"]["continuidad"] == "version_interpretada_no_ingestada"
+
+
+def test_consulta_con_fecha_sigue_el_linaje(entorno):
+    ctx = query_contexto_articulo(entorno["db"], articulo_id="pe/ley/27444/art/248@2019-01-25", fecha="2026-12-01", expandir="ninguno")
+    assert ctx["articulo"]["id"] == "pe/ley/27444/art/230@2026-05-01"
+    ctx = query_contexto_articulo(entorno["db"], articulo_id="pe/ley/27444/art/230@2026-05-01", fecha="2020-06-01", expandir="ninguno")
+    assert ctx["articulo"]["id"] == "pe/ley/27444/art/248@2019-01-25"
+
+
+def test_version_sustituida_advierte_cual_rige(entorno):
+    ctx = query_contexto_articulo(entorno["db"], articulo_id="pe/ley/27444/art/248@2019-01-25")
+    assert any("rige pe/ley/27444/art/230@2026-05-01" in a for a in ctx["completitud"]["advertencias"])
+
+
+def _vd(**kw):
+    base = dict(materias=[{"id": "materia/x", "_source_file": "m.md"}],
+                normas=[{"id": "pe/ley/1", "tipo_dispositivo": "LEY", "rango_jerarquico": 2, "_source_file": "n.md"}])
+    base.update(kw)
+    return VaultData(**base)
+
+
+def _art(num, desde, hasta=None, estado="VIGENTE", linaje=None, texto="x"):
+    a = {"id": f"pe/ley/1/art/{num}@{desde}", "norma_id": "pe/ley/1", "numero_articulo": num, "vigente_desde": desde,
+         "vigente_hasta": hasta, "estado": estado, "contenido_md": texto, "_source_file": f"{num}.md"}
+    if linaje:
+        a["linaje_id"] = linaje
+    return a
+
+
+def test_validador_detecta_versiones_paralelas_y_referencias_a_sustituidas():
+    viejo = _art("248", "2019-01-25", linaje="pe/ley/1/prov/230")  # quedó abierto: el error original
+    nuevo = _art("230", "2026-05-01", linaje="pe/ley/1/prov/230")
+    errs = "\n".join(validate_vault_data(_vd(articulos=[viejo, nuevo])))
+    assert "sigue abierta" in errs
+
+    viejo["vigente_hasta"], viejo["estado"] = "2026-04-30", "SUSTITUIDO"
+    otro = _art("5", "2020-01-01")
+    arista = {"id": "arista/a", "origen_id": otro["id"], "destino_id": viejo["id"], "tipo": "REMITE_A", "nivel_confianza": "verificado_humano", "_source_file": "a.md"}
+    ant = {"id": "antinomia/a", "norma_a_id": otro["id"], "norma_b_id": viejo["id"], "estado": "en_debate", "nivel_confianza": "llm",
+           "criterios_aplicables": [], "_source_file": "x.md"}
+    errs = "\n".join(validate_vault_data(_vd(articulos=[viejo, nuevo, otro], aristas=[arista], antinomias=[ant])))
+    assert "Arista arista/a: apunta a la versión sustituida" in errs
+    assert "Antinomia antinomia/a: norma_b_id apunta a la versión sustituida" in errs
+
+    arista["vigencia_historica"] = True
+    errs = "\n".join(validate_vault_data(_vd(articulos=[viejo, nuevo, otro], aristas=[arista])))
+    assert "arista/a" not in errs
+
+
+def test_validador_detecta_anacronismo_jurisprudencial():
+    art = _art("230", "2026-05-01")
+    jur = {"id": "pe/jur/tc/1-2003-aa-tc", "fecha_resolucion": "2003-04-16", "_source_file": "j.md",
+           "citas_articulos": [{"articulo_version_id": art["id"], "linaje_id": "pe/ley/1/prov/230"}]}
+    errs = "\n".join(validate_vault_data(_vd(articulos=[art], jurisprudencia=[jur])))
+    assert "anacronismo" in errs
+
+
+# ------------------------------------------------------------------ HITL
+def test_confirmar_exige_respuesta_de_observaciones(entorno):
+    r = herramientas.observacion_preparar(entorno["db"], entorno["rev"], target_id="pe/ley/27444/art/230@2026-05-01",
+                                          tipo="practica_regulatoria", texto_usuario="La SBS aplica 230.4 de forma amplia.")
+    rid = r["revision_id"]
+    assert "pregunta_observaciones" in r and r["cambios"][0]["registro"]["nivel_confianza"] == "observacion_humana"
+    assert not entorno["store"].listar()  # preparar no escribe
+    assert not entorno["rev"].confirmar(rid, "aprobar", None)["ok"]
+    assert not entorno["rev"].confirmar(rid, "aprobar", "con_observaciones", [])["ok"]
+    ok = entorno["rev"].confirmar(rid, "aprobar", "sin_observaciones")
+    assert ok["ok"]
+    (obs,) = entorno["store"].listar(target_ids=["pe/ley/27444/art/230@2026-05-01"])
+    assert obs["linaje_id"] == "pe/ley/27444/prov/230" and obs["visibilidad"] == "local"
+    assert entorno["store"].listar_revisiones()[0]["respuesta_observaciones"] == "sin_observaciones"
+
+
+def test_observaciones_locales_nunca_llegan_a_dist(entorno):
+    r = herramientas.observacion_preparar(entorno["db"], entorno["rev"], target_id="pe/ley/26702/art/361@2004-03-03",
+                                          tipo="nota_personal", texto_usuario="Cliente ACME SAC, RUC 20123456789: ojo con plazo.")
+    entorno["rev"].confirmar(r["revision_id"], "aprobar", "sin_observaciones")
+    compile_vault(entorno["vault"], entorno["dist"])
+    for f in (entorno["dist"] / "dataset").glob("*.jsonl"):
+        assert "ACME" not in f.read_text(encoding="utf-8")
+    conn = sqlite3.connect(entorno["db"])
+    assert conn.execute("SELECT count(*) FROM observaciones WHERE visibilidad = 'local'").fetchone()[0] == 0
+    conn.close()
+    # Publicarla exige revisar el dato confidencial
+    obs_id = entorno["store"].listar()[0]["id"]
+    pub = herramientas.observacion_publicar_preparar(entorno["db"], entorno["rev"], obs_id=obs_id)
+    assert any("ruc_pe" in p["pregunta"] for p in pub["puntos_de_revision"])
+
+
+def test_diferido_nunca_escribe_en_vault(entorno):
+    r = herramientas.wiki_preparar(entorno["db"], entorno["rev"], slug="tipicidad-sancionadora", consulta="tipicidad potestad sancionadora",
+                                   articulos_ids=["pe/ley/27444/art/230@2026-05-01"])
+    res = entorno["rev"].confirmar(r["revision_id"], "diferir", "diferido")
+    assert res["ok"] and not (entorno["vault"] / "wiki" / "tipicidad-sancionadora.md").exists()
+    assert any("proposals" in p for p in res["archivos_escritos"])
+    assert any(p["estado"] == "diferido" for p in entorno["rev"].pendientes())
+
+
+# ------------------------------------------------------------------ wiki viva
+def test_wiki_opt_in_preserva_ediciones_y_detecta_cambios(entorno):
+    db, rev, vault = entorno["db"], entorno["rev"], entorno["vault"]
+    out = consultas.consultar_concepto(db, "principio de tipicidad en la potestad sancionadora")
+    assert not (vault / "wiki").exists()  # consultar nunca escribe
+    oferta = next(a for a in out["acciones_sugeridas"] if a["tool"] == "wiki_preparar")
+    assert oferta["requiere_confirmacion_usuario"]
+
+    # Cita no literal -> rechazada; cita literal -> aceptada
+    malo = herramientas.wiki_preparar(db, rev, slug="tipicidad", sintesis={"sintesis": "> [!cita] pe/ley/27444/art/230@2026-05-01\n> Solo por reglamento cabe sancionar."})
+    assert not malo["aceptada"]
+    sintesis = ("La tipicidad exige norma con rango de ley.\n\n> [!cita] pe/ley/27444/art/230@2026-05-01\n"
+                "> Solo constituyen conductas sancionables administrativamente las infracciones previstas expresamente en normas con rango de ley")
+    r = herramientas.wiki_preparar(db, rev, slug="tipicidad", titulo="Tipicidad sancionadora", consulta="tipicidad potestad sancionadora",
+                                   articulos_ids=["pe/ley/27444/art/230@2026-05-01", "pe/ley/26702/art/361@2004-03-03"], sintesis={"sintesis": sintesis})
+    assert rev.confirmar(r["revision_id"], "aprobar", "sin_observaciones")["ok"]
+    ruta = vault / "wiki" / "tipicidad.md"
+    pagina = ruta.read_text(encoding="utf-8")
+    import yaml
+
+    deps = yaml.safe_load(pagina.split("---", 2)[1])["dependencias"]
+    assert "pe/ley/27444/art/230@2026-05-01" in deps and not any("@2019" in d for d in deps)  # solo versiones vigentes
+    assert validate_vault(vault) == []
+
+    # Un humano edita una sección gestionada y escribe notas libres
+    pagina = pagina.replace("## Notas del autor\n", "## Notas del autor\n\nMi nota que nunca debe perderse.\n")
+    pagina = pagina.replace("## Antinomias y tensiones interpretativas\n", "## Antinomias y tensiones interpretativas\n\nEditado a mano.\n")
+    ruta.write_text(pagina, encoding="utf-8")
+    r2 = herramientas.wiki_preparar(db, rev, slug="tipicidad", consulta="tipicidad", articulos_ids=["pe/ley/27444/art/230@2026-05-01"])
+    assert any(p["ref"] == "antinomias" for p in r2["puntos_de_revision"])
+    rev.confirmar(r2["revision_id"], "aprobar", "sin_observaciones")
+    pagina2 = ruta.read_text(encoding="utf-8")
+    assert "Mi nota que nunca debe perderse." in pagina2 and "Editado a mano." in pagina2
+    assert "La tipicidad exige norma con rango de ley." in pagina2  # síntesis previa no se borra si no llega una nueva
+
+    # Cambia el texto de un artículo citado -> la wiki queda requiere_revision al compilar
+    art = vault / "normas" / "pe-ley-27444" / "art-230-2026.md"
+    art.write_text(art.read_text(encoding="utf-8").replace("1. Legalidad.-", "1. Legalidad (fe de erratas).-"), encoding="utf-8")
+    compile_vault(vault, entorno["dist"])
+    conn = sqlite3.connect(db)
+    estado = conn.execute("SELECT estado_calculado FROM wiki WHERE id = 'wiki/tipicidad'").fetchone()[0]
+    motivos = {r[0] for r in conn.execute("SELECT motivo FROM wiki_alertas WHERE wiki_id = 'wiki/tipicidad'")}
+    conn.close()
+    assert estado == "requiere_revision" and "hash_distinto" in motivos
+
+
+# ------------------------------------------------------------------ el agente hace el trabajo fino
+def test_relaciones_del_agente_con_ancla_verificada(entorno):
+    db, rev = entorno["db"], entorno["rev"]
+    o, d = "pe/ley/27444/art/229@2026-05-01", "pe/ley/27444/art/230@2026-05-01"
+    alucinada = herramientas.relaciones_preparar(db, rev, candidatas=[{"origen_id": o, "destino_id": d, "tipo": "EXCEPCIONA",
+                                                                        "ancla_en": "origen", "ancla_texto": "salvo lo que diga la SBS", "justificacion": "x"}])
+    assert not alucinada["aceptada"] and "anti-alucinación" in alucinada["errores"][0]
+    implicita = herramientas.relaciones_preparar(db, rev, destino="vault", candidatas=[{
+        "origen_id": "pe/ley/26702/art/361@2004-03-03", "destino_id": d, "tipo": "EXCEPCIONA", "ancla_en": "ninguna",
+        "justificacion": "La habilitación reglamentaria de la SBS opera como regla especial frente a la tipicidad del 230.4."}])
+    assert any("implícita" in p["pregunta"] for p in implicita["puntos_de_revision"])
+    assert rev.confirmar(implicita["revision_id"], "aprobar", "con_observaciones",
+                         [{"target_id": d, "tipo": "practica_regulatoria", "texto_usuario": "En la práctica el TC lo admite con matices."}])["ok"]
+    data = load_vault(entorno["vault"])
+    assert any(a["tipo"] == "EXCEPCIONA" and a["nivel_confianza"] == "llm" for a in data.aristas)
+    assert validate_vault(entorno["vault"]) == []
+
+
+def test_tareas_para_agente_incluye_auditoria_con_spij(entorno):
+    t = consultas.tareas_para_agente(entorno["db"], tipos=["auditar_vigencia"], limite=50)
+    assert t["total"] >= 1
+    paso = t["tareas"][0]["pasos"][0]
+    assert paso["servidor"] in {"SPIJ MCP", "SUIN-Juriscol", "BCN LeyChile", "fuente oficial"}
+
+
+def test_servidor_mcp_expone_contrato_v03(entorno):
+    server = create_mcp_server(entorno["db"], proposals_dir=entorno["tmp"] / "p", vault_dir=entorno["vault"], store=entorno["store"])
+    assert server is not None

@@ -6,7 +6,12 @@ from pathlib import Path
 from typing import Any
 
 from .models import (
+    ALCANCES_ARISTA,
+    ANCLA_EN,
     CANONICAL_ID_PATTERNS,
+    ESTADOS_ARTICULO_NO_VIGENTE,
+    ESTADOS_WIKI,
+    NIVELES_CONFIANZA_GRAFO,
     CRITERIOS_ANTINOMIA,
     ESTADOS_ANTINOMIA,
     JURISDICCIONES_VALIDAS,
@@ -16,7 +21,10 @@ from .models import (
     VaultData,
     get_piramide_for_jurisdiccion,
     infer_jurisdiccion,
+    linaje_de,
+    normalizar_texto,
     parse_iso_date,
+    separar_notas_editoriales,
 )
 from .parser import load_vault
 
@@ -85,7 +93,15 @@ def validate_vault_data(data: VaultData) -> list[str]:
     jur_ids = _check_duplicates_and_ids(data.jurisprudencia, "Jurisprudencia", "jurisprudencia", errors)
     _check_duplicates_and_ids(data.proyectos_ley, "Proyecto de Ley", "proyecto_ley", errors)
 
-    all_legal_nodes = norma_ids | articulo_ids | jur_ids
+    articulos_por_id = {a["id"]: a for a in data.articulos if isinstance(a.get("id"), str)}
+    por_linaje: dict[str, list[dict[str, Any]]] = {}
+    for a in articulos_por_id.values():
+        lin = linaje_de(a)
+        if lin:
+            por_linaje.setdefault(lin, []).append(a)
+    linajes = set(por_linaje)
+    all_legal_nodes = norma_ids | articulo_ids | jur_ids | linajes
+    sustituidas = _versiones_sustituidas(por_linaje)
 
     # 1. Materias
     for m in data.materias:
@@ -144,6 +160,22 @@ def validate_vault_data(data: VaultData) -> list[str]:
             if mat not in materia_ids:
                 errors.append(f"Artículo {aid}: materia inexistente '{mat}'.")
 
+    # 3b. Linaje y vigencia por disposición (detecta dos versiones "vigentes" en paralelo, como el TUO 2019 vs 2026)
+    for lin, versiones in por_linaje.items():
+        explicit = [v for v in versiones if v.get("linaje_id")]
+        for v in explicit:
+            if not CANONICAL_ID_PATTERNS["linaje"].match(str(v["linaje_id"])) or not str(v["linaje_id"]).startswith(f"{v.get('norma_id')}/prov/"):
+                errors.append(f"Artículo {v['id']}: linaje_id '{v['linaje_id']}' inválido (esperado '{v.get('norma_id')}/prov/<n>').")
+        orden = sorted(versiones, key=lambda r: str(r.get("vigente_desde") or ""))
+        for prev, nxt in zip(orden, orden[1:]):
+            ph = _safe_parse_date(prev.get("vigente_hasta"), f"Artículo {prev['id']}", "vigente_hasta", [])
+            nd = _safe_parse_date(nxt.get("vigente_desde"), f"Artículo {nxt['id']}", "vigente_desde", [])
+            if nd and (ph is None or ph >= nd):
+                errors.append(
+                    f"Linaje {lin}: la versión {prev['id']} sigue abierta (vigente_hasta={prev.get('vigente_hasta')}) "
+                    f"aunque {nxt['id']} rige desde {nd}. Cierre la versión anterior (vigente_hasta) y márquela SUSTITUIDO."
+                )
+
     # 4. Aristas
     for ar in data.aristas:
         arid = ar.get("id")
@@ -153,8 +185,41 @@ def validate_vault_data(data: VaultData) -> list[str]:
             errors.append(f"Arista {arid}: destino_id inexistente '{ar.get('destino_id')}'.")
         if ar.get("tipo") not in TIPOS_ARISTA_VALIDOS:
             errors.append(f"Arista {arid}: tipo inválido '{ar.get('tipo')}'.")
-        if ar.get("nivel_confianza") not in NIVELES_CONFIANZA:
+        if ar.get("nivel_confianza") not in NIVELES_CONFIANZA_GRAFO:
             errors.append(f"Arista {arid}: nivel_confianza inválido '{ar.get('nivel_confianza')}'.")
+        if ar.get("alcance_declarado") and ar["alcance_declarado"] not in ALCANCES_ARISTA:
+            errors.append(f"Arista {arid}: alcance inválido '{ar['alcance_declarado']}'.")
+        if ar.get("ancla_en") and ar["ancla_en"] not in ANCLA_EN:
+            errors.append(f"Arista {arid}: ancla_en inválido '{ar['ancla_en']}'.")
+        if ar.get("derivada"):
+            errors.append(f"Arista {arid}: las aristas derivadas por el parser no se persisten en vault/ (se recalculan al compilar).")
+
+    # 4b. Contenido vigente no puede apuntar a versiones sustituidas (salvo relaciones históricas declaradas)
+    for ar in data.aristas:
+        extremos = [x for x in (ar.get("origen_id"), ar.get("destino_id")) if x in sustituidas]
+        if ar.get("tipo") in TIPOS_ARISTA_EVENTO:
+            extremos = []  # describen el cambio mismo: apuntan legítimamente a la versión modificada/derogada
+        if extremos and not ar.get("vigencia_historica"):
+            for x in extremos:
+                errors.append(
+                    f"Arista {ar.get('id')}: apunta a la versión sustituida '{x}' (hoy rige '{sustituidas[x]}'). "
+                    "Actualícela a la versión vigente o declare `vigencia_historica: true` si describe el pasado."
+                )
+        if ar.get("vigencia_historica") and not extremos:
+            errors.append(f"Arista {ar.get('id')}: `vigencia_historica: true` pero ninguno de sus extremos es una versión sustituida.")
+        if ar.get("nivel_confianza") == "llm" and ar.get("ancla_texto") and ar.get("ancla_en") in {"origen", "destino"}:
+            nodo = articulos_por_id.get(ar.get(f"{ar['ancla_en']}_id"))
+            if nodo and normalizar_texto(ar["ancla_texto"]) not in normalizar_texto(separar_notas_editoriales(nodo.get("contenido_md") or "")[0]):
+                errors.append(f"Arista {ar.get('id')}: ancla_texto no aparece literalmente en el texto oficial de {nodo['id']}.")
+    for ant in data.antinomias:
+        if ant.get("estado") == "resuelta" or ant.get("vigencia_historica"):
+            continue
+        for k in ("norma_a_id", "norma_b_id"):
+            if ant.get(k) in sustituidas:
+                errors.append(
+                    f"Antinomia {ant.get('id')}: {k} apunta a la versión sustituida '{ant[k]}' (hoy rige '{sustituidas[ant[k]]}'). "
+                    "Un análisis vigente debe citar el texto vigente."
+                )
 
     # 5. Antinomias
     for ant in data.antinomias:
@@ -169,7 +234,7 @@ def validate_vault_data(data: VaultData) -> list[str]:
         for crit in ant.get("criterios_aplicables", []):
             if crit not in CRITERIOS_ANTINOMIA:
                 errors.append(f"Antinomia {ant_id}: criterio inválido '{crit}'.")
-        if ant.get("nivel_confianza") not in NIVELES_CONFIANZA:
+        if ant.get("nivel_confianza") not in NIVELES_CONFIANZA_GRAFO:
             errors.append(f"Antinomia {ant_id}: nivel_confianza inválido '{ant.get('nivel_confianza')}'.")
         tipo_ant = ant.get("tipo_antinomia")
         if tipo_ant and tipo_ant not in TIPOS_ANTINOMIA:
@@ -191,6 +256,23 @@ def validate_vault_data(data: VaultData) -> list[str]:
         for ref in j.get("articulos_vinculados", []):
             if ref not in (norma_ids | articulo_ids):
                 errors.append(f"Jurisprudencia {jid}: artículo/norma inexistente '{ref}'.")
+        for c in j.get("citas_articulos", []) or []:
+            vid, lin = c.get("articulo_version_id"), c.get("linaje_id")
+            if vid and vid not in articulo_ids:
+                errors.append(f"Jurisprudencia {jid}: citas_articulos.articulo_version_id inexistente '{vid}'.")
+            if not vid and not lin:
+                errors.append(f"Jurisprudencia {jid}: cada cita debe indicar articulo_version_id o linaje_id.")
+            if lin and lin not in linajes:
+                errors.append(f"Jurisprudencia {jid}: linaje_id '{lin}' no corresponde a ninguna versión ingestada.")
+            if vid and lin and vid in articulos_por_id and linaje_de(articulos_por_id[vid]) != lin:
+                errors.append(f"Jurisprudencia {jid}: la versión '{vid}' no pertenece al linaje '{lin}'.")
+            fr = parse_iso_date(j.get("fecha_resolucion")) if j.get("fecha_resolucion") else None
+            vd = parse_iso_date(articulos_por_id[vid].get("vigente_desde")) if vid in articulos_por_id else None
+            if fr and vd and vd > fr:
+                errors.append(
+                    f"Jurisprudencia {jid}: anacronismo — la sentencia ({fr}) no pudo interpretar la versión '{vid}' "
+                    f"(vigente desde {vd}). Ancle la cita al linaje o a la versión vigente en la fecha de la resolución."
+                )
         for mat in j.get("materias", []):
             if mat not in materia_ids:
                 errors.append(f"Jurisprudencia {jid}: materia inexistente '{mat}'.")
@@ -206,7 +288,85 @@ def validate_vault_data(data: VaultData) -> list[str]:
             if mat not in materia_ids:
                 errors.append(f"Proyecto de Ley {pl_id}: materia inexistente '{mat}'.")
 
+    # 8. Wiki
+    from .wiki import extraer_citas_literales
+
+    seen_wiki: set[str] = set()
+    for w in data.wiki:
+        wid = w.get("id")
+        if not isinstance(wid, str) or not CANONICAL_ID_PATTERNS["wiki"].match(wid):
+            errors.append(f"Wiki en '{w.get('_source_file')}': id inválido '{wid}' (esperado wiki/<slug>).")
+            continue
+        if wid in seen_wiki:
+            errors.append(f"Wiki duplicada: '{wid}'.")
+        seen_wiki.add(wid)
+        if w.get("slug") and wid != f"wiki/{w['slug']}":
+            errors.append(f"Wiki {wid}: slug '{w['slug']}' no coincide con el id.")
+        if w.get("estado") not in ESTADOS_WIKI:
+            errors.append(f"Wiki {wid}: estado inválido '{w.get('estado')}'.")
+        if w.get("nivel_confianza") not in NIVELES_CONFIANZA_GRAFO:
+            errors.append(f"Wiki {wid}: nivel_confianza inválido '{w.get('nivel_confianza')}'.")
+        for mat in w.get("materias", []) or []:
+            if mat not in materia_ids:
+                errors.append(f"Wiki {wid}: materia inexistente '{mat}'.")
+        for cid, cita in extraer_citas_literales(w.get("contenido_md") or ""):
+            art = articulos_por_id.get(cid)
+            if art is None:
+                errors.append(f"Wiki {wid}: cita literal a un artículo inexistente '{cid}'.")
+            else:
+                from .wiki import verificar_cita_literal
+
+                if not verificar_cita_literal(cita, art.get("contenido_md") or ""):
+                    errors.append(f"Wiki {wid}: la cita literal atribuida a {cid} no coincide con el texto oficial (no se admite paráfrasis como cita).")
+
+    # 9. Observaciones públicas
+    from .observaciones import validar_observacion
+
+    seen_obs: set[str] = set()
+    for o in data.observaciones:
+        errors.extend(validar_observacion(o))
+        if o.get("visibilidad") != "publica":
+            errors.append(f"Observación {o.get('id')}: en vault/ solo se admiten observaciones públicas (visibilidad: publica).")
+        if o.get("id") in seen_obs:
+            errors.append(f"Observación duplicada: '{o.get('id')}'.")
+        seen_obs.add(o.get("id"))
+
+    # 10. Supresiones de aristas derivadas
+    for s in data.supresiones:
+        if not str(s.get("id", "")).startswith(("arista/intra/", "arista/ref/")):
+            errors.append(f"Supresión '{s.get('id')}': solo se suprimen aristas derivadas (arista/intra/… o arista/ref/…).")
+        if not s.get("motivo_supresion"):
+            errors.append(f"Supresión '{s.get('id')}': falta motivo_supresion.")
+
     return errors
+
+
+TIPOS_ARISTA_EVENTO = {
+    "MODIFICA", "DEROGA_EXPRESAMENTE", "DEROGA_TACITAMENTE", "SISTEMATIZA_TUO", "RENUMERADO_COMO",
+    "DECLARA_INCONSTITUCIONAL", "INCORPORA", "FIJA_PRECEDENTE",
+}
+
+
+def _versiones_sustituidas(por_linaje: dict[str, list[dict[str, Any]]]) -> dict[str, str]:
+    """{version_id: version_que_hoy_rige} para versiones cerradas que tienen sucesora en su linaje."""
+    from datetime import date
+
+    hoy = date.today().isoformat()
+    out: dict[str, str] = {}
+    for versiones in por_linaje.values():
+        orden = sorted(versiones, key=lambda r: str(r.get("vigente_desde") or ""))
+        vigente = next(
+            (v["id"] for v in reversed(orden)
+             if str(v.get("vigente_desde") or "") <= hoy and (not v.get("vigente_hasta") or str(v["vigente_hasta"]) >= hoy)
+             and str(v.get("estado", "")).upper() not in ESTADOS_ARTICULO_NO_VIGENTE),
+            None,
+        )
+        if not vigente:
+            continue
+        for v in orden:
+            if v["id"] != vigente and (v.get("vigente_hasta") or str(v.get("estado", "")).upper() in ESTADOS_ARTICULO_NO_VIGENTE):
+                out[v["id"]] = vigente
+    return out
 
 
 def validate_vault(vault_dir: Path) -> list[str]:

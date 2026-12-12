@@ -1,15 +1,35 @@
-"""Compila el vault Obsidian a tablas JSONL/Parquet (Hugging Face) y SQLite con FTS5."""
+"""Compila el vault Obsidian a tablas JSONL/Parquet (Hugging Face) y SQLite con FTS5.
+
+v0.3: además de las entidades del vault, calcula tablas DERIVADAS (reproducibles desde el texto oficial y el vault):
+- aristas intra-norma y referencias a artículos (parser determinista, `derivada=1`),
+- definiciones y referencias no resueltas (vacíos),
+- linaje y hash de cada versión de artículo,
+- índice de citas jurisprudenciales (`jur_citas`) y continuidad interpretativa (`jur_continuidad`),
+- alertas de vigencia de las páginas wiki (`wiki_alertas`) y estado de anclaje de observaciones públicas.
+
+Las observaciones LOCALES nunca pasan por aquí (viven en `~/.lexgraph/lexgraph.local.db`).
+"""
 
 from __future__ import annotations
 
+import difflib
 import json
 import sqlite3
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from .models import infer_jurisdiccion
+from .intra import PARSER_VERSION, extraer_relaciones
+from .models import (
+    hash_contenido,
+    infer_jurisdiccion,
+    is_active_at_date,
+    linaje_de,
+    separar_notas_editoriales,
+)
+from .observaciones import calcular_estado_anclaje
 from .parser import load_vault
+from .wiki import calcular_alertas, extraer_dependencias
 
 try:
     import pyarrow as pa  # type: ignore
@@ -18,7 +38,123 @@ except ImportError:
     pa = None
     pq = None
 
+TABLAS_DATASET = (
+    "materias",
+    "normas",
+    "articulos",
+    "aristas",
+    "antinomias",
+    "jurisprudencia",
+    "proyectos_ley",
+    "wiki",
+    "observaciones",
+    "definiciones",
+    "referencias_no_resueltas",
+    "jur_citas",
+    "jur_continuidad",
+    "wiki_alertas",
+    "estructura",
+)
+# Conteos estables (contrato con el visor y los tests): entidades del vault.
+TABLAS_CONTEO = ("materias", "normas", "articulos", "aristas", "antinomias", "jurisprudencia", "proyectos_ley")
 
+SCHEMA = """
+CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE materias (id TEXT PRIMARY KEY, nombre TEXT, padre_id TEXT, spij_materia_ref TEXT, payload_json TEXT);
+CREATE TABLE normas (
+  id TEXT PRIMARY KEY, jurisdiccion TEXT, titulo TEXT, tipo_dispositivo TEXT, rango_jerarquico INTEGER,
+  ambito_competencial TEXT, vigente_desde TEXT, vigente_hasta TEXT, estado TEXT, fecha_ultima_modificacion TEXT,
+  ultima_norma_modificatoria_id TEXT, fecha_auditoria_fuente TEXT, materias_json TEXT, payload_json TEXT
+);
+CREATE TABLE articulos (
+  id TEXT PRIMARY KEY, jurisdiccion TEXT, norma_id TEXT, numero_articulo TEXT, titulo_articulo TEXT,
+  vigente_desde TEXT, vigente_hasta TEXT, estado TEXT, materias_json TEXT, contenido_md TEXT, payload_json TEXT,
+  linaje_id TEXT, hash_contenido TEXT
+);
+CREATE TABLE aristas (
+  id TEXT PRIMARY KEY, origen_id TEXT, destino_id TEXT, tipo TEXT, nivel_confianza TEXT, justificacion TEXT,
+  payload_json TEXT, alcance TEXT, derivada INTEGER, estado TEXT, subtipo TEXT, ancla_en TEXT, ancla_texto TEXT,
+  fuerza TEXT, destino_fragmento TEXT, regla_parser TEXT, parser_version TEXT, requiere_clasificacion INTEGER,
+  vigencia_historica INTEGER
+);
+CREATE TABLE antinomias (
+  id TEXT PRIMARY KEY, titulo TEXT, norma_a_id TEXT, norma_b_id TEXT, tipo_antinomia TEXT, prevalece_id TEXT,
+  estado TEXT, criterios_json TEXT, materias_json TEXT, payload_json TEXT
+);
+CREATE TABLE jurisprudencia (
+  id TEXT PRIMARY KEY, organo TEXT, expediente TEXT, fecha_resolucion TEXT, es_precedente_vinculante INTEGER,
+  efecto TEXT, articulos_json TEXT, materias_json TEXT, ratio_decidendi TEXT, payload_json TEXT,
+  organo_codigo TEXT, fuerza_vinculante TEXT, estado_doctrina TEXT
+);
+CREATE TABLE proyectos_ley (
+  id TEXT PRIMARY KEY, numero_pl TEXT, titulo TEXT, rango_propuesto INTEGER, estado_tramite TEXT, materias_json TEXT,
+  payload_json TEXT
+);
+CREATE TABLE wiki (
+  id TEXT PRIMARY KEY, slug TEXT, titulo TEXT, estado TEXT, estado_calculado TEXT, fecha_corte TEXT, generado_en TEXT,
+  nivel_confianza TEXT, jurisdicciones_json TEXT, materias_json TEXT, alias_json TEXT, contenido_md TEXT, payload_json TEXT
+);
+CREATE TABLE wiki_citas (wiki_id TEXT, target_id TEXT, linaje_id TEXT, hash_citado TEXT);
+CREATE TABLE wiki_alertas (wiki_id TEXT, target_id TEXT, motivo TEXT, detalle TEXT, detectado_en TEXT);
+CREATE TABLE observaciones (
+  id TEXT PRIMARY KEY, target_id TEXT, target_tipo TEXT, linaje_id TEXT, target_fragmento TEXT, target_hash TEXT,
+  tipo TEXT, autor TEXT, fecha TEXT, vigente INTEGER, visibilidad TEXT, origen TEXT, proposal_id TEXT,
+  sustituye_a TEXT, ambito_desde TEXT, ambito_hasta TEXT, proceso_id TEXT, estado_anclaje TEXT,
+  contenido_md TEXT, payload_json TEXT
+);
+CREATE TABLE definiciones (
+  id TEXT PRIMARY KEY, articulo_id TEXT, norma_id TEXT, linaje_id TEXT, termino TEXT, termino_normalizado TEXT,
+  variantes_json TEXT, fragmento TEXT, ambito TEXT, es_alias_normativo INTEGER, alias_destino_id TEXT,
+  nivel_confianza TEXT, regla_parser TEXT
+);
+CREATE TABLE referencias_no_resueltas (
+  id TEXT PRIMARY KEY, origen_id TEXT, norma_destino_id TEXT, texto_referencia TEXT, motivo TEXT,
+  candidatos_json TEXT, regla_parser TEXT, slug_buscado TEXT
+);
+CREATE TABLE jur_citas (
+  jur_id TEXT, articulo_version_id TEXT, linaje_id TEXT, efecto TEXT, numeracion_citada TEXT, nivel_confianza TEXT
+);
+CREATE TABLE jur_continuidad (
+  jur_id TEXT, linaje_id TEXT, version_interpretada_id TEXT, version_posterior_id TEXT, continuidad TEXT,
+  similitud REAL, nivel_confianza TEXT
+);
+CREATE TABLE estructura (
+  id TEXT PRIMARY KEY, norma_id TEXT, nivel TEXT, rotulo TEXT, padre_id TEXT, articulos_json TEXT
+);
+
+CREATE INDEX idx_materias_padre ON materias(padre_id);
+CREATE INDEX idx_normas_jurisdiccion ON normas(jurisdiccion);
+CREATE INDEX idx_normas_rango ON normas(rango_jerarquico);
+CREATE INDEX idx_normas_vigencia ON normas(vigente_desde, vigente_hasta);
+CREATE INDEX idx_articulos_jurisdiccion ON articulos(jurisdiccion);
+CREATE INDEX idx_articulos_norma_num ON articulos(norma_id, numero_articulo);
+CREATE INDEX idx_articulos_vigencia ON articulos(vigente_desde, vigente_hasta);
+CREATE INDEX idx_articulos_linaje ON articulos(linaje_id);
+CREATE INDEX idx_aristas_origen ON aristas(origen_id);
+CREATE INDEX idx_aristas_destino ON aristas(destino_id);
+CREATE INDEX idx_aristas_tipo ON aristas(tipo);
+CREATE INDEX idx_aristas_alcance ON aristas(alcance, tipo);
+CREATE INDEX idx_antinomias_a ON antinomias(norma_a_id);
+CREATE INDEX idx_antinomias_b ON antinomias(norma_b_id);
+CREATE INDEX idx_obs_target ON observaciones(target_id);
+CREATE INDEX idx_obs_linaje ON observaciones(linaje_id);
+CREATE INDEX idx_def_norma ON definiciones(norma_id, termino_normalizado);
+CREATE INDEX idx_refnr_origen ON referencias_no_resueltas(origen_id);
+CREATE INDEX idx_refnr_motivo ON referencias_no_resueltas(motivo);
+CREATE INDEX idx_jurcitas_linaje ON jur_citas(linaje_id);
+CREATE INDEX idx_jurcitas_version ON jur_citas(articulo_version_id);
+CREATE INDEX idx_wikicitas_target ON wiki_citas(target_id);
+
+CREATE VIRTUAL TABLE normas_fts USING fts5(id UNINDEXED, titulo, tipo_dispositivo, sector, contenido_md, tokenize = 'unicode61 remove_diacritics 2');
+CREATE VIRTUAL TABLE articulos_fts USING fts5(id UNINDEXED, norma_id UNINDEXED, numero_articulo, titulo_articulo, contenido_md, tokenize = 'unicode61 remove_diacritics 2');
+CREATE VIRTUAL TABLE jurisprudencia_fts USING fts5(id UNINDEXED, organo, expediente, ratio_decidendi, contenido_md, tokenize = 'unicode61 remove_diacritics 2');
+CREATE VIRTUAL TABLE wiki_fts USING fts5(id UNINDEXED, titulo, alias, contenido_md, tokenize = 'unicode61 remove_diacritics 2');
+"""
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# Parquet / JSONL
+# ----------------------------------------------------------------------------------------------------------------
 def _flatten_for_parquet(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Asegura tipos homogéneos por columna para serialización estable a Apache Parquet."""
     all_keys: list[str] = []
@@ -57,313 +193,306 @@ def _flatten_for_parquet(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def _write_jsonl_and_parquet(records: list[dict[str, Any]], out_dir: Path, name: str) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    jsonl_path = out_dir / f"{name}.jsonl"
-    with jsonl_path.open("w", encoding="utf-8") as fh:
+    with (out_dir / f"{name}.jsonl").open("w", encoding="utf-8") as fh:
         for rec in records:
-            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            fh.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")
+    parquet_path = out_dir / f"{name}.parquet"
+    if pa is not None and pq is not None:
+        if records:
+            pq.write_table(pa.Table.from_pylist(_flatten_for_parquet(records)), parquet_path)
+        elif parquet_path.exists():
+            parquet_path.unlink()
 
-    if pa is not None and pq is not None and records:
-        flat_records = _flatten_for_parquet(records)
-        table = pa.Table.from_pylist(flat_records)
-        pq.write_table(table, out_dir / f"{name}.parquet")
+
+# ----------------------------------------------------------------------------------------------------------------
+# Derivación (todo determinista)
+# ----------------------------------------------------------------------------------------------------------------
+def _norma_de(node_id: str | None) -> str | None:
+    if not isinstance(node_id, str):
+        return None
+    if "/art/" in node_id:
+        return node_id.split("/art/", 1)[0]
+    if "/estr/" in node_id:
+        return node_id.split("/estr/", 1)[0]
+    return node_id
 
 
-def compile_vault(vault_dir: Path, dist_dir: Path) -> dict[str, int]:
-    data = load_vault(vault_dir)
-    dataset_dir = dist_dir / "dataset"
-    dataset_dir.mkdir(parents=True, exist_ok=True)
+def alcance_de_arista(origen: str | None, destino: str | None) -> str:
+    if any(isinstance(x, str) and "/jur/" in x for x in (origen, destino)):
+        return "jurisprudencial"
+    if any(isinstance(x, str) and x.startswith("wiki/") for x in (origen, destino)):
+        return "wiki"
+    no, nd = _norma_de(origen), _norma_de(destino)
+    return "intra_norma" if no and no == nd and (origen != no or destino != nd) else "inter_norma"
 
-    tables = {
+
+def _continuidad(interpretada: dict[str, Any], posterior: dict[str, Any]) -> tuple[str, float, str]:
+    if hash_contenido(interpretada.get("contenido_md") or "") == hash_contenido(posterior.get("contenido_md") or ""):
+        return "texto_identico", 1.0, "parser"
+    a, _ = separar_notas_editoriales(interpretada.get("contenido_md") or "")
+    b, _ = separar_notas_editoriales(posterior.get("contenido_md") or "")
+    sim = difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
+    return ("cambio_menor" if sim >= 0.9 else "cambio_sustancial"), round(sim, 4), "llm" if sim >= 0.9 else "parser"
+
+
+def derivar_tablas(data: Any) -> dict[str, list[dict[str, Any]]]:
+    hoy = date.today().isoformat()
+
+    # Artículos: jurisdicción, linaje, hash
+    for n in data.normas:
+        n["jurisdiccion"] = n.get("jurisdiccion") or infer_jurisdiccion(n["id"])
+    for a in data.articulos:
+        a["jurisdiccion"] = a.get("jurisdiccion") or infer_jurisdiccion(a["id"])
+        a["linaje_id"] = linaje_de(a)
+        a["hash_contenido"] = hash_contenido(a.get("contenido_md") or "")
+    art_por_id = {a["id"]: a for a in data.articulos}
+    por_linaje: dict[str, list[dict[str, Any]]] = {}
+    for a in data.articulos:
+        por_linaje.setdefault(a["linaje_id"], []).append(a)
+    for vs in por_linaje.values():
+        vs.sort(key=lambda r: str(r.get("vigente_desde") or ""))
+
+    # Aristas manuales (vault) + derivadas (parser)
+    manuales = []
+    for ar in data.aristas:
+        ar = dict(ar)
+        ar.setdefault("alcance", ar.get("alcance_declarado") or alcance_de_arista(ar.get("origen_id"), ar.get("destino_id")))
+        ar.setdefault("derivada", False)
+        ar.setdefault("estado", "activa")
+        manuales.append(ar)
+    intra = extraer_relaciones(data.articulos, [n["id"] for n in data.normas], manuales, data.supresiones)
+    ids_manuales = {a["id"] for a in manuales}
+    aristas = manuales + [a for a in intra["aristas"] if a["id"] not in ids_manuales]
+
+    # Estructura (desde ruta_estructural cuando el parser/curador la declaró)
+    estructura: dict[str, dict[str, Any]] = {}
+    for a in data.articulos:
+        tramo: list[str] = []
+        padre = None
+        for nodo in a.get("ruta_estructural") or []:
+            tramo.append(f"{str(nodo.get('nivel', '')).lower()}-{str(nodo.get('id', '')).lower()}")
+            eid = f"{a['norma_id']}/estr/{'/'.join(tramo)}"
+            e = estructura.setdefault(eid, {"id": eid, "norma_id": a["norma_id"], "nivel": nodo.get("nivel"), "rotulo": nodo.get("rotulo"), "padre_id": padre, "articulos": []})
+            e["articulos"].append(a["id"])
+            padre = eid
+
+    # Jurisprudencia: citas y continuidad
+    jur_citas: list[dict[str, Any]] = []
+    for j in data.jurisprudencia:
+        j.setdefault("ratio_decidendi_resumen", j.get("ratio_decidendi"))
+        for ref in j.get("articulos_vinculados", []) or []:
+            art = art_por_id.get(ref)
+            jur_citas.append({"jur_id": j["id"], "articulo_version_id": ref if art else None, "linaje_id": art["linaje_id"] if art else None,
+                              "efecto": j.get("efecto"), "numeracion_citada": None, "nivel_confianza": "verificado_humano"})
+        for c in j.get("citas_articulos", []) or []:
+            vid = c.get("articulo_version_id")
+            jur_citas.append({"jur_id": j["id"], "articulo_version_id": vid, "linaje_id": c.get("linaje_id") or (art_por_id[vid]["linaje_id"] if vid in art_por_id else None),
+                              "efecto": c.get("efecto") or j.get("efecto"), "numeracion_citada": c.get("numeracion_citada"), "nivel_confianza": c.get("nivel_confianza", "parser")})
+    jur_continuidad: list[dict[str, Any]] = []
+    for c in jur_citas:
+        versiones = por_linaje.get(c["linaje_id"] or "", [])
+        interpretada = art_por_id.get(c["articulo_version_id"] or "")
+        for v in versiones:
+            if interpretada is None:
+                if is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), hoy):
+                    jur_continuidad.append({"jur_id": c["jur_id"], "linaje_id": c["linaje_id"], "version_interpretada_id": None, "version_posterior_id": v["id"],
+                                            "continuidad": "version_interpretada_no_ingestada", "similitud": None, "nivel_confianza": "parser"})
+                continue
+            if v["id"] == interpretada["id"] or str(v.get("vigente_desde")) <= str(interpretada.get("vigente_desde")):
+                continue
+            cont, sim, conf = _continuidad(interpretada, v)
+            jur_continuidad.append({"jur_id": c["jur_id"], "linaje_id": c["linaje_id"], "version_interpretada_id": interpretada["id"],
+                                    "version_posterior_id": v["id"], "continuidad": cont, "similitud": sim, "nivel_confianza": conf})
+        if interpretada is not None and versiones and not any(is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), hoy) for v in versiones):
+            jur_continuidad.append({"jur_id": c["jur_id"], "linaje_id": c["linaje_id"], "version_interpretada_id": interpretada["id"],
+                                    "version_posterior_id": None, "continuidad": "derogado", "similitud": None, "nivel_confianza": "parser"})
+    aparta = {a["destino_id"] for a in aristas if a.get("tipo") == "APARTA_PRECEDENTE"}
+    for j in data.jurisprudencia:
+        j["estado_doctrina"] = j.get("estado_doctrina") or ("apartada" if j["id"] in aparta else "vigente")
+    jur_por_linaje: dict[str, list[dict[str, Any]]] = {}
+    jur_por_id = {j["id"]: j for j in data.jurisprudencia}
+    for c in jur_citas:
+        if c["linaje_id"] and c["jur_id"] in jur_por_id:
+            jur_por_linaje.setdefault(c["linaje_id"], []).append(jur_por_id[c["jur_id"]])
+
+    # Observaciones públicas: estado de anclaje
+    ids_existentes = (
+        {n["id"] for n in data.normas} | set(art_por_id) | {j["id"] for j in data.jurisprudencia}
+        | {a["id"] for a in aristas} | {x["id"] for x in data.antinomias} | {w.get("id") for w in data.wiki}
+        | set(por_linaje) | set(estructura) | {m["id"] for m in data.materias}
+    )
+
+    def info_target(tid: str) -> dict[str, Any] | None:
+        if tid not in ids_existentes:
+            return None
+        art = art_por_id.get(tid)
+        versiones = por_linaje.get(tid) or (por_linaje.get(art["linaje_id"]) if art else None) or []
+        vigente = next((v["id"] for v in reversed(versiones) if is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), hoy)), None)
+        return {"existe": True, "hash": art["hash_contenido"] if art else None, "version_vigente_id": vigente}
+
+    for o in data.observaciones:
+        o.setdefault("visibilidad", "publica")
+        o["estado_anclaje"] = calcular_estado_anclaje(o, info_target(o.get("target_id", "")))
+
+    # Wiki: dependencias y alertas
+    wiki_citas: list[dict[str, Any]] = []
+    wiki_alertas: list[dict[str, Any]] = []
+    for w in data.wiki:
+        deps = extraer_dependencias(w.get("contenido_md") or "") or list(w.get("dependencias") or [])
+        w["dependencias"] = deps
+        hashes = {d.get("target_id"): d.get("hash") for d in w.get("dependencias_hash", []) or [] if isinstance(d, dict)}
+        for d in deps:
+            art = art_por_id.get(d)
+            wiki_citas.append({"wiki_id": w["id"], "target_id": d, "linaje_id": art["linaje_id"] if art else None, "hash_citado": hashes.get(d)})
+        alertas = calcular_alertas(w, art_por_id, por_linaje, ids_existentes, jur_por_linaje, data.antinomias, data.observaciones, hashes, hoy)
+        for al in alertas:
+            al["detectado_en"] = hoy
+        wiki_alertas.extend(alertas)
+        w["estado_calculado"] = "requiere_revision" if alertas else (w.get("estado") or "publicada")
+
+    return {
         "materias": data.materias,
         "normas": data.normas,
         "articulos": data.articulos,
-        "aristas": data.aristas,
+        "aristas": aristas,
         "antinomias": data.antinomias,
         "jurisprudencia": data.jurisprudencia,
         "proyectos_ley": data.proyectos_ley,
+        "wiki": data.wiki,
+        "observaciones": [o for o in data.observaciones if o.get("visibilidad") == "publica"],
+        "definiciones": intra["definiciones"],
+        "referencias_no_resueltas": intra["no_resueltas"],
+        "jur_citas": jur_citas,
+        "jur_continuidad": jur_continuidad,
+        "wiki_alertas": wiki_alertas,
+        "estructura": list(estructura.values()),
     }
-    for name, rows in tables.items():
-        _write_jsonl_and_parquet(rows, dataset_dir, name)
 
-    db_path = dist_dir / "lexgraph.db"
+
+# ----------------------------------------------------------------------------------------------------------------
+# SQLite
+# ----------------------------------------------------------------------------------------------------------------
+def _j(v: Any) -> str:
+    return json.dumps(v if v is not None else [], ensure_ascii=False, default=str)
+
+
+def _payload(rec: dict[str, Any]) -> str:
+    return json.dumps(rec, ensure_ascii=False, default=str)
+
+
+def _as_list(v: Any) -> Any:
+    if isinstance(v, str) and v[:1] in "[{":
+        try:
+            return json.loads(v)
+        except json.JSONDecodeError:
+            return v
+    return v
+
+
+def poblar_db(db_path: Path, tablas: dict[str, list[dict[str, Any]]]) -> dict[str, int]:
+    db_path.parent.mkdir(parents=True, exist_ok=True)
     if db_path.exists():
         db_path.unlink()
-
     conn = sqlite3.connect(db_path)
     cur = conn.cursor()
-    cur.executescript(
-        """
-        CREATE TABLE meta (
-            key TEXT PRIMARY KEY,
-            value TEXT
-        );
-        CREATE TABLE materias (
-            id TEXT PRIMARY KEY,
-            nombre TEXT,
-            padre_id TEXT,
-            spij_materia_ref TEXT,
-            payload_json TEXT
-        );
-        CREATE TABLE normas (
-            id TEXT PRIMARY KEY,
-            jurisdiccion TEXT,
-            titulo TEXT,
-            tipo_dispositivo TEXT,
-            rango_jerarquico INTEGER,
-            ambito_competencial TEXT,
-            vigente_desde TEXT,
-            vigente_hasta TEXT,
-            estado TEXT,
-            fecha_ultima_modificacion TEXT,
-            ultima_norma_modificatoria_id TEXT,
-            fecha_auditoria_fuente TEXT,
-            materias_json TEXT,
-            payload_json TEXT
-        );
-        CREATE TABLE articulos (
-            id TEXT PRIMARY KEY,
-            jurisdiccion TEXT,
-            norma_id TEXT,
-            numero_articulo TEXT,
-            titulo_articulo TEXT,
-            vigente_desde TEXT,
-            vigente_hasta TEXT,
-            estado TEXT,
-            materias_json TEXT,
-            contenido_md TEXT,
-            payload_json TEXT
-        );
-        CREATE TABLE aristas (
-            id TEXT PRIMARY KEY,
-            origen_id TEXT,
-            destino_id TEXT,
-            tipo TEXT,
-            nivel_confianza TEXT,
-            justificacion TEXT,
-            payload_json TEXT
-        );
-        CREATE TABLE antinomias (
-            id TEXT PRIMARY KEY,
-            titulo TEXT,
-            norma_a_id TEXT,
-            norma_b_id TEXT,
-            tipo_antinomia TEXT,
-            prevalece_id TEXT,
-            estado TEXT,
-            criterios_json TEXT,
-            materias_json TEXT,
-            payload_json TEXT
-        );
-        CREATE TABLE jurisprudencia (
-            id TEXT PRIMARY KEY,
-            organo TEXT,
-            expediente TEXT,
-            fecha_resolucion TEXT,
-            es_precedente_vinculante INTEGER,
-            efecto TEXT,
-            articulos_json TEXT,
-            materias_json TEXT,
-            ratio_decidendi TEXT,
-            payload_json TEXT
-        );
-        CREATE TABLE proyectos_ley (
-            id TEXT PRIMARY KEY,
-            numero_pl TEXT,
-            titulo TEXT,
-            rango_propuesto INTEGER,
-            estado_tramite TEXT,
-            materias_json TEXT,
-            payload_json TEXT
-        );
+    cur.executescript(SCHEMA)
+    T = {k: tablas.get(k, []) for k in TABLAS_DATASET}
 
-        CREATE INDEX idx_materias_padre ON materias(padre_id);
-        CREATE INDEX idx_normas_jurisdiccion ON normas(jurisdiccion);
-        CREATE INDEX idx_normas_rango ON normas(rango_jerarquico);
-        CREATE INDEX idx_normas_vigencia ON normas(vigente_desde, vigente_hasta);
-        CREATE INDEX idx_articulos_jurisdiccion ON articulos(jurisdiccion);
-        CREATE INDEX idx_articulos_norma_num ON articulos(norma_id, numero_articulo);
-        CREATE INDEX idx_articulos_vigencia ON articulos(vigente_desde, vigente_hasta);
-        CREATE INDEX idx_aristas_origen ON aristas(origen_id);
-        CREATE INDEX idx_aristas_destino ON aristas(destino_id);
-        CREATE INDEX idx_aristas_tipo ON aristas(tipo);
-        CREATE INDEX idx_antinomias_a ON antinomias(norma_a_id);
-        CREATE INDEX idx_antinomias_b ON antinomias(norma_b_id);
+    for m in T["materias"]:
+        cur.execute("INSERT INTO materias VALUES (?,?,?,?,?)", (m["id"], m.get("nombre"), m.get("padre_id"), m.get("spij_materia_ref"), _payload(m)))
+    for n in T["normas"]:
+        cur.execute("INSERT INTO normas VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+            n["id"], n.get("jurisdiccion") or infer_jurisdiccion(n["id"]), n.get("titulo"), n.get("tipo_dispositivo"), n.get("rango_jerarquico"),
+            n.get("ambito_competencial"), n.get("vigente_desde"), n.get("vigente_hasta"), n.get("estado"), n.get("fecha_ultima_modificacion"),
+            n.get("ultima_norma_modificatoria_id"), n.get("fecha_auditoria_fuente"), _j(_as_list(n.get("materias"))), _payload(n)))
+        cur.execute("INSERT INTO normas_fts VALUES (?,?,?,?,?)", (n["id"], n.get("titulo") or "", n.get("tipo_dispositivo") or "", n.get("sector") or "", n.get("contenido_md") or ""))
+    for a in T["articulos"]:
+        cur.execute("INSERT INTO articulos VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+            a["id"], a.get("jurisdiccion") or infer_jurisdiccion(a["id"]), a.get("norma_id"), str(a.get("numero_articulo", "")), a.get("titulo_articulo"),
+            a.get("vigente_desde"), a.get("vigente_hasta"), a.get("estado"), _j(_as_list(a.get("materias"))), a.get("contenido_md", ""), _payload(a),
+            a.get("linaje_id") or linaje_de(a), a.get("hash_contenido") or hash_contenido(a.get("contenido_md") or "")))
+        cur.execute("INSERT INTO articulos_fts VALUES (?,?,?,?,?)", (a["id"], a.get("norma_id") or "", str(a.get("numero_articulo", "")), a.get("titulo_articulo") or "", a.get("contenido_md") or ""))
+    for ar in T["aristas"]:
+        cur.execute("INSERT OR REPLACE INTO aristas VALUES (" + ",".join("?" * 19) + ")", (
+            ar["id"], ar.get("origen_id"), ar.get("destino_id"), ar.get("tipo"), ar.get("nivel_confianza"), ar.get("justificacion"), _payload(ar),
+            ar.get("alcance") or alcance_de_arista(ar.get("origen_id"), ar.get("destino_id")), 1 if ar.get("derivada") else 0, ar.get("estado") or "activa",
+            ar.get("subtipo"), ar.get("ancla_en"), ar.get("ancla_texto"), ar.get("fuerza"), ar.get("destino_fragmento"), ar.get("regla_parser"),
+            ar.get("parser_version"), 1 if ar.get("requiere_clasificacion") else 0, 1 if ar.get("vigencia_historica") else 0))
+    for x in T["antinomias"]:
+        cur.execute("INSERT INTO antinomias VALUES (?,?,?,?,?,?,?,?,?,?)", (
+            x["id"], x.get("titulo"), x.get("norma_a_id"), x.get("norma_b_id"), x.get("tipo_antinomia"), x.get("prevalece_id"), x.get("estado"),
+            _j(_as_list(x.get("criterios_aplicables"))), _j(_as_list(x.get("materias"))), _payload(x)))
+    for j in T["jurisprudencia"]:
+        ratio = j.get("ratio_decidendi_resumen") or j.get("ratio_decidendi")
+        cur.execute("INSERT INTO jurisprudencia VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+            j["id"], j.get("organo"), j.get("expediente"), j.get("fecha_resolucion"), 1 if j.get("es_precedente_vinculante") in (True, 1, "True", "true") else 0,
+            j.get("efecto"), _j(_as_list(j.get("articulos_vinculados"))), _j(_as_list(j.get("materias"))), ratio, _payload(j),
+            j.get("organo_codigo"), j.get("fuerza_vinculante"), j.get("estado_doctrina")))
+        cur.execute("INSERT INTO jurisprudencia_fts VALUES (?,?,?,?,?)", (j["id"], j.get("organo") or "", j.get("expediente") or "", ratio or "", j.get("contenido_md") or ""))
+    for pl in T["proyectos_ley"]:
+        cur.execute("INSERT INTO proyectos_ley VALUES (?,?,?,?,?,?,?)", (
+            pl["id"], pl.get("numero_pl"), pl.get("titulo"), pl.get("rango_propuesto"), pl.get("estado_tramite"), _j(_as_list(pl.get("materias"))), _payload(pl)))
+    for w in T["wiki"]:
+        cur.execute("INSERT INTO wiki VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+            w["id"], w.get("slug"), w.get("titulo"), w.get("estado"), w.get("estado_calculado"), w.get("fecha_corte"), str(w.get("generado_en") or ""),
+            w.get("nivel_confianza"), _j(_as_list(w.get("jurisdicciones"))), _j(_as_list(w.get("materias"))), _j(_as_list(w.get("alias_consulta"))),
+            w.get("contenido_md"), _payload(w)))
+        cur.execute("INSERT INTO wiki_fts VALUES (?,?,?,?)", (w["id"], w.get("titulo") or "", " ".join(_as_list(w.get("alias_consulta")) or []), w.get("contenido_md") or ""))
+        for d in _as_list(w.get("dependencias")) or []:
+            pass
+    from .observaciones import INSERT_OBS, fila_observacion
 
-        CREATE VIRTUAL TABLE normas_fts USING fts5(
-            id UNINDEXED,
-            titulo,
-            tipo_dispositivo,
-            sector,
-            contenido_md,
-            tokenize = 'unicode61 remove_diacritics 2'
-        );
-        CREATE VIRTUAL TABLE articulos_fts USING fts5(
-            id UNINDEXED,
-            norma_id UNINDEXED,
-            numero_articulo,
-            titulo_articulo,
-            contenido_md,
-            tokenize = 'unicode61 remove_diacritics 2'
-        );
-        CREATE VIRTUAL TABLE jurisprudencia_fts USING fts5(
-            id UNINDEXED,
-            organo,
-            expediente,
-            ratio_decidendi,
-            contenido_md,
-            tokenize = 'unicode61 remove_diacritics 2'
-        );
-        """
-    )
+    for o in T["observaciones"]:
+        o = {k: _as_list(v) for k, v in o.items()}
+        cur.execute(INSERT_OBS, fila_observacion(o, o.get("estado_anclaje")))
+    for d in T["definiciones"]:
+        cur.execute("INSERT OR REPLACE INTO definiciones VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+            d["id"], d.get("articulo_id"), d.get("norma_id"), d.get("linaje_id"), d.get("termino"), d.get("termino_normalizado"),
+            _j(_as_list(d.get("variantes"))), d.get("fragmento"), d.get("ambito"), 1 if d.get("es_alias_normativo") else 0, d.get("alias_destino_id"),
+            d.get("nivel_confianza"), d.get("regla_parser")))
+    for r in T["referencias_no_resueltas"]:
+        cur.execute("INSERT OR REPLACE INTO referencias_no_resueltas VALUES (?,?,?,?,?,?,?,?)", (
+            r["id"], r.get("origen_id"), r.get("norma_destino_id"), r.get("texto_referencia"), r.get("motivo"), _j(_as_list(r.get("candidatos"))),
+            r.get("regla_parser"), r.get("slug_buscado")))
+    cur.executemany("INSERT INTO jur_citas VALUES (?,?,?,?,?,?)", [
+        (c["jur_id"], c.get("articulo_version_id"), c.get("linaje_id"), c.get("efecto"), c.get("numeracion_citada"), c.get("nivel_confianza")) for c in T["jur_citas"]])
+    cur.executemany("INSERT INTO jur_continuidad VALUES (?,?,?,?,?,?,?)", [
+        (c["jur_id"], c.get("linaje_id"), c.get("version_interpretada_id"), c.get("version_posterior_id"), c.get("continuidad"), c.get("similitud"), c.get("nivel_confianza"))
+        for c in T["jur_continuidad"]])
+    cur.executemany("INSERT INTO wiki_alertas VALUES (?,?,?,?,?)", [
+        (a["wiki_id"], a.get("target_id"), a.get("motivo"), a.get("detalle"), a.get("detectado_en")) for a in T["wiki_alertas"]])
+    for w in T["wiki"]:
+        hashes = {d.get("target_id"): d.get("hash") for d in _as_list(w.get("dependencias_hash")) or [] if isinstance(d, dict)}
+        lin = {a["id"]: a.get("linaje_id") for a in T["articulos"]}
+        cur.executemany("INSERT INTO wiki_citas VALUES (?,?,?,?)", [(w["id"], d, lin.get(d), hashes.get(d)) for d in _as_list(w.get("dependencias")) or []])
+    for e in T["estructura"]:
+        cur.execute("INSERT OR REPLACE INTO estructura VALUES (?,?,?,?,?,?)", (
+            e["id"], e.get("norma_id"), e.get("nivel"), e.get("rotulo"), e.get("padre_id"), _j(_as_list(e.get("articulos")))))
 
-    for m in data.materias:
-        cur.execute(
-            "INSERT INTO materias VALUES (?, ?, ?, ?, ?)",
-            (m["id"], m.get("nombre"), m.get("padre_id"), m.get("spij_materia_ref"), json.dumps(m, ensure_ascii=False)),
-        )
-    for n in data.normas:
-        jur = n.get("jurisdiccion") or infer_jurisdiccion(n["id"])
-        n["jurisdiccion"] = jur
-        cur.execute(
-            "INSERT INTO normas VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (
-                n["id"],
-                jur,
-                n.get("titulo"),
-                n.get("tipo_dispositivo"),
-                n.get("rango_jerarquico"),
-                n.get("ambito_competencial"),
-                n.get("vigente_desde"),
-                n.get("vigente_hasta"),
-                n.get("estado"),
-                n.get("fecha_ultima_modificacion"),
-                n.get("ultima_norma_modificatoria_id"),
-                n.get("fecha_auditoria_fuente"),
-                json.dumps(n.get("materias", []), ensure_ascii=False),
-                json.dumps(n, ensure_ascii=False),
-            ),
-        )
-        cur.execute(
-            "INSERT INTO normas_fts VALUES (?, ?, ?, ?, ?)",
-            (
-                n["id"],
-                n.get("titulo") or "",
-                n.get("tipo_dispositivo") or "",
-                n.get("sector") or "",
-                n.get("contenido_md") or "",
-            ),
-        )
-    for a in data.articulos:
-        jur = a.get("jurisdiccion") or infer_jurisdiccion(a["id"])
-        a["jurisdiccion"] = jur
-        cur.execute(
-            "INSERT INTO articulos VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (
-                a["id"],
-                jur,
-                a.get("norma_id"),
-                str(a.get("numero_articulo", "")),
-                a.get("titulo_articulo"),
-                a.get("vigente_desde"),
-                a.get("vigente_hasta"),
-                a.get("estado"),
-                json.dumps(a.get("materias", []), ensure_ascii=False),
-                a.get("contenido_md", ""),
-                json.dumps(a, ensure_ascii=False),
-            ),
-        )
-        cur.execute(
-            "INSERT INTO articulos_fts VALUES (?, ?, ?, ?, ?)",
-            (
-                a["id"],
-                a.get("norma_id") or "",
-                str(a.get("numero_articulo", "")),
-                a.get("titulo_articulo") or "",
-                a.get("contenido_md") or "",
-            ),
-        )
-    for ar in data.aristas:
-        cur.execute(
-            "INSERT INTO aristas VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (
-                ar["id"],
-                ar.get("origen_id"),
-                ar.get("destino_id"),
-                ar.get("tipo"),
-                ar.get("nivel_confianza"),
-                ar.get("justificacion"),
-                json.dumps(ar, ensure_ascii=False),
-            ),
-        )
-    for ant in data.antinomias:
-        cur.execute(
-            "INSERT INTO antinomias VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (
-                ant["id"],
-                ant.get("titulo"),
-                ant.get("norma_a_id"),
-                ant.get("norma_b_id"),
-                ant.get("tipo_antinomia"),
-                ant.get("prevalece_id"),
-                ant.get("estado"),
-                json.dumps(ant.get("criterios_aplicables", []), ensure_ascii=False),
-                json.dumps(ant.get("materias", []), ensure_ascii=False),
-                json.dumps(ant, ensure_ascii=False),
-            ),
-        )
-    for j in data.jurisprudencia:
-        cur.execute(
-            "INSERT INTO jurisprudencia VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (
-                j["id"],
-                j.get("organo"),
-                j.get("expediente"),
-                j.get("fecha_resolucion"),
-                1 if j.get("es_precedente_vinculante") else 0,
-                j.get("efecto"),
-                json.dumps(j.get("articulos_vinculados", []), ensure_ascii=False),
-                json.dumps(j.get("materias", []), ensure_ascii=False),
-                j.get("ratio_decidendi"),
-                json.dumps(j, ensure_ascii=False),
-            ),
-        )
-        cur.execute(
-            "INSERT INTO jurisprudencia_fts VALUES (?, ?, ?, ?, ?)",
-            (
-                j["id"],
-                j.get("organo") or "",
-                j.get("expediente") or "",
-                j.get("ratio_decidendi") or "",
-                j.get("contenido_md") or "",
-            ),
-        )
-    for pl in data.proyectos_ley:
-        cur.execute(
-            "INSERT INTO proyectos_ley VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (
-                pl["id"],
-                pl.get("numero_pl"),
-                pl.get("titulo"),
-                pl.get("rango_propuesto"),
-                pl.get("estado_tramite"),
-                json.dumps(pl.get("materias", []), ensure_ascii=False),
-                json.dumps(pl, ensure_ascii=False),
-            ),
-        )
-
-    counts = {name: len(rows) for name, rows in tables.items()}
-    cur.execute(
-        "INSERT INTO meta VALUES (?, ?)",
-        ("compiled_at_utc", datetime.now(timezone.utc).isoformat()),
-    )
-    cur.execute(
-        "INSERT INTO meta VALUES (?, ?)",
-        ("counts_json", json.dumps(counts, ensure_ascii=False)),
-    )
-
+    counts = {name: len(T[name]) for name in TABLAS_CONTEO}
+    derivados = {
+        "aristas_derivadas": sum(1 for a in T["aristas"] if a.get("derivada") in (True, 1, "True", "true")),
+        "definiciones": len(T["definiciones"]),
+        "referencias_no_resueltas": len(T["referencias_no_resueltas"]),
+        "wiki": len(T["wiki"]),
+        "observaciones_publicas": len(T["observaciones"]),
+        "wiki_alertas": len(T["wiki_alertas"]),
+    }
+    cur.execute("INSERT INTO meta VALUES (?, ?)", ("compiled_at_utc", datetime.now(timezone.utc).isoformat()))
+    cur.execute("INSERT INTO meta VALUES (?, ?)", ("counts_json", json.dumps(counts, ensure_ascii=False)))
+    cur.execute("INSERT INTO meta VALUES (?, ?)", ("derivados_json", json.dumps(derivados, ensure_ascii=False)))
+    cur.execute("INSERT INTO meta VALUES (?, ?)", ("parser_version", PARSER_VERSION))
     conn.commit()
     conn.close()
     return counts
+
+
+def compile_vault(vault_dir: Path, dist_dir: Path) -> dict[str, int]:
+    tablas = derivar_tablas(load_vault(vault_dir))
+    dataset_dir = dist_dir / "dataset"
+    for name in TABLAS_DATASET:
+        _write_jsonl_and_parquet(tablas[name], dataset_dir, name)
+    return poblar_db(dist_dir / "lexgraph.db", tablas)
 
 
 def compile_parquet_to_sqlite(parquet_dir: Path, db_path: Path) -> dict[str, int]:
@@ -371,105 +500,10 @@ def compile_parquet_to_sqlite(parquet_dir: Path, db_path: Path) -> dict[str, int
     if pq is None:
         raise RuntimeError("Se requiere 'pyarrow' para reconstruir SQLite desde Parquet.")
 
-    from .models import VaultData
-
     def _load_table(name: str) -> list[dict[str, Any]]:
         p = parquet_dir / f"{name}.parquet"
         if not p.exists():
             return []
-        rows = pq.read_table(p).to_pylist()
-        parsed: list[dict[str, Any]] = []
-        for row in rows:
-            clean: dict[str, Any] = {}
-            for k, v in row.items():
-                if isinstance(v, str) and (v.startswith("[") or v.startswith("{")):
-                    try:
-                        clean[k] = json.loads(v)
-                        continue
-                    except json.JSONDecodeError:
-                        pass
-                clean[k] = v
-            parsed.append(clean)
-        return parsed
+        return [{k: _as_list(v) for k, v in row.items()} for row in pq.read_table(p).to_pylist()]
 
-    data = VaultData(
-        materias=_load_table("materias"),
-        normas=_load_table("normas"),
-        articulos=_load_table("articulos"),
-        aristas=_load_table("aristas"),
-        antinomias=_load_table("antinomias"),
-        jurisprudencia=_load_table("jurisprudencia"),
-        proyectos_ley=_load_table("proyectos_ley"),
-    )
-
-    db_path.parent.mkdir(parents=True, exist_ok=True)
-    if db_path.exists():
-        db_path.unlink()
-
-    conn = sqlite3.connect(db_path)
-    cur = conn.cursor()
-    # Reutilizar exactamente el mismo esquema de compile_vault
-    cur.executescript(
-        """
-        CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
-        CREATE TABLE materias (id TEXT PRIMARY KEY, nombre TEXT, padre_id TEXT, spij_materia_ref TEXT, payload_json TEXT);
-        CREATE TABLE normas (id TEXT PRIMARY KEY, jurisdiccion TEXT, titulo TEXT, tipo_dispositivo TEXT, rango_jerarquico INTEGER, ambito_competencial TEXT, vigente_desde TEXT, vigente_hasta TEXT, estado TEXT, fecha_ultima_modificacion TEXT, ultima_norma_modificatoria_id TEXT, fecha_auditoria_fuente TEXT, materias_json TEXT, payload_json TEXT);
-        CREATE TABLE articulos (id TEXT PRIMARY KEY, jurisdiccion TEXT, norma_id TEXT, numero_articulo TEXT, titulo_articulo TEXT, vigente_desde TEXT, vigente_hasta TEXT, estado TEXT, materias_json TEXT, contenido_md TEXT, payload_json TEXT);
-        CREATE TABLE aristas (id TEXT PRIMARY KEY, origen_id TEXT, destino_id TEXT, tipo TEXT, nivel_confianza TEXT, justificacion TEXT, payload_json TEXT);
-        CREATE TABLE antinomias (id TEXT PRIMARY KEY, titulo TEXT, norma_a_id TEXT, norma_b_id TEXT, tipo_antinomia TEXT, prevalece_id TEXT, estado TEXT, criterios_json TEXT, materias_json TEXT, payload_json TEXT);
-        CREATE TABLE jurisprudencia (id TEXT PRIMARY KEY, organo TEXT, expediente TEXT, fecha_resolucion TEXT, es_precedente_vinculante INTEGER, efecto TEXT, articulos_json TEXT, materias_json TEXT, ratio_decidendi TEXT, payload_json TEXT);
-        CREATE TABLE proyectos_ley (id TEXT PRIMARY KEY, numero_pl TEXT, titulo TEXT, rango_propuesto INTEGER, estado_tramite TEXT, materias_json TEXT, payload_json TEXT);
-        CREATE INDEX idx_materias_padre ON materias(padre_id);
-        CREATE INDEX idx_normas_jurisdiccion ON normas(jurisdiccion);
-        CREATE INDEX idx_normas_rango ON normas(rango_jerarquico);
-        CREATE INDEX idx_normas_vigencia ON normas(vigente_desde, vigente_hasta);
-        CREATE INDEX idx_articulos_jurisdiccion ON articulos(jurisdiccion);
-        CREATE INDEX idx_articulos_norma_num ON articulos(norma_id, numero_articulo);
-        CREATE INDEX idx_articulos_vigencia ON articulos(vigente_desde, vigente_hasta);
-        CREATE INDEX idx_aristas_origen ON aristas(origen_id);
-        CREATE INDEX idx_aristas_destino ON aristas(destino_id);
-        CREATE INDEX idx_aristas_tipo ON aristas(tipo);
-        CREATE INDEX idx_antinomias_a ON antinomias(norma_a_id);
-        CREATE INDEX idx_antinomias_b ON antinomias(norma_b_id);
-        CREATE VIRTUAL TABLE normas_fts USING fts5(id UNINDEXED, titulo, tipo_dispositivo, sector, contenido_md, tokenize = 'unicode61 remove_diacritics 2');
-        CREATE VIRTUAL TABLE articulos_fts USING fts5(id UNINDEXED, norma_id UNINDEXED, numero_articulo, titulo_articulo, contenido_md, tokenize = 'unicode61 remove_diacritics 2');
-        CREATE VIRTUAL TABLE jurisprudencia_fts USING fts5(id UNINDEXED, organo, expediente, ratio_decidendi, contenido_md, tokenize = 'unicode61 remove_diacritics 2');
-        """
-    )
-
-    for m in data.materias:
-        cur.execute("INSERT INTO materias VALUES (?, ?, ?, ?, ?)", (m["id"], m.get("nombre"), m.get("padre_id"), m.get("spij_materia_ref"), json.dumps(m, ensure_ascii=False)))
-    for n in data.normas:
-        jur = n.get("jurisdiccion") or infer_jurisdiccion(n["id"])
-        n["jurisdiccion"] = jur
-        cur.execute("INSERT INTO normas VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (n["id"], jur, n.get("titulo"), n.get("tipo_dispositivo"), n.get("rango_jerarquico"), n.get("ambito_competencial"), n.get("vigente_desde"), n.get("vigente_hasta"), n.get("estado"), n.get("fecha_ultima_modificacion"), n.get("ultima_norma_modificatoria_id"), n.get("fecha_auditoria_fuente"), json.dumps(n.get("materias", []), ensure_ascii=False), json.dumps(n, ensure_ascii=False)))
-        cur.execute("INSERT INTO normas_fts VALUES (?, ?, ?, ?, ?)", (n["id"], n.get("titulo") or "", n.get("tipo_dispositivo") or "", n.get("sector") or "", n.get("contenido_md") or ""))
-    for a in data.articulos:
-        jur = a.get("jurisdiccion") or infer_jurisdiccion(a["id"])
-        a["jurisdiccion"] = jur
-        cur.execute("INSERT INTO articulos VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (a["id"], jur, a.get("norma_id"), str(a.get("numero_articulo", "")), a.get("titulo_articulo"), a.get("vigente_desde"), a.get("vigente_hasta"), a.get("estado"), json.dumps(a.get("materias", []), ensure_ascii=False), a.get("contenido_md", ""), json.dumps(a, ensure_ascii=False)))
-        cur.execute("INSERT INTO articulos_fts VALUES (?, ?, ?, ?, ?)", (a["id"], a.get("norma_id") or "", str(a.get("numero_articulo", "")), a.get("titulo_articulo") or "", a.get("contenido_md") or ""))
-    for ar in data.aristas:
-        cur.execute("INSERT INTO aristas VALUES (?, ?, ?, ?, ?, ?, ?)", (ar["id"], ar.get("origen_id"), ar.get("destino_id"), ar.get("tipo"), ar.get("nivel_confianza"), ar.get("justificacion"), json.dumps(ar, ensure_ascii=False)))
-    for ant in data.antinomias:
-        cur.execute("INSERT INTO antinomias VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (ant["id"], ant.get("titulo"), ant.get("norma_a_id"), ant.get("norma_b_id"), ant.get("tipo_antinomia"), ant.get("prevalece_id"), ant.get("estado"), json.dumps(ant.get("criterios_aplicables", []), ensure_ascii=False), json.dumps(ant.get("materias", []), ensure_ascii=False), json.dumps(ant, ensure_ascii=False)))
-    for j in data.jurisprudencia:
-        cur.execute("INSERT INTO jurisprudencia VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (j["id"], j.get("organo"), j.get("expediente"), j.get("fecha_resolucion"), 1 if j.get("es_precedente_vinculante") else 0, j.get("efecto"), json.dumps(j.get("articulos_vinculados", []), ensure_ascii=False), json.dumps(j.get("materias", []), ensure_ascii=False), j.get("ratio_decidendi"), json.dumps(j, ensure_ascii=False)))
-        cur.execute("INSERT INTO jurisprudencia_fts VALUES (?, ?, ?, ?, ?)", (j["id"], j.get("organo") or "", j.get("expediente") or "", j.get("ratio_decidendi") or "", j.get("contenido_md") or ""))
-    for pl in data.proyectos_ley:
-        cur.execute("INSERT INTO proyectos_ley VALUES (?, ?, ?, ?, ?, ?, ?)", (pl["id"], pl.get("numero_pl"), pl.get("titulo"), pl.get("rango_propuesto"), pl.get("estado_tramite"), json.dumps(pl.get("materias", []), ensure_ascii=False), json.dumps(pl, ensure_ascii=False)))
-
-    counts = {
-        "materias": len(data.materias),
-        "normas": len(data.normas),
-        "articulos": len(data.articulos),
-        "aristas": len(data.aristas),
-        "antinomias": len(data.antinomias),
-        "jurisprudencia": len(data.jurisprudencia),
-        "proyectos_ley": len(data.proyectos_ley),
-    }
-    cur.execute("INSERT INTO meta VALUES (?, ?)", ("compiled_at_utc", datetime.now(timezone.utc).isoformat()))
-    cur.execute("INSERT INTO meta VALUES (?, ?)", ("counts_json", json.dumps(counts, ensure_ascii=False)))
-    conn.commit()
-    conn.close()
-    return counts
+    return poblar_db(db_path, {name: _load_table(name) for name in TABLAS_DATASET})

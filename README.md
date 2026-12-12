@@ -79,7 +79,19 @@ lexgraph mcp --db dist/lexgraph.db --proposals-dir proposals --transport streama
 
 **Herramientas de consulta (solo lectura):** `buscar_por_materia`, `buscar_texto`, `obtener_contexto_articulo`, `trazar_jerarquia`, `listar_antinomias`, `analizar_antinomia`, `evaluar_proyecto_ley`, `comparar_jurisdicciones`.
 
-**Herramientas de propuesta (staging seguro en `proposals/`):** `proponer_articulo`, `proponer_arista`, `proponer_antinomia`, `listar_propuestas`. Ningún agente modifica `vault/` directamente sin revisión humana (`lexgraph apply-proposal <id> --verify`).
+**Herramientas de escritura (v0.3, con revisión humana obligatoria):** `articulo_preparar`, `arista_preparar`, `antinomia_preparar`, `relaciones_preparar`, `wiki_preparar`, `observacion_preparar` → `confirmar_revision`. Los antiguos `proponer_*` siguen disponibles como alias deprecados y también exigen confirmación. Ningún agente modifica `vault/` sin revisión humana.
+
+## Novedades v0.3
+
+Diseño completo en [docs/ARQUITECTURA_V0.3.md](docs/ARQUITECTURA_V0.3.md); cómo aportar, en [CONTRIBUTING.md](CONTRIBUTING.md).
+
+- **Linaje (`linaje_id`):** una misma disposición se sigue a través de modificaciones y renumeraciones de TUO (ej. art. 248 del TUO 2019 = art. 230 del TUO 2026).
+- **Vigencia estricta:** el validador detecta versiones solapadas, referencias a versiones sustituidas y sentencias ancladas a textos posteriores a su fecha.
+- **Relaciones intra-norma:** el parser deriva al compilar remisiones, excepciones, definiciones y modulaciones (`EXCEPCIONA`, `MODULA_APLICACION`, …); no se persisten en `vault/` y se corrigen con supresiones.
+- **Flujo HITL en el MCP:** toda escritura es `*_preparar` → revisión humana → `confirmar_revision`, con `respuesta_observaciones` obligatoria. `tareas_para_agente` indica qué analizar con juicio.
+- **Observaciones humanas:** locales en `~/.lexgraph` por defecto; solo se publican vía propuesta y PR, con chequeo de confidencialidad.
+- **Wiki jurídica (opt-in):** páginas con secciones protegidas, citas literales validadas y `lexgraph wiki check`.
+- **Nuevos comandos CLI:** `wiki check`, `obs add|list|reindex|huerfanas`, `tareas`, `revisiones`.
 
 ## Contribuir
 

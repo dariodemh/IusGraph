@@ -1,0 +1,406 @@
+"""Herramientas de escritura (`*_preparar`) del MCP v0.3. Ninguna escribe: preparan una revisión HITL.
+
+El agente hace el trabajo previo (buscar en el SPIJ, clasificar relaciones, redactar la síntesis de la wiki);
+LexGraph valida lo verificable de forma determinista (IDs, vigencia, citas literales) y el humano confirma.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sqlite3
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+from .compiler import alcance_de_arista
+from .models import (
+    CANONICAL_ID_PATTERNS,
+    TIPOS_ARISTA_VALIDOS,
+    hash_contenido,
+    is_active_at_date,
+    normalizar_texto,
+    separar_notas_editoriales,
+)
+from .observaciones import LocalStore, chequear_confidencialidad, construir_observacion, inferir_target_tipo, validar_observacion
+from .proposals import proponer_antinomia, proponer_arista, proponer_articulo
+from .revisiones import Revisiones, hash_archivo
+from .spij_ingest import slugify
+from .wiki import componer_pagina, construir_esqueleto, extraer_citas_literales, verificar_cita_literal
+
+
+def _conn(db_path: Path) -> sqlite3.Connection:
+    c = sqlite3.connect(db_path)
+    c.row_factory = sqlite3.Row
+    return c
+
+
+def _articulo(db_path: Path, aid: str) -> dict[str, Any] | None:
+    c = _conn(db_path)
+    r = c.execute("SELECT payload_json FROM articulos WHERE id = ?", (aid,)).fetchone()
+    c.close()
+    return json.loads(r[0]) if r else None
+
+
+def _existe(db_path: Path, node_id: str) -> bool:
+    c = _conn(db_path)
+    for tabla in ("articulos", "normas", "jurisprudencia", "aristas", "antinomias", "wiki", "estructura", "materias"):
+        try:
+            if c.execute(f"SELECT 1 FROM {tabla} WHERE id = ?", (node_id,)).fetchone():
+                c.close()
+                return True
+        except sqlite3.OperationalError:
+            pass
+    try:
+        if c.execute("SELECT 1 FROM articulos WHERE linaje_id = ?", (node_id,)).fetchone():
+            c.close()
+            return True
+    except sqlite3.OperationalError:
+        pass
+    c.close()
+    return False
+
+
+def version_vigente_de(db_path: Path, aid: str) -> str | None:
+    """Si `aid` es una versión sustituida, devuelve la que rige hoy en su linaje."""
+    art = _articulo(db_path, aid)
+    if not art:
+        return None
+    hoy = date.today().isoformat()
+    if is_active_at_date(art.get("vigente_desde"), art.get("vigente_hasta"), hoy) and str(art.get("estado", "")).upper() not in {"SUSTITUIDO", "DEROGADO"}:
+        return None
+    c = _conn(db_path)
+    rows = c.execute("SELECT payload_json FROM articulos WHERE linaje_id = (SELECT linaje_id FROM articulos WHERE id = ?) ORDER BY vigente_desde DESC", (aid,)).fetchall()
+    c.close()
+    for r in rows:
+        v = json.loads(r[0])
+        if v["id"] != aid and is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), hoy):
+            return v["id"]
+    return None
+
+
+def verificar_ancla(db_path: Path, ancla_texto: str | None, ancla_en: str | None, origen_id: str, destino_id: str) -> str | None:
+    """Devuelve un error si el ancla no aparece literalmente en el texto oficial del extremo indicado."""
+    if not ancla_texto or ancla_en in (None, "ninguna"):
+        return None
+    nodo = origen_id if ancla_en == "origen" else destino_id
+    art = _articulo(db_path, nodo)
+    if art is None:
+        return None
+    normativo, _ = separar_notas_editoriales(art.get("contenido_md") or "")
+    if normalizar_texto(ancla_texto) not in normalizar_texto(normativo):
+        return f"ancla_texto no aparece literalmente en el texto oficial de {nodo} (anti-alucinación). Copia el fragmento exacto."
+    return None
+
+
+# ----------------------------------------------------------------------------------------------------------------
+def articulo_preparar(db_path: Path, rev: Revisiones, **kw: Any) -> dict[str, Any]:
+    res = proponer_articulo(db_path, rev.proposals_dir, persistir=False, **kw)
+    if not res.get("aceptada"):
+        return res
+    reg = res["registro"]
+    puntos = [{"ref": kw["articulo_id"], "pregunta": a, "nivel_confianza": "parser"} for a in res.get("advertencias", [])]
+    if reg["entidad"].get("requiere_cotejo"):
+        puntos.insert(0, {"ref": kw["articulo_id"], "nivel_confianza": "llm",
+                          "pregunta": f"El texto llegó vía {reg['entidad']['origen_texto']}: ¿coincide con la fuente oficial ({kw.get('fuente_oficial')}, {kw.get('id_fuente') or 's/id'})? "
+                                      "¿Es la versión VIGENTE (no derogada, sin TUO o modificación posterior)?"})
+    return rev.preparar(
+        proceso="articulo", resumen=f"Propuesta de versión {kw['articulo_id']} (staging en proposals/).",
+        acciones=[{"tipo": "propuesta", "registro": reg}],
+        cambios=[{"op": "crear_propuesta", "id": reg["proposal_id"], "entidad": {k: v for k, v in reg["entidad"].items() if k != "contenido_md"}}],
+        puntos_de_revision=puntos, objetos=[kw["articulo_id"]],
+    )
+
+
+def arista_preparar(db_path: Path, rev: Revisiones, *, ancla_texto: str | None = None, ancla_en: str | None = None, **kw: Any) -> dict[str, Any]:
+    error = verificar_ancla(db_path, ancla_texto, ancla_en, kw["origen_id"], kw["destino_id"])
+    if error:
+        return {"aceptada": False, "errores": [error]}
+    puntos = []
+    for extremo in (kw["origen_id"], kw["destino_id"]):
+        vv = version_vigente_de(db_path, extremo)
+        if vv:
+            puntos.append({"ref": extremo, "nivel_confianza": "parser",
+                           "pregunta": f"{extremo} ya no rige (hoy rige {vv}). ¿La relación es histórica (vigencia_historica) o debe apuntar a la versión vigente?"})
+    extra = {"ancla_texto": ancla_texto, "ancla_en": ancla_en, "alcance": alcance_de_arista(kw["origen_id"], kw["destino_id"]),
+             "vigencia_historica": True if kw.pop("vigencia_historica", False) else None}
+    res = proponer_arista(db_path, rev.proposals_dir, persistir=False, extra=extra, **kw)
+    if not res.get("aceptada"):
+        return res
+    reg = res["registro"]
+    return rev.preparar(
+        proceso="arista", resumen=f"Arista {kw['tipo']}: {kw['origen_id']} → {kw['destino_id']} (nivel llm).",
+        acciones=[{"tipo": "propuesta", "registro": reg}],
+        cambios=[{"op": "crear_propuesta", "entidad": reg["entidad"]}],
+        puntos_de_revision=puntos + [{"ref": kw["arista_id"], "pregunta": a, "nivel_confianza": "parser"} for a in res.get("advertencias", [])],
+        objetos=[kw["arista_id"], kw["origen_id"], kw["destino_id"]],
+    )
+
+
+def antinomia_preparar(db_path: Path, rev: Revisiones, **kw: Any) -> dict[str, Any]:
+    errores = []
+    for k in ("norma_a_id", "norma_b_id"):
+        vv = version_vigente_de(db_path, kw[k])
+        if vv and kw.get("estado", "en_debate") != "resuelta":
+            errores.append(f"{k}='{kw[k]}' es una versión que ya no rige (hoy rige '{vv}'). Un análisis vigente debe citar el texto vigente.")
+    if re.search(r"\*\*\s*Norma\s+[AB]\b", kw.get("analisis_md", "")):
+        errores.append("En analisis_md nombra cada norma por su nombre real (p. ej. 'Ley General del Sistema Financiero, art. 361'), no 'Norma A/B'.")
+    if errores:
+        return {"aceptada": False, "errores": errores}
+    res = proponer_antinomia(db_path, rev.proposals_dir, persistir=False, **kw)
+    if not res.get("aceptada"):
+        return res
+    reg = res["registro"]
+    return rev.preparar(
+        proceso="antinomia", resumen=f"Antinomia {kw['antinomia_id']}: {kw['titulo']}",
+        acciones=[{"tipo": "propuesta", "registro": reg}],
+        cambios=[{"op": "crear_propuesta", "entidad": {k: v for k, v in reg["entidad"].items() if k != "contenido_md"}}],
+        puntos_de_revision=[{"ref": kw["antinomia_id"], "nivel_confianza": "llm",
+                             "pregunta": "¿El criterio derrotable propuesto refleja cómo lo resuelven en la práctica el regulador y los tribunales?"}],
+        objetos=[kw["antinomia_id"], kw["norma_a_id"], kw["norma_b_id"]],
+    )
+
+
+# ----------------------------------------------------------------------------------------------------------------
+def relaciones_preparar(
+    db_path: Path,
+    rev: Revisiones,
+    *,
+    candidatas: list[dict[str, Any]] | None = None,
+    reclasificaciones: list[dict[str, Any]] | None = None,
+    supresiones: list[dict[str, Any]] | None = None,
+    destino: str = "proposals",
+    propuesto_por: str = "agente-mcp",
+) -> dict[str, Any]:
+    """El agente propone relaciones (incluidas implícitas), reclasifica las del parser o suprime falsos positivos."""
+    errores: list[str] = []
+    entradas: list[dict[str, Any]] = []
+    puntos: list[dict[str, Any]] = []
+    c = _conn(db_path)
+
+    def _arista_llm(o: str, d: str, tipo: str, item: dict[str, Any]) -> dict[str, Any]:
+        h = hashlib.sha1(f"{o}|{d}|{tipo}|{normalizar_texto(item.get('ancla_texto') or '')}".encode()).hexdigest()[:10]
+        return {
+            "id": f"arista/agente/{h}", "origen_id": o, "destino_id": d, "tipo": tipo,
+            "subtipo": item.get("subtipo"), "fuerza": item.get("fuerza"), "ancla_en": item.get("ancla_en", "ninguna"),
+            "ancla_texto": item.get("ancla_texto"), "nivel_confianza": "llm", "propuesto_por": propuesto_por,
+            "justificacion": item.get("justificacion", ""), "alcance_declarado": alcance_de_arista(o, d),
+            **({"vigencia_historica": True} if item.get("vigencia_historica") else {}),
+        }
+
+    for i, cand in enumerate(candidatas or []):
+        o, d, tipo = cand.get("origen_id"), cand.get("destino_id"), cand.get("tipo")
+        if tipo not in TIPOS_ARISTA_VALIDOS:
+            errores.append(f"candidatas[{i}]: tipo inválido '{tipo}'.")
+            continue
+        for x in (o, d):
+            if not x or not _existe(db_path, x):
+                errores.append(f"candidatas[{i}]: nodo inexistente '{x}'.")
+        if not cand.get("justificacion"):
+            errores.append(f"candidatas[{i}]: falta justificacion.")
+        err = verificar_ancla(db_path, cand.get("ancla_texto"), cand.get("ancla_en"), o, d)
+        if err:
+            errores.append(f"candidatas[{i}]: {err}")
+        if cand.get("ancla_en", "ninguna") == "ninguna":
+            puntos.append({"ref": f"{o} → {d}", "nivel_confianza": "llm",
+                           "pregunta": f"Relación implícita ({tipo}) sin texto que la ancle: ¿la compartes? Justificación del agente: {cand.get('justificacion', '')[:200]}"})
+        entradas.append(_arista_llm(o, d, tipo, cand))
+
+    for i, rc in enumerate(reclasificaciones or []):
+        r = c.execute("SELECT * FROM aristas WHERE id = ?", (rc.get("arista_id"),)).fetchone()
+        if not r or not r["derivada"]:
+            errores.append(f"reclasificaciones[{i}]: '{rc.get('arista_id')}' no es una arista derivada existente.")
+            continue
+        if rc.get("tipo") not in TIPOS_ARISTA_VALIDOS:
+            errores.append(f"reclasificaciones[{i}]: tipo inválido '{rc.get('tipo')}'.")
+            continue
+        o, d = r["origen_id"], r["destino_id"]
+        if rc.get("invertir"):
+            o, d = d, o
+        nueva = _arista_llm(o, d, rc["tipo"], {**rc, "ancla_texto": r["ancla_texto"], "ancla_en": rc.get("ancla_en") or r["ancla_en"]})
+        entradas.append(nueva)
+        entradas.append({"id": r["id"], "estado": "suprimida", "motivo_supresion": f"Reclasificada por el agente como {rc['tipo']} ({nueva['id']}): {rc.get('justificacion', '')}"[:300]})
+        puntos.append({"ref": r["id"], "nivel_confianza": "llm",
+                       "pregunta": f"El parser la marcó {r['tipo']}; el agente propone {rc['tipo']}. Ancla: «{(r['ancla_texto'] or '')[-160:]}». ¿De acuerdo?"})
+
+    for i, sp in enumerate(supresiones or []):
+        r = c.execute("SELECT derivada FROM aristas WHERE id = ?", (sp.get("arista_id"),)).fetchone()
+        if not r or not r["derivada"]:
+            errores.append(f"supresiones[{i}]: '{sp.get('arista_id')}' no es una arista derivada existente.")
+            continue
+        if not sp.get("motivo"):
+            errores.append(f"supresiones[{i}]: falta motivo.")
+        entradas.append({"id": sp["arista_id"], "estado": "suprimida", "motivo_supresion": sp.get("motivo", "")})
+    c.close()
+    if errores:
+        return {"aceptada": False, "errores": errores}
+    if not entradas:
+        return {"aceptada": False, "errores": ["No hay candidatas, reclasificaciones ni supresiones."]}
+
+    acciones: list[dict[str, Any]] = []
+    por_norma: dict[str, list[dict[str, Any]]] = {}
+    for e in entradas:
+        ref = e.get("origen_id") or next((r for r in [e["id"]]), "")
+        if e.get("estado") == "suprimida":
+            ref = e["id"]
+            c2 = _conn(db_path)
+            row = c2.execute("SELECT origen_id FROM aristas WHERE id = ?", (e["id"],)).fetchone()
+            c2.close()
+            ref = row[0] if row else ref
+        norma = str(ref).split("/art/")[0]
+        por_norma.setdefault(norma, []).append(e)
+    for norma, ents in por_norma.items():
+        intra = [x for x in ents if x.get("estado") == "suprimida" or x.get("alcance_declarado") == "intra_norma"]
+        otras = [x for x in ents if x not in intra]
+        if intra:
+            acciones.append({"tipo": "lote_aristas", "ruta": f"aristas/intra/{slugify(norma)}.md", "entradas": intra, "alcance": "intra_norma", "norma_id": norma})
+        if otras:
+            acciones.append({"tipo": "lote_aristas", "ruta": "aristas/aristas-agente.md", "entradas": otras})
+    if destino != "vault":
+        puntos.append({"ref": "destino", "nivel_confianza": "parser",
+                       "pregunta": "Se guardará en proposals/ para revisión por PR. Si eres mantenedor y quieres escribir directo en vault/, prepara con destino='vault'."})
+    salida = rev.preparar(
+        proceso="relaciones", resumen=f"{len(entradas)} cambios en relaciones ({sum(1 for e in entradas if e.get('estado') == 'suprimida')} supresiones).",
+        acciones=acciones if destino == "vault" else [{"tipo": "propuesta", "registro": {
+            "proposal_id": f"prop-relaciones-{hashlib.sha1(json.dumps(entradas, sort_keys=True, default=str).encode()).hexdigest()[:12]}",
+            "tipo_propuesta": "lote_aristas", "estado": "pendiente", "propuesto_por": propuesto_por, "acciones": acciones}}],
+        cambios=[{"op": "lote_aristas", "ruta": a["ruta"], "entradas": a["entradas"]} for a in acciones],
+        puntos_de_revision=puntos, objetos=[e["id"] for e in entradas],
+    )
+    return salida
+
+
+# ----------------------------------------------------------------------------------------------------------------
+def wiki_preparar(
+    db_path: Path,
+    rev: Revisiones,
+    *,
+    slug: str,
+    titulo: str | None = None,
+    consulta: str | None = None,
+    materias: list[str] | None = None,
+    articulos_ids: list[str] | None = None,
+    jurisdicciones: list[str] | None = None,
+    fecha_corte: str | None = None,
+    sintesis: dict[str, str] | None = None,
+    alias_consulta: list[str] | None = None,
+) -> dict[str, Any]:
+    slug = slugify(slug)
+    if not CANONICAL_ID_PATTERNS["wiki"].match(f"wiki/{slug}"):
+        return {"aceptada": False, "errores": [f"slug inválido '{slug}'."]}
+    errores = []
+    for sid, texto in (sintesis or {}).items():
+        if re.search(r"\*\*\s*Norma\s+[AB]\b", texto):
+            errores.append(f"sintesis['{sid}']: nombra las normas por su nombre real, no 'Norma A/B'.")
+        for cid, cita in extraer_citas_literales(texto):
+            art = _articulo(db_path, cid)
+            if art is None:
+                errores.append(f"sintesis['{sid}']: cita literal a artículo inexistente '{cid}'.")
+            elif not verificar_cita_literal(cita, art.get("contenido_md") or ""):
+                errores.append(f"sintesis['{sid}']: la cita atribuida a {cid} no es literal. Usa el texto exacto o quita el bloque [!cita].")
+            elif version_vigente_de(db_path, cid):
+                errores.append(f"sintesis['{sid}']: {cid} ya no rige (hoy rige {version_vigente_de(db_path, cid)}).")
+    if errores:
+        return {"aceptada": False, "errores": errores}
+
+    esq = construir_esqueleto(db_path, materias=materias, consulta=consulta or titulo, jurisdicciones=jurisdicciones,
+                              fecha_corte=fecha_corte, articulos_ids=articulos_ids)
+    ruta = f"wiki/{slug}.md"
+    destino = rev.vault_dir / ruta
+    existente = destino.read_text(encoding="utf-8") if destino.exists() else None
+    deps_previas = set(esq["articulos"]) | set(esq["normas"])
+    hashes = {}
+    for aid in esq["articulos"]:
+        art = _articulo(db_path, aid)
+        if art:
+            hashes[aid] = hash_contenido(art.get("contenido_md") or "")
+    pagina = componer_pagina(
+        slug=slug, titulo=titulo or (consulta or slug).strip().capitalize(), secciones=esq["secciones"], sintesis=sintesis,
+        existente=existente, hashes_dependencias=hashes,
+        meta_extra={"fecha_corte": esq["fecha_corte"], "jurisdicciones": jurisdicciones or [], "materias": materias or [],
+                    "alias_consulta": alias_consulta or ([consulta] if consulta else [])},
+    )
+    puntos = []
+    if not (sintesis or {}).get("sintesis"):
+        puntos.append({"ref": "sintesis", "nivel_confianza": "parser",
+                       "pregunta": "La página no trae síntesis. ¿Quieres que el agente la redacte antes de guardar?"})
+    else:
+        puntos.append({"ref": "sintesis", "nivel_confianza": "llm",
+                       "pregunta": "Revisa la síntesis del agente: ¿interpreta correctamente el marco normativo? ¿falta algún matiz de práctica?"})
+    for cf in pagina["conflictos"]:
+        puntos.append({"ref": cf["seccion"], "nivel_confianza": "parser",
+                       "pregunta": f"La sección '{cf['seccion']}' fue editada a mano: se conserva tu versión. ¿Quieres reemplazarla por la regenerada?"})
+    vacios = [d for d in deps_previas if not d]
+    return rev.preparar(
+        proceso="wiki", resumen=f"{'Actualizar' if existente else 'Crear'} {ruta}: {len(esq['articulos'])} artículos, {len(esq['jurisprudencia'])} sentencias.",
+        acciones=[{"tipo": "archivo_vault", "ruta": ruta, "contenido": pagina["contenido"], "base_contenido_hash": hash_archivo(destino)}],
+        cambios=[{"op": "actualizar" if existente else "crear", "ruta": f"vault/{ruta}", "dependencias": pagina["dependencias"], "vista_previa": pagina["contenido"][:6000]}],
+        puntos_de_revision=puntos, objetos=[f"wiki/{slug}"],
+        extra={"observaciones_sugeridas": [
+            {"target_id": f"wiki/{slug}", "tipo": "nota_personal", "texto_usuario": t.strip(), "nota": "Texto que escribiste dentro del bloque de observaciones; se conservará como observación."}
+            for t in pagina["capturas_observaciones"] if t.strip()
+        ], "vacios": vacios},
+    )
+
+
+# ----------------------------------------------------------------------------------------------------------------
+def observacion_preparar(
+    db_path: Path,
+    rev: Revisiones,
+    *,
+    target_id: str,
+    tipo: str,
+    texto_usuario: str,
+    visibilidad: str = "local",
+    autor: str | None = None,
+    fragmento: str | None = None,
+    ambito_desde: str | None = None,
+    ambito_hasta: str | None = None,
+    fuentes: list[str] | None = None,
+    etiquetas: list[str] | None = None,
+    accion_solicitada: dict[str, Any] | None = None,
+    resumen_llm: str | None = None,
+) -> dict[str, Any]:
+    puntos = []
+    if not _existe(db_path, target_id):
+        puntos.append({"ref": target_id, "nivel_confianza": "parser", "pregunta": f"'{target_id}' no existe en el grafo compilado. ¿Es correcto el destino de la observación?"})
+    linaje, h = None, None
+    art = _articulo(db_path, target_id) if inferir_target_tipo(target_id) == "articulo" else None
+    if art:
+        linaje, h = art.get("linaje_id"), hash_contenido(art.get("contenido_md") or "")
+    rec = construir_observacion(target_id=target_id, tipo=tipo, texto_usuario=texto_usuario, autor=autor, visibilidad=visibilidad,
+                                linaje_id=linaje, target_hash=h, target_fragmento=fragmento, ambito_desde=ambito_desde,
+                                ambito_hasta=ambito_hasta, fuentes=fuentes, etiquetas=etiquetas, accion_solicitada=accion_solicitada,
+                                resumen_llm=resumen_llm)
+    errores = validar_observacion(rec)
+    if errores:
+        return {"aceptada": False, "errores": errores}
+    if visibilidad == "publica":
+        for hz in chequear_confidencialidad(texto_usuario):
+            puntos.append({"ref": "confidencialidad", "nivel_confianza": "parser",
+                           "pregunta": f"La observación pública contiene un posible dato confidencial ({hz['tipo']}: «{hz['fragmento']}»). ¿Seguro que quieres publicarlo?"})
+    return rev.preparar(
+        proceso="observacion", resumen=f"Observación {tipo} ({visibilidad}) sobre {target_id}.",
+        acciones=[{"tipo": "observacion", "registro": rec}],
+        cambios=[{"op": "crear_observacion", "registro": rec}], puntos_de_revision=puntos, objetos=[target_id],
+    )
+
+
+def observacion_publicar_preparar(db_path: Path, rev: Revisiones, *, obs_id: str, store: LocalStore | None = None) -> dict[str, Any]:
+    store = store or rev.store
+    obs = next((o for o in store.listar(solo_vigentes=False) if o["id"] == obs_id), None)
+    if not obs:
+        return {"aceptada": False, "errores": [f"Observación local '{obs_id}' no encontrada."]}
+    publica = construir_observacion(
+        target_id=obs["target_id"], tipo=obs["tipo"], texto_usuario=obs["contenido_md"], autor=obs.get("autor"), visibilidad="publica",
+        origen="usuario_local", linaje_id=obs.get("linaje_id"), target_hash=obs.get("target_hash"), target_fragmento=obs.get("target_fragmento"),
+        fuentes=obs.get("fuentes"), etiquetas=obs.get("etiquetas"), accion_solicitada=obs.get("accion_solicitada"),
+    )
+    publica["deriva_de"] = obs_id
+    puntos = [{"ref": "confidencialidad", "nivel_confianza": "parser",
+               "pregunta": f"Posible dato confidencial ({hz['tipo']}: «{hz['fragmento']}»). ¿Lo publicas igual?"} for hz in chequear_confidencialidad(obs["contenido_md"])]
+    puntos.insert(0, {"ref": obs_id, "nivel_confianza": "parser", "pregunta": "Se publicará vía proposals/ (PR comunitario) con tu alias como autor. ¿Confirmas?"})
+    return rev.preparar(proceso="observacion_publicar", resumen=f"Publicar {obs_id} como observación pública.",
+                        acciones=[{"tipo": "observacion", "registro": publica}], cambios=[{"op": "crear_propuesta_observacion", "registro": publica}],
+                        puntos_de_revision=puntos, objetos=[obs["target_id"]])

@@ -1,0 +1,275 @@
+"""Protocolo Human-in-the-Loop (pilar 4, transversal): `*_preparar` -> el humano revisa -> `confirmar_revision`.
+
+Nada se escribe en `vault/` ni en `proposals/` durante `preparar`. La revisión preparada guarda las ACCIONES
+a ejecutar; `confirmar_revision` las ejecuta solo si llega `respuesta_observaciones` explícita del humano.
+
+- `sin_observaciones`  : el humano revisó y no tiene nada que agregar (lista de observaciones vacía).
+- `con_observaciones`  : el humano aportó observaciones (lista no vacía). Se guardan ANTES de aplicar los cambios.
+- `diferido`           : no hubo revisión ahora. Los cambios van a `proposals/` (nunca a `vault/`) y la revisión
+                         queda listada en `listar_revisiones_pendientes`.
+"""
+
+from __future__ import annotations
+
+import json
+import secrets
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+from .observaciones import LocalStore, construir_observacion, validar_observacion
+
+PREGUNTA_OBSERVACIONES = (
+    "Antes de guardar: ¿tienes observaciones sobre lo que se acaba de procesar? Por ejemplo, errores de "
+    "interpretación, la práctica real del regulador o del juez, criterios no escritos, advertencias de "
+    "aplicación o correcciones al grafo. Responde 'sin observaciones' si no tienes ninguna."
+)
+INSTRUCCION_CLIENTE = (
+    "MOSTRAR al usuario el resumen, los cambios y los puntos_de_revision. PREGUNTARLE literalmente "
+    "`pregunta_observaciones`. No llamar `confirmar_revision` sin su respuesta. Registrar sus observaciones con SUS "
+    "palabras (texto_usuario); si las resumes, hazlo en `resumen_llm`, nunca en lugar del texto original."
+)
+RESPUESTAS = {"con_observaciones", "sin_observaciones", "diferido"}
+DECISIONES = {"aprobar", "aprobar_con_cambios", "rechazar", "diferir"}
+TTL_HORAS = 72
+
+
+def _ahora() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class Revisiones:
+    def __init__(self, vault_dir: Path, proposals_dir: Path, store: LocalStore | None = None):
+        self.vault_dir = Path(vault_dir)
+        self.proposals_dir = Path(proposals_dir)
+        self.store = store or LocalStore()
+
+    # ----------------------------------------------------------------------------------------------------------
+    def preparar(
+        self,
+        *,
+        proceso: str,
+        resumen: str,
+        acciones: list[dict[str, Any]],
+        cambios: list[dict[str, Any]] | None = None,
+        puntos_de_revision: list[dict[str, Any]] | None = None,
+        objetos: list[str] | None = None,
+        extra: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        rid = f"rev-{_ahora().strftime('%Y%m%dT%H%M%SZ')}-{secrets.token_hex(3)}"
+        registro = {
+            "id": rid,
+            "proceso": proceso,
+            "resumen": resumen,
+            "preparado_en": _ahora().isoformat(timespec="seconds"),
+            "expira_en": (_ahora() + timedelta(hours=TTL_HORAS)).isoformat(timespec="seconds"),
+            "acciones": acciones,
+            "cambios": cambios or [],
+            "puntos_de_revision": (puntos_de_revision or [])[:5],  # pocas preguntas concretas > muchas genéricas
+            "objetos": objetos or [],
+        }
+        self.store.pendientes_dir.mkdir(parents=True, exist_ok=True)
+        (self.store.pendientes_dir / f"{rid}.json").write_text(json.dumps(registro, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+        salida = {k: v for k, v in registro.items() if k != "acciones"}
+        salida.update(
+            {
+                "revision_id": rid,
+                "pregunta_observaciones": PREGUNTA_OBSERVACIONES,
+                "instruccion_cliente": INSTRUCCION_CLIENTE,
+                "siguiente_paso": "confirmar_revision(revision_id, decision, respuesta_observaciones, observaciones=[...])",
+            }
+        )
+        salida.update(extra or {})
+        return salida
+
+    def pendientes(self) -> list[dict[str, Any]]:
+        out = []
+        if self.store.pendientes_dir.exists():
+            for p in sorted(self.store.pendientes_dir.glob("rev-*.json")):
+                r = json.loads(p.read_text(encoding="utf-8"))
+                out.append({k: r.get(k) for k in ("id", "proceso", "resumen", "preparado_en", "expira_en", "objetos")})
+        diferidas = [
+            {"id": r["id"], "proceso": r["proceso"], "confirmado_en": r["confirmado_en"], "estado": "diferido"}
+            for r in self.store.listar_revisiones(respuesta="diferido")
+        ]
+        return out + diferidas
+
+    # ----------------------------------------------------------------------------------------------------------
+    def confirmar(
+        self,
+        revision_id: str,
+        decision: str,
+        respuesta_observaciones: str | None,
+        observaciones: list[dict[str, Any]] | None = None,
+        cambios_solicitados: str | None = None,
+        revisor: str | None = None,
+        canal: str = "mcp_dos_pasos",
+    ) -> dict[str, Any]:
+        observaciones = observaciones or []
+        path = self.store.pendientes_dir / f"{revision_id}.json"
+        if not path.exists():
+            return {"ok": False, "error": f"Revisión '{revision_id}' inexistente o ya confirmada. Vuelve a llamar al *_preparar correspondiente."}
+        rev = json.loads(path.read_text(encoding="utf-8"))
+        if datetime.fromisoformat(rev["expira_en"]) < _ahora():
+            path.unlink()
+            return {"ok": False, "error": "La revisión expiró; vuelve a prepararla (el grafo pudo cambiar)."}
+
+        errores: list[str] = []
+        if decision not in DECISIONES:
+            errores.append(f"decision inválida '{decision}' (válidas: {sorted(DECISIONES)}).")
+        if respuesta_observaciones not in RESPUESTAS:
+            errores.append(
+                "Falta `respuesta_observaciones` (con_observaciones | sin_observaciones | diferido). "
+                "Debes PREGUNTAR al usuario si tiene observaciones antes de confirmar."
+            )
+        if respuesta_observaciones == "con_observaciones" and not observaciones:
+            errores.append("respuesta_observaciones='con_observaciones' requiere al menos una observación.")
+        if respuesta_observaciones == "sin_observaciones" and observaciones:
+            errores.append("respuesta_observaciones='sin_observaciones' no admite observaciones; usa 'con_observaciones'.")
+        if decision == "diferir" and respuesta_observaciones != "diferido":
+            errores.append("decision='diferir' requiere respuesta_observaciones='diferido'.")
+        construidas: list[dict[str, Any]] = []
+        for i, o in enumerate(observaciones):
+            texto = str(o.get("texto_usuario") or "").strip()
+            if not texto:
+                errores.append(f"observaciones[{i}]: falta texto_usuario (las palabras literales del usuario).")
+                continue
+            rec = construir_observacion(
+                target_id=o.get("target_id") or (rev.get("objetos") or [revision_id])[0],
+                tipo=o.get("tipo", "nota_personal"),
+                texto_usuario=texto,
+                autor=o.get("autor") or revisor,
+                visibilidad=o.get("visibilidad", "local"),
+                linaje_id=o.get("linaje_id"),
+                target_hash=o.get("target_hash"),
+                target_fragmento=o.get("fragmento"),
+                ambito_desde=o.get("ambito_desde"),
+                ambito_hasta=o.get("ambito_hasta"),
+                fuentes=o.get("fuentes"),
+                etiquetas=o.get("etiquetas"),
+                accion_solicitada=o.get("accion_solicitada"),
+                proceso_id=revision_id,
+                resumen_llm=o.get("resumen_llm"),
+            )
+            errores += validar_observacion(rec)
+            construidas.append(rec)
+        if errores:
+            return {"ok": False, "errores": errores, "revision_id": revision_id}
+
+        if decision == "aprobar_con_cambios":
+            return {
+                "ok": False,
+                "revision_id": revision_id,
+                "accion_requerida": "Incorpora los cambios solicitados y vuelve a llamar al *_preparar; esta revisión sigue pendiente.",
+                "cambios_solicitados": cambios_solicitados,
+            }
+
+        # 1) Observaciones primero (nunca se pierden aunque falle lo demás)
+        creadas, propuestas = [], []
+        for rec in construidas:
+            if rec["visibilidad"] == "publica":
+                propuestas.append(self._escribir_propuesta_observacion(rec))
+            else:
+                self.store.agregar(rec)
+            creadas.append(rec["id"])
+            if rec["tipo"] == "correccion_grafo" and (rec.get("accion_solicitada") or {}).get("op") == "suprimir_arista":
+                propuestas.append(self._propuesta_supresion(rec))
+
+        # 2) Acciones
+        escritos: list[str] = []
+        if decision == "aprobar":
+            for acc in rev["acciones"]:
+                escritos.append(self._ejecutar(acc, solo_proposals=respuesta_observaciones == "diferido"))
+        elif decision == "diferir":
+            for acc in rev["acciones"]:
+                escritos.append(self._ejecutar(acc, solo_proposals=True))
+
+        resultado = {"archivos_escritos": escritos, "observaciones_creadas": creadas, "propuestas_creadas": propuestas}
+        self.store.registrar_revision(
+            {
+                "id": revision_id,
+                "proceso": rev["proceso"],
+                "objetos": rev.get("objetos"),
+                "preparado_en": rev["preparado_en"],
+                "confirmado_en": _ahora().isoformat(timespec="seconds"),
+                "revisor": revisor,
+                "decision": decision,
+                "respuesta_observaciones": respuesta_observaciones,
+                "observaciones": creadas,
+                "canal": canal,
+                "resultado": resultado,
+            }
+        )
+        path.unlink()
+        return {"ok": True, "revision_id": revision_id, "decision": decision, **resultado,
+                "nota": "Recompila (lexgraph compile) para que los cambios del vault se reflejen en lexgraph.db." if escritos else None}
+
+    # ----------------------------------------------------------------------------------------------------------
+    def _escribir_json(self, nombre: str, payload: dict[str, Any]) -> str:
+        self.proposals_dir.mkdir(parents=True, exist_ok=True)
+        p = self.proposals_dir / f"{nombre}.json"
+        p.write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
+        return str(p)
+
+    def _escribir_propuesta_observacion(self, rec: dict[str, Any]) -> str:
+        pid = f"prop-observacion-{_ahora().strftime('%Y%m%dT%H%M%SZ')}-{secrets.token_hex(4)}"
+        rec["proposal_id"] = pid
+        rec["origen"] = "propuesta_comunitaria" if rec.get("origen") != "usuario_local" else "usuario_local"
+        return self._escribir_json(pid, {
+            "proposal_id": pid, "tipo_propuesta": "observacion", "estado": "pendiente",
+            "timestamp_utc": _ahora().isoformat(), "propuesto_por": rec["autor"],
+            "nivel_confianza_asignado": "observacion_humana", "entidad": rec,
+        })
+
+    def _propuesta_supresion(self, obs: dict[str, Any]) -> str:
+        acc = obs["accion_solicitada"]
+        pid = f"prop-supresion-{_ahora().strftime('%Y%m%dT%H%M%SZ')}-{secrets.token_hex(4)}"
+        return self._escribir_json(pid, {
+            "proposal_id": pid, "tipo_propuesta": "supresion", "estado": "pendiente",
+            "timestamp_utc": _ahora().isoformat(), "propuesto_por": obs["autor"],
+            "entidad": {"id": acc.get("arista_id"), "estado": "suprimida",
+                        "motivo_supresion": obs["contenido_md"][:300], "observacion_id": obs["id"]},
+        })
+
+    def _ejecutar(self, acc: dict[str, Any], solo_proposals: bool) -> str:
+        tipo = acc["tipo"]
+        if tipo == "propuesta":
+            reg = acc["registro"]
+            return self._escribir_json(reg["proposal_id"], reg)
+        if tipo == "archivo_vault":
+            if solo_proposals:
+                destino = self.proposals_dir / "vault" / acc["ruta"]
+            else:
+                destino = self.vault_dir / acc["ruta"]
+                actual = destino.read_text(encoding="utf-8") if destino.exists() else None
+                if acc.get("base_contenido_hash") is not None and _h(actual) != acc["base_contenido_hash"]:
+                    destino = self.proposals_dir / "vault" / (acc["ruta"] + ".conflicto")
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            destino.write_text(acc["contenido"], encoding="utf-8")
+            return str(destino)
+        if tipo == "lote_aristas":
+            from .proposals import fusionar_lote
+
+            if solo_proposals:
+                return self._escribir_json(
+                    f"prop-lote-{_ahora().strftime('%Y%m%dT%H%M%SZ')}-{secrets.token_hex(4)}",
+                    {"tipo_propuesta": "lote_aristas", "estado": "pendiente", "ruta": acc["ruta"], "entradas": acc["entradas"],
+                     "alcance": acc.get("alcance"), "norma_id": acc.get("norma_id")},
+                )
+            return str(fusionar_lote(self.vault_dir / acc["ruta"], acc["entradas"], acc.get("alcance"), acc.get("norma_id")))
+        if tipo == "observacion":
+            rec = dict(acc["registro"])
+            if rec.get("visibilidad") == "publica" or solo_proposals:
+                return self._escribir_propuesta_observacion(rec)
+            return str(self.store.agregar(rec))
+        raise ValueError(f"Acción desconocida: {tipo}")
+
+
+def _h(texto: str | None) -> str:
+    import hashlib
+
+    return "" if texto is None else hashlib.sha256(texto.encode("utf-8")).hexdigest()
+
+
+def hash_archivo(path: Path) -> str:
+    return _h(path.read_text(encoding="utf-8") if path.exists() else None)

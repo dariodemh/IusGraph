@@ -1,0 +1,440 @@
+"""Lexer + resolver de referencias a artículos. Produce aristas derivadas (`nivel_confianza: parser`).
+
+Reglas de resolución temporal: una referencia se resuelve contra la numeración de la VERSIÓN que la contiene
+(fecha = `vigente_desde` del artículo origen), nunca contra la numeración vigente al consultar. Así el art. 247.2
+del TUO 2019 ("artículo 248") y el art. 229.2 del TUO 2026 ("artículo 230") apuntan cada uno a su par correcto.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from dataclasses import dataclass, field
+from typing import Any, Iterable
+
+from ..models import (
+    infer_jurisdiccion,
+    is_active_at_date,
+    linaje_de,
+    normalizar_texto,
+    separar_notas_editoriales,
+)
+from .definiciones import extraer_definiciones, normalizar_termino
+from .gramatica import (
+    BLOQUE_CITADO_RE,
+    CITA_NORMA_LAXA_RE,
+    CONTENEDOR_CONST_RE,
+    CONTENEDOR_EXTERNO_RE,
+    CONTENEDOR_GENERICO_RE,
+    CONTENEDOR_PRESENTE_RE,
+    CONTENEDOR_TP_RE,
+    DEIXIS_PLURAL_RE,
+    DEIXIS_SINGULAR_RE,
+    DELIMITA_AMBITO_RE,
+    DISPOSICION_RE,
+    ESTRUCTURA_RE,
+    INTRO_BLOQUE_RE,
+    LEXICON,
+    LEXICON_DEBIL,
+    NUMERAL_DECIMAL_RE,
+    Gramatica,
+    expandir_lista,
+    gramatica_para,
+    regex_articulos,
+    regex_fragmentos_previos,
+    slug_disposicion,
+)
+
+PARSER_VERSION = "intra-0.1.0"
+DISTANCIA_MAX_MARCADOR = 90  # caracteres entre el fin del marcador léxico y la referencia
+
+CONSTITUCIONES = {"pe": "pe/const/1993", "co": "co/const/1991"}
+_ROMANOS = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
+
+
+def _romano_a_int(s: str) -> int:
+    total, prev = 0, 0
+    for ch in reversed(s.lower()):
+        v = _ROMANOS.get(ch, 0)
+        total = total - v if v < prev else total + v
+        prev = max(prev, v)
+    return total
+
+
+def _slug(numero: str) -> str:
+    from ..spij_ingest import slugify
+
+    return slugify(numero.replace("°", "").replace("º", ""))
+
+
+def _orden_natural(slug: str) -> tuple:
+    if re.fullmatch(r"[ivxlc]+", slug):
+        return (0, _romano_a_int(slug), "")
+    if slug.startswith("dc"):
+        return (2, 0, slug)
+    partes = re.findall(r"\d+|[a-z]+", slug)
+    nums = tuple(int(p) if p.isdigit() else 0 for p in partes)
+    letras = "".join(p for p in partes if not p.isdigit())
+    return (1, nums, letras)
+
+
+def _h(*parts: str) -> str:
+    return hashlib.sha1("|".join(parts).encode("utf-8")).hexdigest()[:10]
+
+
+class IndiceArticulos:
+    """Índice bitemporal de artículos: norma -> slug -> versiones."""
+
+    def __init__(self, articulos: Iterable[dict[str, Any]], normas_ids: Iterable[str] = ()):
+        self.por_norma: dict[str, dict[str, list[dict[str, Any]]]] = {}
+        for a in articulos:
+            aid, nid = a.get("id"), a.get("norma_id")
+            if not isinstance(aid, str) or "/art/" not in aid or not nid:
+                continue
+            slug = aid.split("/art/", 1)[1].split("@", 1)[0]
+            self.por_norma.setdefault(nid, {}).setdefault(slug, []).append(a)
+        for versiones in (v for d in self.por_norma.values() for v in d.values()):
+            versiones.sort(key=lambda r: str(r.get("vigente_desde") or ""))
+        self.normas = set(normas_ids) | set(self.por_norma)
+
+    def _orden(self, norma_id: str, fecha: str | None) -> list[str]:
+        slugs = self.por_norma.get(norma_id, {})
+        vivos = [s for s, vs in slugs.items() if any(is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), fecha) for v in vs)]
+
+        def key(s: str) -> tuple:
+            od = next((v.get("orden_documento") for v in slugs[s] if v.get("orden_documento") is not None), None)
+            return (0, od, ()) if od is not None else (1, 0, _orden_natural(s))
+
+        return sorted(vivos, key=key)
+
+    def version(self, norma_id: str, slug: str, fecha: str | None) -> tuple[dict[str, Any] | None, str | None, list[str]]:
+        if norma_id not in self.normas:
+            return None, "norma_no_ingestada", []
+        versiones = self.por_norma.get(norma_id, {}).get(slug)
+        if not versiones:
+            prefijo = [f"{norma_id}/art/{s}" for s in self.por_norma.get(norma_id, {}) if s.startswith(slug + "-")]
+            return None, ("ambigua_subdivision" if prefijo else "articulo_no_ingestado"), sorted(prefijo)[:12]
+        activas = [v for v in versiones if is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), fecha)]
+        if not activas:
+            return None, "sin_version_en_fecha", [v["id"] for v in versiones]
+        return activas[-1], None, []
+
+    def vecino(self, norma_id: str, slug: str, fecha: str | None, paso: int) -> str | None:
+        orden = self._orden(norma_id, fecha)
+        if slug in orden:
+            i = orden.index(slug) + paso
+            if 0 <= i < len(orden):
+                vecino = orden[i]
+                # Solo aceptamos el vecino si es contiguo (evita "anterior" = artículo 140 cuando solo hay 1 y 140 ingestados)
+                a, b = _orden_natural(slug), _orden_natural(vecino)
+                if a[0] == b[0] == 1 and a[2] == b[2] == "" and len(a[1]) == len(b[1]) == 1 and abs(a[1][0] - b[1][0]) != 1:
+                    return None
+                return vecino
+        return None
+
+    def rango(self, norma_id: str, desde: str, hasta: str, fecha: str | None) -> list[str]:
+        orden = self._orden(norma_id, fecha)
+        if desde in orden and hasta in orden:
+            i, j = orden.index(desde), orden.index(hasta)
+            return orden[i : j + 1] if i <= j else []
+        a, b = _orden_natural(desde), _orden_natural(hasta)
+        if a[0] == b[0] == 1 and len(a[1]) == len(b[1]) == 1 and a[1][0] <= b[1][0] and b[1][0] - a[1][0] <= 200:
+            return [str(n) for n in range(a[1][0], b[1][0] + 1)]
+        return [desde, hasta]
+
+
+@dataclass
+class Ref:
+    start: int
+    end: int
+    norma_id: str | None
+    slugs: list[str]
+    fragmento: str | None
+    regla: str
+    motivo_no_resuelta: str | None = None
+    estructura: str | None = None
+    candidatos: list[str] = field(default_factory=list)
+
+
+def _spans_citados(texto: str) -> list[tuple[int, int]]:
+    spans: list[tuple[int, int]] = []
+    for m in BLOQUE_CITADO_RE.finditer(texto):
+        previo = texto[max(0, m.start() - 250) : m.start()]
+        if INTRO_BLOQUE_RE.search(previo) or re.match(r"[“«\"]\s*(?:Art[íi]culo|ART[ÍI]CULO)", m.group(0)):
+            spans.append((m.start(), m.end()))
+    return spans
+
+
+def _dentro(pos: int, spans: list[tuple[int, int]]) -> bool:
+    return any(a <= pos < b for a, b in spans)
+
+
+def _contenedor(
+    trailing: str, norma_origen: str, jurisdiccion: str, alias: dict[str, str]
+) -> tuple[str | None, str | None, bool]:
+    """Devuelve (norma_destino, motivo_no_resuelta, es_titulo_preliminar)."""
+    if CONTENEDOR_PRESENTE_RE.match(trailing):
+        return norma_origen, None, False
+    tp = CONTENEDOR_TP_RE.match(trailing)
+    if tp:
+        # "artículo I del Título Preliminar de la Ley 27444" -> el TP es de OTRA norma
+        externo, motivo, _ = _contenedor(trailing[tp.end():], norma_origen, jurisdiccion, alias)
+        return externo, motivo, True
+    if CONTENEDOR_CONST_RE.match(trailing):
+        const = CONSTITUCIONES.get(jurisdiccion)
+        return (const, None, False) if const else (None, "contenedor_indeterminado", False)
+    m = CONTENEDOR_EXTERNO_RE.match(trailing)
+    if not m:
+        return norma_origen, None, False
+    resto = m.group("resto")
+    if jurisdiccion == "pe":
+        from ..spij_ingest import build_canonical_norm_id
+
+        cm = CITA_NORMA_LAXA_RE.match(resto)
+        if cm:
+            return build_canonical_norm_id(cm.group("tipo"), cm.group("num")), None, False
+    gm = CONTENEDOR_GENERICO_RE.match(resto)
+    sigla = re.match(r"^(?:la\s+|el\s+)?(?P<s>[A-ZÁÉÍÓÚÑ]{2,}(?:-[A-Z]+)?)\b", resto)
+    clave = normalizar_termino(gm.group("nombre")) if gm else (normalizar_termino(sigla.group("s")) if sigla else None)
+    if clave:
+        if clave in alias:
+            return alias[clave], None, False
+        return None, "contenedor_indeterminado", False
+    return norma_origen, None, False
+
+
+def _es_disposicion(art: dict[str, Any]) -> bool:
+    slug = str(art.get("id", "")).split("/art/", 1)[-1].split("@", 1)[0]
+    return slug.startswith("dc") or "DISPOSICI" in str(art.get("titulo_articulo", "")).upper()
+
+
+def _lexer(texto: str, art: dict[str, Any], g: Gramatica, idx: IndiceArticulos, alias: dict[str, str]) -> list[Ref]:
+    norma_origen = art["norma_id"]
+    jurisdiccion = g.jurisdiccion
+    fecha = art.get("vigente_desde")
+    slug_origen = art["id"].split("/art/", 1)[1].split("@", 1)[0]
+    citados = _spans_citados(texto)
+    frag_re = regex_fragmentos_previos(g)
+    refs: list[Ref] = []
+    ocupado: list[tuple[int, int]] = []
+
+    # R-ABS / R-FRAG / R-RANGO / R-EXT / R-TP
+    for m in regex_articulos(g).finditer(texto):
+        if _dentro(m.start(), citados):
+            continue
+        inicio_linea = texto.rfind("\n", 0, m.start()) + 1
+        if not texto[inicio_linea : m.start()].strip() and re.match(r"\s*[°º]?\s*[.:]?\s*[-–—.]", texto[m.end() : m.end() + 6]):
+            continue  # encabezado "Artículo N.-" de otro artículo (artefacto de segmentación), no una remisión
+        previo = texto[max(0, m.start() - 160) : m.start()]
+        fm = frag_re.search(previo)
+        start = m.start() - (len(previo) - fm.start()) if fm else m.start()
+        fragmento = re.sub(r"\s+(?:del|de\s+la|de\s+los|de\s+las)$", "", re.sub(r"\s+", " ", fm.group("frags")).strip(), flags=re.I) if fm else None
+        numeros, es_rango = expandir_lista(m.group("lista"), g)
+        trailing = texto[m.end() : m.end() + 200]
+        destino_norma, motivo, es_tp = _contenedor(trailing, norma_origen, jurisdiccion, alias)
+        regla = "R-FRAG" if fragmento else ("R-RANGO" if es_rango else "R-ABS")
+        if destino_norma and destino_norma != norma_origen:
+            regla = "R-EXT"
+        if es_tp:
+            regla = "R-TP"
+        slugs: list[str] = []
+        if destino_norma:
+            fecha_res = fecha
+            base = [_slug(n) for n in numeros]
+            if g.numeral_decimal_es_fragmento:
+                base = [b.split("-", 1)[0] if re.fullmatch(r"\d+-\d+", b) else b for b in base]
+            slugs = idx.rango(destino_norma, base[0], base[1], fecha_res) if es_rango else base
+            if fragmento and len(slugs) == 1 and slugs[0] not in idx.por_norma.get(destino_norma, {}):
+                ids = re.findall(r"(?<=\s)([0-9a-zñ]{1,3})(?:\)|\s|$)", " " + fragmento)
+                compuesto = "-".join([slugs[0]] + list(reversed(ids)))
+                if compuesto in idx.por_norma.get(destino_norma, {}):
+                    slugs = [compuesto]
+        refs.append(Ref(start, m.end(), destino_norma, slugs, fragmento, regla, motivo))
+        ocupado.append((start, m.end()))
+
+    # R-NUMDEC (PE): "numeral 248.4" sin "del artículo"
+    if g.numeral_decimal_es_fragmento:
+        for m in NUMERAL_DECIMAL_RE.finditer(texto):
+            if _dentro(m.start(), citados) or any(a <= m.start() < b for a, b in ocupado):
+                continue
+            trailing = texto[m.end() : m.end() + 200]
+            if re.match(r"^\s*(?:del?|de\s+la)\s+(?:art[íi]culo|presente\s+art[íi]culo)", trailing, re.I):
+                continue
+            destino_norma, motivo, _ = _contenedor(trailing, norma_origen, jurisdiccion, alias)
+            refs.append(Ref(m.start(), m.end(), destino_norma, [m.group("art")], f"numeral {m.group('art')}.{m.group('resto')}", "R-NUMDEC", motivo))
+
+    # R-DEIX singular
+    for m in DEIXIS_SINGULAR_RE.finditer(texto):
+        if _dentro(m.start(), citados):
+            continue
+        paso = 1 if "siguiente" in m.group("dir").lower() else -1
+        vecino = idx.vecino(norma_origen, slug_origen, fecha, paso)
+        refs.append(
+            Ref(m.start(), m.end(), norma_origen, [vecino] if vecino else [], None, "R-DEIX",
+                None if vecino else "deixis_sin_vecino_ingestado")
+        )
+    for m in DEIXIS_PLURAL_RE.finditer(texto):
+        if not _dentro(m.start(), citados):
+            refs.append(Ref(m.start(), m.end(), norma_origen, [], None, "R-DEIX", "deixis_plural"))
+
+    # R-ESTR: "el presente Capítulo"
+    rutas = art.get("ruta_estructural") or []
+    for m in ESTRUCTURA_RE.finditer(texto):
+        if _dentro(m.start(), citados):
+            continue
+        nivel = normalizar_termino(m.group("nivel"))
+        tramo = []
+        estructura_id = None
+        for nodo in rutas:
+            tramo.append(f"{normalizar_termino(str(nodo.get('nivel', '')))}-{str(nodo.get('id', '')).lower()}")
+            if normalizar_termino(str(nodo.get("nivel", ""))) == nivel:
+                estructura_id = f"{norma_origen}/estr/{'/'.join(tramo)}"
+                break
+        refs.append(
+            Ref(m.start(), m.end(), norma_origen, [], None, "R-ESTR",
+                None if estructura_id else "estructura_no_modelada", estructura=estructura_id)
+        )
+
+    # R-DISP
+    for m in DISPOSICION_RE.finditer(texto):
+        if _dentro(m.start(), citados):
+            continue
+        trailing = texto[m.end() : m.end() + 200]
+        destino_norma, motivo, _ = _contenedor(trailing, norma_origen, jurisdiccion, alias)
+        refs.append(Ref(m.start(), m.end(), destino_norma, [slug_disposicion(m.group("ord"), m.group("tipo"))], None, "R-DISP", motivo))
+
+    return sorted(refs, key=lambda r: r.start)
+
+
+def _clasificar(texto: str, ref: Ref, es_disposicion: bool) -> tuple[str, str, str | None, str | None, int, str | None]:
+    """Devuelve (tipo, ancla_en, fuerza, subtipo, inicio_ancla, regla_lexicon)."""
+    cortes = [m.end() for m in re.finditer(r"[.;]\s|\n", texto[: ref.start])]
+    inicio_clausula = cortes[-1] if cortes else 0
+    clausula = texto[inicio_clausula : ref.start]
+    if ref.regla == "R-ESTR" and DELIMITA_AMBITO_RE.search(texto[inicio_clausula : ref.end + 120]):
+        return "DELIMITA_AMBITO", "origen", None, None, inicio_clausula, "R-LEX-AMBITO"
+    mejor = None
+    for patron, tipo, ancla_en, fuerza, subtipo, solo_disp, regla in LEXICON:
+        if solo_disp and not es_disposicion:
+            continue
+        for m in patron.finditer(clausula):
+            if len(clausula) - m.end() > DISTANCIA_MAX_MARCADOR:
+                continue  # marcador demasiado lejos de la referencia: no contamina la clasificación
+            if mejor is None or m.end() > mejor[0]:
+                mejor = (m.end(), m.start(), tipo, ancla_en, fuerza, subtipo, regla)
+    if mejor is None:
+        debiles = [m for m in LEXICON_DEBIL.finditer(clausula) if len(clausula) - m.end() <= DISTANCIA_MAX_MARCADOR]
+        if debiles:
+            return "REMITE_A", "origen", "referencial", None, inicio_clausula + debiles[-1].start(), "R-LEX-DEBIL"
+        return "REMITE_A", "origen", None, None, inicio_clausula, None
+    _, ini, tipo, ancla_en, fuerza, subtipo, regla = mejor
+    return tipo, ancla_en, fuerza, subtipo, inicio_clausula + ini, regla
+
+
+def extraer_relaciones(
+    articulos: list[dict[str, Any]],
+    normas_ids: Iterable[str] = (),
+    aristas_manuales: Iterable[dict[str, Any]] = (),
+    supresiones: Iterable[dict[str, Any]] = (),
+) -> dict[str, list[dict[str, Any]]]:
+    """Recorre todos los artículos y devuelve `aristas` derivadas, `no_resueltas` y `definiciones`."""
+    idx = IndiceArticulos(articulos, normas_ids)
+    aristas_manuales = list(aristas_manuales)
+    manuales = {(a.get("origen_id"), a.get("destino_id"), a.get("tipo")) for a in aristas_manuales}
+    suprimidas = {s.get("id") for s in supresiones}
+
+    definiciones: list[dict[str, Any]] = []
+    for art in articulos:
+        definiciones.extend(extraer_definiciones(art))
+    alias_por_norma: dict[str, dict[str, str]] = {}
+    # Un reglamento llama "la Ley" a la ley que reglamenta (arista REGLAMENTA a nivel de norma ya verificada).
+    for a in aristas_manuales:
+        if a.get("tipo") == "REGLAMENTA" and "/art/" not in str(a.get("origen_id")) and "/art/" not in str(a.get("destino_id")):
+            alias_por_norma.setdefault(a["origen_id"], {}).setdefault("ley", a["destino_id"])
+    for d in definiciones:
+        if d["es_alias_normativo"] and d["alias_destino_id"]:
+            alias_por_norma.setdefault(d["norma_id"], {})[d["termino_normalizado"]] = d["alias_destino_id"]
+
+    aristas: dict[str, dict[str, Any]] = {}
+    no_resueltas: dict[str, dict[str, Any]] = {}
+    for art in articulos:
+        aid, norma_origen = art.get("id"), art.get("norma_id")
+        if not isinstance(aid, str) or "/art/" not in aid or not norma_origen:
+            continue
+        texto, _ = separar_notas_editoriales(art.get("contenido_md") or "")
+        g = gramatica_para(art.get("jurisdiccion") or infer_jurisdiccion(aid))
+        es_disp = _es_disposicion(art)
+        linaje_origen = linaje_de(art) or aid
+        fecha = art.get("vigente_desde")
+
+        for ref in _lexer(texto, art, g, idx, alias_por_norma.get(norma_origen, {})):
+            snippet = normalizar_texto(texto[max(0, ref.start - 60) : ref.end + 40])
+            if ref.motivo_no_resuelta or not ref.norma_id or (not ref.slugs and not ref.estructura):
+                rid = "ref/" + _h(aid, str(ref.start), ref.regla)
+                no_resueltas[rid] = {
+                    "id": rid,
+                    "origen_id": aid,
+                    "norma_destino_id": ref.norma_id,
+                    "texto_referencia": snippet,
+                    "motivo": ref.motivo_no_resuelta or "sin_destino",
+                    "candidatos": ref.candidatos,
+                    "regla_parser": ref.regla,
+                }
+                continue
+            tipo, ancla_en, fuerza, subtipo, ini_ancla, regla_lex = _clasificar(texto, ref, es_disp)
+            ancla = normalizar_texto(texto[ini_ancla : ref.end])[-400:]
+            destinos: list[tuple[str, str]] = []
+            if ref.estructura:
+                destinos.append((ref.estructura, ref.estructura))
+            for slug in ref.slugs:
+                version, motivo, candidatos = idx.version(ref.norma_id, slug, fecha)
+                if version is None:
+                    rid = "ref/" + _h(aid, str(ref.start), slug)
+                    no_resueltas[rid] = {
+                        "id": rid,
+                        "origen_id": aid,
+                        "norma_destino_id": ref.norma_id,
+                        "texto_referencia": snippet,
+                        "motivo": motivo,
+                        "candidatos": candidatos,
+                        "regla_parser": ref.regla,
+                        "slug_buscado": slug,
+                    }
+                    continue
+                if version["id"] == aid:
+                    continue  # autorreferencia (p. ej. "numeral 3 del presente artículo")
+                destinos.append((version["id"], linaje_de(version) or version["id"]))
+
+            for destino_id, linaje_destino in destinos:
+                if ancla_en == "destino":
+                    o, d = destino_id, aid
+                else:
+                    o, d = aid, destino_id
+                alcance = "intra_norma" if destino_id.startswith(norma_origen + "/") else "inter_norma"
+                eid = f"arista/{'intra' if alcance == 'intra_norma' else 'ref'}/" + _h(linaje_origen, linaje_destino, tipo, ancla)
+                if eid in suprimidas or (o, d, tipo) in manuales:
+                    continue
+                aristas[eid] = {
+                    "id": eid,
+                    "origen_id": o,
+                    "destino_id": d,
+                    "tipo": tipo,
+                    "subtipo": subtipo,
+                    "alcance": alcance,
+                    "nivel_confianza": "parser",
+                    "derivada": True,
+                    "estado": "activa",
+                    "ancla_en": ancla_en,
+                    "ancla_texto": ancla,
+                    "fuerza": fuerza,
+                    "destino_fragmento": ref.fragmento,
+                    "regla_parser": ref.regla + (f"+{regla_lex}" if regla_lex else ""),
+                    "requiere_clasificacion": regla_lex is None,
+                    "parser_version": PARSER_VERSION,
+                    "justificacion": f"Detectado por parser ({ref.regla}{'+' + regla_lex if regla_lex else ''}): «{ancla[-220:]}»",
+                }
+    return {
+        "aristas": list(aristas.values()),
+        "no_resueltas": list(no_resueltas.values()),
+        "definiciones": definiciones,
+    }

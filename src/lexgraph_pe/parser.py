@@ -48,10 +48,16 @@ def load_vault(vault_dir: Path) -> VaultData:
 
         rel_source = md_file.relative_to(vault_dir).as_posix()
         if entity_type == "aristas_lote":
+            lote_alcance = meta.get("alcance")
             for item in meta.get("aristas", []):
                 record = dict(item)
                 record["_source_file"] = rel_source
-                data.aristas.append(record)
+                if lote_alcance and "alcance_declarado" not in record:
+                    record["alcance_declarado"] = lote_alcance
+                if record.get("estado") == "suprimida":
+                    data.supresiones.append(record)
+                else:
+                    data.aristas.append(record)
             continue
 
         record = dict(meta)
@@ -72,6 +78,11 @@ def load_vault(vault_dir: Path) -> VaultData:
             data.jurisprudencia.append(record)
         elif entity_type == "proyecto_ley":
             data.proyectos_ley.append(record)
+        elif entity_type == "wiki":
+            data.wiki.append(record)
+        elif entity_type == "observacion":
+            record.setdefault("visibilidad", "publica")
+            data.observaciones.append(record)
         else:
             data.unknown_entities.append(
                 {"entity_type": entity_type, "_source_file": rel_source, "id": record.get("id")}

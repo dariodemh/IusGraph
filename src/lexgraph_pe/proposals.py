@@ -14,6 +14,7 @@ import yaml
 
 from .models import (
     CANONICAL_ID_PATTERNS,
+    hash_contenido,
     CRITERIOS_ANTINOMIA,
     ESTADOS_ANTINOMIA,
     JURISDICCIONES_VALIDAS,
@@ -69,6 +70,9 @@ def proponer_articulo(
     estado: str = "VIGENTE",
     id_fuente: str | None = None,
     justificacion: str = "",
+    persistir: bool = True,
+    linaje_id: str | None = None,
+    origen_texto: str = "agente_mcp",
 ) -> dict[str, Any]:
     """Valida y registra una propuesta de nuevo artículo o versión bitemporal en `proposals/`."""
     errores: list[str] = []
@@ -115,6 +119,24 @@ def proponer_articulo(
         if m not in existing["materias"]:
             advertencias.append(f"La materia '{m}' no existe aún en el grafo.")
 
+    if db_path.exists() and not errores:
+        conn = sqlite3.connect(db_path)
+        lin = linaje_id or f"{norma_id}/prov/{articulo_id.split('/art/')[-1].split('@')[0]}"
+        try:
+            abiertas = conn.execute(
+                "SELECT id, vigente_desde FROM articulos WHERE linaje_id = ? AND vigente_hasta IS NULL AND id != ?",
+                (lin, articulo_id),
+            ).fetchall()
+        except sqlite3.OperationalError:
+            abiertas = []
+        conn.close()
+        for aid, desde in abiertas:
+            if v_desde and str(desde) < v_desde.isoformat() and not vigente_hasta:
+                advertencias.append(
+                    f"La versión {aid} del mismo linaje sigue abierta: al aplicar esta propuesta hay que cerrarla "
+                    f"(vigente_hasta = día anterior a {v_desde.isoformat()}, estado SUSTITUIDO/MODIFICADO) o el validador fallará."
+                )
+
     if errores:
         return {"aceptada": False, "errores": errores, "advertencias": advertencias}
 
@@ -141,9 +163,15 @@ def proponer_articulo(
             "vigente_hasta": vigente_hasta,
             "estado": estado,
             "materias": materias,
+            **({"linaje_id": linaje_id} if linaje_id else {}),
+            "origen_texto": origen_texto,
+            "hash_contenido": hash_contenido(contenido_md),
+            "requiere_cotejo": origen_texto != "conector_servidor",
             "contenido_md": contenido_md.strip(),
         },
     }
+    if not persistir:
+        return {"aceptada": True, "proposal_id": proposal_id, "registro": record, "advertencias": advertencias}
     path = _write_proposal(proposals_dir, record)
     return {
         "aceptada": True,
@@ -166,6 +194,8 @@ def proponer_arista(
     justificacion: str,
     fuente_oficial: str,
     propuesto_por: str = "agente-mcp",
+    persistir: bool = True,
+    extra: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Valida y registra una propuesta de relación jurídica (arista) en `proposals/`."""
     errores: list[str] = []
@@ -210,8 +240,11 @@ def proponer_arista(
             "tipo": tipo,
             "nivel_confianza": "llm",
             "justificacion": justificacion,
+            **{k: v for k, v in (extra or {}).items() if v is not None},
         },
     }
+    if not persistir:
+        return {"aceptada": True, "proposal_id": proposal_id, "registro": record, "advertencias": advertencias}
     path = _write_proposal(proposals_dir, record)
     return {
         "aceptada": True,
@@ -239,6 +272,7 @@ def proponer_antinomia(
     prevalece_id: str | None = None,
     estado: str = "en_debate",
     propuesto_por: str = "agente-mcp",
+    persistir: bool = True,
 ) -> dict[str, Any]:
     """Valida y registra una propuesta de antinomia en `proposals/`."""
     errores: list[str] = []
@@ -293,6 +327,8 @@ def proponer_antinomia(
             "contenido_md": analisis_md.strip(),
         },
     }
+    if not persistir:
+        return {"aceptada": True, "proposal_id": proposal_id, "registro": record, "advertencias": advertencias}
     path = _write_proposal(proposals_dir, record)
     return {
         "aceptada": True,
@@ -341,6 +377,28 @@ def _slugify(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
 
 
+def fusionar_lote(target_file: Path, entradas: list[dict[str, Any]], alcance: str | None = None, norma_id: str | None = None) -> Path:
+    """Añade/reemplaza (por id) entradas en un archivo `aristas_lote`, preservando el resto del archivo."""
+    target_file.parent.mkdir(parents=True, exist_ok=True)
+    meta: dict[str, Any] = {"entity_type": "aristas_lote"}
+    body = f"# Aristas {'intra-norma de `' + norma_id + '`' if norma_id else 'promovidas'}\n\nAristas LLM/verificadas y supresiones humanas de aristas derivadas por el parser."
+    if target_file.exists():
+        raw = target_file.read_text(encoding="utf-8")
+        parts = raw.split("---", 2)
+        if len(parts) >= 3:
+            meta = yaml.safe_load(parts[1]) or meta
+            body = parts[2].strip()
+    if alcance:
+        meta["alcance"] = alcance
+    if norma_id:
+        meta["norma_id"] = norma_id
+    ids = {e["id"] for e in entradas}
+    meta["aristas"] = [a for a in meta.get("aristas", []) if a.get("id") not in ids] + entradas
+    fm = yaml.safe_dump(meta, sort_keys=False, allow_unicode=True).strip()
+    target_file.write_text(f"---\n{fm}\n---\n\n{body}\n", encoding="utf-8")
+    return target_file
+
+
 def aplicar_propuesta(
     proposal_id: str,
     vault_dir: Path,
@@ -363,8 +421,35 @@ def aplicar_propuesta(
         target_dir.mkdir(parents=True, exist_ok=True)
         target_file = target_dir / f"{art_slug}.md"
         body = ent.pop("contenido_md", "")
+        ent.pop("hash_contenido", None)  # se recalcula al compilar
         fm = yaml.safe_dump(ent, sort_keys=False, allow_unicode=True).strip()
         target_file.write_text(f"---\n{fm}\n---\n\n{body}\n", encoding="utf-8")
+    elif tipo in ("arista", "supresion") and (ent.get("alcance") == "intra_norma" or tipo == "supresion"):
+        if promover_verificado and tipo == "arista":
+            ent["nivel_confianza"] = "verificado_humano"
+        ref = str(ent.get("origen_id") or "")
+        norma = rec.get("norma_id") or (ref.split("/art/")[0] if "/art/" in ref else None)
+        target_file = vault_dir / "aristas" / "intra" / (f"{_slugify(norma)}.md" if norma else "_supresiones.md")
+        fusionar_lote(target_file, [ent], alcance="intra_norma", norma_id=norma)
+    elif tipo == "lote_aristas":
+        archivos = []
+        for acc in rec.get("acciones", []):
+            if promover_verificado:
+                for e in acc["entradas"]:
+                    if e.get("nivel_confianza") == "llm":
+                        e["nivel_confianza"] = "verificado_humano"
+            archivos.append(fusionar_lote(vault_dir / acc["ruta"], acc["entradas"], acc.get("alcance"), acc.get("norma_id")))
+        target_file = archivos[0] if archivos else vault_dir
+    elif tipo == "observacion":
+        from .observaciones import escribir_observacion
+
+        ent.setdefault("contenido_md", rec.get("texto", ""))
+        ent["proposal_id"] = proposal_id
+        target_file = escribir_observacion(vault_dir / "observaciones", ent)
+    elif tipo == "wiki":
+        target_file = vault_dir / "wiki" / f"{ent['slug']}.md"
+        target_file.parent.mkdir(parents=True, exist_ok=True)
+        target_file.write_text(ent["contenido"], encoding="utf-8")
     elif tipo == "arista":
         if promover_verificado:
             ent["nivel_confianza"] = "verificado_humano"

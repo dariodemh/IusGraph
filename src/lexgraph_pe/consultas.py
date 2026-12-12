@@ -1,0 +1,471 @@
+"""Consultas de solo lectura de la v0.3 (expansión de contexto, concepto, vacíos, tareas para el agente).
+
+Filosofía: el servidor entrega CONTEXTO COMPLETO y DETERMINISTA; el agente MCP hace el análisis fino.
+Todo lo que el parser no puede decidir se le entrega al agente como tarea (`tareas_para_agente`), con las
+llamadas sugeridas al conector oficial (SPIJ MCP, etc.) y a la tool de LexGraph que recibe el resultado.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sqlite3
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Any
+
+from .intra.definiciones import normalizar_termino
+from .models import is_active_at_date, separar_notas_editoriales
+from .observaciones import LocalStore
+
+DIAS_AUDITORIA = 90
+PRIORIDADES = ("P1_excepciones", "P2_modulaciones", "P3_definiciones", "P4_ambito", "P5_remisiones_integradoras", "P6_remisiones_referenciales")
+
+
+def _conn(db_path: Path) -> sqlite3.Connection:
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def _art(conn: sqlite3.Connection, aid: str) -> dict[str, Any] | None:
+    r = conn.execute("SELECT payload_json FROM articulos WHERE id = ?", (aid,)).fetchone()
+    return json.loads(r[0]) if r else None
+
+
+def _version_en_fecha(conn: sqlite3.Connection, aid: str, fecha: str | None) -> dict[str, Any] | None:
+    """Si `aid` no rige en `fecha`, devuelve la versión del mismo linaje que sí rige."""
+    art = _art(conn, aid)
+    if art is None or not fecha:
+        return art
+    if is_active_at_date(art.get("vigente_desde"), art.get("vigente_hasta"), fecha):
+        return art
+    row = conn.execute("SELECT linaje_id FROM articulos WHERE id = ?", (aid,)).fetchone()
+    if row and row[0]:
+        for r in conn.execute("SELECT payload_json FROM articulos WHERE linaje_id = ? ORDER BY vigente_desde DESC", (row[0],)).fetchall():
+            v = json.loads(r[0])
+            if is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), fecha):
+                return v
+    return art
+
+
+def _obs(conn: sqlite3.Connection, ids: list[str], store: LocalStore | None) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    ids = [i for i in ids if i]
+    if not ids:
+        return out
+    ph = ",".join("?" * len(ids))
+    try:
+        for r in conn.execute(f"SELECT payload_json, estado_anclaje FROM observaciones WHERE vigente = 1 AND (target_id IN ({ph}) OR linaje_id IN ({ph}))", ids * 2):
+            o = json.loads(r[0])
+            o["estado_anclaje"] = r[1]
+            o["etiqueta"] = "pública"
+            out.append(o)
+    except sqlite3.OperationalError:
+        pass
+    if store is not None:
+        for o in store.listar(target_ids=ids, linajes=ids):
+            o["etiqueta"] = "tu nota (local)"
+            out.insert(0, o)
+    return out
+
+
+def _texto(art: dict[str, Any], max_chars: int) -> str:
+    normativo, _ = separar_notas_editoriales(art.get("contenido_md") or "")
+    return normativo if len(normativo) <= max_chars else normativo[:max_chars] + " […]"
+
+
+# ----------------------------------------------------------------------------------------------------------------
+def expandir_contexto(
+    db_path: Path,
+    articulo: dict[str, Any],
+    fecha: str | None = None,
+    nivel: str = "esencial",
+    max_chars: int = 12000,
+    store: LocalStore | None = None,
+) -> dict[str, Any]:
+    """BFS con prioridades sobre aristas intra/inter: excepciones > modulaciones > definiciones > ámbito > remisiones."""
+    conn = _conn(db_path)
+    aid = articulo["id"]
+    presupuesto = max(0, max_chars - len(articulo.get("contenido_md") or ""))
+    vistos = {aid}
+    items: list[dict[str, Any]] = []
+    truncado = False
+
+    def agregar(nodo_id: str, motivo: str, prioridad: str, arista: dict[str, Any] | None, ruta: list[str]) -> dict[str, Any] | None:
+        nonlocal presupuesto, truncado
+        v = _version_en_fecha(conn, nodo_id, fecha)
+        if v is None or v["id"] in vistos:
+            return None
+        vistos.add(v["id"])
+        texto = _texto(v, 2500)
+        incluye = len(texto) <= presupuesto
+        if incluye:
+            presupuesto -= len(texto)
+        else:
+            truncado = True
+        item = {
+            "id": v["id"], "norma_id": v.get("norma_id"), "numero_articulo": v.get("numero_articulo"),
+            "titulo_articulo": v.get("titulo_articulo"), "motivo": motivo, "prioridad": prioridad, "ruta": ruta,
+            "nivel_confianza": (arista or {}).get("nivel_confianza", "parser"),
+            "arista_id": (arista or {}).get("id"), "ancla_texto": (arista or {}).get("ancla_texto"),
+            "texto": texto if incluye else None,
+        }
+        if v["id"] != nodo_id:
+            item["nota_vigencia"] = f"La arista apunta a {nodo_id}; a la fecha consultada rige {v['id']}."
+        items.append(item)
+        return item
+
+    def aristas(sql: str, params: tuple) -> list[dict[str, Any]]:
+        try:
+            return [dict(r) for r in conn.execute(sql, params).fetchall()]
+        except sqlite3.OperationalError:
+            return []
+
+    cols = "id, origen_id, destino_id, tipo, subtipo, fuerza, nivel_confianza, ancla_texto, alcance"
+    # P1 excepciones (ambos sentidos, profundidad 2)
+    frontera = [aid]
+    for prof in range(2):
+        siguiente = []
+        for nid in frontera:
+            for a in aristas(f"SELECT {cols} FROM aristas WHERE tipo = 'EXCEPCIONA' AND estado = 'activa' AND (origen_id = ? OR destino_id = ?)", (nid, nid)):
+                otro = a["destino_id"] if a["origen_id"] == nid else a["origen_id"]
+                motivo = f"{'establece una excepción a' if a['origen_id'] == nid else 'excepciona a'} {nid.split('/art/')[-1]}"
+                if agregar(otro, motivo, PRIORIDADES[0], a, [nid, otro]):
+                    siguiente.append(otro)
+        frontera = siguiente
+    # P2 modulaciones entrantes (suspensiones, transitorias)
+    for a in aristas(f"SELECT {cols} FROM aristas WHERE tipo = 'MODULA_APLICACION' AND estado = 'activa' AND destino_id = ?", (aid,)):
+        agregar(a["origen_id"], f"modula la aplicación ({a.get('subtipo') or 's/subtipo'})", PRIORIDADES[1], a, [a["origen_id"], aid])
+    # P3 definiciones usadas en el artículo
+    definiciones_usadas = []
+    texto_norm = " " + normalizar_termino(_texto(articulo, 100000)) + " "
+    try:
+        defs = conn.execute(
+            "SELECT articulo_id, termino, termino_normalizado, variantes_json, fragmento, es_alias_normativo FROM definiciones WHERE norma_id = ?",
+            (articulo.get("norma_id"),),
+        ).fetchall()
+    except sqlite3.OperationalError:
+        defs = []
+    for d in defs:
+        if d["articulo_id"] == aid or d["es_alias_normativo"]:
+            continue
+        variantes = json.loads(d["variantes_json"] or "[]") or [d["termino_normalizado"]]
+        usos = sum(len(re.findall(rf"(?<![\w]){re.escape(v)}(?![\w])", texto_norm)) for v in variantes)
+        if usos:
+            definiciones_usadas.append({"termino": d["termino"], "definido_en": d["articulo_id"], "fragmento": d["fragmento"], "usos": usos})
+    for d in sorted(definiciones_usadas, key=lambda x: -x["usos"])[:8]:
+        agregar(d["definido_en"], f"define '{d['termino']}' (usado {d['usos']} vez/veces)", PRIORIDADES[2], None, [d["definido_en"], aid])
+    # P4 ámbito estructural
+    for a in aristas(f"SELECT {cols} FROM aristas WHERE tipo = 'DELIMITA_AMBITO' AND estado = 'activa' AND destino_id IN (SELECT id FROM estructura WHERE articulos_json LIKE ?)", (f'%"{aid}"%',)):
+        agregar(a["origen_id"], "delimita el ámbito del capítulo/título que contiene al artículo", PRIORIDADES[3], a, [a["origen_id"], a["destino_id"]])
+    # P5 remisiones integradoras (profundidad 2) / P6 referenciales (profundidad 1)
+    if nivel in ("esencial", "amplio"):
+        frontera = [aid]
+        for prof in range(2 if nivel == "amplio" else 1):
+            siguiente = []
+            for nid in frontera:
+                for a in aristas(f"SELECT {cols} FROM aristas WHERE tipo = 'REMITE_A' AND estado = 'activa' AND origen_id = ? AND (fuerza = 'integradora' OR fuerza IS NULL)", (nid,)):
+                    if agregar(a["destino_id"], "remisión integradora" if a.get("fuerza") else "remisión (fuerza por clasificar)", PRIORIDADES[4], a, [nid, a["destino_id"]]):
+                        siguiente.append(a["destino_id"])
+            frontera = siguiente
+    if nivel == "amplio":
+        for a in aristas(f"SELECT {cols} FROM aristas WHERE tipo = 'REMITE_A' AND estado = 'activa' AND origen_id = ? AND fuerza = 'referencial'", (aid,)):
+            agregar(a["destino_id"], "remisión referencial", PRIORIDADES[5], a, [aid, a["destino_id"]])
+
+    try:
+        no_res = [dict(r) for r in conn.execute("SELECT texto_referencia, motivo, norma_destino_id, regla_parser FROM referencias_no_resueltas WHERE origen_id = ?", (aid,)).fetchall()]
+    except sqlite3.OperationalError:
+        no_res = []
+    advertencias = []
+    if str(articulo.get("estado", "")).upper() in {"SUSTITUIDO", "DEROGADO", "INCONSTITUCIONAL", "MODIFICADO"} or articulo.get("vigente_hasta"):
+        vigente = _version_en_fecha(conn, aid, date.today().isoformat())
+        if vigente and vigente["id"] != aid:
+            advertencias.append(f"Esta versión NO es la vigente hoy: rige {vigente['id']}. Cítela solo para hechos ocurridos entre {articulo.get('vigente_desde')} y {articulo.get('vigente_hasta')}.")
+    observaciones = _obs(conn, [aid, articulo.get("linaje_id")] + [i["id"] for i in items], store)
+    for o in observaciones:
+        if o.get("tipo") == "alerta_vigencia":
+            advertencias.append(f"Observación de alerta de vigencia ({o.get('etiqueta')}): {str(o.get('contenido_md'))[:200]}")
+    conn.close()
+    return {
+        "contexto_expandido": items,
+        "definiciones_usadas": definiciones_usadas,
+        "observaciones": observaciones,
+        "completitud": {
+            "truncado_por_presupuesto": truncado,
+            "referencias_no_resueltas": no_res,
+            "advertencias": advertencias,
+            "nota": "Lo que no está aquí no está en el grafo: dilo en la respuesta en vez de asumirlo.",
+        },
+    }
+
+
+# ----------------------------------------------------------------------------------------------------------------
+def jurisprudencia_por_linaje(db_path: Path, linaje_id: str | None, version_id: str | None = None) -> list[dict[str, Any]]:
+    if not linaje_id:
+        return []
+    conn = _conn(db_path)
+    out = []
+    try:
+        filas = conn.execute("SELECT DISTINCT jur_id, articulo_version_id, numeracion_citada, efecto FROM jur_citas WHERE linaje_id = ?", (linaje_id,)).fetchall()
+    except sqlite3.OperationalError:
+        filas = []
+    for f in filas:
+        r = conn.execute("SELECT payload_json FROM jurisprudencia WHERE id = ?", (f["jur_id"],)).fetchone()
+        if not r:
+            continue
+        j = json.loads(r[0])
+        cont = None
+        if version_id:
+            c = conn.execute("SELECT continuidad, similitud FROM jur_continuidad WHERE jur_id = ? AND version_posterior_id = ?", (f["jur_id"], version_id)).fetchone()
+            cont = dict(c) if c else ({"continuidad": "misma_version"} if f["articulo_version_id"] == version_id else None)
+        out.append({
+            "id": j["id"], "organo": j.get("organo"), "expediente": j.get("expediente"), "fecha_resolucion": j.get("fecha_resolucion"),
+            "fuerza_vinculante": j.get("fuerza_vinculante"), "estado_doctrina": j.get("estado_doctrina"),
+            "version_interpretada": f["articulo_version_id"], "numeracion_citada": f["numeracion_citada"], "efecto": f["efecto"],
+            "continuidad_con_version_consultada": cont,
+            "ratio_decidendi_resumen": j.get("ratio_decidendi_resumen") or j.get("ratio_decidendi"),
+        })
+    conn.close()
+    return out
+
+
+# ----------------------------------------------------------------------------------------------------------------
+def detectar_vacios(
+    db_path: Path,
+    articulo_ids: list[str] | None = None,
+    norma_id: str | None = None,
+    limite: int = 50,
+) -> dict[str, Any]:
+    conn = _conn(db_path)
+    conds, params = [], []
+    if articulo_ids:
+        conds.append(f"origen_id IN ({','.join('?' * len(articulo_ids))})")
+        params += articulo_ids
+    if norma_id:
+        conds.append("origen_id LIKE ?")
+        params.append(f"{norma_id}/art/%")
+    sql = "SELECT * FROM referencias_no_resueltas" + (" WHERE " + " OR ".join(conds) if conds else "")
+    try:
+        filas = [dict(r) for r in conn.execute(sql, params).fetchall()]
+    except sqlite3.OperationalError:
+        filas = []
+    conn.close()
+    normas_faltantes: dict[str, list[str]] = {}
+    articulos_faltantes: dict[str, set[str]] = {}
+    ambiguas = []
+    for f in filas:
+        if f["motivo"] == "norma_no_ingestada" and f["norma_destino_id"]:
+            normas_faltantes.setdefault(f["norma_destino_id"], []).append(f["origen_id"])
+        elif f["motivo"] == "articulo_no_ingestado" and f["norma_destino_id"]:
+            articulos_faltantes.setdefault(f["norma_destino_id"], set()).add(f.get("slug_buscado") or "?")
+        else:
+            ambiguas.append(f)
+    vacios = []
+    for nid, origenes in sorted(normas_faltantes.items(), key=lambda kv: -len(kv[1]))[:limite]:
+        vacios.append({"tipo": "norma_no_ingestada", "norma_id": nid, "citada_por": sorted(set(origenes))[:10],
+                       "sugerencia_conector": sugerencia_spij(nid)})
+    for nid, slugs in sorted(articulos_faltantes.items(), key=lambda kv: -len(kv[1]))[:limite]:
+        vacios.append({"tipo": "articulos_no_ingestados", "norma_id": nid, "articulos": sorted(slugs)[:40],
+                       "sugerencia_conector": sugerencia_spij(nid)})
+    return {"total_referencias_no_resueltas": len(filas), "vacios": vacios, "ambiguas": ambiguas[:limite]}
+
+
+def sugerencia_spij(norma_id: str, id_spij: str | None = None) -> dict[str, Any] | None:
+    if not norma_id.startswith("pe/"):
+        servidor = {"co": "SUIN-Juriscol", "cl": "BCN LeyChile"}.get(norma_id.split("/", 1)[0], "fuente oficial")
+        return {"servidor": servidor, "nota": "Conector aún no integrado: trae el texto oficial y envíalo con articulo_preparar."}
+    if id_spij:
+        return {"servidor": "SPIJ MCP", "tool": "obtener_documento", "args": {"id": id_spij}}
+    numero = norma_id.split("/", 2)[-1].upper()
+    return {"servidor": "SPIJ MCP", "tool": "buscar_normas", "args": {"numero": numero},
+            "luego": "obtener_documento(id) → si dice DEROGADO abre la norma derogatoria; envía el texto con articulo_preparar(origen_texto='spij_mcp', id_fuente=<H…>)"}
+
+
+# ----------------------------------------------------------------------------------------------------------------
+def tareas_para_agente(db_path: Path, norma_id: str | None = None, tipos: list[str] | None = None, limite: int = 25) -> dict[str, Any]:
+    """Trabajo que el parser no puede decidir y que el agente sí: clasificar, resolver, auditar vigencia, completar."""
+    conn = _conn(db_path)
+    tareas: list[dict[str, Any]] = []
+    quiere = (lambda t: not tipos or t in tipos)
+    filtro_norma = " AND origen_id LIKE ?" if norma_id else ""
+    p_norma = (f"{norma_id}/art/%",) if norma_id else ()
+
+    if quiere("auditar_vigencia"):
+        limite_fecha = (date.today() - timedelta(days=DIAS_AUDITORIA)).isoformat()
+        sql = "SELECT payload_json FROM normas WHERE (fecha_auditoria_fuente IS NULL OR fecha_auditoria_fuente < ?)" + (" AND id = ?" if norma_id else "")
+        for r in conn.execute(sql, (limite_fecha,) + ((norma_id,) if norma_id else ())).fetchall()[:limite]:
+            n = json.loads(r[0])
+            if str(n.get("estado", "")).upper() == "DEROGADO":
+                continue
+            tareas.append({
+                "tipo": "auditar_vigencia",
+                "objetivo": n["id"],
+                "detalle": f"Última auditoría contra la fuente oficial: {n.get('fecha_auditoria_fuente') or 'nunca'}. "
+                           "Verifica que no esté derogada, que no exista un TUO o modificación posterior y que las versiones del vault coincidan.",
+                "pasos": [sugerencia_spij(n["id"], n.get("id_spij"))],
+                "entregar_con": "articulo_preparar (nuevas versiones) / observacion_preparar(tipo='alerta_vigencia') si algo no cuadra",
+            })
+    if quiere("clasificar_relacion"):
+        for r in conn.execute(f"SELECT id, origen_id, destino_id, tipo, ancla_texto, regla_parser FROM aristas WHERE derivada = 1 AND requiere_clasificacion = 1{filtro_norma} LIMIT ?", p_norma + (limite,)).fetchall():
+            tareas.append({
+                "tipo": "clasificar_relacion", "objetivo": r["id"],
+                "detalle": f"El parser detectó una remisión sin marcador claro: «{(r['ancla_texto'] or '')[-200:]}». "
+                           "¿Es REMITE_A (integradora/referencial), EXCEPCIONA, MODULA_APLICACION o un falso positivo?",
+                "datos": dict(r),
+                "entregar_con": "relaciones_preparar(reclasificaciones=[{arista_id, tipo, fuerza?, ancla_en?, justificacion}]) o supresiones=[{arista_id, motivo}]",
+            })
+    if quiere("resolver_referencia"):
+        for r in conn.execute(f"SELECT * FROM referencias_no_resueltas WHERE motivo IN ('ambigua_subdivision','contenedor_indeterminado','deixis_plural','estructura_no_modelada','deixis_sin_vecino_ingestado'){filtro_norma} LIMIT ?", p_norma + (limite,)).fetchall():
+            tareas.append({
+                "tipo": "resolver_referencia", "objetivo": r["origen_id"],
+                "detalle": f"Referencia no resuelta ({r['motivo']}): «{r['texto_referencia']}».",
+                "datos": {k: r[k] for k in r.keys()},
+                "entregar_con": "relaciones_preparar(candidatas=[{origen_id, destino_id, tipo, ancla_texto, ancla_en, justificacion}])",
+            })
+    if quiere("confirmar_continuidad"):
+        try:
+            for r in conn.execute("SELECT * FROM jur_continuidad WHERE continuidad IN ('cambio_menor','version_interpretada_no_ingestada') LIMIT ?", (limite,)).fetchall():
+                tareas.append({
+                    "tipo": "confirmar_continuidad", "objetivo": r["jur_id"],
+                    "detalle": f"¿La interpretación de {r['jur_id']} sigue aplicando a {r['version_posterior_id']}? ({r['continuidad']})",
+                    "datos": {k: r[k] for k in r.keys()},
+                    "entregar_con": "observacion_preparar(tipo='critica_doctrinal' o 'alerta_vigencia', target_id=<jur_id>)",
+                })
+        except sqlite3.OperationalError:
+            pass
+    if quiere("actualizar_wiki"):
+        try:
+            for r in conn.execute("SELECT w.id, group_concat(a.motivo || ': ' || a.target_id, ' | ') AS motivos FROM wiki w JOIN wiki_alertas a ON a.wiki_id = w.id GROUP BY w.id LIMIT ?", (limite,)).fetchall():
+                tareas.append({"tipo": "actualizar_wiki", "objetivo": r["id"], "detalle": r["motivos"],
+                               "entregar_con": "wiki_preparar(slug=…) — solo si el usuario lo pide o confirma"})
+        except sqlite3.OperationalError:
+            pass
+    if quiere("completar_vacios"):
+        for v in detectar_vacios(db_path, norma_id=norma_id, limite=5)["vacios"]:
+            tareas.append({"tipo": "completar_vacios", "objetivo": v["norma_id"], "detalle": v["tipo"], "pasos": [v["sugerencia_conector"]],
+                           "entregar_con": "articulo_preparar(…, origen_texto='spij_mcp', id_fuente=<H…>)"})
+    conn.close()
+    return {
+        "total": len(tareas),
+        "tareas": tareas[: limite * 3],
+        "principio": "El parser es el piso, no el techo: tu análisis entra como nivel_confianza='llm' y un humano lo confirma.",
+    }
+
+
+# ----------------------------------------------------------------------------------------------------------------
+def _fts(texto: str) -> str:
+    toks = [t for t in re.findall(r"[\wáéíóúñü]+", texto.lower()) if len(t) > 3]
+    return " OR ".join(f'"{t}"' for t in toks[:12])
+
+
+def consultar_concepto(
+    db_path: Path,
+    pregunta: str,
+    jurisdicciones: list[str] | None = None,
+    fecha: str | None = None,
+    max_articulos: int = 6,
+    max_chars: int = 16000,
+    store: LocalStore | None = None,
+) -> dict[str, Any]:
+    """Respuesta de SOLO LECTURA a una consulta jurídica. Nunca escribe. Ofrece (no ejecuta) convertirla en wiki."""
+    fecha = fecha or date.today().isoformat()
+    conn = _conn(db_path)
+    q = _fts(pregunta)
+    articulos: list[dict[str, Any]] = []
+    if q:
+        for (aid,) in conn.execute("SELECT id FROM articulos_fts WHERE articulos_fts MATCH ? ORDER BY rank LIMIT 60", (q,)).fetchall():
+            a = _art(conn, aid)
+            if a is None or (jurisdicciones and a.get("jurisdiccion") not in jurisdicciones):
+                continue
+            if not is_active_at_date(a.get("vigente_desde"), a.get("vigente_hasta"), fecha) or str(a.get("estado", "")).upper() in {"SUSTITUIDO", "DEROGADO", "INCONSTITUCIONAL"}:
+                continue
+            articulos.append(a)
+            if len(articulos) >= max_articulos:
+                break
+    wiki_existente = []
+    try:
+        if q:
+            for r in conn.execute("SELECT w.id, w.titulo, w.estado_calculado FROM wiki_fts f JOIN wiki w ON w.id = f.id WHERE wiki_fts MATCH ? LIMIT 3", (q,)).fetchall():
+                wiki_existente.append(dict(r))
+    except sqlite3.OperationalError:
+        pass
+    jur_fts = []
+    if q:
+        for (jid,) in conn.execute("SELECT id FROM jurisprudencia_fts WHERE jurisprudencia_fts MATCH ? LIMIT 5", (q,)).fetchall():
+            r = conn.execute("SELECT payload_json FROM jurisprudencia WHERE id = ?", (jid,)).fetchone()
+            if r:
+                j = json.loads(r[0])
+                jur_fts.append({"id": j["id"], "organo": j.get("organo"), "expediente": j.get("expediente"),
+                                "ratio_decidendi_resumen": j.get("ratio_decidendi_resumen") or j.get("ratio_decidendi")})
+    antinomias = []
+    ids = [a["id"] for a in articulos] + sorted({a["norma_id"] for a in articulos})
+    if ids:
+        ph = ",".join("?" * len(ids))
+        antinomias = [json.loads(r[0]) for r in conn.execute(f"SELECT payload_json FROM antinomias WHERE norma_a_id IN ({ph}) OR norma_b_id IN ({ph})", ids * 2).fetchall()]
+    conn.close()
+
+    presupuesto = max_chars // max(1, len(articulos)) if articulos else max_chars
+    resultados = []
+    for a in articulos:
+        ctx = expandir_contexto(db_path, a, fecha=fecha, nivel="esencial", max_chars=presupuesto, store=store)
+        resultados.append({
+            "articulo": {k: a.get(k) for k in ("id", "norma_id", "numero_articulo", "titulo_articulo", "vigente_desde", "vigente_hasta", "estado")},
+            "texto": _texto(a, presupuesto // 2),
+            "jurisprudencia": jurisprudencia_por_linaje(db_path, a.get("linaje_id"), a["id"]),
+            **ctx,
+        })
+    vacios = detectar_vacios(db_path, articulo_ids=[a["id"] for a in articulos], limite=10)
+    acciones = []
+    if articulos:
+        acciones.append({
+            "tool": "wiki_preparar",
+            "args": {"consulta": pregunta, "articulos_ids": [a["id"] for a in articulos], "jurisdicciones": jurisdicciones, "fecha_corte": fecha},
+            "requiere_confirmacion_usuario": True,
+            "ofrecer_como": "¿Quieres que convierta esta respuesta en una página de la wiki jurídica (con su marco normativo, evolución, jurisprudencia y antinomias)?",
+        })
+    for v in vacios["vacios"][:5]:
+        acciones.append({"tool": "articulo_preparar", "motivo": f"{v['tipo']}: {v['norma_id']}", "pasos_previos": [v["sugerencia_conector"]], "requiere_confirmacion_usuario": True})
+    return {
+        "pregunta": pregunta,
+        "fecha_consulta": fecha,
+        "resultados": resultados,
+        "jurisprudencia_relacionada": jur_fts,
+        "antinomias": antinomias,
+        "wiki_existente": wiki_existente,
+        "vacios": vacios,
+        "acciones_sugeridas": acciones,
+        "instruccion_cliente": (
+            "Responde la pregunta con estos datos citando los IDs bitemporales. Si faltan normas, dilo y ofrece traerlas "
+            "(SPIJ MCP). Las acciones_sugeridas son OFERTAS: no llames wiki_preparar ni *_preparar salvo que el usuario lo pida o confirme."
+        ),
+    }
+
+
+def subgrafo_norma(db_path: Path, norma_id: str, fecha: str | None = None, tipos: list[str] | None = None, min_confianza: str | None = None) -> dict[str, Any]:
+    conn = _conn(db_path)
+    arts = [json.loads(r[0]) for r in conn.execute("SELECT payload_json FROM articulos WHERE norma_id = ? ORDER BY id", (norma_id,)).fetchall()]
+    if fecha:
+        arts = [a for a in arts if is_active_at_date(a.get("vigente_desde"), a.get("vigente_hasta"), fecha)]
+    ids = {a["id"] for a in arts}
+    sql = "SELECT id, origen_id, destino_id, tipo, subtipo, fuerza, nivel_confianza, ancla_en, ancla_texto, regla_parser, requiere_clasificacion, derivada FROM aristas WHERE alcance = 'intra_norma' AND estado = 'activa' AND origen_id LIKE ?"
+    aristas = [dict(r) for r in conn.execute(sql, (f"{norma_id}/%",)).fetchall()]
+    aristas = [a for a in aristas if (not ids or a["origen_id"] in ids or a["destino_id"] in ids) and (not tipos or a["tipo"] in tipos)]
+    if min_confianza == "verificado_humano":
+        aristas = [a for a in aristas if a["nivel_confianza"] == "verificado_humano"]
+    elif min_confianza == "llm":
+        aristas = [a for a in aristas if a["nivel_confianza"] in ("llm", "verificado_humano")]
+    try:
+        estructura = [dict(r) for r in conn.execute("SELECT id, nivel, rotulo, padre_id FROM estructura WHERE norma_id = ?", (norma_id,)).fetchall()]
+        definiciones = [dict(r) for r in conn.execute("SELECT termino, articulo_id, fragmento, es_alias_normativo, alias_destino_id FROM definiciones WHERE norma_id = ?", (norma_id,)).fetchall()]
+    except sqlite3.OperationalError:
+        estructura, definiciones = [], []
+    conn.close()
+    return {
+        "norma_id": norma_id,
+        "articulos": [{k: a.get(k) for k in ("id", "numero_articulo", "titulo_articulo", "vigente_desde", "vigente_hasta", "estado", "linaje_id")} for a in arts],
+        "estructura": estructura,
+        "aristas_intra": aristas,
+        "definiciones": definiciones,
+        "vacios": detectar_vacios(db_path, norma_id=norma_id, limite=20),
+    }

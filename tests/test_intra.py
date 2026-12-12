@@ -1,0 +1,192 @@
+"""Golden set del extractor intra-norma (docs/ARQUITECTURA_V0.3.md §2.3). Cada test es un caso borde real."""
+
+from lexgraph_pe.intra import extraer_relaciones
+from lexgraph_pe.models import hash_contenido, separar_notas_editoriales
+
+N = "pe/ley/90001"
+
+
+def art(num: str, texto: str, desde: str = "2020-01-01", norma: str = N, **kw):
+    return {
+        "id": f"{norma}/art/{num}@{desde}",
+        "norma_id": norma,
+        "numero_articulo": num,
+        "vigente_desde": desde,
+        "vigente_hasta": kw.pop("hasta", None),
+        "jurisdiccion": norma.split("/", 1)[0],
+        "contenido_md": texto,
+        **kw,
+    }
+
+
+def run(arts, normas=(N,), manuales=(), supresiones=()):
+    return extraer_relaciones(arts, list(normas), list(manuales), list(supresiones))
+
+
+def edges(res):
+    return {(a["origen_id"].split("/art/")[1], a["destino_id"].split("/art/")[1], a["tipo"]) for a in res["aristas"]}
+
+
+def test_remision_absoluta_y_fragmento():
+    r = run([
+        art("1", "Artículo 1.- Objeto\nRegula lo previsto en el numeral 2 del artículo 3."),
+        art("3", "Artículo 3.- Reglas\n1. Uno.\n2. Dos."),
+    ])
+    (a,) = r["aristas"]
+    assert (a["tipo"], a["fuerza"], a["destino_fragmento"]) == ("REMITE_A", "referencial", "numeral 2")
+    assert a["alcance"] == "intra_norma" and a["nivel_confianza"] == "parser" and a["derivada"]
+    assert "artículo 3" in a["ancla_texto"]
+
+
+def test_sin_perjuicio_no_es_excepcion():
+    r = run([
+        art("1", "Artículo 1.- La entidad sanciona, sin perjuicio de lo dispuesto en el artículo 2."),
+        art("2", "Artículo 2.- Regla especial."),
+    ])
+    assert edges(r) == {("1@2020-01-01", "2@2020-01-01", "REMITE_A")}
+    assert r["aristas"][0]["fuerza"] == "referencial"
+
+
+def test_salvo_lo_dispuesto_invierte_direccion():
+    # "art. 10 … salvo lo dispuesto en el art. 12"  =>  12 EXCEPCIONA 10 (ancla en destino)
+    r = run([
+        art("10", "Artículo 10.- Plazo\nEl plazo es de 30 días, salvo lo dispuesto en el artículo 12."),
+        art("12", "Artículo 12.- Plazo especial\nEn materia tributaria el plazo es de 10 días."),
+    ])
+    (a,) = r["aristas"]
+    assert (a["origen_id"].split("/art/")[1], a["destino_id"].split("/art/")[1]) == ("12@2020-01-01", "10@2020-01-01")
+    assert (a["tipo"], a["ancla_en"]) == ("EXCEPCIONA", "destino")
+
+
+def test_no_es_de_aplicacion_excepciona_desde_origen():
+    r = run([
+        art("5", "Artículo 5.- No es de aplicación lo dispuesto en el artículo 4 a las empresas públicas."),
+        art("4", "Artículo 4.- Regla general."),
+    ])
+    assert edges(r) == {("5@2020-01-01", "4@2020-01-01", "EXCEPCIONA")}
+
+
+def test_salvo_los_articulos_queda_para_el_agente():
+    # Excluye artículos del alcance; NO es "salvo lo dispuesto en". El parser no clasifica: tarea para el agente.
+    r = run([
+        art("20", "Artículo 20.- Derógase la Ley anterior, salvo los artículos 21 y 22."),
+        art("21", "Artículo 21.- a"),
+        art("22", "Artículo 22.- b"),
+    ])
+    assert {a["tipo"] for a in r["aristas"]} == {"REMITE_A"}
+    assert all(a["requiere_clasificacion"] for a in r["aristas"])
+
+
+def test_rango_expandido_por_orden_del_documento():
+    r = run([art("1", "Artículo 1.- Se aplica lo dispuesto en los artículos 2 al 4.")] + [art(str(i), f"Artículo {i}.- x") for i in (2, 3, 4)])
+    assert {d for _, d, _ in edges(r)} == {"2@2020-01-01", "3@2020-01-01", "4@2020-01-01"}
+
+
+def test_deixis_articulo_anterior_y_vecino_no_contiguo():
+    r = run([
+        art("7", "Artículo 7.- Base."),
+        art("8", "Artículo 8.- Para efectos del artículo anterior, se considera…"),
+        art("15", "Artículo 15.- Conforme al artículo anterior…"),  # 14 no ingestado: no debe saltar al 8
+    ])
+    assert edges(r) == {("8@2020-01-01", "7@2020-01-01", "REMITE_A")}
+    assert any(x["motivo"] == "deixis_sin_vecino_ingestado" for x in r["no_resueltas"])
+
+
+def test_resolucion_contra_numeracion_de_la_version_origen():
+    # TUO 2019: 247.2 remite al 248; TUO 2026: 229.2 remite al 230 (misma disposición, numeración distinta).
+    L = "pe/ley/27444"
+    arts = [
+        art("247", "247.2 … los principios de la potestad sancionadora administrativa a que se refiere el artículo 248", "2019-01-25", L, hasta="2026-04-30"),
+        art("248", "Artículo 248.- Principios", "2019-01-25", L, hasta="2026-04-30"),
+        art("229", "229.2 … los principios de la potestad sancionadora administrativa a que se refiere el artículo 230", "2026-05-01", L),
+        art("230", "Artículo 230.- Principios", "2026-05-01", L),
+    ]
+    assert edges(run(arts, normas=(L,))) == {
+        ("247@2019-01-25", "248@2019-01-25", "REMITE_A"),
+        ("229@2026-05-01", "230@2026-05-01", "REMITE_A"),
+    }
+
+
+def test_referencia_externa_no_es_intra():
+    r = run(
+        [art("1", "Artículo 1.- Conforme al artículo 5 de la Ley Nº 26702 y al artículo 230 de la Ley 27444.")],
+        normas=(N, "pe/ley/26702", "pe/ley/27444"),
+    )
+    assert r["aristas"] == []
+    assert {x["motivo"] for x in r["no_resueltas"]} == {"articulo_no_ingestado"}
+    assert {x["norma_destino_id"] for x in r["no_resueltas"]} == {"pe/ley/26702", "pe/ley/27444"}
+
+
+def test_titulo_preliminar_de_otra_ley():
+    r = run(
+        [art("2", "Entidad pública. Entidad comprendida en el artículo I del Título Preliminar de la Ley 27444.")],
+        normas=(N, "pe/ley/27444"),
+    )
+    assert r["aristas"] == [] and r["no_resueltas"][0]["norma_destino_id"] == "pe/ley/27444"
+
+
+def test_alias_la_ley_en_reglamento():
+    R = "pe/ds/016-2024-jus"
+    arts = [
+        art("1", "Artículo 1.- Definiciones\nPara efectos del presente Reglamento se entiende por:\n1. Ley: Ley Nº 29733, Ley de Protección de Datos Personales.", "2025-03-30", R),
+        art("5", "Artículo 5.- Conforme al artículo 2 de la Ley, el titular…", "2025-03-30", R),
+        art("2", "Artículo 2.- Definiciones de la ley.", "2011-07-04", "pe/ley/29733"),
+    ]
+    r = run(arts, normas=(R, "pe/ley/29733"))
+    (a,) = r["aristas"]
+    assert a["destino_id"] == "pe/ley/29733/art/2@2011-07-04" and a["alcance"] == "inter_norma"
+    assert any(d["termino_normalizado"] == "ley" and d["alias_destino_id"] == "pe/ley/29733" for d in r["definiciones"])
+
+
+def test_bloque_citado_de_modificatoria_no_genera_referencias_propias():
+    texto = (
+        "Artículo 3.- Modificación\nModifícase el artículo 5 de la Ley Nº 26702, conforme al texto siguiente:\n"
+        "“Artículo 5.- Las empresas se rigen conforme al artículo 4.”"
+    )
+    r = run([art("3", texto), art("4", "Artículo 4.- x")], normas=(N, "pe/ley/26702"))
+    assert not any(a["destino_id"].endswith("/art/4@2020-01-01") for a in r["aristas"])
+
+
+def test_notas_editoriales_spij_no_son_texto_normativo():
+    texto = "Artículo 9.- Regla\nTexto normativo. (Texto según el artículo 2 de la Ley Nº 30000)\nCONCORDANCIAS: D.S. N° 001-2020"
+    normativo, notas = separar_notas_editoriales(texto)
+    assert "Texto según" not in normativo and len(notas) == 2
+    assert run([art("9", texto), art("2", "x")])["aristas"] == []
+    assert hash_contenido(texto) == hash_contenido("Artículo 9.- Regla\nTexto normativo.")
+
+
+def test_disposicion_complementaria_suspende_articulo():
+    r = run([
+        art("dcf-primera", "Primera.- Suspéndase hasta el 31 de diciembre de 2027 lo dispuesto en el artículo 6.", titulo_articulo="Disposición complementaria final"),
+        art("6", "Artículo 6.- Obligación."),
+    ])
+    (a,) = r["aristas"]
+    assert (a["tipo"], a["subtipo"]) == ("MODULA_APLICACION", "suspende")
+
+
+def test_estructura_no_modelada_queda_como_vacio():
+    r = run([art("229", "Las disposiciones del presente Capítulo disciplinan la facultad sancionadora.")])
+    assert r["aristas"] == [] and r["no_resueltas"][0]["motivo"] == "estructura_no_modelada"
+
+
+def test_supresion_humana_y_arista_manual_ganan_sobre_el_parser():
+    arts = [art("1", "Artículo 1.- Conforme al artículo 2."), art("2", "x")]
+    (a,) = run(arts)["aristas"]
+    assert run(arts, supresiones=[{"id": a["id"], "estado": "suprimida"}])["aristas"] == []
+    manual = {"origen_id": a["origen_id"], "destino_id": a["destino_id"], "tipo": "REMITE_A"}
+    assert run(arts, manuales=[manual])["aristas"] == []
+
+
+def test_colombia_numeracion_decimal_es_articulo():
+    C = "co/decreto/2555-2010"
+    r = run(
+        [art("2-31-1-1-1", "Artículo 2.31.1.1.1 Conforme al artículo 2.31.1.1.2 del presente decreto.", "2010-07-15", C),
+         art("2-31-1-1-2", "x", "2010-07-15", C)],
+        normas=(C,),
+    )
+    assert edges(r) == {("2-31-1-1-1@2010-07-15", "2-31-1-1-2@2010-07-15", "REMITE_A")}
+
+
+def test_id_determinista_estable():
+    arts = [art("1", "Artículo 1.- Conforme al artículo 2."), art("2", "x")]
+    assert run(arts)["aristas"][0]["id"] == run(list(reversed(arts)))["aristas"][0]["id"]

@@ -89,7 +89,7 @@ def test_compile_parquet_fts5_and_evaluate_bill(tmp_path: Path):
         "numero_pl": "0001/2026-CR",
         "titulo": "Proyecto de prueba sobre potestad sancionadora",
         "rango_propuesto": 2,
-        "articulos_objetivo": ["pe/ley/27444/art/248@2019-01-25"],
+        "articulos_objetivo": ["pe/ley/27444/art/230@2026-05-01"],
         "derogacion_expresa_incluida": False,
         "vacatio_legis_dias": 0,
     }
@@ -178,7 +178,7 @@ def test_mcp_queries_hierarchy_antinomies_and_server(tmp_path: Path):
     ant_art = query_analizar_antinomia(
         db_path,
         "pe/ley/26702/art/361@2004-03-03",
-        "pe/ley/27444/art/247@2019-01-25",
+        "pe/ley/27444/art/229@2026-05-01",
     )
     assert len(ant_art["antinomias_registradas"]) == 1
     assert ant_art["antinomias_registradas"][0]["id"] == "antinomia/tipificacion-reglamentaria-sbs-vs-lpag"

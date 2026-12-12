@@ -65,6 +65,13 @@ def evaluate_bill_payload(
             (obj_id,),
         ).fetchone()
         parent_norma_id = art_row[0] if art_row else None
+        if art_row and not fecha and str(art_row[3] or "").upper() in {"SUSTITUIDO", "DEROGADO", "INCONSTITUCIONAL"}:
+            _add_alerta(
+                "ALTA",
+                "OBJETIVO_SUSTITUIDO",
+                f"El objetivo {obj_id} es una versión {str(art_row[3]).lower()} (vigente hasta {art_row[2]}); "
+                "el proyecto debe dirigirse a la versión vigente de la disposición.",
+            )
         if art_row and fecha and not is_active_at_date(art_row[1], art_row[2], fecha):
             _add_alerta(
                 "ALTA",
@@ -139,9 +146,20 @@ def evaluate_bill_payload(
         lookup_ids = {obj_id}
         if parent_norma_id:
             lookup_ids.add(parent_norma_id)
+        # Por linaje: una sentencia sobre una versión anterior de la misma disposición también es relevante
+        linaje_row = cur.execute("SELECT linaje_id FROM articulos WHERE id = ?", (obj_id,)).fetchone()
+        linaje_obj = linaje_row[0] if linaje_row else None
+        continuidad_por_jur: dict[str, str] = {}
+        if linaje_obj:
+            for jid, cont in cur.execute(
+                "SELECT c.jur_id, (SELECT k.continuidad FROM jur_continuidad k WHERE k.jur_id = c.jur_id "
+                "AND k.version_posterior_id = ? LIMIT 1) FROM jur_citas c WHERE c.linaje_id = ?",
+                (obj_id, linaje_obj),
+            ).fetchall():
+                continuidad_por_jur[jid] = cont or "misma_version"
         for j in all_jur:
             vinculados = set(j.get("articulos_vinculados", []))
-            if lookup_ids & vinculados and j["id"] not in jur_seen:
+            if (lookup_ids & vinculados or j["id"] in continuidad_por_jur) and j["id"] not in jur_seen:
                 jur_seen.add(j["id"])
                 jurisprudencia_relevante.append(
                     {
@@ -149,7 +167,8 @@ def evaluate_bill_payload(
                         "organo": j.get("organo"),
                         "expediente": j.get("expediente"),
                         "es_precedente_vinculante": j.get("es_precedente_vinculante", False),
-                        "ratio_decidendi": j.get("ratio_decidendi"),
+                        "ratio_decidendi": j.get("ratio_decidendi_resumen") or j.get("ratio_decidendi"),
+                        "continuidad_interpretativa": continuidad_por_jur.get(j["id"]),
                     }
                 )
                 if j.get("es_precedente_vinculante"):

@@ -70,7 +70,9 @@ def build_web_snapshot(db_path: Path, max_article_chars: int = 2200) -> dict[str
     aristas = [
         dict(r)
         for r in conn.execute(
-            "SELECT id, origen_id, destino_id, tipo, nivel_confianza, justificacion FROM aristas ORDER BY id"
+            # Las aristas intra-norma derivadas no se dibujan en el grafo de normas (irán al panel de articulado, Fase 2)
+            "SELECT id, origen_id, destino_id, tipo, nivel_confianza, justificacion FROM aristas "
+            "WHERE NOT (alcance = 'intra_norma' AND derivada = 1) AND estado = 'activa' ORDER BY id"
         ).fetchall()
     ]
     antinomias = []
@@ -310,7 +312,7 @@ function showArt(a){
   ${kv([['NORMA',n?n.titulo:a.norma_id],['ESTADO',String(a.estado||'').toUpperCase()],['VIGENCIA',per(a)],['MATERIAS',(a.materias||[]).join(', ')]])}<div class="prose">${md(a.contenido_md)}</div>`;
 }
 function showAnti(x){
-  const side=id=>{const nid=normOf(id),n=N.get(nid);return`<div data-t="n" data-id="${esc(nid)}"><div class="kick" style="color:${jcol(n?.jurisdiccion)}">${esc(short(id,n?.jurisdiccion))}</div><div class="t">${esc(n?.titulo||id)}</div>${x.prevalece_id===id?'<div class="p">PREVALECE</div>':''}</div>`};
+  const side=id=>{const nid=normOf(id),n=N.get(nid),a=A.get(id);const art=a?` · ART. ${a.numero_articulo} · ${per(a)}`:'';return`<div data-t="${a?'a':'n'}" data-id="${esc(a?id:nid)}"><div class="kick" style="color:${jcol(n?.jurisdiccion)}">${esc(short(nid,n?.jurisdiccion)+art)}</div><div class="t">${esc(n?.titulo||id)}</div>${a?`<div class="t" style="opacity:.75">${esc(a.titulo_articulo||'')}</div>`:''}${x.prevalece_id===id?'<div class="p">PREVALECE</div>':''}</div>`};
   $('#ins').innerHTML=`<div class="ih"><div class="kick" style="color:var(--anti)">ANTINOMIA · ${esc(x.tipo_antinomia)}</div><h2>${esc(x.titulo)}</h2></div><div class="vs">${side(x.norma_a_id)}${side(x.norma_b_id)}</div>
   ${kv([['ID',x.id],['TIPO',x.tipo_antinomia],['ESTADO',String(x.estado||'').toUpperCase()],['PREVALECE',x.prevalece_id?lk('n',x.prevalece_id,short(x.prevalece_id)):'—',1]])}
   <h3><span>CRITERIOS</span><span>${(x.criterios||[]).length}</span></h3><ul class="crit">${(x.criterios||[]).map(c=>`<li>${esc(typeof c==='string'?c:JSON.stringify(c))}</li>`).join('')}</ul>

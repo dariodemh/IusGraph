@@ -274,6 +274,9 @@ def query_contexto_articulo(
     norma_id: str | None = None,
     numero_articulo: str | None = None,
     fecha: str | None = None,
+    expandir: str = "esencial",
+    max_chars: int = 12000,
+    store: Any = None,
 ) -> dict[str, Any]:
     """Obtiene la versión vigente de un artículo (por ID o por norma + número + fecha) y su contexto completo."""
     conn = sqlite3.connect(db_path)
@@ -292,6 +295,10 @@ def query_contexto_articulo(
         norma_id = art.get("norma_id")
         numero_articulo = str(art.get("numero_articulo", ""))
         v_rows = cur.execute(
+            "SELECT payload_json FROM articulos WHERE linaje_id = (SELECT linaje_id FROM articulos WHERE id = ?) "
+            "ORDER BY vigente_desde ASC",
+            (articulo_id,),
+        ).fetchall() or cur.execute(
             "SELECT payload_json FROM articulos WHERE norma_id = ? AND numero_articulo = ? ORDER BY vigente_desde ASC",
             (norma_id, numero_articulo),
         ).fetchall()
@@ -340,6 +347,14 @@ def query_contexto_articulo(
         conn.close()
         return {"error": "Debes proporcionar 'articulo_id' o el par ('norma_id', 'numero_articulo')."}
 
+    # Versiones por LINAJE (no por número): enlaza renumeraciones de TUO (p. ej. 248 del TUO 2019 -> 230 del TUO 2026)
+    lin_row = cur.execute("SELECT linaje_id FROM articulos WHERE id = ?", (art["id"],)).fetchone()
+    if lin_row and lin_row[0]:
+        art["linaje_id"] = lin_row[0]
+        versiones = [
+            json.loads(r[0])
+            for r in cur.execute("SELECT payload_json FROM articulos WHERE linaje_id = ? ORDER BY vigente_desde ASC", (lin_row[0],)).fetchall()
+        ] or versiones
     resolved_id = art["id"]
     norma_row = cur.execute("SELECT payload_json FROM normas WHERE id = ?", (art["norma_id"],)).fetchone()
     aristas = [
@@ -356,18 +371,20 @@ def query_contexto_articulo(
             (resolved_id, resolved_id),
         ).fetchall()
     ]
-    jur = [
-        json.loads(r[0])
-        for r in cur.execute("SELECT payload_json FROM jurisprudencia").fetchall()
-        if resolved_id in json.loads(r[0]).get("articulos_vinculados", [])
-    ]
     conn.close()
+    from .consultas import expandir_contexto, jurisprudencia_por_linaje
+
+    jur = jurisprudencia_por_linaje(db_path, art.get("linaje_id"), resolved_id)
+    extra: dict[str, Any] = {}
+    if expandir != "ninguno":
+        extra = expandir_contexto(db_path, art, fecha=fecha, nivel=expandir, max_chars=max_chars, store=store)
     return {
         "fecha_consulta": fecha,
         "articulo": art,
         "versiones_historicas": [
             {
                 "id": v["id"],
+                "numero_articulo": v.get("numero_articulo"),
                 "vigente_desde": v.get("vigente_desde"),
                 "vigente_hasta": v.get("vigente_hasta"),
                 "estado": v.get("estado"),
@@ -378,6 +395,7 @@ def query_contexto_articulo(
         "aristas": aristas,
         "antinomias": antinomias,
         "jurisprudencia": jur,
+        **extra,
     }
 
 
@@ -596,7 +614,25 @@ def query_comparar_jurisdicciones(
     }
 
 
-def create_mcp_server(db_path: Path, proposals_dir: Path | None = None):
+INSTRUCCIONES_SERVIDOR = """LexGraph: grafo jurídico bitemporal (PE, CO, CL, MILA). Reglas de uso:
+1. Lectura libre: consultar_concepto, obtener_contexto_articulo (trae excepciones, definiciones, modulaciones y remisiones del
+   artículo), buscar_texto, buscar_por_materia, obtener_subgrafo_norma, detectar_vacios, tareas_para_agente, wiki_obtener.
+2. Cita SIEMPRE la versión vigente (IDs `…/art/<n>@<fecha>`). Si una respuesta trae `advertencias` de vigencia, dilas.
+   Para normas peruanas, verifica vigencia con el SPIJ MCP (buscar_normas por número) cuando la auditoría esté vencida.
+3. Lo que el parser no resuelve es TU trabajo: pide `tareas_para_agente` y entrega el resultado con las tools *_preparar.
+4. Escritura SIEMPRE en dos pasos: *_preparar -> muestra al usuario el resumen y `puntos_de_revision`, PREGÚNTALE si tiene
+   observaciones -> confirmar_revision(revision_id, decision, respuesta_observaciones, observaciones). Sin respuesta, no confirmes.
+5. Generar/actualizar wiki es opt-in: solo si el usuario lo pide o acepta la oferta de consultar_concepto.
+6. Nunca reescribas texto oficial: el texto normativo viene del parser/fuente; tu aporte va como síntesis (nivel llm).
+7. Las observaciones del usuario se guardan con SUS palabras (texto_usuario). Nombra las normas por su nombre real."""
+
+
+def create_mcp_server(
+    db_path: Path,
+    proposals_dir: Path | None = None,
+    vault_dir: Path | None = None,
+    store: Any = None,
+):
     try:
         from mcp.server.mcpserver import MCPServer as _ServerClass
     except ImportError:
@@ -607,8 +643,29 @@ def create_mcp_server(db_path: Path, proposals_dir: Path | None = None):
                 "Instala la dependencia opcional MCP con: pip install -e '.[mcp]'"
             ) from exc
 
+    from . import consultas, herramientas
+    from .observaciones import LocalStore
+    from .revisiones import Revisiones
+
     staging_dir = proposals_dir if proposals_dir is not None else Path("proposals")
-    mcp = _ServerClass("lexgraph")
+    vault = vault_dir if vault_dir is not None else Path("vault")
+    store = store or LocalStore()
+    rev = Revisiones(vault, staging_dir, store)
+    try:
+        mcp = _ServerClass("lexgraph", instructions=INSTRUCCIONES_SERVIDOR)
+    except TypeError:
+        mcp = _ServerClass("lexgraph")
+
+    # ------------------------------------------------------------------ lectura
+    @mcp.tool()
+    def consultar_concepto(
+        pregunta: str,
+        jurisdicciones: list[str] | None = None,
+        fecha: str | None = None,
+        max_articulos: int = 6,
+    ) -> dict[str, Any]:
+        """Responde una consulta jurídica en lenguaje natural con artículos VIGENTES a `fecha` (con sus excepciones, definiciones y remisiones), jurisprudencia por linaje, antinomias, observaciones y vacíos. SOLO LECTURA: ofrece (no ejecuta) convertir la respuesta en wiki."""
+        return consultas.consultar_concepto(db_path, pregunta, jurisdicciones=jurisdicciones, fecha=fecha, max_articulos=max_articulos, store=store)
 
     @mcp.tool()
     def buscar_por_materia(
@@ -618,13 +675,7 @@ def create_mcp_server(db_path: Path, proposals_dir: Path | None = None):
         jurisdiccion: str | None = None,
     ) -> dict[str, Any]:
         """Devuelve normas, artículos y jurisprudencia clasificados bajo una materia (filtrable por fecha y jurisdicción, ej. 'pe', 'co', 'mila')."""
-        return query_buscar_por_materia(
-            db_path,
-            materia_id,
-            incluir_submaterias=incluir_submaterias,
-            fecha=fecha,
-            jurisdiccion=jurisdiccion,
-        )
+        return query_buscar_por_materia(db_path, materia_id, incluir_submaterias=incluir_submaterias, fecha=fecha, jurisdiccion=jurisdiccion)
 
     @mcp.tool()
     def buscar_texto(
@@ -635,14 +686,7 @@ def create_mcp_server(db_path: Path, proposals_dir: Path | None = None):
         jurisdiccion: str | None = None,
     ) -> dict[str, Any]:
         """Búsqueda de texto completo (SQLite FTS5) en artículos, normas y jurisprudencia con filtros bitemporal y de jurisdicción opcionales."""
-        return query_buscar_texto(
-            db_path,
-            consulta,
-            tipo=tipo,
-            fecha=fecha,
-            limite=limite,
-            jurisdiccion=jurisdiccion,
-        )
+        return query_buscar_texto(db_path, consulta, tipo=tipo, fecha=fecha, limite=limite, jurisdiccion=jurisdiccion)
 
     @mcp.tool()
     def obtener_contexto_articulo(
@@ -650,35 +694,50 @@ def create_mcp_server(db_path: Path, proposals_dir: Path | None = None):
         norma_id: str | None = None,
         numero_articulo: str | None = None,
         fecha: str | None = None,
+        expandir: str = "esencial",
+        max_chars: int = 12000,
     ) -> dict[str, Any]:
-        """Devuelve un artículo (vigente a `fecha` si se indica) con sus versiones históricas, norma padre, aristas, antinomias y jurisprudencia."""
-        return query_contexto_articulo(
-            db_path,
-            articulo_id=articulo_id,
-            norma_id=norma_id,
-            numero_articulo=numero_articulo,
-            fecha=fecha,
-        )
+        """Artículo vigente a `fecha` + versiones por linaje (incluye renumeraciones de TUO) + contexto expandido: excepciones (P1), modulaciones de disposiciones complementarias (P2), definiciones usadas (P3), ámbito (P4) y remisiones (P5/P6). `expandir`: ninguno | esencial | amplio. Incluye jurisprudencia con continuidad interpretativa, observaciones y `completitud`."""
+        return query_contexto_articulo(db_path, articulo_id=articulo_id, norma_id=norma_id, numero_articulo=numero_articulo,
+                                       fecha=fecha, expandir=expandir, max_chars=max_chars, store=store)
+
+    @mcp.tool()
+    def obtener_subgrafo_norma(norma_id: str, fecha: str | None = None, tipos: list[str] | None = None, min_confianza: str | None = None) -> dict[str, Any]:
+        """Subgrafo interno de una norma: artículos, estructura, aristas intra-norma (REMITE_A, EXCEPCIONA, MODULA_APLICACION…), definiciones y vacíos."""
+        return consultas.subgrafo_norma(db_path, norma_id, fecha=fecha, tipos=tipos, min_confianza=min_confianza)
+
+    @mcp.tool()
+    def detectar_vacios(articulo_ids: list[str] | None = None, norma_id: str | None = None) -> dict[str, Any]:
+        """Normas y artículos citados que no están en el grafo, con la llamada sugerida al conector oficial (SPIJ MCP) para traerlos."""
+        return consultas.detectar_vacios(db_path, articulo_ids=articulo_ids, norma_id=norma_id)
+
+    @mcp.tool()
+    def tareas_para_agente(norma_id: str | None = None, tipos: list[str] | None = None, limite: int = 25) -> dict[str, Any]:
+        """Trabajo pendiente que requiere juicio del agente: auditar_vigencia (con SPIJ), clasificar_relacion, resolver_referencia, confirmar_continuidad, actualizar_wiki, completar_vacios. Cada tarea indica con qué tool entregar el resultado."""
+        return consultas.tareas_para_agente(db_path, norma_id=norma_id, tipos=tipos, limite=limite)
+
+    @mcp.tool()
+    def obtener_jurisprudencia(linaje_id: str | None = None, articulo_id: str | None = None) -> dict[str, Any]:
+        """Jurisprudencia vinculada a una disposición (por linaje), indicando qué versión interpretó y su continuidad con la versión consultada."""
+        if articulo_id and not linaje_id:
+            c = sqlite3.connect(db_path)
+            r = c.execute("SELECT linaje_id FROM articulos WHERE id = ?", (articulo_id,)).fetchone()
+            c.close()
+            linaje_id = r[0] if r else None
+        return {"linaje_id": linaje_id, "jurisprudencia": consultas.jurisprudencia_por_linaje(db_path, linaje_id, articulo_id)}
 
     @mcp.tool()
     def trazar_jerarquia(nodo_id: str, profundidad: int = 4) -> dict[str, Any]:
-        """Reconstruye la cadena normativa alrededor de una norma o artículo según la pirámide jurídica peruana."""
+        """Reconstruye la cadena normativa alrededor de una norma o artículo según la pirámide jurídica."""
         return query_trazar_jerarquia(db_path, nodo_id, profundidad=profundidad)
 
     @mcp.tool()
-    def listar_antinomias(
-        materia_id: str | None = None,
-        estado: str | None = None,
-    ) -> dict[str, Any]:
+    def listar_antinomias(materia_id: str | None = None, estado: str | None = None) -> dict[str, Any]:
         """Lista conflictos normativos registrados en el grafo, filtrables por materia o estado."""
         return query_listar_antinomias(db_path, materia_id=materia_id, estado=estado)
 
     @mcp.tool()
-    def analizar_antinomia(
-        norma_a_id: str,
-        norma_b_id: str,
-        es_a_mas_especial: bool | None = None,
-    ) -> dict[str, Any]:
+    def analizar_antinomia(norma_a_id: str, norma_b_id: str, es_a_mas_especial: bool | None = None) -> dict[str, Any]:
         """Aplica heurística derrotable (competencia, lex superior, specialis, posterior) entre dos normas o artículos."""
         return query_analizar_antinomia(db_path, norma_a_id, norma_b_id, es_a_mas_especial=es_a_mas_especial)
 
@@ -688,21 +747,101 @@ def create_mcp_server(db_path: Path, proposals_dir: Path | None = None):
         return evaluate_bill(db_path, proyecto_id, fecha=fecha)
 
     @mcp.tool()
-    def comparar_jurisdicciones(
-        materia_id: str,
-        jurisdicciones: list[str] | None = None,
-        fecha: str | None = None,
-    ) -> dict[str, Any]:
+    def comparar_jurisdicciones(materia_id: str, jurisdicciones: list[str] | None = None, fecha: str | None = None) -> dict[str, Any]:
         """Compara normas, artículos y equivalencias funcionales/armonización MILA entre jurisdicciones (ej. ['pe', 'co', 'mila'])."""
-        return query_comparar_jurisdicciones(
-            db_path,
-            materia_id,
-            jurisdicciones=jurisdicciones,
-            fecha=fecha,
-        )
+        return query_comparar_jurisdicciones(db_path, materia_id, jurisdicciones=jurisdicciones, fecha=fecha)
 
     @mcp.tool()
-    def proponer_articulo(
+    def wiki_obtener(slug: str) -> dict[str, Any]:
+        """Página wiki con su estado calculado (requiere_revision si alguna norma citada cambió) y sus alertas."""
+        c = sqlite3.connect(db_path)
+        c.row_factory = sqlite3.Row
+        try:
+            w = c.execute("SELECT * FROM wiki WHERE slug = ? OR id = ?", (slug, slug)).fetchone()
+            alertas = [dict(r) for r in c.execute("SELECT * FROM wiki_alertas WHERE wiki_id = ?", (w["id"],)).fetchall()] if w else []
+        except sqlite3.OperationalError:
+            w, alertas = None, []
+        c.close()
+        if not w:
+            return {"error": f"No existe la wiki '{slug}'. Puedes ofrecer crearla con wiki_preparar (si el usuario lo pide)."}
+        return {"id": w["id"], "titulo": w["titulo"], "estado": w["estado"], "estado_calculado": w["estado_calculado"],
+                "fecha_corte": w["fecha_corte"], "contenido_md": w["contenido_md"], "alertas": alertas,
+                "observaciones_locales": store.listar(target_ids=[w["id"]])}
+
+    @mcp.tool()
+    def wiki_listar(estado: str | None = None) -> dict[str, Any]:
+        """Lista páginas wiki con su estado calculado (filtrable, p. ej. 'requiere_revision')."""
+        c = sqlite3.connect(db_path)
+        c.row_factory = sqlite3.Row
+        try:
+            rows = [dict(r) for r in c.execute("SELECT id, titulo, estado, estado_calculado, fecha_corte FROM wiki ORDER BY id").fetchall()]
+        except sqlite3.OperationalError:
+            rows = []
+        c.close()
+        return {"wiki": [r for r in rows if not estado or r["estado_calculado"] == estado]}
+
+    @mcp.tool()
+    def listar_observaciones(target_id: str, incluir_linaje: bool = True, solo_vigentes: bool = True) -> dict[str, Any]:
+        """Observaciones humanas (tus notas locales primero, luego las públicas) sobre un nodo y, opcionalmente, sobre todo su linaje."""
+        ids = [target_id]
+        if incluir_linaje:
+            c = sqlite3.connect(db_path)
+            r = c.execute("SELECT linaje_id FROM articulos WHERE id = ?", (target_id,)).fetchone()
+            c.close()
+            if r and r[0]:
+                ids.append(r[0])
+        c = sqlite3.connect(db_path)
+        try:
+            ph = ",".join("?" * len(ids))
+            sql = f"SELECT payload_json, estado_anclaje FROM observaciones WHERE (target_id IN ({ph}) OR linaje_id IN ({ph}))" + (" AND vigente = 1" if solo_vigentes else "")
+            publicas = [dict(json.loads(p), estado_anclaje=e) for p, e in c.execute(sql, ids * 2).fetchall()]
+        except sqlite3.OperationalError:
+            publicas = []
+        c.close()
+        return {"locales": store.listar(target_ids=ids, linajes=ids, solo_vigentes=solo_vigentes), "publicas": publicas}
+
+    @mcp.tool()
+    def listar_revisiones_pendientes() -> dict[str, Any]:
+        """Revisiones preparadas sin confirmar y procesos diferidos que aún esperan observaciones humanas."""
+        return {"pendientes": rev.pendientes()}
+
+    @mcp.tool()
+    def listar_propuestas(estado: str | None = None, tipo: str | None = None) -> dict[str, Any]:
+        """Lista las propuestas registradas en `proposals/` (filtrables por estado o tipo)."""
+        return _listar_propuestas(staging_dir, estado=estado, tipo=tipo)
+
+    # ------------------------------------------------------------------ escritura (HITL)
+    @mcp.tool()
+    def wiki_preparar(
+        slug: str,
+        titulo: str | None = None,
+        consulta: str | None = None,
+        materias: list[str] | None = None,
+        articulos_ids: list[str] | None = None,
+        jurisdicciones: list[str] | None = None,
+        fecha_corte: str | None = None,
+        sintesis: dict[str, str] | None = None,
+        alias_consulta: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """OPT-IN: solo si el usuario pidió o aceptó crear/actualizar una página wiki. Arma el esqueleto determinista (marco normativo, evolución, jurisprudencia, antinomias) y añade tu `sintesis` ({'sintesis': md, '<seccion_extra>': md}). Citas literales: bloque `> [!cita] <articulo_id>` con texto EXACTO. No escribe: devuelve revision_id para confirmar_revision."""
+        return herramientas.wiki_preparar(db_path, rev, slug=slug, titulo=titulo, consulta=consulta, materias=materias,
+                                          articulos_ids=articulos_ids, jurisdicciones=jurisdicciones, fecha_corte=fecha_corte,
+                                          sintesis=sintesis, alias_consulta=alias_consulta)
+
+    @mcp.tool()
+    def relaciones_preparar(
+        candidatas: list[dict[str, Any]] | None = None,
+        reclasificaciones: list[dict[str, Any]] | None = None,
+        supresiones: list[dict[str, Any]] | None = None,
+        destino: str = "proposals",
+        propuesto_por: str = "agente-mcp",
+    ) -> dict[str, Any]:
+        """Tu análisis de relaciones entre artículos. candidatas=[{origen_id, destino_id, tipo, ancla_texto?, ancla_en: origen|destino|ninguna, justificacion, subtipo?, fuerza?}] (se admiten relaciones implícitas con ancla_en='ninguna'); reclasificaciones=[{arista_id, tipo, invertir?, justificacion}] corrige al parser; supresiones=[{arista_id, motivo}] elimina falsos positivos. Si citas texto, debe ser literal (se verifica)."""
+        return herramientas.relaciones_preparar(db_path, rev, candidatas=candidatas, reclasificaciones=reclasificaciones,
+                                                supresiones=supresiones, destino=destino, propuesto_por=propuesto_por)
+
+    @mcp.tool()
+    def articulo_preparar(
         articulo_id: str,
         norma_id: str,
         numero_articulo: str,
@@ -716,28 +855,17 @@ def create_mcp_server(db_path: Path, proposals_dir: Path | None = None):
         estado: str = "VIGENTE",
         id_fuente: str | None = None,
         justificacion: str = "",
+        linaje_id: str | None = None,
+        origen_texto: str = "agente_mcp",
     ) -> dict[str, Any]:
-        """Propone un artículo nuevo o versión bitemporal (se valida y guarda en staging `proposals/` para revisión humana/PR, sin alterar `vault/` directamente)."""
-        return _proponer_articulo(
-            db_path,
-            staging_dir,
-            articulo_id=articulo_id,
-            norma_id=norma_id,
-            numero_articulo=numero_articulo,
-            titulo_articulo=titulo_articulo,
-            vigente_desde=vigente_desde,
-            contenido_md=contenido_md,
-            materias=materias,
-            fuente_oficial=fuente_oficial,
-            propuesto_por=propuesto_por,
-            vigente_hasta=vigente_hasta,
-            estado=estado,
-            id_fuente=id_fuente,
-            justificacion=justificacion,
-        )
+        """Propone un artículo o una nueva versión bitemporal con el texto oficial traído por ti (p. ej. del SPIJ MCP: origen_texto='spij_mcp', id_fuente='H…'). Copia el texto SIN modificarlo. Indica linaje_id si es una renumeración (p. ej. TUO). Queda con requiere_cotejo hasta verificación. Requiere confirmar_revision."""
+        return herramientas.articulo_preparar(
+            db_path, rev, articulo_id=articulo_id, norma_id=norma_id, numero_articulo=numero_articulo, titulo_articulo=titulo_articulo,
+            vigente_desde=vigente_desde, contenido_md=contenido_md, materias=materias, fuente_oficial=fuente_oficial, propuesto_por=propuesto_por,
+            vigente_hasta=vigente_hasta, estado=estado, id_fuente=id_fuente, justificacion=justificacion, linaje_id=linaje_id, origen_texto=origen_texto)
 
     @mcp.tool()
-    def proponer_arista(
+    def arista_preparar(
         arista_id: str,
         origen_id: str,
         destino_id: str,
@@ -745,22 +873,17 @@ def create_mcp_server(db_path: Path, proposals_dir: Path | None = None):
         justificacion: str,
         fuente_oficial: str,
         propuesto_por: str = "agente-mcp",
+        ancla_texto: str | None = None,
+        ancla_en: str | None = None,
+        vigencia_historica: bool = False,
     ) -> dict[str, Any]:
-        """Propone una relación jurídica (ej. MODIFICA, REGLAMENTA, EQUIVALENTE_FUNCIONAL, ARMONIZA_CON) en staging `proposals/` con nivel_confianza='llm'."""
-        return _proponer_arista(
-            db_path,
-            staging_dir,
-            arista_id=arista_id,
-            origen_id=origen_id,
-            destino_id=destino_id,
-            tipo=tipo,
-            justificacion=justificacion,
-            fuente_oficial=fuente_oficial,
-            propuesto_por=propuesto_por,
-        )
+        """Propone una relación jurídica (MODIFICA, REGLAMENTA, EQUIVALENTE_FUNCIONAL, EXCEPCIONA…). Si un extremo ya no rige, te pedirá aclarar si es histórica. Requiere confirmar_revision."""
+        return herramientas.arista_preparar(db_path, rev, arista_id=arista_id, origen_id=origen_id, destino_id=destino_id, tipo=tipo,
+                                            justificacion=justificacion, fuente_oficial=fuente_oficial, propuesto_por=propuesto_por,
+                                            ancla_texto=ancla_texto, ancla_en=ancla_en, vigencia_historica=vigencia_historica)
 
     @mcp.tool()
-    def proponer_antinomia(
+    def antinomia_preparar(
         antinomia_id: str,
         titulo: str,
         norma_a_id: str,
@@ -774,30 +897,76 @@ def create_mcp_server(db_path: Path, proposals_dir: Path | None = None):
         estado: str = "en_debate",
         propuesto_por: str = "agente-mcp",
     ) -> dict[str, Any]:
-        """Propone una nueva antinomia para revisión humana en `proposals/` (nivel_confianza='llm')."""
-        return _proponer_antinomia(
-            db_path,
-            staging_dir,
-            antinomia_id=antinomia_id,
-            titulo=titulo,
-            norma_a_id=norma_a_id,
-            norma_b_id=norma_b_id,
-            tipo_antinomia=tipo_antinomia,
-            criterios_aplicables=criterios_aplicables,
-            materias=materias,
-            analisis_md=analisis_md,
-            fuente_oficial=fuente_oficial,
-            prevalece_id=prevalece_id,
-            estado=estado,
-            propuesto_por=propuesto_por,
-        )
+        """Propone una antinomia. Debe citar versiones VIGENTES y nombrar cada norma por su nombre real. Requiere confirmar_revision."""
+        return herramientas.antinomia_preparar(db_path, rev, antinomia_id=antinomia_id, titulo=titulo, norma_a_id=norma_a_id, norma_b_id=norma_b_id,
+                                               tipo_antinomia=tipo_antinomia, criterios_aplicables=criterios_aplicables, materias=materias,
+                                               analisis_md=analisis_md, fuente_oficial=fuente_oficial, prevalece_id=prevalece_id, estado=estado,
+                                               propuesto_por=propuesto_por)
 
     @mcp.tool()
-    def listar_propuestas(
-        estado: str | None = None,
-        tipo: str | None = None,
+    def observacion_preparar(
+        target_id: str,
+        tipo: str,
+        texto_usuario: str,
+        visibilidad: str = "local",
+        fragmento: str | None = None,
+        ambito_desde: str | None = None,
+        ambito_hasta: str | None = None,
+        fuentes: list[str] | None = None,
+        etiquetas: list[str] | None = None,
+        accion_solicitada: dict[str, Any] | None = None,
+        resumen_llm: str | None = None,
     ) -> dict[str, Any]:
-        """Lista las propuestas de agentes registradas en `proposals/` (filtrables por estado o tipo)."""
-        return _listar_propuestas(staging_dir, estado=estado, tipo=tipo)
+        """Registra una observación humana (practica_regulatoria, critica_doctrinal, alerta_vigencia, correccion_grafo, nota_personal, advertencia_aplicacion) sobre cualquier nodo. `texto_usuario` = palabras LITERALES del usuario. Local (privada) por defecto. Requiere confirmar_revision."""
+        return herramientas.observacion_preparar(db_path, rev, target_id=target_id, tipo=tipo, texto_usuario=texto_usuario, visibilidad=visibilidad,
+                                                 fragmento=fragmento, ambito_desde=ambito_desde, ambito_hasta=ambito_hasta, fuentes=fuentes,
+                                                 etiquetas=etiquetas, accion_solicitada=accion_solicitada, resumen_llm=resumen_llm)
+
+    @mcp.tool()
+    def observacion_publicar_preparar(obs_id: str) -> dict[str, Any]:
+        """Prepara la publicación de una observación local como propuesta comunitaria (proposals/ → PR), con chequeo de datos confidenciales."""
+        return herramientas.observacion_publicar_preparar(db_path, rev, obs_id=obs_id)
+
+    @mcp.tool()
+    def confirmar_revision(
+        revision_id: str,
+        decision: str,
+        respuesta_observaciones: str,
+        observaciones: list[dict[str, Any]] | None = None,
+        cambios_solicitados: str | None = None,
+        revisor: str | None = None,
+    ) -> dict[str, Any]:
+        """Confirma una revisión preparada. decision: aprobar | aprobar_con_cambios | rechazar | diferir. respuesta_observaciones (OBLIGATORIO, tras preguntar al usuario): con_observaciones | sin_observaciones | diferido. observaciones=[{target_id, tipo, texto_usuario, visibilidad?, fragmento?, accion_solicitada?}] con las palabras literales del usuario."""
+        return rev.confirmar(revision_id, decision, respuesta_observaciones, observaciones=observaciones,
+                             cambios_solicitados=cambios_solicitados, revisor=revisor)
+
+    # ------------------------------------------------------------------ alias deprecados (v0.2) -> ahora pasan por HITL
+    @mcp.tool()
+    def proponer_articulo(articulo_id: str, norma_id: str, numero_articulo: str, titulo_articulo: str, vigente_desde: str,
+                          contenido_md: str, materias: list[str], fuente_oficial: str, propuesto_por: str = "agente-mcp",
+                          vigente_hasta: str | None = None, estado: str = "VIGENTE", id_fuente: str | None = None,
+                          justificacion: str = "") -> dict[str, Any]:
+        """DEPRECADO (usa articulo_preparar). Ahora también exige confirmar_revision."""
+        return herramientas.articulo_preparar(
+            db_path, rev, articulo_id=articulo_id, norma_id=norma_id, numero_articulo=numero_articulo, titulo_articulo=titulo_articulo,
+            vigente_desde=vigente_desde, contenido_md=contenido_md, materias=materias, fuente_oficial=fuente_oficial,
+            propuesto_por=propuesto_por, vigente_hasta=vigente_hasta, estado=estado, id_fuente=id_fuente, justificacion=justificacion)
+
+    @mcp.tool()
+    def proponer_arista(arista_id: str, origen_id: str, destino_id: str, tipo: str, justificacion: str, fuente_oficial: str,
+                        propuesto_por: str = "agente-mcp") -> dict[str, Any]:
+        """DEPRECADO (usa arista_preparar). Ahora también exige confirmar_revision."""
+        return herramientas.arista_preparar(db_path, rev, arista_id=arista_id, origen_id=origen_id, destino_id=destino_id, tipo=tipo,
+                                            justificacion=justificacion, fuente_oficial=fuente_oficial, propuesto_por=propuesto_por)
+
+    @mcp.tool()
+    def proponer_antinomia(antinomia_id: str, titulo: str, norma_a_id: str, norma_b_id: str, tipo_antinomia: str,
+                           criterios_aplicables: list[str], materias: list[str], analisis_md: str, fuente_oficial: str,
+                           prevalece_id: str | None = None, estado: str = "en_debate", propuesto_por: str = "agente-mcp") -> dict[str, Any]:
+        """DEPRECADO (usa antinomia_preparar). Ahora también exige confirmar_revision."""
+        return herramientas.antinomia_preparar(db_path, rev, antinomia_id=antinomia_id, titulo=titulo, norma_a_id=norma_a_id,
+                                               norma_b_id=norma_b_id, tipo_antinomia=tipo_antinomia, criterios_aplicables=criterios_aplicables,
+                                               materias=materias, analisis_md=analisis_md, fuente_oficial=fuente_oficial,
+                                               prevalece_id=prevalece_id, estado=estado, propuesto_por=propuesto_por)
 
     return mcp
