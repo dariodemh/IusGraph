@@ -1,0 +1,23 @@
+{
+  "proposal_id": "prop-arista-20261212T225151Z-0ee53703",
+  "tipo_propuesta": "arista",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-12T22:51:51.113113+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "El artículo 50 literales e) y f) del Código de Protección y Defensa del Consumidor (Ley Nº 29571), en concordancia con los artículos 49 y 51 literal a), modula y limita la cláusula de sometimiento a leyes, distritos judiciales o jurisdicción arbitral del artículo 55 de la Ley Nº 27287 cuando es incorporada por adhesión en pagarés de consumo financiero restringiendo derechos de defensa o imponiendo obstáculos onerosos al consumidor.",
+  "advertencias": [
+    "destino_id 'pe/ley/27287/art/55@2000-10-17' no existe aún en la base compilada."
+  ],
+  "entidad": {
+    "id": "arista/inter/cpdc-50-modula-ltv-55",
+    "origen_id": "pe/ley/29571/art/50@2010-10-02",
+    "destino_id": "pe/ley/27287/art/55@2000-10-17",
+    "tipo": "MODULA_APLICACION",
+    "nivel_confianza": "llm",
+    "justificacion": "El artículo 50 literales e) y f) del Código de Protección y Defensa del Consumidor (Ley Nº 29571), en concordancia con los artículos 49 y 51 literal a), modula y limita la cláusula de sometimiento a leyes, distritos judiciales o jurisdicción arbitral del artículo 55 de la Ley Nº 27287 cuando es incorporada por adhesión en pagarés de consumo financiero restringiendo derechos de defensa o imponiendo obstáculos onerosos al consumidor.",
+    "ancla_en": "ninguna",
+    "alcance": "inter_norma"
+  }
+}
