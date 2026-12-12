@@ -362,7 +362,11 @@ impl ServiceManager {
                     args.push("--relay");
                     args.push(cfg.iusgraph_relay_url.trim());
                 }
-                self.build_engine_command(&cfg, &args)
+                let mut c = self.build_engine_command(&cfg, &args);
+                if !cfg.bcn_api_key.trim().is_empty() {
+                    c.env("IUSGRAPH_BCN_API_KEY", cfg.bcn_api_key.trim());
+                }
+                c
             }
             "spij_mcp" => {
                 if cfg.spij_dir.trim().is_empty() {

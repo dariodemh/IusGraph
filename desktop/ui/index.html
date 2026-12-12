@@ -265,6 +265,14 @@
         </div>
 
         <div class="card">
+          <div class="card-title">Fuentes oficiales extranjeras (IusGraph MCP)</div>
+          <div class="form-grid">
+            <div class="field"><label>API-KEY de BCN LeyChile (Chile)</label><input type="password" id="cfg-bcn-key" autocomplete="off" spellcheck="false" /></div>
+          </div>
+          <p class="hint">Necesaria para consultar normas chilenas en vivo. Es personal: solicítala con tu cuenta en bcn.cl/leychile → «API KEY para servicios web». Colombia (Secretaría del Senado) no requiere clave. Al guardar, reinicia IusGraph MCP.</p>
+        </div>
+
+        <div class="card">
           <div class="card-title">Rutas del entorno local</div>
           <div class="form-grid">
             <div class="field"><label>Workspace IusGraph</label><input type="text" id="cfg-workspace" /></div>
@@ -459,6 +467,7 @@ async function loadConfigForm() {
   document.getElementById("cfg-spij-port").value = cfg.spij_mcp_port || 3000;
   document.getElementById("cfg-spij-user").value = cfg.spij_usuario || "";
   document.getElementById("cfg-spij-pass").value = cfg.spij_clave || "";
+  document.getElementById("cfg-bcn-key").value = cfg.bcn_api_key || "";
   document.getElementById("cfg-spij-dir").value = cfg.spij_dir || "";
   document.getElementById("cfg-workspace").value = cfg.workspace_dir || "";
   document.getElementById("cfg-db").value = cfg.db_path || "";
@@ -480,6 +489,7 @@ document.getElementById("btn-save-config").addEventListener("click", async () =>
     spij_relay_url: document.getElementById("cfg-spij-relay-url").value.trim(),
     spij_usuario: document.getElementById("cfg-spij-user").value.trim(),
     spij_clave: document.getElementById("cfg-spij-pass").value,
+    bcn_api_key: document.getElementById("cfg-bcn-key").value.trim(),
     python_path: document.getElementById("cfg-python").value.trim(),
     node_path: document.getElementById("cfg-node").value.trim(),
     workspace_dir: document.getElementById("cfg-workspace").value.trim(),

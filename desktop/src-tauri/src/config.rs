@@ -16,6 +16,8 @@ pub struct DesktopConfig {
     pub spij_relay_url: String,
     pub spij_usuario: String,
     pub spij_clave: String,
+    /// API-KEY personal de BCN LeyChile (Chile); se pasa al motor como IUSGRAPH_BCN_API_KEY.
+    pub bcn_api_key: String,
     pub python_path: String,
     pub node_path: String,
     pub workspace_dir: String,
@@ -42,6 +44,7 @@ impl Default for DesktopConfig {
             spij_relay_url: "https://spijmcp.dariomorales.com".to_string(),
             spij_usuario: String::new(),
             spij_clave: String::new(),
+            bcn_api_key: String::new(),
             python_path: python,
             node_path: "node".to_string(),
             workspace_dir: workspace.to_string_lossy().to_string(),

@@ -269,8 +269,28 @@ def detectar_vacios(
 
 def sugerencia_spij(norma_id: str, id_spij: str | None = None) -> dict[str, Any] | None:
     if not norma_id.startswith("pe/"):
-        servidor = {"co": "SUIN-Juriscol", "cl": "BCN LeyChile"}.get(norma_id.split("/", 1)[0], "fuente oficial")
-        return {"servidor": servidor, "nota": "Conector aún no integrado: trae el texto oficial y envíalo con articulo_preparar."}
+        pais = norma_id.split("/", 1)[0]
+        if pais == "co":
+            partes = norma_id.split("/")
+            args: dict[str, Any] = {"pais": "co"}
+            m = re.fullmatch(r"(\d+)-(\d{4})", partes[2]) if len(partes) > 2 else None
+            if partes[1] == "const":
+                args["nombre"] = "constitucion"
+            elif m and partes[1] in ("ley", "decreto", "dl", "acto-legislativo"):
+                args.update(tipo={"dl": "decreto", "acto-legislativo": "acto legislativo"}.get(partes[1], partes[1]),
+                            numero=m.group(1), anio=int(m.group(2)))
+            return {"servidor": "IusGraph MCP", "tool": "obtener_norma_externa", "args": args,
+                    "nota": "Secretaría del Senado; si no está (algunos decretos), pide el texto oficial de SUIN-Juriscol al usuario."}
+        if pais == "cl":
+            partes = norma_id.split("/")
+            tipo_cl = {"ley": "ley", "dl": "decreto ley", "dfl": "decreto con fuerza de ley", "ds": "decreto supremo",
+                       "ncg": "norma de caracter general"}.get(partes[1] if len(partes) > 1 else "", None)
+            num_cl = partes[2].split("-")[0] if len(partes) > 2 else None
+            return {"servidor": "IusGraph MCP", "tool": "buscar_norma_externa",
+                    "args": {"pais": "cl", "tipo": tipo_cl, "numero": num_cl},
+                    "luego": "obtener_norma_externa(pais='cl', id_norma=<id_norma>)",
+                    "nota": "BCN LeyChile; requiere API-KEY configurada. Sin ella, pide el texto oficial al usuario y envíalo con articulo_preparar."}
+        return {"servidor": "fuente oficial", "nota": "Conector aún no integrado: trae el texto oficial y envíalo con articulo_preparar."}
     if id_spij:
         return {"servidor": "SPIJ MCP", "tool": "obtener_documento", "args": {"id": id_spij}}
     numero = norma_id.split("/", 2)[-1].upper()
