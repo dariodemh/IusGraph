@@ -267,7 +267,7 @@
           <div class="form-grid">
             <div class="field"><label>API-KEY de BCN LeyChile (Chile)</label><input type="password" id="cfg-bcn-key" autocomplete="off" spellcheck="false" /></div>
           </div>
-          <p class="hint">Necesaria para consultar normas chilenas en vivo. Es personal: solicítala con tu cuenta en bcn.cl/leychile → «API KEY para servicios web». Colombia (Secretaría del Senado) no requiere clave. Al guardar, reinicia IusGraph MCP. Esta clave la usa el MCP local de esta PC; para el servidor global (Claude web, ChatGPT, Gemini) escribe en tus preferencias de Claude o en las instrucciones del proyecto: «Mi API key de BCN LeyChile es …».</p>
+          <p class="hint">Necesaria para consultar normas chilenas en vivo. Es personal: solicítala con tu cuenta en bcn.cl/leychile → «API KEY para servicios web». Colombia (Secretaría del Senado) no requiere clave. Al guardar, reinicia IusGraph MCP. La usa el MCP local de esta PC y, al guardar, queda registrada en el servidor global: en Servicios aparece tu URL personal del MCP global. Conecta Claude web, ChatGPT o Gemini con esa URL y Chile funcionará siempre, sin escribir la clave en el chat.</p>
         </div>
 
         <div class="card">
@@ -287,6 +287,17 @@
 
 <script>
 const GLOBAL_MCP_URL = "https://mcp.iusgraph.dariomorales.com/mcp";
+const CLAVE_PERSONAL_URL = "https://mcp.iusgraph.dariomorales.com/clave-personal";
+
+// Registra la API-KEY de BCN en el servidor global y devuelve la URL personal del MCP (…/mcp?u=…).
+async function registrarClavePersonal(bcnKey) {
+  const r = await fetch(CLAVE_PERSONAL_URL, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bcn_api_key: bcnKey }),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || !data.url) throw new Error(data.error || ("HTTP " + r.status));
+  return data.url;
+}
 const invoke = window.__TAURI__?.core?.invoke;
 let currentView = "viewer";
 let activeLogService = "viewer";
@@ -381,7 +392,7 @@ async function refreshServices() {
   const cards = document.getElementById("service-cards");
   cards.innerHTML = list.map(s => {
     const isRunning = s.status === "running" || s.status === "starting";
-    const globalUrl = s.id === "iusgraph_mcp" ? GLOBAL_MCP_URL : "";
+    const globalUrl = s.id === "iusgraph_mcp" ? ((currentConfig && currentConfig.mcp_url_personal) || GLOBAL_MCP_URL) : "";
     const urlToCopy = globalUrl || s.public_url || s.local_url;
     return `
       <div class="card">
@@ -399,7 +410,7 @@ async function refreshServices() {
         </div>
         ${globalUrl ? `
           <div>
-            <div class="url-label">Servidor global (Claude web, ChatGPT, Gemini)</div>
+            <div class="url-label">${currentConfig && currentConfig.mcp_url_personal ? "Tu URL personal del servidor global (Claude web, ChatGPT, Gemini) — da acceso a tu API-KEY de BCN; no la compartas" : "Servidor global (Claude web, ChatGPT, Gemini)"}</div>
             <div class="url-box">
               <span>${esc(globalUrl)}</span>
               <button class="btn sm" data-copy="${esc(globalUrl)}">Copiar URL</button>
@@ -480,6 +491,14 @@ async function loadConfigForm() {
   document.getElementById("cfg-db").value = cfg.db_path || "";
   document.getElementById("cfg-python").value = cfg.python_path || "";
   document.getElementById("cfg-node").value = cfg.node_path || "";
+  // Clave guardada antes de existir la URL personal: se registra sola una vez.
+  if (cfg.bcn_api_key && !cfg.mcp_url_personal) {
+    try {
+      cfg.mcp_url_personal = await registrarClavePersonal(cfg.bcn_api_key);
+      await invoke("update_config", { cfg });
+      currentConfig = cfg;
+    } catch (e) { /* sin red o servidor caído: se reintenta al próximo inicio o al guardar */ }
+  }
 }
 
 document.getElementById("btn-save-config").addEventListener("click", async () => {
@@ -502,10 +521,25 @@ document.getElementById("btn-save-config").addEventListener("click", async () =>
     workspace_dir: document.getElementById("cfg-workspace").value.trim(),
     db_path: document.getElementById("cfg-db").value.trim(),
     spij_dir: document.getElementById("cfg-spij-dir").value.trim(),
+    mcp_url_personal: (currentConfig && currentConfig.mcp_url_personal) || "",
   };
+  let avisoUrl = "";
+  const claveCambio = !currentConfig || cfg.bcn_api_key !== (currentConfig.bcn_api_key || "");
+  if (!cfg.bcn_api_key) {
+    cfg.mcp_url_personal = "";
+  } else if (claveCambio || !cfg.mcp_url_personal) {
+    try {
+      cfg.mcp_url_personal = await registrarClavePersonal(cfg.bcn_api_key);
+      avisoUrl = " Tu URL personal del MCP global está en Servicios: úsala en Claude web, ChatGPT o Gemini.";
+    } catch (e) {
+      cfg.mcp_url_personal = "";
+      avisoUrl = " No se pudo registrar la clave en el servidor global (" + e.message + "); se usará la URL general.";
+    }
+  }
   try {
     await invoke("update_config", { cfg });
-    toast("Ajustes guardados. Reinicia los servicios para aplicar cambios.");
+    currentConfig = cfg;
+    toast("Ajustes guardados. Reinicia los servicios para aplicar cambios." + avisoUrl);
     await refreshServices();
   } catch (e) {
     toast("Error guardando ajustes: " + e);

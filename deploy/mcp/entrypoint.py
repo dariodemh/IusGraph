@@ -137,6 +137,37 @@ def _registrar_buzon(server) -> None:
         return JSONResponse(res)
 
 
+# ---------------------------------------------------------------- URL personal (POST /clave-personal)
+URL_PUBLICA = os.environ.get("IUSGRAPH_URL_PUBLICA", "https://mcp.iusgraph.dariomorales.com").rstrip("/")
+_registros: dict[str, list[float]] = {}
+_CORS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS",
+         "Access-Control-Allow-Headers": "Content-Type"}
+
+
+def _registrar_claves(server) -> None:
+    """La app de escritorio registra la API-KEY de BCN del usuario y recibe su URL personal del MCP (…/mcp?u=…)."""
+    from starlette.requests import Request
+    from starlette.responses import JSONResponse, Response
+
+    from iusgraph.claves_personales import registrar
+
+    @server.custom_route("/clave-personal", methods=["POST", "OPTIONS"])
+    async def clave_personal(request: Request):
+        if request.method == "OPTIONS":
+            return Response(status_code=204, headers=_CORS)
+        ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "?")).split(",")[0].strip()
+        ahora = time.time()
+        recientes = [t for t in _registros.get(ip, []) if ahora - t < 3600]
+        if len(recientes) >= 10:
+            return JSONResponse({"error": "Demasiados registros en la última hora."}, status_code=429, headers=_CORS)
+        _registros[ip] = recientes + [ahora]
+        try:
+            codigo = registrar(str((await request.json()).get("bcn_api_key", "")))
+        except (ValueError, AttributeError, TypeError) as e:
+            return JSONResponse({"error": str(e) or "Paquete inválido."}, status_code=400, headers=_CORS)
+        return JSONResponse({"url": f"{URL_PUBLICA}/mcp?u={codigo}"}, headers=_CORS)
+
+
 def main() -> None:
     sync_db(force=not DB_PATH.exists())
     if REFRESH_SECONDS > 0:
@@ -148,6 +179,7 @@ def main() -> None:
 
     server = create_mcp_server(DB_PATH)
     _registrar_buzon(server)
+    _registrar_claves(server)
     print(f"[iusgraph-mcp] Sirviendo Streamable HTTP público en http://{HOST}:{PORT}/mcp", file=sys.stderr, flush=True)
     server.run(transport="streamable-http", host=HOST, port=PORT)
 

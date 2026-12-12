@@ -22,6 +22,8 @@ pub struct DesktopConfig {
     pub spij_clave: String,
     /// API-KEY personal de BCN LeyChile (Chile); se pasa al motor como IUSGRAPH_BCN_API_KEY.
     pub bcn_api_key: String,
+    /// URL personal del servidor MCP global (…/mcp?u=…): la devuelve el servidor al registrar `bcn_api_key`.
+    pub mcp_url_personal: String,
     pub python_path: String,
     pub node_path: String,
     pub workspace_dir: String,
@@ -49,6 +51,7 @@ impl Default for DesktopConfig {
             spij_usuario: String::new(),
             spij_clave: String::new(),
             bcn_api_key: String::new(),
+            mcp_url_personal: String::new(),
             python_path: python,
             node_path: "node".to_string(),
             workspace_dir: workspace.to_string_lossy().to_string(),
