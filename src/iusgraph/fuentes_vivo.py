@@ -219,15 +219,23 @@ _INFO_CLAVE = {
 }
 
 
+# Clave del usuario para la consulta en curso (parámetro `bcn_api_key` de las herramientas MCP). Tiene
+# prioridad sobre la variable de entorno, que solo usa el MCP local de la app de escritorio. Nunca se guarda.
+from contextvars import ContextVar
+
+_CLAVE_BCN: ContextVar[str] = ContextVar("iusgraph_bcn_api_key", default="")
+
+
 def _bcn_key() -> str:
     import os
-    return os.environ.get(BCN_ENV, "").strip()
+    return _CLAVE_BCN.get().strip() or os.environ.get(BCN_ENV, "").strip()
 
 
 def _sin_clave_cl() -> dict[str, Any]:
     return {"disponible": False, "fuente": "BCN LeyChile (Chile)",
             "motivo": (f"La BCN exige una API-KEY personal para su servicio web y no hay ninguna configurada "
-                       f"(app de escritorio: Ajustes → API-KEY de BCN LeyChile; servidor: variable {BCN_ENV})."),
+                       f"(app de escritorio: Ajustes → API-KEY de BCN LeyChile; en cualquier cliente: parámetro bcn_api_key con la "
+                       "clave personal del usuario, p. ej. la que dejó en sus preferencias o en las instrucciones del proyecto)."),
             **_INFO_CLAVE}
 
 
@@ -377,7 +385,17 @@ def obtener_norma_cl(id_norma: str | int | None = None, tipo: str | None = None,
     }
 
 
+def _con_clave(fn, pais: str, kw: dict[str, Any]) -> dict[str, Any]:
+    token = _CLAVE_BCN.set((kw.pop("bcn_api_key", None) or "").strip())
+    try:
+        return fn(pais, **kw)
+    finally:
+        _CLAVE_BCN.reset(token)
+
+
 def buscar_norma_externa(pais: str, **kw: Any) -> dict[str, Any]:
+    if "bcn_api_key" in kw:
+        return _con_clave(buscar_norma_externa, pais, kw)
     p = _sin_tildes(pais)[:2]
     if p == "co":
         kw.pop("id_norma", None)
@@ -389,6 +407,8 @@ def buscar_norma_externa(pais: str, **kw: Any) -> dict[str, Any]:
 
 
 def obtener_norma_externa(pais: str, **kw: Any) -> dict[str, Any]:
+    if "bcn_api_key" in kw:
+        return _con_clave(obtener_norma_externa, pais, kw)
     p = _sin_tildes(pais)[:2]
     if p == "co":
         kw.pop("id_norma", None)

@@ -64,3 +64,20 @@ def test_chile_xml(monkeypatch):
     assert [(a["numero"], a["estado"]) for a in r["articulos"]] == [("3", "VIGENTE"), ("1 transitorio", "DEROGADO")]
     assert r["articulos"][0]["texto"] == "El que ejecute o celebre."
     assert r["articulos"][0]["articulo_id_sugerido"] == "cl/dl/211/art/3"
+
+
+def test_chile_clave_por_parametro(monkeypatch):
+    """La clave pasada en bcn_api_key se usa solo durante esa consulta y no se filtra a la siguiente."""
+    import iusgraph.fuentes_vivo as f
+    monkeypatch.delenv("IUSGRAPH_BCN_API_KEY", raising=False)
+    vistas = []
+
+    def falso_get(params):
+        vistas.append(f._bcn_key())
+        return b'<Normas total="0"></Normas>'
+
+    monkeypatch.setattr(f, "_get_bcn", falso_get)
+    r = f.buscar_norma_externa("cl", nombre="consumidor", bcn_api_key="  clave-usuario ")
+    assert r["resultados"] == [] and vistas == ["clave-usuario"]
+    assert f._bcn_key() == ""
+    assert f.buscar_norma_externa("cl", nombre="consumidor", bcn_api_key=None)["disponible"] is False

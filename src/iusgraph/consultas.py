@@ -289,7 +289,7 @@ def sugerencia_spij(norma_id: str, id_spij: str | None = None) -> dict[str, Any]
             return {"servidor": "IusGraph MCP", "tool": "buscar_norma_externa",
                     "args": {"pais": "cl", "tipo": tipo_cl, "numero": num_cl},
                     "luego": "obtener_norma_externa(pais='cl', id_norma=<id_norma>)",
-                    "nota": "BCN LeyChile; requiere API-KEY configurada. Sin ella, pide el texto oficial al usuario y envíalo con articulo_preparar."}
+                    "nota": "BCN LeyChile; requiere la API-KEY personal del usuario (Ajustes de la app, o parámetro bcn_api_key). Sin ella, pide el texto oficial al usuario y envíalo con articulo_preparar."}
         return {"servidor": "fuente oficial", "nota": "Conector aún no integrado: trae el texto oficial y envíalo con articulo_preparar."}
     if id_spij:
         return {"servidor": "SPIJ MCP", "tool": "obtener_documento", "args": {"id": id_spij}}

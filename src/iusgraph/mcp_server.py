@@ -669,7 +669,7 @@ INSTRUCCIONES_SERVIDOR = """IusGraph: grafo jurídico bitemporal (PE, CO, CL, MI
    artículo), buscar_texto, buscar_por_materia, obtener_subgrafo_norma, detectar_vacios, tareas_para_agente, wiki_obtener.
 2. Cita SIEMPRE la versión vigente (IDs `…/art/<n>@<fecha>`). Si una respuesta trae `advertencias` de vigencia, dilas.
    Para normas peruanas, verifica vigencia con el SPIJ MCP (buscar_normas por número) cuando la auditoría esté vencida.
-   Para Colombia, consulta el texto vigente en vivo con buscar_norma_externa / obtener_norma_externa (pais="co" o "cl"; Chile requiere API-KEY de la BCN).
+   Para Colombia, consulta el texto vigente en vivo con buscar_norma_externa / obtener_norma_externa (pais="co" o "cl"; Chile requiere la API-KEY personal del usuario de la BCN: pásala en bcn_api_key si el usuario la dio).
 3. Lo que el parser no resuelve es TU trabajo: pide `tareas_para_agente` y entrega el resultado con las tools *_preparar.
 4. Escritura SIEMPRE en dos pasos: *_preparar -> muestra al usuario el resumen y `puntos_de_revision`, PREGÚNTALE si tiene
    observaciones -> confirmar_revision(revision_id, decision, respuesta_observaciones, observaciones). Sin respuesta, no confirmes.
@@ -876,11 +876,13 @@ def create_mcp_server(
         numero: str | None = None,
         anio: int | None = None,
         nombre: str | None = None,
+        bcn_api_key: str | None = None,
     ) -> dict[str, Any]:
-        """Busca EN VIVO una norma en su fuente oficial fuera del Perú (para Perú usa el SPIJ MCP). pais: 'co' (Secretaría del Senado: Constitución, leyes, actos legislativos y algunos decretos) o 'cl' (BCN LeyChile; requiere API-KEY configurada, devuelve candidatos con id_norma). Indica tipo+numero+anio (p. ej. ley 1340 de 2009) o nombre ('constitucion', 'codigo de comercio', 'estatuto tributario'… o texto libre en Chile). SOLO LECTURA."""
+        """Busca EN VIVO una norma en su fuente oficial fuera del Perú (para Perú usa el SPIJ MCP). pais: 'co' (Secretaría del Senado: Constitución, leyes, actos legislativos y algunos decretos) o 'cl' (BCN LeyChile; requiere API-KEY configurada, devuelve candidatos con id_norma). Indica tipo+numero+anio (p. ej. ley 1340 de 2009) o nombre ('constitucion', 'codigo de comercio', 'estatuto tributario'… o texto libre en Chile). SOLO LECTURA. bcn_api_key: clave personal del usuario para BCN LeyChile (solo Chile); pásala si el usuario la dio en sus preferencias, instrucciones del proyecto o en el chat. No se guarda; nunca la repitas en tu respuesta."""
         from . import fuentes_vivo
         try:
-            return fuentes_vivo.buscar_norma_externa(pais, tipo=tipo, numero=numero, anio=anio, nombre=nombre)
+            return fuentes_vivo.buscar_norma_externa(pais, tipo=tipo, numero=numero, anio=anio, nombre=nombre,
+                                                     bcn_api_key=bcn_api_key)
         except (ValueError, fuentes_vivo.FuenteNoDisponible) as e:
             return {"error": str(e)}
 
@@ -895,13 +897,14 @@ def create_mcp_server(
         incluir_texto: bool = True,
         id_norma: str | None = None,
         fecha: str | None = None,
+        bcn_api_key: str | None = None,
     ) -> dict[str, Any]:
-        """Trae EN VIVO el texto vigente de una norma extranjera desde su fuente oficial, segmentado por artículo, con estado (VIGENTE/DEROGADO), notas de vigencia separadas, la URL oficial y la fecha de versión que debes citar. `articulos` filtra (p. ej. ['1','24']); incluir_texto=False da solo el índice. Chile: usa id_norma (de buscar_norma_externa) y opcionalmente fecha=AAAA-MM-DD para la versión vigente a esa fecha. SOLO LECTURA: para incorporarlo al grafo usa articulo_preparar copiando el texto sin modificarlo."""
+        """Trae EN VIVO el texto vigente de una norma extranjera desde su fuente oficial, segmentado por artículo, con estado (VIGENTE/DEROGADO), notas de vigencia separadas, la URL oficial y la fecha de versión que debes citar. `articulos` filtra (p. ej. ['1','24']); incluir_texto=False da solo el índice. Chile: usa id_norma (de buscar_norma_externa) y opcionalmente fecha=AAAA-MM-DD para la versión vigente a esa fecha. SOLO LECTURA: para incorporarlo al grafo usa articulo_preparar copiando el texto sin modificarlo. bcn_api_key: clave personal del usuario para BCN LeyChile (solo Chile); pásala si el usuario la dio en sus preferencias, instrucciones del proyecto o en el chat. No se guarda; nunca la repitas en tu respuesta."""
         from . import fuentes_vivo
         try:
             return fuentes_vivo.obtener_norma_externa(pais, tipo=tipo, numero=numero, anio=anio, nombre=nombre,
                                                       articulos=articulos, incluir_texto=incluir_texto,
-                                                      id_norma=id_norma, fecha=fecha)
+                                                      id_norma=id_norma, fecha=fecha, bcn_api_key=bcn_api_key)
         except (ValueError, fuentes_vivo.FuenteNoDisponible) as e:
             return {"error": str(e)}
 
