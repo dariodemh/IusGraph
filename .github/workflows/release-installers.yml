@@ -21,7 +21,7 @@ jobs:
         id: ver
         shell: pwsh
         run: |
-          $v = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.TrimStart("v") } else { "0.2.0" }
+          $v = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.TrimStart("v") } else { "0.3.3" }
           "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
       - name: Install dependencies & PyInstaller
         run: |
@@ -52,7 +52,7 @@ jobs:
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
           else
-            echo "version=0.2.0" >> "$GITHUB_OUTPUT"
+            echo "version=0.3.3" >> "$GITHUB_OUTPUT"
           fi
       - name: Install dependencies & PyInstaller
         run: |

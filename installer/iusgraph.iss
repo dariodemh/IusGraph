@@ -2,7 +2,7 @@
 ; Compilar con: iscc /DMyAppVersion=0.2.0 installer\iusgraph.iss
 
 #ifndef MyAppVersion
-  #define MyAppVersion "0.2.0"
+  #define MyAppVersion "0.3.3"
 #endif
 
 [Setup]

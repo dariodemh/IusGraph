@@ -23,10 +23,10 @@ import webbrowser
 from pathlib import Path
 from typing import Any
 
+from iusgraph import __version__ as APP_VERSION
 from iusgraph.mcp_server import create_mcp_server
 from iusgraph.viewer import serve_local_viewer
 
-APP_VERSION = "0.2.0"
 DEFAULT_HF_REPO = os.environ.get("IUSGRAPH_HF_REPO", "dariodemh/iusgraph")
 DEFAULT_GH_REPO = os.environ.get("IUSGRAPH_GH_REPO", "dariodemh/IusGraph")
 HF_DB_URL = f"https://huggingface.co/datasets/{DEFAULT_HF_REPO}/resolve/main/iusgraph.db"
