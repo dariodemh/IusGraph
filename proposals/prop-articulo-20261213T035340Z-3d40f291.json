@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035340Z-3d40f291",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:53:40.138369+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 7 del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/7@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "7",
+    "titulo_articulo": "Constancias o certificaciones",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/7",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:2b2b34a9201a0bcddea0db4728576a024402e4f4251181af56ec30fde92ce249",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 7.- Constancias o certificaciones\n\nLas constancias o certificaciones previstas por este Reglamento que sean expedidas por el gerente general o el representante, debidamente autorizado, tendrán el carácter de declaraciones juradas, las que se emitirán con las responsabilidades correspondientes de las personas que las formulan.\n\nLa constancia o certificación incluirá el nombre completo, documento de identidad y domicilio del declarante.\n\nCuando se trate de constancias o certificaciones que no estén insertas en la escritura pública, la firma del declarante deberá ser legalizada por Notario o cuando la ley lo permita por fedatario de la Oficina Registral respectiva.\n\nLas declaraciones juradas o certificaciones que se exigen para la inscripción de poderes otorgados por sociedades constituidas o sucursales establecidas en el extranjero se rigen por las normas contenidas en el Capítulo Sexto del Título Cuarto de este Reglamento."
+  }
+}
