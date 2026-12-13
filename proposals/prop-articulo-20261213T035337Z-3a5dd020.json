@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035337Z-3a5dd020",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:53:37.099790+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 6 del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/6@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "6",
+    "titulo_articulo": "Documentos privados que dan mérito a la inscripción",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/6",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:d43ef65c8b9b7c132dd6fe08e4fb5b93a9f49ddeadca24d5bbfda7db41fb90fe",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 6.- Documentos privados que dan mérito a la inscripción\n\nLa inscripción de actos o acuerdos contenidos en actas que no requieran el otorgamiento de escritura pública, se efectuará en mérito a copias certificadas por Notario. Estas serán transcripciones literales de la integridad o de la parte pertinente del acta, mecanografiadas, impresas o fotocopiadas, con indicación de los datos de la legalización del libro u hojas sueltas, folios de los que consta y donde obran los mismos, número de firmas y otras circunstancias que sean necesarias para dar una idea cabal de su contenido.\n\nLos actos que constan en documentos especiales, se inscribirán sólo después que hayan sido adheridos o transcritos al libro o a las hojas sueltas correspondientes. Excepcionalmente, se inscribirán cuando, por razones de imposibilidad manifiesta debidamente acreditadas a criterio del Registrador, no resulte posible adherirlos o transcribirlos."
+  }
+}
