@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035530Z-9105a93a",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:55:30.769478+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 20 vigente del Reglamento del Registro de Sociedades (literal d derogado por Res. N° 188-2009-SUNARP-SN; vigente hasta el 31-12-2026 por modificación de Res. N° 00272-2026-SUNARP/SN desde el 01-01-2027).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/20@2009-07-07",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "20",
+    "titulo_articulo": "Requisitos de la solicitud de Reserva",
+    "vigente_desde": "2009-07-07",
+    "vigente_hasta": "2026-12-31",
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/20",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:47819d87c874173a4f18830a1edabff567e2c5e73ccb30528eecf2e57d094497",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 20.- Requisitos de la solicitud de Reserva\n\nLa solicitud de Reserva deberá presentarse por escrito, conteniendo los siguientes datos:\n\na) Nombres y apellidos, documentos de identidad y domicilio de los solicitantes, con la indicación de estar participando en el proceso de constitución;\n\nb) Denominación completa, y en su caso abreviada, o razón social de la sociedad;\n\nc) Forma de la sociedad;\n\ne) Nombres de los socios intervinientes; y,\n\nf) Fecha de la solicitud.\n\nCuando se trate de la modificación del pacto social, la solicitud debe contener los datos consignados en los literales b) y f) y será presentada por quien se encuentra autorizado por la sociedad."
+  }
+}
