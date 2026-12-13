@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035523Z-a65964c1",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:55:23.127237+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 17 del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/17@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "17",
+    "titulo_articulo": "Razón social",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/17",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:8e5b6f5de7224f5e5ddd3d52fe0c58c64d8b63b8c5d61bd4b98f1fcece68625f",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 17.- Razón social\n\nCuando en la razón social aparezca el nombre de una persona que no es socia, ésta o sus sucesores deberán comparecer en la correspondiente escritura pública brindando su consentimiento al uso de su nombre.\n\nLa separación o exclusión de un socio sólo se inscribirá si en la escritura pública respectiva comparece el socio separado o excluido, dando su consentimiento para que su nombre continúe apareciendo en la razón social, salvo que previa o simultáneamente se inscriba la modificación de la razón social."
+  }
+}
