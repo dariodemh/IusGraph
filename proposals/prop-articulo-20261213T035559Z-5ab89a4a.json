@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035559Z-5ab89a4a",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:55:59.106369+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 32 del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/32@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "32",
+    "titulo_articulo": "Lugar de inscripción",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/32",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:8143e398e648acd0e574e1e6cea4ed94662b66032fa72b9b75351a0664db303b",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 32.- Lugar de inscripción\n\nLa inscripción de los actos a que se refiere el artículo anterior se efectuará en la partida registral de la sociedad o sucursal. Tales actos no son inscribibles en otra Oficina Registral."
+  }
+}
