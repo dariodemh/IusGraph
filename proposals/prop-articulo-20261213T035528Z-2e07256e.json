@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035528Z-2e07256e",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:55:28.671818+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 19 del Reglamento del Registro de Sociedades (vigente hasta el 31-12-2026; modificado por Res. N° 00272-2026-SUNARP/SN con vigencia desde el 01-01-2027).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/19@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "19",
+    "titulo_articulo": "Personas legitimadas para solicitar la reserva",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": "2026-12-31",
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/19",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:834fccbba2bcac2012ed240b8e487e4697ad6ab6d7e945b77411bfd1d3e41cf0",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 19.- Personas legitimadas para solicitar la reserva\n\nLa solicitud de Reserva puede ser presentada por uno o varios socios, el abogado o el Notario interviniente en la constitución de una sociedad o en la modificación del pacto social, o por la persona autorizada por la propia sociedad, si ésta estuviera constituida."
+  }
+}
