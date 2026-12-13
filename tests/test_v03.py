@@ -143,8 +143,12 @@ def test_diferido_nunca_escribe_en_vault(entorno):
 # ------------------------------------------------------------------ wiki viva
 def test_wiki_opt_in_preserva_ediciones_y_detecta_cambios(entorno):
     db, rev, vault = entorno["db"], entorno["rev"], entorno["vault"]
+    def _wiki():
+        return {f.name: f.read_bytes() for f in (vault / "wiki").glob("*.md")} if (vault / "wiki").exists() else {}
+
+    antes = _wiki()
     out = consultas.consultar_concepto(db, "principio de tipicidad en la potestad sancionadora")
-    assert not (vault / "wiki").exists()  # consultar nunca escribe
+    assert _wiki() == antes  # consultar nunca escribe
     oferta = next(a for a in out["acciones_sugeridas"] if a["tool"] == "wiki_preparar")
     assert oferta["requiere_confirmacion_usuario"]
 
