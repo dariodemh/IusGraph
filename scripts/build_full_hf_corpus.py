@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from iusgraph.compiler import compile_vault  # noqa: E402
 from iusgraph.consolidacion import consolidar  # noqa: E402
-from iusgraph.fuentes_externas import segmentar_senado_co, segmentar_texto_plano  # noqa: E402
+from iusgraph.fuentes_externas import descargar_senado_co, segmentar_senado_co, segmentar_texto_plano  # noqa: E402
 from iusgraph.models import normalizar_texto, separar_notas_editoriales  # noqa: E402
 from iusgraph.spij_ingest import ARTICULO_RE, slugify  # noqa: E402
 from iusgraph.validator import validate_vault  # noqa: E402
@@ -59,8 +59,10 @@ AUDIT_DATE = date.today().isoformat()
 #   tuo_de (norma base que el TUO sistematiza), tuo_previo (folder del TUO anterior, para CONTINUA_EN).
 FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-const-1993", norma_id="pe/const/1993", spij="H682678", vig="1993-12-31", materias=["materia/constitucional", "materia/constitucional/regimen-economico"]),
-    dict(folder="pe-ds-006-2026-jus", norma_id="pe/ds/006-2026-jus", spij="H1437910", vig="2026-05-01", materias=["materia/administrativo", "materia/administrativo/procedimiento-sancionador"]),
-    dict(folder="pe-ds-020-2023-ef", norma_id="pe/ds/020-2023-ef", spij="H1340226", vig="2023-02-11", materias=["materia/mercado-valores", "materia/mercado-valores/transparencia"]),
+    dict(folder="pe-ley-27444", norma_id="pe/ley/27444", spij="H805476", vig="2001-10-11", materias=["materia/administrativo", "materia/administrativo/procedimiento-sancionador"]),
+    dict(folder="pe-ds-006-2026-jus", norma_id="pe/ds/006-2026-jus", spij="H1437910", vig="2026-05-01", materias=["materia/administrativo", "materia/administrativo/procedimiento-sancionador"], tuo_de="pe/ley/27444"),
+    dict(folder="pe-dl-861", norma_id="pe/dl/861", spij="H772545", vig="1996-12-09", materias=["materia/mercado-valores", "materia/mercado-valores/transparencia", "materia/administrativo/procedimiento-sancionador"]),
+    dict(folder="pe-ds-020-2023-ef", norma_id="pe/ds/020-2023-ef", spij="H1340226", vig="2023-02-11", materias=["materia/mercado-valores", "materia/mercado-valores/transparencia"], tuo_de="pe/dl/861"),
     dict(folder="pe-ley-26702", norma_id="pe/ley/26702", spij="H773064", vig="1996-12-10", materias=["materia/financiero/sistema-financiero"]),
     dict(folder="pe-ley-29571", norma_id="pe/ley/29571", spij="H682697", vig="2010-10-02", materias=["materia/consumidor"]),
     dict(folder="pe-ley-28587", norma_id="pe/ley/28587", spij="H896572", vig="2005-07-22", materias=["materia/consumidor/financiero", "materia/financiero/sistema-financiero"]),
@@ -87,9 +89,27 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-ds-002-2019-jus", norma_id="pe/ds/002-2019-jus", spij="H1225712", vig="2019-01-10", materias=["materia/financiero/lavado-activos"]),
     dict(folder="pe-dl-822", norma_id="pe/dl/822", spij="H770838", vig="1996-05-24", materias=["materia/propiedad-intelectual"]),
     # --- v0.4.1: Títulos Valores, Registro de Sociedades (SUNARP) y Sistema Concursal (Ley 27809)
-    dict(folder="pe-ley-27287", norma_id="pe/ley/27287", spij="H792056", vig="2000-10-17", materias=["materia/financiero/sistema-financiero", "materia/consumidor/financiero"]),
+    dict(folder="pe-ley-27287", norma_id="pe/ley/27287", spij="H792056", vig="2000-10-17", materias=["materia/financiero/titulos-valores", "materia/financiero/sistema-financiero", "materia/consumidor/financiero"]),
     dict(folder="pe-res-sunarp-200-2001-sunarp-sn", norma_id="pe/res-sunarp/200-2001-sunarp-sn", spij="H811096", vig="2001-09-01", materias=["materia/societario"], marcador_cuerpo=r"^T[IÍ]TULO PRELIMINAR\s*$"),
     dict(folder="pe-ley-27809", norma_id="pe/ley/27809", spij="H830198", vig="2002-10-07", materias=["materia/concursal", "materia/societario"], marcador_cuerpo=r"^T[IÍ]TULO PRELIMINAR\s*$"),
+    # --- v0.4.2: Fintech/Pagos, Mercado de Valores, Títulos Valores/Garantías e INDECOPI
+    dict(folder="pe-ley-29440", norma_id="pe/ley/29440", spij="H997896", vig="2009-11-20", materias=["materia/financiero/sistemas-de-pago", "materia/mercado-valores", "materia/fintech"]),
+    dict(folder="pe-circular-bcrp-0024-2022-bcrp", norma_id="pe/circular-bcrp/0024-2022-bcrp", spij="H1327503", vig="2022-10-08", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"]),
+    dict(folder="pe-ley-29985", norma_id="pe/ley/29985", spij="H1071370", vig="2013-01-18", materias=["materia/fintech", "materia/financiero/sistemas-de-pago", "materia/financiero/sistema-financiero"]),
+    dict(folder="pe-ds-090-2013-ef", norma_id="pe/ds/090-2013-ef", spij="H1078551", vig="2013-05-15", materias=["materia/fintech", "materia/financiero/sistemas-de-pago"]),
+    dict(folder="pe-res-sbs-6283-2013", norma_id="pe/res-sbs/6283-2013", spij="H1088458", vig="2013-10-22", materias=["materia/fintech", "materia/financiero/sistemas-de-pago", "materia/financiero/sistema-financiero"]),
+    dict(folder="pe-du-013-2020", norma_id="pe/du/013-2020", spij="H1253513", vig="2020-01-24", materias=["materia/fintech", "materia/mercado-valores", "materia/financiero/titulos-valores"]),
+    dict(folder="pe-res-smv-045-2021-smv-02", norma_id="pe/res-smv/045-2021-smv-02", spij="H1282605", vig="2021-05-21", materias=["materia/fintech", "materia/mercado-valores"], marcador_cuerpo=r"^TITULO I\s*$"),
+    dict(folder="pe-res-sbs-2429-2021", norma_id="pe/res-sbs/2429-2021", spij="H1290117", vig="2022-02-01", materias=["materia/fintech", "materia/financiero/sistema-financiero"]),
+    dict(folder="pe-res-sbs-6523-2013", norma_id="pe/res-sbs/6523-2013", spij="H1089323", vig="2014-04-01", materias=["materia/financiero/sistemas-de-pago", "materia/consumidor/financiero", "materia/financiero/sistema-financiero"]),
+    dict(folder="pe-dl-862", norma_id="pe/dl/862", spij="H772546", vig="1996-12-26", materias=["materia/mercado-valores"]),
+    dict(folder="pe-res-smv-005-2014-smv-01", norma_id="pe/res-smv/005-2014-smv-01", spij="H1098297", vig="2014-07-01", materias=["materia/mercado-valores", "materia/mercado-valores/transparencia"]),
+    dict(folder="pe-ley-30050", norma_id="pe/ley/30050", spij="H1081359", vig="2013-06-27", materias=["materia/mercado-valores", "materia/mercado-valores/transparencia"]),
+    dict(folder="pe-ley-29623", norma_id="pe/ley/29623", spij="H1020961", vig="2011-06-06", materias=["materia/financiero/titulos-valores", "materia/fintech"]),
+    dict(folder="pe-ds-208-2015-ef", norma_id="pe/ds/208-2015-ef", spij="H1133209", vig="2015-07-27", materias=["materia/financiero/titulos-valores", "materia/fintech"]),
+    dict(folder="pe-dl-1400", norma_id="pe/dl/1400", spij="H1215889", vig="2025-03-03", materias=["materia/financiero/titulos-valores", "materia/civil"]),
+    dict(folder="pe-dl-1256", norma_id="pe/dl/1256", spij="H1169388", vig="2016-12-09", materias=["materia/libre-competencia/barreras-burocraticas", "materia/libre-competencia", "materia/administrativo"]),
+    dict(folder="pe-dl-807", norma_id="pe/dl/807", spij="H770734", vig="1996-04-19", materias=["materia/administrativo", "materia/libre-competencia", "materia/consumidor", "materia/competencia-desleal", "materia/propiedad-intelectual"]),
 ]
 
 EXT_DIR = ROOT / "corpus_full" / "_ext_cache"
@@ -102,6 +122,19 @@ FULL_EXT_NORMS: list[dict] = [
          nota_vigencia="Texto consolidado BCN LeyChile al 17-08-2023: se registra vigente desde esa versión; no se individualizó la fecha de cada modificación anterior."),
     dict(folder="co-ley-1340-2009", norma_id="co/ley/1340-2009", jur="co", fuente="senado", archivos=["co-ley-1340-2009.html"], vig="2009-07-24", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"]),
     dict(folder="co-decreto-2153-1992", norma_id="co/decreto/2153-1992", jur="co", fuente="senado", archivos=["co-decreto_2153_1992.html", "co-decreto_2153_1992_pr001.html"], vig="1992-12-31", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"]),
+    # --- v0.4.2: Expansión Colombia (Valores, Sistema Financiero, Títulos Valores, Competencia Desleal, Consumidor y Fintech/Pagos)
+    dict(folder="co-ley-964-2005", norma_id="co/ley/964-2005", jur="co", fuente="senado", senado_slug="ley_0964_2005", vig="2005-07-08", materias=["materia/mercado-valores", "materia/mercado-valores/transparencia", "materia/administrativo/procedimiento-sancionador"]),
+    dict(folder="co-ley-1328-2009", norma_id="co/ley/1328-2009", jur="co", fuente="senado", senado_slug="ley_1328_2009", vig="2009-07-15", materias=["materia/consumidor/financiero", "materia/financiero/sistema-financiero", "materia/mercado-valores"]),
+    dict(folder="co-dl-663-1993", norma_id="co/dl/663-1993", jur="co", fuente="senado", senado_slug="estatuto_organico_sistema_financiero", vig="1993-04-05", materias=["materia/financiero", "materia/financiero/sistema-financiero", "materia/financiero/secreto-bancario"]),
+    dict(folder="co-decreto-410-1971", norma_id="co/decreto/410-1971", jur="co", fuente="senado", senado_slug="codigo_comercio",
+         paginas_explicitas=["codigo_comercio_pr019.html", "codigo_comercio_pr020.html", "codigo_comercio_pr021.html", "codigo_comercio_pr022.html", "codigo_comercio_pr023.html", "codigo_comercio_pr024.html", "codigo_comercio_pr025.html"],
+         art_desde=619, art_hasta=821, vig="1972-01-01", materias=["materia/financiero/titulos-valores", "materia/financiero"],
+         nota_vigencia="Código de Comercio de Colombia (Decreto 410 de 1971), Libro Tercero, Título III (De los Títulos Valores, arts. 619 a 821). Texto vigente según Secretaría del Senado."),
+    dict(folder="co-ley-1231-2008", norma_id="co/ley/1231-2008", jur="co", fuente="senado", senado_slug="ley_1231_2008", vig="2008-10-17", materias=["materia/financiero/titulos-valores", "materia/fintech"]),
+    dict(folder="co-ley-256-1996", norma_id="co/ley/256-1996", jur="co", fuente="senado", senado_slug="ley_0256_1996", vig="1996-01-18", materias=["materia/competencia-desleal"]),
+    dict(folder="co-ley-1480-2011", norma_id="co/ley/1480-2011", jur="co", fuente="senado", senado_slug="ley_1480_2011", vig="2012-04-12", materias=["materia/consumidor"]),
+    dict(folder="co-ley-1735-2014", norma_id="co/ley/1735-2014", jur="co", fuente="senado", senado_slug="ley_1735_2014", vig="2014-10-21", materias=["materia/fintech", "materia/financiero/sistemas-de-pago", "materia/financiero/sistema-financiero"]),
+    dict(folder="co-ley-527-1999", norma_id="co/ley/527-1999", jur="co", fuente="senado", senado_slug="ley_0527_1999", vig="1999-08-21", materias=["materia/fintech", "materia/financiero/titulos-valores"]),
 ]
 
 
@@ -159,9 +192,19 @@ import hashlib
 VERSIONES: dict[str, dict[str, list[tuple[str, date, date | None, str]]]] = {}  # norma_id -> slug -> [(id, desde, hasta, estado)]
 ULTIMAS: dict[str, dict[str, tuple[str, str, str]]] = {}  # norma_id -> slug -> (id última versión, título, texto normalizado)
 _TEXTO_SEGUN_RE = re.compile(r"\(\s*Texto\s+seg[úu]n[^()]*(?:\([^()]*\)[^()]*)*\)", re.IGNORECASE | re.DOTALL)
-_FUENTE_DL_RE = re.compile(
-    r"art[íi]culo\s+(\d+(?:\s*-\s*[A-Z])?(?:\s+bis)?)\s+del\s+Decreto\s+Legislativo\s+N[º°o.]*\s*(\d+)", re.IGNORECASE
+_FUENTE_TUO_RE = re.compile(
+    r"art[íi]culo\s+(\d+(?:\s*-\s*[A-Z])?(?:\s+bis)?)\s+d(?:el\s+Decreto\s+Legislativo|e\s+la\s+Ley)\s+N[º°o.]*\s*(\d+)",
+    re.IGNORECASE,
 )
+
+
+def _clave_fuente_tuo(texto: str) -> str | None:
+    from iusgraph.consolidacion import slug_numero
+
+    for m in _FUENTE_TUO_RE.finditer(texto):
+        pref = "pe/ley" if "ley" in m.group(0).lower() else "pe/dl"
+        return f"{pref}/{m.group(2)}#{slug_numero(m.group(1))}"
+    return None
 
 
 def _curados(norm_dir: Path) -> set[str]:
@@ -294,11 +337,9 @@ def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[
                     if not hasta:
                         ULTIMAS.setdefault(norma_id, {})[art.slug] = (cid, (art.titulo or "").strip().lower(), _norm(versiones[-1].texto))
                         for seg in _TEXTO_SEGUN_RE.finditer(versiones[-1].texto):
-                            for m in _FUENTE_DL_RE.finditer(seg.group(0)):
-                                from iusgraph.consolidacion import slug_numero
-
-                                fuentes.setdefault(f"pe/dl/{m.group(2)}#{slug_numero(m.group(1))}", []).append(cid)
-                                break
+                            clave = _clave_fuente_tuo(seg.group(0))
+                            if clave:
+                                fuentes.setdefault(clave, []).append(cid)
             continue
         if cfg.get("tuo_de") and art.slug.startswith("aprob-"):
             continue  # artículos del DS aprobatorio: no forman parte del texto ordenado
@@ -343,12 +384,9 @@ def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[
             ULTIMAS.setdefault(norma_id, {})[art.slug] = (aid, (art.titulo or "").strip().lower(), _norm(texto))
             n += 1
             for s in segun:
-                for m in _FUENTE_DL_RE.finditer(s):
-                    from iusgraph.consolidacion import slug_numero
-
-                    clave = f"pe/dl/{m.group(2)}#{slug_numero(m.group(1))}"
+                clave = _clave_fuente_tuo(s)
+                if clave:
                     fuentes.setdefault(clave, []).append(aid)
-                    break
     return n, fuentes
 
 
@@ -407,9 +445,14 @@ def _continua_en(cfg: dict) -> list[dict]:
             continue
         mejor, puntaje = None, 0.0
         for nslug, (nid, ntit, ntxt) in nuevos.items():
-            r = difflib.SequenceMatcher(None, vtxt[:3000], ntxt[:3000], autojunk=False).ratio()
+            sm = difflib.SequenceMatcher(None, vtxt[:3000], ntxt[:3000], autojunk=False)
             if vtit and vtit == ntit:
-                r = max(r, 0.9) + 0.05
+                r = max(sm.ratio(), 0.9) + 0.05
+            else:
+                umbral = max(0.85, puntaje)
+                if sm.real_quick_ratio() < umbral or sm.quick_ratio() < umbral:
+                    continue
+                r = sm.ratio()
             if r > puntaje:
                 mejor, puntaje = (nslug, nid), r
         if mejor and puntaje >= 0.85:
@@ -440,16 +483,49 @@ def escribir_aristas_derivadas(aristas: list[dict]) -> None:
 
 def escribir_norma_externa(cfg: dict) -> int:
     norm_dir = CORPUS_DIR / "normas" / cfg["folder"]
-    archivos = [EXT_DIR / f for f in cfg["archivos"]]
+    if cfg.get("senado_slug"):
+        archivos = descargar_senado_co(
+            cfg["senado_slug"],
+            EXT_DIR,
+            max_paginas=int(cfg.get("max_paginas") or 80),
+            paginas_explicitas=cfg.get("paginas_explicitas"),
+        )
+    else:
+        archivos = [EXT_DIR / f for f in cfg["archivos"]]
     if cfg["fuente"] == "senado":
-        arts = segmentar_senado_co([f.read_text(encoding="latin-1") for f in archivos])
+        arts = segmentar_senado_co(
+            [f.read_text(encoding="latin-1", errors="replace") for f in archivos],
+            art_desde=cfg.get("art_desde"),
+            art_hasta=cfg.get("art_hasta"),
+        )
     else:
         arts = segmentar_texto_plano(archivos[0].read_text(encoding="utf-8"), cfg.get("marcador_inicio"), cfg.get("marcador_trans"))
     curados = _curados(norm_dir)
     vig = cfg["vig"]
     n = 0
     for a in arts:
-        if a["estado"] != "VIGENTE" or a["slug"] in curados or not a["texto"].strip():
+        if a["slug"] in curados:
+            # Heredar ruta_estructural / orden_documento en la copia de corpus_full si el curado no las tiene
+            for md in norm_dir.glob("*.md"):
+                if md.name == "norma.md" or md.name.startswith("full-art-"):
+                    continue
+                raw_md = md.read_text(encoding="utf-8")
+                cfm, _ = _cuerpo_curado(md)
+                cid = str(cfm.get("id") or "")
+                if re.match(rf"^{re.escape(cfg['norma_id'])}/art/{re.escape(a['slug'])}@", cid):
+                    changed_meta = False
+                    if a.get("ruta_estructural") and not cfm.get("ruta_estructural"):
+                        cfm["ruta_estructural"] = a["ruta_estructural"]
+                        changed_meta = True
+                    if a.get("orden_documento") is not None and cfm.get("orden_documento") is None:
+                        cfm["orden_documento"] = a["orden_documento"]
+                        changed_meta = True
+                    if changed_meta and raw_md.startswith("---"):
+                        parts_md = raw_md.split("---", 2)
+                        new_fm = yaml.safe_dump(cfm, sort_keys=False, allow_unicode=True).strip()
+                        md.write_text(f"---\n{new_fm}\n---{parts_md[2]}", encoding="utf-8")
+            continue
+        if a["estado"] != "VIGENTE" or not a["texto"].strip():
             continue
         fm = {
             "entity_type": "articulo",
@@ -464,6 +540,10 @@ def escribir_norma_externa(cfg: dict) -> int:
             "materias": cfg["materias"],
             "consolidacion": f"{cfg['fuente']}-automatica",
         }
+        if a.get("ruta_estructural"):
+            fm["ruta_estructural"] = a["ruta_estructural"]
+        if a.get("orden_documento") is not None:
+            fm["orden_documento"] = a["orden_documento"]
         if a.get("modificado"):
             fm["requiere_cotejo"] = True
             fm["nota_vigencia"] = "Texto modificado según las notas de la fuente; la fecha de inicio de esta versión no se individualizó."

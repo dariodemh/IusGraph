@@ -8,20 +8,117 @@ separan en ``notas`` y nunca se mezclan con el texto.
 from __future__ import annotations
 
 import html as _html
+import json
 import re
+import urllib.error
+import urllib.request
+from pathlib import Path
 from typing import Any
 
-from .consolidacion import slug_numero
+from .consolidacion import _sin_tildes, slug_numero
 
 _ETIQUETAS_SENADO = re.compile(
     r"^(?:Jurisprudencia Vigencia|Notas de Vigencia|Legislaci[óo]n Anterior|Concordancias|Notas del Editor|"
     r"Doctrina Concordante|Jurisprudencia Concordante|Notas de Vigencia Legislaci[óo]n Anterior)\s*$",
     re.IGNORECASE,
 )
-_HEAD_SENADO = re.compile(r"^ART[IÍ]CULO\s+(\d+[A-Z]?)\s*[oº°]?\s*\.\s*(.*)$")
+_HEAD_SENADO = re.compile(r"^ART[IÍ]CULO\s+(\d+(?:-[A-Z0-9]+|[A-Z])?)\s*[oº°]?\s*\.\s*(.*)$")
 _HEAD_PLANO = re.compile(
     r"^Art[íi]culo\s+(\d+|[úu]nico)\s*[°ºo]?\s*(bis|ter|qu[aá]ter)?\s*[.\-–—]+\s*(.*)$", re.IGNORECASE
 )
+_ESTR_SENADO_RE = re.compile(
+    r"^(?P<nivel>PARTE|LIBRO|SECCI[ÓO]N|T[ÍI]TULO|SUBT[ÍI]TULO|CAP[ÍI]TULO|SUBCAP[ÍI]TULO)\s+"
+    r"(?P<id>PRELIMINAR|[ÚU]NIC[OA]|[IVXLCDM]+(?:\s*-\s*[A-Z])?|\d+(?:\s*-\s*[A-Z])?|"
+    r"PRIMER[OA]|SEGUND[OA]|TERCER[OA]|CUART[OA]|QUINT[OA]|SEXT[OA]|S[ÉE]PTIM[OA]|OCTAV[OA]|NOVEN[OA]|D[ÉE]CIM[OA](?:\s+[A-ZÁÉÍÓÚÑ]+)?)"
+    r"(?:\s*[:.\-–—]*\s*(?P<rotulo>.*))?$",
+    re.IGNORECASE,
+)
+_ESTR_SENADO_RANK = {
+    "parte": 0,
+    "libro": 1,
+    "seccion": 2,
+    "titulo": 3,
+    "subtitulo": 4,
+    "capitulo": 5,
+    "subcapitulo": 6,
+}
+
+SENADO_BASE_URL = "http://www.secretariasenado.gov.co/senado/basedoc/"
+
+
+def descargar_senado_co(
+    base_slug: str,
+    dest_dir: Path,
+    max_paginas: int = 80,
+    paginas_explicitas: list[str] | None = None,
+    timeout: int = 20,
+) -> list[Path]:
+    """Descarga y cachea una norma de secretariasenado.gov.co siguiendo su paginación `_prNNN.html`.
+
+    Si `paginas_explicitas` se indica (ej. `["codigo_comercio_pr019.html", ...]`), descarga solo esas páginas.
+    Si ya existe el manifiesto `co-{base_slug}.pages.json` y todos los archivos están en disco, no hace peticiones HTTP.
+    """
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    headers = {"User-Agent": "Mozilla/5.0 (IusGraph; +https://github.com/dariodemh/IusGraph)"}
+
+    def _fetch(remote_name: str, local_path: Path) -> str | None:
+        if local_path.exists() and local_path.stat().st_size > 1500:
+            return local_path.read_text(encoding="latin-1", errors="replace")
+        req = urllib.request.Request(f"{SENADO_BASE_URL}{remote_name}", headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw = resp.read()
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                return None
+            raise
+        local_path.write_bytes(raw)
+        return raw.decode("latin-1", errors="replace")
+
+    if paginas_explicitas:
+        out: list[Path] = []
+        for remote in paginas_explicitas:
+            local = dest_dir / (remote if remote.startswith("co-") else f"co-{remote}")
+            if _fetch(remote, local) is not None:
+                out.append(local)
+        return out
+
+    manifest = dest_dir / f"co-{base_slug}.pages.json"
+    if manifest.exists():
+        nombres = json.loads(manifest.read_text(encoding="utf-8"))
+        paths = [dest_dir / n for n in nombres]
+        if paths and all(p.exists() and p.stat().st_size > 1500 for p in paths):
+            return paths
+
+    paths = []
+    primera_remote = f"{base_slug}.html"
+    primera_local = dest_dir / f"co-{base_slug}.html"
+    html_cur = _fetch(primera_remote, primera_local)
+    if html_cur is None:
+        raise FileNotFoundError(f"No se encontró {SENADO_BASE_URL}{primera_remote}")
+    paths.append(primera_local)
+
+    pr_re = re.compile(rf"{re.escape(base_slug)}_pr(\d+)\.html", re.IGNORECASE)
+    pr_idx = 1
+    while pr_idx <= max_paginas:
+        encontrados = [int(x) for x in pr_re.findall(html_cur)]
+        if pr_idx not in encontrados:
+            # Algunos documentos saltan a la última página en el menú; verificar secuencial solo si hay enlace > pr_idx-1
+            siguientes = sorted(x for x in encontrados if x >= pr_idx)
+            if not siguientes:
+                break
+            pr_idx = siguientes[0]
+        remote = f"{base_slug}_pr{pr_idx:03d}.html"
+        local = dest_dir / f"co-{remote}"
+        html_nxt = _fetch(remote, local)
+        if html_nxt is None:
+            break
+        paths.append(local)
+        html_cur = html_nxt
+        pr_idx += 1
+
+    manifest.write_text(json.dumps([p.name for p in paths], ensure_ascii=False, indent=2), encoding="utf-8")
+    return paths
 
 
 def _html_a_lineas(raw: str) -> list[str]:
@@ -41,30 +138,76 @@ def _titulo_mayusculas(resto: str) -> tuple[str, str]:
     return "", resto
 
 
-def segmentar_senado_co(raw_html: str | list[str]) -> list[dict[str, Any]]:
+def _numero_entero_inicial(numero: str) -> int | None:
+    m = re.match(r"^(\d+)", str(numero).strip())
+    return int(m.group(1)) if m else None
+
+
+def segmentar_senado_co(
+    raw_html: str | list[str],
+    art_desde: int | None = None,
+    art_hasta: int | None = None,
+) -> list[dict[str, Any]]:
     """Ley/decreto colombiano desde secretariasenado.gov.co (texto vigente con anotaciones del editor).
 
     Las normas largas vienen paginadas (``…_pr001.html``): pasar la lista de páginas en orden.
+    Extrae además ``ruta_estructural`` (PARTE/LIBRO/SECCIÓN/TÍTULO/CAPÍTULO) y ``orden_documento``.
+    Si ``art_desde`` o ``art_hasta`` se especifican, filtra por número entero inicial del artículo.
     """
     paginas = [raw_html] if isinstance(raw_html, str) else raw_html
     lineas = [ln for pg in paginas for ln in _html_a_lineas(pg)]
     arts: list[dict[str, Any]] = []
     actual: dict[str, Any] | None = None
-    for ln in lineas:
+    stack: list[dict[str, str]] = []
+    skip_next_idx: set[int] = set()
+    for i, ln in enumerate(lineas):
+        if i in skip_next_idx:
+            continue
         if not ln:
             if actual and actual["lineas"] and actual["lineas"][-1] != "":
                 actual["lineas"].append("")
+            continue
+        m_estr = _ESTR_SENADO_RE.match(ln) if len(ln) <= 180 else None
+        if m_estr and not _HEAD_SENADO.match(ln):
+            nivel = _sin_tildes(m_estr.group("nivel")).lower()
+            eid = slug_numero(m_estr.group("id"))
+            rotulo = (m_estr.group("rotulo") or "").strip().strip(".-–— ")
+            if not rotulo:
+                for k in range(i + 1, min(i + 4, len(lineas))):
+                    nxt = lineas[k].strip()
+                    if not nxt:
+                        continue
+                    if (
+                        len(nxt) <= 150
+                        and any(c.isalpha() for c in nxt)
+                        and not _HEAD_SENADO.match(nxt)
+                        and not _ESTR_SENADO_RE.match(nxt)
+                        and not _ETIQUETAS_SENADO.match(nxt)
+                        and not nxt.startswith("<")
+                        and not re.search(r"Avance Jur[íi]dico|Casa Editorial|ISSN\b", nxt)
+                    ):
+                        rotulo = nxt.strip(".-–— ")
+                        skip_next_idx.add(k)
+                    break
+            rank = _ESTR_SENADO_RANK.get(nivel, 99)
+            stack = [x for x in stack if _ESTR_SENADO_RANK.get(x["nivel"], 99) < rank]
+            stack.append({"nivel": nivel, "id": eid, "rotulo": rotulo or f"{nivel.capitalize()} {eid.upper()}"})
             continue
         m = _HEAD_SENADO.match(ln)
         if m:
             if actual:
                 arts.append(actual)
             titulo, resto = _titulo_mayusculas(m.group(2))
-            actual = {"numero": m.group(1), "titulo": titulo, "lineas": [resto] if resto else []}
+            actual = {
+                "numero": m.group(1),
+                "titulo": titulo,
+                "lineas": [resto] if resto else [],
+                "ruta_estructural": [dict(x) for x in stack],
+            }
             continue
         if actual is None:
             continue
-        if re.match(r"^(?:CAP[IÍ]TULO|T[IÍ]TULO|LIBRO|PARTE)\b", ln) or _ETIQUETAS_SENADO.match(ln):
+        if _ETIQUETAS_SENADO.match(ln):
             continue
         if re.search(r"Avance Jur[íi]dico|Casa Editorial|ISSN\b|617-0729|normas de uso de la informaci", ln):
             if actual:
@@ -81,7 +224,13 @@ def segmentar_senado_co(raw_html: str | list[str]) -> list[dict[str, Any]]:
 
     out: list[dict[str, Any]] = []
     vistos: set[str] = set()
+    orden = 0
     for a in arts:
+        num_int = _numero_entero_inicial(a["numero"])
+        if art_desde is not None and (num_int is None or num_int < art_desde):
+            continue
+        if art_hasta is not None and (num_int is None or num_int > art_hasta):
+            continue
         texto = "\n".join(a["lineas"]).strip()
         notas = [n.strip() for n in re.findall(r"<([^<>]{3,600})>", texto)]
         derogado = any(re.match(r"^(?:Art[íi]culo|Inciso)?\s*derogad", n, re.IGNORECASE) and "rt" in n[:3] for n in notas) or any(
@@ -97,6 +246,7 @@ def segmentar_senado_co(raw_html: str | list[str]) -> list[dict[str, Any]]:
         if slug in vistos or not texto:
             continue
         vistos.add(slug)
+        orden += 1
         out.append(
             {
                 "numero": a["numero"],
@@ -106,6 +256,8 @@ def segmentar_senado_co(raw_html: str | list[str]) -> list[dict[str, Any]]:
                 "estado": "DEROGADO" if derogado else "VIGENTE",
                 "modificado": modificado,
                 "notas": notas,
+                "ruta_estructural": a.get("ruta_estructural") or [],
+                "orden_documento": orden,
             }
         )
     return out

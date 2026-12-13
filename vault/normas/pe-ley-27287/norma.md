@@ -19,6 +19,7 @@ nota_vigencia: 'Publicada el 19-06-2000; vigente desde el 17-10-2000, fecha de l
   en el vault. El numeral 10.2 fue modificado por la Ley Nº 29349 (SPIJ H985297, publicada el 22-04-2009). Fechas a cotejar en SPIJ.'
 requiere_cotejo: true
 materias:
+- materia/financiero/titulos-valores
 - materia/financiero/sistema-financiero
 - materia/consumidor/financiero
 ---
