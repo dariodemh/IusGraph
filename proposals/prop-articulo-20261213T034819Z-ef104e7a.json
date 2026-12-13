@@ -1,0 +1,34 @@
+{
+  "proposal_id": "prop-articulo-20261213T034819Z-ef104e7a",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:48:19.024976+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H830198",
+  "id_fuente": "H830198",
+  "justificacion": "Incorporación del Artículo III del Título Preliminar de la Ley General del Sistema Concursal (Ley N° 27809).",
+  "advertencias": [
+    "La norma padre 'pe/ley/27809' aún no existe en la base compilada (requerirá alta previa o conjunta).",
+    "La materia 'materia/concursal' no existe aún en el grafo."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/ley/27809/art/tp-iii@2002-10-07",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/ley/27809",
+    "numero_articulo": "III (Título Preliminar)",
+    "titulo_articulo": "Decisión sobre el destino del deudor",
+    "vigente_desde": "2002-10-07",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/concursal"
+    ],
+    "linaje_id": "pe/ley/27809/prov/tp-iii",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:fd58e03752c1d4e9f1aec8b40c2ec83389026b8c4ef08a1c92a7675632e6b432",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo III.- Decisión sobre el destino del deudor\n\nLa viabilidad de los deudores en el mercado es definida por los acreedores involucrados en los respectivos procedimientos concursales, quienes asumen la responsabilidad y consecuencias de la decisión adoptada."
+  }
+}
