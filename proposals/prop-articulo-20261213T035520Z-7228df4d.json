@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035520Z-7228df4d",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:55:20.610693+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 16 del Reglamento del Registro de Sociedades (vigente hasta el 31-12-2026; modificado por Res. N° 00272-2026-SUNARP/SN con vigencia desde el 01-01-2027).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/16@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "16",
+    "titulo_articulo": "Igualdad de denominación o de razón social",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": "2026-12-31",
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/16",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:e63dbde26ad87c50eb50e760098e51deb2972eb1b7a13b17d6b87810ffbf6b80",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 16.- Igualdad de denominación o de razón social\n\nSe entiende que existe igualdad cuando hay total coincidencia entre una denominación o una razón social con otra preexistente en el Índice, cualquiera sea la forma societaria adoptada.\n\nTambién existe igualdad, en las variaciones de matices de escasa significación tales como el uso de las mismas palabras con la adición o supresión de artículos, espacios, preposiciones, conjunciones, acentos, guiones o signos de puntuación; el uso de las mismas palabras en diferente orden, así como del singular y plural."
+  }
+}
