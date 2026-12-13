@@ -56,7 +56,7 @@ dependencias:
 - pe/ley/27287/art/158@2000-10-17
 - pe/ley/27287/art/159@2000-10-17
 - pe/ley/27287/art/55@2000-10-17
-- pe/circ-sbs/g-0090-2001/art/unico@2001-01-19
+- pe/circular-sbs/g-0090-2001/art/unico@2001-01-19
 - pe/ley/27287/art/49@2000-10-17
 dependencias_hash:
 - target_id: pe/ley/28587/art/10@2005-07-22
@@ -155,7 +155,7 @@ En consecuencia, el pagaré suscrito por un consumidor financiero no opera en un
 - [[normas/pe-res-sbs-3274-2017/full-art-1--2020-09-24|Art. 1 — Alcance]] · `pe/res-sbs/3274-2017/art/1@2020-09-24` · vigente desde 2020-09-24
 - [[normas/pe-res-sbs-3274-2017/full-art-41-a--2026-07-03|Art. 41-A — Documento de no adeudo y levantamiento de garantía]] · `pe/res-sbs/3274-2017/art/41-a@2026-07-03` · vigente desde 2026-07-03
 - [[normas/pe-res-sbs-3274-2017/full-art-50--2021-12-16|Art. 50 — Cláusulas generales de contratación de aprobación administrativa previa]] · `pe/res-sbs/3274-2017/art/50@2021-12-16` · vigente desde 2021-12-16
-- [[normas/pe-res-sbs-3274-2017/full-art-53--2021-12-16|Art. 53 — A Prácticas abusivas]] · `pe/res-sbs/3274-2017/art/53@2021-12-16` · vigente desde 2021-12-16
+- [[normas/pe-res-sbs-3274-2017/full-art-53--2021-12-16|Art. 53 — Cláusulas abusivas]] · `pe/res-sbs/3274-2017/art/53@2021-12-16` · vigente desde 2021-12-16
 <!-- /iusgraph:section -->
 
 <!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:a8ea2933d6cf86ef3d185f4e" -->
@@ -242,7 +242,7 @@ _Sin observaciones públicas. Las observaciones locales se consultan vía MCP._
 La emisión de pagarés incompletos en operaciones crediticias está sujeta a un régimen reforzado que articula la legislación cambiaria con la supervisión prudencial y de conducta de mercado:
 
 1. **Base cambiaria (Ley Nº 27287):** El artículo 10 (`pe/ley/27287/art/10@2009-04-23`, modificado por Ley Nº 29349) exige que el título emitido en forma incompleta sea llenado conforme a los acuerdos adoptados, otorga al emitente el derecho a recibir una copia del título incompleto y permite incluir una cláusula que impida o limite su negociación. El llenado contrario a los acuerdos constituye causal de contradicción procesal conforme al artículo 19 (`pe/ley/27287/art/19@2000-10-17`). Asimismo, los artículos 158 y 159 (`pe/ley/27287/art/158@2000-10-17`, `pe/ley/27287/art/159@2000-10-17`) regulan el contenido esencial del pagaré y los requisitos adicionales para su pago en armadas o cuotas y cláusulas de aceleración, junto con las reglas de pago y vencimiento del artículo 55 (`pe/ley/27287/art/55@2000-10-17`).
-2. **Desarrollo sectorial (Circular SBS Nº G-0090-2001):** Expedida en desarrollo del artículo 10 de la Ley Nº 27287 y el numeral 9 del artículo 349 de la Ley Nº 26702 (`pe/circ-sbs/g-0090-2001/art/unico@2001-01-19`, SPIJ `H800690`), obliga a las empresas supervisadas a celebrar un contrato escrito donde consten: (i) la recepción del título incompleto y la constancia de entrega de copia al cliente (num. 2.1); (ii) las estipulaciones de llenado y condiciones para ejecutar saldos deudores insolutos (num. 2.2), de observancia estricta; (iii) la inclusión por defecto de cláusula limitativa de libre negociación, salvo renuncia expresa del cliente (num. 2.3); y (iv) el deber de difundir los mecanismos legales de protección (num. 3).
+2. **Desarrollo sectorial (Circular SBS Nº G-0090-2001):** Expedida en desarrollo del artículo 10 de la Ley Nº 27287 y el numeral 9 del artículo 349 de la Ley Nº 26702 (`pe/circular-sbs/g-0090-2001/art/unico@2001-01-19`, SPIJ `H800690`), obliga a las empresas supervisadas a celebrar un contrato escrito donde consten: (i) la recepción del título incompleto y la constancia de entrega de copia al cliente (num. 2.1); (ii) las estipulaciones de llenado y condiciones para ejecutar saldos deudores insolutos (num. 2.2), de observancia estricta; (iii) la inclusión por defecto de cláusula limitativa de libre negociación, salvo renuncia expresa del cliente (num. 2.3); y (iv) el deber de difundir los mecanismos legales de protección (num. 3).
 3. **Control previo de clausulado (Ley Nº 28587 y Res. SBS Nº 3274-2017):** El artículo 4 de la Ley Nº 28587 (`pe/ley/28587/art/4@2005-07-22`) y el artículo 50 de la Res. SBS Nº 3274-2017 (`pe/res-sbs/3274-2017/art/50@2021-12-16`) someten las cláusulas generales de contratación en productos financieros masivos a aprobación administrativa previa de la SBS, incluyendo el clausulado sobre títulos valores incompletos y garantías.
 <!-- /iusgraph:section -->
 
