@@ -1,7 +1,7 @@
 {
   "proposal_id": "prop-arista-20261212T083414Z-f14fc057",
   "tipo_propuesta": "arista",
-  "estado": "pendiente",
+  "estado": "aplicada",
   "timestamp_utc": "2026-12-12T08:34:14.966751+00:00",
   "propuesto_por": "subagente-hydrogen",
   "nivel_confianza_asignado": "llm",
@@ -15,5 +15,7 @@
     "tipo": "ARMONIZA_CON",
     "nivel_confianza": "llm",
     "justificacion": "Armoniza el régimen simplificado de reconocimiento y oferta pública de valores extranjeros en Chile (NCG Nº 352 de 2013 de la SVS/CMF, art. 1) con el marco reglamentario colombiano de integración de bolsas y enrutamiento intermediado transfronterizo (Decreto 2555 de 2010, art. 2.15.6.1.1, adicionado por Decreto 4087 de 2010), cerrando el triángulo de armonización MILA Chile–Colombia–Perú en el grafo."
-  }
+  },
+  "aplicada_utc": "2026-12-13T03:28:43.639446+00:00",
+  "archivo_vault": "vault\\aristas\\aristas-propuestas.md"
 }

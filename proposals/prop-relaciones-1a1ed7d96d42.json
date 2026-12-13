@@ -1,7 +1,7 @@
 {
   "proposal_id": "prop-relaciones-1a1ed7d96d42",
   "tipo_propuesta": "lote_aristas",
-  "estado": "pendiente",
+  "estado": "aplicada",
   "propuesto_por": "agente-mcp",
   "acciones": [
     {
@@ -141,5 +141,7 @@
         }
       ]
     }
-  ]
+  ],
+  "aplicada_utc": "2026-12-13T03:29:02.354586+00:00",
+  "archivo_vault": "vault\\aristas\\intra\\pe-res-sbs-3274-2017.md"
 }

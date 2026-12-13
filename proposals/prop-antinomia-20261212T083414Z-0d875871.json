@@ -1,7 +1,7 @@
 {
   "proposal_id": "prop-antinomia-20261212T083414Z-0d875871",
   "tipo_propuesta": "antinomia",
-  "estado": "pendiente",
+  "estado": "aplicada",
   "timestamp_utc": "2026-12-12T08:34:14.964279+00:00",
   "propuesto_por": "subagente-hydrogen",
   "nivel_confianza_asignado": "llm",
@@ -27,5 +27,7 @@
       "materia/financiero/secreto-bancario"
     ],
     "contenido_md": "## Conflicto normativo prima facie\n\nEl artículo 5 de la Ley Nº 29733 (Ley de Protección de Datos Personales) consagra el principio de consentimiento, exigiendo autorización del titular para todo tratamiento o transferencia de datos personales. En sentido opuesto, el artículo 140 de la Ley Nº 26702 obliga a las empresas financieras a remitir a la UIF-Perú información financiera y personal vinculada a operaciones sospechosas de lavado de activos sin recabar consentimiento del cliente y bajo estricto deber de reserva (prohibición de *tipping-off*).\n\n## Resolución\n\nLa colisión se resuelve a favor de la obligación especial de reporte contenida en el artículo 140 de la Ley Nº 26702 por aplicación del criterio de especialidad material (*lex specialis*) y en concordancia con el propio artículo 13.2 de la Ley Nº 29733 (reserva de ley para limitaciones justificadas en otros bienes constitucionalmente protegidos) y las excepciones legales al consentimiento previstas en el artículo 14 de la Ley Nº 29733 (pendiente de ingesta en el grafo). El tratamiento sigue sujeto a proporcionalidad, finalidad específica de inteligencia financiera y confidencialidad."
-  }
+  },
+  "aplicada_utc": "2026-12-13T03:28:26.851946+00:00",
+  "archivo_vault": "vault\\antinomias\\consentimiento-datos-ley-29733-vs-reporte-plaft-ley-26702.md"
 }

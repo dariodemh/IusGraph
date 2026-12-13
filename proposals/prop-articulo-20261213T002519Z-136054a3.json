@@ -1,7 +1,8 @@
 {
   "proposal_id": "prop-articulo-20261213T002519Z-136054a3",
   "tipo_propuesta": "articulo",
-  "estado": "pendiente",
+  "estado": "superada",
+  "motivo_cierre": "Superada por el commit 2d01882 (#28): el art. 53-A@2020-08-30 ya se consolida automáticamente desde el SPIJ como artículo independiente.",
   "timestamp_utc": "2026-12-13T00:25:19.010157+00:00",
   "propuesto_por": "agente-mcp",
   "nivel_confianza_asignado": "llm",

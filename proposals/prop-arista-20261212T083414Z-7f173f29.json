@@ -1,7 +1,7 @@
 {
   "proposal_id": "prop-arista-20261212T083414Z-7f173f29",
   "tipo_propuesta": "arista",
-  "estado": "pendiente",
+  "estado": "aplicada",
   "timestamp_utc": "2026-12-12T08:34:14.965523+00:00",
   "propuesto_por": "subagente-hydrogen",
   "nivel_confianza_asignado": "llm",
@@ -15,5 +15,7 @@
     "tipo": "EQUIVALENTE_FUNCIONAL",
     "nivel_confianza": "llm",
     "justificacion": "El artículo 15 de la Constitución Política de Colombia consagra el derecho fundamental de hábeas data (conocer, actualizar y rectificar informaciones recogidas en bancos de datos públicos y privados), cuyo equivalente funcional de protección de datos personales en el grafo peruano es el artículo 1 de la Ley Nº 29733 (desarrollo del art. 2 inc. 6 de la Constitución de 1993). Complementa el enlace ya existente de secreto bancario (art. 2 inc. 5 PE)."
-  }
+  },
+  "aplicada_utc": "2026-12-13T03:28:40.349570+00:00",
+  "archivo_vault": "vault\\aristas\\aristas-propuestas.md"
 }

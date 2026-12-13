@@ -1,7 +1,7 @@
 {
   "proposal_id": "prop-arista-20261212T225151Z-0ee53703",
   "tipo_propuesta": "arista",
-  "estado": "pendiente",
+  "estado": "aplicada",
   "timestamp_utc": "2026-12-12T22:51:51.113113+00:00",
   "propuesto_por": "agente-mcp",
   "nivel_confianza_asignado": "llm",
@@ -20,5 +20,7 @@
     "ancla_en": "origen",
     "alcance": "inter_norma",
     "ancla_texto": "Las que establezcan respecto del consumidor limitaciones a la facultad de oponer excepciones procesales, limitaciones a la presentación de pruebas, inversión a la carga de la prueba, entre otros derechos concernientes al debido proceso"
-  }
+  },
+  "aplicada_utc": "2026-12-13T03:28:49.980266+00:00",
+  "archivo_vault": "vault\\aristas\\aristas-propuestas.md"
 }

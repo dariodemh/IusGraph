@@ -1,7 +1,7 @@
 {
   "proposal_id": "prop-arista-20261212T225151Z-97aad4aa",
   "tipo_propuesta": "arista",
-  "estado": "pendiente",
+  "estado": "aplicada",
   "timestamp_utc": "2026-12-12T22:51:51.625715+00:00",
   "propuesto_por": "agente-mcp",
   "nivel_confianza_asignado": "llm",
@@ -20,5 +20,7 @@
     "ancla_en": "origen",
     "alcance": "inter_norma",
     "ancla_texto": "a efectuar el pago anticipado o prepago de los saldos, en forma total o parcial"
-  }
+  },
+  "aplicada_utc": "2026-12-13T03:28:53.053718+00:00",
+  "archivo_vault": "vault\\aristas\\aristas-propuestas.md"
 }

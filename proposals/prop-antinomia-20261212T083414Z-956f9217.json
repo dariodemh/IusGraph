@@ -1,7 +1,7 @@
 {
   "proposal_id": "prop-antinomia-20261212T083414Z-956f9217",
   "tipo_propuesta": "antinomia",
-  "estado": "pendiente",
+  "estado": "aplicada",
   "timestamp_utc": "2026-12-12T08:34:14.960433+00:00",
   "propuesto_por": "subagente-hydrogen",
   "nivel_confianza_asignado": "llm",
@@ -28,5 +28,7 @@
       "materia/financiero/sistema-financiero"
     ],
     "contenido_md": "## Conflicto normativo y competencial\n\nEl artículo 4 de la Ley Nº 28587 asigna a la SBS la potestad de identificar y someter a **aprobación administrativa previa y obligatoria** las cláusulas generales de contratación de las empresas del sistema financiero, con el fin expreso de *establecer el equilibrio contractual necesario entre las empresas y los usuarios, garantizar la operatividad del servicio financiero y el respeto de los derechos de los usuarios*.\n\nPor su parte, el artículo 1 inciso 1.1 literal c del Código de Protección y Defensa del Consumidor (Ley Nº 29571, norma posterior de 2010 aplicable a toda relación de consumo conforme a su artículo III) reconoce el derecho de los consumidores a la protección de sus intereses económicos y, en particular, **contra las cláusulas abusivas**, cuya tutela administrativa general recae en el INDECOPI.\n\n## Tensión jurídica\n\nSurge una antinomia parcial-parcial de naturaleza competencial y sustantiva cuando una cláusula contractual financiera previamente aprobada por la SBS es cuestionada *ex post* ante el INDECOPI como abusiva. Aunque el propio Código (arts. 54 y 81–90, aún pendientes de incorporación al grafo) busca coordinar ambos regímenes —restringiendo la declaración de inaplicación por INDECOPI respecto de cláusulas expresamente aprobadas por el regulador sectorial y reservando al INDECOPI las no aprobadas o las prácticas abusivas en su aplicación—, subsiste el debate doctrinario y jurisprudencial sobre los límites del control administrativo sectorial frente al principio *pro consumidor* (art. II Ley 29571)."
-  }
+  },
+  "aplicada_utc": "2026-12-13T03:28:33.726275+00:00",
+  "archivo_vault": "vault\\antinomias\\clausulas-abusivas-sbs-ley-28587-vs-indecopi-ley-29571.md"
 }

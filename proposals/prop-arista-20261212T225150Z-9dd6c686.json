@@ -1,7 +1,7 @@
 {
   "proposal_id": "prop-arista-20261212T225150Z-9dd6c686",
   "tipo_propuesta": "arista",
-  "estado": "pendiente",
+  "estado": "aplicada",
   "timestamp_utc": "2026-12-12T22:51:50.119660+00:00",
   "propuesto_por": "agente-mcp",
   "nivel_confianza_asignado": "llm",
@@ -20,5 +20,7 @@
     "ancla_en": "origen",
     "alcance": "inter_norma",
     "ancla_texto": "Está prohibida la capitalización de intereses y el cobro de penalidad u otra comisión o gasto en caso de incumplimiento o atraso en el pago del crédito"
-  }
+  },
+  "aplicada_utc": "2026-12-13T03:28:46.727456+00:00",
+  "archivo_vault": "vault\\aristas\\aristas-propuestas.md"
 }
