@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035559Z-643e46dc",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:55:59.401309+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 33 del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/33@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "33",
+    "titulo_articulo": "Facultades de disposición o gravamen",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/33",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:e9b5b503abb67285ee203b24fa861b11a34005868ce484aae85edf96d351b44c",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 33.- Facultades de disposición o gravamen\n\nEn el asiento de inscripción deberán consignarse las facultades que importen actos de disposición o gravamen, así como las condiciones de su ejercicio, siempre que ellas consten en el título y tal como están expresadas en él.\n\nPara los efectos de este artículo y sin que la enumeración sea restrictiva, se consideran actos de disposición o gravamen, el aporte, venta, donación, permuta, adjudicación y, en general, cualquier acto que importe transferencia de bienes o derechos, así como el usufructo, superficie, servidumbre, fianza, prenda e hipoteca, y cualquier otro acto de naturaleza patrimonial que importe restricción a la titularidad de un bien o derecho."
+  }
+}
