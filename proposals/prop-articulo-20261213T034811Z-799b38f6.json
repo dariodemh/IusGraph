@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T034811Z-799b38f6",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:48:11.501809+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación inicial del Título Preliminar del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/tp-iv@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "IV (Título Preliminar)",
+    "titulo_articulo": "Fe pública registral",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/tp-iv",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:09addc79ec11fcd59adcb243a4390810e15ab114986c816fe40131bcb688f42d",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo IV.- Fe pública registral\n\nLa inexactitud o invalidez de los asientos de inscripción del Registro no perjudicará al tercero que de buena fe hubiere celebrado actos jurídicos sobre la base de los mismos, siempre que las causas de dicha inexactitud o invalidez no consten en los asientos registrales."
+  }
+}
