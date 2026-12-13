@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035549Z-35b38605",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:55:49.764625+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 28 del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/28@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "28",
+    "titulo_articulo": "Actos posteriores al vencimiento del plazo determinado",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/28",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:06bd3acfbecb01728a6f1a9ec9a3ccf63d9510c0cd655d0c36a6c02f9e41931c",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 28.- Actos posteriores al vencimiento del plazo determinado\n\nVencido el plazo determinado de duración de la sociedad o de la sucursal, el Registrador no inscribirá ningún acto, salvo aquellos referidos a la disolución, liquidación, extinción o cancelación o los necesarios para dichos actos."
+  }
+}
