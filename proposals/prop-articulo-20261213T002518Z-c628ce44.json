@@ -1,0 +1,34 @@
+{
+  "proposal_id": "prop-articulo-20261213T002518Z-c628ce44",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T00:25:18.460793+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "SPIJ — Resolución SBS Nº 3274-2017 (modificado por Resolución SBS N° 03748-2021, publicada el 15/12/2021)",
+  "id_fuente": "H1187362",
+  "justificacion": "Corrección de error de ingesta: el nodo pe/res-sbs/3274-2017/art/53@2021-12-16 había sido sobrescrito con el texto del Artículo 53-A. Se restaura el texto vigente del Artículo 53 consolidado según el SPIJ (H1187362 y H1299917).",
+  "advertencias": [
+    "El artículo 'pe/res-sbs/3274-2017/art/53@2021-12-16' ya existe en el grafo; la propuesta sería una actualización."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sbs/3274-2017/art/53@2021-12-16",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sbs/3274-2017",
+    "numero_articulo": "53",
+    "titulo_articulo": "Criterios para la determinación de cláusulas abusivas en materia de tasas de interés, comisiones y gastos",
+    "vigente_desde": "2021-12-16",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/consumidor/financiero",
+      "materia/financiero/sistema-financiero"
+    ],
+    "linaje_id": "pe/res-sbs/3274-2017/prov/53",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:d21297022f3625aa4799d7a8ffd969cdda3fd946944b9aff5fccdc39c6d62682",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 53. Criterios para la determinación de cláusulas abusivas en materia de tasas de interés, comisiones y gastos\n\n53.1 Las cláusulas abusivas son todas aquellas estipulaciones no negociadas que, en contra de las exigencias de la buena fe, causen un desequilibrio de los derechos y obligaciones de las partes que se deriven del contrato, en perjuicio de los usuarios. Se considera que una cláusula no se ha negociado cuando haya sido redactada previamente y el usuario no haya podido influir en su contenido.\n\n53.2 Constituyen cláusulas abusivas que no pueden ser incorporadas en los formularios contractuales que utilicen las empresas, entre otras, las que se indican a continuación:\n\n1. Las que faculten a la empresa a variar la tasa de interés compensatorio, la tasa de interés moratorio aplicable en caso de incumplimiento, las comisiones y gastos sin previo aviso, cuando ello implique un mayor costo o un perjuicio al usuario.\n\n2. Las que faculten a la empresa a variar la tasa de interés compensatorio, la tasa de interés moratorio en caso de incumplimiento, las comisiones y gastos mediante el establecimiento de mecanismos de información que no cumplan con lo establecido en el Reglamento.\n\n3. Las que faculten a la empresa a cobrar o variar tasas de interés compensatorio, tasas de interés moratorio en caso de incumplimiento, comisiones y/o gastos que no cumplan con los criterios establecidos en el marco legal vigente para ser materia de cobro o variación y/o que se encuentren fuera de los límites establecidos por el Banco Central de Reserva del Perú\n\n4. Las que faculten a la empresa el cobro de gastos y/o comisiones futuras sin que se establezca la obligación de informar previamente los conceptos y la oportunidad en que resulten exigibles.\n\n5. Las que permitan a la empresa modificar unilateralmente las condiciones y términos de un contrato de duración continuada en perjuicio de los clientes, salvo que obedezcan a motivos expresados en él, de acuerdo a lo dispuesto por la normativa vigente y que se otorgue el derecho al cliente de desvincularse del mismo sin penalización alguna.\n\n6. Las que vayan contra las normas de orden público.\n\n7. Las que identifique la Superintendencia de conformidad con las normas sobre la materia, las que serán incorporadas al presente listado mediante norma de carácter general.\n\n8. Las que excluyan o limiten la responsabilidad de la empresa, sus dependientes o representantes de venta por dolo o culpa, o las que trasladen la responsabilidad al consumidor por los hechos u omisiones de la empresa.\n\n9. Las que faculten a la empresa a suspender o resolver unilateralmente un contrato sin comunicarlo previamente al cliente, salvo las excepciones dadas por disposición legal distinta o la aplicación de normas prudenciales emitidas por la Superintendencia.\n\n10. Las que establezcan a favor de la empresa la facultad unilateral de prórroga o renovación del contrato, salvo pacto en contrario en el que se establezca expresamente dicha posibilidad.\n\n11. Las que excluyan o limiten los derechos reconocidos a los usuarios a efectuar pagos anticipados o prepagos en forma total o parcial, a oponer excepciones de incumplimiento o a imponer obstáculos o condiciones innecesarias que determine la Superintendencia de acuerdo al caso concreto, para el ejercicio de los derechos reconocidos al usuario en los contratos.\n\n12. Las que establezcan respecto de los clientes limitaciones a la facultad de oponer excepciones procesales, limitaciones a la presentación de pruebas, inversión de la carga de la prueba, entre otros derechos concernientes al debido proceso.\n\n13. Las que establezcan la renuncia del cliente a formular denuncias por infracción de las normas del Código, así como aquellas emitidas por la Superintendencia.\n\n53.3 El hecho de que ciertos elementos de una cláusula o que una cláusula aislada se haya negociado no excluirá la aplicación del presente artículo al resto del contrato, si la apreciación global lleva a la conclusión de que se trata, no obstante, de un contrato por adhesión."
+  }
+}
