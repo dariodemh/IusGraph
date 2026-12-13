@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035343Z-7e05696a",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:53:43.949344+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 9 del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/9@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "9",
+    "titulo_articulo": "Anotaciones preventivas",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/9",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:23a70ee1b9a852a835f2238246c4d609a0b985902f6dc047c0e359f7b71ea1af",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 9.- Anotaciones preventivas\n\nÚnicamente se permiten anotaciones preventivas en los siguientes casos:\n\na) Las demandas y otras medidas cautelares sobre los actos señalados en el inciso b) y segundo párrafo del inciso e) del artículo 3 de este Reglamento;\n\nb) Resoluciones judiciales o arbitrales no consentidas que ordenen la suspensión de acuerdos adoptados por la sociedad;\n\nc) Las demandas, embargos y otras medidas cautelares relacionadas con la participación del socio en las sociedades distintas a las anónimas. Cuando se trate de las sociedades colectivas o comanditarias simples se tendrá en cuenta lo dispuesto por el artículo 274 de la Ley; y,\n\nd) Las demás que señalen las leyes y este Reglamento."
+  }
+}
