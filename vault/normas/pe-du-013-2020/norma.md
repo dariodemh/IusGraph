@@ -18,6 +18,7 @@ fuente_oficial: SPIJ
 nota_vigencia: Publicado en El Peruano el 23/01/2020; la Primera Disposición Complementaria Final fija vigencia general al día siguiente (24/01/2020), con entrada en vigencia diferida para el Título I (10 meses) y el Título IV sobre financiamiento participativo financiero (90 días).
 materias:
 - materia/fintech
+- materia/fintech/crowdfunding
 - materia/mercado-valores
 - materia/financiero/sistema-financiero
 - materia/financiero/titulos-valores

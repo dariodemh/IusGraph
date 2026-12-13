@@ -10,6 +10,7 @@ from __future__ import annotations
 import html as _html
 import json
 import re
+import ssl
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -237,6 +238,211 @@ def segmentar_senado_co(
             re.match(r"^Art[íi]culo derogado", n, re.IGNORECASE) for n in notas
         )
         modificado = any(re.search(r"modificad|adicionad|sustituid", n, re.IGNORECASE) for n in notas)
+        texto = re.sub(r"<[^<>]{3,600}>", " ", texto)
+        texto = re.sub(r"\[\s*([^\[\]]+?)\s*\]\s*(?:\d+(?:\s*(?:y|,)\s*\d+)*\b)?", r"\1 ", texto)
+        texto = re.sub(r" +([,.;:])", r"\1", texto)
+        texto = re.sub(r"[ \t]+", " ", texto)
+        texto = re.sub(r"\n\s*\n+", "\n\n", texto).strip()
+        slug = slug_numero(a["numero"])
+        if slug in vistos or not texto:
+            continue
+        vistos.add(slug)
+        orden += 1
+        out.append(
+            {
+                "numero": a["numero"],
+                "slug": slug,
+                "titulo": a["titulo"],
+                "texto": texto,
+                "estado": "DEROGADO" if derogado else "VIGENTE",
+                "modificado": modificado,
+                "notas": notas,
+                "ruta_estructural": a.get("ruta_estructural") or [],
+                "orden_documento": orden,
+            }
+        )
+    return out
+
+
+_HEAD_COMPILACION_CO = re.compile(
+    r"^ART[IÍ]CULO\s+(\d+(?:\.\d+)+(?:-[A-Z0-9]+)?|\d+(?:-[A-Z0-9]+|[A-Z])?)\s*[oº°]?\s*(?:\.\s*|\s+)(.*)$",
+    re.IGNORECASE,
+)
+_NOTA_PAREN_CO = re.compile(
+    r"^\(\s*(?:Art[íi]culo|Inciso|Par[áa]grafo|Numeral|Literal|Libro|T[íi]tulo|Cap[íi]tulo|Secci[óo]n|Decreto|Ley|Sustituye)?[^()]{0,60}"
+    r"(?:adicionad|modificad|sustituid|sustituye|derogad|subrogad|corregid|compilad|reglamentad|declarad|Decreto\s+\d+|Ley\s+\d+)[^()]{0,350}\)?\s*$",
+    re.IGNORECASE,
+)
+_NOTA_ESTR_SIN_PAREN_CO = re.compile(
+    r"^(?:Libro|T[íi]tulo|Cap[íi]tulo|Secci[óo]n|Parte)[\s,]+(?:adicionad|modificad|sustituid|derogad|subrogad)",
+    re.IGNORECASE,
+)
+
+
+def descargar_url_oficial(
+    url: str,
+    dest_path: Path,
+    timeout: int = 30,
+) -> Path:
+    """Descarga y cachea una fuente oficial (Función Pública, Normograma DIAN, etc.) usando TLS estándar."""
+    dest_path.parent.mkdir(parents=True, exist_ok=True)
+    if dest_path.exists() and dest_path.stat().st_size > 1500:
+        return dest_path
+    ctx = ssl.create_default_context()
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "Mozilla/5.0 (IusGraph; +https://github.com/dariodemh/IusGraph)"},
+    )
+    with urllib.request.urlopen(req, context=ctx, timeout=timeout) as resp:
+        raw = resp.read()
+    dest_path.write_bytes(raw)
+    return dest_path
+
+
+def _titulo_compilacion_co(resto: str) -> tuple[str, str]:
+    """Extrae título breve al inicio del artículo (MAYÚSCULAS o Título con punto) sin reescribir el texto."""
+    t_may, r_may = _titulo_mayusculas(resto)
+    if t_may:
+        return t_may, r_may
+    m = re.match(r"^([A-ZÁÉÍÓÚÑ][^\.\n]{2,115}?)\s*\.\s+(.*)$", resto)
+    if m:
+        cand = m.group(1).strip()
+        # Evitar tomar una oración completa como título (las oraciones suelen tener verbo conjugado o > 14 palabras)
+        if len(cand.split()) <= 14 and not re.search(r"\b(?:el presente|la presente|para efectos|se entiende|los sistemas)\b", cand, re.I):
+            return cand, m.group(2)
+    return "", resto
+
+
+def segmentar_html_compilacion_co(
+    raw_html: str | list[str],
+    prefijos_art: list[str] | None = None,
+    arts_explicitos: set[str] | None = None,
+) -> list[dict[str, Any]]:
+    """Segmenta normas oficiales colombianas desde Función Pública o Normograma DIAN (HTML nativo).
+
+    Soporta numeración decimal multinivel (ej. ``2.17.1.1.1``, ``2.41.1.1.1``, ``1.6.11.1``) y entera,
+    extrae ``ruta_estructural`` (PARTE/LIBRO/TÍTULO/CAPÍTULO) y separa notas de vigencia en ``notas``.
+    """
+    paginas = [raw_html] if isinstance(raw_html, str) else raw_html
+    lineas = [ln for pg in paginas for ln in _html_a_lineas(pg)]
+    arts: list[dict[str, Any]] = []
+    actual: dict[str, Any] | None = None
+    stack: list[dict[str, str]] = []
+    skip_next_idx: set[int] = set()
+    en_citas_modificatoria = False
+
+    def _coincide_filtro(num: str) -> bool:
+        if prefijos_art:
+            return any(num.startswith(p) for p in prefijos_art)
+        if arts_explicitos is not None:
+            return num in arts_explicitos
+        return True
+
+    for i, ln in enumerate(lineas):
+        if i in skip_next_idx:
+            continue
+        if not ln:
+            if actual and actual["lineas"] and actual["lineas"][-1] != "":
+                actual["lineas"].append("")
+            continue
+        if _ETIQUETAS_SENADO.match(ln):
+            continue
+        if re.search(r"Avance Jur[íi]dico|Casa Editorial|ISSN\b|Funci[óo]n P[úu]blica|Todos los derechos reservados", ln, re.I):
+            continue
+
+        ln_estr = ln.lstrip('“”"«\' ').rstrip('“”"»\' ')
+        m_estr = _ESTR_SENADO_RE.match(ln_estr) if len(ln_estr) <= 180 else None
+        if m_estr and not _HEAD_COMPILACION_CO.match(ln_estr):
+            nivel = _sin_tildes(m_estr.group("nivel")).lower()
+            eid = slug_numero(m_estr.group("id"))
+            rotulo = (m_estr.group("rotulo") or "").strip().strip(".-–— ")
+            if not rotulo:
+                for k in range(i + 1, min(i + 7, len(lineas))):
+                    nxt = lineas[k].strip()
+                    if not nxt:
+                        continue
+                    # Saltar anotaciones editoriales intercaladas antes del título del Libro/Título/Capítulo
+                    if (
+                        _NOTA_PAREN_CO.match(nxt)
+                        or _NOTA_ESTR_SIN_PAREN_CO.match(nxt)
+                        or (nxt.startswith("(") and (nxt.endswith(")") or "Decreto" in nxt or "Ley" in nxt))
+                        or (nxt.startswith("<") and nxt.endswith(">"))
+                        or _ETIQUETAS_SENADO.match(nxt)
+                    ):
+                        skip_next_idx.add(k)
+                        continue
+                    if (
+                        len(nxt) <= 160
+                        and any(c.isalpha() for c in nxt)
+                        and not _HEAD_COMPILACION_CO.match(nxt)
+                        and not _ESTR_SENADO_RE.match(nxt.lstrip('“”"«\' '))
+                    ):
+                        rotulo = nxt.strip(".-–— ")
+                        skip_next_idx.add(k)
+                    break
+            rank = _ESTR_SENADO_RANK.get(nivel, 99)
+            stack = [x for x in stack if _ESTR_SENADO_RANK.get(x["nivel"], 99) < rank]
+            stack.append({"nivel": nivel, "id": eid, "rotulo": rotulo or f"{nivel.capitalize()} {eid.upper()}"})
+            continue
+
+        m = _HEAD_COMPILACION_CO.match(ln)
+        if m:
+            num_cand = m.group(1).strip()
+            resto_cand = m.group(2).strip()
+            # Evitar falsos positivos de encabezados que son meras referencias en prosa ("Artículo 10 de la Ley...")
+            if re.match(r"^(?:de\s+la\s+|del\s+|y\s+el\s+|al\s+|a\s+que\s+se\s+refiere)", resto_cand, re.I):
+                if actual:
+                    actual["lineas"].append(ln)
+                continue
+            # Evitar capturar artículos citados dentro de un artículo modificatorio ("quedar[áa] as[íi]:")
+            if en_citas_modificatoria and "." not in num_cand:
+                if actual:
+                    actual["lineas"].append(ln)
+                continue
+            if actual:
+                arts.append(actual)
+            en_citas_modificatoria = False
+            if _coincide_filtro(num_cand):
+                titulo, resto = _titulo_compilacion_co(resto_cand)
+                actual = {
+                    "numero": num_cand,
+                    "titulo": titulo,
+                    "lineas": [resto] if resto else [],
+                    "ruta_estructural": [dict(x) for x in stack],
+                    "notas_extra": [],
+                }
+            else:
+                actual = None
+            continue
+
+        if actual is None:
+            continue
+        if re.match(r"^(?:EL PRESIDENTE DE LA REP[ÚU]BLICA|PUBL[ÍI]QUESE Y C[ÚU]MPLASE|Dada en Bogot[áa]|Dado en Bogot[áa]|El Presidente del)", ln, re.I):
+            arts.append(actual)
+            actual = None
+            continue
+        if _NOTA_PAREN_CO.match(ln):
+            actual["notas_extra"].append(ln.strip("() "))
+            continue
+        if re.search(r"quedar[áa]\s+as[íi]\s*:$|el\s+siguiente\s+tenor\s*:$", ln, re.I):
+            en_citas_modificatoria = True
+        actual["lineas"].append(ln)
+
+    if actual:
+        arts.append(actual)
+
+    out: list[dict[str, Any]] = []
+    vistos: set[str] = set()
+    orden = 0
+    for a in arts:
+        texto = "\n".join(a["lineas"]).strip()
+        notas = list(a.get("notas_extra") or [])
+        notas.extend(n.strip() for n in re.findall(r"<([^<>]{3,600})>", texto))
+        derogado = any(
+            re.match(r"^(?:Art[íi]culo)?\s*derogad", n, re.IGNORECASE) and not re.search(r"inciso|par[áa]grafo|numeral|literal", n[:25], re.I)
+            for n in notas
+        )
+        modificado = any(re.search(r"modificad|adicionad|sustituid|subrogad", n, re.IGNORECASE) for n in notas)
         texto = re.sub(r"<[^<>]{3,600}>", " ", texto)
         texto = re.sub(r"\[\s*([^\[\]]+?)\s*\]\s*(?:\d+(?:\s*(?:y|,)\s*\d+)*\b)?", r"\1 ", texto)
         texto = re.sub(r" +([,.;:])", r"\1", texto)

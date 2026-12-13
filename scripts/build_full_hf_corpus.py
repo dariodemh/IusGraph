@@ -20,7 +20,13 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from iusgraph.compiler import compile_vault  # noqa: E402
 from iusgraph.consolidacion import consolidar  # noqa: E402
-from iusgraph.fuentes_externas import descargar_senado_co, segmentar_senado_co, segmentar_texto_plano  # noqa: E402
+from iusgraph.fuentes_externas import (  # noqa: E402
+    descargar_senado_co,
+    descargar_url_oficial,
+    segmentar_html_compilacion_co,
+    segmentar_senado_co,
+    segmentar_texto_plano,
+)
 from iusgraph.models import normalizar_texto, separar_notas_editoriales  # noqa: E402
 from iusgraph.spij_ingest import ARTICULO_RE, slugify  # noqa: E402
 from iusgraph.validator import validate_vault  # noqa: E402
@@ -98,8 +104,8 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-ley-29985", norma_id="pe/ley/29985", spij="H1071370", vig="2013-01-18", materias=["materia/fintech", "materia/financiero/sistemas-de-pago", "materia/financiero/sistema-financiero"]),
     dict(folder="pe-ds-090-2013-ef", norma_id="pe/ds/090-2013-ef", spij="H1078551", vig="2013-05-15", materias=["materia/fintech", "materia/financiero/sistemas-de-pago"]),
     dict(folder="pe-res-sbs-6283-2013", norma_id="pe/res-sbs/6283-2013", spij="H1088458", vig="2013-10-22", materias=["materia/fintech", "materia/financiero/sistemas-de-pago", "materia/financiero/sistema-financiero"]),
-    dict(folder="pe-du-013-2020", norma_id="pe/du/013-2020", spij="H1253513", vig="2020-01-24", materias=["materia/fintech", "materia/mercado-valores", "materia/financiero/titulos-valores"]),
-    dict(folder="pe-res-smv-045-2021-smv-02", norma_id="pe/res-smv/045-2021-smv-02", spij="H1282605", vig="2021-05-21", materias=["materia/fintech", "materia/mercado-valores"], marcador_cuerpo=r"^TITULO I\s*$"),
+    dict(folder="pe-du-013-2020", norma_id="pe/du/013-2020", spij="H1253513", vig="2020-01-24", materias=["materia/fintech", "materia/fintech/crowdfunding", "materia/mercado-valores", "materia/financiero/titulos-valores"]),
+    dict(folder="pe-res-smv-045-2021-smv-02", norma_id="pe/res-smv/045-2021-smv-02", spij="H1282605", vig="2021-05-21", materias=["materia/fintech", "materia/fintech/crowdfunding", "materia/mercado-valores"], marcador_cuerpo=r"^TITULO I\s*$"),
     dict(folder="pe-res-sbs-2429-2021", norma_id="pe/res-sbs/2429-2021", spij="H1290117", vig="2022-02-01", materias=["materia/fintech", "materia/financiero/sistema-financiero"]),
     dict(folder="pe-res-sbs-6523-2013", norma_id="pe/res-sbs/6523-2013", spij="H1089323", vig="2014-04-01", materias=["materia/financiero/sistemas-de-pago", "materia/consumidor/financiero", "materia/financiero/sistema-financiero"]),
     dict(folder="pe-dl-862", norma_id="pe/dl/862", spij="H772546", vig="1996-12-26", materias=["materia/mercado-valores"]),
@@ -110,6 +116,18 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-dl-1400", norma_id="pe/dl/1400", spij="H1215889", vig="2025-03-03", materias=["materia/financiero/titulos-valores", "materia/civil"]),
     dict(folder="pe-dl-1256", norma_id="pe/dl/1256", spij="H1169388", vig="2016-12-09", materias=["materia/libre-competencia/barreras-burocraticas", "materia/libre-competencia", "materia/administrativo"]),
     dict(folder="pe-dl-807", norma_id="pe/dl/807", spij="H770734", vig="1996-04-19", materias=["materia/administrativo", "materia/libre-competencia", "materia/consumidor", "materia/competencia-desleal", "materia/propiedad-intelectual"]),
+    # --- v0.4.3: Criptoactivos/PSAV, UIF, Pasarelas de Pagos/Aceptación/Tarjetas/QR/SNP, BaaS y Ciberseguridad (Perú)
+    dict(folder="pe-ds-006-2023-jus", norma_id="pe/ds/006-2023-jus", spij="H1355049", vig="2023-07-28", materias=["materia/fintech/criptoactivos", "materia/fintech", "materia/financiero/lavado-activos"]),
+    dict(folder="pe-res-sbs-02648-2024", norma_id="pe/res-sbs/02648-2024", spij="H1381946", vig="2024-08-02", materias=["materia/fintech/criptoactivos", "materia/fintech", "materia/financiero/lavado-activos"]),
+    dict(folder="pe-ley-29038", norma_id="pe/ley/29038", spij="H944396", vig="2007-06-13", materias=["materia/financiero/lavado-activos", "materia/financiero/sistema-financiero"]),
+    dict(folder="pe-ds-020-2017-jus", norma_id="pe/ds/020-2017-jus", spij="H1190832", vig="2017-10-07", materias=["materia/financiero/lavado-activos"]),
+    dict(folder="pe-circular-bcrp-0026-2026-bcrp", norma_id="pe/circular-bcrp/0026-2026-bcrp", spij="H1453766", vig="2027-01-01", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"]),
+    dict(folder="pe-circular-bcrp-0022-2025-bcrp", norma_id="pe/circular-bcrp/0022-2025-bcrp", spij="H1424013", vig="2026-04-01", materias=["materia/financiero/sistemas-de-pago", "materia/fintech", "materia/mercado-valores"]),
+    dict(folder="pe-circular-bcrp-0027-2022-bcrp", norma_id="pe/circular-bcrp/0027-2022-bcrp", spij="H1330231", vig="2023-01-01", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"]),
+    dict(folder="pe-circular-bcrp-0028-2026-bcrp", norma_id="pe/circular-bcrp/0028-2026-bcrp", spij="H1456814", vig="2026-11-07", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"]),
+    dict(folder="pe-circular-bcrp-0009-2024-bcrp", norma_id="pe/circular-bcrp/0009-2024-bcrp", spij="H1372843", vig="2024-03-27", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"]),
+    dict(folder="pe-res-sbs-01747-2026", norma_id="pe/res-sbs/01747-2026", spij="H1444747", vig="2026-12-30", materias=["materia/fintech", "materia/financiero/sistema-financiero", "materia/financiero/sistemas-de-pago"]),
+    dict(folder="pe-res-sbs-504-2021", norma_id="pe/res-sbs/504-2021", spij="H1277430", vig="2021-07-01", materias=["materia/fintech", "materia/financiero/sistema-financiero", "materia/financiero/sistemas-de-pago", "materia/datos-personales"]),
 ]
 
 EXT_DIR = ROOT / "corpus_full" / "_ext_cache"
@@ -135,6 +153,29 @@ FULL_EXT_NORMS: list[dict] = [
     dict(folder="co-ley-1480-2011", norma_id="co/ley/1480-2011", jur="co", fuente="senado", senado_slug="ley_1480_2011", vig="2012-04-12", materias=["materia/consumidor"]),
     dict(folder="co-ley-1735-2014", norma_id="co/ley/1735-2014", jur="co", fuente="senado", senado_slug="ley_1735_2014", vig="2014-10-21", materias=["materia/fintech", "materia/financiero/sistemas-de-pago", "materia/financiero/sistema-financiero"]),
     dict(folder="co-ley-527-1999", norma_id="co/ley/527-1999", jur="co", fuente="senado", senado_slug="ley_0527_1999", vig="1999-08-21", materias=["materia/fintech", "materia/financiero/titulos-valores"]),
+    # --- v0.4.3: Colombia Crowdfunding, Pasarelas/SPBV, Open Finance/Sandbox, Interoperabilidad Bre-B y Criptoactivos CARF/UIAF
+    dict(folder="co-decreto-2555-2010", norma_id="co/decreto/2555-2010", jur="co", fuente="compilacion_co",
+         url_oficial="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=40032",
+         archivos=["co-decreto-2555-2010.html"],
+         prefijos_art=["2.17.", "2.35.7.", "2.35.8.", "2.35.9.", "2.35.10.", "2.41."],
+         vig="2010-07-15",
+         materias=["materia/fintech", "materia/fintech/crowdfunding", "materia/financiero/sistemas-de-pago", "materia/financiero/sistema-financiero", "materia/mercado-valores"],
+         nota_vigencia="Texto consolidado vigente del Decreto 2555 de 2010 (Función Pública): Libro 17 (SPBV, adquirencia, agregadores/pasarelas), Libro 35 Títulos 7–10 (Sandbox SFC, Finanzas Abiertas, Ecosistemas Digitales) y Libro 41 (Financiación Colaborativa — Crowdfunding)."),
+    dict(folder="co-res-dian-0227-2025", norma_id="co/res-dian/0227-2025", jur="co", fuente="compilacion_co",
+         url_oficial="https://normograma.dian.gov.co/dian/compilacion/docs/resolucion_dian_0227_2025.htm",
+         archivos=["co-res-dian-0227-2025.htm"],
+         prefijos_art=["1.6.11."],
+         vig="2026-01-01",
+         materias=["materia/fintech/criptoactivos", "materia/fintech"],
+         nota_vigencia="Resolución Única DIAN 000227 de 2025, Parte 1, Título 6, Capítulo 11 (arts. 1.6.11.1 a 1.6.11.11), adicionado por la Resolución DIAN 000240 del 24/12/2025 (Marco CARF de Criptoactivos OCDE, aplicable desde el año gravable 2026)."),
+    dict(folder="co-ley-2294-2023", norma_id="co/ley/2294-2023", jur="co", fuente="compilacion_co",
+         url_oficial="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=209510",
+         archivos=["co-ley-2294-2023.html"],
+         arts_explicitos={"68", "88", "89", "94", "104"},
+         vig="2023-05-19",
+         materias=["materia/fintech", "materia/financiero/sistemas-de-pago", "materia/financiero/sistema-financiero"],
+         nota_vigencia="Ley 2294 de 2023 (PND 2022–2026): artículos estructurales de sistemas de pagos, datos abiertos financieros, portabilidad e interoperabilidad obligatoria de SPBV inmediatos (Bre-B)."),
+    dict(folder="co-ley-526-1999", norma_id="co/ley/526-1999", jur="co", fuente="senado", senado_slug="ley_0526_1999", vig="1999-08-12", materias=["materia/financiero/lavado-activos", "materia/fintech/criptoactivos"]),
 ]
 
 
@@ -490,6 +531,8 @@ def escribir_norma_externa(cfg: dict) -> int:
             max_paginas=int(cfg.get("max_paginas") or 80),
             paginas_explicitas=cfg.get("paginas_explicitas"),
         )
+    elif cfg.get("url_oficial") and cfg.get("archivos"):
+        archivos = [descargar_url_oficial(cfg["url_oficial"], EXT_DIR / cfg["archivos"][0])]
     else:
         archivos = [EXT_DIR / f for f in cfg["archivos"]]
     if cfg["fuente"] == "senado":
@@ -497,6 +540,12 @@ def escribir_norma_externa(cfg: dict) -> int:
             [f.read_text(encoding="latin-1", errors="replace") for f in archivos],
             art_desde=cfg.get("art_desde"),
             art_hasta=cfg.get("art_hasta"),
+        )
+    elif cfg["fuente"] == "compilacion_co":
+        arts = segmentar_html_compilacion_co(
+            [f.read_text(encoding="utf-8", errors="replace") for f in archivos],
+            prefijos_art=cfg.get("prefijos_art"),
+            arts_explicitos=cfg.get("arts_explicitos"),
         )
     else:
         arts = segmentar_texto_plano(archivos[0].read_text(encoding="utf-8"), cfg.get("marcador_inicio"), cfg.get("marcador_trans"))

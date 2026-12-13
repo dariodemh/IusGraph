@@ -5,7 +5,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from iusgraph.fuentes_externas import descargar_senado_co, segmentar_senado_co
+from iusgraph.fuentes_externas import (
+    descargar_senado_co,
+    descargar_url_oficial,
+    segmentar_html_compilacion_co,
+    segmentar_senado_co,
+)
 
 SAMPLE_SENADO_HTML = """
 <html><body>
@@ -64,3 +69,54 @@ def test_descargar_senado_co_usa_cache_manifiesto(tmp_path: Path) -> None:
     )
     paths = descargar_senado_co("ley_demo", tmp_path)
     assert paths == [p1, p2]
+
+
+SAMPLE_COMPILACION_CO_HTML = """
+<html><body>
+<p>PARTE 2</p>
+<p>ENTIDADES SUJETAS A INSPECCIÓN Y VIGILANCIA</p>
+<p>LIBRO 17</p>
+<p>Libro, modificado por el Art. 1 del Decreto 1692 de 2020</p>
+<p>NORMAS APLICABLES A LOS SISTEMAS DE PAGO DE BAJO VALOR</p>
+<p>TÍTULO 1</p>
+<p>DEFINICIONES</p>
+<p>ARTÍCULO 2.17.1.1.1. Definiciones. Para efectos del presente Libro se entiende por agregador el proveedor de servicios de pago.</p>
+<p>(Inciso modificado por el Art. 1 del Decreto 1692 de 2020)</p>
+<p>LIBRO 35</p>
+<p>NORMAS COMUNES</p>
+<p>“TÍTULO 8</p>
+<p>(Título adicionado por el Decreto 1297 de 2022)</p>
+<p>SISTEMA DE FINANZAS ABIERTAS</p>
+<p>CAPÍTULO 1</p>
+<p>Disposiciones Generales</p>
+<p>Artículo 2.35.8.1.1. Objeto. Las disposiciones que integran el presente Título regulan las finanzas abiertas.</p>
+<p>ARTÍCULO 2.35.1.1.1. Fuera de prefijo. No debe incluirse.</p>
+</body></html>
+"""
+
+
+def test_segmentar_html_compilacion_co_prefijos_y_estructura() -> None:
+    arts = segmentar_html_compilacion_co(
+        SAMPLE_COMPILACION_CO_HTML,
+        prefijos_art=["2.17.", "2.35.8."],
+    )
+    assert [a["numero"] for a in arts] == ["2.17.1.1.1", "2.35.8.1.1"]
+    assert [a["slug"] for a in arts] == ["2-17-1-1-1", "2-35-8-1-1"]
+
+    a1 = arts[0]
+    assert a1["titulo"] == "Definiciones"
+    assert a1["modificado"] is True
+    assert a1["ruta_estructural"][1]["rotulo"] == "NORMAS APLICABLES A LOS SISTEMAS DE PAGO DE BAJO VALOR"
+
+    a2 = arts[1]
+    assert a2["titulo"] == "Objeto"
+    assert [n["nivel"] for n in a2["ruta_estructural"]] == ["parte", "libro", "titulo", "capitulo"]
+    assert a2["ruta_estructural"][2]["id"] == "8"
+    assert a2["ruta_estructural"][2]["rotulo"] == "SISTEMA DE FINANZAS ABIERTAS"
+
+
+def test_descargar_url_oficial_reusa_cache(tmp_path: Path) -> None:
+    destino = tmp_path / "cached.html"
+    destino.write_text("x" * 2000, encoding="utf-8")
+    res = descargar_url_oficial("https://example.invalid/no-network", destino)
+    assert res == destino

@@ -15,9 +15,10 @@ vigente_hasta: null
 estado: VIGENTE
 id_spij: H1282605
 fuente_oficial: SPIJ
-nota_vigencia: Publicada en El Peruano el 20/05/2021; el artículo 3 dispone su entrada en vigencia al día siguiente de su publicación (21/05/2021).
+nota_vigencia: 'Publicada en El Peruano el 20/05/2021; vigente desde el 21/05/2021. Texto consolidado SPIJ incluye la reforma integral de la Resolución SMV Nº 019-2025-SMV/01 (pub. 14/11/2025, vig. 15/11/2025: proyectos en el exterior, topes de 1,000/1,500 UIT y entornos digitales de difusión para transferencia de derechos de crédito/valores).'
 materias:
 - materia/fintech
+- materia/fintech/crowdfunding
 - materia/mercado-valores
 - materia/mercado-valores/transparencia
 ---
