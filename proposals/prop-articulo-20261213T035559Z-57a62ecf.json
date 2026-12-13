@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035559Z-57a62ecf",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:55:59.668642+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 34 del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/34@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "34",
+    "titulo_articulo": "Representación no inscrita",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/34",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:d437eca678bc7c3e8beee6ad3551832e690a4348b526c29c34b57d96b15392a9",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 34.- Representación no inscrita\n\nPara la inscripción de los actos a que se refiere el artículo 17 de la Ley, el mismo Registrador que califica estos actos, calificará previamente la representación sin que se requiera su inscripción."
+  }
+}
