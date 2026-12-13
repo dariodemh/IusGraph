@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035332Z-b68a265a",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:53:32.613262+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 4 vigente del Reglamento del Registro de Sociedades, modificado por el Artículo 1 de la Resolución N° 024-2021-SUNARP-SN (publicada el 29-04-2021, vigente desde el 30-04-2021).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/4@2021-04-30",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "4",
+    "titulo_articulo": "Actos no inscribibles",
+    "vigente_desde": "2021-04-30",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/4",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:fa50834dc1a5c9430cd820fb62f3dc1f805a1624086a3187fc2694d1edffc126",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 4.- Actos no inscribibles\n\nNo son inscribibles en el Registro, entre otros señalados en este Reglamento:\n\na) Los contratos asociativos previstos en la Ley;\n\nb) La transferencia de acciones u obligaciones emitidas por la sociedad; los canjes y desdoblamientos de acciones u obligaciones; la constitución, modificación o extinción de derechos y gravámenes sobre las mismas, ni las medidas cautelares o sentencias que se refieran a las acciones u obligaciones;\n\nc) Las sentencias relativas a las deudas de la sociedad o sucursal;\n\nd) El nombramiento o elección de las Sociedades Administradoras por el fondo de inversión para que los represente, así como los demás acuerdos adoptados por los fondos de inversión de oferta pública o privada."
+  }
+}
