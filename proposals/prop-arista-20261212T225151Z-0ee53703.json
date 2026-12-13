@@ -6,7 +6,7 @@
   "propuesto_por": "agente-mcp",
   "nivel_confianza_asignado": "llm",
   "fuente_oficial": "SPIJ",
-  "justificacion": "El artículo 50 literales e) y f) del Código de Protección y Defensa del Consumidor (Ley Nº 29571), en concordancia con los artículos 49 y 51 literal a), modula y limita la cláusula de sometimiento a leyes, distritos judiciales o jurisdicción arbitral del artículo 55 de la Ley Nº 27287 cuando es incorporada por adhesión en pagarés de consumo financiero restringiendo derechos de defensa o imponiendo obstáculos onerosos al consumidor.",
+  "justificacion": "El artículo 50 literal f) del Código de Protección y Defensa del Consumidor (Ley Nº 29571) declara ineficaces las cláusulas que establezcan respecto del consumidor «limitaciones a la facultad de oponer excepciones procesales, limitaciones a la presentación de pruebas, inversión a la carga de la prueba, entre otros derechos concernientes al debido proceso»; ello modula la cláusula de sometimiento a determinado distrito judicial, a jurisdicción arbitral o a leyes y tribunales extranjeros que el artículo 55 de la Ley Nº 27287 permite pactar, cuando se incorpora por adhesión en pagarés de consumo financiero y obstaculiza la defensa del consumidor.",
   "advertencias": [
     "destino_id 'pe/ley/27287/art/55@2000-10-17' no existe aún en la base compilada."
   ],
@@ -16,7 +16,7 @@
     "destino_id": "pe/ley/27287/art/55@2000-10-17",
     "tipo": "MODULA_APLICACION",
     "nivel_confianza": "llm",
-    "justificacion": "El artículo 50 literales e) y f) del Código de Protección y Defensa del Consumidor (Ley Nº 29571), en concordancia con los artículos 49 y 51 literal a), modula y limita la cláusula de sometimiento a leyes, distritos judiciales o jurisdicción arbitral del artículo 55 de la Ley Nº 27287 cuando es incorporada por adhesión en pagarés de consumo financiero restringiendo derechos de defensa o imponiendo obstáculos onerosos al consumidor.",
+    "justificacion": "El artículo 50 literal f) del Código de Protección y Defensa del Consumidor (Ley Nº 29571) declara ineficaces las cláusulas que establezcan respecto del consumidor «limitaciones a la facultad de oponer excepciones procesales, limitaciones a la presentación de pruebas, inversión a la carga de la prueba, entre otros derechos concernientes al debido proceso»; ello modula la cláusula de sometimiento a determinado distrito judicial, a jurisdicción arbitral o a leyes y tribunales extranjeros que el artículo 55 de la Ley Nº 27287 permite pactar, cuando se incorpora por adhesión en pagarés de consumo financiero y obstaculiza la defensa del consumidor.",
     "ancla_en": "ninguna",
     "alcance": "inter_norma"
   }
