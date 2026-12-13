@@ -1,0 +1,34 @@
+{
+  "proposal_id": "prop-articulo-20261213T034817Z-35f977a7",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:48:17.516232+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H830198",
+  "id_fuente": "H830198",
+  "justificacion": "Incorporación del Artículo I del Título Preliminar de la Ley General del Sistema Concursal (Ley N° 27809), texto vigente modificado por el Artículo 1 del Decreto Legislativo N° 1050 (publicado 27-06-2008, vigente desde 27-07-2008).",
+  "advertencias": [
+    "La norma padre 'pe/ley/27809' aún no existe en la base compilada (requerirá alta previa o conjunta).",
+    "La materia 'materia/concursal' no existe aún en el grafo."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/ley/27809/art/tp-i@2008-07-27",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/ley/27809",
+    "numero_articulo": "I (Título Preliminar)",
+    "titulo_articulo": "Objetivo de la Ley",
+    "vigente_desde": "2008-07-27",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/concursal"
+    ],
+    "linaje_id": "pe/ley/27809/prov/tp-i",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:82a854cba564c0acb8607006d9e10d4fa17f15e84cc81780c4d897b28e8ea961",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo I.- Objetivo de la Ley\n\nEl objetivo de la presente Ley es la recuperación del crédito mediante la regulación de procedimientos concursales que promuevan la asignación eficiente de recursos a fin de conseguir el máximo valor posible del patrimonio del deudor."
+  }
+}
