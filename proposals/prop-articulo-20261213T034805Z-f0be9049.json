@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T034805Z-f0be9049",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:48:05.126190+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación inicial del Título Preliminar del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN), vigente desde el 1 de setiembre de 2001 según su Sétima Disposición Final.",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/tp-i@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "I (Título Preliminar)",
+    "titulo_articulo": "Ámbito de aplicación del Reglamento",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/tp-i",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:c03280589cabd18acb8a1b3a28a20f62b4e99d14c34c43f878ccd24d471bcafa",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo I.- Ámbito de aplicación del Reglamento\n\nEste Reglamento regula las inscripciones que se realizan en el Registro de Sociedades."
+  }
+}
