@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T034813Z-04f5002c",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:48:13.299297+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación inicial del Título Preliminar del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/tp-v@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "V (Título Preliminar)",
+    "titulo_articulo": "Principio de Tracto Sucesivo",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/tp-v",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:de998c1555cb8a5357d0d3d9ee1a1365d1202aac4b69d28265229b886bcd2cbf",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo V.- Principio de Tracto Sucesivo\n\nSalvo las excepciones previstas en las leyes o en este Reglamento, para extender una inscripción se requiere que esté inscrito o se inscriba el acto previo necesario o adecuado para su extensión."
+  }
+}
