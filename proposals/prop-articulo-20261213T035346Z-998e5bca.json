@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035346Z-998e5bca",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:53:46.035016+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 10 del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/10@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "10",
+    "titulo_articulo": "Actos no susceptibles de anotación preventiva",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/10",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:7d5c431d9f37f15fb708cdc857dfc5f1dbfda28d1cc9447accdd89a188a525e7",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 10.- Actos no susceptibles de anotación preventiva\n\nNo son susceptibles de anotación preventiva:\n\na) Las medidas cautelares relativas a los bienes de la sociedad o sucursal, sin perjuicio de su anotación en la partida registral del bien;\n\nb) Las medidas cautelares que se refieran a las deudas de la propia sociedad o sucursal."
+  }
+}
