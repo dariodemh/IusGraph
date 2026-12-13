@@ -490,3 +490,22 @@ def aplicar_propuesta(
     rec["archivo_vault"] = str(target_file)
     prop_path.write_text(json.dumps(rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return {"ok": True, "proposal_id": proposal_id, "archivo_vault": str(target_file)}
+
+
+ESTADOS_PROPUESTA_CERRADA = frozenset({"aplicada", "superada", "rechazada"})
+
+
+def limpiar_propuestas_cerradas(proposals_dir: Path) -> list[str]:
+    """Elimina de `proposals/` las propuestas ya cerradas (aplicada/superada/rechazada) tras publicar en HF."""
+    if not proposals_dir.exists():
+        return []
+    eliminadas: list[str] = []
+    for path in sorted(proposals_dir.glob("prop-*.json")):
+        try:
+            rec = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if rec.get("estado") in ESTADOS_PROPUESTA_CERRADA:
+            path.unlink()
+            eliminadas.append(path.name)
+    return eliminadas

@@ -66,7 +66,14 @@ def _publicar_hf(args: argparse.Namespace) -> int:
            "--include-db", "--include-vault", str(args.full)]
     if args.permitir_reduccion:
         cmd.append("--permitir-reduccion")
-    return subprocess.call(cmd)
+    rc = subprocess.call(cmd)
+    if rc == 0:
+        from .proposals import limpiar_propuestas_cerradas
+
+        purgadas = limpiar_propuestas_cerradas(Path("proposals"))
+        if purgadas:
+            print(f"Limpieza post-HF: {len(purgadas)} propuestas cerradas eliminadas de proposals/ para mantener GitHub limpio.")
+    return rc
 
 
 def _flag_observaciones(p: argparse.ArgumentParser) -> None:

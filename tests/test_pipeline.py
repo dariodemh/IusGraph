@@ -481,3 +481,20 @@ def test_semantic_extractor_profiles_parsing_and_staging(tmp_path: Path):
     assert len(res_deep["equivalencias_comparadas"]) == 1
     assert all(p["aceptada"] for p in res_deep["propuestas_staging"])
     assert listar_propuestas(proposals_dir, estado="pendiente")["total"] == 3
+
+
+def test_limpiar_propuestas_cerradas(tmp_path: Path):
+    import json
+    from iusgraph.proposals import limpiar_propuestas_cerradas
+
+    pdir = tmp_path / "proposals"
+    pdir.mkdir()
+    (pdir / "prop-a.json").write_text(json.dumps({"estado": "aplicada"}), encoding="utf-8")
+    (pdir / "prop-b.json").write_text(json.dumps({"estado": "superada"}), encoding="utf-8")
+    (pdir / "prop-c.json").write_text(json.dumps({"estado": "pendiente"}), encoding="utf-8")
+
+    eliminadas = limpiar_propuestas_cerradas(pdir)
+    assert eliminadas == ["prop-a.json", "prop-b.json"]
+    assert not (pdir / "prop-a.json").exists()
+    assert not (pdir / "prop-b.json").exists()
+    assert (pdir / "prop-c.json").exists()

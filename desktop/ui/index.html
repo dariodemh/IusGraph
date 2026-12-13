@@ -354,9 +354,7 @@ async function tryLoadViewer(url) {
   const msg = document.getElementById("viewer-loading-msg");
   try {
     await fetch(url + "/graph_data.json", { mode: "no-cors", cache: "no-store" });
-    if (frame.src !== url + "/" && frame.src !== url) {
-      frame.src = url;
-    }
+    frame.src = url.replace(/\/$/, "") + "/?v=" + Date.now();
     loading.classList.add("hidden");
     viewerLoaded = true;
     return;

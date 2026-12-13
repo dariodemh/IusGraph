@@ -107,3 +107,13 @@ Es **opt-in**: solo se crea o actualiza si el usuario lo pide o acepta la oferta
 5. Abre el PR y completa el checklist de [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md), indicando fuente oficial, id SPIJ/SUIN y fecha de verificación.
 
 Para propuestas de agentes, el mantenedor usa `iusgraph list-proposals` y `iusgraph apply-proposal <id> --verify`. En CI, `apply-proposal` e `ingest-text` exigen `--respuesta-observaciones sin_observaciones|diferido` (sin terminal interactiva se niegan a escribir).
+
+## 9. Publicación a Hugging Face y limpieza de GitHub
+
+GitHub conserva únicamente el código fuente y el núcleo curado (`vault/`); el corpus completo compilado vive en Hugging Face (`dariodemh/iusgraph`).
+
+Una vez revisadas y promovidas las propuestas pendientes:
+
+1. Ejecuta `iusgraph publish-hf --dry-run` y luego `iusgraph publish-hf`.
+2. Al confirmarse la publicación en Hugging Face, `publish-hf` elimina automáticamente de `proposals/` todas las propuestas cerradas (`aplicada`, `superada` o `rechazada`) para que no queden archivos de staging acumulados en GitHub.
+3. Haz commit y push en `main` con los cambios de `vault/` y la limpieza de `proposals/`.
