@@ -67,7 +67,7 @@
           "ancla_texto": null,
           "nivel_confianza": "llm",
           "propuesto_por": "agente-mcp",
-          "justificacion": "El artículo 53 del Reglamento de Gestión de Conducta de Mercado del Sistema Financiero (Resolución SBS Nº 3274-2017) reglamenta el artículo 11 de la Ley Nº 28587, desarrollando la identificación y prohibición reglamentaria de prácticas y estipulaciones abusivas en el sistema financiero mediante el listado del Anexo Nº 5 y la potestad de la SBS para ampliarlo por norma de carácter general.",
+          "justificacion": "El artículo 53 del Reglamento de Gestión de Conducta de Mercado del Sistema Financiero (Resolución SBS Nº 3274-2017) desarrolla el mandato del artículo 11 de la Ley Nº 28587 de identificar y prohibir cláusulas abusivas en materia de tasas de interés, comisiones o gastos: define la cláusula abusiva (53.1) y lista las que no pueden incorporarse en los formularios contractuales de las empresas (53.2).",
           "alcance_declarado": "inter_norma"
         }
       ]
@@ -87,7 +87,7 @@
           "ancla_texto": null,
           "nivel_confianza": "llm",
           "propuesto_por": "agente-mcp",
-          "justificacion": "El artículo 50 del Código de Protección y Defensa del Consumidor (Ley Nº 29571), en particular su literal d) sobre cláusulas abusivas de ineficacia absoluta que restrinjan facultades del consumidor o excluyan su oposición, modula en contratos de consumo la validez de la cláusula especial de prórroga del plazo de vencimiento de títulos valores prevista en el artículo 49 de la Ley Nº 27287.",
+          "justificacion": "El artículo 50 literal d) del Código de Protección y Defensa del Consumidor (Ley Nº 29571) declara cláusula abusiva de ineficacia absoluta la que establezca «a favor del proveedor la facultad unilateral de prorrogar o renovar el contrato»; en pagarés incorporados por adhesión a contratos de consumo, ello modula la eficacia de la cláusula de prórroga sin intervención del obligado prevista en el artículo 49 de la Ley Nº 27287. Ver antinomia/ltv-49-vs-cpdc-50-d.",
           "alcance_declarado": "inter_norma"
         },
         {
@@ -101,7 +101,7 @@
           "ancla_texto": null,
           "nivel_confianza": "llm",
           "propuesto_por": "agente-mcp",
-          "justificacion": "El artículo 50 del Código de Protección y Defensa del Consumidor (Ley Nº 29571), al declarar la ineficacia absoluta de cláusulas abusivas que limiten los derechos de defensa u oposición del consumidor, modula en relaciones de consumo financiero el régimen de causales de contradicción del artículo 19 de la Ley Nº 27287.",
+          "justificacion": "El artículo 50 literal f) del Código de Protección y Defensa del Consumidor (Ley Nº 29571) declara ineficaces las cláusulas que establezcan respecto del consumidor «limitaciones a la facultad de oponer excepciones procesales, limitaciones a la presentación de pruebas, inversión a la carga de la prueba, entre otros derechos concernientes al debido proceso»; en relaciones de consumo financiero, ello impide que se restrinjan por adhesión las causales de contradicción que el artículo 19 de la Ley Nº 27287 reconoce al demandado.",
           "alcance_declarado": "inter_norma"
         }
       ]
