@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035334Z-96820f8d",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:53:34.676725+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 5 del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/5@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "5",
+    "titulo_articulo": "Excepción al principio de tracto sucesivo",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/5",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:c2ed85f47c3a721a12e65856919a0b7ba9ff75b7cf68e64cae5920e52ef238e5",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 5.- Excepción al principio de tracto sucesivo\n\nLa inscripción de las resoluciones judiciales o arbitrales a que se refieren los incisos b) y f) del artículo 3 de este Reglamento, no requiere la previa inscripción de tales acuerdos o decisiones."
+  }
+}
