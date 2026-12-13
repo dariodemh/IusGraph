@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035351Z-a3f071f6",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:53:51.579641+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 13 del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/13@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "13",
+    "titulo_articulo": "Contenido general de los asientos de inscripción",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/13",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:af4cdfcb8180fe70f4e92e8e505c3d2539b50cd1ff17de9ce98e4059d244ec94",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 13.- Contenido general de los asientos de inscripción\n\nAl inscribir acuerdos o decisiones societarias, el Registrador consignará en el asiento de inscripción:\n\na) El nombre del acto a inscribir;\n\nb) El órgano social que adoptó el acuerdo o tomó la decisión y su fecha;\n\nc) Lo que sea relevante para el conocimiento de los terceros, según el acto inscribible, siempre que aparezca del título;\n\nd) El título que da mérito a la inscripción, su fecha, el nombre del Notario que autorizó la escritura pública o certificó las copias de las actas y la provincia donde ejerce su función;\n\ne) El número de orden y la fecha de legalización del libro u hojas sueltas de actas, el nombre del Juez o Notario que lo legalizó y la provincia donde ejerce su función;\n\nf) El número del título que da mérito a la inscripción, la fecha, hora, minuto y segundo de su ingreso al Diario del Registro, el número del libro diario, los derechos pagados, el número de recibo y la fecha de extensión del asiento."
+  }
+}
