@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T034808Z-cd94debe",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:48:08.744790+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación inicial del Título Preliminar del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/tp-iii@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "III (Título Preliminar)",
+    "titulo_articulo": "Principio de especialidad",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/tp-iii",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:2bf42dfb0ac40d118051419f5227ae31874879030a67f448dd74475798f970e8",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo III.- Principio de especialidad\n\nPor cada sociedad o sucursal se abrirá una partida registral en la que se extenderá su primera inscripción, que será la del pacto social o la decisión de establecer una sucursal, respectivamente, así como los actos inscribibles posteriores relativos a cada una.\n\nPara la inscripción del primer poder otorgado por una sociedad constituida o sucursal establecida en el extranjero se abrirá una partida registral, en la que se inscribirán todos los poderes y demás actos que los modifiquen o extingan."
+  }
+}
