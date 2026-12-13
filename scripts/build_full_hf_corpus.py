@@ -206,7 +206,7 @@ def _normalizar_versiones(vs: list, vig: date, cerrar_en: date | None) -> list:
             elif p.estado not in ("DEROGADO", "INCONSTITUCIONAL") and p.hasta < v.desde - timedelta(days=1):
                 # Vigencia diferida de la reforma: el texto anterior sigue rigiendo hasta que entra la nueva
                 p.hasta = v.desde - timedelta(days=1)
-            if p.estado == "VIGENTE":
+            if p.estado == "VIGENTE" and p.hasta < date.today():  # en vacatio legis de la reforma, el texto anterior rige
                 p.estado = "SUSTITUIDO"
         out.append(v)
     for v in out:

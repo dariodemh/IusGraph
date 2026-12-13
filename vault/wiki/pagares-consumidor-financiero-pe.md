@@ -45,7 +45,7 @@ dependencias:
 - pe/res-sbs/3274-2017/art/11@2021-12-16
 - pe/res-sbs/3274-2017/art/12@2021-12-16
 - pe/res-sbs/3274-2017/art/1@2020-09-24
-- pe/res-sbs/3274-2017/art/41-a@2026-07-03
+- pe/res-sbs/3274-2017/art/41-a@2021-12-16
 - pe/res-sbs/3274-2017/art/50@2021-12-16
 - pe/res-sbs/3274-2017/art/53@2021-12-16
 - pe/ley/27287/art/51@2000-10-17
@@ -103,7 +103,7 @@ dependencias_hash:
   hash: sha256:fbdaf30cecda3ccaf9d3169d5163f58acf73a7e03c112e92386383626e79b0cc
 - target_id: pe/res-sbs/3274-2017/art/1@2020-09-24
   hash: sha256:173f2a892590d573717c269d944e12e57cc7af7473e6f8a9fb614a06c5cfe9e3
-- target_id: pe/res-sbs/3274-2017/art/41-a@2026-07-03
+- target_id: pe/res-sbs/3274-2017/art/41-a@2021-12-16
   hash: sha256:6126d2999c848b6b63e502e666eb56000cb9717c72d143b89be521d7f4216466
 - target_id: pe/res-sbs/3274-2017/art/50@2021-12-16
   hash: sha256:74eb41c149c8941eb93d8a4255fcbc02458ed860d652603b9c7fccce1b163c36
@@ -153,9 +153,9 @@ En consecuencia, el pagaré suscrito por un consumidor financiero no opera en un
 - [[normas/pe-res-sbs-3274-2017/full-art-11--2021-12-16|Art. 11 — Cálculo de las tasas]] · `pe/res-sbs/3274-2017/art/11@2021-12-16` · vigente desde 2021-12-16
 - [[normas/pe-res-sbs-3274-2017/full-art-12--2021-12-16|Art. 12 — Tasas de interés que dependan de un factor variable]] · `pe/res-sbs/3274-2017/art/12@2021-12-16` · vigente desde 2021-12-16
 - [[normas/pe-res-sbs-3274-2017/full-art-1--2020-09-24|Art. 1 — Alcance]] · `pe/res-sbs/3274-2017/art/1@2020-09-24` · vigente desde 2020-09-24
-- [[normas/pe-res-sbs-3274-2017/full-art-41-a--2026-07-03|Art. 41-A — Documento de no adeudo y levantamiento de garantía]] · `pe/res-sbs/3274-2017/art/41-a@2026-07-03` · vigente desde 2026-07-03
+- [[normas/pe-res-sbs-3274-2017/full-art-41-a--2021-12-16|Art. 41-A — Documento de no adeudo y levantamiento de garantía]] · `pe/res-sbs/3274-2017/art/41-a@2021-12-16` · vigente desde 2021-12-16 (reforma de la Res. SBS N° 01741-2026 en vacatio hasta el 2027-06-27)
 - [[normas/pe-res-sbs-3274-2017/full-art-50--2021-12-16|Art. 50 — Cláusulas generales de contratación de aprobación administrativa previa]] · `pe/res-sbs/3274-2017/art/50@2021-12-16` · vigente desde 2021-12-16
-- [[normas/pe-res-sbs-3274-2017/full-art-53--2021-12-16|Art. 53 — Cláusulas abusivas]] · `pe/res-sbs/3274-2017/art/53@2021-12-16` · vigente desde 2021-12-16
+- [[normas/pe-res-sbs-3274-2017/full-art-53--2021-12-16|Art. 53 — Criterios para la determinación de cláusulas abusivas en materia de tasas de interés, comisiones y gastos]] · `pe/res-sbs/3274-2017/art/53@2021-12-16` · vigente desde 2021-12-16
 <!-- /iusgraph:section -->
 
 <!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:a8ea2933d6cf86ef3d185f4e" -->
@@ -194,13 +194,13 @@ En consecuencia, el pagaré suscrito por un consumidor financiero no opera en un
 | 2021-03-19 | Versión del art. 6 (VIGENTE) | `pe/ley/28587/art/6@2021-03-19` |
 | 2021-12-16 | Versión del art. 11 (VIGENTE) | `pe/res-sbs/3274-2017/art/11@2021-12-16` |
 | 2021-12-16 | Versión del art. 12 (VIGENTE) | `pe/res-sbs/3274-2017/art/12@2021-12-16` |
-| 2021-12-16 | Versión del art. 41-A (SUSTITUIDO), vigente hasta 2026-07-02 | `pe/res-sbs/3274-2017/art/41-a@2021-12-16` |
+| 2021-12-16 | Versión del art. 41-A (VIGENTE), rige hasta 2027-06-27 | `pe/res-sbs/3274-2017/art/41-a@2021-12-16` |
 | 2021-12-16 | Versión del art. 50 (VIGENTE) | `pe/res-sbs/3274-2017/art/50@2021-12-16` |
 | 2021-12-16 | Versión del art. 53 (VIGENTE) | `pe/res-sbs/3274-2017/art/53@2021-12-16` |
 | 2025-04-11 | Versión del art. 2-A (VIGENTE) | `pe/ley/28587/art/2-a@2025-04-11` |
 | 2025-05-11 | Versión del art. 13 (VIGENTE) | `pe/ley/28587/art/13@2025-05-11` |
 | 2025-05-11 | Versión del art. 14 (VIGENTE) | `pe/ley/28587/art/14@2025-05-11` |
-| 2026-07-03 | Versión del art. 41-A (VIGENTE) | `pe/res-sbs/3274-2017/art/41-a@2026-07-03` |
+| 2027-06-28 | Versión del art. 41-A (Res. SBS N° 01741-2026, en vacatio legis) | `pe/res-sbs/3274-2017/art/41-a@2027-06-28` |
 <!-- /iusgraph:section -->
 
 <!-- iusgraph:section id="jurisprudencia" managed="true" origen="parser" hash="sha256:1048debb19457109786840b1" -->
@@ -231,7 +231,7 @@ _Sin observaciones públicas. Las observaciones locales se consultan vía MCP._
 ### Intereses, límites regulatorios y extinción del título valor
 
 - **Pacto de intereses y límites de usura/consumo:** El artículo 51 de la Ley Nº 27287 (`pe/ley/27287/art/51@2000-10-17`) permite pactar tasas de interés compensatorio y moratorio en el pagaré, mientras que el artículo 21 (`pe/ley/27287/art/21@2000-10-17`) sanciona con nulidad el título valor que incorpore intereses ilegales o contrarios a la ley. En el sistema financiero, estas reglas se integran con el artículo 6 de la Ley Nº 28587 (`pe/ley/28587/art/6@2021-03-19`, modificado por la Ley Nº 31143), que establece límites a las tasas de interés fijados por el BCRP, prohíbe la capitalización de intereses y restringe comisiones y gastos a servicios efectivos.
-- **Pago, devolución del título y levantamiento de garantías:** Una vez cancelada la obligación, el artículo 17 de la Ley Nº 27287 (`pe/ley/27287/art/17@2000-10-17`) reconoce el derecho del obligado a exigir la devolución del título valor pagado debidamente cancelado. En sede de conducta de mercado, el artículo 41-A del Reglamento de Gestión de Conducta de Mercado (Res. SBS Nº 3274-2017, `pe/res-sbs/3274-2017/art/41-a@2026-07-03`) complementa esta tutela exigiendo la entrega del documento de no adeudo y el levantamiento oportuno de las garantías asociadas.
+- **Pago, devolución del título y levantamiento de garantías:** Una vez cancelada la obligación, el artículo 17 de la Ley Nº 27287 (`pe/ley/27287/art/17@2000-10-17`) reconoce el derecho del obligado a exigir la devolución del título valor pagado debidamente cancelado. En sede de conducta de mercado, el artículo 41-A del Reglamento de Gestión de Conducta de Mercado (Res. SBS Nº 3274-2017, `pe/res-sbs/3274-2017/art/41-a@2021-12-16`) complementa esta tutela exigiendo la entrega del documento de no adeudo y el levantamiento oportuno de las garantías asociadas.
 <!-- /iusgraph:section -->
 
 <!-- iusgraph:section id="pagare_incompleto_y_transparencia" managed="true" origen="llm" hash="sha256:3b9cb7552292048a7995ed09" -->

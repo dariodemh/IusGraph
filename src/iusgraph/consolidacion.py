@@ -33,7 +33,9 @@ MESES = {
 
 _NUM = r"(?:(?:APROB-)?(?:D[A-Z]{1,3}-(?:\d+|U)(?![\w])|\d+(?:\s*-\s*[A-Za-z](?![a-z]))?(?:\s+(?:bis|ter|qu[aá]ter))?)|[IVXLCDM]+|[ÚU]nico)"
 HEADING_RE = re.compile(
-    r"^(?P<q>[\"“«]\s*)?(?:Art[íi]culo|ART[ÍI]CULO)\s+(?P<num>" + _NUM + r")\s*[°º]?\s*(?:[.\-–—]+\s*)+(?P<rest>.*)$"
+    r"^(?P<q>[\"“«]\s*)?(?:Art[íi]culo|ART[ÍI]CULO)\s+(?P<num>" + _NUM + r")\s*[°º]?\s*"
+    # «Artículo 53-A Prácticas abusivas» (SPIJ, sin puntuación): el espacio separa solo tras un sufijo «-A» pegado
+    r"(?:(?:[.\-–—]+\s*)+|(?<=\d-[A-Z])\s+(?=[A-ZÁÉÍÓÚÑ]))(?P<rest>.*)$"
 )
 NOTA_RE = re.compile(r"^\(\*+\)\s*(?P<cuerpo>.+)$")
 MARCA_RE = re.compile(r"\s*\(\*+\)\s*$")
@@ -42,6 +44,14 @@ _FECHA_PUB_RE = re.compile(
 )
 _FECHA_VIG_RE = re.compile(
     r"(?:entr[óo] en vigencia|vigente a partir de|rige a partir de)[^.]*?\bel\s+(\d{1,2})\s+(?:de\s+)?([a-záéíóú]+)\s+(?:de\s+|del\s+)?(\d{4})",
+    re.IGNORECASE,
+)
+# «La citada resolución entra en vigencia a los trescientos sesenta días (360) de su publicación»,
+# «…a los treinta (30) días siguientes de su publicación»: plazo en días calendario; rige al día siguiente de vencido.
+# Los días hábiles no se computan aquí (dependen del calendario de feriados): quedan como fecha incierta.
+_PLAZO_VIG_RE = re.compile(
+    r"entr(?:a|ar[áa]|[óo])\s+en\s+vigencia\s+a\s+los\s+[^.()\d]*?(?:\((\d+)\)\s*|(\d+)\s*)?d[ií]as\s*(?:\((\d+)\)\s*)?"
+    r"(?:calendario\s+)?(?:siguientes\s+)?(?:a|de)\s+(?:la\s+fecha\s+de\s+)?su\s+publicaci[óo]n",
     re.IGNORECASE,
 )
 _NORMA_RE = re.compile(
@@ -74,6 +84,11 @@ def _fecha(m: re.Match | None) -> date | None:
         return date(int(anio), int(mes) if mes.isdigit() else MESES[mes], int(dia))
     except (KeyError, ValueError):
         return None
+
+
+def _estado_cerrada(hasta: date | None) -> str:
+    """Una versión con sucesora sigue VIGENTE mientras la reforma no entre en vigencia (vacatio legis)."""
+    return "VIGENTE" if hasta and hasta >= date.today() else "SUSTITUIDO"
 
 
 def _sin_tildes(s: str) -> str:
@@ -130,9 +145,15 @@ _LISTA_RE = re.compile(r"^(?:\d+[.)\-]|[a-z][.)]|[IVX]+[.)])\s")
 
 def _info_nota(cuerpo: str) -> dict[str, Any]:
     """Clasifica una nota SPIJ."""
+    cuerpo = re.sub(r"\s*\[H\d+\]\s*", " ", cuerpo).strip()  # «entra en vigencia [H1444482] a los…»
     m = _ACCION_RE.match(cuerpo)
     fecha_pub = _fecha(_FECHA_PUB_RE.search(cuerpo))
     fecha_vig = _fecha(_FECHA_VIG_RE.search(cuerpo))
+    plazo = _PLAZO_VIG_RE.search(cuerpo)
+    if not fecha_vig and plazo and fecha_pub:
+        # el plazo corre desde el día siguiente a la publicación (art. 183 CC) y la norma rige al vencer:
+        # Ley 27809, publicada el 08/08/2002 «a los sesenta (60) días siguientes» → vigente desde el 08/10/2002.
+        fecha_vig = fecha_pub + timedelta(days=int(next(g for g in plazo.groups() if g)) + 1)
     vig = fecha_vig or (fecha_pub + timedelta(days=1) if fecha_pub else None)
     nm = _NORMA_RE.search(cuerpo)
     info: dict[str, Any] = {
@@ -146,7 +167,9 @@ def _info_nota(cuerpo: str) -> dict[str, Any]:
         # "La citada ley entra en vigencia a los 15 días de la adecuación…": fecha no computable → cotejo
         "fecha_incierta": bool(re.search(
             r"entr(?:a|ó|ar[áa])\s+en\s+(?:vigencia|vigor)|rige\s+a\s+partir|se\s+aplica\s+a\s+partir|a\s+partir\s+de\s+las\s+elecciones",
-            cuerpo, re.IGNORECASE)) and not fecha_vig,
+            cuerpo, re.IGNORECASE)) and not fecha_vig
+            # «…a los 360 días de su publicación; con excepción de …, que entran en vigencia al día siguiente»: dos fechas
+            or bool(plazo and re.search(r"con\s+excepci[óo]n", cuerpo[plazo.end():], re.IGNORECASE)),
     }
     if not m:
         return info
@@ -668,7 +691,7 @@ def consolidar(
                 prev = art.versiones[-1]
                 if reemplazo["fecha"]:
                     prev.hasta = reemplazo["fecha"] - timedelta(days=1)
-                prev.estado = "SUSTITUIDO"
+                prev.estado = _estado_cerrada(prev.hasta)
         elif incorp:
             desde, origen = incorp["fecha"] or desde, incorp["norma"]
             notas.append(incorp["texto"])
@@ -690,7 +713,7 @@ def consolidar(
                 version.texto = materializar(actuales)
                 if ev["fecha"]:
                     version.hasta = ev["fecha"] - timedelta(days=1)
-                version.estado = "SUSTITUIDO"
+                version.estado = _estado_cerrada(version.hasta)
                 actuales = list(ev["nuevo"] or [])
                 version = Version(texto="", desde=ev["fecha"], origen=ev["norma"], requiere_cotejo=bool(ev.get("fecha_incierta")))
                 nuevas.append(version)
@@ -711,7 +734,7 @@ def consolidar(
             if ev["fecha"] and version.desde and ev["fecha"] > version.desde:
                 version.texto = materializar(antes)
                 version.hasta = ev["fecha"] - timedelta(days=1)
-                version.estado = "SUSTITUIDO"
+                version.estado = _estado_cerrada(version.hasta)
                 version = Version(texto="", desde=ev["fecha"], origen=ev["norma"], requiere_cotejo=True)
                 nuevas.append(version)
                 if ev.get("fecha_incierta"):
