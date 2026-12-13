@@ -1,0 +1,23 @@
+{
+  "proposal_id": "prop-arista-20261212T225151Z-0ee53703",
+  "tipo_propuesta": "arista",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-12T22:51:51.113113+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "El artículo 50 literal f) del Código de Protección y Defensa del Consumidor (Ley Nº 29571) declara ineficaces las cláusulas que establezcan respecto del consumidor «limitaciones a la facultad de oponer excepciones procesales, limitaciones a la presentación de pruebas, inversión a la carga de la prueba, entre otros derechos concernientes al debido proceso»; ello modula la cláusula de sometimiento a determinado distrito judicial, a jurisdicción arbitral o a leyes y tribunales extranjeros que el artículo 55 de la Ley Nº 27287 permite pactar, cuando se incorpora por adhesión en pagarés de consumo financiero y obstaculiza la defensa del consumidor.",
+  "advertencias": [
+    "destino_id 'pe/ley/27287/art/55@2000-10-17' no existe aún en la base compilada."
+  ],
+  "entidad": {
+    "id": "arista/inter/cpdc-50-modula-ltv-55",
+    "origen_id": "pe/ley/29571/art/50@2010-10-02",
+    "destino_id": "pe/ley/27287/art/55@2000-10-17",
+    "tipo": "MODULA_APLICACION",
+    "nivel_confianza": "llm",
+    "justificacion": "El artículo 50 literal f) del Código de Protección y Defensa del Consumidor (Ley Nº 29571) declara ineficaces las cláusulas que establezcan respecto del consumidor «limitaciones a la facultad de oponer excepciones procesales, limitaciones a la presentación de pruebas, inversión a la carga de la prueba, entre otros derechos concernientes al debido proceso»; ello modula la cláusula de sometimiento a determinado distrito judicial, a jurisdicción arbitral o a leyes y tribunales extranjeros que el artículo 55 de la Ley Nº 27287 permite pactar, cuando se incorpora por adhesión en pagarés de consumo financiero y obstaculiza la defensa del consumidor.",
+    "ancla_en": "ninguna",
+    "alcance": "inter_norma"
+  }
+}
