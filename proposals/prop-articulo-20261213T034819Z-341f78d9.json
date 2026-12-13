@@ -1,0 +1,34 @@
+{
+  "proposal_id": "prop-articulo-20261213T034819Z-341f78d9",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:48:19.231334+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H830198",
+  "id_fuente": "H830198",
+  "justificacion": "Incorporación del Artículo IV del Título Preliminar de la Ley General del Sistema Concursal (Ley N° 27809).",
+  "advertencias": [
+    "La norma padre 'pe/ley/27809' aún no existe en la base compilada (requerirá alta previa o conjunta).",
+    "La materia 'materia/concursal' no existe aún en el grafo."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/ley/27809/art/tp-iv@2002-10-07",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/ley/27809",
+    "numero_articulo": "IV (Título Preliminar)",
+    "titulo_articulo": "Universalidad",
+    "vigente_desde": "2002-10-07",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/concursal"
+    ],
+    "linaje_id": "pe/ley/27809/prov/tp-iv",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:d756bce885365567f907cb88869661037071a7f9cd1f5558d4f3ede8518037a1",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo IV.- Universalidad\n\nLos procedimientos concursales producen sus efectos sobre la totalidad del patrimonio del deudor, con las excepciones establecidas expresamente por la ley."
+  }
+}
