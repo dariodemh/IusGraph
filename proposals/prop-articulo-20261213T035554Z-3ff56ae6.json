@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035554Z-3ff56ae6",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:55:54.460503+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 30 del Reglamento del Registro de Sociedades (vigente hasta el 31-12-2026; modificado por Res. N° 00272-2026-SUNARP/SN con vigencia desde el 01-01-2027).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/30@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "30",
+    "titulo_articulo": "Cambio de domicilio",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": "2026-12-31",
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/30",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:19487687c43b5a44e004cd7b07c664ae05168303b8d2ce5e18736863e4ddb05b",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 30.- Cambio de domicilio\n\nPara inscribir el cambio de domicilio en el Registro de una Oficina Registral distinta a aquella donde está inscrita la sociedad o sucursal, se presentará al Registrador del nuevo domicilio, además de la escritura de modificación del estatuto, copia literal de todos los asientos de inscripción de la partida registral, que incluya el del cambio de domicilio, salvo que el sistema informático permita la remisión por medio electrónico autorizado de dichos asientos.\n\nEl Registrador abrirá una partida registral y reproducirá literalmente los asientos de inscripción referidos, dejando constancia de la certificación, de su fecha y del Registrador que lo expidió, cuando corresponda. Luego extenderá el asiento de cambio de domicilio y lo hará conocer al Registrador originario, quien procederá a cerrar la partida registral de la sociedad."
+  }
+}
