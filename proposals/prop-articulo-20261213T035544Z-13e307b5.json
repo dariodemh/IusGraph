@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035544Z-13e307b5",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:55:44.632024+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 26 del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/26@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "26",
+    "titulo_articulo": "Objeto social",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/26",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:738f8cadb6e414352bb08290a84d0a0ef3a7f54289dde6285b37c90ec6e6057a",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 26.- Objeto social\n\nNo se inscribirá el pacto social ni sus modificaciones, cuando el objeto social o parte del mismo contenga expresiones genéricas que no lo identifique inequívocamente."
+  }
+}
