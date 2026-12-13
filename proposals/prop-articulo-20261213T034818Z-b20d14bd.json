@@ -1,0 +1,34 @@
+{
+  "proposal_id": "prop-articulo-20261213T034818Z-b20d14bd",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:48:18.774457+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H830198",
+  "id_fuente": "H830198",
+  "justificacion": "Incorporación del Artículo II del Título Preliminar de la Ley General del Sistema Concursal (Ley N° 27809), vigente desde el 7 de octubre de 2002 (60 días desde publicación el 08-08-2002 según su Décimosexta Disposición Final).",
+  "advertencias": [
+    "La norma padre 'pe/ley/27809' aún no existe en la base compilada (requerirá alta previa o conjunta).",
+    "La materia 'materia/concursal' no existe aún en el grafo."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/ley/27809/art/tp-ii@2002-10-07",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/ley/27809",
+    "numero_articulo": "II (Título Preliminar)",
+    "titulo_articulo": "Finalidad de los procedimientos concursales",
+    "vigente_desde": "2002-10-07",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/concursal"
+    ],
+    "linaje_id": "pe/ley/27809/prov/tp-ii",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:33806610811f5e1c427edd1675911f5d68fab3dd54bc4cd0e9351f87c8201693",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo II.- Finalidad de los procedimientos concursales\n\nLos procedimientos concursales tienen por finalidad propiciar un ambiente idóneo para la negociación entre los acreedores y el deudor sometido a concurso, que les permita llegar a un acuerdo de reestructuración o, en su defecto, a la salida ordenada del mercado, bajo reducidos costos de transacción."
+  }
+}
