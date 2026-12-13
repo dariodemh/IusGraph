@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035526Z-968cc437",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:55:26.484016+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 18 del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/18@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "18",
+    "titulo_articulo": "Reserva de preferencia registral",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/18",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:0f262b1c7e54b1bbbda5d10a9e82ae9fc2962cdc547e5a1fedb1cb9248db5b05",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 18.- Reserva de preferencia registral\n\nLa reserva de preferencia registral salvaguarda una denominación completa y, en caso de ser solicitada, su denominación abreviada, o una razón social, durante el proceso de constitución de una sociedad o de modificación del pacto social."
+  }
+}
