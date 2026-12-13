@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035351Z-0413f239",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:53:51.713873+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 14 del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/14@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "14",
+    "titulo_articulo": "Autorizaciones previas",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/14",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:eb2c006f7c4e6de5f419a0a252559877daa5781ebac1d9f5e540c794a7f9072c",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 14.- Autorizaciones previas\n\nLa inscripción de sociedades, sucursales y acuerdos societarios que requieran la previa autorización, permiso o licencia de un organismo, dependencia o entidad pública sólo procederá si en la escritura pública respectiva se inserta el documento que la contenga, y en los casos en que la ley no requiera tal inserción, acompañando copia certificada de la autorización, permiso o licencia."
+  }
+}
