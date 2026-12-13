@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035534Z-1f680cb1",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:55:34.381822+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 21 vigente del Reglamento del Registro de Sociedades, modificado por el Artículo 1 de la Resolución N° 188-2009-SUNARP-SN (publicada el 07-07-2009).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/21@2009-07-07",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "21",
+    "titulo_articulo": "Presentación y concesión de la Reserva",
+    "vigente_desde": "2009-07-07",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/21",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:f71cc46ebec8758e4351b0abfb73f4bfff89a5ec2ab80a50f992260284e90e9c",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 21.- La solicitud de Reserva se presenta al Diario de cualquier Oficina Registral del país, para ser protegida, a nivel nacional, por el principio de prioridad registral. Al concederse la Reserva, se ingresará la denominación completa y, en su caso, la abreviada, o razón social al índice, lo que se comunicará al interesado, con indicación del plazo de vigencia de la Reserva."
+  }
+}
