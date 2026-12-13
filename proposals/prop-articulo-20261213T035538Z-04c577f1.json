@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035538Z-04c577f1",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:55:38.340020+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 23 del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/23@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "23",
+    "titulo_articulo": "La Reserva en la constitución por oferta a terceros",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/23",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:3194299c95f785c9d97363df5700fc1845fabfe492f1b1a9574409d77c67a463",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 23.- La Reserva en la constitución por oferta a terceros\n\nEn la constitución de una sociedad anónima por oferta a terceros, que no tenga la condición legal de oferta pública, el depósito del programa de constitución en el Registro conlleva la solicitud de Reserva de la denominación en el Índice.\n\nCuando la oferta a terceros tenga la condición legal de oferta pública, cualquiera que participe en el proceso puede solicitar la Reserva. A la solicitud se adjuntará copia de la resolución que autoriza la realización de la oferta pública o la inscripción del prospecto informativo en el Registro Público de Mercado de Valores de Conasev.\n\nEn la constitución por oferta a terceros, incluyendo los casos de oferta pública, la Reserva se mantendrá vigente hasta que se inscriba la constitución de la sociedad o hasta que el Registro reciba el aviso de extinción del proceso de constitución, previsto por el artículo 69 de la Ley. En todo caso, la Reserva caducará, cuando hayan transcurrido sesenta días calendario desde el vencimiento del plazo en que debe otorgarse la escritura pública de constitución o del vencimiento del plazo para la colocación de acciones por oferta pública."
+  }
+}
