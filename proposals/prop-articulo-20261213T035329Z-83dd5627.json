@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035329Z-83dd5627",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:53:29.394526+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 3 del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/3@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "3",
+    "titulo_articulo": "Actos inscribibles",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/3",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:e1486e25300f42648a4162860740334d10ddd24dbe3c4c60e1cb20210781192c",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 3.- Actos inscribibles\n\nDe conformidad con las normas de este Reglamento y con la naturaleza jurídica que corresponda a cada forma de sociedad y a las sucursales, son actos inscribibles en el Registro:\n\na) El pacto social que incluye el estatuto y sus modificaciones;\n\nb) Las resoluciones judiciales o arbitrales sobre la validez del pacto social inscrito; asimismo, las que se refieran a sus modificaciones o a los acuerdos o decisiones societarias inscribibles;\n\nc) El nombramiento de administradores, liquidadores o de cualquier representante de la sociedad, su revocación, renuncia, modificación o sustitución de los mismos. Los poderes, así como su modificación y, en su caso, su aceptación expresa. La revocación de sus facultades, la sustitución, delegación y reasunción de las mismas;\n\nd) La delegación de las facultades y atribuciones de los órganos sociales;\n\ne) La emisión de obligaciones, sus condiciones y sus modificaciones, así como los acuerdos de la asamblea de obligacionistas que sean relevantes con relación a la emisión, su ejecución, u otros aspectos de la misma.\n\nLas resoluciones judiciales o arbitrales que se refieran a la emisión de obligaciones de una sociedad y los aspectos referidos tanto a ella, como a los acuerdos inscritos de la asamblea de obligacionistas;\n\nf) Las resoluciones judiciales o arbitrales que afecten las participaciones sociales;\n\ng) La fusión, escisión, transformación y otras formas de reorganización de sociedades;\n\nh) La disolución, los acuerdos de los liquidadores que por su naturaleza sean inscribibles y la extinción de las sociedades;\n\ni) Los convenios societarios entre socios que los obliguen entre sí y para con la sociedad, siempre que no versen sobre las acciones y no tengan por objeto el ejercicio de los derechos inherentes a ellas;\n\nj) Los convenios que versen sobre participaciones o derechos que correspondan a los socios de sociedades distintas a las anónimas;\n\nk) El establecimiento de sucursales y todo acto inscribible vinculado a éstas; y,\n\nl) En general, los actos o contratos que modifiquen el contenido de los asientos registrales o cuya inscripción prevean las leyes o este Reglamento."
+  }
+}
