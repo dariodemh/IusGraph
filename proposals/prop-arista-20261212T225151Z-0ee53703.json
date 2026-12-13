@@ -17,7 +17,8 @@
     "tipo": "MODULA_APLICACION",
     "nivel_confianza": "llm",
     "justificacion": "El artículo 50 literal f) del Código de Protección y Defensa del Consumidor (Ley Nº 29571) declara ineficaces las cláusulas que establezcan respecto del consumidor «limitaciones a la facultad de oponer excepciones procesales, limitaciones a la presentación de pruebas, inversión a la carga de la prueba, entre otros derechos concernientes al debido proceso»; ello modula la cláusula de sometimiento a determinado distrito judicial, a jurisdicción arbitral o a leyes y tribunales extranjeros que el artículo 55 de la Ley Nº 27287 permite pactar, cuando se incorpora por adhesión en pagarés de consumo financiero y obstaculiza la defensa del consumidor.",
-    "ancla_en": "ninguna",
-    "alcance": "inter_norma"
+    "ancla_en": "origen",
+    "alcance": "inter_norma",
+    "ancla_texto": "Las que establezcan respecto del consumidor limitaciones a la facultad de oponer excepciones procesales, limitaciones a la presentación de pruebas, inversión a la carga de la prueba, entre otros derechos concernientes al debido proceso"
   }
 }

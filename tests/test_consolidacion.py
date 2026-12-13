@@ -87,6 +87,49 @@ def test_vigencia_diferida_no_computable_se_marca_para_cotejo():
     assert "Senado" in v.texto and v.requiere_cotejo
 
 
+def test_vigencia_diferida_en_dias_se_computa_y_la_version_anterior_sigue_rigiendo(monkeypatch):
+    """Formato real del SPIJ (Res. SBS 3274-2017, art. 41-A): la reforma de 2026 rige a los 360 días de publicada."""
+    import iusgraph.consolidacion as c
+
+    class _Hoy(date):
+        @classmethod
+        def today(cls):
+            return date(2026, 12, 12)
+
+    monkeypatch.setattr(c, "date", _Hoy)
+    t = """
+ Artículo 41-A.- Documento de no adeudo
+ Las empresas entregan el documento sin costo. (*)
+ (*) Artículo modificado por el Numeral 1 del Artículo Primero de la Resolución SBS N° 01741-2026 [H1444482], publicada el 02 julio 2026. La citada resolución entra en vigencia a los trescientos sesenta días (360) de su publicación en el Diario Oficial El Peruano, cuyo texto es el siguiente:
+ "Artículo 41-A.- Documento de no adeudo
+ Las empresas entregan el documento sin costo, en formato digital."
+ Artículo 42.- Otro.
+"""
+    a = _idx(t, "2021-12-16")["41-a"]
+    assert [(v.desde, v.hasta, v.estado) for v in a.versiones] == [
+        (date(2021, 12, 16), date(2027, 6, 27), "VIGENTE"),
+        (date(2027, 6, 28), None, "VIGENTE"),
+    ]
+    t30 = t.replace("a los trescientos sesenta días (360) de su publicación", "a los treinta (30) días siguientes de su publicación")
+    assert _idx(t30, "2021-12-16")["41-a"].versiones[-1].desde == date(2026, 8, 2)
+
+
+def test_articulo_con_sufijo_sin_puntuacion_no_pisa_al_articulo_base():
+    """SPIJ, Res. SBS 3274-2017: «“ Artículo 53-A Prácticas abusivas» se leía como una versión nueva del art. 53."""
+    t = """
+ Artículo 53. Criterios para la determinación de cláusulas abusivas
+ 53.1 Las cláusulas abusivas son todas aquellas estipulaciones no negociadas.
+ “ Artículo 53-A Prácticas abusivas
+ Las prácticas abusivas son aquellas conductas que afectan el legítimo interés de los usuarios. ”(*)
+ (*) Artículo incorporado por el Artículo Primero de la Resolución SBS N° 1870-2020 [H1263394] , publicada el 30 julio 2020 .
+ Artículo 54. Otro.
+"""
+    idx = _idx(t, "2017-11-01")
+    assert "estipulaciones no negociadas" in idx["53"].versiones[-1].texto
+    assert idx["53"].titulo.startswith("Criterios")
+    assert "prácticas abusivas son" in idx["53-a"].versiones[-1].texto
+
+
 def test_dispositivo_aprobatorio_y_fe_de_erratas_no_contaminan_el_cuerpo():
     t = """
  Artículo 1.- Promúlgase el CÓDIGO CIVIL según el texto adjunto.

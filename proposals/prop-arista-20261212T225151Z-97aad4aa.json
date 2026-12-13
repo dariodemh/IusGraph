@@ -17,7 +17,8 @@
     "tipo": "MODULA_APLICACION",
     "nivel_confianza": "llm",
     "justificacion": "El artículo 86 del Código de Protección y Defensa del Consumidor (Ley Nº 29571), que reconoce el derecho irrenunciable a efectuar pagos anticipados o prepagos con reducción de intereses y sin penalidades, modula la aplicación de la estructura de vencimientos en armadas o cuotas del pagaré regulada en el artículo 158.2 de la Ley Nº 27287 en operaciones de crédito con consumidores financieros.",
-    "ancla_en": "ninguna",
-    "alcance": "inter_norma"
+    "ancla_en": "origen",
+    "alcance": "inter_norma",
+    "ancla_texto": "a efectuar el pago anticipado o prepago de los saldos, en forma total o parcial"
   }
 }
