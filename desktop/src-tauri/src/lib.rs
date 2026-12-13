@@ -113,6 +113,14 @@ async fn install_update(app: AppHandle, mgr: State<'_, ServiceManager>) -> Resul
     app.restart();
 }
 
+fn focus_main_window(app: &AppHandle) {
+    if let Some(win) = app.get_webview_window("main") {
+        let _ = win.unminimize();
+        let _ = win.show();
+        let _ = win.set_focus();
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let initial_cfg = load_config();
@@ -120,7 +128,18 @@ pub fn run() {
     let manager_for_setup = manager.clone();
     let manager_for_exit = manager.clone();
 
-    tauri::Builder::default()
+    let mut builder = tauri::Builder::default();
+
+    // Debe registrarse ANTES que cualquier otro plugin para abortar segundas instancias
+    // antes de inicializar ventanas, tray o procesos sidecar.
+    #[cfg(desktop)]
+    {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            focus_main_window(app);
+        }));
+    }
+
+    builder
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .manage(manager)
@@ -173,11 +192,7 @@ pub fn run() {
                 .tooltip("IusGraph Desktop — Servicios jurídicos locales")
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "show" => {
-                        if let Some(win) = app.get_webview_window("main") {
-                            let _ = win.show();
-                            let _ = win.unminimize();
-                            let _ = win.set_focus();
-                        }
+                        focus_main_window(app);
                     }
                     "restart_all" => {
                         let mgr = app.state::<ServiceManager>();
@@ -204,11 +219,7 @@ pub fn run() {
                         ..
                     } = event
                     {
-                        if let Some(win) = tray.app_handle().get_webview_window("main") {
-                            let _ = win.show();
-                            let _ = win.unminimize();
-                            let _ = win.set_focus();
-                        }
+                        focus_main_window(tray.app_handle());
                     }
                 });
 
@@ -232,9 +243,21 @@ pub fn run() {
         })
         .build(tauri::generate_context!())
         .expect("Error inicializando IusGraph Desktop")
-        .run(move |_app, event| {
-            if let tauri::RunEvent::Exit = event {
-                manager_for_exit.stop_all();
+        .run(move |app, event| {
+            match event {
+                tauri::RunEvent::Exit => {
+                    manager_for_exit.stop_all();
+                }
+                #[cfg(target_os = "macos")]
+                tauri::RunEvent::Reopen {
+                    has_visible_windows: false,
+                    ..
+                } => {
+                    focus_main_window(app);
+                }
+                _ => {
+                    let _ = app;
+                }
             }
         });
 }
