@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-articulo-20261213T035547Z-f4a63b78",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-13T03:55:47.192172+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H811096",
+  "id_fuente": "H811096",
+  "justificacion": "Incorporación del Artículo 27 del Reglamento del Registro de Sociedades (Resolución N° 200-2001-SUNARP-SN).",
+  "advertencias": [
+    "La norma padre 'pe/res-sunarp/200-2001-sunarp-sn' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/res-sunarp/200-2001-sunarp-sn/art/27@2001-09-01",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/res-sunarp/200-2001-sunarp-sn",
+    "numero_articulo": "27",
+    "titulo_articulo": "Duración de la sociedad",
+    "vigente_desde": "2001-09-01",
+    "vigente_hasta": null,
+    "estado": "VIGENTE",
+    "materias": [
+      "materia/societario"
+    ],
+    "linaje_id": "pe/res-sunarp/200-2001-sunarp-sn/prov/27",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:2dfcd9ebc54bdcc6ab5736982965fc4e1a27915c801cd497318b3a4d16b122b7",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 27.- Duración de la sociedad\n\nEn el asiento de inscripción del pacto social, de sus modificaciones o del establecimiento de sucursal, deberá indicarse si el plazo es determinado o indeterminado y la fecha de inicio de sus actividades.\n\nCuando el plazo de duración de la sociedad o sucursal sea determinado, se indicará la fecha de vencimiento, si éste hubiese sido señalado. En caso se fije en días, meses o años, el Registrador determinará e indicará en el asiento la fecha en que opera la causal de disolución de pleno derecho, prevista en el artículo 19 de la Ley, aplicando para el cómputo las reglas del artículo 183 del Código Civil."
+  }
+}
