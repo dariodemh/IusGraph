@@ -340,6 +340,227 @@ def proponer_antinomia(
     }
 
 
+def proponer_jurisprudencia(
+    db_path: Path,
+    proposals_dir: Path,
+    *,
+    jurisprudencia_id: str,
+    organo: str,
+    expediente: str,
+    fecha_resolucion: str,
+    materias: list[str],
+    ratio_decidendi_resumen: str,
+    contenido_md: str,
+    fuente_oficial: str,
+    organo_codigo: str | None = None,
+    tipo_pronunciamiento: str = "sentencia",
+    fuerza_vinculante: str = "criterio_relevante",
+    es_precedente_vinculante: bool = False,
+    doctrina_jurisprudencial: bool = False,
+    efecto: str = "INTERPRETA",
+    articulos_vinculados: list[str] | None = None,
+    citas_articulos: list[dict[str, Any]] | None = None,
+    id_fuente: str | None = None,
+    propuesto_por: str = "agente-mcp",
+    persistir: bool = True,
+) -> dict[str, Any]:
+    """Valida y registra una propuesta de jurisprudencia en `proposals/`."""
+    errores: list[str] = []
+    advertencias: list[str] = []
+
+    if not CANONICAL_ID_PATTERNS["jurisprudencia"].match(jurisprudencia_id):
+        errores.append(
+            f"jurisprudencia_id '{jurisprudencia_id}' no cumple el patrón '<jur>/jur/<organo>/<slug>' (ej. 'pe/jur/tc/00004-2004-ai-tc')."
+        )
+    if not organo.strip():
+        errores.append("organo es obligatorio (ej. 'Tribunal Constitucional').")
+    if not expediente.strip():
+        errores.append("expediente es obligatorio (ej. '00004-2004-AI/TC').")
+    try:
+        fr = parse_iso_date(fecha_resolucion)
+    except ValueError:
+        fr = None
+        errores.append(f"fecha_resolucion inválida: '{fecha_resolucion}' (esperado YYYY-MM-DD).")
+    if not ratio_decidendi_resumen.strip():
+        errores.append("ratio_decidendi_resumen es obligatorio.")
+    if not contenido_md.strip():
+        errores.append("contenido_md no puede estar vacío.")
+    if not fuente_oficial.strip():
+        errores.append("fuente_oficial es obligatoria (ej. 'SPIJ', 'TC').")
+
+    existing = _existing_ids_from_db(db_path)
+    nodes = existing["normas"] | existing["articulos"]
+    for ref in articulos_vinculados or []:
+        if ref not in nodes:
+            advertencias.append(f"articulos_vinculados: '{ref}' no existe aún en la base compilada.")
+    for mat in materias:
+        if mat not in existing["materias"]:
+            advertencias.append(f"La materia '{mat}' no existe aún en el grafo.")
+
+    # Chequeo de anacronismo en citas_articulos contra la base compilada
+    if db_path.exists() and citas_articulos and fr is not None:
+        conn = sqlite3.connect(db_path)
+        for i, cita in enumerate(citas_articulos):
+            vid = cita.get("articulo_version_id")
+            lin = cita.get("linaje_id")
+            if not vid and not lin:
+                errores.append(f"citas_articulos[{i}]: debe indicar articulo_version_id o linaje_id.")
+                continue
+            if vid:
+                row = conn.execute("SELECT vigente_desde FROM articulos WHERE id = ?", (vid,)).fetchone()
+                if not row:
+                    advertencias.append(f"citas_articulos[{i}]: articulo_version_id '{vid}' no existe en la base.")
+                elif row[0]:
+                    vd = parse_iso_date(row[0])
+                    if vd and vd > fr:
+                        errores.append(
+                            f"citas_articulos[{i}]: anacronismo — sentencia ({fr}) no pudo interpretar '{vid}' (vigente desde {vd}). "
+                            "Usa linaje_id con articulo_version_id=null o la versión vigente en la fecha de la sentencia."
+                        )
+            if lin:
+                has_lin = conn.execute("SELECT 1 FROM articulos WHERE linaje_id = ? LIMIT 1", (lin,)).fetchone()
+                if not has_lin:
+                    advertencias.append(f"citas_articulos[{i}]: linaje_id '{lin}' no tiene versiones en la base.")
+        conn.close()
+
+    if errores:
+        return {"aceptada": False, "errores": errores, "advertencias": advertencias}
+
+    proposal_id = _new_proposal_id("jurisprudencia")
+    entidad: dict[str, Any] = {
+        "entity_type": "jurisprudencia",
+        "id": jurisprudencia_id,
+        "organo": organo.strip(),
+        "organo_codigo": organo_codigo or jurisprudencia_id.split("/")[0] + "-" + jurisprudencia_id.split("/")[2],
+        "tipo_pronunciamiento": tipo_pronunciamiento,
+        "fuerza_vinculante": fuerza_vinculante,
+        "expediente": expediente.strip(),
+        "fecha_resolucion": fecha_resolucion,
+        "es_precedente_vinculante": bool(es_precedente_vinculante),
+        "doctrina_jurisprudencial": bool(doctrina_jurisprudencial),
+        "efecto": efecto,
+        "articulos_vinculados": list(articulos_vinculados or []),
+        "citas_articulos": list(citas_articulos or []),
+        "materias": list(materias),
+        "ratio_decidendi_resumen": ratio_decidendi_resumen.strip(),
+        "ratio_nivel_confianza": "llm",
+        "fuente_oficial": fuente_oficial.strip(),
+        "contenido_md": contenido_md.strip(),
+    }
+    if id_fuente:
+        entidad["id_fuente"] = id_fuente
+
+    record = {
+        "proposal_id": proposal_id,
+        "tipo_propuesta": "jurisprudencia",
+        "estado": "pendiente",
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "propuesto_por": propuesto_por,
+        "nivel_confianza_asignado": "llm",
+        "fuente_oficial": fuente_oficial,
+        "advertencias": advertencias,
+        "entidad": entidad,
+    }
+    if not persistir:
+        return {"aceptada": True, "proposal_id": proposal_id, "registro": record, "advertencias": advertencias}
+    path = _write_proposal(proposals_dir, record)
+    return {
+        "aceptada": True,
+        "proposal_id": proposal_id,
+        "archivo": str(path),
+        "estado": "pendiente",
+        "advertencias": advertencias,
+        "mensaje": "Jurisprudencia propuesta en proposals/. Pendiente de revisión humana.",
+    }
+
+
+def proponer_solicitud_norma(
+    db_path: Path,
+    proposals_dir: Path,
+    *,
+    norma_id: str,
+    titulo: str,
+    tipo_dispositivo: str,
+    spij_id: str,
+    vigente_desde: str,
+    materias: list[str],
+    fuente_oficial: str = "SPIJ",
+    tuo_de: str | None = None,
+    marcador_cuerpo: str | None = None,
+    justificacion: str = "",
+    propuesto_por: str = "agente-mcp",
+    persistir: bool = True,
+) -> dict[str, Any]:
+    """Propuesta ligera para ingestar una norma peruana completa vía el consolidador determinista del SPIJ."""
+    from .models import get_piramide_for_jurisdiccion
+
+    errores: list[str] = []
+    advertencias: list[str] = []
+
+    if not CANONICAL_ID_PATTERNS["norma"].match(norma_id):
+        errores.append(f"norma_id '{norma_id}' no cumple el patrón canónico (ej. 'pe/ley/27809').")
+    jur = infer_jurisdiccion(norma_id)
+    piramide = get_piramide_for_jurisdiccion(jur)
+    if tipo_dispositivo not in piramide:
+        errores.append(f"tipo_dispositivo '{tipo_dispositivo}' desconocido para '{jur}'. Válidos: {sorted(piramide)}.")
+    if not re.fullmatch(r"H\d+", str(spij_id).strip()):
+        errores.append(f"spij_id '{spij_id}' debe tener formato 'H<dígitos>' (ej. 'H811096').")
+    try:
+        parse_iso_date(vigente_desde)
+    except ValueError:
+        errores.append(f"vigente_desde inválida: '{vigente_desde}' (esperado YYYY-MM-DD).")
+    if not titulo.strip():
+        errores.append("titulo es obligatorio.")
+
+    existing = _existing_ids_from_db(db_path)
+    if norma_id in existing["normas"]:
+        advertencias.append(f"La norma '{norma_id}' ya existe en el grafo; la solicitud la re-consolidaría.")
+    for m in materias:
+        if m not in existing["materias"]:
+            advertencias.append(f"La materia '{m}' no existe aún en el grafo.")
+
+    if errores:
+        return {"aceptada": False, "errores": errores, "advertencias": advertencias}
+
+    proposal_id = _new_proposal_id("solicitud-norma")
+    record = {
+        "proposal_id": proposal_id,
+        "tipo_propuesta": "solicitud_norma",
+        "estado": "pendiente",
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "propuesto_por": propuesto_por,
+        "fuente_oficial": fuente_oficial,
+        "justificacion": justificacion,
+        "advertencias": advertencias,
+        "entidad": {
+            "entity_type": "solicitud_norma",
+            "id": norma_id,
+            "folder": _slugify(norma_id),
+            "norma_id": norma_id,
+            "jurisdiccion": jur,
+            "titulo": titulo.strip(),
+            "tipo_dispositivo": tipo_dispositivo,
+            "rango_jerarquico": piramide.get(tipo_dispositivo),
+            "spij_id": str(spij_id).strip(),
+            "vigente_desde": vigente_desde,
+            "materias": list(materias),
+            "tuo_de": tuo_de,
+            "marcador_cuerpo": marcador_cuerpo,
+        },
+    }
+    if not persistir:
+        return {"aceptada": True, "proposal_id": proposal_id, "registro": record, "advertencias": advertencias}
+    path = _write_proposal(proposals_dir, record)
+    return {
+        "aceptada": True,
+        "proposal_id": proposal_id,
+        "archivo": str(path),
+        "estado": "pendiente",
+        "advertencias": advertencias,
+        "mensaje": "Solicitud de norma completa registrada en proposals/ para consolidación determinista.",
+    }
+
+
 def listar_propuestas(
     proposals_dir: Path,
     estado: str | None = None,
@@ -482,6 +703,50 @@ def aplicar_propuesta(
         body = ent.pop("contenido_md", "")
         fm = yaml.safe_dump(ent, sort_keys=False, allow_unicode=True).strip()
         target_file.write_text(f"---\n{fm}\n---\n\n{body}\n", encoding="utf-8")
+    elif tipo == "jurisprudencia":
+        if promover_verificado:
+            ent["ratio_nivel_confianza"] = "verificado_humano"
+        parts = ent["id"].split("/")
+        slug = _slugify("-".join(parts[2:])) if len(parts) >= 4 else _slugify(ent["id"])
+        target_file = vault_dir / "jurisprudencia" / f"{slug}.md"
+        target_file.parent.mkdir(parents=True, exist_ok=True)
+        body = ent.pop("contenido_md", "")
+        fm = yaml.safe_dump(ent, sort_keys=False, allow_unicode=True).strip()
+        target_file.write_text(f"---\n{fm}\n---\n\n{body}\n", encoding="utf-8")
+    elif tipo == "norma":
+        norma_folder = _slugify(ent["id"])
+        target_dir = vault_dir / "normas" / norma_folder
+        target_dir.mkdir(parents=True, exist_ok=True)
+        target_file = target_dir / "norma.md"
+        body = ent.pop("contenido_md", f"# {ent.get('titulo', ent['id'])}")
+        fm = yaml.safe_dump(ent, sort_keys=False, allow_unicode=True).strip()
+        target_file.write_text(f"---\n{fm}\n---\n\n{body}\n", encoding="utf-8")
+    elif tipo == "lote_articulos":
+        escritos_lote: list[Path] = []
+        norma_ent = rec.get("norma")
+        if isinstance(norma_ent, dict) and norma_ent.get("id"):
+            n_ent = dict(norma_ent)
+            norma_folder = _slugify(n_ent["id"])
+            n_dir = vault_dir / "normas" / norma_folder
+            n_dir.mkdir(parents=True, exist_ok=True)
+            n_file = n_dir / "norma.md"
+            n_body = n_ent.pop("contenido_md", f"# {n_ent.get('titulo', n_ent['id'])}")
+            n_fm = yaml.safe_dump(n_ent, sort_keys=False, allow_unicode=True).strip()
+            n_file.write_text(f"---\n{n_fm}\n---\n\n{n_body}\n", encoding="utf-8")
+            escritos_lote.append(n_file)
+        for item in rec.get("articulos", []):
+            a_ent = dict(item)
+            norma_folder = _slugify(a_ent["norma_id"])
+            art_slug = _slugify(f"art-{a_ent['numero_articulo']}-{a_ent['vigente_desde']}")
+            t_dir = vault_dir / "normas" / norma_folder
+            t_dir.mkdir(parents=True, exist_ok=True)
+            t_file = t_dir / f"{art_slug}.md"
+            a_body = a_ent.pop("contenido_md", "")
+            a_ent.pop("hash_contenido", None)
+            a_fm = yaml.safe_dump(a_ent, sort_keys=False, allow_unicode=True).strip()
+            t_file.write_text(f"---\n{a_fm}\n---\n\n{a_body}\n", encoding="utf-8")
+            escritos_lote.append(t_file)
+        target_file = escritos_lote[0] if escritos_lote else vault_dir
     else:
         return {"ok": False, "error": f"Tipo de propuesta no soportado: {tipo}"}
 

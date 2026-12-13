@@ -152,6 +152,14 @@ pub fn run() {
                 if cfg_bg.spij_mcp_autostart {
                     let _ = mgr_bg.start_service("spij_mcp");
                 }
+                // Auto-sincronización silenciosa por ETag (al arrancar + cada 15 min)
+                std::thread::sleep(std::time::Duration::from_secs(8));
+                loop {
+                    if let Ok(true) = mgr_bg.sync_hf_db_if_changed() {
+                        let _ = mgr_bg.start_service("viewer");
+                    }
+                    std::thread::sleep(std::time::Duration::from_secs(900));
+                }
             });
 
             // Construir menú del System Tray

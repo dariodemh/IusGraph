@@ -86,6 +86,10 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-ley-30424", norma_id="pe/ley/30424", spij="H1151488", vig="2018-01-01", materias=["materia/financiero/lavado-activos"]),
     dict(folder="pe-ds-002-2019-jus", norma_id="pe/ds/002-2019-jus", spij="H1225712", vig="2019-01-10", materias=["materia/financiero/lavado-activos"]),
     dict(folder="pe-dl-822", norma_id="pe/dl/822", spij="H770838", vig="1996-05-24", materias=["materia/propiedad-intelectual"]),
+    # --- v0.4.1: Títulos Valores, Registro de Sociedades (SUNARP) y Sistema Concursal (Ley 27809)
+    dict(folder="pe-ley-27287", norma_id="pe/ley/27287", spij="H792056", vig="2000-10-17", materias=["materia/financiero/sistema-financiero", "materia/consumidor/financiero"]),
+    dict(folder="pe-res-sunarp-200-2001-sunarp-sn", norma_id="pe/res-sunarp/200-2001-sunarp-sn", spij="H811096", vig="2001-09-01", materias=["materia/societario"], marcador_cuerpo=r"^T[IÍ]TULO PRELIMINAR\s*$"),
+    dict(folder="pe-ley-27809", norma_id="pe/ley/27809", spij="H830198", vig="2002-10-07", materias=["materia/concursal", "materia/societario"], marcador_cuerpo=r"^T[IÍ]TULO PRELIMINAR\s*$"),
 ]
 
 EXT_DIR = ROOT / "corpus_full" / "_ext_cache"
@@ -265,12 +269,25 @@ def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[
         if art.slug in curados:
             _auditar_curado(norm_dir, norma_id, art, versiones, auditoria)
             # Registrar las versiones curadas para enlazar TUO (SISTEMATIZA_TUO / CONTINUA_EN) también sobre ellas
+            # y heredar ruta_estructural / orden_documento en la copia de corpus_full si el archivo curado no las tiene
             for md in norm_dir.glob("*.md"):
                 if md.name == "norma.md" or md.name.startswith("full-art-"):
                     continue
+                raw_md = md.read_text(encoding="utf-8")
                 cfm, _ = _cuerpo_curado(md)
                 cid = str(cfm.get("id") or "")
                 if re.match(rf"^{re.escape(norma_id)}/art/{re.escape(art.slug)}@", cid):
+                    changed_meta = False
+                    if getattr(art, "ruta_estructural", None) and not cfm.get("ruta_estructural"):
+                        cfm["ruta_estructural"] = art.ruta_estructural
+                        changed_meta = True
+                    if getattr(art, "orden_documento", None) is not None and cfm.get("orden_documento") is None:
+                        cfm["orden_documento"] = art.orden_documento
+                        changed_meta = True
+                    if changed_meta and raw_md.startswith("---"):
+                        parts_md = raw_md.split("---", 2)
+                        new_fm = yaml.safe_dump(cfm, sort_keys=False, allow_unicode=True).strip()
+                        md.write_text(f"---\n{new_fm}\n---{parts_md[2]}", encoding="utf-8")
                     hasta = cfm.get("vigente_hasta")
                     registro.setdefault(art.slug, []).append((cid, date.fromisoformat(str(cfm["vigente_desde"])),
                                                               date.fromisoformat(str(hasta)) if hasta else None, str(cfm.get("estado"))))
@@ -306,6 +323,10 @@ def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[
                 "materias": cfg["materias"],
                 "consolidacion": "spij-automatica",
             }
+            if getattr(art, "ruta_estructural", None):
+                fm["ruta_estructural"] = art.ruta_estructural
+            if getattr(art, "orden_documento", None) is not None:
+                fm["orden_documento"] = art.orden_documento
             if v.origen:
                 fm["version_introducida_por"] = v.origen
             if getattr(v, "nota_vigencia", None):

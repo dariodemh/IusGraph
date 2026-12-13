@@ -30,6 +30,45 @@ def _igual_sin_cr(a: Path, b: Path) -> bool:
     return a.read_bytes().replace(b"\r\n", b"\n") == b.read_bytes().replace(b"\r\n", b"\n")
 
 
+_CAMPOS_DERIVADOS_ARTICULO = ("ruta_estructural", "orden_documento")
+
+
+def _copiar_preservando_estructura(origen: Path, destino: Path) -> bool:
+    """Copia `origen` a `destino` preservando campos estructurales derivados si el origen no los declara.
+
+    Devuelve True si el destino cambió realmente, False si solo difería en esos campos derivados.
+    """
+    import yaml
+
+    src_raw = origen.read_text(encoding="utf-8")
+    if not destino.exists() or not src_raw.startswith("---"):
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(origen, destino)
+        return True
+    dst_raw = destino.read_text(encoding="utf-8")
+    if not dst_raw.startswith("---"):
+        shutil.copyfile(origen, destino)
+        return True
+    sp, dp = src_raw.split("---", 2), dst_raw.split("---", 2)
+    if len(sp) < 3 or len(dp) < 3:
+        shutil.copyfile(origen, destino)
+        return True
+    sfm, dfm = yaml.safe_load(sp[1]) or {}, yaml.safe_load(dp[1]) or {}
+    if sfm.get("entity_type") != "articulo":
+        shutil.copyfile(origen, destino)
+        return True
+    heredados = {k: dfm[k] for k in _CAMPOS_DERIVADOS_ARTICULO if k in dfm and k not in sfm}
+    if not heredados:
+        shutil.copyfile(origen, destino)
+        return True
+    sfm_merged = {**sfm, **heredados}
+    if sfm_merged == dfm and sp[2].replace("\r\n", "\n") == dp[2].replace("\r\n", "\n"):
+        return False
+    fm_txt = yaml.safe_dump(sfm_merged, sort_keys=False, allow_unicode=True).strip()
+    destino.write_text(f"---\n{fm_txt}\n---{sp[2]}", encoding="utf-8")
+    return True
+
+
 def sincronizar_nucleo(nucleo: Path, completo: Path, *, aplicar: bool = True) -> Sincronizacion:
     """Copia al corpus completo los .md del núcleo que faltan o cambiaron (salvo norma.md ya existentes)."""
     res = Sincronizacion()
@@ -38,16 +77,20 @@ def sincronizar_nucleo(nucleo: Path, completo: Path, *, aplicar: bool = True) ->
         destino = completo / rel
         if not destino.exists():
             res.copiados.append(rel.as_posix())
+            if aplicar:
+                destino.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(origen, destino)
         elif _igual_sin_cr(origen, destino):
             continue
         elif origen.name == "norma.md":
             res.normas_distintas.append(rel.as_posix())
             continue
         else:
-            res.actualizados.append(rel.as_posix())
-        if aplicar:
-            destino.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(origen, destino)
+            if aplicar:
+                if _copiar_preservando_estructura(origen, destino):
+                    res.actualizados.append(rel.as_posix())
+            else:
+                res.actualizados.append(rel.as_posix())
     return res
 
 

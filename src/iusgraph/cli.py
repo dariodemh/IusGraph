@@ -73,7 +73,38 @@ def _publicar_hf(args: argparse.Namespace) -> int:
         purgadas = limpiar_propuestas_cerradas(Path("proposals"))
         if purgadas:
             print(f"Limpieza post-HF: {len(purgadas)} propuestas cerradas eliminadas de proposals/ para mantener GitHub limpio.")
+        if getattr(args, "sync_local_db", True):
+            local_db = Path("dist/iusgraph.db")
+            if db.exists() and db.resolve() != local_db.resolve():
+                import shutil
+
+                local_db.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(db, local_db)
+                print(f"Base local sincronizada: {local_db} ({local_db.stat().st_size // 1024} KB).")
+        refresh_url = getattr(args, "refresh_url", None)
+        if refresh_url:
+            _notificar_refresh_mcp(refresh_url)
     return rc
+
+
+def _notificar_refresh_mcp(base_url: str) -> None:
+    import os
+    import urllib.request
+
+    url = base_url.rstrip("/")
+    if not url.endswith("/refresh"):
+        url = f"{url}/refresh"
+    headers = {"User-Agent": "IusGraph-CLI/0.5"}
+    token = os.environ.get("IUSGRAPH_REFRESH_TOKEN", "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, data=b"{}", headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            body = resp.read().decode("utf-8", errors="replace").strip()
+            print(f"MCP público refrescado ({resp.status}): {body}")
+    except Exception as exc:
+        print(f"Aviso: no se pudo notificar refresh inmediato a {url} ({exc}); el servidor recargará en el siguiente ciclo.", file=sys.stderr)
 
 
 def _flag_observaciones(p: argparse.ArgumentParser) -> None:
@@ -147,6 +178,17 @@ def main(argv: list[str] | None = None) -> int:
     p_pub.add_argument("--dist", type=Path, default=Path("dist_full"))
     p_pub.add_argument("--dry-run", action="store_true", help="Solo muestra qué sincronizaría y compila; no sube")
     p_pub.add_argument("--permitir-reduccion", action="store_true")
+    p_pub.add_argument("--no-sync-local-db", dest="sync_local_db", action="store_false", help="No copia dist_full/iusgraph.db hacia dist/iusgraph.db")
+    p_pub.add_argument("--refresh-url", default="https://mcp.iusgraph.dariomorales.com", help="URL del servidor MCP público para refrescar al instante tras publicar (vacío para desactivar)")
+
+    p_spr = sub.add_parser("sync-prs", help="Lista o aplica en bloque los Pull Requests abiertos de propuestas hacia vault/")
+    p_spr.add_argument("--apply", action="store_true", help="Aplica los PRs seleccionados a vault/ (sin esto solo lista)")
+    p_spr.add_argument("--prs", default=None, help="Lista de números de PR separados por coma (ej. 29,30,31); vacío = todos los abiertos")
+    p_spr.add_argument("--vault", type=Path, default=Path("vault"))
+    p_spr.add_argument("--verify", action="store_true", help="Promueve nivel_confianza a verificado_humano al aplicar")
+    p_spr.add_argument("--close", action="store_true", help="Cierra y borra la rama de cada PR aplicado con éxito")
+    p_spr.add_argument("--comment", default=None, help="Comentario personalizado al cerrar PRs")
+    p_spr.add_argument("--no-compile", action="store_true", help="No valida ni compila automáticamente tras aplicar")
 
     p_bill = sub.add_parser("evaluate-bill", help="Evalúa un Proyecto de Ley contra el grafo compilado")
     p_bill.add_argument("proyecto_id", help="ID canónico del proyecto (ej. pe/pl/2026-0001)")
@@ -280,6 +322,32 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "publish-hf":
         return _publicar_hf(args)
+
+    if args.command == "sync-prs":
+        from .sync_prs import aplicar_prs, listar_prs_propuestas
+
+        if not args.apply:
+            prs = listar_prs_propuestas()
+            print(json.dumps({"total": len(prs), "prs": prs}, ensure_ascii=False, indent=2))
+            return 0
+        nums = [int(x.strip()) for x in args.prs.split(",") if x.strip()] if args.prs else None
+        res = aplicar_prs(
+            nums,
+            vault_dir=args.vault,
+            promover_verificado=args.verify,
+            cerrar_prs=args.close,
+            comentario_cierre=args.comment,
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        if not args.no_compile and res.get("procesados", 0) > 0:
+            errors = validate_vault(args.vault)
+            if errors:
+                for err in errors:
+                    print(f"[ERROR] {err}", file=sys.stderr)
+                return 1
+            counts = compile_vault(args.vault, Path("dist"))
+            print(json.dumps({"compiled": counts}, ensure_ascii=False, indent=2))
+        return 0 if res.get("ok") else 1
 
     if args.command == "evaluate-bill":
         report = evaluate_bill(args.db, args.proyecto_id, fecha=args.fecha)

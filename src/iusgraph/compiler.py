@@ -265,15 +265,20 @@ def derivar_tablas(data: Any) -> dict[str, list[dict[str, Any]]]:
     aristas = manuales + [a for a in intra["aristas"] if a["id"] not in ids_manuales]
 
     # Estructura (desde ruta_estructural cuando el parser/curador la declaró)
+    from .intra.definiciones import normalizar_termino
+
     estructura: dict[str, dict[str, Any]] = {}
     for a in data.articulos:
         tramo: list[str] = []
         padre = None
         for nodo in a.get("ruta_estructural") or []:
-            tramo.append(f"{str(nodo.get('nivel', '')).lower()}-{str(nodo.get('id', '')).lower()}")
+            nivel_norm = normalizar_termino(str(nodo.get("nivel", "")))
+            nid_norm = str(nodo.get("id", "")).lower()
+            tramo.append(f"{nivel_norm}-{nid_norm}")
             eid = f"{a['norma_id']}/estr/{'/'.join(tramo)}"
-            e = estructura.setdefault(eid, {"id": eid, "norma_id": a["norma_id"], "nivel": nodo.get("nivel"), "rotulo": nodo.get("rotulo"), "padre_id": padre, "articulos": []})
-            e["articulos"].append(a["id"])
+            e = estructura.setdefault(eid, {"id": eid, "norma_id": a["norma_id"], "nivel": nivel_norm, "rotulo": nodo.get("rotulo"), "padre_id": padre, "articulos": []})
+            if a["id"] not in e["articulos"]:
+                e["articulos"].append(a["id"])
             padre = eid
 
     # Jurisprudencia: citas y continuidad

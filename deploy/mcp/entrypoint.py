@@ -18,9 +18,11 @@ from iusgraph.mcp_server import create_mcp_server
 HF_REPO = os.environ.get("IUSGRAPH_HF_REPO", "dariodemh/iusgraph")
 HF_DB_URL = f"https://huggingface.co/datasets/{HF_REPO}/resolve/main/iusgraph.db"
 DB_PATH = Path(os.environ.get("IUSGRAPH_DB_PATH", "/data/iusgraph.db"))
-REFRESH_SECONDS = int(os.environ.get("IUSGRAPH_REFRESH_SECONDS", "3600"))
+REFRESH_SECONDS = int(os.environ.get("IUSGRAPH_REFRESH_SECONDS", "300"))
 HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", "80"))
+_SYNC_LOCK = threading.Lock()
+_LAST_MANUAL_REFRESH = 0.0
 
 
 def _remote_etag() -> str | None:
@@ -32,23 +34,25 @@ def _remote_etag() -> str | None:
         return None
 
 
-def sync_db(force: bool = False) -> None:
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    etag_file = DB_PATH.with_suffix(".etag")
-    local_etag = etag_file.read_text(encoding="utf-8").strip() if etag_file.exists() else None
-    remote_etag = _remote_etag()
+def sync_db(force: bool = False) -> bool:
+    with _SYNC_LOCK:
+        DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+        etag_file = DB_PATH.with_suffix(".etag")
+        local_etag = etag_file.read_text(encoding="utf-8").strip() if etag_file.exists() else None
+        remote_etag = _remote_etag()
 
-    needs = force or not DB_PATH.exists() or (remote_etag and local_etag and remote_etag != local_etag)
-    if not needs:
-        return
+        needs = force or not DB_PATH.exists() or (remote_etag and local_etag and remote_etag != local_etag)
+        if not needs:
+            return False
 
-    print(f"[iusgraph-mcp] Descargando {HF_DB_URL} -> {DB_PATH} ...", file=sys.stderr, flush=True)
-    tmp = DB_PATH.with_suffix(".db.tmp")
-    urllib.request.urlretrieve(HF_DB_URL, tmp)
-    tmp.replace(DB_PATH)
-    if remote_etag:
-        etag_file.write_text(remote_etag, encoding="utf-8")
-    print(f"[iusgraph-mcp] Base lista ({DB_PATH.stat().st_size // 1024} KB).", file=sys.stderr, flush=True)
+        print(f"[iusgraph-mcp] Descargando {HF_DB_URL} -> {DB_PATH} ...", file=sys.stderr, flush=True)
+        tmp = DB_PATH.with_suffix(".db.tmp")
+        urllib.request.urlretrieve(HF_DB_URL, tmp)
+        tmp.replace(DB_PATH)
+        if remote_etag:
+            etag_file.write_text(remote_etag, encoding="utf-8")
+        print(f"[iusgraph-mcp] Base lista ({DB_PATH.stat().st_size // 1024} KB).", file=sys.stderr, flush=True)
+        return True
 
 
 def _refresh_loop() -> None:
@@ -88,7 +92,7 @@ def _buzon_loop() -> None:
 
 
 # ---------------------------------------------------------------- buzón de propuestas (POST /propuestas)
-_LIMITE_POR_HORA = int(os.environ.get("IUSGRAPH_BUZON_LIMITE_HORA", "20"))
+_LIMITE_POR_HORA = int(os.environ.get("IUSGRAPH_BUZON_LIMITE_HORA", "60"))
 _envios: dict[str, list[float]] = {}
 
 
@@ -168,6 +172,34 @@ def _registrar_claves(server) -> None:
         return JSONResponse({"url": f"{URL_PUBLICA}/mcp?u={codigo}"}, headers=_CORS)
 
 
+def _registrar_refresh(server) -> None:
+    """Endpoint ligero (POST /refresh) para que `iusgraph publish-hf` actualice la DB al instante sin esperar el polling."""
+    from starlette.requests import Request
+    from starlette.responses import JSONResponse
+
+    @server.custom_route("/refresh", methods=["POST"])
+    async def refresh(request: Request):
+        global _LAST_MANUAL_REFRESH
+        token_esperado = os.environ.get("IUSGRAPH_REFRESH_TOKEN", "").strip()
+        if token_esperado:
+            auth = (request.headers.get("authorization") or "").removeprefix("Bearer ").strip()
+            hdr = (request.headers.get("x-refresh-token") or "").strip()
+            if auth != token_esperado and hdr != token_esperado:
+                return JSONResponse({"error": "No autorizado."}, status_code=401)
+        ahora = time.time()
+        if ahora - _LAST_MANUAL_REFRESH < 15.0:
+            return JSONResponse({"ok": True, "updated": False, "motivo": "cooldown"}, status_code=200)
+        _LAST_MANUAL_REFRESH = ahora
+        import anyio
+
+        try:
+            updated = await anyio.to_thread.run_sync(lambda: sync_db(force=False))
+        except Exception as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=502)
+        size_kb = DB_PATH.stat().st_size // 1024 if DB_PATH.exists() else 0
+        return JSONResponse({"ok": True, "updated": bool(updated), "size_kb": size_kb})
+
+
 def main() -> None:
     sync_db(force=not DB_PATH.exists())
     if REFRESH_SECONDS > 0:
@@ -180,6 +212,7 @@ def main() -> None:
     server = create_mcp_server(DB_PATH)
     _registrar_buzon(server)
     _registrar_claves(server)
+    _registrar_refresh(server)
     print(f"[iusgraph-mcp] Sirviendo Streamable HTTP público en http://{HOST}:{PORT}/mcp", file=sys.stderr, flush=True)
     # Sin sesión: cada petición es independiente (las revisiones viven en SQLite). Así un redespliegue o
     # reinicio no deja a los chats abiertos con un mcp-session-id vencido ("MCP session terminated").

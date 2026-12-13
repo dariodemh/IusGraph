@@ -137,9 +137,26 @@ class ArticuloConsolidado:
     advertencias: list[str] = field(default_factory=list)
     ultima_fecha: date | None = None
     ultima_norma: str | None = None
+    ruta_estructural: list[dict[str, str]] = field(default_factory=list)
+    orden_documento: int | None = None
 
 
 _ESTRUCTURA_RE = re.compile(r"^(?:sub)?(?:cap[ií]tulo|t[ií]tulo|secci[oó]n|libro|subt[ií]tulo)\b", re.IGNORECASE)
+_ESTRUCTURA_HDR_RE = re.compile(
+    r"^(?P<nivel>LIBRO|SECCI[ÓO]N|T[ÍI]TULO|SUBT[ÍI]TULO|CAP[ÍI]TULO|SUBCAP[ÍI]TULO)\s+"
+    r"(?P<id>PRELIMINAR|[ÚU]NICO|[IVXLCDM]+(?:\s*-\s*[A-Z])?|\d+(?:\s*-\s*[A-Z])?|"
+    r"PRIMERO|SEGUNDO|TERCERO|CUARTO|QUINTO|SEXTO|S[ÉE]PTIMO|S[ÉE]TIMO|OCTAVO|NOVENO|D[ÉE]CIMO(?:\s+[A-ZÁÉÍÓÚÑ]+)?)"
+    r"(?:\s*[:.\-–—]+\s*(?P<rotulo>.*))?$",
+    re.IGNORECASE,
+)
+_ESTRUCTURA_RANK = {
+    "libro": 1,
+    "seccion": 2,
+    "titulo": 3,
+    "subtitulo": 4,
+    "capitulo": 5,
+    "subcapitulo": 6,
+}
 _LISTA_RE = re.compile(r"^(?:\d+[.)\-]|[a-z][.)]|[IVX]+[.)])\s")
 
 
@@ -192,11 +209,13 @@ _NOTA_PARCIAL_RE = re.compile(
 )
 
 
-def _bloques(lineas: list[str]) -> list[tuple[re.Match, list[str]]]:
-    out: list[tuple[re.Match, list[str]]] = []
-    actual: tuple[re.Match, list[str]] | None = None
+def _bloques(lineas: list[str]) -> list[tuple[re.Match, list[str], list[dict[str, str]]]]:
+    out: list[tuple[re.Match, list[str], list[dict[str, str]]]] = []
+    actual: tuple[re.Match, list[str], list[dict[str, str]]] | None = None
     tras_nota_parcial = False  # la reforma de un párrafo transcribe a veces el encabezado: «"Artículo 104. El…»
-    for ln in lineas:
+    stack: list[dict[str, str]] = []
+    n_lineas = len(lineas)
+    for idx, ln in enumerate(lineas):
         st = ln.strip()
         m = HEADING_RE.match(ln)
         if m and actual and tras_nota_parcial and m.group("q"):
@@ -207,10 +226,40 @@ def _bloques(lineas: list[str]) -> list[tuple[re.Match, list[str]]]:
             tras_nota_parcial = bool(_NOTA_PARCIAL_RE.match(st))
         elif (st and st[0] in "\"“«") or m:
             tras_nota_parcial = False
+
+        # Rastrear encabezados estructurales (Libro / Sección / Título / Capítulo / Subcapítulo) fuera de citas y notas
+        if not m and st and st[0] not in "\"“«(" and not NOTA_RE.match(st):
+            me = _ESTRUCTURA_HDR_RE.match(st)
+            if me and len(st) <= 160:
+                nivel = _sin_tildes(me.group("nivel")).lower()
+                eid = slug_numero(me.group("id"))
+                rotulo = (me.group("rotulo") or "").strip().strip(".-–— ")
+                if not rotulo:
+                    j = idx + 1
+                    while j < n_lineas and not lineas[j].strip():
+                        j += 1
+                    if j < n_lineas:
+                        nxt = lineas[j].strip()
+                        if (
+                            len(nxt) <= 140
+                            and nxt[0] not in "\"“«("
+                            and not HEADING_RE.match(nxt)
+                            and not NOTA_RE.match(nxt)
+                            and not _ESTRUCTURA_HDR_RE.match(nxt)
+                            and not _RUIDO_RE.match(nxt)
+                            and not _LISTA_RE.match(nxt)
+                            and not nxt.endswith(";")
+                        ):
+                            rotulo = MARCA_RE.sub("", nxt).strip().strip(".-–— ")
+                rank = _ESTRUCTURA_RANK.get(nivel, 99)
+                stack = [x for x in stack if _ESTRUCTURA_RANK.get(x["nivel"], 99) < rank]
+                stack.append({"nivel": nivel, "id": eid, "rotulo": rotulo or f"{nivel.capitalize()} {eid.upper()}"})
+
         if m:
             if actual:
                 out.append(actual)
-            actual = (m, [])
+            ruta = [dict(x) for x in stack] if not m.group("num").startswith("APROB-") else []
+            actual = (m, [], ruta)
         elif actual:
             actual[1].append(ln)
     if actual:
@@ -552,7 +601,7 @@ def consolidar(
     estructura: dict[str, Any] | None = None
     bloque_previo = ""
 
-    for m, cuerpo in _bloques(lineas):
+    for m, cuerpo, ruta_estr in _bloques(lineas):
         numero = re.sub(r"\s+", " ", re.sub(r"\s*-\s*", "-", m.group("num"))).strip()
         titulo_h, primeras = _titulo_y_cuerpo(m.group("rest"))
         primera_cuerpo = next((x.strip() for x in cuerpo if x.strip()), "")
@@ -676,9 +725,18 @@ def consolidar(
         # --- Artículo destino
         art = articulos.get(slug)
         if art is None:
-            art = ArticuloConsolidado(numero=numero, slug=slug, titulo=titulo)
-        elif titulo:
-            art.titulo = titulo
+            art = ArticuloConsolidado(
+                numero=numero,
+                slug=slug,
+                titulo=titulo,
+                ruta_estructural=ruta_estr,
+                orden_documento=len(orden) + 1,
+            )
+        else:
+            if titulo:
+                art.titulo = titulo
+            if ruta_estr and not art.ruta_estructural:
+                art.ruta_estructural = ruta_estr
 
         desde = vigencia_original
         origen = None

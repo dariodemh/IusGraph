@@ -211,6 +211,124 @@ class Revisiones:
                 "nota": "Recompila (iusgraph compile) para que los cambios del vault se reflejen en iusgraph.db." if escritos else None}
 
     # ----------------------------------------------------------------------------------------------------------
+    def confirmar_lote(
+        self,
+        revision_ids: list[str] | None,
+        decision: str,
+        respuesta_observaciones: str | None,
+        observaciones: list[dict[str, Any]] | None = None,
+        cambios_solicitados: str | None = None,
+        revisor: str | None = None,
+        canal: str = "mcp_lote",
+        todas: bool = False,
+    ) -> dict[str, Any]:
+        """Confirma múltiples revisiones pendientes en una sola operación (y UN solo PR agrupado si usa buzón)."""
+        if todas or (revision_ids and revision_ids == ["*"]):
+            ids = [p.stem for p in sorted(self.store.pendientes_dir.glob("rev-*.json"))] if self.store.pendientes_dir.exists() else []
+        else:
+            ids = list(dict.fromkeys(revision_ids or []))
+        if not ids:
+            return {"ok": False, "error": "No hay revisiones pendientes para confirmar."}
+
+        if self.enviar is None:
+            resultados = []
+            fallos = []
+            for idx, rid in enumerate(ids):
+                obs_i = observaciones if idx == 0 else []
+                resp_i = respuesta_observaciones if (idx == 0 or respuesta_observaciones != "con_observaciones") else "sin_observaciones"
+                r = self.confirmar(rid, decision, resp_i, observaciones=obs_i,
+                                   cambios_solicitados=cambios_solicitados, revisor=revisor, canal=canal)
+                if r.get("ok"):
+                    resultados.append(r)
+                else:
+                    fallos.append({"revision_id": rid, **{k: v for k, v in r.items() if k != "revision_id"}})
+            return {
+                "ok": len(fallos) == 0,
+                "confirmadas": len(resultados),
+                "fallidas": len(fallos),
+                "resultados": resultados,
+                "fallos": fallos,
+                "nota": "Recompila (iusgraph compile) para que los cambios del vault se reflejen en iusgraph.db." if resultados else None,
+            }
+
+        import shutil
+        import tempfile
+
+        from .buzon import MAX_ARCHIVOS, EnvioFallido, guardar_en_bandeja, reintentar_bandeja
+
+        tmp = Path(tempfile.mkdtemp(prefix="iusgraph-buzon-lote-"))
+        confirmadas: list[dict[str, Any]] = []
+        fallos = []
+        resumenes: list[str] = []
+        try:
+            sub = Revisiones(tmp / "vault", tmp / "proposals", self.store)
+            sub._remoto = True
+            for idx, rid in enumerate(ids):
+                path = self.store.pendientes_dir / f"{rid}.json"
+                rev_meta = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+                obs_i = observaciones if idx == 0 else []
+                resp_i = respuesta_observaciones if (idx == 0 or respuesta_observaciones != "con_observaciones") else "sin_observaciones"
+                r = sub.confirmar(rid, decision, resp_i, observaciones=obs_i,
+                                  cambios_solicitados=cambios_solicitados, revisor=revisor, canal=canal)
+                if r.get("ok"):
+                    confirmadas.append({"revision_id": rid, "proceso": rev_meta.get("proceso")})
+                    if rev_meta.get("resumen"):
+                        resumenes.append(f"- `{rid}`: {rev_meta['resumen']}")
+                else:
+                    fallos.append({"revision_id": rid, **{k: v for k, v in r.items() if k != "revision_id"}})
+            archivos = {p.relative_to(tmp).as_posix(): p.read_text(encoding="utf-8")
+                        for p in sorted(tmp.rglob("*")) if p.is_file()}
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+        if not archivos:
+            return {"ok": len(fallos) == 0, "confirmadas": len(confirmadas), "fallidas": len(fallos),
+                    "resultados": confirmadas, "fallos": fallos, "propuestas_enviadas": []}
+
+        previos = reintentar_bandeja(self.enviar)
+        items = list(archivos.items())
+        bloques = [dict(items[i:i + MAX_ARCHIVOS]) for i in range(0, len(items), MAX_ARCHIVOS)]
+        enviadas: list[dict[str, Any]] = []
+        for idx_b, chunk in enumerate(bloques, 1):
+            suf = f" (parte {idx_b}/{len(bloques)})" if len(bloques) > 1 else ""
+            titulo = f"Propuesta (lote): {len(confirmadas)} revisiones ({len(chunk)} archivos){suf}"[:200]
+            rev_list = ", ".join(f"`{c['revision_id']}`" for c in confirmadas[:25])
+            cuerpo = "\n".join([
+                f"**Revisiones agrupadas ({len(confirmadas)}):** {rev_list}"
+                + (f" … (+{len(confirmadas) - 25})" if len(confirmadas) > 25 else ""),
+                f"**Decisión:** {decision} · **Observaciones:** {respuesta_observaciones}",
+                f"**Revisor:** {revisor or 'sin indicar'}",
+                "",
+                *resumenes[:40],
+                "",
+                "**Archivos:**",
+                *[f"- `{r}`" for r in chunk],
+                "",
+                "Enviada en lote por el MCP de IusGraph (1 solo PR agrupado).",
+            ])
+            try:
+                enviadas.append(self.enviar(chunk, titulo, cuerpo))
+            except ValueError as e:
+                enviadas.append({"enviada": False, "error": str(e)})
+            except EnvioFallido as e:
+                guardar_en_bandeja({"id": f"lote-{ids[0]}-{idx_b}", "archivos": chunk, "titulo": titulo, "cuerpo": cuerpo})
+                enviadas.append({"enviada": False, "error": str(e), "en_bandeja_de_salida": True})
+
+        out: dict[str, Any] = {
+            "ok": len(fallos) == 0,
+            "confirmadas": len(confirmadas),
+            "fallidas": len(fallos),
+            "archivos_propuestos": list(archivos),
+            "propuestas_enviadas": enviadas,
+            "propuesta_enviada": enviadas[0] if len(enviadas) == 1 else enviadas,
+            "fallos": fallos,
+            "nota": f"{len(confirmadas)} revisiones agrupadas en {len(enviadas)} pull request(s).",
+        }
+        if previos:
+            out["reenviadas"] = previos
+        return out
+
+    # ----------------------------------------------------------------------------------------------------------
     def _confirmar_por_buzon(self, revision_id, decision, respuesta_observaciones, observaciones, cambios_solicitados,
                              revisor, canal) -> dict[str, Any]:
         """Ejecuta la revisión sobre una carpeta temporal y envía lo que resulte como pull request (ver buzon.py)."""

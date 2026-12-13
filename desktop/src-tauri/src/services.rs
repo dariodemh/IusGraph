@@ -501,4 +501,30 @@ impl ServiceManager {
             Err(text.trim().to_string())
         }
     }
+
+    pub fn sync_hf_db_if_changed(&self) -> Result<bool, String> {
+        let cfg = self.get_config();
+        let mut cmd = self.build_engine_command(&cfg, &["sync-db", "--dest", &cfg.db_path, "--if-changed"]);
+        #[cfg(target_os = "windows")]
+        {
+            cmd.creation_flags(CREATE_NO_WINDOW);
+        }
+        let output = cmd.output().map_err(|e| format!("Error verificando actualización HF: {e}"))?;
+        let text = format!(
+            "{}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        if !output.status.success() {
+            return Err(text.trim().to_string());
+        }
+        let updated = text.contains("ACTUALIZADA:");
+        if updated {
+            let mut services = self.inner.lock().unwrap();
+            if let Some(s) = services.get_mut("viewer") {
+                s.push_log(format!("[auto-sync] {}", text.trim()));
+            }
+        }
+        Ok(updated)
+    }
 }

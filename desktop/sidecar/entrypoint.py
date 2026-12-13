@@ -25,22 +25,42 @@ def _ssl_context() -> ssl.SSLContext:
         return ssl.create_default_context()
 
 
+def _remote_etag(url: str, ctx: ssl.SSLContext) -> str | None:
+    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "IusGraph-Desktop/0.5"})
+    try:
+        with urllib.request.urlopen(req, context=ctx, timeout=15) as resp:
+            return resp.headers.get("ETag") or resp.headers.get("X-Linked-Etag")
+    except Exception:
+        return None
+
+
 def _run_sync_db(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="iusgraph-engine sync-db")
     parser.add_argument("--dest", type=Path, required=True, help="Ruta destino para iusgraph.db")
     parser.add_argument("--url", default=DEFAULT_HF_DB_URL, help="URL directa de iusgraph.db")
+    parser.add_argument("--if-changed", action="store_true", help="Solo descarga si cambió el ETag en Hugging Face")
     args = parser.parse_args(argv)
 
     dest: Path = args.dest
     dest.parent.mkdir(parents=True, exist_ok=True)
-    tmp = dest.with_suffix(".db.tmp")
+    etag_file = dest.with_suffix(".etag")
+    ctx = _ssl_context()
+    remote_etag = _remote_etag(args.url, ctx)
 
+    if args.if_changed and dest.exists() and dest.stat().st_size >= 4096:
+        local_etag = etag_file.read_text(encoding="utf-8").strip() if etag_file.exists() else None
+        if remote_etag and local_etag and remote_etag == local_etag:
+            print("SIN_CAMBIOS: La base local ya está en la última versión de Hugging Face.", flush=True)
+            return 0
+
+    tmp = dest.with_suffix(".db.tmp")
     req = urllib.request.Request(
         args.url,
         headers={"User-Agent": "IusGraph-Desktop/0.5"},
     )
-    ctx = _ssl_context()
     with urllib.request.urlopen(req, context=ctx, timeout=120) as resp, tmp.open("wb") as out:
+        if not remote_etag:
+            remote_etag = resp.headers.get("ETag") or resp.headers.get("X-Linked-Etag")
         while True:
             chunk = resp.read(1024 * 256)
             if not chunk:
@@ -53,8 +73,10 @@ def _run_sync_db(argv: list[str]) -> int:
         return 1
 
     tmp.replace(dest)
+    if remote_etag:
+        etag_file.write_text(remote_etag, encoding="utf-8")
     size_kb = dest.stat().st_size // 1024
-    print(f"Base actualizada en {dest} ({size_kb} KB).", flush=True)
+    print(f"ACTUALIZADA: Base actualizada en {dest} ({size_kb} KB).", flush=True)
     return 0
 
 

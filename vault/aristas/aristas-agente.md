@@ -138,6 +138,14 @@ aristas:
     que se restrinjan por adhesión las causales de contradicción que el artículo 19
     de la Ley Nº 27287 reconoce al demandado.
   alcance_declarado: inter_norma
+- id: arista/reglamenta-res-sunarp-200-2001-ley-26887
+  origen_id: pe/res-sunarp/200-2001-sunarp-sn
+  destino_id: pe/ley/26887
+  tipo: REGLAMENTA
+  ancla_en: ninguna
+  nivel_confianza: verificado_humano
+  justificacion: La Primera Disposición Final del Reglamento del Registro de Sociedades (Res. Nº 200-2001-SUNARP-SN) establece que toda referencia a «la Ley» se entiende hecha a la Ley General de Sociedades (Ley Nº 26887).
+  alcance_declarado: inter_norma
 ---
 
 # Aristas promovidas

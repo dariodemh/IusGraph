@@ -24,7 +24,13 @@ from .models import (
     separar_notas_editoriales,
 )
 from .observaciones import LocalStore, chequear_confidencialidad, construir_observacion, inferir_target_tipo, validar_observacion
-from .proposals import proponer_antinomia, proponer_arista, proponer_articulo
+from .proposals import (
+    proponer_antinomia,
+    proponer_arista,
+    proponer_articulo,
+    proponer_jurisprudencia,
+    proponer_solicitud_norma,
+)
 from .revisiones import Revisiones, hash_archivo
 from .spij_ingest import slugify
 from .wiki import componer_pagina, construir_esqueleto, extraer_citas_literales, verificar_cita_literal
@@ -110,6 +116,139 @@ def articulo_preparar(db_path: Path, rev: Revisiones, **kw: Any) -> dict[str, An
         acciones=[{"tipo": "propuesta", "registro": reg}],
         cambios=[{"op": "crear_propuesta", "id": reg["proposal_id"], "entidad": {k: v for k, v in reg["entidad"].items() if k != "contenido_md"}}],
         puntos_de_revision=puntos, objetos=[kw["articulo_id"]],
+    )
+
+
+def articulos_preparar(
+    db_path: Path,
+    rev: Revisiones,
+    *,
+    articulos: list[dict[str, Any]],
+    norma: dict[str, Any] | None = None,
+    fuente_oficial: str | None = None,
+    propuesto_por: str = "agente-mcp",
+) -> dict[str, Any]:
+    """Prepara hasta 60 artículos (+ ficha norma opcional) en UNA sola revisión HITL y UN solo PR."""
+    from datetime import datetime, timezone
+    import uuid
+
+    if not articulos:
+        return {"aceptada": False, "errores": ["articulos no puede estar vacío."]}
+    if len(articulos) > 60:
+        return {"aceptada": False, "errores": [f"Máximo 60 artículos por lote (recibidos {len(articulos)})."]}
+
+    errores: list[str] = []
+    advertencias: list[str] = []
+    entidades: list[dict[str, Any]] = []
+    objetos: list[str] = []
+
+    for i, item in enumerate(articulos):
+        kw = dict(item)
+        kw.setdefault("propuesto_por", propuesto_por)
+        if fuente_oficial and not kw.get("fuente_oficial"):
+            kw["fuente_oficial"] = fuente_oficial
+        faltantes = [
+            k for k in ("articulo_id", "norma_id", "numero_articulo", "titulo_articulo", "vigente_desde", "contenido_md", "materias", "fuente_oficial")
+            if not kw.get(k)
+        ]
+        if faltantes:
+            errores.append(f"articulos[{i}]: faltan campos obligatorios {faltantes}.")
+            continue
+        res = proponer_articulo(db_path, rev.proposals_dir, persistir=False, **kw)
+        if not res.get("aceptada"):
+            for e in res.get("errores", []):
+                errores.append(f"articulos[{i}] ({kw.get('articulo_id')}): {e}")
+            continue
+        entidades.append(res["registro"]["entidad"])
+        objetos.append(kw["articulo_id"])
+        for adv in res.get("advertencias", []):
+            if adv not in advertencias:
+                advertencias.append(adv)
+
+    norma_ent: dict[str, Any] | None = None
+    if norma:
+        nid = str(norma.get("id") or norma.get("norma_id") or "").strip()
+        if not nid or not CANONICAL_ID_PATTERNS["norma"].match(nid):
+            errores.append(f"norma.id '{nid}' no cumple el patrón canónico.")
+        else:
+            norma_ent = dict(norma)
+            norma_ent["entity_type"] = "norma"
+            norma_ent["id"] = nid
+            norma_ent.pop("norma_id", None)
+            objetos.insert(0, nid)
+
+    if errores:
+        return {"aceptada": False, "errores": errores, "advertencias": advertencias[:10]}
+
+    normas_tocadas = sorted({e["norma_id"] for e in entidades})
+    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    proposal_id = f"prop-lote-articulos-{ts}-{uuid.uuid4().hex[:8]}"
+    registro = {
+        "proposal_id": proposal_id,
+        "tipo_propuesta": "lote_articulos",
+        "estado": "pendiente",
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "propuesto_por": propuesto_por,
+        "fuente_oficial": fuente_oficial or entidades[0].get("fuente_oficial", ""),
+        "normas": normas_tocadas,
+        "total_articulos": len(entidades),
+        "norma": norma_ent,
+        "articulos": entidades,
+        "advertencias": advertencias[:15],
+    }
+    puntos = [{"ref": normas_tocadas[0], "nivel_confianza": "llm",
+               "pregunta": f"Lote de {len(entidades)} artículos ({', '.join(normas_tocadas)}): ¿corresponden al texto oficial vigente sin recortes?"}]
+    for adv in advertencias[:4]:
+        puntos.append({"ref": normas_tocadas[0], "nivel_confianza": "parser", "pregunta": adv})
+
+    return rev.preparar(
+        proceso="lote_articulos",
+        resumen=f"Lote de {len(entidades)} artículos ({', '.join(normas_tocadas)}) en 1 propuesta.",
+        acciones=[{"tipo": "propuesta", "registro": registro}],
+        cambios=[{"op": "crear_lote_articulos", "id": proposal_id, "normas": normas_tocadas, "total_articulos": len(entidades),
+                  "articulos_ids": [e["id"] for e in entidades]}],
+        puntos_de_revision=puntos,
+        objetos=objetos,
+    )
+
+
+def jurisprudencia_preparar(db_path: Path, rev: Revisiones, **kw: Any) -> dict[str, Any]:
+    res = proponer_jurisprudencia(db_path, rev.proposals_dir, persistir=False, **kw)
+    if not res.get("aceptada"):
+        return res
+    reg = res["registro"]
+    puntos = [{"ref": kw["jurisprudencia_id"], "nivel_confianza": "llm",
+               "pregunta": f"Revisa la ratio decidendi y vinculación por linaje de {kw.get('expediente')} ({kw.get('organo')}): ¿refleja el criterio real del fallo?"}]
+    for adv in res.get("advertencias", [])[:4]:
+        puntos.append({"ref": kw["jurisprudencia_id"], "nivel_confianza": "parser", "pregunta": adv})
+    return rev.preparar(
+        proceso="jurisprudencia",
+        resumen=f"Jurisprudencia {kw.get('expediente')} ({kw.get('organo')}) -> {kw['jurisprudencia_id']}.",
+        acciones=[{"tipo": "propuesta", "registro": reg}],
+        cambios=[{"op": "crear_propuesta_jurisprudencia", "id": reg["proposal_id"],
+                  "entidad": {k: v for k, v in reg["entidad"].items() if k != "contenido_md"}}],
+        puntos_de_revision=puntos,
+        objetos=[kw["jurisprudencia_id"]],
+    )
+
+
+def solicitar_norma_spij(db_path: Path, rev: Revisiones, **kw: Any) -> dict[str, Any]:
+    res = proponer_solicitud_norma(db_path, rev.proposals_dir, persistir=False, **kw)
+    if not res.get("aceptada"):
+        return res
+    reg = res["registro"]
+    ent = reg["entidad"]
+    puntos = [{"ref": ent["norma_id"], "nivel_confianza": "parser",
+               "pregunta": f"Se consolidará {ent['norma_id']} completa desde SPIJ ({ent['spij_id']}) por el motor determinista local (sin copiar artículos por tokens). ¿Correcto el ID y vigencia ({ent['vigente_desde']})?"}]
+    for adv in res.get("advertencias", [])[:4]:
+        puntos.append({"ref": ent["norma_id"], "nivel_confianza": "parser", "pregunta": adv})
+    return rev.preparar(
+        proceso="solicitud_norma",
+        resumen=f"Solicitud de ingesta completa SPIJ {ent['spij_id']} -> {ent['norma_id']} ({ent['titulo']}).",
+        acciones=[{"tipo": "propuesta", "registro": reg}],
+        cambios=[{"op": "solicitar_norma_spij", "id": reg["proposal_id"], "entidad": ent}],
+        puntos_de_revision=puntos,
+        objetos=[ent["norma_id"]],
     )
 
 

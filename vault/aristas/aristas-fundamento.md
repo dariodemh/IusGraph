@@ -254,6 +254,16 @@ aristas:
   ancla_texto: expedida de conformidad con el Artículo 104 de la Constitución Política del Perú
   justificacion: Decreto legislativo dictado por delegación conforme al art. 104 de la Constitución (texto de 1993). Rango
     de ley.
+- id: arista/fund-res-sunarp-200-2001-ley-26887
+  origen_id: pe/res-sunarp/200-2001-sunarp-sn
+  destino_id: pe/ley/26887
+  tipo: SE_FUNDAMENTA_EN
+  via: desarrolla_mandato
+  nivel_confianza: verificado_humano
+  ancla_en: origen
+  ancla_texto: para adecuar sus disposiciones a la Ley General de Sociedades, Ley Nº 26887
+  justificacion: El Reglamento del Registro de Sociedades (Res. Nº 200-2001-SUNARP-SN) desarrolla en sede registral la Ley
+    General de Sociedades (Ley Nº 26887), dictado por SUNARP al amparo del art. 18 lit. b) de la Ley Nº 26366.
 ---
 
 

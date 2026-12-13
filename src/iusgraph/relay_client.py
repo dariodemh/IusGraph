@@ -20,6 +20,9 @@ from typing import Any, Callable
 
 DEFAULT_RELAY_URL = os.environ.get("IUSGRAPH_RELAY_URL", "https://mcp.iusgraph.dariomorales.com")
 PING_INTERVAL_SECONDS = 25.0
+WS_PING_INTERVAL = 20.0
+WS_PING_TIMEOUT = 20.0
+MAX_CONCURRENT_REQUESTS = 16
 
 
 def default_identity_path() -> Path:
@@ -145,7 +148,13 @@ async def _relay_loop(
     while not (stop_event and stop_event.is_set()):
         emit("conectando" if attempt == 0 else "reconectando")
         try:
-            async with websockets.connect(ws_url, ping_interval=None, max_size=4 * 1024 * 1024) as ws:
+            async with websockets.connect(
+                ws_url,
+                ping_interval=WS_PING_INTERVAL,
+                ping_timeout=WS_PING_TIMEOUT,
+                close_timeout=10,
+                max_size=8 * 1024 * 1024,
+            ) as ws:
                 await ws.send(
                     json.dumps(
                         {
@@ -157,6 +166,7 @@ async def _relay_loop(
                 )
 
                 ping_task: asyncio.Task[None] | None = None
+                sem = asyncio.Semaphore(MAX_CONCURRENT_REQUESTS)
 
                 async def pinger() -> None:
                     while True:
@@ -164,24 +174,28 @@ async def _relay_loop(
                         await ws.send(json.dumps({"type": "ping"}))
 
                 async def handle_request(msg: dict[str, Any]) -> None:
-                    result = await asyncio.to_thread(
-                        _forward_local_http,
-                        local_mcp_url,
-                        str(msg.get("method") or "POST"),
-                        dict(msg.get("headers") or {}),
-                        msg.get("body"),
-                    )
-                    await ws.send(
-                        json.dumps(
-                            {
-                                "type": "http_response",
-                                "reqId": msg.get("reqId"),
-                                "status": result["status"],
-                                "headers": result["headers"],
-                                "body": result["body"],
-                            }
+                    async with sem:
+                        result = await asyncio.to_thread(
+                            _forward_local_http,
+                            local_mcp_url,
+                            str(msg.get("method") or "POST"),
+                            dict(msg.get("headers") or {}),
+                            msg.get("body"),
                         )
-                    )
+                        try:
+                            await ws.send(
+                                json.dumps(
+                                    {
+                                        "type": "http_response",
+                                        "reqId": msg.get("reqId"),
+                                        "status": result["status"],
+                                        "headers": result["headers"],
+                                        "body": result["body"],
+                                    }
+                                )
+                            )
+                        except Exception:
+                            return
 
                 try:
                     async for raw in ws:

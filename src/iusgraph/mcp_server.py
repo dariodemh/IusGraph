@@ -973,11 +973,76 @@ def create_mcp_server(
         linaje_id: str | None = None,
         origen_texto: str = "agente_mcp",
     ) -> dict[str, Any]:
-        """Propone un artículo o una nueva versión bitemporal con el texto oficial traído por ti (p. ej. del SPIJ MCP: origen_texto='spij_mcp', id_fuente='H…'). Copia el texto SIN modificarlo. Indica linaje_id si es una renumeración (p. ej. TUO). Queda con requiere_cotejo hasta verificación. Requiere confirmar_revision."""
+        """Propone UN artículo o versión bitemporal. Para 2+ artículos usa `articulos_preparar` (en lote, 1 sola revisión y 1 solo PR). Para una norma peruana completa del SPIJ usa `solicitar_norma_spij` (sin copiar artículos por tokens). Requiere confirmar_revision."""
         return herramientas.articulo_preparar(
             db_path, rev, articulo_id=articulo_id, norma_id=norma_id, numero_articulo=numero_articulo, titulo_articulo=titulo_articulo,
             vigente_desde=vigente_desde, contenido_md=contenido_md, materias=materias, fuente_oficial=fuente_oficial, propuesto_por=propuesto_por,
             vigente_hasta=vigente_hasta, estado=estado, id_fuente=id_fuente, justificacion=justificacion, linaje_id=linaje_id, origen_texto=origen_texto)
+
+    @mcp.tool()
+    def articulos_preparar(
+        articulos: list[dict[str, Any]],
+        norma: dict[str, Any] | None = None,
+        fuente_oficial: str | None = None,
+        propuesto_por: str = "agente-mcp",
+    ) -> dict[str, Any]:
+        """RECOMENDADO para 2 a 60 artículos (y opcionalmente su ficha `norma`): valida todo el lote y crea UNA sola revisión HITL que se envía como UN solo PR (evita saturar el conector y GitHub). Cada elemento de `articulos` acepta los mismos campos que `articulo_preparar`. Si es una norma peruana completa del SPIJ, prefiere `solicitar_norma_spij`."""
+        return herramientas.articulos_preparar(
+            db_path, rev, articulos=articulos, norma=norma, fuente_oficial=fuente_oficial, propuesto_por=propuesto_por
+        )
+
+    @mcp.tool()
+    def solicitar_norma_spij(
+        norma_id: str,
+        titulo: str,
+        tipo_dispositivo: str,
+        spij_id: str,
+        vigente_desde: str,
+        materias: list[str],
+        fuente_oficial: str = "SPIJ",
+        tuo_de: str | None = None,
+        marcador_cuerpo: str | None = None,
+        justificacion: str = "",
+        propuesto_por: str = "agente-mcp",
+    ) -> dict[str, Any]:
+        """RECOMENDADO para incorporar una norma peruana completa desde el SPIJ sin copiar decenas de artículos en el chat: envía solo el `spij_id` ('H…') y metadatos en 1 revisión ligera; el motor determinista local la consolida completa con todas sus versiones. Requiere confirmar_revision."""
+        return herramientas.solicitar_norma_spij(
+            db_path, rev, norma_id=norma_id, titulo=titulo, tipo_dispositivo=tipo_dispositivo, spij_id=spij_id,
+            vigente_desde=vigente_desde, materias=materias, fuente_oficial=fuente_oficial, tuo_de=tuo_de,
+            marcador_cuerpo=marcador_cuerpo, justificacion=justificacion, propuesto_por=propuesto_por,
+        )
+
+    @mcp.tool()
+    def jurisprudencia_preparar(
+        jurisprudencia_id: str,
+        organo: str,
+        expediente: str,
+        fecha_resolucion: str,
+        materias: list[str],
+        ratio_decidendi_resumen: str,
+        contenido_md: str,
+        fuente_oficial: str,
+        organo_codigo: str | None = None,
+        tipo_pronunciamiento: str = "sentencia",
+        fuerza_vinculante: str = "criterio_relevante",
+        es_precedente_vinculante: bool = False,
+        doctrina_jurisprudencial: bool = False,
+        efecto: str = "INTERPRETA",
+        articulos_vinculados: list[str] | None = None,
+        citas_articulos: list[dict[str, Any]] | None = None,
+        id_fuente: str | None = None,
+        propuesto_por: str = "agente-mcp",
+    ) -> dict[str, Any]:
+        """Propone una sentencia o resolución jurisprudencial vinculada por linaje (`citas_articulos`) y/o `articulos_vinculados`. Valida que no haya anacronismos contra la fecha de resolución. Requiere confirmar_revision."""
+        return herramientas.jurisprudencia_preparar(
+            db_path, rev, jurisprudencia_id=jurisprudencia_id, organo=organo, expediente=expediente,
+            fecha_resolucion=fecha_resolucion, materias=materias, ratio_decidendi_resumen=ratio_decidendi_resumen,
+            contenido_md=contenido_md, fuente_oficial=fuente_oficial, organo_codigo=organo_codigo,
+            tipo_pronunciamiento=tipo_pronunciamiento, fuerza_vinculante=fuerza_vinculante,
+            es_precedente_vinculante=es_precedente_vinculante, doctrina_jurisprudencial=doctrina_jurisprudencial,
+            efecto=efecto, articulos_vinculados=articulos_vinculados, citas_articulos=citas_articulos,
+            id_fuente=id_fuente, propuesto_por=propuesto_por,
+        )
 
     @mcp.tool()
     def arista_preparar(
@@ -1043,7 +1108,7 @@ def create_mcp_server(
         return herramientas.observacion_publicar_preparar(db_path, rev, obs_id=obs_id)
 
     @mcp.tool()
-    def confirmar_revision(
+    async def confirmar_revision(
         revision_id: str,
         decision: str,
         respuesta_observaciones: str,
@@ -1051,9 +1116,35 @@ def create_mcp_server(
         cambios_solicitados: str | None = None,
         revisor: str | None = None,
     ) -> dict[str, Any]:
-        """Confirma una revisión preparada. decision: aprobar | aprobar_con_cambios | rechazar | diferir. respuesta_observaciones (OBLIGATORIO, tras preguntar al usuario): con_observaciones | sin_observaciones | diferido. observaciones=[{target_id, tipo, texto_usuario, visibilidad?, fragmento?, accion_solicitada?}] con las palabras literales del usuario. Fuera del repositorio (app de escritorio, servidor global) aprobar no escribe en disco: los cambios se envían como propuesta (pull request) y entran a la base cuando el mantenedor la aprueba; díselo al usuario con el enlace de `propuesta_enviada`."""
-        return rev.confirmar(revision_id, decision, respuesta_observaciones, observaciones=observaciones,
-                             cambios_solicitados=cambios_solicitados, revisor=revisor)
+        """Confirma UNA revisión preparada. Si hay 2+ revisiones pendientes, usa SIEMPRE `confirmar_revisiones` para agruparlas en 1 solo pull request y evitar desconexiones."""
+        import anyio
+
+        return await anyio.to_thread.run_sync(
+            lambda: rev.confirmar(
+                revision_id, decision, respuesta_observaciones, observaciones=observaciones,
+                cambios_solicitados=cambios_solicitados, revisor=revisor,
+            )
+        )
+
+    @mcp.tool()
+    async def confirmar_revisiones(
+        revision_ids: list[str] | None = None,
+        decision: str = "aprobar",
+        respuesta_observaciones: str = "sin_observaciones",
+        observaciones: list[dict[str, Any]] | None = None,
+        cambios_solicitados: str | None = None,
+        revisor: str | None = None,
+        todas: bool = False,
+    ) -> dict[str, Any]:
+        """RECOMENDADO cuando hay varias revisiones pendientes: confirma todas juntas (pasa `revision_ids=[...]` o `todas=True`) y las envía en UN SOLO pull request agrupado en GitHub, evitando timeouts y desconexiones del conector."""
+        import anyio
+
+        return await anyio.to_thread.run_sync(
+            lambda: rev.confirmar_lote(
+                revision_ids, decision, respuesta_observaciones, observaciones=observaciones,
+                cambios_solicitados=cambios_solicitados, revisor=revisor, todas=todas,
+            )
+        )
 
     # ------------------------------------------------------------------ alias deprecados (v0.2) -> ahora pasan por HITL
     @mcp.tool()
