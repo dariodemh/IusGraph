@@ -1,0 +1,29 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261214T221956Z-1122e70c",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-14T22:19:56.743736+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Incorporar el Decreto Supremo Nº 008-2025-JUS (SPIJ H1404332, publicado el 2025-05-13), que incorpora como sujetos obligados a informar a la UIF-Perú a las Sociedades Gestoras de Fondos de Inversión de Oferta Privada no supervisadas por la SMV y a las Empresas de Factoring no comprendidas en la Ley Nº 26702.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/ds/008-2025-jus",
+    "folder": "pe-ds-008-2025-jus",
+    "norma_id": "pe/ds/008-2025-jus",
+    "jurisdiccion": "pe",
+    "titulo": "Decreto Supremo Nº 008-2025-JUS — Incorporación de Sociedades Gestoras de Fondos de Inversión de Oferta Privada y Empresas de Factoring no supervisadas como sujetos obligados ante la UIF-Perú",
+    "tipo_dispositivo": "DECRETO_SUPREMO",
+    "rango_jerarquico": 3,
+    "spij_id": "H1404332",
+    "vigente_desde": "2025-05-14",
+    "materias": [
+      "materia/financiero/lavado-activos",
+      "materia/mercado-valores",
+      "materia/financiero/sistema-financiero"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": "DECRETA:"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261214T221956Z-469d2020",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-14T22:19:56.825188+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Incorporar las Normas comunes a las entidades que requieren autorización de organización y funcionamiento de la SMV (Resolución SMV Nº 039-2016-SMV-01, SPIJ H1169920, vigente desde 2017-01-01, aplicable a SAF, SAFI y cuyo Anexo B de impedimentos aplica expresamente a las SAPFPF de crowdfunding).",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/res-smv/039-2016-smv-01",
+    "folder": "pe-res-smv-039-2016-smv-01",
+    "norma_id": "pe/res-smv/039-2016-smv-01",
+    "jurisdiccion": "pe",
+    "titulo": "Normas comunes a las entidades que requieren autorización de organización y funcionamiento de la SMV (Resolución SMV Nº 039-2016-SMV-01)",
+    "tipo_dispositivo": "RESOLUCION_SMV",
+    "rango_jerarquico": 5,
+    "spij_id": "H1169920",
+    "vigente_desde": "2017-01-01",
+    "materias": [
+      "materia/mercado-valores",
+      "materia/financiero/sistema-financiero"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": "CAPÍTULO I"
+  }
+}

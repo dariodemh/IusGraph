@@ -1,0 +1,28 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261214T221955Z-a97b0879",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-14T22:19:55.468331+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Incorporar el Reglamento de Fondos de Inversión y sus Sociedades Administradoras (Resolución SMV Nº 029-2014-SMV-01, SPIJ H1117744, vigente desde 2015-01-01 y consolidado hasta la Res. SMV Nº 011-2026-SMV/01), que desarrolla el régimen de las SAFI, fondos de oferta pública y Título XI sobre fondos de oferta privada.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/res-smv/029-2014-smv-01",
+    "folder": "pe-res-smv-029-2014-smv-01",
+    "norma_id": "pe/res-smv/029-2014-smv-01",
+    "jurisdiccion": "pe",
+    "titulo": "Reglamento de Fondos de Inversión y sus Sociedades Administradoras (Resolución SMV Nº 029-2014-SMV-01)",
+    "tipo_dispositivo": "RESOLUCION_SMV",
+    "rango_jerarquico": 5,
+    "spij_id": "H1117744",
+    "vigente_desde": "2015-01-01",
+    "materias": [
+      "materia/mercado-valores",
+      "materia/financiero/sistema-financiero"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": "REGLAMENTO DE FONDOS DE INVERSIÓN Y SUS SOCIEDADES ADMINISTRADORAS"
+  }
+}
