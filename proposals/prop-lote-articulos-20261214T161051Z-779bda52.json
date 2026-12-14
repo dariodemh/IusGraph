@@ -1,0 +1,50 @@
+{
+  "proposal_id": "prop-lote-articulos-20261214T161051Z-779bda52",
+  "tipo_propuesta": "lote_articulos",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-14T16:10:51.914517+00:00",
+  "propuesto_por": "agente-mcp (Claude) a pedido de Fabrizio",
+  "fuente_oficial": "SPIJ - MINJUS. Decreto Legislativo N° 1351, Decreto Legislativo que modifica el Código Penal a fin de fortalecer la seguridad ciudadana, publicado el 07.01.2017. https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H1171670",
+  "normas": [
+    "pe/dl/1351"
+  ],
+  "total_articulos": 1,
+  "norma": {
+    "fecha_publicacion": "2017-01-07",
+    "id": "pe/dl/1351",
+    "jurisdiccion": "pe",
+    "rango_jerarquico": 2,
+    "tipo_dispositivo": "DECRETO_LEGISLATIVO",
+    "titulo": "Decreto Legislativo que modifica el Código Penal a fin de fortalecer la seguridad ciudadana (Decreto Legislativo N° 1351)",
+    "entity_type": "norma"
+  },
+  "articulos": [
+    {
+      "entity_type": "articulo",
+      "id": "pe/dl/1351/art/dcf-unica@2017-01-08",
+      "jurisdiccion": "pe",
+      "norma_id": "pe/dl/1351",
+      "numero_articulo": "Única Disposición Complementaria Final",
+      "titulo_articulo": "Exención de responsabilidad penal",
+      "vigente_desde": "2017-01-08",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "derecho penal",
+        "minería ilegal",
+        "formalización minera"
+      ],
+      "linaje_id": "pe/dl/1351/art/dcf-unica",
+      "origen_texto": "spij_mcp",
+      "hash_contenido": "sha256:b35b2ed7742ab9d48d3cc752a0e7b46125118cf2af0983a1056323e98973a701",
+      "requiere_cotejo": true,
+      "contenido_md": "DISPOSICION COMPLEMENTARIA FINAL\n\nÚnica.- Exención de responsabilidad penal\n\nEstán exentos de responsabilidad penal por la comisión del delito de minería ilegal establecido en el artículo 307-A, quienes se encuentren en los siguientes supuestos:\n\na. El sujeto de formalización minera que no logra la autorización final de inicio o reinicio de operaciones mineras por culpa inexcusable o negligente del funcionario a cargo del proceso de formalización.\n\nb. El agente de los delitos de minería ilegal, que se inserte al Registro Integral de Formalización Minera, dentro del plazo establecido en el numeral 4.2 del artículo 4 del Decreto Legislativo N° 1293."
+    }
+  ],
+  "advertencias": [
+    "La norma padre 'pe/dl/1351' aún no existe en la base compilada (requerirá alta previa o conjunta).",
+    "La materia 'derecho penal' no existe aún en el grafo.",
+    "La materia 'minería ilegal' no existe aún en el grafo.",
+    "La materia 'formalización minera' no existe aún en el grafo."
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "proposal_id": "prop-articulo-20261214T161051Z-90e8dcc4",
+  "tipo_propuesta": "articulo",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-14T16:10:51.681456+00:00",
+  "propuesto_por": "agente-mcp (Claude) a pedido de Fabrizio",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "SPIJ - MINJUS. Código Penal (D. Leg. N° 635), texto consolidado. https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H1373649",
+  "id_fuente": "H1373649",
+  "justificacion": "VERSIÓN HISTÓRICA. Cierra el linaje pe/dl/635/art/307-f antes de su sustitución. Artículo incorporado por el Artículo Primero del D. Leg. N° 1102 (publicado 29.02.2012), que entró en vigencia a los quince días de su publicación. El Artículo 3 del D. Leg. N° 1695 (publicado 20.01.2026) sustituyó íntegramente el contenido del numeral 307-F, que pasó a tipificar el tráfico ilícito de recursos minerales provenientes de la minería ilegal; el contenido de Inhabilitación fue reubicado en el nuevo artículo 307-G (Artículo 4 del mismo D. Leg. 1695). Complementa la propuesta prop-lote-articulos-20261214T155505Z-7dba3dec (PR 73), que ingresó la versión vigente pe/dl/635/art/307-f@2026-01-21. PUNTO A VERIFICAR POR EL MANTENEDOR: (i) el cómputo exacto de los quince días de vacatio del D. Leg. 1102 para fijar vigente_desde; (ii) el valor de `estado` adecuado para una versión sustituida, si el vocabulario del grafo usa otro término.",
+  "advertencias": [
+    "La norma padre 'pe/dl/635' aún no existe en la base compilada (requerirá alta previa o conjunta).",
+    "La materia 'derecho penal' no existe aún en el grafo.",
+    "La materia 'delitos ambientales' no existe aún en el grafo.",
+    "La materia 'minería ilegal' no existe aún en el grafo."
+  ],
+  "entidad": {
+    "entity_type": "articulo",
+    "id": "pe/dl/635/art/307-f@2012-03-15",
+    "jurisdiccion": "pe",
+    "norma_id": "pe/dl/635",
+    "numero_articulo": "307-F",
+    "titulo_articulo": "Inhabilitación",
+    "vigente_desde": "2012-03-15",
+    "vigente_hasta": "2026-01-20",
+    "estado": "SUSTITUIDO",
+    "materias": [
+      "derecho penal",
+      "delitos ambientales",
+      "minería ilegal"
+    ],
+    "linaje_id": "pe/dl/635/art/307-f",
+    "origen_texto": "spij_mcp",
+    "hash_contenido": "sha256:4d15fc03f9f1e92c00bf0a102cd29ca88e04b01972e101071cf52829c491aa71",
+    "requiere_cotejo": true,
+    "contenido_md": "Artículo 307-F.- Inhabilitación\n\nEl agente de los delitos previstos en los artículos 307-A, 307-B, 307-C, 307-D y 307-E, será además sancionado, de conformidad con el artículo 36, inciso 4, con la pena de inhabilitación para obtener, a nombre propio o a través de terceros, concesiones mineras, de labor general, de beneficio o transporte de minerales metálicos o no metálicos, así como para su comercialización, por un periodo igual al de la pena principal."
+  }
+}
