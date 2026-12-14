@@ -149,7 +149,7 @@ def validate_vault_data(data: VaultData) -> list[str]:
         v_hasta = _safe_parse_date(n.get("vigente_hasta"), f"Norma {nid}", "vigente_hasta", errors)
         if v_desde and v_hasta and v_desde > v_hasta:
             errors.append(f"Norma {nid}: vigente_desde ({v_desde}) > vigente_hasta ({v_hasta}).")
-        for mat in n.get("materias", []):
+        for mat in (n.get("materias") or []):
             if mat not in materia_ids:
                 errors.append(f"Norma {nid}: materia inexistente '{mat}'.")
 

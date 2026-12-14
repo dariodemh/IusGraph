@@ -90,7 +90,7 @@ def query_buscar_por_materia(
         n
         for (raw,) in cur.execute("SELECT payload_json FROM normas").fetchall()
         for n in [json.loads(raw)]
-        if (set(n.get("materias", [])) & target_materias)
+        if (set((n.get("materias") or [])) & target_materias)
         and _matches_jur(n)
         and is_active_at_date(n.get("vigente_desde"), n.get("vigente_hasta"), fecha)
     ]
@@ -616,7 +616,7 @@ def query_comparar_jurisdicciones(
 
     for (raw,) in cur.execute("SELECT payload_json FROM normas").fetchall():
         n = json.loads(raw)
-        if not (set(n.get("materias", [])) & target_materias):
+        if not (set((n.get("materias") or [])) & target_materias):
             continue
         if not is_active_at_date(n.get("vigente_desde"), n.get("vigente_hasta"), fecha):
             continue
