@@ -1,0 +1,27 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261214T210342Z-04006835",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-14T21:03:42.549490+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Incorporar el Reglamento de Registro Nacional de Cooperativas de Ahorro y Crédito No Autorizadas a Captar Recursos del Público y de las Centrales (Resolución SBS Nº 4977-2018, consolidado con la Resolución SBS Nº 2157-2020), que establece los requisitos, impedimentos y procedimiento de inscripción y verificación in situ de las COOPAC.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/res-sbs/4977-2018",
+    "folder": "pe-res-sbs-4977-2018",
+    "norma_id": "pe/res-sbs/4977-2018",
+    "jurisdiccion": "pe",
+    "titulo": "Reglamento de Registro Nacional de Cooperativas de Ahorro y Crédito No Autorizadas a Captar Recursos del Público y de las Centrales (Resolución SBS Nº 4977-2018)",
+    "tipo_dispositivo": "RESOLUCION_SBS",
+    "rango_jerarquico": 5,
+    "spij_id": "H1223849",
+    "vigente_desde": "2019-01-01",
+    "materias": [
+      "materia/financiero/sistema-financiero"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": "CAPITULO I"
+  }
+}

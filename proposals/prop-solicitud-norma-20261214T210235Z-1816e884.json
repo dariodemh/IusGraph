@@ -1,0 +1,27 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261214T210235Z-1816e884",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-14T21:02:35.674642+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Incorporar el nuevo Texto Único Ordenado de la Ley General de Cooperativas (D.S. Nº 001-2026-PRODUCE, publicado 2026-01-24, que deroga el D.S. Nº 074-90-TR e incorpora las reformas de las Leyes Nº 31725 y Nº 32221, incluyendo la aprobación previa del estatuto COOPAC por la SBS en el art. 4.3).",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/ds/001-2026-produce",
+    "folder": "pe-ds-001-2026-produce",
+    "norma_id": "pe/ds/001-2026-produce",
+    "jurisdiccion": "pe",
+    "titulo": "Texto Único Ordenado de la Ley General de Cooperativas (Decreto Supremo Nº 001-2026-PRODUCE)",
+    "tipo_dispositivo": "DECRETO_SUPREMO",
+    "rango_jerarquico": 3,
+    "spij_id": "H1429143",
+    "vigente_desde": "2026-01-25",
+    "materias": [
+      "materia/financiero/sistema-financiero"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": "TEXTO ÚNICO ORDENADO DE LA LEY GENERAL DE COOPERATIVAS"
+  }
+}

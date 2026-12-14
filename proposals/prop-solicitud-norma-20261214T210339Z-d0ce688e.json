@@ -1,0 +1,27 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261214T210339Z-d0ce688e",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-14T21:03:39.500594+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Incorporar el Reglamento General de las Cooperativas de Ahorro y Crédito No Autorizadas a Captar Recursos del Público (Resolución SBS Nº 0480-2019, consolidado en SPIJ hasta la Resolución SBS Nº 02903-2026 del 11/12/2026), que regula la constitución, aprobación previa del estatuto, FSDC, gobierno corporativo y esquema modular COOPAC.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/res-sbs/0480-2019",
+    "folder": "pe-res-sbs-0480-2019",
+    "norma_id": "pe/res-sbs/0480-2019",
+    "jurisdiccion": "pe",
+    "titulo": "Reglamento General de las Cooperativas de Ahorro y Crédito No Autorizadas a Captar Recursos del Público (Resolución SBS Nº 0480-2019)",
+    "tipo_dispositivo": "RESOLUCION_SBS",
+    "rango_jerarquico": 5,
+    "spij_id": "H1228100",
+    "vigente_desde": "2019-02-08",
+    "materias": [
+      "materia/financiero/sistema-financiero"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": "CAPÍTULO I"
+  }
+}

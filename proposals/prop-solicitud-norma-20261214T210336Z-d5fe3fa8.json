@@ -1,0 +1,27 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261214T210336Z-d5fe3fa8",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-14T21:03:36.033286+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Incorporar el Reglamento de Autorización de Empresas y Representantes de los Sistemas Financiero y de Seguros y Empresas de Servicios Complementarios y Conexos del Sistema Financiero (Resolución SBS Nº 00211-2021, consolidado en SPIJ con la reforma de la Resolución SBS Nº 02133-2026 del 27/08/2026 que introduce las modalidades estándar, empresas no captadoras y especial y la etapa de precalificación).",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/res-sbs/211-2021",
+    "folder": "pe-res-sbs-211-2021",
+    "norma_id": "pe/res-sbs/211-2021",
+    "jurisdiccion": "pe",
+    "titulo": "Reglamento de Autorización de Empresas y Representantes de los Sistemas Financiero y de Seguros y Empresas de Servicios Complementarios y Conexos del Sistema Financiero (Resolución SBS Nº 00211-2021)",
+    "tipo_dispositivo": "RESOLUCION_SBS",
+    "rango_jerarquico": 5,
+    "spij_id": "H1275511",
+    "vigente_desde": "2021-02-01",
+    "materias": [
+      "materia/financiero/sistema-financiero"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": "CAPÍTULO I"
+  }
+}
