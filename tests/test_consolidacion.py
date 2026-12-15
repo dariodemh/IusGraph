@@ -319,3 +319,22 @@ def test_disposiciones_complementarias_no_se_pegan_al_ultimo_articulo():
     assert arts["dcf-12"].titulo == "Vigencia"
     assert "Fuentes de financiamiento del INDECOPI" in arts["dcm-1"].versiones[0].texto
     assert "Mando se publique" not in arts["dcd-u"].versiones[0].texto
+
+
+def test_renglon_partido_con_comilla_de_cierre_no_se_recorta_como_sumilla():
+    """Regresión DS 002-2019-JUS art. 27: '...para la persona\\njurídica”' no debe perder 'jurídica'."""
+    t = """
+ Artículo 27.- Enfoque participativo
+ Texto original de prueba para la persona jurídica. (*)
+
+ (*) Artículo modificado por el Artículo 3 del Decreto Supremo Nº 002-2025-JUS [H1397680], publicado el 25 febrero 2025, cuyo texto es el siguiente:
+ “Artículo 27.- Enfoque participativo
+ En la implementación del modelo de prevención debe fortalecerse la importancia y necesidad del modelo de prevención para la persona
+ jurídica”
+ Artículo 28.- Obligatoriedad y aplicación general
+ Una vez adoptado el modelo de prevención su cumplimiento es obligatorio.
+"""
+    arts = _idx(t, "2019-01-10")
+    v = arts["27"].versiones[-1]
+    assert v.texto.endswith("para la persona jurídica")
+    assert arts["28"].titulo == "Obligatoriedad y aplicación general"

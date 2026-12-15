@@ -298,9 +298,14 @@ def _separar_sumilla_siguiente(cuerpo: list[str]) -> tuple[list[str], str]:
         cuerpo = cuerpo[:-1]
     if not cuerpo:
         return cuerpo, ""
-    ult = cuerpo[-1].strip().strip("\"“”«»").strip()
+    raw_ult = cuerpo[-1].strip()
+    # Si cierra una cita modificatoria ("...persona jurídica”"), pertenece al cuerpo del artículo, no a la sumilla siguiente.
+    if _CIERRE_COMILLA_RE.search(raw_ult):
+        return cuerpo, ""
+    ult = raw_ult.strip("\"“”«»").strip()
     if (
         ult
+        and ult[:1].isupper()
         and len(ult) <= 100
         and not NOTA_RE.match(ult)
         and not _es_mayusculas(ult)

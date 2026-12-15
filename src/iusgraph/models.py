@@ -276,14 +276,14 @@ def linaje_de(articulo: dict[str, Any]) -> str | None:
 
 
 _EDITORIAL_LINE_RE = re.compile(
-    r"^\s*(?:\(\*+\)|CONCORDANCIAS?\b|\*\(.*\)\*\s*$|\(Incluye además:|"
+    r"^\s*(?:\(\*+\)|CONCORDANCIAS?\s*(?::|$)|\*\(.*\)\*\s*$|\(Incluye además:|"
     r"\(\d+\)\s+(?:De\s+conformidad|Art[íi]culo|Modificad|Sustituid|Derogad|Incorporad|Texto|Numeral|Inciso|P[áa]rrafo|Literal|Fe\s+de\s+Erratas))",
     re.IGNORECASE,
 )
 _EDITORIAL_INLINE_RE = re.compile(
     r"\((?:Texto\s+seg[úu]n|Actualmente,|\*+\)|Art[íi]culo\s+(?:modificado|sustituido|incorporado|derogado)|"
     r"(?:Modificado|Sustituido|Incorporado|Derogado|Adicionado)\s+(?:por|seg[úu]n))[^()]*(?:\([^()]*\)[^()]*)*\)"
-    r"|\s*CONCORDANCIAS?\b.*$|\(\*+\)",
+    r"|\s*CONCORDANCIAS?\s*:.*$|\(\*+\)",
     re.IGNORECASE | re.MULTILINE,
 )
 

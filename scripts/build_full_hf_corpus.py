@@ -463,12 +463,21 @@ def _auditar_curado(norm_dir: Path, norma_id: str, art, versiones: list, auditor
             continue
         if fm.get("vigente_hasta") or str(fm.get("estado", "")).upper() != "VIGENTE":
             continue
-        ratio = difflib.SequenceMatcher(None, _norm(body), _norm(actual.texto), autojunk=False).ratio()
+        cur_norm = _norm(body)
+        act_norm = _norm(actual.texto)
+        ratio = difflib.SequenceMatcher(None, cur_norm, act_norm, autojunk=False).ratio()
+        faltan_chars = len(act_norm) - len(cur_norm)
+        corte_brusco = bool(cur_norm) and cur_norm[-1] not in ".:;)\"»'?!”]*" and act_norm[-1:] in ".:;)\"»'?!”]"
         problema = None
         if actual.estado == "DEROGADO":
             problema = f"derogado desde {(actual.hasta + timedelta(days=1)).isoformat() if actual.hasta else '?'}"
         elif ratio < 0.85:
             problema = f"texto distinto al vigente consolidado (similitud {ratio:.2f}); versión vigente desde {actual.desde}"
+        elif (faltan_chars > 80 and len(cur_norm) < len(act_norm) * 0.93) or (corte_brusco and faltan_chars > 20):
+            problema = (
+                f"posible texto truncado ({len(cur_norm)} vs {len(act_norm)} chars, similitud {ratio:.2f}); "
+                f"versión vigente desde {actual.desde}"
+            )
         elif str(fm.get("vigente_desde")) < actual.desde.isoformat() and ratio < 0.98:
             problema = f"versión vigente posterior ({actual.desde}, {actual.origen})"
         if problema:

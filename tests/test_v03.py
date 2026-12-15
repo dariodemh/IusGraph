@@ -280,4 +280,29 @@ def test_tuo_conserva_el_rango_de_la_norma_que_ordena_y_niveles():
     assert "pe/ds/111-2024-pcm" not in "\n".join(validate_vault_data(_vd(normas=[dl, tuo])))
     assert nivel_normativo(tuo) == "LEGAL"
     assert nivel_normativo({"id": "can/decision/486", "tipo_dispositivo": "DECISION_CAN", "rango_jerarquico": 1}) == "SUPRANACIONAL"
-    assert nivel_normativo({"id": "pe/res-sbs/789-2018", "rango_jerarquico": 5}) == "ADMINISTRATIVO"
+    assert nivel_normativo({"id": "pe/res-sbs/789-2018", "tipo_dispositivo": "RESOLUCION_SBS", "rango_jerarquico": 5}) == "ADMINISTRATIVO"
+
+
+def test_listar_normas_reporta_inventario_y_detecta_truncamientos(entorno):
+    from iusgraph.mcp_server import INSTRUCCIONES_SERVIDOR, query_listar_normas, _parece_truncado
+    from iusgraph.models import separar_notas_editoriales
+
+    res = query_listar_normas(entorno["db"])
+    assert res["resumen"]["total_normas"] >= 1
+    assert res["resumen"]["total_articulos"] >= 1
+    assert all("articulos_total" in n and "articulos_vigentes" in n for n in res["normas"])
+    assert _parece_truncado("El tratamiento de datos personales solo puede ser efectuado por las")
+    assert not _parece_truncado("El tratamiento de datos personales solo puede ser efectuado por las entidades públicas competentes.")
+    assert "listar_normas" in INSTRUCCIONES_SERVIDOR and "Pull Request" in INSTRUCCIONES_SERVIDOR
+
+    # Regresión: "en concordancia con..." dentro de la prosa normativa NO debe cortarse como nota editorial
+    norm, notas = separar_notas_editoriales(
+        "El Estado promueve la integración en concordancia con la política exterior.\nCONCORDANCIAS: D.S. Nº 001-2020"
+    )
+    assert norm == "El Estado promueve la integración en concordancia con la política exterior."
+    assert notas == ["CONCORDANCIAS: D.S. Nº 001-2020"]
+
+    # Lectura en lote por norma (ahorra cuota de llamadas MCP)
+    sub = consultas.subgrafo_norma(entorno["db"], "pe/ley/29733", articulos=["13"], incluir_texto=True)
+    assert len(sub["articulos"]) == 1
+    assert "13.9 La comercialización" in sub["articulos"][0]["texto"]

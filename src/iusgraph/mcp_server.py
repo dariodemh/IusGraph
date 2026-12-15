@@ -19,13 +19,8 @@ except ImportError:  # pragma: no cover - mcp 1.x o sin la dependencia opcional
 
 from .bill_evaluator import evaluate_bill
 from .fundamentos import cadena_de_fundamento
-from .models import infer_jurisdiccion, is_active_at_date, nivel_normativo, resolver_antinomia_heuristica
-from .proposals import (
-    listar_propuestas as _listar_propuestas,
-    proponer_antinomia as _proponer_antinomia,
-    proponer_arista as _proponer_arista,
-    proponer_articulo as _proponer_articulo,
-)
+from .models import infer_jurisdiccion, is_active_at_date, nivel_normativo, resolver_antinomia_heuristica, separar_notas_editoriales
+from .proposals import listar_propuestas as _listar_propuestas
 
 
 def _expand_materia_ids(cur: sqlite3.Cursor, materia_id: str, incluir_submaterias: bool = True) -> set[str]:
@@ -672,18 +667,128 @@ def query_comparar_jurisdicciones(
     }
 
 
-INSTRUCCIONES_SERVIDOR = """IusGraph: grafo jurídico bitemporal (PE, CO, CL, MILA). Reglas de uso:
-1. Lectura libre: consultar_concepto, obtener_contexto_articulo (trae excepciones, definiciones, modulaciones y remisiones del
-   artículo), buscar_texto, buscar_por_materia, obtener_subgrafo_norma, detectar_vacios, tareas_para_agente, wiki_obtener.
-2. Cita SIEMPRE la versión vigente (IDs `…/art/<n>@<fecha>`). Si una respuesta trae `advertencias` de vigencia, dilas.
-   Para normas peruanas, verifica vigencia con el SPIJ MCP (buscar_normas por número) cuando la auditoría esté vencida.
-   Para Colombia, consulta el texto vigente en vivo con buscar_norma_externa / obtener_norma_externa (pais="co" o "cl"; Chile requiere la API-KEY personal del usuario de la BCN: pásala en bcn_api_key si el usuario la dio).
-3. Lo que el parser no resuelve es TU trabajo: pide `tareas_para_agente` y entrega el resultado con las tools *_preparar.
-4. Escritura SIEMPRE en dos pasos: *_preparar -> muestra al usuario el resumen y `puntos_de_revision`, PREGÚNTALE si tiene
-   observaciones -> confirmar_revision(revision_id, decision, respuesta_observaciones, observaciones). Sin respuesta, no confirmes.
-5. Generar/actualizar wiki es opt-in: solo si el usuario lo pide o acepta la oferta de consultar_concepto.
-6. Nunca reescribas texto oficial: el texto normativo viene del parser/fuente; tu aporte va como síntesis (nivel llm).
-7. Las observaciones del usuario se guardan con SUS palabras (texto_usuario). Nombra las normas por su nombre real."""
+def _parece_truncado(contenido_md: str | None) -> bool:
+    """Heurística de alta precisión para detectar artículos cortados a mitad de oración o en el tope viejo (~2400 chars)."""
+    texto, _ = separar_notas_editoriales(contenido_md or "")
+    texto = texto.strip()
+    if len(texto) < 40:
+        return False
+    ult = texto[-1]
+    if ult in '.:;)"»\'?!”]*0123456789%':
+        return False
+    ultima_linea = texto.splitlines()[-1].strip()
+    if ultima_linea.isupper() or ultima_linea.startswith(("http://", "https://", "www.")):
+        return False
+    if "www." in ultima_linea or "superintendente" in ultima_linea.lower() or "anterior | siguiente" in ultima_linea.lower() or ultima_linea.lower() == "siguiente":
+        return False
+    ult_palabra = ultima_linea.split()[-1].lower() if ultima_linea.split() else ""
+    if ult_palabra in {"el", "la", "los", "las", "un", "una", "de", "del", "en", "por", "para", "con", "sin", "y", "o", "a", "al", "que", "su", "sus"}:
+        return True
+    # Rango característico del corte de la ingesta inicial (~2350-2410 chars sin cierre de oración)
+    return 2350 <= len(texto) <= 2410
+
+
+def query_listar_normas(
+    db_path: Path,
+    jurisdiccion: str | None = None,
+    solo_con_alertas: bool = False,
+) -> dict[str, Any]:
+    """Inventario completo de normas cargadas en IusGraph, con conteos de artículos, auditoría y alertas de completitud."""
+    conn = sqlite3.connect(db_path)
+    cur = conn.cursor()
+
+    normas_raw = [json.loads(r[0]) for r in cur.execute("SELECT payload_json FROM normas ORDER BY id").fetchall()]
+    arts_por_norma: dict[str, dict[str, Any]] = {}
+    for (raw,) in cur.execute("SELECT payload_json FROM articulos").fetchall():
+        a = json.loads(raw)
+        nid = a.get("norma_id")
+        if not nid:
+            continue
+        rec = arts_por_norma.setdefault(nid, {"total": 0, "vigentes": 0, "truncados": []})
+        rec["total"] += 1
+        vigente = not a.get("vigente_hasta") and str(a.get("estado", "")).upper() not in {"DEROGADO", "SUSTITUIDO", "INCONSTITUCIONAL"}
+        if vigente:
+            rec["vigentes"] += 1
+            if _parece_truncado(a.get("contenido_md")):
+                rec["truncados"].append(a["id"])
+
+    vacios_por_norma: dict[str, int] = {}
+    try:
+        for origen_id, cnt in cur.execute(
+            "SELECT substr(origen_id, 1, instr(origen_id, '/art/') - 1) AS nid, COUNT(*) "
+            "FROM referencias_no_resueltas WHERE instr(origen_id, '/art/') > 0 GROUP BY nid"
+        ).fetchall():
+            if origen_id:
+                vacios_por_norma[origen_id] = int(cnt)
+    except sqlite3.OperationalError:
+        pass
+    conn.close()
+
+    salida: list[dict[str, Any]] = []
+    por_jur: dict[str, int] = {}
+    total_arts = 0
+    normas_con_truncados = 0
+    total_vacios = 0
+
+    for n in normas_raw:
+        jur = n.get("jurisdiccion") or infer_jurisdiccion(n["id"])
+        if jurisdiccion and jur != jurisdiccion:
+            continue
+        stats = arts_por_norma.get(n["id"], {"total": 0, "vigentes": 0, "truncados": []})
+        n_vacios = vacios_por_norma.get(n["id"], 0)
+        truncados = stats["truncados"]
+        tiene_alerta = bool(truncados) or stats["total"] == 0 or not n.get("fecha_auditoria_fuente")
+
+        por_jur[jur] = por_jur.get(jur, 0) + 1
+        total_arts += stats["total"]
+        total_vacios += n_vacios
+        if truncados:
+            normas_con_truncados += 1
+
+        if solo_con_alertas and not tiene_alerta:
+            continue
+        item: dict[str, Any] = {
+            "id": n["id"],
+            "jurisdiccion": jur,
+            "titulo": n.get("titulo"),
+            "estado": n.get("estado"),
+            "vigente_desde": n.get("vigente_desde"),
+            "fecha_auditoria_fuente": n.get("fecha_auditoria_fuente"),
+            "id_fuente": n.get("id_spij") or n.get("id_suin") or n.get("id_fuente"),
+            "articulos_total": stats["total"],
+            "articulos_vigentes": stats["vigentes"],
+            "referencias_no_resueltas": n_vacios,
+        }
+        if truncados:
+            item["posibles_truncados"] = truncados[:10]
+        salida.append(item)
+
+    return {
+        "resumen": {
+            "total_normas": sum(por_jur.values()),
+            "total_articulos": total_arts,
+            "por_jurisdiccion": por_jur,
+            "normas_con_posibles_truncamientos": normas_con_truncados,
+            "total_referencias_no_resueltas": total_vacios,
+            "mostradas": len(salida),
+        },
+        "normas": salida,
+    }
+
+
+INSTRUCCIONES_SERVIDOR = """IusGraph: grafo jurídico bitemporal (PE, CO, CL, CAN, MILA) con staging y publicación vía Pull Requests en GitHub.
+Tienes acceso DIRECTO al corpus y a la cola de Pull Requests mediante estas herramientas: NUNCA digas que no tienes acceso al repositorio, a Git ni a las normas sin antes consultar `listar_normas`, `listar_revisiones_pendientes`, `detectar_vacios` o `tareas_para_agente`.
+Reglas de uso:
+1. Lectura e inventario libre: `listar_normas` (inventario completo de normas, conteo de artículos y alertas de truncamiento/completitud), `consultar_concepto`, `obtener_contexto_articulo` (trae excepciones, definiciones, modulaciones y remisiones), `buscar_texto`, `buscar_por_materia`, `obtener_subgrafo_norma`, `detectar_vacios`, `tareas_para_agente`, `wiki_obtener`.
+2. Pull Requests (PR) en GitHub y staging: cuando el usuario pida preparar, revisar o enviar un Pull Request, llama primero a `listar_revisiones_pendientes` (y `listar_propuestas`) para ver qué cambios están en staging. Luego usa `confirmar_revisiones` (agrupa varias revisiones en 1 solo PR en GitHub) o `confirmar_revision` solo tras la confirmación expresa del usuario.
+3. Cita SIEMPRE la versión vigente (IDs `…/art/<n>@<fecha>`). Si una respuesta trae `advertencias` de vigencia, dilas.
+   Para normas peruanas, verifica vigencia con el SPIJ MCP (`buscar_normas` por número) cuando la auditoría esté vencida.
+   Para Colombia/Chile, consulta en vivo con `buscar_norma_externa` / `obtener_norma_externa` (`pais="co"` o `"cl"`; Chile requiere la API-KEY personal del usuario de la BCN en `bcn_api_key` si no usa URL personal).
+4. Lo que el parser no resuelve es TU trabajo: pide `tareas_para_agente` y entrega el resultado en LOTE con `relaciones_preparar` (envía TODAS las `candidatas`, `reclasificaciones` y `supresiones` juntas en UNA sola llamada, nunca una por arista), `articulos_preparar` (hasta 60 artículos en 1 llamada) o `solicitar_norma_spij` (para normas peruanas completas sin copiar artículos). Para leer varios artículos de una norma en 1 sola llamada usa `obtener_subgrafo_norma(norma_id, articulos=[...], incluir_texto=True)` en vez de llamar `obtener_contexto_articulo` uno por uno. Así evitas agotar la cuota de llamadas por turno del cliente.
+5. Escritura SIEMPRE en dos pasos: `*_preparar` -> muestra al usuario el resumen y `puntos_de_revision`, PREGÚNTALE si tiene observaciones -> `confirmar_revision` / `confirmar_revisiones`. Sin respuesta, no confirmes.
+6. Generar/actualizar wiki es opt-in: solo si el usuario lo pide o acepta la oferta de `consultar_concepto`.
+7. Nunca reescribas texto oficial: el texto normativo viene del parser/fuente; tu aporte va como síntesis (nivel llm).
+8. Las observaciones del usuario se guardan con SUS palabras (`texto_usuario`). Nombra las normas por su nombre real."""
 
 
 def create_mcp_server(
@@ -721,6 +826,14 @@ def create_mcp_server(
         mcp = _ServerClass("iusgraph")
 
     # ------------------------------------------------------------------ lectura
+    @mcp.tool()
+    def listar_normas(
+        jurisdiccion: str | None = None,
+        solo_con_alertas: bool = False,
+    ) -> dict[str, Any]:
+        """Lista el inventario completo de normas cargadas en IusGraph (filtrable por jurisdicción ej. 'pe', 'co', 'cl', 'can'), con conteo de artículos, fecha de auditoría oficial, referencias no resueltas y alertas de posibles artículos truncados. Úsala para revisar o auditar la completitud del corpus de IusGraph sin necesitar acceso a Git ni archivos locales."""
+        return query_listar_normas(db_path, jurisdiccion=jurisdiccion, solo_con_alertas=solo_con_alertas)
+
     @mcp.tool()
     def consultar_concepto(
         pregunta: str,
@@ -766,9 +879,19 @@ def create_mcp_server(
                                        fecha=fecha, expandir=expandir, max_chars=max_chars, store=store)
 
     @mcp.tool()
-    def obtener_subgrafo_norma(norma_id: str, fecha: str | None = None, tipos: list[str] | None = None, min_confianza: str | None = None) -> dict[str, Any]:
-        """Subgrafo interno de una norma: artículos, estructura, aristas intra-norma (REMITE_A, EXCEPCIONA, MODULA_APLICACION…), definiciones y vacíos."""
-        return consultas.subgrafo_norma(db_path, norma_id, fecha=fecha, tipos=tipos, min_confianza=min_confianza)
+    def obtener_subgrafo_norma(
+        norma_id: str,
+        fecha: str | None = None,
+        tipos: list[str] | None = None,
+        min_confianza: str | None = None,
+        articulos: list[str] | None = None,
+        incluir_texto: bool = False,
+    ) -> dict[str, Any]:
+        """Subgrafo interno de una norma: artículos, estructura, aristas intra-norma (REMITE_A, EXCEPCIONA, MODULA_APLICACION…), definiciones y vacíos. RECOMENDADO para leer varios artículos en 1 sola llamada (ahorrar cuota): pasa `articulos=['3','4','14']` e `incluir_texto=True`."""
+        return consultas.subgrafo_norma(
+            db_path, norma_id, fecha=fecha, tipos=tipos, min_confianza=min_confianza,
+            articulos=articulos, incluir_texto=incluir_texto,
+        )
 
     @mcp.tool()
     def detectar_vacios(articulo_ids: list[str] | None = None, norma_id: str | None = None) -> dict[str, Any]:
@@ -873,7 +996,7 @@ def create_mcp_server(
 
     @mcp.tool()
     def listar_revisiones_pendientes() -> dict[str, Any]:
-        """Revisiones preparadas sin confirmar y procesos diferidos que aún esperan observaciones humanas."""
+        """Lista las revisiones en staging pendientes de confirmar para abrir un Pull Request (PR) en GitHub desde IusGraph, así como procesos diferidos que esperan observaciones humanas. Úsala siempre que el usuario pida preparar, revisar o enviar un pull request."""
         return {"pendientes": rev.pendientes()}
 
     @mcp.tool()
@@ -951,7 +1074,7 @@ def create_mcp_server(
         destino: str = "proposals",
         propuesto_por: str = "agente-mcp",
     ) -> dict[str, Any]:
-        """Tu análisis de relaciones entre artículos. candidatas=[{origen_id, destino_id, tipo, ancla_texto?, ancla_en: origen|destino|ninguna, justificacion, subtipo?, fuerza?}] (se admiten relaciones implícitas con ancla_en='ninguna'); reclasificaciones=[{arista_id, tipo, invertir?, justificacion}] corrige al parser; supresiones=[{arista_id, motivo}] elimina falsos positivos. Si citas texto, debe ser literal (se verifica)."""
+        """EN LOTE (envía TODAS las candidatas, reclasificaciones y supresiones juntas en UNA sola llamada para ahorrar cuota): tu análisis de relaciones entre artículos. candidatas=[{origen_id, destino_id, tipo, ancla_texto?, ancla_en: origen|destino|ninguna, justificacion, subtipo?, fuerza?}] (se admiten relaciones implícitas con ancla_en='ninguna'); reclasificaciones=[{arista_id, tipo, invertir?, justificacion}] corrige al parser; supresiones=[{arista_id, motivo}] elimina falsos positivos. Si citas texto, debe ser literal (se verifica)."""
         return herramientas.relaciones_preparar(db_path, rev, candidatas=candidatas, reclasificaciones=reclasificaciones,
                                                 supresiones=supresiones, destino=destino, propuesto_por=propuesto_por)
 
@@ -1145,34 +1268,5 @@ def create_mcp_server(
                 cambios_solicitados=cambios_solicitados, revisor=revisor, todas=todas,
             )
         )
-
-    # ------------------------------------------------------------------ alias deprecados (v0.2) -> ahora pasan por HITL
-    @mcp.tool()
-    def proponer_articulo(articulo_id: str, norma_id: str, numero_articulo: str, titulo_articulo: str, vigente_desde: str,
-                          contenido_md: str, materias: list[str], fuente_oficial: str, propuesto_por: str = "agente-mcp",
-                          vigente_hasta: str | None = None, estado: str = "VIGENTE", id_fuente: str | None = None,
-                          justificacion: str = "") -> dict[str, Any]:
-        """DEPRECADO (usa articulo_preparar). Ahora también exige confirmar_revision."""
-        return herramientas.articulo_preparar(
-            db_path, rev, articulo_id=articulo_id, norma_id=norma_id, numero_articulo=numero_articulo, titulo_articulo=titulo_articulo,
-            vigente_desde=vigente_desde, contenido_md=contenido_md, materias=materias, fuente_oficial=fuente_oficial,
-            propuesto_por=propuesto_por, vigente_hasta=vigente_hasta, estado=estado, id_fuente=id_fuente, justificacion=justificacion)
-
-    @mcp.tool()
-    def proponer_arista(arista_id: str, origen_id: str, destino_id: str, tipo: str, justificacion: str, fuente_oficial: str,
-                        propuesto_por: str = "agente-mcp") -> dict[str, Any]:
-        """DEPRECADO (usa arista_preparar). Ahora también exige confirmar_revision."""
-        return herramientas.arista_preparar(db_path, rev, arista_id=arista_id, origen_id=origen_id, destino_id=destino_id, tipo=tipo,
-                                            justificacion=justificacion, fuente_oficial=fuente_oficial, propuesto_por=propuesto_por)
-
-    @mcp.tool()
-    def proponer_antinomia(antinomia_id: str, titulo: str, norma_a_id: str, norma_b_id: str, tipo_antinomia: str,
-                           criterios_aplicables: list[str], materias: list[str], analisis_md: str, fuente_oficial: str,
-                           prevalece_id: str | None = None, estado: str = "en_debate", propuesto_por: str = "agente-mcp") -> dict[str, Any]:
-        """DEPRECADO (usa antinomia_preparar). Ahora también exige confirmar_revision."""
-        return herramientas.antinomia_preparar(db_path, rev, antinomia_id=antinomia_id, titulo=titulo, norma_a_id=norma_a_id,
-                                               norma_b_id=norma_b_id, tipo_antinomia=tipo_antinomia, criterios_aplicables=criterios_aplicables,
-                                               materias=materias, analisis_md=analisis_md, fuente_oficial=fuente_oficial,
-                                               prevalece_id=prevalece_id, estado=estado, propuesto_por=propuesto_por)
 
     return mcp

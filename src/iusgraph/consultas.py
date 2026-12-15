@@ -458,11 +458,30 @@ def consultar_concepto(
     }
 
 
-def subgrafo_norma(db_path: Path, norma_id: str, fecha: str | None = None, tipos: list[str] | None = None, min_confianza: str | None = None) -> dict[str, Any]:
+def subgrafo_norma(
+    db_path: Path,
+    norma_id: str,
+    fecha: str | None = None,
+    tipos: list[str] | None = None,
+    min_confianza: str | None = None,
+    articulos: list[str] | None = None,
+    incluir_texto: bool = False,
+) -> dict[str, Any]:
     conn = _conn(db_path)
     arts = [json.loads(r[0]) for r in conn.execute("SELECT payload_json FROM articulos WHERE norma_id = ? ORDER BY id", (norma_id,)).fetchall()]
     if fecha:
         arts = [a for a in arts if is_active_at_date(a.get("vigente_desde"), a.get("vigente_hasta"), fecha)]
+    if articulos:
+        from .consolidacion import slug_numero
+
+        quiere_raw = {str(x).strip().lower() for x in articulos if str(x).strip()}
+        quiere_slug = {slug_numero(str(x)) for x in articulos if str(x).strip()}
+        arts = [
+            a for a in arts
+            if str(a.get("id", "")).lower() in quiere_raw
+            or str(a.get("numero_articulo", "")).strip().lower() in quiere_raw
+            or slug_numero(str(a.get("numero_articulo", ""))) in quiere_slug
+        ]
     ids = {a["id"] for a in arts}
     sql = "SELECT id, origen_id, destino_id, tipo, subtipo, fuerza, nivel_confianza, ancla_en, ancla_texto, regla_parser, requiere_clasificacion, derivada FROM aristas WHERE alcance = 'intra_norma' AND estado = 'activa' AND origen_id LIKE ?"
     aristas = [dict(r) for r in conn.execute(sql, (f"{norma_id}/%",)).fetchall()]
@@ -477,9 +496,15 @@ def subgrafo_norma(db_path: Path, norma_id: str, fecha: str | None = None, tipos
     except sqlite3.OperationalError:
         estructura, definiciones = [], []
     conn.close()
+    art_out = []
+    for a in arts:
+        item = {k: a.get(k) for k in ("id", "numero_articulo", "titulo_articulo", "vigente_desde", "vigente_hasta", "estado", "linaje_id")}
+        if incluir_texto:
+            item["texto"] = _texto(a, 4000)
+        art_out.append(item)
     return {
         "norma_id": norma_id,
-        "articulos": [{k: a.get(k) for k in ("id", "numero_articulo", "titulo_articulo", "vigente_desde", "vigente_hasta", "estado", "linaje_id")} for a in arts],
+        "articulos": art_out,
         "estructura": estructura,
         "aristas_intra": aristas,
         "definiciones": definiciones,
