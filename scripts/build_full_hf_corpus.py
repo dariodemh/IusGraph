@@ -61,7 +61,7 @@ AUDIT_DATE = date.today().isoformat()
 
 # Normas peruanas cuyo texto completo se consolida determinísticamente desde SPIJ (ver iusgraph.consolidacion).
 # Campos: folder, norma_id, spij_id, vigencia_original, materias, y opcionales:
-#   marcador_cuerpo (inicio del cuerpo principal), cerrar_en (fecha de derogación de la norma: cierra versiones),
+#   marcador_cuerpo (inicio del cuerpo principal), marcador_fin (fin del texto articulado, p. ej. el primer ANEXO), cerrar_en (fecha de derogación de la norma: cierra versiones),
 #   tuo_de (norma base que el TUO sistematiza), tuo_previo (folder del TUO anterior, para CONTINUA_EN).
 FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-const-1993", norma_id="pe/const/1993", spij="H682678", vig="1993-12-31", materias=["materia/constitucional", "materia/constitucional/regimen-economico"]),
@@ -128,6 +128,14 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-circular-bcrp-0009-2024-bcrp", norma_id="pe/circular-bcrp/0009-2024-bcrp", spij="H1372843", vig="2024-03-27", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"]),
     dict(folder="pe-res-sbs-01747-2026", norma_id="pe/res-sbs/01747-2026", spij="H1444747", vig="2026-12-30", materias=["materia/fintech", "materia/financiero/sistema-financiero", "materia/financiero/sistemas-de-pago"]),
     dict(folder="pe-res-sbs-504-2021", norma_id="pe/res-sbs/504-2021", spij="H1277430", vig="2021-07-01", materias=["materia/fintech", "materia/financiero/sistema-financiero", "materia/financiero/sistemas-de-pago", "materia/datos-personales"]),
+    # --- v0.4.4: Cooperativas (COOPAC), autorización SBS/SMV y fondos de inversión (solicitudes PRs #75-#76)
+    dict(folder="pe-ds-001-2026-produce", norma_id="pe/ds/001-2026-produce", spij="H1429143", vig="2026-01-25", materias=["materia/financiero/sistema-financiero"]),
+    dict(folder="pe-res-sbs-211-2021", norma_id="pe/res-sbs/211-2021", spij="H1275511", vig="2021-02-01", materias=["materia/financiero/sistema-financiero"]),
+    dict(folder="pe-res-sbs-0480-2019", norma_id="pe/res-sbs/0480-2019", spij="H1228100", vig="2019-02-08", materias=["materia/financiero/sistema-financiero"], marcador_fin=r"^ANEXO 1$"),
+    dict(folder="pe-res-sbs-4977-2018", norma_id="pe/res-sbs/4977-2018", spij="H1223849", vig="2019-01-01", materias=["materia/financiero/sistema-financiero"]),
+    dict(folder="pe-res-smv-029-2014-smv-01", norma_id="pe/res-smv/029-2014-smv-01", spij="H1117744", vig="2015-01-01", materias=["materia/mercado-valores", "materia/financiero/sistema-financiero"], marcador_fin=r"^ANEXO A$"),
+    dict(folder="pe-res-smv-039-2016-smv-01", norma_id="pe/res-smv/039-2016-smv-01", spij="H1169920", vig="2017-01-01", materias=["materia/mercado-valores", "materia/financiero/sistema-financiero"], marcador_fin=r"^ANEXO A$"),
+    dict(folder="pe-ds-008-2025-jus", norma_id="pe/ds/008-2025-jus", spij="H1404332", vig="2025-05-14", materias=["materia/financiero/lavado-activos", "materia/mercado-valores", "materia/financiero/sistema-financiero"]),
 ]
 
 EXT_DIR = ROOT / "corpus_full" / "_ext_cache"
@@ -189,6 +197,9 @@ def clean_official_text(txt: str) -> str:
     return txt.strip()
 
 
+_MARCA_RECORTE_RE = re.compile(r"\n?\[\.\.\. recortado: \d+ caracteres más; continúa con desde=(\d+)\]\s*$")
+
+
 async def fetch_spij_full_text(spij_id: str) -> str:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     cache_file = CACHE_DIR / f"{spij_id}.txt"
@@ -212,11 +223,21 @@ async def fetch_spij_full_text(spij_id: str) -> str:
                 )
                 payload = json.loads(res.content[0].text)
                 chunk = payload.get("texto") or ""
-                chunks.append(chunk)
                 total = int(payload.get("total_caracteres") or len(chunk))
                 if not chunk:
                     break
-                desde += len(chunk)
+                # El servidor cierra cada parte con "[... recortado: N caracteres más; continúa con desde=M]" tras
+                # recortar los espacios finales: se quita la marca y se continúa en M (sumar len(chunk) saltaba texto).
+                m = _MARCA_RECORTE_RE.search(chunk)
+                if m:
+                    siguiente = int(m.group(1))
+                    chunk = chunk[: m.start()].rstrip("\n")
+                    if len(chunk) < siguiente - desde:
+                        chunk += " "
+                else:
+                    siguiente = desde + len(chunk)
+                chunks.append(chunk)
+                desde = siguiente
                 if desde >= total:
                     break
     full_text = "".join(chunks)
@@ -633,7 +654,8 @@ async def main() -> None:
     for cfg in FULL_PE_NORMS:
         print(f"Procesando {cfg['norma_id']} ({cfg['spij']})...", flush=True)
         raw_text = await fetch_spij_full_text(cfg["spij"])
-        arts = consolidar(raw_text, date.fromisoformat(cfg["vig"]), cfg.get("marcador_cuerpo"))
+        extra = {"marcador_fin": cfg["marcador_fin"]} if cfg.get("marcador_fin") else {}
+        arts = consolidar(raw_text, date.fromisoformat(cfg["vig"]), cfg.get("marcador_cuerpo"), **extra)
         n, fuentes = escribir_norma_consolidada(cfg, arts, auditoria)
         tuo_fuentes[cfg["folder"]] = fuentes
         total_added += n
