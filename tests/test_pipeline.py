@@ -498,3 +498,32 @@ def test_limpiar_propuestas_cerradas(tmp_path: Path):
     assert not (pdir / "prop-a.json").exists()
     assert not (pdir / "prop-b.json").exists()
     assert (pdir / "prop-c.json").exists()
+
+
+def test_visor_particionado_norma_por_norma(tmp_path: Path):
+    import json
+    from iusgraph.viewer import build_index_snapshot, build_norma_bundle, export_static_web
+
+    dist_dir = tmp_path / "dist"
+    compile_vault(VAULT, dist_dir)
+    db_path = dist_dir / "iusgraph.db"
+
+    idx = build_index_snapshot(db_path)
+    assert idx["partitioned"] is True
+    assert idx["articulos"] == []
+    assert idx["counts"]["normas"] >= 1
+    assert idx["counts"]["articulos"] >= 1
+
+    bundle = build_norma_bundle(db_path, "pe/ley/29733")
+    assert bundle["slug"] == "pe-ley-29733"
+    assert any(a["id"] == "pe/ley/29733/art/13@2011-07-04" for a in bundle["articulos"])
+    assert "aristas_intra" in bundle
+
+    web_out = tmp_path / "web"
+    res = export_static_web(db_path, web_out)
+    assert (web_out / "index.html").exists()
+    assert (web_out / "index.json").exists()
+    assert (web_out / "normas" / "pe-ley-29733.json").exists()
+    assert res["normas_exported"] == idx["counts"]["normas"]
+    loaded_idx = json.loads((web_out / "index.json").read_text(encoding="utf-8"))
+    assert loaded_idx["articulos"] == []

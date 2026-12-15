@@ -159,8 +159,8 @@ impl ServiceManager {
             "viewer".to_string(),
             ManagedService::new(
                 "viewer",
-                "IusGraph Visor & DB",
-                "Servidor local de grafos, articulado bitemporal y base SQLite.",
+                "IusGraph Visor",
+                "Visor interactivo de grafos (arranca ligero bajo demanda norma por norma; usa base local offline si existe).",
                 format!("http://127.0.0.1:{}", cfg.viewer_port),
             ),
         );
@@ -285,6 +285,14 @@ impl ServiceManager {
         }
     }
 
+    pub fn has_local_db(&self) -> bool {
+        let cfg = self.get_config();
+        match std::fs::metadata(Path::new(&cfg.db_path)) {
+            Ok(meta) => meta.len() >= 4096,
+            Err(_) => false,
+        }
+    }
+
     pub fn ensure_db_ready(&self) -> Result<(), String> {
         let cfg = self.get_config();
         let db = Path::new(&cfg.db_path);
@@ -347,6 +355,9 @@ impl ServiceManager {
                 ],
             ),
             "iusgraph_mcp" => {
+                if !self.has_local_db() {
+                    self.ensure_db_ready()?;
+                }
                 let args: Vec<&str> = vec![
                     "mcp",
                     "--db",

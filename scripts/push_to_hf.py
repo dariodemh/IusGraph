@@ -16,6 +16,11 @@ def main() -> None:
     parser.add_argument("--db", type=Path, default=Path("dist/iusgraph.db"))
     parser.add_argument("--include-db", action="store_true", help="También sube dist/iusgraph.db al repositorio HF")
     parser.add_argument(
+        "--include-web",
+        action="store_true",
+        help="Genera y sube las particiones web ligeras (`web/index.json` + `web/normas/*.json`) para carga bajo demanda.",
+    )
+    parser.add_argument(
         "--include-vault",
         type=Path,
         nargs="?",
@@ -68,6 +73,20 @@ def main() -> None:
             repo_id=args.repo_id,
             repo_type="dataset",
             commit_message="Actualiza base SQLite FTS5 IusGraph",
+        )
+    if args.include_web and args.db.exists():
+        from iusgraph.viewer import export_static_web
+
+        web_dir = args.db.parent / "web"
+        info_web = export_static_web(args.db, web_dir)
+        print(f"Exportadas particiones web: index.json ({info_web['index_bytes'] // 1024} KB) + {info_web['normas_exported']} normas.", flush=True)
+        api.upload_folder(
+            folder_path=str(web_dir),
+            repo_id=args.repo_id,
+            repo_type="dataset",
+            path_in_repo="web",
+            delete_patterns=["normas/*.json"],
+            commit_message="Actualiza índice ligero y paquetes JSON norma por norma (web/)",
         )
     if args.include_vault:
         if not (args.include_vault / "normas").exists():

@@ -63,7 +63,7 @@ def _publicar_hf(args: argparse.Namespace) -> int:
         return 0
     cmd = [sys.executable, str(Path(__file__).resolve().parents[2] / "scripts" / "push_to_hf.py"),
            "--repo-id", args.repo_id, "--dist-dir", str(args.dist / "dataset"), "--db", str(db),
-           "--include-db", "--include-vault", str(args.full)]
+           "--include-db", "--include-web", "--include-vault", str(args.full)]
     if args.permitir_reduccion:
         cmd.append("--permitir-reduccion")
     rc = subprocess.call(cmd)
@@ -288,8 +288,10 @@ def main(argv: list[str] | None = None) -> int:
     p_ext.add_argument("--db", type=Path, default=Path("dist/iusgraph.db"))
     p_ext.add_argument("--proposals-dir", type=Path, default=Path("proposals"))
 
-    p_ui = sub.add_parser("ui", help="Abre el visor web interactivo local sobre iusgraph.db")
+    p_ui = sub.add_parser("ui", help="Abre el visor web interactivo (offline si existe --db, o ligero bajo demanda desde HF)")
     p_ui.add_argument("--db", type=Path, default=Path("dist/iusgraph.db"))
+    p_ui.add_argument("--remote-base", default=None, help="URL base de particiones web (por defecto HF web/)")
+    p_ui.add_argument("--cache-dir", type=Path, default=None, help="Carpeta de caché local para normas bajo demanda")
     p_ui.add_argument("--host", default="127.0.0.1")
     p_ui.add_argument("--port", type=int, default=8766)
     p_ui.add_argument("--no-browser", action="store_true")
@@ -534,7 +536,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "ui":
-        serve_local_viewer(args.db, host=args.host, port=args.port, open_browser=not args.no_browser)
+        serve_local_viewer(
+            args.db,
+            host=args.host,
+            port=args.port,
+            open_browser=not args.no_browser,
+            remote_base=args.remote_base,
+            cache_dir=args.cache_dir,
+        )
         return 0
 
     if args.command == "export-web":

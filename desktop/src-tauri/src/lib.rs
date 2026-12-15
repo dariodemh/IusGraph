@@ -158,24 +158,27 @@ pub fn run() {
             install_update,
         ])
         .setup(move |app| {
-            // Verificar/descargar iusgraph.db si falta y arrancar servicios en segundo plano
+            // Arrancar el visor de inmediato en modo ligero bajo demanda (sin obligar a descargar iusgraph.db entero).
+            // Si el usuario ya descargó iusgraph.db para modo offline, el visor lo usa automáticamente y se auto-sincroniza.
             let mgr_bg = manager_for_setup.clone();
             let cfg_bg = initial_cfg.clone();
             std::thread::spawn(move || {
-                if mgr_bg.ensure_db_ready().is_ok() {
-                    let _ = mgr_bg.start_service("viewer");
-                    if cfg_bg.iusgraph_mcp_autostart {
+                let _ = mgr_bg.start_service("viewer");
+                if cfg_bg.iusgraph_mcp_autostart {
+                    if mgr_bg.ensure_db_ready().is_ok() {
                         let _ = mgr_bg.start_service("iusgraph_mcp");
                     }
                 }
                 if cfg_bg.spij_mcp_autostart {
                     let _ = mgr_bg.start_service("spij_mcp");
                 }
-                // Auto-sincronización silenciosa por ETag (al arrancar + cada 15 min)
+                // Auto-sincronización silenciosa por ETag SOLO si el usuario optó por tener iusgraph.db local (offline)
                 std::thread::sleep(std::time::Duration::from_secs(8));
                 loop {
-                    if let Ok(true) = mgr_bg.sync_hf_db_if_changed() {
-                        let _ = mgr_bg.start_service("viewer");
+                    if mgr_bg.has_local_db() {
+                        if let Ok(true) = mgr_bg.sync_hf_db_if_changed() {
+                            let _ = mgr_bg.start_service("viewer");
+                        }
                     }
                     std::thread::sleep(std::time::Duration::from_secs(900));
                 }
