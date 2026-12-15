@@ -200,6 +200,57 @@ def test_wiki_opt_in_preserva_ediciones_y_detecta_cambios(entorno):
     assert estado == "requiere_revision" and "hash_distinto" in motivos
 
 
+def test_wiki_enciclopedica_subcapitulos_enlaces_y_criterio_mcp(entorno):
+    db, rev, vault = entorno["db"], entorno["rev"], entorno["vault"]
+
+    # 1. Jerga interna ('PR #12') rechazada de plano
+    jerga = herramientas.wiki_preparar(
+        db, rev, slug="prueba-jerga", titulo="Prueba",
+        sintesis={"sintesis": "Incorporado vía PR #12 en el repositorio."},
+    )
+    assert not jerga["aceptada"] and any("PR #" in e for e in jerga["errores"])
+
+    # 2. Slug tipo memo comparativo levanta advertencia editorial
+    memo = herramientas.wiki_preparar(
+        db, rev, slug="pagares-vs-letras-frente-a-consumidor-pe",
+        titulo="Pagarés vs Letras",
+        materias=["materia/consumidor/financiero"],
+        sintesis={"sintesis": "Análisis comparativo."},
+    )
+    assert memo.get("revision_id")
+    assert any("memo" in p["pregunta"].lower() or "subcapítulo" in p["pregunta"].lower() for p in memo["puntos_de_revision"])
+
+    # 3. Subcapítulos ordenados tras Síntesis + preservación incremental + enlaces entre wikis y backlinks
+    r1 = herramientas.wiki_preparar(
+        db, rev, slug="enciclopedia-uno", titulo="Institución Uno",
+        articulos_ids=["pe/ley/27444/art/230@2026-05-01"],
+        sintesis={"sintesis": "Resumen de [[wiki/pagare-pe|Pagaré (Perú)]]."},
+        subcapitulos=[{"id": "cap-inicial", "titulo": "Capítulo inicial", "contenido_md": "Detalle del primer capítulo."}],
+        wikis_relacionadas=[{"id": "wiki/pagare-pe", "relacion": "contrasta_con", "nota": "Comparación de régimen."}],
+    )
+    assert rev.confirmar(r1["revision_id"], "aprobar", "sin_observaciones")["ok"]
+    txt1 = (vault / "wiki" / "enciclopedia-uno.md").read_text(encoding="utf-8")
+    assert txt1.index("## Capítulo inicial") < txt1.index("## Marco normativo vigente")
+    assert "## Cap_inicial" not in txt1
+
+    # Añadir un segundo subcapítulo preserva el primero
+    r2 = herramientas.wiki_preparar(
+        db, rev, slug="enciclopedia-uno",
+        articulos_ids=["pe/ley/27444/art/230@2026-05-01"],
+        subcapitulos=[{"id": "cap-segundo", "titulo": "Segundo capítulo", "contenido_md": "Contenido adicional."}],
+    )
+    assert rev.confirmar(r2["revision_id"], "aprobar", "sin_observaciones")["ok"]
+    txt2 = (vault / "wiki" / "enciclopedia-uno.md").read_text(encoding="utf-8")
+    assert "## Capítulo inicial" in txt2 and "## Segundo capítulo" in txt2
+    assert validate_vault(vault) == []
+
+    compile_vault(vault, entorno["dist"])
+    conn = sqlite3.connect(db)
+    enlaces = conn.execute("SELECT destino_wiki_id, relacion FROM wiki_enlaces WHERE origen_wiki_id = 'wiki/enciclopedia-uno'").fetchall()
+    conn.close()
+    assert ("wiki/pagare-pe", "contrasta_con") in enlaces
+
+
 # ------------------------------------------------------------------ el agente hace el trabajo fino
 def test_relaciones_del_agente_con_ancla_verificada(entorno):
     db, rev = entorno["db"], entorno["rev"]

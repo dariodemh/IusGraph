@@ -328,7 +328,7 @@ def validate_vault_data(data: VaultData) -> list[str]:
                 errors.append(f"Proyecto de Ley {pl_id}: materia inexistente '{mat}'.")
 
     # 8. Wiki
-    from .wiki import extraer_citas_literales
+    from .wiki import RELACIONES_WIKI, extraer_citas_literales
 
     seen_wiki: set[str] = set()
     for w in data.wiki:
@@ -348,6 +348,12 @@ def validate_vault_data(data: VaultData) -> list[str]:
         for mat in w.get("materias", []) or []:
             if mat not in materia_ids:
                 errors.append(f"Wiki {wid}: materia inexistente '{mat}'.")
+        for rel in w.get("wikis_relacionadas", []) or []:
+            rel_id = rel if isinstance(rel, str) else (rel.get("id") if isinstance(rel, dict) else None)
+            if not isinstance(rel_id, str) or not CANONICAL_ID_PATTERNS["wiki"].match(rel_id):
+                errors.append(f"Wiki {wid}: wikis_relacionadas contiene id inválido '{rel_id}' (esperado wiki/<slug>).")
+            if isinstance(rel, dict) and rel.get("relacion") and rel["relacion"] not in RELACIONES_WIKI:
+                errors.append(f"Wiki {wid}: wikis_relacionadas relación inválida '{rel['relacion']}'.")
         for cid, cita in extraer_citas_literales(w.get("contenido_md") or ""):
             art = articulos_por_id.get(cid)
             if art is None:

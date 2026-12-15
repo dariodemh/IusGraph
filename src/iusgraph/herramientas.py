@@ -33,7 +33,13 @@ from .proposals import (
 )
 from .revisiones import Revisiones, hash_archivo
 from .spij_ingest import slugify
-from .wiki import componer_pagina, construir_esqueleto, extraer_citas_literales, verificar_cita_literal
+from .wiki import (
+    componer_pagina,
+    construir_esqueleto,
+    extraer_citas_literales,
+    extraer_dependencias,
+    verificar_cita_literal,
+)
 
 
 def _conn(db_path: Path) -> sqlite3.Connection:
@@ -411,6 +417,47 @@ def relaciones_preparar(
 
 
 # ----------------------------------------------------------------------------------------------------------------
+def _parece_slug_memo(slug: str) -> str | None:
+    """Detecta slugs tipo memo puntual o comparativa larga en lugar de artículo enciclopédico canónico."""
+    partes = [p for p in slug.split("-") if p]
+    if any(tok in partes for tok in ("vs", "versus", "frente", "diferencias", "requisitos", "como")):
+        return (
+            f"El slug '{slug}' parece un memo puntual o comparativa. En una wiki enciclopédica usa un slug canónico "
+            "por institución o régimen (p. ej. 'crowdfunding-pe', 'pagare-pe', 'coopac-pe') y coloca la comparativa o "
+            "el caso específico como un subcapítulo (`subcapitulos=[...]`) enlazando a las demás wikis con `wikis_relacionadas`."
+        )
+    if len(partes) > 5 or len(slug) > 42:
+        return (
+            f"El slug '{slug}' es muy específico/largo ({len(partes)} términos). Evalúa usar un nombre canónico más amplio "
+            "o agregar este contenido como subcapítulo dentro de una wiki existente (`wiki_listar`)."
+        )
+    return None
+
+
+def _wikis_similares(db_path: Path, slug: str, materias: list[str] | None, titulo: str | None) -> list[dict[str, str]]:
+    """Busca wikis existentes que comparten materias o palabras clave para evitar páginas duplicadas o hiper-específicas."""
+    c = _conn(db_path)
+    try:
+        rows = c.execute("SELECT id, slug, titulo, materias_json FROM wiki").fetchall()
+    except sqlite3.OperationalError:
+        c.close()
+        return []
+    c.close()
+    mats = set(materias or [])
+    toks = {t for t in re.findall(r"[a-z0-9áéíóúñ]{4,}", f"{slug} {titulo or ''}".lower()) if t not in {"peru", "derecho", "regimen", "normas"}}
+    candidatas: list[dict[str, str]] = []
+    for r in rows:
+        if r["slug"] == slug:
+            continue
+        w_mats = set(json.loads(r["materias_json"] or "[]"))
+        w_toks = {t for t in re.findall(r"[a-z0-9áéíóúñ]{4,}", f"{r['slug']} {r['titulo'] or ''}".lower())}
+        overlap_mat = bool(mats and (mats & w_mats))
+        overlap_tok = bool(toks and (toks & w_toks))
+        if overlap_mat or overlap_tok:
+            candidatas.append({"id": r["id"], "slug": r["slug"], "titulo": r["titulo"]})
+    return candidatas[:5]
+
+
 def wiki_preparar(
     db_path: Path,
     rev: Revisiones,
@@ -423,23 +470,36 @@ def wiki_preparar(
     jurisdicciones: list[str] | None = None,
     fecha_corte: str | None = None,
     sintesis: dict[str, str] | None = None,
+    subcapitulos: list[dict[str, Any]] | None = None,
+    wikis_relacionadas: list[Any] | None = None,
     alias_consulta: list[str] | None = None,
 ) -> dict[str, Any]:
     slug = slugify(slug)
     if not CANONICAL_ID_PATTERNS["wiki"].match(f"wiki/{slug}"):
         return {"aceptada": False, "errores": [f"slug inválido '{slug}'."]}
-    errores = []
-    for sid, texto in (sintesis or {}).items():
+
+    errores: list[str] = []
+    textos_a_validar: list[tuple[str, str]] = list((sintesis or {}).items())
+    for i, sc in enumerate(subcapitulos or []):
+        if not isinstance(sc, dict) or not (sc.get("contenido_md") or sc.get("contenido")):
+            errores.append(f"subcapitulos[{i}]: requiere 'titulo' y 'contenido_md'.")
+            continue
+        label = str(sc.get("id") or sc.get("titulo") or f"subcapitulo-{i}")
+        textos_a_validar.append((f"subcapitulos['{label}']", str(sc.get("contenido_md") or sc.get("contenido"))))
+
+    for sid, texto in textos_a_validar:
         if re.search(r"\*\*\s*Norma\s+[AB]\b", texto):
-            errores.append(f"sintesis['{sid}']: nombra las normas por su nombre real, no 'Norma A/B'.")
+            errores.append(f"{sid}: nombra las normas por su nombre real, no 'Norma A/B'.")
+        if re.search(r"\bPRs?\s*#\d+", texto):
+            errores.append(f"{sid}: evita jerga interna del repositorio ('PR #…') en páginas wiki enciclopédicas.")
         for cid, cita in extraer_citas_literales(texto):
             art = _articulo(db_path, cid)
             if art is None:
-                errores.append(f"sintesis['{sid}']: cita literal a artículo inexistente '{cid}'.")
+                errores.append(f"{sid}: cita literal a artículo inexistente '{cid}'.")
             elif not verificar_cita_literal(cita, art.get("contenido_md") or ""):
-                errores.append(f"sintesis['{sid}']: la cita atribuida a {cid} no es literal. Usa el texto exacto o quita el bloque [!cita].")
+                errores.append(f"{sid}: la cita atribuida a {cid} no es literal. Usa el texto exacto o quita el bloque [!cita].")
             elif version_vigente_de(db_path, cid):
-                errores.append(f"sintesis['{sid}']: {cid} ya no rige (hoy rige {version_vigente_de(db_path, cid)}).")
+                errores.append(f"{sid}: {cid} ya no rige (hoy rige {version_vigente_de(db_path, cid)}).")
     if errores:
         return {"aceptada": False, "errores": errores}
 
@@ -448,33 +508,80 @@ def wiki_preparar(
     ruta = f"wiki/{slug}.md"
     destino = rev.vault_dir / ruta
     existente = destino.read_text(encoding="utf-8") if destino.exists() else None
-    deps_previas = set(esq["articulos"]) | set(esq["normas"])
-    hashes = {}
-    for aid in esq["articulos"]:
+
+    # Calcular hashes tanto para los artículos del esqueleto como para los citados en síntesis/subcapítulos
+    deps_preview = set(esq["articulos"])
+    for _, txt in textos_a_validar:
+        deps_preview.update(extraer_dependencias(f"<!-- iusgraph:section id=\"tmp\" -->\n{txt}\n<!-- /iusgraph:section -->"))
+    hashes: dict[str, str] = {}
+    for aid in sorted(deps_preview):
+        if "/art/" not in aid:
+            continue
         art = _articulo(db_path, aid)
         if art:
             hashes[aid] = hash_contenido(art.get("contenido_md") or "")
+
     pagina = componer_pagina(
-        slug=slug, titulo=titulo or (consulta or slug).strip().capitalize(), secciones=esq["secciones"], sintesis=sintesis,
-        existente=existente, hashes_dependencias=hashes,
+        slug=slug,
+        titulo=titulo or (consulta or slug).strip().capitalize(),
+        secciones=esq["secciones"],
+        sintesis=sintesis,
+        subcapitulos=subcapitulos,
+        wikis_relacionadas=wikis_relacionadas,
+        existente=existente,
+        hashes_dependencias=hashes,
         meta_extra={"fecha_corte": esq["fecha_corte"], "jurisdicciones": jurisdicciones or [], "materias": materias or [],
                     "alias_consulta": alias_consulta or ([consulta] if consulta else [])},
     )
+    # Asegurar hashes de dependencias preservadas de la versión anterior si no se incluyeron arriba
+    if any(d not in hashes and "/art/" in d for d in pagina["dependencias"]):
+        for d in pagina["dependencias"]:
+            if d not in hashes and "/art/" in d:
+                art = _articulo(db_path, d)
+                if art:
+                    hashes[d] = hash_contenido(art.get("contenido_md") or "")
+        pagina = componer_pagina(
+            slug=slug,
+            titulo=titulo or (consulta or slug).strip().capitalize(),
+            secciones=esq["secciones"],
+            sintesis=sintesis,
+            subcapitulos=subcapitulos,
+            wikis_relacionadas=wikis_relacionadas,
+            existente=existente,
+            hashes_dependencias=hashes,
+            meta_extra={"fecha_corte": esq["fecha_corte"], "jurisdicciones": jurisdicciones or [], "materias": materias or [],
+                        "alias_consulta": alias_consulta or ([consulta] if consulta else [])},
+        )
+
     puntos = []
-    if not (sintesis or {}).get("sintesis"):
+    if not existente:
+        aviso_memo = _parece_slug_memo(slug)
+        if aviso_memo:
+            puntos.append({"ref": f"wiki/{slug}", "nivel_confianza": "parser", "pregunta": aviso_memo})
+        similares = _wikis_similares(db_path, slug, materias, titulo)
+        if similares:
+            nombres = ", ".join(f"{s['id']} ({s['titulo']})" for s in similares[:3])
+            puntos.append({
+                "ref": f"wiki/{slug}",
+                "nivel_confianza": "parser",
+                "pregunta": f"Ya existen wikis relacionadas: {nombres}. ¿Conviene agregar este tema como subcapítulo en una de ellas en lugar de crear una página nueva?",
+            })
+    if not (sintesis or {}).get("sintesis") and not existente:
         puntos.append({"ref": "sintesis", "nivel_confianza": "parser",
                        "pregunta": "La página no trae síntesis. ¿Quieres que el agente la redacte antes de guardar?"})
-    else:
+    elif (sintesis or {}).get("sintesis") or subcapitulos:
         puntos.append({"ref": "sintesis", "nivel_confianza": "llm",
-                       "pregunta": "Revisa la síntesis del agente: ¿interpreta correctamente el marco normativo? ¿falta algún matiz de práctica?"})
+                       "pregunta": "Revisa la síntesis y subcapítulos del agente: ¿interpretan correctamente el marco normativo? ¿falta algún matiz o enlace a otra wiki?"})
     for cf in pagina["conflictos"]:
         puntos.append({"ref": cf["seccion"], "nivel_confianza": "parser",
                        "pregunta": f"La sección '{cf['seccion']}' fue editada a mano: se conserva tu versión. ¿Quieres reemplazarla por la regenerada?"})
+    deps_previas = set(esq["articulos"]) | set(esq["normas"])
     vacios = [d for d in deps_previas if not d]
     return rev.preparar(
-        proceso="wiki", resumen=f"{'Actualizar' if existente else 'Crear'} {ruta}: {len(esq['articulos'])} artículos, {len(esq['jurisprudencia'])} sentencias.",
+        proceso="wiki", resumen=f"{'Actualizar' if existente else 'Crear'} {ruta}: {len(esq['articulos'])} artículos, {len(pagina['wikis_relacionadas'])} enlaces wiki, {len(esq['jurisprudencia'])} sentencias.",
         acciones=[{"tipo": "archivo_vault", "ruta": ruta, "contenido": pagina["contenido"], "base_contenido_hash": hash_archivo(destino)}],
-        cambios=[{"op": "actualizar" if existente else "crear", "ruta": f"vault/{ruta}", "dependencias": pagina["dependencias"], "vista_previa": pagina["contenido"][:6000]}],
+        cambios=[{"op": "actualizar" if existente else "crear", "ruta": f"vault/{ruta}", "dependencias": pagina["dependencias"],
+                  "wikis_relacionadas": pagina["wikis_relacionadas"], "vista_previa": pagina["contenido"][:6000]}],
         puntos_de_revision=puntos, objetos=[f"wiki/{slug}"],
         extra={"observaciones_sugeridas": [
             {"target_id": f"wiki/{slug}", "tipo": "nota_personal", "texto_usuario": t.strip(), "nota": "Texto que escribiste dentro del bloque de observaciones; se conservará como observación."}

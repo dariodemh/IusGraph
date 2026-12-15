@@ -4,71 +4,71 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>IusGraph Desktop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
+  /* Sistema de diseño IusGraph — Concreto visto (docs/MANUAL_DE_MARCA.md) */
   :root {
-    --bg: #f4f2ec;
-    --surface: #ffffff;
-    --ink: #141414;
-    --muted: #5a5852;
-    --line: #d8d4c8;
-    --topbar: #141414;
-    --topbar-ink: #f4f2ec;
-    --ok: #1b8a4c;
-    --warn: #d48a17;
-    --err: #c23030;
-    --off: #8a867c;
+    --bg: #C3C0B9;
+    --surface: #DDDBD5;
+    --act: #CDCAC3;
+    --ink: #121211;
+    --muted: #4F4D48;
+    --line: rgba(18, 18, 17, .2);
+    --topbar: #262624;
+    --topbar-ink: #DDDBD5;
+    --ok: #1F7A45;
+    --warn: #B87D00;
+    --err: #C0182B;
+    --off: #6B6860;
+    --sans: 'Archivo', -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    --code: ui-monospace, Consolas, 'Cascadia Mono', monospace;
   }
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    font-family: var(--sans); font-variant-numeric: tabular-nums;
     background: var(--bg); color: var(--ink); overflow: hidden;
     display: flex; flex-direction: column;
   }
   header.topbar {
-    height: 44px; flex: 0 0 44px;
+    height: 46px; flex: 0 0 46px;
     background: var(--topbar); color: var(--topbar-ink);
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 14px; border-bottom: 1px solid #2b2b2b;
+    display: flex; align-items: stretch; justify-content: space-between;
+    padding: 0 14px; border-bottom: 3px solid var(--ink);
     user-select: none;
   }
   .brand {
-    display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; letter-spacing: .01em;
+    display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 15px; letter-spacing: -.015em;
   }
-  .emblem {
-    width: 18px; height: 18px; display: flex; flex-direction: column; justify-content: space-between; padding: 2px 0;
-  }
-  .emblem span { display: block; height: 2px; background: var(--topbar-ink); margin: 0 auto; }
-  .emblem span:nth-child(1) { width: 100%; }
-  .emblem span:nth-child(2) { width: 78%; }
-  .emblem span:nth-child(3) { width: 56%; }
-  .emblem span:nth-child(4) { width: 34%; }
+  .brand svg { fill: currentColor; flex: none; }
 
-  nav.tabs { display: flex; gap: 4px; margin-left: 14px; }
+  nav.tabs { display: flex; gap: 0; margin-left: 16px; align-items: stretch; }
   nav.tabs button {
-    background: transparent; color: #b8b5ac; border: 0; padding: 6px 12px;
-    font-size: 12.5px; font-weight: 600; cursor: pointer; border-radius: 4px;
+    background: transparent; color: #B8B5AC; border: 0; border-right: 1px solid rgba(221,219,213,.15);
+    padding: 0 14px; font-family: var(--sans); font-size: 12.5px; font-weight: 700; cursor: pointer; border-radius: 0;
   }
-  nav.tabs button:hover { color: #fff; background: #262626; }
-  nav.tabs button.active { color: #141414; background: #f4f2ec; }
+  nav.tabs button:first-child { border-left: 1px solid rgba(221,219,213,.15); }
+  nav.tabs button:hover { color: #fff; background: rgba(255,255,255,.07); }
+  nav.tabs button.active { color: var(--ink); background: var(--surface); }
 
   .top-left, .top-right { display: flex; align-items: center; gap: 8px; }
   .pill {
     display: inline-flex; align-items: center; gap: 6px;
-    font-size: 11.5px; color: #dddad1; background: #232323; border: 1px solid #353535;
-    padding: 4px 9px; border-radius: 999px; cursor: pointer;
+    font-size: 11.5px; font-weight: 600; color: var(--topbar-ink); background: rgba(255,255,255,.06);
+    border: 1px solid rgba(221,219,213,.22); padding: 4px 9px; border-radius: 0; cursor: pointer;
   }
-  .pill:hover { background: #2e2e2e; }
+  .pill:hover { background: rgba(255,255,255,.14); }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--off); }
   .dot.running { background: var(--ok); }
   .dot.starting { background: var(--warn); }
   .dot.error { background: var(--err); }
 
   .btn-top {
-    background: #2b2b2b; color: #f4f2ec; border: 1px solid #444; border-radius: 4px;
-    padding: 5px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    background: transparent; color: var(--topbar-ink); border: 1px solid rgba(221,219,213,.32); border-radius: 0;
+    padding: 5px 10px; font-family: var(--sans); font-size: 11.5px; font-weight: 700; cursor: pointer;
   }
-  .btn-top:hover { background: #3b3b3b; }
+  .btn-top:hover { background: rgba(255,255,255,.12); }
 
   main { flex: 1 1 auto; position: relative; overflow: hidden; }
   section.view { position: absolute; inset: 0; display: none; }
@@ -82,81 +82,85 @@
   }
   .viewer-loading.hidden { display: none; }
 
-  /* Services dashboard */
+  /* Services & Settings panels */
   .panel-wrap {
-    flex: 1 1 auto; overflow-y: auto; padding: 20px 24px;
-    display: flex; flex-direction: column; gap: 18px; max-width: 1180px; width: 100%; margin: 0 auto;
+    flex: 1 1 auto; overflow-y: auto; padding: 22px 26px;
+    display: flex; flex-direction: column; gap: 16px; max-width: 1180px; width: 100%; margin: 0 auto;
   }
-  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  .section-head h1 { margin: 0; font-size: 19px; font-weight: 700; }
+  .section-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    padding-bottom: 12px; border-bottom: 3px solid var(--ink);
+  }
+  .section-head h1 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.015em; }
   .section-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
   .card {
-    background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
-    padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    background: var(--surface); border: 2px solid var(--ink); border-radius: 0;
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
   }
   .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .card-title { font-weight: 700; font-size: 15px; }
+  .card-title { font-weight: 800; font-size: 15px; letter-spacing: -.01em; }
   .badge {
-    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600;
-    padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg);
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700;
+    padding: 3px 8px; border-radius: 0; border: 1px solid var(--ink); background: var(--act);
   }
-  .card-desc { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin: 0; }
+  .card-desc, .hint { font-size: 12.5px; color: var(--muted); line-height: 1.48; margin: 0; }
   .url-box {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    background: #f8f7f3; border: 1px solid var(--line); border-radius: 4px;
-    padding: 6px 8px; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px;
+    background: var(--act); border: 1px solid var(--line); border-radius: 0;
+    padding: 6px 8px; font-family: var(--code); font-size: 11.5px;
     word-break: break-all;
   }
   .url-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   .card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
   button.btn {
-    border: 1px solid var(--ink); background: var(--ink); color: #fff;
-    padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 4px; cursor: pointer;
+    border: 2px solid var(--ink); background: var(--ink); color: var(--surface);
+    padding: 6px 12px; font-family: var(--sans); font-size: 12px; font-weight: 700; border-radius: 0; cursor: pointer;
   }
   button.btn:hover { opacity: .88; }
-  button.btn.sec { background: #fff; color: var(--ink); border-color: var(--line); }
+  button.btn.sec { background: var(--act); color: var(--ink); border-color: var(--ink); }
   button.btn.sec:hover { background: var(--bg); }
-  button.btn.danger { background: #fff; color: var(--err); border-color: #e4b6b6; }
-  button.btn.danger:hover { background: #fdf2f2; }
-  button.btn.sm { padding: 4px 8px; font-size: 11px; }
-  button.btn:disabled { opacity: .45; cursor: not-allowed; }
+  button.btn.danger { background: var(--surface); color: var(--err); border-color: var(--err); }
+  button.btn.danger:hover { background: var(--err); color: #fff; }
+  button.btn.sm { padding: 4px 8px; font-size: 11px; border-width: 1px; }
+  button.btn:disabled { opacity: .42; cursor: not-allowed; }
 
   /* Logs */
   .logs-box {
-    background: #141414; color: #e6e3da; border-radius: 6px; overflow: hidden;
+    background: #1B1B1A; color: #EAE8E3; border: 2px solid var(--ink); border-radius: 0; overflow: hidden;
     display: flex; flex-direction: column; min-height: 220px; flex: 1 1 240px;
   }
   .logs-bar {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 8px 12px; background: #1e1e1e; border-bottom: 1px solid #2c2c2c;
+    padding: 8px 12px; background: var(--topbar); border-bottom: 1px solid rgba(234,232,227,.18);
   }
   .logs-tabs { display: flex; gap: 6px; }
   .logs-tabs button {
-    background: transparent; color: #aba79d; border: 1px solid transparent;
-    padding: 4px 9px; font-size: 11.5px; font-weight: 600; border-radius: 4px; cursor: pointer;
+    background: transparent; color: #A29F98; border: 1px solid transparent;
+    padding: 4px 9px; font-family: var(--sans); font-size: 11.5px; font-weight: 700; border-radius: 0; cursor: pointer;
   }
-  .logs-tabs button.active { background: #303030; color: #fff; border-color: #464646; }
+  .logs-tabs button.active { background: var(--surface); color: var(--ink); border-color: var(--surface); }
   pre#log-output {
     margin: 0; padding: 12px; overflow: auto; flex: 1 1 auto;
-    font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; line-height: 1.5;
+    font-family: var(--code); font-size: 11.5px; line-height: 1.5;
     white-space: pre-wrap; word-break: break-word;
   }
 
   /* Settings */
   .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
   .field { display: flex; flex-direction: column; gap: 5px; }
-  .field label { font-size: 12px; font-weight: 600; color: var(--ink); }
+  .field label { font-size: 12px; font-weight: 700; color: var(--ink); }
   .field input[type="text"], .field input[type="password"], .field input[type="number"] {
-    padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px;
-    font-size: 12.5px; background: #fff; color: var(--ink);
+    padding: 8px 10px; border: 2px solid var(--ink); border-radius: 0;
+    font-family: var(--sans); font-size: 12.5px; background: var(--bg); color: var(--ink);
   }
-  .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .field input:focus { outline: none; background: var(--surface); }
+  .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
   .toast {
-    position: fixed; bottom: 16px; right: 16px; background: #141414; color: #fff;
-    padding: 9px 14px; border-radius: 5px; font-size: 12.5px; opacity: 0;
-    pointer-events: none; transition: opacity .2s ease; z-index: 99;
+    position: fixed; bottom: 16px; right: 16px; background: var(--ink); color: var(--surface);
+    border: 2px solid var(--surface); padding: 9px 14px; border-radius: 0; font-size: 12.5px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: opacity .2s ease; z-index: 99;
   }
   .toast.show { opacity: 1; }
 </style>
@@ -165,11 +169,12 @@
   <header class="topbar">
     <div class="top-left">
       <div class="brand">
-        <div class="emblem"><span></span><span></span><span></span><span></span></div>
+        <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><rect x="0" y="1" width="16" height="3"/><rect x="2" y="5" width="12" height="3"/><rect x="4.5" y="9" width="7" height="2.5"/><rect x="7" y="12" width="2" height="4"/></svg>
         <span>IusGraph Desktop</span>
       </div>
       <nav class="tabs">
-        <button data-view="viewer" class="active">Visualizador</button>
+        <button data-view="viewer" data-vtab="normas" class="active">Grafo</button>
+        <button data-view="viewer" data-vtab="wiki">Wiki</button>
         <button data-view="services">Servicios locales</button>
         <button data-view="settings">Ajustes</button>
       </nav>
@@ -184,8 +189,8 @@
   <main>
     <section id="view-viewer" class="view active">
       <div id="viewer-loading" class="viewer-loading">
-        <div style="font-weight:700;font-size:15px;">Iniciando visualizador local de IusGraph…</div>
-        <div style="font-size:12.5px;color:var(--muted);" id="viewer-loading-msg">Cargando base SQLite en 127.0.0.1:8766</div>
+        <div style="font-weight:800;font-size:15px;">Iniciando visualizador local de IusGraph…</div>
+        <div style="font-size:12.5px;color:var(--muted);" id="viewer-loading-msg">Conectando con 127.0.0.1:8766 (modo ligero norma por norma o base offline)</div>
         <button class="btn sec" id="btn-reload-viewer">Reintentar</button>
       </div>
       <iframe id="viewer-frame" title="Visualizador IusGraph"></iframe>
@@ -310,6 +315,8 @@ async function registrarClavePersonal(bcnKey) {
 }
 const invoke = window.__TAURI__?.core?.invoke;
 let currentView = "viewer";
+let currentViewerTab = "normas";
+let pendingViewerTab = null;
 let activeLogService = "viewer";
 let viewerLoaded = false;
 let currentConfig = null;
@@ -322,16 +329,40 @@ function toast(msg) {
   window._toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
 }
 
-function switchView(view) {
+function postViewerTab(tab) {
+  const frame = document.getElementById("viewer-frame");
+  if (viewerLoaded && frame && frame.contentWindow) {
+    try { frame.contentWindow.postMessage({ type: "iusgraph:tab", tab }, "*"); } catch {}
+    pendingViewerTab = null;
+  } else {
+    pendingViewerTab = tab;
+  }
+}
+
+document.getElementById("viewer-frame")?.addEventListener("load", () => {
+  if (pendingViewerTab) {
+    const t = pendingViewerTab;
+    setTimeout(() => postViewerTab(t), 250);
+  }
+});
+
+function switchView(view, vtab) {
   currentView = view;
-  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  if (vtab) currentViewerTab = vtab;
+  document.querySelectorAll("nav.tabs button").forEach(b => {
+    const isAct = view === "viewer"
+      ? (b.dataset.view === "viewer" && (b.dataset.vtab || "normas") === currentViewerTab)
+      : (b.dataset.view === view);
+    b.classList.toggle("active", isAct);
+  });
   document.querySelectorAll("section.view").forEach(s => s.classList.toggle("active", s.id === "view-" + view));
+  if (view === "viewer" && vtab) postViewerTab(vtab);
   if (view === "services") refreshLogs();
   if (view === "settings") refreshStorageInfo();
 }
 
 document.querySelectorAll("nav.tabs button").forEach(btn => {
-  btn.addEventListener("click", () => switchView(btn.dataset.view));
+  btn.addEventListener("click", () => switchView(btn.dataset.view, btn.dataset.vtab));
 });
 
 document.querySelectorAll("#log-tabs button").forEach(btn => {

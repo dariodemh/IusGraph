@@ -33,9 +33,13 @@ ID_CANONICO_RE = re.compile(
     r"`((?:pe|co|cl|mx|mila|can|int)/[a-z0-9\-]+/[a-z0-9\-]+(?:/(?:art|jur|prov)/[a-z0-9\-]+)?(?:/[a-z0-9\-]+)?(?:@\d{4}-\d{2}-\d{2})?|antinomia/[a-z0-9\-]+)`"
 )
 CITA_LITERAL_RE = re.compile(r"^>\s*\[!cita\]\s*(?P<id>\S+)\s*\n(?P<cuerpo>(?:>.*(?:\n|$))+)", re.MULTILINE)
+WIKI_LINK_RE = re.compile(r"\[\[wiki/([a-z0-9\-]+)(?:\|([^\]]+))?\]\]|`wiki/([a-z0-9\-]+)`")
 
+RELACIONES_WIKI = {"relacionada", "subtema", "marco_general", "contrasta_con", "complementa"}
 SECCIONES_HISTORICAS = {"evolucion"}
+SECCIONES_FIJAS = {"sintesis", "marco-normativo", "evolucion", "jurisprudencia", "antinomias", "observaciones", "notas-libres"}
 ORDEN_SECCIONES = ["sintesis", "marco-normativo", "evolucion", "jurisprudencia", "antinomias", "observaciones", "notas-libres"]
+ORDEN_POST_SUBCAPITULOS = ["marco-normativo", "evolucion", "jurisprudencia", "antinomias", "observaciones", "notas-libres"]
 TITULOS = {
     "sintesis": "Síntesis",
     "marco-normativo": "Marco normativo vigente",
@@ -71,12 +75,108 @@ def _reconstruir(attrs: dict[str, str], body: str) -> str:
     return f"<!-- iusgraph:section {_attrs_str(attrs)} -->\n{body}<!-- /iusgraph:section -->"
 
 
-def render_seccion(sid: str, contenido: str, managed: str, origen: str) -> str:
+def _slug_seccion(valor: str) -> str:
+    s = re.sub(r"[^a-z0-9\-]+", "-", (valor or "").lower().replace("_", "-")).strip("-")
+    return s or "subcapitulo"
+
+
+def _titulo_seccion(sid: str, titulo: str | None = None) -> str:
+    if titulo and titulo.strip():
+        return titulo.strip()
+    if sid in TITULOS:
+        return TITULOS[sid]
+    limpio = re.sub(r"[_-]+", " ", sid).strip()
+    return limpio[:1].upper() + limpio[1:] if limpio else "Subcapítulo"
+
+
+def _strip_heading_duplicado(contenido: str, titulo: str) -> str:
+    lines = contenido.strip().splitlines()
+    if not lines:
+        return ""
+    m = re.match(r"^#{2,3}\s+(.+)$", lines[0].strip())
+    if m and normalizar_texto(m.group(1)).lower() == normalizar_texto(titulo).lower():
+        return "\n".join(lines[1:]).lstrip("\n")
+    return contenido.strip()
+
+
+def render_seccion(sid: str, contenido: str, managed: str, origen: str, titulo: str | None = None) -> str:
     contenido = contenido.strip("\n") + "\n"
-    attrs = f'id="{sid}" managed="{managed}" origen="{origen}"'
+    attrs = f'id="{sid}"'
+    if titulo and sid not in SECCIONES_FIJAS:
+        safe_titulo = titulo.replace('"', "'").strip()
+        attrs += f' titulo="{safe_titulo}"'
+    attrs += f' managed="{managed}" origen="{origen}"'
     if managed != "false":
         attrs += f' hash="{_hash(contenido)}"'
     return f"<!-- iusgraph:section {attrs} -->\n{contenido}<!-- /iusgraph:section -->"
+
+
+def normalizar_wikis_relacionadas(
+    items: list[Any] | None,
+    propia_id: str | None = None,
+) -> list[dict[str, str]]:
+    """Normaliza una lista de referencias a otras wikis (`str` o `{id, relacion, nota}`)."""
+    out: list[dict[str, str]] = []
+    vistos: set[str] = set()
+    for it in items or []:
+        if isinstance(it, str):
+            raw_id, rel, nota = it.strip(), "relacionada", ""
+        elif isinstance(it, dict):
+            raw_id = str(it.get("id") or it.get("slug") or "").strip()
+            rel = str(it.get("relacion") or "relacionada").strip().lower()
+            nota = str(it.get("nota") or "").strip()
+        else:
+            continue
+        if not raw_id:
+            continue
+        wid = raw_id if raw_id.startswith("wiki/") else f"wiki/{raw_id}"
+        if not re.match(r"^wiki/[a-z0-9\-]+$", wid) or wid == propia_id or wid in vistos:
+            continue
+        if rel not in RELACIONES_WIKI:
+            rel = "relacionada"
+        entry: dict[str, str] = {"id": wid, "relacion": rel}
+        if nota:
+            entry["nota"] = nota
+        out.append(entry)
+        vistos.add(wid)
+    return out
+
+
+def extraer_enlaces_wiki(
+    body: str,
+    wikis_relacionadas: list[Any] | None = None,
+    propia_id: str | None = None,
+) -> list[dict[str, str]]:
+    """Combina `wikis_relacionadas` declaradas y enlaces `[[wiki/<slug>]]` / `` `wiki/<slug>` `` en el cuerpo."""
+    out = normalizar_wikis_relacionadas(wikis_relacionadas, propia_id=propia_id)
+    vistos = {x["id"] for x in out}
+    for m in WIKI_LINK_RE.finditer(body or ""):
+        slug = m.group(1) or m.group(3)
+        if not slug:
+            continue
+        wid = f"wiki/{slug}"
+        if wid == propia_id or wid in vistos:
+            continue
+        out.append({"id": wid, "relacion": "relacionada"})
+        vistos.add(wid)
+    return out
+
+
+def extraer_subcapitulos(body: str) -> list[dict[str, str]]:
+    """Devuelve los subcapítulos temáticos (id y título) de una página wiki."""
+    out: list[dict[str, str]] = []
+    for sid, sec in parsear_secciones(body or "").items():
+        if sid in SECCIONES_FIJAS:
+            continue
+        titulo = sec["attrs"].get("titulo")
+        if not titulo:
+            for ln in sec["body"].splitlines():
+                hm = re.match(r"^##\s+(.+)$", ln.strip())
+                if hm:
+                    titulo = hm.group(1).strip()
+                    break
+        out.append({"id": sid, "titulo": _titulo_seccion(sid, titulo)})
+    return out
 
 
 def extraer_dependencias(body: str) -> list[str]:
@@ -264,77 +364,130 @@ def componer_pagina(
     titulo: str,
     secciones: dict[str, str],
     sintesis: dict[str, str] | None = None,
+    subcapitulos: list[dict[str, Any]] | None = None,
+    wikis_relacionadas: list[Any] | None = None,
     meta_extra: dict[str, Any] | None = None,
     existente: str | None = None,
     revision_id: str | None = None,
     hashes_dependencias: dict[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Devuelve {'contenido', 'conflictos', 'capturas_observaciones', 'dependencias'} sin escribir nada."""
+    """Devuelve {'contenido', 'conflictos', 'capturas_observaciones', 'dependencias', 'wikis_relacionadas'} sin escribir nada."""
     sintesis = sintesis or {}
     meta_prev, body_prev = _split_frontmatter(existente) if existente else ({}, "")
     previas = parsear_secciones(body_prev)
-    nuevas: dict[str, tuple[str, str, str]] = {}  # sid -> (contenido, managed, origen)
-    for sid in ORDEN_SECCIONES:
-        if sid == "sintesis":
-            nuevas[sid] = (sintesis.get("sintesis") or PLACEHOLDER_SINTESIS, "true", "llm")
-        elif sid == "notas-libres":
-            nuevas[sid] = ("", "false", "humano")
-        elif sid == "observaciones":
-            nuevas[sid] = (secciones.get(sid, ""), "render", "parser")
-        else:
-            nuevas[sid] = (secciones.get(sid, ""), "true", "parser")
-    for extra, contenido in sintesis.items():  # secciones extra del agente (p. ej. "practica")
-        if extra != "sintesis" and extra not in nuevas:
-            nuevas[extra] = (contenido, "true", "llm")
 
+    # 1. Subcapítulos temáticos nuevos (desde `subcapitulos` explícito y/o claves extra en `sintesis`)
+    sub_nuevos: list[tuple[str, str, str]] = []  # (sid, titulo_cap, contenido_md)
+    sub_ids_nuevos: set[str] = set()
+    for item in subcapitulos or []:
+        if not isinstance(item, dict):
+            continue
+        raw_titulo = str(item.get("titulo") or "").strip()
+        raw_id = str(item.get("id") or "").strip() or _slug_seccion(raw_titulo)
+        sid = _slug_seccion(raw_id)
+        if sid in SECCIONES_FIJAS or sid in sub_ids_nuevos:
+            continue
+        cap_titulo = _titulo_seccion(sid, raw_titulo)
+        cap_md = str(item.get("contenido_md") or item.get("contenido") or "").strip()
+        if cap_md:
+            sub_nuevos.append((sid, cap_titulo, cap_md))
+            sub_ids_nuevos.add(sid)
+    for extra, contenido in sintesis.items():
+        if extra == "sintesis" or extra in SECCIONES_FIJAS:
+            continue
+        sid = _slug_seccion(extra)
+        if sid in sub_ids_nuevos:
+            continue
+        # Si el contenido comienza con `### Título`, promoverlo como título del subcapítulo
+        cap_md = str(contenido or "").strip()
+        cap_titulo = _titulo_seccion(sid)
+        lines = cap_md.splitlines()
+        if lines:
+            hm = re.match(r"^#{2,3}\s+(.+)$", lines[0].strip())
+            if hm:
+                cap_titulo = hm.group(1).strip()
+                cap_md = "\n".join(lines[1:]).lstrip("\n")
+        if cap_md:
+            sub_nuevos.append((sid, cap_titulo, cap_md))
+            sub_ids_nuevos.add(sid)
+
+    # 2. Ensamblar en orden enciclopédico: Síntesis -> Subcapítulos -> Secciones factuales -> Observaciones -> Notas
     conflictos: list[dict[str, Any]] = []
     capturas: list[str] = []
     bloques: list[str] = []
-    for sid, (contenido, managed, origen) in nuevas.items():
+    procesadas: set[str] = set()
+
+    def _emitir(sid: str, contenido: str, managed: str, origen: str, sec_titulo: str | None = None) -> None:
+        procesadas.add(sid)
         prev = previas.get(sid)
-        cuerpo = f"## {TITULOS.get(sid, sid.replace('-', ' ').capitalize())}\n\n{contenido.strip()}\n" if managed != "false" else ""
+        tit = _titulo_seccion(sid, sec_titulo)
+        cuerpo_limpio = _strip_heading_duplicado(contenido, tit) if managed != "false" else ""
+        cuerpo = f"## {tit}\n\n{cuerpo_limpio}\n" if managed != "false" else ""
         if prev is not None:
             pa = prev["attrs"]
             editada = pa.get("managed") != "false" and pa.get("hash") and pa["hash"] != _hash(prev["body"])
             if pa.get("managed") == "false":
                 bloques.append(_reconstruir(pa, prev["body"]))
-                continue
+                return
             if editada and pa.get("managed") == "render":
                 capturas.append(prev["body"])  # texto humano escrito dentro del render: se convierte en observación
             elif editada:
                 conflictos.append({"seccion": sid, "actual": prev["body"], "propuesta": cuerpo})
                 bloques.append(_reconstruir(pa, prev["body"]))
-                continue
+                return
             if sid == "sintesis" and not sintesis.get("sintesis") and pa.get("origen") == "llm":
                 bloques.append(_reconstruir(pa, prev["body"]))
-                continue  # no se borra una síntesis existente si el agente no envió una nueva
+                return  # no se borra una síntesis existente si el agente no envió una nueva
         if managed == "false":
             cuerpo = f"## {TITULOS['notas-libres']}\n\n"
-        bloques.append(render_seccion(sid, cuerpo, managed, origen))
-    # Secciones previas desconocidas (p. ej. creadas por humanos con marcadores): se conservan
+        bloques.append(render_seccion(sid, cuerpo, managed, origen, titulo=tit if sid not in SECCIONES_FIJAS else None))
+
+    # Síntesis
+    _emitir("sintesis", sintesis.get("sintesis") or PLACEHOLDER_SINTESIS, "true", "llm")
+
+    # Subcapítulos nuevos (o actualizados)
+    for sid, cap_titulo, cap_md in sub_nuevos:
+        _emitir(sid, cap_md, "true", "llm", sec_titulo=cap_titulo)
+
+    # Subcapítulos previos conservados (al actualizar una wiki no se pierden otros capítulos temáticos)
     for sid, prev in previas.items():
-        if sid not in nuevas:
+        if sid not in SECCIONES_FIJAS and sid not in procesadas:
+            procesadas.add(sid)
             bloques.append(_reconstruir(prev["attrs"], prev["body"]))
+
+    # Secciones factuales, observaciones y notas libres
+    for sid in ORDEN_POST_SUBCAPITULOS:
+        if sid == "notas-libres":
+            _emitir(sid, "", "false", "humano")
+        elif sid == "observaciones":
+            _emitir(sid, secciones.get(sid, ""), "render", "parser")
+        else:
+            _emitir(sid, secciones.get(sid, ""), "true", "parser")
 
     # Texto libre fuera de marcadores (antes de la primera sección) se preserva
     preambulo = body_prev[: min((s["span"][0] for s in previas.values()), default=len(body_prev))].strip() if existente else f"# {titulo}"
     cuerpo_final = (preambulo + "\n\n" if preambulo else "") + "\n\n".join(bloques) + "\n"
     deps = extraer_dependencias(cuerpo_final)
+    wiki_id = f"wiki/{slug}"
+    enlaces_combinados = list(meta_prev.get("wikis_relacionadas") or []) + list(wikis_relacionadas or [])
+    enlaces_wiki = extraer_enlaces_wiki(cuerpo_final, enlaces_combinados, propia_id=wiki_id)
 
     meta = dict(meta_prev)
     meta.update(
         {
             "entity_type": "wiki",
-            "id": f"wiki/{slug}",
+            "id": wiki_id,
             "slug": slug,
             "titulo": meta_prev.get("titulo") or titulo,
             "estado": "publicada" if meta_prev.get("estado") in (None, "requiere_revision") else meta_prev["estado"],
-            "nivel_confianza": "llm" if any(o == "llm" for _, _, o in nuevas.values()) else "parser",
+            "nivel_confianza": "llm" if (sintesis or sub_nuevos or any(p["attrs"].get("origen") == "llm" for p in previas.values())) else "parser",
             "generado_en": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "revision_id": revision_id,
         }
     )
     meta.update(meta_extra or {})
+    if enlaces_wiki:
+        meta["wikis_relacionadas"] = enlaces_wiki
     meta["dependencias"] = deps
     hashes_dependencias = hashes_dependencias or {}
     meta["dependencias_hash"] = [{"target_id": d, "hash": hashes_dependencias[d]} for d in deps if d in hashes_dependencias]
@@ -344,6 +497,7 @@ def componer_pagina(
         "conflictos": conflictos,
         "capturas_observaciones": capturas,
         "dependencias": deps,
+        "wikis_relacionadas": enlaces_wiki,
     }
 
 

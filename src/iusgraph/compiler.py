@@ -29,7 +29,7 @@ from .models import (
 )
 from .observaciones import calcular_estado_anclaje
 from .parser import load_vault
-from .wiki import calcular_alertas, extraer_dependencias
+from .wiki import calcular_alertas, extraer_dependencias, extraer_enlaces_wiki, extraer_subcapitulos
 
 try:
     import pyarrow as pa  # type: ignore
@@ -96,6 +96,7 @@ CREATE TABLE wiki (
 );
 CREATE TABLE wiki_citas (wiki_id TEXT, target_id TEXT, linaje_id TEXT, hash_citado TEXT);
 CREATE TABLE wiki_alertas (wiki_id TEXT, target_id TEXT, motivo TEXT, detalle TEXT, detectado_en TEXT);
+CREATE TABLE wiki_enlaces (origen_wiki_id TEXT, destino_wiki_id TEXT, relacion TEXT, nota TEXT);
 CREATE TABLE observaciones (
   id TEXT PRIMARY KEY, target_id TEXT, target_tipo TEXT, linaje_id TEXT, target_fragmento TEXT, target_hash TEXT,
   tipo TEXT, autor TEXT, fecha TEXT, vigente INTEGER, visibilidad TEXT, origen TEXT, proposal_id TEXT,
@@ -144,6 +145,8 @@ CREATE INDEX idx_refnr_motivo ON referencias_no_resueltas(motivo);
 CREATE INDEX idx_jurcitas_linaje ON jur_citas(linaje_id);
 CREATE INDEX idx_jurcitas_version ON jur_citas(articulo_version_id);
 CREATE INDEX idx_wikicitas_target ON wiki_citas(target_id);
+CREATE INDEX idx_wikienlaces_origen ON wiki_enlaces(origen_wiki_id);
+CREATE INDEX idx_wikienlaces_destino ON wiki_enlaces(destino_wiki_id);
 
 CREATE VIRTUAL TABLE normas_fts USING fts5(id UNINDEXED, titulo, tipo_dispositivo, sector, contenido_md, tokenize = 'unicode61 remove_diacritics 2');
 CREATE VIRTUAL TABLE articulos_fts USING fts5(id UNINDEXED, norma_id UNINDEXED, numero_articulo, titulo_articulo, contenido_md, tokenize = 'unicode61 remove_diacritics 2');
@@ -339,12 +342,15 @@ def derivar_tablas(data: Any) -> dict[str, list[dict[str, Any]]]:
         o.setdefault("visibilidad", "publica")
         o["estado_anclaje"] = calcular_estado_anclaje(o, info_target(o.get("target_id", "")))
 
-    # Wiki: dependencias y alertas
+    # Wiki: dependencias, enlaces cruzados, subcapítulos y alertas
     wiki_citas: list[dict[str, Any]] = []
     wiki_alertas: list[dict[str, Any]] = []
     for w in data.wiki:
-        deps = extraer_dependencias(w.get("contenido_md") or "") or list(w.get("dependencias") or [])
+        cuerpo = w.get("contenido_md") or ""
+        deps = extraer_dependencias(cuerpo) or list(w.get("dependencias") or [])
         w["dependencias"] = deps
+        w["wikis_relacionadas"] = extraer_enlaces_wiki(cuerpo, w.get("wikis_relacionadas"), propia_id=w["id"])
+        w["subcapitulos"] = extraer_subcapitulos(cuerpo)
         hashes = {d.get("target_id"): d.get("hash") for d in w.get("dependencias_hash", []) or [] if isinstance(d, dict)}
         for d in deps:
             art = art_por_id.get(d)
@@ -470,6 +476,11 @@ def poblar_db(db_path: Path, tablas: dict[str, list[dict[str, Any]]]) -> dict[st
     for w in T["wiki"]:
         hashes = {d.get("target_id"): d.get("hash") for d in _as_list(w.get("dependencias_hash")) or [] if isinstance(d, dict)}
         cur.executemany("INSERT INTO wiki_citas VALUES (?,?,?,?)", [(w["id"], d, lin.get(d), hashes.get(d)) for d in _as_list(w.get("dependencias")) or []])
+        enlaces = extraer_enlaces_wiki(w.get("contenido_md") or "", _as_list(w.get("wikis_relacionadas")), propia_id=w["id"])
+        cur.executemany(
+            "INSERT INTO wiki_enlaces VALUES (?,?,?,?)",
+            [(w["id"], e["id"], e.get("relacion", "relacionada"), e.get("nota", "")) for e in enlaces],
+        )
     for e in T["estructura"]:
         cur.execute("INSERT OR REPLACE INTO estructura VALUES (?,?,?,?,?,?)", (
             e["id"], e.get("norma_id"), e.get("nivel"), e.get("rotulo"), e.get("padre_id"), _j(_as_list(e.get("articulos")))))

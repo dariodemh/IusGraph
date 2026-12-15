@@ -878,7 +878,11 @@ Reglas de uso y eficiencia (ahorra cuota de llamadas por turno):
    - Usa `lote_preparar` para preparar juntos en UNA sola llamada múltiples `normas_spij`, `articulos`, `observaciones`, `relaciones`, `aristas` y `antinomias` (o `relaciones_preparar` / `articulos_preparar` / `solicitar_norma_spij`). Nunca llames `*_preparar` uno por uno si tienes varios cambios.
    - Cuando el usuario pida preparar, revisar o abrir un Pull Request, llama a `listar_revisiones_pendientes` para ver staging. Muestra el resumen al usuario y, tras su confirmación, llama UNA sola vez a `confirmar_revisiones(todas=True, decision='aprobar', respuesta_observaciones='sin_observaciones')` (o `decision='rechazar'` para descartar residuales).
 3. Vigencia y fuentes oficiales: cita SIEMPRE la versión vigente (`…/art/<n>@<fecha>`) y reporta cualquier `advertencias` de vigencia. Para Perú verifica en SPIJ MCP (`buscar_normas`); para Colombia/Chile usa `buscar_norma_externa` / `obtener_norma_externa` (`pais='co'` o `'cl'`).
-4. Wiki opt-in y texto oficial intacto: crea/actualiza wikis solo si el usuario lo pide o acepta. Nunca reescribas texto oficial; las observaciones guardan las palabras literales del usuario (`texto_usuario`). Nombra las normas por su nombre real."""
+4. Wiki enciclopédica (opt-in) y texto oficial intacto:
+   - Crea o actualiza wikis solo si el usuario lo pide o acepta.
+   - Una página wiki = una institución, figura jurídica o régimen canónico con slug corto (`<institucion>-<jur>`, ej. `crowdfunding-pe`, `pagare-pe`, `coopac-pe`, `entidades-financieras-pe`). NUNCA crees páginas tipo memo puntual o comparativa (`x-frente-a-y-y-z`, `x-vs-y`).
+   - Antes de crear una wiki, llama SIEMPRE a `wiki_listar` para verificar si ya existe la wiki madre donde agregar o actualizar un subcapítulo (`subcapitulos=[{id, titulo, contenido_md}]`). Lo específico y las comparativas van como subcapítulos dentro de la wiki madre, enlazando a otras wikis mediante `wikis_relacionadas` y `[[wiki/<slug>|Título]]`.
+   - Estilo enciclopédico limpio: nombra cada norma por su nombre real, nunca uses 'Norma A/B' ni jerga interna del repositorio ('PR #…'). Nunca reescribas texto oficial; las observaciones guardan las palabras literales del usuario (`texto_usuario`)."""
 
 
 def create_mcp_server(
@@ -1057,32 +1061,94 @@ def create_mcp_server(
 
     @mcp.tool()
     def wiki_obtener(slug: str) -> dict[str, Any]:
-        """Página wiki con su estado calculado (requiere_revision si alguna norma citada cambió) y sus alertas."""
+        """Página wiki completa con su estado calculado, subcapítulos, enlaces a otras wikis, backlinks (`enlazada_desde`) y alertas de vigencia."""
+        from .wiki import extraer_enlaces_wiki, extraer_subcapitulos
+
         c = sqlite3.connect(db_path)
         c.row_factory = sqlite3.Row
         try:
             w = c.execute("SELECT * FROM wiki WHERE slug = ? OR id = ?", (slug, slug)).fetchone()
             alertas = [dict(r) for r in c.execute("SELECT * FROM wiki_alertas WHERE wiki_id = ?", (w["id"],)).fetchall()] if w else []
+            enlazada_desde = []
+            if w:
+                try:
+                    enlazada_desde = [
+                        dict(r)
+                        for r in c.execute(
+                            "SELECT e.origen_wiki_id AS id, w2.slug, w2.titulo, e.relacion, e.nota "
+                            "FROM wiki_enlaces e LEFT JOIN wiki w2 ON w2.id = e.origen_wiki_id "
+                            "WHERE e.destino_wiki_id = ? ORDER BY w2.titulo",
+                            (w["id"],),
+                        ).fetchall()
+                    ]
+                except sqlite3.OperationalError:
+                    enlazada_desde = []
         except sqlite3.OperationalError:
-            w, alertas = None, []
+            w, alertas, enlazada_desde = None, [], []
         c.close()
         if not w:
-            return {"error": f"No existe la wiki '{slug}'. Puedes ofrecer crearla con wiki_preparar (si el usuario lo pide)."}
-        return {"id": w["id"], "titulo": w["titulo"], "estado": w["estado"], "estado_calculado": w["estado_calculado"],
-                "fecha_corte": w["fecha_corte"], "contenido_md": w["contenido_md"], "alertas": alertas,
-                "observaciones_locales": store.listar(target_ids=[w["id"]])}
+            return {"error": f"No existe la wiki '{slug}'. Llama primero a `wiki_listar` para verificar si encaja como subcapítulo de una wiki existente antes de proponer crearla."}
+        payload = json.loads(w["payload_json"] or "{}")
+        cuerpo = w["contenido_md"] or ""
+        return {
+            "id": w["id"],
+            "slug": w["slug"],
+            "titulo": w["titulo"],
+            "estado": w["estado"],
+            "estado_calculado": w["estado_calculado"],
+            "fecha_corte": w["fecha_corte"],
+            "jurisdicciones": json.loads(w["jurisdicciones_json"] or "[]"),
+            "materias": json.loads(w["materias_json"] or "[]"),
+            "subcapitulos": payload.get("subcapitulos") or extraer_subcapitulos(cuerpo),
+            "wikis_relacionadas": extraer_enlaces_wiki(cuerpo, payload.get("wikis_relacionadas"), propia_id=w["id"]),
+            "enlazada_desde": enlazada_desde,
+            "contenido_md": cuerpo,
+            "alertas": alertas,
+            "observaciones_locales": store.listar(target_ids=[w["id"]]),
+        }
 
     @mcp.tool()
     def wiki_listar(estado: str | None = None) -> dict[str, Any]:
-        """Lista páginas wiki con su estado calculado (filtrable, p. ej. 'requiere_revision')."""
+        """Lista todas las páginas wiki con sus materias, subcapítulos actuales, enlaces cruzados y estado de vigencia. Úsala SIEMPRE antes de `wiki_preparar` para decidir si conviene añadir un subcapítulo a una wiki existente en lugar de crear una nueva."""
+        from .wiki import extraer_enlaces_wiki, extraer_subcapitulos
+
         c = sqlite3.connect(db_path)
         c.row_factory = sqlite3.Row
         try:
-            rows = [dict(r) for r in c.execute("SELECT id, titulo, estado, estado_calculado, fecha_corte FROM wiki ORDER BY id").fetchall()]
+            rows = c.execute(
+                "SELECT id, slug, titulo, estado, estado_calculado, fecha_corte, jurisdicciones_json, materias_json, payload_json, contenido_md FROM wiki ORDER BY titulo"
+            ).fetchall()
+            alertas_cnt = {
+                str(r[0]): int(r[1])
+                for r in c.execute("SELECT wiki_id, COUNT(*) FROM wiki_alertas GROUP BY wiki_id").fetchall()
+            }
         except sqlite3.OperationalError:
-            rows = []
+            rows, alertas_cnt = [], {}
         c.close()
-        return {"wiki": [r for r in rows if not estado or r["estado_calculado"] == estado]}
+        salida = []
+        for r in rows:
+            if estado and r["estado_calculado"] != estado:
+                continue
+            payload = json.loads(r["payload_json"] or "{}")
+            cuerpo = r["contenido_md"] or ""
+            salida.append({
+                "id": r["id"],
+                "slug": r["slug"],
+                "titulo": r["titulo"],
+                "estado": r["estado"],
+                "estado_calculado": r["estado_calculado"],
+                "fecha_corte": r["fecha_corte"],
+                "jurisdicciones": json.loads(r["jurisdicciones_json"] or "[]"),
+                "materias": json.loads(r["materias_json"] or "[]"),
+                "subcapitulos": payload.get("subcapitulos") or extraer_subcapitulos(cuerpo),
+                "wikis_relacionadas": [x["id"] for x in extraer_enlaces_wiki(cuerpo, payload.get("wikis_relacionadas"), propia_id=r["id"])],
+                "alertas_count": alertas_cnt.get(r["id"], 0),
+            })
+        return {
+            "total": len(salida),
+            "criterio_editorial": "Una institución/régimen canónico = una wiki (`crowdfunding-pe`, `pagare-pe`, `coopac-pe`). Agrega temas específicos o comparativas como `subcapitulos` en la wiki existente y conecta wikis con `wikis_relacionadas`.",
+            "wiki": salida,
+        }
 
     @mcp.tool()
     def listar_observaciones(target_id: str, incluir_linaje: bool = True, solo_vigentes: bool = True) -> dict[str, Any]:
@@ -1205,12 +1271,21 @@ def create_mcp_server(
         jurisdicciones: list[str] | None = None,
         fecha_corte: str | None = None,
         sintesis: dict[str, str] | None = None,
+        subcapitulos: list[dict[str, Any]] | None = None,
+        wikis_relacionadas: list[Any] | None = None,
         alias_consulta: list[str] | None = None,
     ) -> dict[str, Any]:
-        """OPT-IN: solo si el usuario pidió o aceptó crear/actualizar una página wiki. Arma el esqueleto determinista (marco normativo, evolución, jurisprudencia, antinomias) y añade tu `sintesis` ({'sintesis': md, '<seccion_extra>': md}). Citas literales: bloque `> [!cita] <articulo_id>` con texto EXACTO. No escribe: devuelve revision_id para confirmar_revision."""
-        return herramientas.wiki_preparar(db_path, rev, slug=slug, titulo=titulo, consulta=consulta, materias=materias,
-                                          articulos_ids=articulos_ids, jurisdicciones=jurisdicciones, fecha_corte=fecha_corte,
-                                          sintesis=sintesis, alias_consulta=alias_consulta)
+        """OPT-IN (enciclopedia jurídica): crea o actualiza una página wiki canónica por institución o régimen (ej. `crowdfunding-pe`, `pagare-pe`, `coopac-pe`). Llama primero a `wiki_listar` para verificar si el tema corresponde a un subcapítulo dentro de una wiki existente en lugar de crear una página nueva o comparativa tipo memo (`x-vs-y`).
+        - `sintesis`: `{'sintesis': md}` (resumen general enciclopédico).
+        - `subcapitulos`: lista `[{'id': 'slug-cap', 'titulo': 'Título limpio', 'contenido_md': md}]` para temas específicos o comparativas (se colocan justo tras la Síntesis y se conservan los previos al actualizar).
+        - `wikis_relacionadas`: lista de slugs o dicts `[{'id': 'wiki/otra-pe', 'relacion': 'relacionada|subtema|marco_general|contrasta_con|complementa', 'nota': '...'}]` (además se detectan automáticamente enlaces `[[wiki/slug|Título]]` o `` `wiki/slug` `` en el texto).
+        - Citas literales: bloque `> [!cita] <articulo_id>` con texto EXACTO. Sin jerga interna ('PR #…', 'Norma A/B'). Devuelve `revision_id` para `confirmar_revisiones`."""
+        return herramientas.wiki_preparar(
+            db_path, rev, slug=slug, titulo=titulo, consulta=consulta, materias=materias,
+            articulos_ids=articulos_ids, jurisdicciones=jurisdicciones, fecha_corte=fecha_corte,
+            sintesis=sintesis, subcapitulos=subcapitulos, wikis_relacionadas=wikis_relacionadas,
+            alias_consulta=alias_consulta,
+        )
 
     @mcp.tool()
     def relaciones_preparar(

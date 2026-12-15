@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from .models import nivel_normativo
+from .wiki import extraer_enlaces_wiki, extraer_subcapitulos
 
 DEFAULT_REMOTE_WEB_BASE = "https://huggingface.co/datasets/dariodemh/iusgraph/resolve/main/web"
 
@@ -64,12 +65,15 @@ def _query_wikis_index(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     wikis: list[dict[str, Any]] = []
     for r in conn.execute(
         "SELECT id, slug, titulo, estado, estado_calculado, fecha_corte, generado_en, "
-        "jurisdicciones_json, materias_json, alias_json, payload_json FROM wiki ORDER BY titulo"
+        "jurisdicciones_json, materias_json, alias_json, contenido_md, payload_json FROM wiki ORDER BY titulo"
     ).fetchall():
         p = json.loads(r["payload_json"] or "{}")
+        cuerpo = r["contenido_md"] or ""
         deps = list(p.get("dependencias") or [])
         dep_normas = sorted({n for d in deps if (n := _norma_de_dep(d))})
         dep_antis = sorted({d for d in deps if isinstance(d, str) and d.startswith("antinomia/")})
+        subcaps = p.get("subcapitulos") or extraer_subcapitulos(cuerpo)
+        rel_wikis = extraer_enlaces_wiki(cuerpo, p.get("wikis_relacionadas"), propia_id=r["id"])
         wikis.append(
             {
                 "id": r["id"],
@@ -82,6 +86,8 @@ def _query_wikis_index(conn: sqlite3.Connection) -> list[dict[str, Any]]:
                 "jurisdicciones": json.loads(r["jurisdicciones_json"] or "[]"),
                 "materias": json.loads(r["materias_json"] or "[]"),
                 "alias": json.loads(r["alias_json"] or "[]"),
+                "subcapitulos": subcaps,
+                "wikis_relacionadas": rel_wikis,
                 "dependencias_count": len(deps),
                 "dependencias_normas": dep_normas,
                 "antinomias_ids": dep_antis,
@@ -245,7 +251,7 @@ def build_norma_bundle(db_path: Path, norma_id: str, max_article_chars: int = 12
 
 
 def build_wiki_bundle(db_path: Path, slug: str) -> dict[str, Any] | None:
-    """Paquete completo de UNA página wiki jurídica (contenido Markdown + alertas + dependencias)."""
+    """Paquete completo de UNA página wiki jurídica (contenido Markdown + subcapítulos + red de wikis + alertas)."""
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     if not _tabla_existe(conn, "wiki"):
@@ -268,9 +274,50 @@ def build_wiki_bundle(db_path: Path, slug: str) -> dict[str, Any] | None:
                 (r["id"],),
             ).fetchall()
         ]
+    titulos_wiki = {
+        str(row["id"]): {"slug": row["slug"], "titulo": row["titulo"]}
+        for row in conn.execute("SELECT id, slug, titulo FROM wiki").fetchall()
+    }
+    enlazada_desde: list[dict[str, Any]] = []
+    if _tabla_existe(conn, "wiki_enlaces"):
+        for row in conn.execute(
+            "SELECT origen_wiki_id, relacion, nota FROM wiki_enlaces WHERE destino_wiki_id = ?",
+            (r["id"],),
+        ).fetchall():
+            oid = str(row["origen_wiki_id"])
+            info = titulos_wiki.get(oid)
+            if info:
+                enlazada_desde.append(
+                    {
+                        "id": oid,
+                        "slug": info["slug"],
+                        "titulo": info["titulo"],
+                        "relacion": row["relacion"] or "relacionada",
+                        "nota": row["nota"] or "",
+                    }
+                )
+        enlazada_desde.sort(key=lambda x: x["titulo"])
     conn.close()
     p = json.loads(r["payload_json"] or "{}")
+    cuerpo = r["contenido_md"] or ""
     deps = list(p.get("dependencias") or [])
+    subcaps = p.get("subcapitulos") or extraer_subcapitulos(cuerpo)
+    rel_raw = extraer_enlaces_wiki(cuerpo, p.get("wikis_relacionadas"), propia_id=r["id"])
+    wikis_rel = []
+    for e in rel_raw:
+        wid = e["id"]
+        info = titulos_wiki.get(wid)
+        slug_dest = info["slug"] if info else wid.replace("wiki/", "")
+        wikis_rel.append(
+            {
+                "id": wid,
+                "slug": slug_dest,
+                "titulo": info["titulo"] if info else slug_dest.replace("-", " ").capitalize(),
+                "existe": info is not None,
+                "relacion": e.get("relacion") or "relacionada",
+                "nota": e.get("nota") or "",
+            }
+        )
     return {
         "id": r["id"],
         "slug": r["slug"],
@@ -283,11 +330,14 @@ def build_wiki_bundle(db_path: Path, slug: str) -> dict[str, Any] | None:
         "jurisdicciones": json.loads(r["jurisdicciones_json"] or "[]"),
         "materias": json.loads(r["materias_json"] or "[]"),
         "alias": json.loads(r["alias_json"] or "[]"),
+        "subcapitulos": subcaps,
+        "wikis_relacionadas": wikis_rel,
+        "enlazada_desde": enlazada_desde,
         "dependencias": deps,
         "dependencias_normas": sorted({n for d in deps if (n := _norma_de_dep(d))}),
         "antinomias_ids": sorted({d for d in deps if isinstance(d, str) and d.startswith("antinomia/")}),
         "alertas": alertas,
-        "contenido_md": r["contenido_md"] or "",
+        "contenido_md": cuerpo,
     }
 
 
@@ -381,8 +431,10 @@ main{display:grid;grid-template-columns:330px 1fr 450px;min-height:0;transition:
 main.wide{grid-template-columns:280px 30% 1fr}
 aside,#ins{min-height:0;background:var(--panel);display:flex;flex-direction:column}
 aside{border-right:3px solid var(--ink)}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:3px solid var(--ink);font:700 12.5px var(--sans)}
-.tabs button{height:40px;border-right:1px solid var(--line)}.tabs button:last-child{border:0}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:3px solid var(--ink);font:700 12px var(--sans)}
+.tabs button{height:40px;border-right:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:4px;padding:0 4px}.tabs button:last-child{border:0}
+.tabs .tc{font:600 10.5px var(--sans);opacity:.65}
+.tabs button.on .tc{opacity:.85}
 #list{overflow:auto;flex:1}
 .row{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer;align-items:start}
 .row:hover{background:var(--act)}.row.on{background:var(--ink);color:var(--panel)}.row.on .m{color:inherit;opacity:.7}
@@ -396,9 +448,12 @@ aside{border-right:3px solid var(--ink)}
 #cy{position:absolute;inset:0}
 #emptyBoard{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:1;padding:24px}
 #emptyBoard.show{display:flex}
-#emptyBoard .box{max-width:440px;padding:20px 24px;background:var(--panel);border:3px solid var(--ink);pointer-events:auto}
+#emptyBoard .box{max-width:460px;padding:22px 24px;background:var(--panel);border:3px solid var(--ink);pointer-events:auto}
 #emptyBoard h4{font:800 16px var(--sans);margin-bottom:8px}
 #emptyBoard p{font:400 13.5px/1.5 var(--sans);color:var(--sec)}
+#emptyBoard .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+#emptyBoard .quick button{padding:6px 10px;border:2px solid var(--ink);background:var(--act);font:700 12px var(--sans)}
+#emptyBoard .quick button:hover{background:var(--ink);color:var(--panel)}
 #scopeBar{position:absolute;top:14px;left:14px;display:none;align-items:center;background:var(--panel);border:3px solid var(--ink);padding:0;z-index:3;max-width:calc(100% - 390px)}
 #scopeBar.show{display:flex}
 #scopeBar button{height:32px;padding:0 11px;font:700 12px var(--sans);border-right:1px solid var(--line);white-space:nowrap}
@@ -449,6 +504,31 @@ h3 span:last-child{font-weight:600;color:var(--sec)}
 .prose code{font:12.5px var(--code);background:var(--act);padding:1px 4px}
 .prose .idlk{font:600 12px var(--code);background:var(--act);padding:1px 5px;border-bottom:2px solid var(--ink);cursor:pointer;display:inline-block}
 .prose .idlk:hover{background:var(--ink);color:var(--panel)}
+.prose .wlk{font-weight:700;border-bottom:2px solid var(--ink);cursor:pointer;padding:0 2px}
+.prose .wlk:hover{background:var(--ink);color:var(--panel)}
+.prose .wlk.miss{border-bottom-style:dashed;color:var(--sec);cursor:default}
+.prose .wlk.miss:hover{background:none;color:var(--sec)}
+.prose .citaBox{margin:14px 0;padding:12px 16px;border-left:5px solid var(--ink);background:var(--act)}
+.prose .citaBox .ch{font:700 11.5px var(--sans);color:var(--sec);margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.prose details.fold{margin:12px 0;border:2px solid var(--ink);background:var(--act)}
+.prose details.fold summary{padding:9px 12px;font:700 13px var(--sans);cursor:pointer;list-style:none}
+.prose details.fold summary::before{content:'▸ ';font-weight:800}
+.prose details.fold[open] summary::before{content:'▾ '}
+.prose details.fold .tblwrap{margin:0;border:0;border-top:2px solid var(--ink)}
+.toc{margin:14px 24px 0;padding:12px 16px;border:2px solid var(--ink);background:var(--act)}
+.toc .tt{font:800 11.5px var(--sans);text-transform:uppercase;letter-spacing:.05em;color:var(--sec);margin-bottom:8px}
+.toc ol{margin:0;padding-left:18px;font:600 13px/1.6 var(--sans)}
+.toc a{color:var(--ink);text-decoration:none;cursor:pointer}
+.toc a:hover{text-decoration:underline;text-decoration-thickness:2px}
+.wcard{margin:0 24px 10px;padding:10px 14px;border-left:5px solid var(--ink);background:var(--act);cursor:pointer}
+.wcard:hover{background:var(--bg)}
+.wcard.miss{cursor:default;border-left-style:dashed;opacity:.75}
+.wcard .wr{font:700 11px var(--sans);text-transform:uppercase;letter-spacing:.04em;color:var(--sec);margin-bottom:3px}
+.wcard .wt{font:700 14px/1.3 var(--sans)}
+.wcard .wn{font:400 12.5px/1.45 var(--sans);color:var(--sec);margin-top:4px}
+.navBar{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--ink);background:var(--act)}
+.navBar button{padding:8px 16px;font:700 12px var(--sans)}
+.navBar button:hover{background:var(--ink);color:var(--panel)}
 .prose .tblwrap{overflow-x:auto;margin:14px 0;border:2px solid var(--ink)}
 .prose table.mdt{width:100%;border-collapse:collapse;font:400 13px/1.45 var(--sans)}
 .prose table.mdt th,.prose table.mdt td{padding:7px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:left;vertical-align:top}
@@ -474,16 +554,16 @@ h3 span:last-child{font-weight:600;color:var(--sec)}
   <button id="theme"></button>
 </header>
 <div class="ctl">
-  <input id="q" placeholder="Buscar norma, artículo, wiki o número" autocomplete="off">
+  <input id="q" placeholder="Buscar norma, artículo, wiki o número (pulsa /)" autocomplete="off">
   <div class="seg" id="seg"><button data-j="todas" class="on">Todas</button><button data-j="pe">PE</button><button data-j="co">CO</button><button data-j="cl">CL</button><button data-j="mila">MILA</button><button data-j="can">CAN</button></div>
   <label>Vigente al <input type="date" id="date"></label>
   <button id="clear">Reiniciar</button>
 </div>
 <main id="main">
-  <aside><div class="tabs" id="tabs"><button data-tab="normas" class="on">Normas</button><button data-tab="articulos">Artículos</button><button data-tab="antinomias">Antinomias</button><button data-tab="wiki">Wiki</button></div><div id="list"></div></aside>
+  <aside><div class="tabs" id="tabs"><button data-tab="normas" class="on">Normas<span class="tc" id="tc-normas"></span></button><button data-tab="articulos">Artículos<span class="tc" id="tc-articulos"></span></button><button data-tab="antinomias">Antinomias<span class="tc" id="tc-antinomias"></span></button><button data-tab="wiki">Wiki<span class="tc" id="tc-wiki"></span></button></div><div id="list"></div></aside>
   <section id="stage">
     <div id="cy"></div>
-    <div id="emptyBoard"><div class="box"><h4>Pizarra limpia</h4><p>El lienzo está vacío. Elige normas en la lista izquierda (o abre una página <b>Wiki</b>) y usa <b>+ Pizarra</b> para ir construyendo tu propio grafo sin ruido.</p></div></div>
+    <div id="emptyBoard"><div class="box"><h4>Pizarra limpia</h4><p>El lienzo está vacío. Selecciona normas en la lista izquierda y usa <b>+ Pizarra</b>, o arranca al instante con el mapa de una página de la <b>Wiki</b>:</p><div class="quick" id="boardQuick"></div></div></div>
     <div id="scopeBar">
       <button id="btnBackMap">← Mapa completo</button>
       <button id="btnScopeAll" title="Mostrar solo artículos conectados o todos">Solo conectados</button>
@@ -516,7 +596,9 @@ const slugOf=id=>String(id||'').replace(/\//g,'-');
 const MAT=new Map(),N=new Map(),A=new Map(),X=new Map(),E=new Map(),ART=new Map(),INTRA=new Map(),G=new Map(),W=new Map(),WFULL=new Map();
 const LOADED=new Set(),LOADING=new Map(),WLOADING=new Map();
 let D,cy,MODE_LABEL='';
+const HIST=[];
 let S={tab:'normas',j:'todas',q:'',date:'',sel:null,scope:null,scopeAll:false,board:null,boardLabel:'',onlyConn:false,onlyFund:false,wide:false};
+const RELWIKI={relacionada:'Relacionada',subtema:'Subtema',marco_general:'Marco general',contrasta_con:'Contrasta con',complementa:'Complementa'};
 const AB={decreto:'DEC',ley:'LEY',resolucion:'RES',legislativo:'LEG',supremo:'SUP',circular:'CIRC',codigo:'COD',constitucion:'CONST',const:'CONST',reglamento:'REG',acuerdo:'ACU',externa:'EXT',organica:'ORG',estatutaria:'EST',ds:'DS',dl:'DL',dley:'DLEY',ncg:'NCG',res:'RES',sbs:'SBS',smv:'SMV',conasev:'CONASEV',mou:'MOU',de:'',del:'',la:'',el:'',y:''};
 function short(id,j){
   const m=String(id).match(/^(pe|co|cl|mila|can)[-_:./]/i),J=(jk(j)||(m?m[1]:'')).toUpperCase();
@@ -564,7 +646,18 @@ const pass=(x,j,txt)=>(S.j==='todas'||jk(j)===S.j)&&live(x)&&(!S.q||nz(txt).incl
 const normOf=id=>N.has(id)?id:(A.get(id)?.norma_id||(String(id||'').includes('/art/')?String(id).split('/art/')[0]:id));
 function inlineMd(s){
   let h=esc(s);
-  // Convertir IDs canónicos entre backticks en enlaces clickeables al artículo, norma o antinomia
+  // Enlaces entre wikis: [[wiki/slug|Etiqueta]] o [[wiki/slug]]
+  h=h.replace(/\[\[wiki\/([a-z0-9\-]+)(?:\|([^\]]+))?\]\]/g,(_,slug,label)=>{
+    const w=W.get(slug), txt=label||(w?w.titulo:slug.replace(/-/g,' '));
+    return w?`<span class="wlk" data-t="w" data-id="${slug}">${txt}</span>`:`<span class="wlk miss" title="Página wiki aún no creada">${txt}</span>`;
+  });
+  // Wikilinks internos del vault hacia normas/artículos -> mostrar solo la etiqueta limpia
+  h=h.replace(/\[\[[^\]|]+\|([^\]]+)\]\]/g,'$1').replace(/\[\[([^\]]+)\]\]/g,'$1');
+  // IDs canónicos entre backticks -> enlaces clickeables (wiki, antinomia, artículo o norma)
+  h=h.replace(/`wiki\/([a-z0-9\-]+)`/g,(_,slug)=>{
+    const w=W.get(slug);
+    return w?`<span class="idlk" data-t="w" data-id="${slug}">wiki/${slug}</span>`:`<code>wiki/${slug}</code>`;
+  });
   h=h.replace(/`((?:pe|co|cl|mx|mila|can|int)\/[a-z0-9\-]+\/[a-z0-9\-]+(?:\/art\/[a-z0-9\-]+(?:@\d{4}-\d{2}-\d{2})?)?|antinomia\/[a-z0-9\-]+)`/g,(_,id)=>{
     const t=id.startsWith('antinomia/')?'x':(id.includes('/art/')?'a':'n');
     return`<span class="idlk" data-t="${t}" data-id="${id}">${id}</span>`;
@@ -574,11 +667,11 @@ function inlineMd(s){
   h=h.replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>');
   return h;
 }
-function md(raw){
-  // Quitar comentarios de secciones gestionadas de wiki y wikilinks
-  let s=String(raw||'').replace(/<!--[\s\S]*?-->/g,'').replace(/\[\[[^\]|]+\|([^\]]+)\]\]/g,'$1').replace(/\[\[([^\]]+)\]\]/g,'$1');
+function md(raw,opts={}){
+  let s=String(raw||'').replace(/<!--[\s\S]*?-->/g,'');
   const lines=s.split(/\r?\n/);
-  let out='',i=0;
+  const toc=[];
+  let out='',i=0,curH2='';
   while(i<lines.length){
     const ln=lines[i];
     if(!ln.trim()){i++;continue}
@@ -588,15 +681,35 @@ function md(raw){
       const head=splitRow(ln); i+=2;
       const rows=[];
       while(i<lines.length&&lines[i].trim().startsWith('|')){rows.push(splitRow(lines[i]));i++}
-      out+='<div class="tblwrap"><table class="mdt"><thead><tr>'+head.map(c=>`<th>${inlineMd(c)}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${inlineMd(c)}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>';
+      const tbl='<div class="tblwrap"><table class="mdt"><thead><tr>'+head.map(c=>`<th>${inlineMd(c)}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${inlineMd(c)}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>';
+      if(opts.foldEvol&&/evoluci[oó]n/i.test(curH2)&&rows.length>8){
+        out+=`<details class="fold"><summary>Ver cronología completa (${rows.length} hitos)</summary>${tbl}</details>`;
+      }else out+=tbl;
       continue;
     }
     const hm=ln.match(/^(#{1,4})\s+(.*)/);
     if(hm){
       const lvl=hm[1].length;
-      if(lvl===1){i++;continue} // el H1 ya está en la cabecera del inspector
+      if(lvl===1){i++;continue}
+      const txt=hm[2].replace(/_/g,' ').trim();
       const tag=lvl===2?'h2':(lvl===3?'h3':'h4');
-      out+=`<${tag}>${inlineMd(hm[2].replace(/_/g,' '))}</${tag}>`;i++;continue;
+      if(lvl===2){
+        curH2=txt;
+        const hid='sec-'+toc.length;
+        toc.push({id:hid,title:txt});
+        out+=`<h2 id="${hid}">${inlineMd(txt)}</h2>`;
+      }else out+=`<${tag}>${inlineMd(txt)}</${tag}>`;
+      i++;continue;
+    }
+    // Cita oficial verificada: > [!cita] <id>
+    const cm=ln.match(/^\s*>\s*\[!cita\]\s*(\S+)\s*$/i);
+    if(cm){
+      const cid=cm[1]; i++;
+      const ql=[];
+      while(i<lines.length&&lines[i].trim().startsWith('>')){ql.push(lines[i].replace(/^\s*>\s?/,''));i++}
+      const t=cid.includes('/art/')?'a':'n';
+      out+=`<div class="citaBox"><div class="ch"><span>Cita oficial verificada</span><span class="idlk" data-t="${t}" data-id="${esc(cid)}">${esc(cid)}</span></div><div>${ql.map(inlineMd).join('<br>')}</div></div>`;
+      continue;
     }
     if(ln.trim().startsWith('>')){
       const ql=[];
@@ -617,7 +730,7 @@ function md(raw){
     while(i<lines.length&&lines[i].trim()&&!/^(#{1,4}\s|\s*[-*]\s|\s*\d+\.\s|\s*>|\s*\|)/.test(lines[i])){pl.push(lines[i]);i++}
     out+='<p>'+pl.map(inlineMd).join('<br>')+'</p>';
   }
-  return out;
+  return opts.withToc?{html:out,toc}:out;
 }
 async function loadNorma(nid){
   if(!nid||!N.has(nid))return null;
@@ -741,7 +854,20 @@ function updateScopeBar(){
     sb.classList.add('show');$('#btnScopeAll').style.display='none';
     const label=S.boardLabel||'Pizarra limpia';
     $('#scopeTitle').textContent=`${label} · ${S.board.size} norma(s)`;
-    eb.classList.toggle('show',S.board.size===0);
+    const empty=S.board.size===0;
+    eb.classList.toggle('show',empty);
+    if(empty){
+      const bq=$('#boardQuick');
+      if(bq){
+        bq.innerHTML=(D.wikis||[]).slice(0,5).map(w=>`<button data-quick-wiki="${esc(w.slug)}">${esc(w.titulo.replace(/\s*\(Perú\)$/i,''))}</button>`).join('')
+          +`<button data-quick-map="1">Volver al mapa completo</button>`;
+        bq.onclick=e=>{
+          const wb=e.target.closest('[data-quick-wiki]');
+          if(wb){const w=W.get(wb.dataset.quickWiki);if(w){enterBoard(w.dependencias_normas||[],'Wiki: '+w.titulo.slice(0,32));open('w',w.slug)}}
+          else if(e.target.closest('[data-quick-map]'))exitScopeOrBoard();
+        };
+      }
+    }
     return;
   }
   sb.classList.remove('show');eb.classList.remove('show');
@@ -840,7 +966,23 @@ function applyGraph(){
   if(!S.sel){reset();if(S.q)cy.nodes(':visible').not('.slab').forEach(n=>{const x=N.get(n.id());n.toggleClass('faded',!nz(x.id+' '+x.titulo).includes(S.q))})}
 }
 function row(t,id,j,title,meta,extraCls=''){const on=S.sel&&S.sel.t===t&&S.sel.id===id?' on':'';const jc=t==='w'?'<span class="jc wk">WIKI</span>':`<span class="jc" style="background:${jcol(j)}">${esc((jk(j)||'—').toUpperCase())}</span>`;return`<div class="row${on}${extraCls}" data-t="${t}" data-id="${esc(id)}">${jc}<div><div class="t">${esc(title)}</div><div class="m">${esc(meta)}</div></div></div>`}
+function updateTabCounts(){
+  const nCnt=D.normas.filter(n=>pass(n,n.jurisdiccion,n.id+' '+n.titulo+' '+n.tipo_dispositivo)).length;
+  const aCnt=D.articulos.filter(a=>pass(a,a.jurisdiccion,a.id+' '+a.numero_articulo+' '+a.titulo_articulo+' '+a.norma_id)).length;
+  const xCnt=D.antinomias.filter(a=>(S.j==='todas'||[a.norma_a_id,a.norma_b_id].some(i=>jk(N.get(normOf(i))?.jurisdiccion)===S.j))&&(!S.q||nz(a.id+' '+a.titulo).includes(S.q))).length;
+  const wCnt=(D.wikis||[]).filter(w=>{
+    const jurOk=S.j==='todas'||(w.jurisdicciones||[]).some(x=>jk(x)===S.j);
+    const subTxt=(w.subcapitulos||[]).map(x=>x.titulo).join(' ');
+    return jurOk&&(!S.q||nz(w.titulo+' '+w.slug+' '+(w.alias||[]).join(' ')+' '+subTxt).includes(S.q));
+  }).length;
+  const show=Boolean(S.q||S.j!=='todas'||S.date);
+  $('#tc-normas').textContent=show?nCnt:'';
+  $('#tc-articulos').textContent=show&&aCnt?aCnt:'';
+  $('#tc-antinomias').textContent=show?xCnt:'';
+  $('#tc-wiki').textContent=show?wCnt:(D.wikis?.length||'');
+}
 function renderList(){
+  updateTabCounts();
   let h='',k=0,c=0;
   if(S.tab==='normas')D.normas.forEach(n=>{if(pass(n,n.jurisdiccion,n.id+' '+n.titulo+' '+n.tipo_dispositivo)){const tag=(LOADED.has(n.id)?' · ✓':'')+(S.board&&S.board.has(n.id)?' · en pizarra':'');h+=row('n',n.id,n.jurisdiccion,n.nombre_corto||n.titulo,(NIVTXT[n.nivel]||'')+' · '+(n.articulos_count||0)+' arts'+tag)}});
   else if(S.tab==='articulos'){
@@ -854,10 +996,12 @@ function renderList(){
   else if(S.tab==='wiki'){
     (D.wikis||[]).forEach(w=>{
       const jurOk=S.j==='todas'||(w.jurisdicciones||[]).some(x=>jk(x)===S.j);
-      const qOk=!S.q||nz(w.titulo+' '+w.slug+' '+(w.alias||[]).join(' ')).includes(S.q);
+      const subTxt=(w.subcapitulos||[]).map(x=>x.titulo).join(' ');
+      const qOk=!S.q||nz(w.titulo+' '+w.slug+' '+(w.alias||[]).join(' ')+' '+subTxt).includes(S.q);
       if(jurOk&&qOk){
-        const st=w.estado_calculado==='requiere_revision'?'⚠ requiere revisión':'publicada';
-        h+=row('w',w.slug,'',w.titulo,`${st} · ${w.dependencias_normas.length} normas · corte ${w.fecha_corte||'—'}`);
+        const st=w.estado_calculado==='requiere_revision'?'⚠ requiere revisión':'al día';
+        const caps=(w.subcapitulos||[]).length;
+        h+=row('w',w.slug,'',w.titulo,`${st}${caps?' · '+caps+' cap.':''} · ${w.dependencias_normas.length} normas`);
       }
     });
     if(!h)h='<div class="more">Sin páginas wiki para este filtro.</div>';
@@ -899,6 +1043,23 @@ function nace(n){
   if(down.length)h+=`<h3><span>Normas que nacen de ella</span><span>${down.length}</span></h3>${down.map(e=>`<div class="nace" data-t="e" data-id="${esc(e.id)}"><span class="v">${esc(verbo(e.tipo))} ${esc(normOf(e.destino_id)===e.destino_id?'esta norma':an(A.get(e.destino_id)?.numero_articulo||String(e.destino_id).split('/art/')[1]?.split('@')[0]||''))}${e.via&&VIA[e.via]?' · '+esc(VIA[e.via]):''}</span>${esc(lbl(e.origen_id))}</div>`).join('')}`;
   return h;
 }
+function navBarHtml(hashParam){
+  const prev=HIST.length?HIST[HIST.length-1]:null;
+  const backBtn=prev?`<button id="btnHistBack">← ${esc(prev.label.length>32?prev.label.slice(0,31)+'…':prev.label)}</button>`:'<span></span>';
+  const copyBtn=hashParam?`<button id="btnCopyLink" title="Copiar enlace directo">Copiar enlace</button>`:'';
+  return (prev||hashParam)?`<div class="navBar">${backBtn}${copyBtn}</div>`:'';
+}
+function bindNavBar(hashParam){
+  const bb=$('#btnHistBack');
+  if(bb)bb.onclick=()=>{const prev=HIST.pop();if(prev)open(prev.t,prev.id,true,true)};
+  const cb=$('#btnCopyLink');
+  if(cb&&hashParam)cb.onclick=()=>{
+    const url=location.origin+location.pathname+'#'+hashParam;
+    navigator.clipboard?.writeText(url).then(()=>{cb.textContent='Copiado';setTimeout(()=>{cb.textContent='Copiar enlace'},1400)}).catch(()=>{location.hash=hashParam});
+  };
+}
+function wikisDeNorma(nid){return (D.wikis||[]).filter(w=>(w.dependencias_normas||[]).includes(nid))}
+function wikisDeAnti(aid){return (D.wikis||[]).filter(w=>(w.antinomias_ids||[]).includes(aid))}
 function showNorma(n){
   setWide(false);
   const src=/^https?:\/\//.test(n.fuente_oficial||'')?`<a href="${esc(n.fuente_oficial)}" target="_blank" rel="noopener">${esc(n.fuente_oficial.replace(/^https?:\/\//,'').slice(0,42))}</a>`:esc(n.fuente_oficial||'');
@@ -909,17 +1070,21 @@ function showNorma(n){
   const totalArts=LOADED.has(n.id)?(ART.get(n.id)||[]).length:(n.articulos_count||0);
   const intraN=LOADED.has(n.id)?(INTRA.get(n.id)||[]).length:(n.intra_count||0);
   const inBoard=S.board!==null&&S.board.has(n.id);
+  const wList=wikisDeNorma(n.id);
   const btnGraph=S.scope===n.id
     ?`<button class="cta sec" id="btnScopeToggle"><span>← Volver al mapa</span></button>`
     :`<button class="cta" id="btnScopeToggle"><span>Grafo interno (${fmt(totalArts)} arts · ${fmt(intraN)} rel.)</span></button>`;
   const btnBoard=`<button class="cta sec" id="btnBoardNorma" style="width:auto;white-space:nowrap">${inBoard?'− Quitar de pizarra':'+ Pizarra'}</button>`;
-  $('#ins').innerHTML=`<div class="ih" style="border-top:10px solid ${jcol(n.jurisdiccion)}"><div class="kick">${esc(NIVTXT[n.nivel]||'')}${tipoTxt(n.tipo_dispositivo)&&n.nivel!=='CONSTITUCIONAL'?' · '+esc(tipoTxt(n.tipo_dispositivo)):''}</div><h2>${esc(n.titulo)}</h2></div>
+  const hp='n='+encodeURIComponent(n.id);
+  $('#ins').innerHTML=`${navBarHtml(hp)}<div class="ih" style="border-top:10px solid ${jcol(n.jurisdiccion)}"><div class="kick">${esc(NIVTXT[n.nivel]||'')}${tipoTxt(n.tipo_dispositivo)&&n.nivel!=='CONSTITUCIONAL'?' · '+esc(tipoTxt(n.tipo_dispositivo)):''}</div><h2>${esc(n.titulo)}</h2></div>
   <div class="ctaRow">${btnGraph}${btnBoard}</div>
   ${kv([['Estado',String(n.estado||'').toLowerCase()],['Vigencia',per(n)],['Rango',n.tuo_de?'El de la norma que ordena':''],['Última modificación',mod,1],['Fuente',src,1],['SPIJ',n.id_spij],['SUIN',n.id_suin],['Revisada contra la fuente',n.fecha_auditoria_fuente],['Materias',(n.materias||[]).map(m=>MAT.get(m)||m.replace(/^materia\//,'')).join(' · ')],['Identificador',`<code>${esc(n.id)}</code>`,1]])}
+  ${wList.length?`<h3><span>En las wikis</span><span>${wList.length}</span></h3>${wList.map(w=>`<div class="mini" data-t="w" data-id="${esc(w.slug)}"><span>WIKI</span><span>${esc(w.titulo)}</span></div>`).join('')}`:''}
   ${n.resumen?`<h3><span>Resumen</span></h3><div class="sum">${md(n.resumen)}</div>`:''}
   ${nace(n)}
   <h3><span>Artículos y versiones</span><span>${fmt(totalArts)}</span></h3><input id="aq" placeholder="Filtrar por número o palabra" autocomplete="off"><div id="al">${artRows(n.id,'')}</div>
   <h3><span>Todas sus relaciones</span><span>${rel.length}</span></h3>${rel.slice(0,300).map(r=>`<div class="mini rl" data-t="${r[0]}" data-id="${esc(r[1])}"><span style="${r[0]==='x'?'color:var(--anti)':''}">${esc(r[2])}</span><span>${esc(r[4]?lbl(r[2].startsWith('←')?r[4].origen_id:r[4].destino_id):nm(r[3]))}</span></div>`).join('')||'<div class="more">—</div>'}`;
+  bindNavBar(hp);
   $('#btnScopeToggle').onclick=()=>S.scope===n.id?exitScopeOrBoard():enterNormaGraph(n.id);
   $('#btnBoardNorma').onclick=()=>toggleBoardNorma(n.id);
   $('#aq').oninput=e=>$('#al').innerHTML=artRows(n.id,nz(e.target.value));
@@ -932,35 +1097,52 @@ function showNorma(n){
 function showArt(a){
   setWide(false);
   const intra=(INTRA.get(a.norma_id)||[]).filter(e=>e.origen_id===a.id||e.destino_id===a.id);
-  $('#ins').innerHTML=`<button class="back" data-t="n" data-id="${esc(a.norma_id)}">← ${esc(nm(a.norma_id))}</button><div class="ih" style="border-top:10px solid ${jcol(a.jurisdiccion)}"><div class="kick">${esc(AN(a.numero_articulo))}</div><h2>${esc(a.titulo_articulo||AN(a.numero_articulo))}</h2></div>
+  $('#ins').innerHTML=`${navBarHtml('')}<button class="back" data-t="n" data-id="${esc(a.norma_id)}">← ${esc(nm(a.norma_id))}</button><div class="ih" style="border-top:10px solid ${jcol(a.jurisdiccion)}"><div class="kick">${esc(AN(a.numero_articulo))}</div><h2>${esc(a.titulo_articulo||AN(a.numero_articulo))}</h2></div>
   ${kv([['Estado',String(a.estado||'').toLowerCase()],['Esta versión rige',per(a)],['Identificador',`<code>${esc(a.id)}</code>`,1]])}<div class="prose">${md(a.contenido_md)}</div>
   ${intra.length?`<h3><span>Relaciones internas</span><span>${intra.length}</span></h3>${intra.slice(0,80).map(e=>{const out=e.origen_id===a.id;return`<div class="mini rl" data-t="e" data-id="${esc(e.id)}"><span style="${e.tipo==='EXCEPCIONA'?'color:var(--anti)':''}">${esc(out?verbo(e.tipo)+' →':'← '+verbo(e.tipo))}</span><span>${esc(lbl(out?e.destino_id:e.origen_id))}</span></div>`}).join('')}`:''}`;
+  bindNavBar('');
 }
 async function showWiki(meta){
-  $('#ins').innerHTML=`<div class="ih" style="border-top:10px solid var(--ink)"><div class="kick">Wiki jurídica · cargando…</div><h2>${esc(meta.titulo)}</h2></div><div class="more">Cargando página wiki…</div>`;
+  const hp='w='+encodeURIComponent(meta.slug);
+  $('#ins').innerHTML=`${navBarHtml(hp)}<div class="ih" style="border-top:10px solid var(--ink)"><div class="kick">Wiki jurídica · cargando…</div><h2>${esc(meta.titulo)}</h2></div><div class="more">Cargando página wiki…</div>`;
+  bindNavBar(hp);
   let w;
-  try{w=await loadWiki(meta.slug)}catch(err){$('#ins').innerHTML=`<div class="ih" style="border-top:10px solid var(--anti)"><h2>No se pudo cargar la wiki</h2></div><div class="more">${esc(String(err.message||err))}</div>`;return}
+  try{w=await loadWiki(meta.slug)}catch(err){$('#ins').innerHTML=`${navBarHtml('')}<div class="ih" style="border-top:10px solid var(--anti)"><h2>No se pudo cargar la wiki</h2></div><div class="more">${esc(String(err.message||err))}</div>`;bindNavBar('');return}
   if(!S.sel||S.sel.t!=='w'||S.sel.id!==meta.slug)return;
   const st=w.estado_calculado==='requiere_revision'?'Requiere revisión':'Publicada · al día';
   const alertasHtml=(w.alertas||[]).length?`<div class="alertBox"><b>Alertas de vigencia (${w.alertas.length}):</b><ul>${w.alertas.map(a=>`<li><code>${esc(a.target_id)}</code> — ${esc(a.detalle||a.motivo)}</li>`).join('')}</ul></div>`:'';
-  $('#ins').innerHTML=`<div class="ih" style="border-top:10px solid ${w.estado_calculado==='requiere_revision'?'var(--anti)':'var(--ink)'}"><div class="kick">Wiki jurídica · ${esc(st)} · corte ${esc(w.fecha_corte||'—')}</div><h2>${esc(w.titulo)}</h2></div>
+  const parsed=md(w.contenido_md,{withToc:true,foldEvol:true});
+  const tocHtml=parsed.toc.length>2?`<div class="toc"><div class="tt">Contenido</div><ol>${parsed.toc.map(x=>`<li><a data-jump="${x.id}">${esc(x.title)}</a></li>`).join('')}</ol></div>`:'';
+  const relW=w.wikis_relacionadas||[];
+  const backW=w.enlazada_desde||[];
+  const renderWCard=x=>`<div class="wcard${x.existe===false?' miss':''}"${x.existe===false?'':` data-t="w" data-id="${esc(x.slug)}"`}><div class="wr">${esc(RELWIKI[x.relacion]||x.relacion||'Relacionada')}</div><div class="wt">${esc(x.titulo)}</div>${x.nota?`<div class="wn">${esc(x.nota)}</div>`:''}</div>`;
+  const redWikiHtml=(relW.length?`<h3><span>Wikis relacionadas</span><span>${relW.length}</span></h3>${relW.map(renderWCard).join('')}`:'')
+    +(backW.length?`<h3><span>Enlazada desde</span><span>${backW.length}</span></h3>${backW.map(renderWCard).join('')}`:'');
+  $('#ins').innerHTML=`${navBarHtml(hp)}<div class="ih" style="border-top:10px solid ${w.estado_calculado==='requiere_revision'?'var(--anti)':'var(--ink)'}"><div class="kick">Wiki jurídica · ${esc(st)} · corte ${esc(w.fecha_corte||'—')}</div><h2>${esc(w.titulo)}</h2></div>
   <div class="ctaRow">
     <button class="cta" id="btnWikiGraph"><span>Ver mapa de esta wiki en el grafo (${(w.dependencias_normas||[]).length} normas)</span></button>
     <button class="cta sec" id="btnWikiWide" style="width:auto;white-space:nowrap">${S.wide?'Vista normal':'Lectura amplia'}</button>
   </div>
   ${alertasHtml}
   ${kv([['Jurisdicciones',(w.jurisdicciones||[]).map(x=>x.toUpperCase()).join(' · ')],['Materias',(w.materias||[]).map(m=>MAT.get(m)||m.replace(/^materia\//,'')).join(' · ')],['Normas citadas',(w.dependencias_normas||[]).map(id=>lk('n',id,nm(id))).join(' · '),1]])}
-  <div class="prose">${md(w.contenido_md)}</div>`;
+  ${tocHtml}
+  <div class="prose">${parsed.html}</div>
+  ${redWikiHtml}`;
+  bindNavBar(hp);
   $('#btnWikiGraph').onclick=()=>enterBoard(w.dependencias_normas||[],'Wiki: '+(w.titulo.length>38?w.titulo.slice(0,37)+'…':w.titulo));
   $('#btnWikiWide').onclick=()=>{setWide(!S.wide);$('#btnWikiWide').textContent=S.wide?'Vista normal':'Lectura amplia'};
+  document.querySelectorAll('.toc a[data-jump]').forEach(a=>{a.onclick=()=>{const el=document.getElementById(a.dataset.jump);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}});
 }
 function showAnti(x){
   setWide(false);
+  const wList=wikisDeAnti(x.id);
   const side=id=>{const nid=normOf(id),n=N.get(nid),a=A.get(id);const art=a?`${AN(a.numero_articulo)} · ${per(a)}`:'';return`<div data-t="${a?'a':'n'}" data-id="${esc(a?id:nid)}" style="border-top:8px solid ${jcol(n?.jurisdiccion)}"><div class="kick">${esc(art)}</div><div class="t">${esc(n?(n.nombre_corto||n.titulo):id)}</div>${a?`<div class="t" style="opacity:.75">${esc(a.titulo_articulo||'')}</div>`:''}${x.prevalece_id===id?'<div class="p">Prevalece</div>':''}</div>`};
-  $('#ins').innerHTML=`<div class="ih" style="border-top:10px solid var(--anti)"><div class="kick">Antinomia ${esc(String(x.tipo_antinomia||'').toLowerCase())}</div><h2>${esc(x.titulo)}</h2></div><div class="vs">${side(x.norma_a_id)}${side(x.norma_b_id)}</div>
+  $('#ins').innerHTML=`${navBarHtml('')}<div class="ih" style="border-top:10px solid var(--anti)"><div class="kick">Antinomia ${esc(String(x.tipo_antinomia||'').toLowerCase())}</div><h2>${esc(x.titulo)}</h2></div><div class="vs">${side(x.norma_a_id)}${side(x.norma_b_id)}</div>
   ${kv([['Estado',String(x.estado||'').toLowerCase()],['Prevalece',x.prevalece_id?lk('n',x.prevalece_id,lbl(x.prevalece_id)):'—',1],['Identificador',`<code>${esc(x.id)}</code>`,1]])}
+  ${wList.length?`<h3><span>En las wikis</span><span>${wList.length}</span></h3>${wList.map(w=>`<div class="mini" data-t="w" data-id="${esc(w.slug)}"><span>WIKI</span><span>${esc(w.titulo)}</span></div>`).join('')}`:''}
   <h3><span>Criterios de solución</span><span>${(x.criterios||[]).length}</span></h3><ul class="crit">${(x.criterios||[]).map(c=>`<li>${esc(typeof c==='string'?c:JSON.stringify(c))}</li>`).join('')}</ul>
   <h3><span>Análisis</span></h3><div class="prose">${md(x.analisis_md)}</div>`;
+  bindNavBar('');
 }
 function showEdge(e){
   setWide(false);
@@ -987,19 +1169,32 @@ function showGrupo(g){
   <h3><span>Artículo por artículo</span><span>${g.ids.length}</span></h3>${[...g.ids].map(i=>{const e=E.get(i);
     return`<div class="mini rl" data-t="e" data-id="${esc(i)}"><span>${esc(lbl(e.origen_id))} →</span><span>${esc(lbl(e.destino_id))}</span></div>`}).join('')}`;
 }
-async function open(t,id,center){
+function histLabel(sel){
+  if(!sel)return'';
+  if(sel.t==='w')return W.get(sel.id)?.titulo||sel.id;
+  if(sel.t==='n')return nm(sel.id);
+  if(sel.t==='a')return lbl(sel.id);
+  if(sel.t==='x')return X.get(sel.id)?.titulo||'Antinomia';
+  return 'Relación';
+}
+async function open(t,id,center,skipHist){
   if(t==='a'&&!A.has(id)&&String(id).includes('/art/')){
     const nid=normOf(id);
     if(N.has(nid)){try{await loadNorma(nid)}catch(_){}}
     if(!A.has(id)){
-      // Tolerar enlaces sin @fecha dentro de la wiki: resolver al artículo vigente de ese slug
       const slug=String(id).split('/art/')[1]?.split('@')[0];
       const match=(ART.get(nid)||[]).find(x=>x.id.startsWith(nid+'/art/'+slug+'@')&&!x.vigente_hasta)||(ART.get(nid)||[]).find(x=>x.id.startsWith(nid+'/art/'+slug+'@'));
       if(match)id=match.id;
     }
   }
   const map={n:N,a:A,x:X,e:E,g:G,w:W},o=map[t]?.get(id);if(!o)return;
+  if(!skipHist&&S.sel&&(S.sel.t!==t||S.sel.id!==id)){
+    HIST.push({t:S.sel.t,id:S.sel.id,label:histLabel(S.sel)});
+    if(HIST.length>25)HIST.shift();
+  }
   S.sel={t,id};cy.$(':selected').unselect();
+  if(t==='w')history.replaceState(null,'','#w='+encodeURIComponent(id));
+  else if(t==='n')history.replaceState(null,'','#n='+encodeURIComponent(id));
   let node;
   if(t==='w'){showWiki(o);renderList();$('#ins').scrollTop=0;return}
   if(t==='n'){showNorma(o);node=cy.getElementById(id)}
@@ -1017,8 +1212,21 @@ $('#q').oninput=e=>{S.q=nz(e.target.value.trim());apply()};
 $('#date').onchange=e=>{S.date=e.target.value;if(S.scope)renderNormaGraph(S.scope);else{apply();relayout()}};
 function relayout(){if(S.scope){document.querySelector('.tools button[data-a="cose"].on')?run(COSE_ART):gridArticulos();return}document.querySelector('.tools button[data-a="cose"].on')?run(COSE):niveles()}
 $('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.j=b.dataset.j;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));if(S.scope)exitScopeOrBoard();else{apply();relayout()}};
-$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.tab;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));renderList();$('#list').scrollTop=0};
-$('#clear').onclick=()=>{S={tab:S.tab,j:'todas',q:'',date:'',sel:null,scope:null,scopeAll:false,board:null,boardLabel:'',onlyConn:false,onlyFund:false,wide:false};$('#q').value='';$('#date').value='';setWide(false);document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.j==='todas'));syncToolToggles();updateScopeBar();initGraph();apply();reset();summary();niveles()};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;selectTab(b.dataset.tab)};
+function selectTab(tab){S.tab=tab;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));renderList();$('#list').scrollTop=0}
+window.addEventListener('keydown',e=>{
+  if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#q').focus();$('#q').select()}
+  else if(e.key==='Escape'&&document.activeElement===$('#q')){$('#q').value='';S.q='';apply();$('#q').blur()}
+});
+window.addEventListener('message',e=>{
+  const msg=e.data;if(!msg||typeof msg!=='object')return;
+  if(msg.type==='iusgraph:tab'&&msg.tab){
+    selectTab(msg.tab);
+    if(msg.tab==='wiki'&&(D?.wikis||[]).length&&(!S.sel||S.sel.t!=='w')){setWide(true);open('w',D.wikis[0].slug,false)}
+    else if(msg.tab==='normas'){setWide(false)}
+  }
+});
+$('#clear').onclick=()=>{HIST.length=0;S={tab:S.tab,j:'todas',q:'',date:'',sel:null,scope:null,scopeAll:false,board:null,boardLabel:'',onlyConn:false,onlyFund:false,wide:false};$('#q').value='';$('#date').value='';setWide(false);history.replaceState(null,'',location.pathname);document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.j==='todas'));syncToolToggles();updateScopeBar();initGraph();apply();reset();summary();niveles()};
 $('#btnBackMap').onclick=()=>exitScopeOrBoard();
 $('#btnScopeAll').onclick=()=>{S.scopeAll=!S.scopeAll;if(S.scope)renderNormaGraph(S.scope)};
 $('#list').onclick=e=>{const r=e.target.closest('[data-t]');if(r)open(r.dataset.t,r.dataset.id,true)};

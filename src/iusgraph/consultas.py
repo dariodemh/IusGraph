@@ -434,12 +434,21 @@ def consultar_concepto(
     vacios = detectar_vacios(db_path, articulo_ids=[a["id"] for a in articulos], limite=10)
     acciones = []
     if articulos:
-        acciones.append({
-            "tool": "wiki_preparar",
-            "args": {"consulta": pregunta, "articulos_ids": [a["id"] for a in articulos], "jurisdicciones": jurisdicciones, "fecha_corte": fecha},
-            "requiere_confirmacion_usuario": True,
-            "ofrecer_como": "¿Quieres que convierta esta respuesta en una página de la wiki jurídica (con su marco normativo, evolución, jurisprudencia y antinomias)?",
-        })
+        if wiki_existente:
+            primera = wiki_existente[0]
+            acciones.append({
+                "tool": "wiki_preparar",
+                "args": {"slug": str(primera["id"]).replace("wiki/", ""), "consulta": pregunta, "articulos_ids": [a["id"] for a in articulos], "jurisdicciones": jurisdicciones, "fecha_corte": fecha},
+                "requiere_confirmacion_usuario": True,
+                "ofrecer_como": f"Ya existe la wiki «{primera['titulo']}» (`{primera['id']}`). ¿Quieres que incorpore este análisis como un subcapítulo dentro de esa página?",
+            })
+        else:
+            acciones.append({
+                "tool": "wiki_preparar",
+                "args": {"consulta": pregunta, "articulos_ids": [a["id"] for a in articulos], "jurisdicciones": jurisdicciones, "fecha_corte": fecha},
+                "requiere_confirmacion_usuario": True,
+                "ofrecer_como": "¿Quieres que incorpore este análisis a la wiki jurídica (creando una página canónica sobre la institución o añadiéndolo como subcapítulo)?",
+            })
     for v in vacios["vacios"][:5]:
         acciones.append({"tool": "articulo_preparar", "motivo": f"{v['tipo']}: {v['norma_id']}", "pasos_previos": [v["sugerencia_conector"]], "requiere_confirmacion_usuario": True})
     return {

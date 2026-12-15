@@ -513,25 +513,30 @@ def test_visor_particionado_norma_por_norma(tmp_path: Path):
     assert idx["articulos"] == []
     assert idx["counts"]["normas"] >= 1
     assert idx["counts"]["articulos"] >= 1
-    assert idx["counts"]["wikis"] >= 1
-    assert any(w["slug"] == "pagares-consumidor-financiero-pe" for w in idx["wikis"])
+    assert idx["counts"]["wikis"] >= 6
+    assert any(w["slug"] == "pagare-pe" for w in idx["wikis"])
+    assert any(w["slug"] == "crowdfunding-pe" for w in idx["wikis"])
 
     bundle = build_norma_bundle(db_path, "pe/ley/29733")
     assert bundle["slug"] == "pe-ley-29733"
     assert any(a["id"] == "pe/ley/29733/art/13@2011-07-04" for a in bundle["articulos"])
     assert "aristas_intra" in bundle
 
-    wiki_bundle = build_wiki_bundle(db_path, "pagares-consumidor-financiero-pe")
-    assert wiki_bundle["slug"] == "pagares-consumidor-financiero-pe"
+    wiki_bundle = build_wiki_bundle(db_path, "pagare-pe")
+    assert wiki_bundle["slug"] == "pagare-pe"
     assert wiki_bundle["contenido_md"]
     assert "dependencias_normas" in wiki_bundle
+    assert len(wiki_bundle["subcapitulos"]) >= 3
+    assert any(x["slug"] == "proteccion-consumidor-financiero-pe" for x in wiki_bundle["wikis_relacionadas"])
+    assert any(x["slug"] == "proteccion-consumidor-financiero-pe" for x in wiki_bundle["enlazada_desde"])
 
     web_out = tmp_path / "web"
     res = export_static_web(db_path, web_out)
     assert (web_out / "index.html").exists()
     assert (web_out / "index.json").exists()
     assert (web_out / "normas" / "pe-ley-29733.json").exists()
-    assert (web_out / "wiki" / "pagares-consumidor-financiero-pe.json").exists()
+    assert (web_out / "wiki" / "pagare-pe.json").exists()
+    assert (web_out / "wiki" / "crowdfunding-pe.json").exists()
     assert res["normas_exported"] == idx["counts"]["normas"]
     assert res["wikis_exported"] == idx["counts"]["wikis"]
     loaded_idx = json.loads((web_out / "index.json").read_text(encoding="utf-8"))
