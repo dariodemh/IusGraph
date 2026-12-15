@@ -12,7 +12,7 @@ Grafo de conocimiento jurídico bitemporal **multijurisdicción** (Perú, Colomb
 
 - **Código fuente:** [MIT License](LICENSE).
 - **Textos normativos oficiales:** Dominio público (ver [DATA_LICENSE.md](DATA_LICENSE.md)).
-- **Anotaciones, taxonomía, aristas y análisis comunitarios:** CC-BY-4.0.
+- **Anotaciones, taxonomía, aristas y análisis comunitarios:** [CC-BY-SA-4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 ## Cómo acceder al dataset en Hugging Face (público, sin token)
 

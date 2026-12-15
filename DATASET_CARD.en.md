@@ -68,5 +68,5 @@ iusgraph mcp --db dist/iusgraph.db --relay
 ## Licenses & Legal Notice
 
 - **Official statutory texts and judicial rulings:** Public domain under applicable national copyright laws (e.g., Legislative Decree No. 822 in Peru and Law 23 of 1982 in Colombia).
-- **Community annotations, taxonomies, edges, and comparative mappings:** [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Community annotations, taxonomies, edges, and comparative mappings:** [CC-BY-SA-4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - **IusGraph engine source code:** [MIT License](https://github.com/dariodemh/IusGraph/blob/main/LICENSE).

@@ -1,7 +1,7 @@
 ---
 language:
 - es
-license: cc-by-4.0
+license: cc-by-sa-4.0
 pretty_name: IusGraph (Grafo Jurídico Bitemporal Multijurisdicción)
 tags:
 - legal
@@ -114,5 +114,5 @@ iusgraph mcp --db dist/iusgraph.db --relay
 ## Licencias y aviso legal
 
 - **Textos normativos y resoluciones judiciales oficiales:** Dominio público conforme a las legislaciones nacionales aplicables (p. ej. DL Nº 822 en Perú y Ley 23 de 1982 en Colombia).
-- **Anotaciones, taxonomías, aristas y equivalencias comparadas:** [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Anotaciones, taxonomías, aristas y equivalencias comparadas:** [CC-BY-SA-4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - **Código del motor IusGraph:** [MIT License](https://github.com/dariodemh/IusGraph/blob/main/LICENSE).

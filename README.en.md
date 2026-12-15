@@ -12,7 +12,7 @@ Bitemporal **multi-jurisdiction** legal knowledge graph (Peru, Colombia, Chile, 
 
 - **Source code:** [MIT License](LICENSE).
 - **Official statutory texts:** Public domain (see [DATA_LICENSE.md](DATA_LICENSE.md)).
-- **Community annotations, taxonomy, edges, and analysis:** CC-BY-4.0.
+- **Community annotations, taxonomy, edges, and analysis:** [CC-BY-SA-4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 ## Accessing the Dataset on Hugging Face (Public, No Token Needed)
 
