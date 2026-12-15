@@ -190,3 +190,25 @@ def test_colombia_numeracion_decimal_es_articulo():
 def test_id_determinista_estable():
     arts = [art("1", "Artículo 1.- Conforme al artículo 2."), art("2", "x")]
     assert run(arts)["aristas"][0]["id"] == run(list(reversed(arts)))["aristas"][0]["id"]
+
+
+def test_disposicion_complementaria_usa_slug_numerico_y_transitorio_no_autocita():
+    arts = [
+        art("1", "Artículo 1.- Conforme a la Primera Disposición Complementaria Final."),
+        art("dcf-1", "Primera Disposición Complementaria Final.- Vigencia."),
+        art("1-transitorio", "Artículo 1 transitorio.- Regla transitoria sin remisión al artículo 1."),
+    ]
+    r = run(arts)
+    assert ("1@2020-01-01", "dcf-1@2020-01-01", "REMITE_A") in edges(r)
+    assert not any(a["origen_id"].endswith("/art/1-transitorio@2020-01-01") and a["destino_id"].endswith("/art/1@2020-01-01") and a["ancla_texto"] == "Artículo 1" for a in r["aristas"])
+
+
+def test_colombia_resuelve_eosf_con_subdivision_post_articulo():
+    D = "co/decreto/2555-2010"
+    E = "co/dl/663-1993"
+    arts = [
+        art("2-17-1-1-3", "Artículo 2.17.1.1.3 Además de los objetivos establecidos en el artículo 325 numeral 1 del Estatuto Orgánico del Sistema Financiero.", "2010-07-15", D),
+        art("325", "Artículo 325.- Naturaleza y objetivos.", "1993-04-05", E),
+    ]
+    r = run(arts, normas=(D, E))
+    assert any(a["origen_id"].startswith(D) and a["destino_id"] == f"{E}/art/325@1993-04-05" for a in r["aristas"])

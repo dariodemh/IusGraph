@@ -338,3 +338,17 @@ def test_renglon_partido_con_comilla_de_cierre_no_se_recorta_como_sumilla():
     v = arts["27"].versiones[-1]
     assert v.texto.endswith("para la persona jurídica")
     assert arts["28"].titulo == "Obligatoriedad y aplicación general"
+
+
+def test_encabezados_smv_sin_puntuacion_con_de_o_punto_final():
+    t = """
+ Artículo 35 Negociación de Certificados de Participación en Mecanismos Centralizados.
+ Los certificados pueden negociarse conforme a las normas de la SMV.
+
+ Artículo 88 De los libros y registros del Fondo
+ La sociedad administradora lleva los libros del fondo.
+"""
+    arts = _idx(t, "2015-01-01")
+    assert set(arts) == {"35", "88"}
+    assert "certificados pueden negociarse" in arts["35"].versiones[0].texto
+    assert "lleva los libros" in arts["88"].versiones[0].texto

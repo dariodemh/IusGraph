@@ -306,3 +306,36 @@ def test_listar_normas_reporta_inventario_y_detecta_truncamientos(entorno):
     sub = consultas.subgrafo_norma(entorno["db"], "pe/ley/29733", articulos=["13"], incluir_texto=True)
     assert len(sub["articulos"]) == 1
     assert "13.9 La comercialización" in sub["articulos"][0]["texto"]
+
+
+def test_mcp_resolucion_tolerante_y_lote_preparar(entorno):
+    from iusgraph.herramientas import lote_preparar
+    from iusgraph.revisiones import Revisiones
+
+    # Sin @fecha y con norma corta ("29733", "Art. 13")
+    r1 = query_contexto_articulo(entorno["db"], articulo_id="pe/ley/29733/art/13", expandir="ninguno")
+    assert r1["articulo"]["id"] == "pe/ley/29733/art/13@2011-07-04"
+    r2 = query_contexto_articulo(entorno["db"], norma_id="29733", numero_articulo="Art. 13", expandir="ninguno")
+    assert r2["articulo"]["id"] == "pe/ley/29733/art/13@2011-07-04"
+
+    # Lote heterogéneo en 1 sola llamada
+    rev = Revisiones(entorno["vault"], entorno["tmp"] / "p_lote", entorno["store"])
+    lote = lote_preparar(
+        entorno["db"],
+        rev,
+        observaciones=[
+            {"target_id": "pe/ley/29733/art/13@2011-07-04", "tipo": "nota_personal", "texto_usuario": "Verificar reglamento vigente."},
+        ],
+        normas_spij=[
+            {
+                "norma_id": "pe/dl/9999",
+                "titulo": "Decreto Legislativo de prueba",
+                "tipo_dispositivo": "DECRETO_LEGISLATIVO",
+                "spij_id": "H999999",
+                "vigente_desde": "2025-01-01",
+                "materias": ["materia/datos-personales"],
+            }
+        ],
+    )
+    assert lote["aceptada"] and lote["total_revisiones_creadas"] == 2
+    assert "confirmar_revisiones" in lote["siguiente_paso"]

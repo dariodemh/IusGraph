@@ -103,22 +103,39 @@ DISPOSICION_RE = re.compile(
     r"(?P<tipo>(?i:finale?s?|transitorias?|modificatorias?|derogatorias?))(?![\w])"
 )
 
+# Subdivisiones que a veces siguen al número de artículo ("artículo 325 numeral 1 literal a) del Estatuto...")
+SUBDIV_POST_RE = re.compile(
+    r"^\s*[°º]?(?:\s*,?\s*(?:numeral(?:es)?|incisos?|literal(?:es)?|par[áa]grafos?|p[áa]rrafos?)\s+"
+    r"[0-9a-zñ]{1,4}(?:\.[0-9]+)*\)?(?:\s*(?:,|y|e)\s*[0-9a-zñ]{1,4}(?:\.[0-9]+)*\)?)*)+",
+    re.IGNORECASE,
+)
+
 # Contenedor que sigue a una referencia ("… de la presente Ley", "… de la Ley Nº 26702", "… de la Constitución")
 CONTENEDOR_PRESENTE_RE = re.compile(
-    r"^\s*[°º]?\s*,?\s*(?:del?|de\s+la|de\s+los|de\s+las)\s+(?:present[ea]|mism[oa])\b", re.IGNORECASE
+    r"^\s*[°º]?\s*,?\s*(?:del?|de\s+la|de\s+los|de\s+las)\s+(?:present[ea]|mism[oa]|referid[oa]|citad[oa])\b", re.IGNORECASE
 )
 CONTENEDOR_TP_RE = re.compile(r"^\s*[°º]?\s*,?\s*(?:del?|de\s+la)\s+T[íi]tulo\s+Preliminar\b", re.IGNORECASE)
 CONTENEDOR_CONST_RE = re.compile(
     r"^\s*[°º]?\s*,?\s*(?:del?|de\s+la)\s+(?:la\s+)?Constituci[óo]n(?:\s+Pol[íi]tica)?\b", re.IGNORECASE
 )
 CONTENEDOR_EXTERNO_RE = re.compile(r"^\s*[°º]?\s*,?\s*(?:del?|de\s+la|de\s+los|de\s+las)\s+(?P<resto>.{0,160})", re.IGNORECASE | re.DOTALL)
-# Cita de norma con o sin "Nº" ("Ley Nº 27444", "Ley 27972", "Decreto Legislativo 1272")
+# Cita de norma peruana con o sin "Nº" ("Ley Nº 27444", "Ley 27972", "Decreto Legislativo 1272")
 CITA_NORMA_LAXA_RE = re.compile(
     r"^(?:la\s+|el\s+)?(?P<tipo>Ley\s+Org[áa]nica|Ley|Decreto\s+Legislativo|Decreto\s+de\s+Urgencia|Decreto\s+Supremo|"
     r"Decreto\s+Ley|Resoluci[óo]n\s+Suprema|Resoluci[óo]n\s+Ministerial|Resoluci[óo]n\s+SBS|Resoluci[óo]n\s+SMV)"
     r"\s+(?:N[°º.o]?\s*|n[úu]m\.?\s*)?(?P<num>\d+(?:-\d+)*(?:-[A-Z]+)*)\b",
     re.IGNORECASE,
 )
+# Cita de norma colombiana ("Ley 964 de 2005", "Ley Estatutaria 1581 de 2012", "Decreto 2555 de 2010", "Decreto Ley 663 de 1993")
+CITA_NORMA_CO_RE = re.compile(
+    r"^(?:la\s+|el\s+)?(?P<tipo>Ley(?:\s+Estatutaria|\s+Org[áa]nica|\s+Marco)?|Decreto\s+Ley|Decreto(?:\s+Legislativo|\s+[ÚU]nico)?)"
+    r"\s+(?:N[°º.o]?\s*)?(?P<num>\d+)\s+de\s+(?P<anio>\d{4})\b",
+    re.IGNORECASE,
+)
+ALIAS_NORMAS_CO: dict[str, str] = {
+    "estatuto organico del sistema financiero": "co/dl/663-1993",
+    "codigo de comercio": "co/decreto/410-1971",
+}
 CONTENEDOR_GENERICO_RE = re.compile(
     r"^(?:la\s+|el\s+)?(?P<nombre>Ley|TUO|Texto\s+[ÚU]nico\s+Ordenado|Reglamento|C[óo]digo(?:\s+\w+)?|Decreto(?:\s+\w+)?|Estatuto|Directiva|Resoluci[óo]n)\b",
     re.IGNORECASE,
@@ -153,13 +170,16 @@ LEXICON: list[tuple[re.Pattern[str], str, str, str | None, str | None, bool, str
     (re.compile(r"\btransitoriamente\b|\bde\s+manera\s+transitoria\b|\bexcepcionalmente\b|\bplazo\s+de\s+adecuaci[óo]n\b|\bmientras\s+(?:no|se)\b", re.I),
      "MODULA_APLICACION", "origen", None, "transitorio", True, "R-LEX-TRANS"),
     (re.compile(
-        r"\bconforme\s+(?:a|al|con)\b|\bde\s+acuerdo\s+(?:a|al|con)\b|\bseg[úu]n\s+lo\b|\ben\s+los\s+t[ée]rminos\s+(?:del?|de\s+la|previstos)\b|"
-        r"\bcon\s+arreglo\s+a\b|\bde\s+conformidad\s+con\b|\bobservar\b|\bse\s+rige(?:n)?\s+por\b|\bse\s+sujeta(?:n)?\s+a\b|"
-        r"\bsupletori[oa]?(?:mente)?\b|\bpara\s+(?:los\s+)?efectos\s+del?\b|\bconforme\s+lo\b|\bse\s+aplica(?:n|r[áa]n?)?\b|\bresulta(?:n)?\s+aplicables?\b",
+        r"\bconforme\s+(?:a|al|con)\b|\ben\s+conformidad\s+(?:a|al|con)\b|\bde\s+acuerdo\s+(?:a|al|con)\b|\bseg[úu]n\s+lo\b|"
+        r"\ben\s+los\s+t[ée]rminos\s+(?:del?|de\s+la|previstos)\b|\bcon\s+arreglo\s+a\b|\bde\s+conformidad\s+con\b|"
+        r"\bobservar\b|\bse\s+rige(?:n)?\s+por\b|\bse\s+sujeta(?:n)?\s+a\b|\bsupletori[oa]?(?:mente)?\b|"
+        r"\bpara\s+(?:los\s+)?efectos\s+del?\b|\bconforme\s+lo\b|\bse\s+aplica(?:n|r[áa]n?)?\b|\bresulta(?:n)?\s+aplicables?\b",
         re.I), "REMITE_A", "origen", "integradora", None, False, "R-LEX-INTEG"),
     (re.compile(
         r"\ba\s+que\s+se\s+refiere(?:n)?\b|\breferid[oa]s?\s+en\b|\bmencionad[oa]s?\s+en\b|\bse[ñn]alad[oa]s?\s+en\b|"
-        r"\bprevist[oa]s?\s+en\b|\bestablecid[oa]s?\s+en\b|\bcontemplad[oa]s?\s+en\b|\bregulad[oa]s?\s+en\b|\bindicad[oa]s?\s+en\b",
+        r"\bprevist[oa]s?\s+en\b|\bestablecid[oa]s?\s+en\b|\bcontemplad[oa]s?\s+en\b|\bregulad[oa]s?\s+en\b|\bindicad[oa]s?\s+en\b|"
+        r"\bdescrit[oa]s?\s+en\b|\bconsagrad[oa]s?\s+en\b|\bdeterminad[oa]s?\s+en\b|"
+        r"\bque\s+(?:se\s+)?(?:establece|contempla|se[ñn]ala|prev[ée]|dispone|regula|indica|describe)n?\s+(?:en\s+)?(?:el|la|los|las)?\b",
         re.I), "REMITE_A", "origen", "referencial", None, False, "R-LEX-REF"),
 ]
 
@@ -175,11 +195,33 @@ DELIMITA_AMBITO_RE = re.compile(
 )
 
 
+_ORD_NUM: dict[str, str] = {
+    "primer": "1", "primera": "1", "primero": "1",
+    "segunda": "2", "segundo": "2",
+    "tercer": "3", "tercera": "3", "tercero": "3",
+    "cuarta": "4", "cuarto": "4",
+    "quinta": "5", "quinto": "5",
+    "sexta": "6", "sexto": "6",
+    "septima": "7", "septimo": "7", "setima": "7", "setimo": "7",
+    "octava": "8", "octavo": "8",
+    "novena": "9", "noveno": "9",
+    "decima": "10", "decimo": "10",
+    "unica": "u", "unico": "u",
+}
+
+
 def slug_disposicion(ordinal: str, tipo: str) -> str:
     from ..spij_ingest import slugify
 
     prefijo = DISP_TIPO_SLUG.get(tipo.lower().strip(), "dc")
-    return f"{prefijo}-{slugify(ordinal)}"
+    ord_slug = slugify(ordinal)
+    if ord_slug in _ORD_NUM:
+        return f"{prefijo}-{_ORD_NUM[ord_slug]}"
+    if ord_slug.startswith(("decima-", "decimo-")):
+        resto = ord_slug.split("-", 1)[1]
+        if resto in _ORD_NUM and _ORD_NUM[resto].isdigit():
+            return f"{prefijo}-{10 + int(_ORD_NUM[resto])}"
+    return f"{prefijo}-{ord_slug}"
 
 
 def expandir_lista(lista: str, g: Gramatica) -> tuple[list[str], bool]:

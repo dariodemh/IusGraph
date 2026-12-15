@@ -6,7 +6,7 @@ titulo: 'Requisitos de Constitución: Empresa Financiera, Empresa de Créditos y
   en el Perú'
 estado: publicada
 nivel_confianza: llm
-generado_en: '2026-12-14T21:02:19+00:00'
+generado_en: '2026-12-15T04:50:56+00:00'
 revision_id: null
 fecha_corte: '2026-12-14'
 jurisdicciones:
@@ -37,7 +37,7 @@ dependencias:
 - pe/ley/26702/art/24@1996-12-10
 - pe/ley/26702/art/26@1996-12-10
 - pe/ley/26702/art/27@2022-03-20
-- pe/ley/26702/art/282@2020-01-24
+- pe/ley/26702/art/282@2022-03-20
 - pe/ley/26702/art/284@2008-12-01
 - pe/ley/26702/art/288@2022-03-20
 - pe/ley/26702/art/28@2022-03-20
@@ -45,9 +45,6 @@ dependencias:
 - pe/ley/26702/art/357@2022-03-20
 - pe/ley/26702/art/361@2004-03-03
 - pe/ley/26702/art/df-24@2019-01-01
-- pe/jur/indecopi-spc/2114-2025-spc
-- pe/jur/indecopi-spc/3934-2025-spc
-- pe/jur/indecopi-spc/4301-2025-spc
 - antinomia/tipificacion-reglamentaria-sbs-vs-lpag
 - antinomia/consentimiento-datos-ley-29733-vs-reporte-plaft-ley-26702
 - antinomia/secreto-bancario-const-vs-reporte-uif-ley-26702
@@ -86,8 +83,8 @@ dependencias_hash:
   hash: sha256:09ebc16107e5f134371d81302440b11ec9fca38d1648494081e052d04dbb381a
 - target_id: pe/ley/26702/art/27@2022-03-20
   hash: sha256:2f8656ec41be36929951d5af2fd3deaf67a437d62a807d990cce0c434062df4b
-- target_id: pe/ley/26702/art/282@2020-01-24
-  hash: sha256:f6381f6a1b51a4291ab7de2f783dc07174b26b2d37add24659b41de12587ca77
+- target_id: pe/ley/26702/art/282@2022-03-20
+  hash: sha256:d63cf68c572224c402b783f3c427d1f6ab0e56fa951696860bbbe1491c23c825
 - target_id: pe/ley/26702/art/284@2008-12-01
   hash: sha256:77be9e29930bacea317ceae21128615c2c3aa2b6e851a9cb86e8f193a188ee53
 - target_id: pe/ley/26702/art/288@2022-03-20
@@ -101,7 +98,7 @@ dependencias_hash:
 - target_id: pe/ley/26702/art/361@2004-03-03
   hash: sha256:d3d8f73e180542f058e1eba6cf85e5398546fb81a0745debc42f965a7902779f
 - target_id: pe/ley/26702/art/df-24@2019-01-01
-  hash: sha256:48683fe14f7d6059592d94f4f2454ae62a15b56e49959316332a162ce4da9ade
+  hash: sha256:764cb61cee5c47251e31f3945176658e8770aebe09f0f249f27c062e9c8f4f4a
 ---
 
 # Requisitos de Constitución: Empresa Financiera, Empresa de Créditos y COOPAC en el Perú
@@ -112,7 +109,7 @@ dependencias_hash:
 En el ordenamiento financiero peruano, el acceso al mercado de entidades dedicadas al crédito y/o captación de ahorros se estructura en tres regímenes diferenciados bajo la órbita de la **Ley Nº 26702** y la supervisión de la **Superintendencia de Banca, Seguros y AFP (SBS)**: (i) la **Empresa Financiera**, sociedad anónima captadora de depósitos del público sujeta al licenciamiento pleno en dos etapas (Modalidad Estándar o Especial); (ii) la **Empresa de Créditos** (antigua EDPYME, reformulada por el Decreto Legislativo Nº 1531), sociedad anónima no captadora de depósitos del público beneficiada desde agosto de 2026 con la **Modalidad de Autorización para Empresas No Captadoras** (Resolución SBS Nº 02133-2026); y (iii) la **Cooperativa de Ahorro y Crédito (COOPAC)**, que en su modalidad ordinaria (solo opera con socios, Vigésimo Cuarta Disposición Final de la Ley Nº 26702) no tiene capital mínimo legal fijo pero exige **aprobación previa de legalidad del estatuto por la SBS antes de SUNARP** (reforzada por el nuevo TUO de la Ley General de Cooperativas, D.S. Nº 001-2026-PRODUCE) e inscripción obligatoria en el **Registro Nacional COOPAC** con verificación *in situ* antes de iniciar operaciones. Si la COOPAC pretende captar recursos del público (`pe/ley/26702/art/289@1996-12-10`), debe adoptar la forma de sociedad cooperativa con acciones y someterse al licenciamiento estándar de la Ley Nº 26702.
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:9a15f18ead5bc983b229876d" -->
+<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:b5cfa0933ccc53bd9e216c4b" -->
 ## Marco normativo vigente
 
 ### Circular SBS Nº G-0090-2001 — Título valor emitido en forma incompleta (`pe/circular-sbs/g-0090-2001`)
@@ -136,7 +133,7 @@ En el ordenamiento financiero peruano, el acceso al mercado de entidades dedicad
 - [[normas/pe-ley-26702/full-art-24--1996-12-10|Art. 24 — Utilizacion del capital]] · `pe/ley/26702/art/24@1996-12-10` · vigente desde 1996-12-10
 - [[normas/pe-ley-26702/full-art-26--1996-12-10|Art. 26 — Comprobaciones para la resolucion de funcionamiento]] · `pe/ley/26702/art/26@1996-12-10` · vigente desde 1996-12-10
 - [[normas/pe-ley-26702/full-art-27--2022-03-20|Art. 27 — Resolución de autorización de funcionamiento]] · `pe/ley/26702/art/27@2022-03-20` · vigente desde 2022-03-20
-- [[normas/pe-ley-26702/full-art-282--2020-01-24|Art. 282 — Definiciones]] · `pe/ley/26702/art/282@2020-01-24` · vigente desde 2020-01-24
+- [[normas/pe-ley-26702/art-282-2022-03-20|Art. 282 — Definiciones]] · `pe/ley/26702/art/282@2022-03-20` · vigente desde 2022-03-20
 - [[normas/pe-ley-26702/full-art-284--2008-12-01|Art. 284 — Operaciones realizables por las empresas financieras]] · `pe/ley/26702/art/284@2008-12-01` · vigente desde 2008-12-01
 - [[normas/pe-ley-26702/full-art-288--2022-03-20|Art. 288 — Operaciones realizables por las empresas de créditos]] · `pe/ley/26702/art/288@2022-03-20` · vigente desde 2022-03-20
 - [[normas/pe-ley-26702/full-art-289--1996-12-10|Art. 289 — Cooperativas de ahorro y credito autorizadas a captar recursos del publico]] · `pe/ley/26702/art/289@1996-12-10` · vigente desde 1996-12-10
@@ -147,7 +144,7 @@ En el ordenamiento financiero peruano, el acceso al mercado de entidades dedicad
 - [[normas/pe-ley-26702/full-art-df-24--2019-01-01|Art. Vigésimo cuarta Disposición Final — Vigésimo cuarta Disposición Final]] · `pe/ley/26702/art/df-24@2019-01-01` · vigente desde 2019-01-01
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:814f517d9d6c183df584afe8" -->
+<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:837ee7d357a7cff1119a46fa" -->
 ## Evolución normativa
 
 | Fecha | Hito | ID |
@@ -186,27 +183,21 @@ En el ordenamiento financiero peruano, el acceso al mercado de entidades dedicad
 | 2008-12-01 | Versión del art. 288 (SUSTITUIDO), vigente hasta 2022-03-19 | `pe/ley/26702/art/288@2008-12-01` |
 | 2013-01-18 | Versión del art. 19 (VIGENTE) | `pe/ley/26702/art/19@2013-01-18` |
 | 2019-01-01 | Versión del art. Vigésimo cuarta Disposición Final (VIGENTE) | `pe/ley/26702/art/df-24@2019-01-01` |
-| 2020-01-24 | Versión del art. 282 (VIGENTE) | `pe/ley/26702/art/282@2020-01-24` |
+| 2020-01-24 | Versión del art. 282 (SUSTITUIDO), vigente hasta 2022-03-19 | `pe/ley/26702/art/282@2020-01-24` |
 | 2022-03-20 | Versión del art. 16 (VIGENTE) | `pe/ley/26702/art/16@2022-03-20` |
 | 2022-03-20 | Versión del art. 21 (VIGENTE) | `pe/ley/26702/art/21@2022-03-20` |
 | 2022-03-20 | Versión del art. 27 (VIGENTE) | `pe/ley/26702/art/27@2022-03-20` |
 | 2022-03-20 | Versión del art. 28 (VIGENTE) | `pe/ley/26702/art/28@2022-03-20` |
+| 2022-03-20 | Versión del art. 282 (VIGENTE) | `pe/ley/26702/art/282@2022-03-20` |
 | 2022-03-20 | Versión del art. 288 (VIGENTE) | `pe/ley/26702/art/288@2022-03-20` |
 | 2022-03-20 | Versión del art. 357 (VIGENTE) | `pe/ley/26702/art/357@2022-03-20` |
 | 2026-07-28 | Versión del art. 87 (VIGENTE) | `pe/const/1993/art/87@2026-07-28` |
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="jurisprudencia" managed="true" origen="parser" hash="sha256:320f5f8764f46bd3bd6eac75" -->
+<!-- iusgraph:section id="jurisprudencia" managed="true" origen="parser" hash="sha256:1048debb19457109786840b1" -->
 ## Jurisprudencia y criterios
 
-- **Sala Especializada en Protección al Consumidor (INDECOPI) — Exp. 416-2023-CPC-INDECOPI-AQP** (2025-07-07) · `pe/jur/indecopi-spc/2114-2025-spc` · fuerza: criterio_relevante
-  - Resumen (no es texto oficial): La omisión de una entidad financiera de atender una solicitud de información del consumidor sobre sus créditos debe imputarse y analizarse como infracción específica al deber de información (arts. 1.1 lit. b y 2 del CPDC) y no como infracción genérica al deber de idoneidad (art. 19); asimismo, los cuestionamientos por llenado indebido de pagarés y emisión ilegible de hojas resúmenes están sujetos al plazo de prescripción de la potestad sancionadora.
-
-- **Sala Especializada en Protección al Consumidor (INDECOPI) — Exp. 471-2023-CPC-INDECOPI-AQP** (2025-11-24) · `pe/jur/indecopi-spc/3934-2025-spc` · fuerza: criterio_relevante
-  - Resumen (no es texto oficial): En procedimientos sancionadores contra entidades financieras vulnera el principio de especialidad imputar bajo el deber general de idoneidad (art. 19 del CPDC) conductas subsumibles en tipos específicos de métodos comerciales agresivos o engañosos (art. 56.1 literales b y c del CPDC: atribución indebida de cuentas y cambio no autorizado de correo), y vulnera el principio de legalidad omitir el análisis conforme a la normativa sectorial SBS vigente al momento de los hechos (Res. SBS Nº 504-2021). Sanción total integrada: 22.63 UIT.
-
-- **Sala Especializada en Protección al Consumidor (INDECOPI) — Exp. 2039-2022-CC1** (2025-12-22) · `pe/jur/indecopi-spc/4301-2025-spc` · fuerza: criterio_relevante
-  - Resumen (no es texto oficial): El reporte indebido de una deuda inexistente o improcedente por parte de una empresa del sistema financiero ante la Central de Riesgos de la Superintendencia de Banca, Seguros y AFP (SBS) constituye infracción sancionable en sede de protección al consumidor financiero (sanción confirmada: 5 UIT).
+_Sin jurisprudencia vinculada en el grafo._
 <!-- /iusgraph:section -->
 
 <!-- iusgraph:section id="antinomias" managed="true" origen="parser" hash="sha256:8e9e13a70f1e5f829b27bd67" -->

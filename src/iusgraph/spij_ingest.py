@@ -18,6 +18,7 @@ SPIJ_TIPO_MAP: dict[str, tuple[str, str, int]] = {
     "LEY": ("ley", "LEY", 2),
     "LEY ORGANICA": ("lo", "LEY_ORGANICA", 2),
     "DECRETO LEGISLATIVO": ("dl", "DECRETO_LEGISLATIVO", 2),
+    "DECRETO LEY": ("dley", "DECRETO_LEY", 2),
     "DECRETO DE URGENCIA": ("du", "DECRETO_URGENCIA", 2),
     "ORDENANZA REGIONAL": ("or", "ORDENANZA_REGIONAL", 2),
     "ORDENANZA MUNICIPAL": ("om", "ORDENANZA_MUNICIPAL", 2),
@@ -54,6 +55,7 @@ CITA_NORMA_RE = re.compile(
     r"Ley\s+Org[áa]nica|"
     r"Ley|"
     r"Decreto\s+Legislativo|"
+    r"Decreto\s+Ley|"
     r"Decreto\s+de\s+Urgencia|"
     r"Decreto\s+Supremo|"
     r"Resoluci[óo]n\s+Suprema|"

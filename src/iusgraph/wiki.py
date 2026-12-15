@@ -379,7 +379,12 @@ def calcular_alertas(
         if not art:
             continue
         linaje = art.get("linaje_id") or f"{art['norma_id']}/prov/{dep.split('/art/')[1].split('@')[0]}"
-        posteriores = [v for v in articulos_por_linaje.get(linaje, []) if str(v.get("vigente_desde")) > str(art.get("vigente_desde")) and v["id"] != dep]
+        posteriores = [
+            v for v in articulos_por_linaje.get(linaje, [])
+            if str(v.get("vigente_desde")) > str(art.get("vigente_desde"))
+            and str(v.get("vigente_desde")) <= hoy
+            and v["id"] != dep
+        ]
         if posteriores:
             add(dep, "version_nueva", f"Existe una versión posterior del mismo linaje: {posteriores[-1]['id']}.")
         elif art.get("vigente_hasta") and str(art["vigente_hasta"]) <= hoy:

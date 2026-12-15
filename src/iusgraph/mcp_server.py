@@ -291,6 +291,70 @@ def _sucesora_por_reemplazo(conn: sqlite3.Connection, versiones: list[dict[str, 
     return None
 
 
+def _resolver_norma_id(cur: sqlite3.Cursor, norma_ref: str) -> tuple[str | None, list[str]]:
+    """Resuelve un `norma_id` canónico o una referencia flexible ('29733', 'Ley 29733', '789-2018', 'pe-ley-29733')."""
+    ref = (norma_ref or "").strip()
+    if not ref:
+        return None, []
+    if cur.execute("SELECT 1 FROM normas WHERE id = ?", (ref,)).fetchone():
+        return ref, []
+    ref_low = ref.lower().strip("/")
+    if cur.execute("SELECT 1 FROM normas WHERE lower(id) = ?", (ref_low,)).fetchone():
+        return cur.execute("SELECT id FROM normas WHERE lower(id) = ?", (ref_low,)).fetchone()[0], []
+    # Aceptar formato carpeta 'pe-ley-29733' o 'pe-res-sbs-789-2018'
+    cand_slash = ref_low.replace("-", "/")
+    todas = [json.loads(r[0]) for r in cur.execute("SELECT payload_json FROM normas ORDER BY id").fetchall()]
+    for n in todas:
+        nid = str(n["id"])
+        if nid.replace("/", "-") == ref_low or nid.lower() == cand_slash:
+            return nid, []
+    # Match por número exacto o sufijo del ID (p. ej. "29733", "789-2018", "016-2024-jus", "Ley 29733")
+    import re as _re
+
+    tokens_num = _re.findall(r"\d+(?:-[a-z0-9]+)*", ref_low)
+    exactas: list[str] = []
+    parciales: list[str] = []
+    for n in todas:
+        nid = str(n["id"])
+        num = str(n.get("numero") or "").lower().strip()
+        sufijo = nid.rsplit("/", 1)[-1].lower()
+        titulo = str(n.get("titulo") or "").lower()
+        if ref_low in (num, sufijo) or (tokens_num and any(t in (num, sufijo) for t in tokens_num)):
+            exactas.append(nid)
+        elif len(ref_low) >= 4 and (ref_low in nid.lower() or ref_low in titulo):
+            parciales.append(nid)
+    exactas = list(dict.fromkeys(exactas))
+    if len(exactas) == 1:
+        return exactas[0], []
+    coincidencias = exactas if exactas else list(dict.fromkeys(parciales))
+    if len(coincidencias) == 1:
+        return coincidencias[0], []
+    # Desempate si especificó tipo (ley, dl, ds, sbs, smv, bcrp, co, cl)
+    if len(coincidencias) > 1:
+        pistas = [p for p in ("ley", "dl", "dley", "ds", "du", "sbs", "smv", "bcrp", "sunarp", "co", "cl", "can") if _re.search(rf"\b{p}\b", ref_low)]
+        if pistas:
+            filtradas = [c for c in coincidencias if all(p in c.lower() for p in pistas)]
+            if len(filtradas) == 1:
+                return filtradas[0], []
+    return None, coincidencias[:8]
+
+
+def _buscar_versiones_articulo(cur: sqlite3.Cursor, norma_id: str, num_o_slug: str) -> list[dict[str, Any]]:
+    """Busca versiones de un artículo por número exacto o por slug normalizado (acepta 'Art. 13', '13°', '2-a', 'dcf-1')."""
+    import re as _re
+    from .consolidacion import slug_numero
+
+    raw = str(num_o_slug).strip()
+    limpio = _re.sub(r"^(?:art[íi]culo|art\.?)\s*", "", raw, flags=_re.IGNORECASE).strip().rstrip(".")
+    slug = slug_numero(limpio)
+    rows = cur.execute(
+        "SELECT payload_json FROM articulos WHERE norma_id = ? AND (numero_articulo = ? OR numero_articulo = ? OR id LIKE ?) "
+        "ORDER BY vigente_desde ASC",
+        (norma_id, raw, limpio, f"{norma_id}/art/{slug}@%"),
+    ).fetchall()
+    return [json.loads(r[0]) for r in rows]
+
+
 def query_contexto_articulo(
     db_path: Path,
     articulo_id: str | None = None,
@@ -301,55 +365,79 @@ def query_contexto_articulo(
     max_chars: int = 12000,
     store: Any = None,
 ) -> dict[str, Any]:
-    """Obtiene la versión vigente de un artículo (por ID o por norma + número + fecha) y su contexto completo."""
+    """Obtiene la versión vigente de un artículo (por ID exacto o tolerante sin @fecha, o por norma + número) y su contexto."""
     conn = sqlite3.connect(db_path)
     cur = conn.cursor()
 
     art: dict[str, Any] | None = None
     versiones: list[dict[str, Any]] = []
+    resuelto_desde: str | None = None
 
     if articulo_id:
         row = cur.execute("SELECT payload_json FROM articulos WHERE id = ?", (articulo_id,)).fetchone()
         if not row:
-            conn.close()
-            return {"error": f"Artículo no encontrado: {articulo_id}"}
-        art = json.loads(row[0])
-        # Si se pasó fecha y el artículo específico no estaba vigente en esa fecha, buscar la versión vigente
-        norma_id = art.get("norma_id")
-        numero_articulo = str(art.get("numero_articulo", ""))
-        v_rows = cur.execute(
-            "SELECT payload_json FROM articulos WHERE linaje_id = (SELECT linaje_id FROM articulos WHERE id = ?) "
-            "ORDER BY vigente_desde ASC",
-            (articulo_id,),
-        ).fetchall() or cur.execute(
-            "SELECT payload_json FROM articulos WHERE norma_id = ? AND numero_articulo = ? ORDER BY vigente_desde ASC",
-            (norma_id, numero_articulo),
-        ).fetchall()
-        versiones = [json.loads(r[0]) for r in v_rows]
-        if fecha:
-            vigentes = [
-                v for v in versiones if is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), fecha)
-            ]
-            if vigentes:
-                art = vigentes[-1]
-            else:
-                sucesora = _sucesora_por_reemplazo(conn, versiones, fecha)
-                if sucesora is None:
-                    conn.close()
-                    return {
-                        "error": f"No existe versión vigente de {norma_id} art. {numero_articulo} en la fecha {fecha}.",
-                        "versiones_disponibles": [
-                            {"id": v["id"], "vigente_desde": v.get("vigente_desde"), "vigente_hasta": v.get("vigente_hasta")}
-                            for v in versiones
-                        ],
-                    }
-                art = sucesora
+            # Tolerancia: aceptar "pe/ley/29733/art/13" (sin @fecha) o con una @fecha distinta a la PK
+            if "/art/" in articulo_id:
+                n_part, rest = articulo_id.split("/art/", 1)
+                slug_part = rest.split("@", 1)[0]
+                n_res, _ = _resolver_norma_id(cur, n_part)
+                if n_res:
+                    versiones = _buscar_versiones_articulo(cur, n_res, slug_part)
+                    if versiones:
+                        resuelto_desde = articulo_id
+                        norma_id = n_res
+                        numero_articulo = str(versiones[-1].get("numero_articulo", slug_part))
+                        if fecha:
+                            vigentes = [v for v in versiones if is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), fecha)]
+                            art = vigentes[-1] if vigentes else _sucesora_por_reemplazo(conn, versiones, fecha)
+                        else:
+                            vig_hoy = [v for v in versiones if not v.get("vigente_hasta") and str(v.get("estado", "")).upper() == "VIGENTE"]
+                            art = vig_hoy[-1] if vig_hoy else versiones[-1]
+            if art is None:
+                sug = [r[0] for r in cur.execute("SELECT id FROM articulos WHERE id LIKE ? LIMIT 6", (f"%{articulo_id.split('@')[0]}%",)).fetchall()]
+                conn.close()
+                return {"error": f"Artículo no encontrado: {articulo_id}", **({"sugerencias": sug} if sug else {})}
+        else:
+            art = json.loads(row[0])
+            # Si se pasó fecha y el artículo específico no estaba vigente en esa fecha, buscar la versión vigente
+            norma_id = art.get("norma_id")
+            numero_articulo = str(art.get("numero_articulo", ""))
+            v_rows = cur.execute(
+                "SELECT payload_json FROM articulos WHERE linaje_id = (SELECT linaje_id FROM articulos WHERE id = ?) "
+                "ORDER BY vigente_desde ASC",
+                (articulo_id,),
+            ).fetchall() or cur.execute(
+                "SELECT payload_json FROM articulos WHERE norma_id = ? AND numero_articulo = ? ORDER BY vigente_desde ASC",
+                (norma_id, numero_articulo),
+            ).fetchall()
+            versiones = [json.loads(r[0]) for r in v_rows]
+            if fecha:
+                vigentes = [
+                    v for v in versiones if is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), fecha)
+                ]
+                if vigentes:
+                    art = vigentes[-1]
+                else:
+                    sucesora = _sucesora_por_reemplazo(conn, versiones, fecha)
+                    if sucesora is None:
+                        conn.close()
+                        return {
+                            "error": f"No existe versión vigente de {norma_id} art. {numero_articulo} en la fecha {fecha}.",
+                            "versiones_disponibles": [
+                                {"id": v["id"], "vigente_desde": v.get("vigente_desde"), "vigente_hasta": v.get("vigente_hasta")}
+                                for v in versiones
+                            ],
+                        }
+                    art = sucesora
     elif norma_id and numero_articulo:
-        v_rows = cur.execute(
-            "SELECT payload_json FROM articulos WHERE norma_id = ? AND numero_articulo = ? ORDER BY vigente_desde ASC",
-            (norma_id, str(numero_articulo)),
-        ).fetchall()
-        versiones = [json.loads(r[0]) for r in v_rows]
+        n_res, sug_normas = _resolver_norma_id(cur, norma_id)
+        if not n_res:
+            conn.close()
+            return {"error": f"Norma no encontrada: {norma_id}.", **({"normas_sugeridas": sug_normas} if sug_normas else {})}
+        if n_res != norma_id:
+            resuelto_desde = f"{norma_id} art. {numero_articulo}"
+            norma_id = n_res
+        versiones = _buscar_versiones_articulo(cur, norma_id, str(numero_articulo))
         if not versiones:
             conn.close()
             return {"error": f"No se encontró el artículo {numero_articulo} en {norma_id}."}
@@ -372,7 +460,8 @@ def query_contexto_articulo(
             else:
                 art = vigentes[-1]
         else:
-            art = versiones[-1]
+            vig_hoy = [v for v in versiones if not v.get("vigente_hasta") and str(v.get("estado", "")).upper() == "VIGENTE"]
+            art = vig_hoy[-1] if vig_hoy else versiones[-1]
     else:
         conn.close()
         return {"error": "Debes proporcionar 'articulo_id' o el par ('norma_id', 'numero_articulo')."}
@@ -420,6 +509,7 @@ def query_contexto_articulo(
         extra = expandir_contexto(db_path, art, fecha=fecha, nivel=expandir, max_chars=max_chars, store=store)
     return {
         "fecha_consulta": fecha,
+        **({"resuelto_desde": resuelto_desde} if resuelto_desde else {}),
         "articulo": art,
         "versiones_historicas": [
             {
@@ -778,17 +868,17 @@ def query_listar_normas(
 
 INSTRUCCIONES_SERVIDOR = """IusGraph: grafo jurídico bitemporal (PE, CO, CL, CAN, MILA) con staging y publicación vía Pull Requests en GitHub.
 Tienes acceso DIRECTO al corpus y a la cola de Pull Requests mediante estas herramientas: NUNCA digas que no tienes acceso al repositorio, a Git ni a las normas sin antes consultar `listar_normas`, `listar_revisiones_pendientes`, `detectar_vacios` o `tareas_para_agente`.
-Reglas de uso:
-1. Lectura e inventario libre: `listar_normas` (inventario completo de normas, conteo de artículos y alertas de truncamiento/completitud), `consultar_concepto`, `obtener_contexto_articulo` (trae excepciones, definiciones, modulaciones y remisiones), `buscar_texto`, `buscar_por_materia`, `obtener_subgrafo_norma`, `detectar_vacios`, `tareas_para_agente`, `wiki_obtener`.
-2. Pull Requests (PR) en GitHub y staging: cuando el usuario pida preparar, revisar o enviar un Pull Request, llama primero a `listar_revisiones_pendientes` (y `listar_propuestas`) para ver qué cambios están en staging. Luego usa `confirmar_revisiones` (agrupa varias revisiones en 1 solo PR en GitHub) o `confirmar_revision` solo tras la confirmación expresa del usuario.
-3. Cita SIEMPRE la versión vigente (IDs `…/art/<n>@<fecha>`). Si una respuesta trae `advertencias` de vigencia, dilas.
-   Para normas peruanas, verifica vigencia con el SPIJ MCP (`buscar_normas` por número) cuando la auditoría esté vencida.
-   Para Colombia/Chile, consulta en vivo con `buscar_norma_externa` / `obtener_norma_externa` (`pais="co"` o `"cl"`; Chile requiere la API-KEY personal del usuario de la BCN en `bcn_api_key` si no usa URL personal).
-4. Lo que el parser no resuelve es TU trabajo: pide `tareas_para_agente` y entrega el resultado en LOTE con `relaciones_preparar` (envía TODAS las `candidatas`, `reclasificaciones` y `supresiones` juntas en UNA sola llamada, nunca una por arista), `articulos_preparar` (hasta 60 artículos en 1 llamada) o `solicitar_norma_spij` (para normas peruanas completas sin copiar artículos). Para leer varios artículos de una norma en 1 sola llamada usa `obtener_subgrafo_norma(norma_id, articulos=[...], incluir_texto=True)` en vez de llamar `obtener_contexto_articulo` uno por uno. Así evitas agotar la cuota de llamadas por turno del cliente.
-5. Escritura SIEMPRE en dos pasos: `*_preparar` -> muestra al usuario el resumen y `puntos_de_revision`, PREGÚNTALE si tiene observaciones -> `confirmar_revision` / `confirmar_revisiones`. Sin respuesta, no confirmes.
-6. Generar/actualizar wiki es opt-in: solo si el usuario lo pide o acepta la oferta de `consultar_concepto`.
-7. Nunca reescribas texto oficial: el texto normativo viene del parser/fuente; tu aporte va como síntesis (nivel llm).
-8. Las observaciones del usuario se guardan con SUS palabras (`texto_usuario`). Nombra las normas por su nombre real."""
+Reglas de uso y eficiencia (ahorra cuota de llamadas por turno):
+1. Lectura e inventario en lote:
+   - `listar_normas`: inventario completo, conteo de artículos, auditoría y alertas de truncamiento en 1 llamada.
+   - `obtener_subgrafo_norma(norma_id, articulos=['3','4','14'], incluir_texto=True)`: lee múltiples artículos de una norma en 1 llamada (acepta IDs cortos como `'789-2018'` o `'29733'`).
+   - `obtener_contexto_articulo`: acepta IDs sin `@fecha` (resuelve automáticamente la versión vigente), normas cortas, o `articulos_ids=[...]` para leer hasta 15 artículos de distintas normas en 1 sola llamada.
+   - También disponibles: `consultar_concepto`, `buscar_texto`, `buscar_por_materia`, `detectar_vacios`, `tareas_para_agente`, `wiki_obtener`.
+2. Escritura y Pull Requests (PR) en GitHub — SIEMPRE en lote y en dos pasos:
+   - Usa `lote_preparar` para preparar juntos en UNA sola llamada múltiples `normas_spij`, `articulos`, `observaciones`, `relaciones`, `aristas` y `antinomias` (o `relaciones_preparar` / `articulos_preparar` / `solicitar_norma_spij`). Nunca llames `*_preparar` uno por uno si tienes varios cambios.
+   - Cuando el usuario pida preparar, revisar o abrir un Pull Request, llama a `listar_revisiones_pendientes` para ver staging. Muestra el resumen al usuario y, tras su confirmación, llama UNA sola vez a `confirmar_revisiones(todas=True, decision='aprobar', respuesta_observaciones='sin_observaciones')` (o `decision='rechazar'` para descartar residuales).
+3. Vigencia y fuentes oficiales: cita SIEMPRE la versión vigente (`…/art/<n>@<fecha>`) y reporta cualquier `advertencias` de vigencia. Para Perú verifica en SPIJ MCP (`buscar_normas`); para Colombia/Chile usa `buscar_norma_externa` / `obtener_norma_externa` (`pais='co'` o `'cl'`).
+4. Wiki opt-in y texto oficial intacto: crea/actualiza wikis solo si el usuario lo pide o acepta. Nunca reescribas texto oficial; las observaciones guardan las palabras literales del usuario (`texto_usuario`). Nombra las normas por su nombre real."""
 
 
 def create_mcp_server(
@@ -868,13 +958,25 @@ def create_mcp_server(
     @mcp.tool()
     def obtener_contexto_articulo(
         articulo_id: str | None = None,
+        articulos_ids: list[str] | None = None,
         norma_id: str | None = None,
         numero_articulo: str | None = None,
         fecha: str | None = None,
         expandir: str = "esencial",
         max_chars: int = 12000,
     ) -> dict[str, Any]:
-        """Artículo vigente a `fecha` + versiones por linaje (incluye renumeraciones de TUO) + contexto expandido: excepciones (P1), modulaciones de disposiciones complementarias (P2), definiciones usadas (P3), ámbito (P4) y remisiones (P5/P6). `expandir`: ninguno | esencial | amplio. Incluye jurisprudencia con continuidad interpretativa, observaciones y `completitud`."""
+        """Artículo vigente a `fecha` + versiones por linaje + contexto expandido (excepciones P1, modulaciones P2, definiciones P3, ámbito P4, remisiones P5/P6). Tolerante: acepta `articulo_id` sin `@fecha` (ej. 'pe/ley/29733/art/13') o `norma_id` corto (ej. '29733', '789-2018'). Para leer hasta 15 artículos de distintas normas en UNA sola llamada, pasa `articulos_ids=[...]`."""
+        if articulos_ids:
+            items = []
+            presupuesto_por_item = max(2500, max_chars // max(1, min(len(articulos_ids), 15)))
+            for aid in articulos_ids[:15]:
+                res = query_contexto_articulo(
+                    db_path, articulo_id=aid, fecha=fecha,
+                    expandir="ninguno" if expandir == "esencial" and len(articulos_ids) > 3 else expandir,
+                    max_chars=presupuesto_por_item, store=store,
+                )
+                items.append(res)
+            return {"total": len(items), "articulos": items}
         return query_contexto_articulo(db_path, articulo_id=articulo_id, norma_id=norma_id, numero_articulo=numero_articulo,
                                        fecha=fecha, expandir=expandir, max_chars=max_chars, store=store)
 
@@ -887,11 +989,19 @@ def create_mcp_server(
         articulos: list[str] | None = None,
         incluir_texto: bool = False,
     ) -> dict[str, Any]:
-        """Subgrafo interno de una norma: artículos, estructura, aristas intra-norma (REMITE_A, EXCEPCIONA, MODULA_APLICACION…), definiciones y vacíos. RECOMENDADO para leer varios artículos en 1 sola llamada (ahorrar cuota): pasa `articulos=['3','4','14']` e `incluir_texto=True`."""
-        return consultas.subgrafo_norma(
-            db_path, norma_id, fecha=fecha, tipos=tipos, min_confianza=min_confianza,
+        """Subgrafo interno de una norma (acepta ID canónico o corto como '789-2018' o '29733'): artículos, estructura, aristas intra-norma, definiciones y vacíos. RECOMENDADO para leer varios artículos en 1 sola llamada (ahorrar cuota): pasa `articulos=['3','4','14']` e `incluir_texto=True`."""
+        conn = sqlite3.connect(db_path)
+        n_res, sug = _resolver_norma_id(conn.cursor(), norma_id)
+        conn.close()
+        if not n_res:
+            return {"error": f"Norma no encontrada: {norma_id}.", **({"normas_sugeridas": sug} if sug else {})}
+        res = consultas.subgrafo_norma(
+            db_path, n_res, fecha=fecha, tipos=tipos, min_confianza=min_confianza,
             articulos=articulos, incluir_texto=incluir_texto,
         )
+        if n_res != norma_id:
+            res["resuelto_desde"] = norma_id
+        return res
 
     @mcp.tool()
     def detectar_vacios(articulo_ids: list[str] | None = None, norma_id: str | None = None) -> dict[str, Any]:
@@ -996,8 +1106,25 @@ def create_mcp_server(
 
     @mcp.tool()
     def listar_revisiones_pendientes() -> dict[str, Any]:
-        """Lista las revisiones en staging pendientes de confirmar para abrir un Pull Request (PR) en GitHub desde IusGraph, así como procesos diferidos que esperan observaciones humanas. Úsala siempre que el usuario pida preparar, revisar o enviar un pull request."""
-        return {"pendientes": rev.pendientes()}
+        """Lista las revisiones en staging pendientes de confirmar para abrir un Pull Request (PR) en GitHub desde IusGraph, con resumen por tipo y comandos listos para aprobar o rechazar todo en 1 sola llamada. Úsala siempre que el usuario pida preparar, revisar o enviar un pull request."""
+        pend = rev.pendientes()
+        por_proceso: dict[str, int] = {}
+        ids: list[str] = []
+        for p in pend:
+            proc = str(p.get("proceso") or "otro")
+            por_proceso[proc] = por_proceso.get(proc, 0) + 1
+            if p.get("revision_id"):
+                ids.append(p["revision_id"])
+        return {
+            "resumen": {
+                "total": len(pend),
+                "por_proceso": por_proceso,
+                "revision_ids": ids,
+                "para_aprobar_en_un_pr": "confirmar_revisiones(todas=True, decision='aprobar', respuesta_observaciones='sin_observaciones')",
+                "para_descartar_todo": "confirmar_revisiones(todas=True, decision='rechazar', respuesta_observaciones='sin_observaciones')",
+            },
+            "pendientes": pend,
+        }
 
     @mcp.tool()
     def listar_propuestas(estado: str | None = None, tipo: str | None = None) -> dict[str, Any]:
@@ -1049,6 +1176,25 @@ def create_mcp_server(
             return {"error": str(e)}
 
     # ------------------------------------------------------------------ escritura (HITL)
+    @mcp.tool()
+    def lote_preparar(
+        normas_spij: list[dict[str, Any]] | None = None,
+        articulos: list[dict[str, Any]] | None = None,
+        norma: dict[str, Any] | None = None,
+        fuente_oficial: str | None = None,
+        observaciones: list[dict[str, Any]] | None = None,
+        relaciones: dict[str, Any] | None = None,
+        aristas: list[dict[str, Any]] | None = None,
+        antinomias: list[dict[str, Any]] | None = None,
+        propuesto_por: str = "agente-mcp",
+    ) -> dict[str, Any]:
+        """RECOMENDADO para ahorrar cuota de llamadas MCP: prepara en UNA sola llamada cualquier combinación de `normas_spij` (lista de args de `solicitar_norma_spij`), `articulos` (lista para `articulos_preparar`), `observaciones`, `relaciones` ({candidatas, reclasificaciones, supresiones}), `aristas` y `antinomias`. Deja todo listo en staging para abrir 1 solo PR con `confirmar_revisiones(todas=True)`."""
+        return herramientas.lote_preparar(
+            db_path, rev, normas_spij=normas_spij, articulos=articulos, norma=norma, fuente_oficial=fuente_oficial,
+            observaciones=observaciones, relaciones=relaciones, aristas=aristas, antinomias=antinomias,
+            propuesto_por=propuesto_por,
+        )
+
     @mcp.tool()
     def wiki_preparar(
         slug: str,

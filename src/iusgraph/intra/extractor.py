@@ -21,7 +21,9 @@ from ..models import (
 )
 from .definiciones import extraer_definiciones, normalizar_termino
 from .gramatica import (
+    ALIAS_NORMAS_CO,
     BLOQUE_CITADO_RE,
+    CITA_NORMA_CO_RE,
     CITA_NORMA_LAXA_RE,
     CONTENEDOR_CONST_RE,
     CONTENEDOR_EXTERNO_RE,
@@ -37,6 +39,7 @@ from .gramatica import (
     LEXICON,
     LEXICON_DEBIL,
     NUMERAL_DECIMAL_RE,
+    SUBDIV_POST_RE,
     Gramatica,
     expandir_lista,
     gramatica_para,
@@ -176,6 +179,7 @@ def _contenedor(
     trailing: str, norma_origen: str, jurisdiccion: str, alias: dict[str, str]
 ) -> tuple[str | None, str | None, bool]:
     """Devuelve (norma_destino, motivo_no_resuelta, es_titulo_preliminar)."""
+    trailing = SUBDIV_POST_RE.sub("", trailing, count=1)
     if CONTENEDOR_PRESENTE_RE.match(trailing):
         return norma_origen, None, False
     tp = CONTENEDOR_TP_RE.match(trailing)
@@ -196,6 +200,16 @@ def _contenedor(
         cm = CITA_NORMA_LAXA_RE.match(resto)
         if cm:
             return build_canonical_norm_id(cm.group("tipo"), cm.group("num")), None, False
+    elif jurisdiccion == "co":
+        resto_norm = normalizar_termino(resto)
+        for nombre_co, nid_co in ALIAS_NORMAS_CO.items():
+            if resto_norm.startswith(nombre_co):
+                return nid_co, None, False
+        cm_co = CITA_NORMA_CO_RE.match(resto)
+        if cm_co:
+            t_co = normalizar_termino(cm_co.group("tipo"))
+            slug_t = "dl" if t_co == "decreto ley" else ("ley" if t_co.startswith("ley") else "decreto")
+            return f"co/{slug_t}/{int(cm_co.group('num'))}-{cm_co.group('anio')}", None, False
     gm = CONTENEDOR_GENERICO_RE.match(resto)
     sigla = re.match(r"^(?:la\s+|el\s+)?(?P<s>[A-ZÁÉÍÓÚÑ]{2,}(?:-[A-Z]+)?)\b", resto)
     clave = normalizar_termino(gm.group("nombre")) if gm else (normalizar_termino(sigla.group("s")) if sigla else None)
@@ -226,6 +240,8 @@ def _lexer(texto: str, art: dict[str, Any], g: Gramatica, idx: IndiceArticulos, 
         if _dentro(m.start(), citados):
             continue
         inicio_linea = texto.rfind("\n", 0, m.start()) + 1
+        if inicio_linea == 0 and not texto[: m.start()].strip():
+            continue  # encabezado del propio artículo ("Artículo 1 transitorio.- ..."), nunca una remisión
         if not texto[inicio_linea : m.start()].strip() and re.match(r"\s*[°º]?\s*[.:]?\s*[-–—.]", texto[m.end() : m.end() + 6]):
             continue  # encabezado "Artículo N.-" de otro artículo (artefacto de segmentación), no una remisión
         previo = texto[max(0, m.start() - 160) : m.start()]

@@ -34,8 +34,8 @@ MESES = {
 _NUM = r"(?:(?:APROB-)?(?:D[A-Z]{1,3}-(?:\d+|U)(?![\w])|\d+(?:\s*-\s*[A-Za-z](?![a-z]))?(?:\s+(?:bis|ter|qu[aá]ter))?)|[IVXLCDM]+|[ÚU]nico)"
 HEADING_RE = re.compile(
     r"^(?P<q>[\"“«]\s*)?(?:Art[íi]culo|ART[ÍI]CULO)\s+(?P<num>" + _NUM + r")\s*[°º]?\s*"
-    # «Artículo 53-A Prácticas abusivas» o «Artículo 1 Objetivo y ámbito de aplicación» (SMV/SPIJ sin puntuación)
-    r"(?:(?:[.\-–—]+\s*)+|(?<=\d-[A-Z])\s+(?=[A-ZÁÉÍÓÚÑ])|\s+(?=[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,})(?!.{110})(?!.*[.;:,]\s*$))(?P<rest>.*)$"
+    # «Artículo 53-A Prácticas abusivas», «Artículo 88 De los libros» o «Artículo 35 Negociación….» (SMV/SPIJ sin puntuación tras el número)
+    r"(?:(?:[.\-–—]+\s*)+|(?<=\d-[A-Z])\s+(?=[A-ZÁÉÍÓÚÑ])|\s+(?=[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)(?!.{115})(?!.*[,:;]\s*$))(?P<rest>.*)$"
 )
 NOTA_RE = re.compile(r"^\(\*+\)\s*(?P<cuerpo>.+)$")
 MARCA_RE = re.compile(r"\s*\(\*+\)\s*$")

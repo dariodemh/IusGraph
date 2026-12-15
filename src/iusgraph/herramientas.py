@@ -543,3 +543,80 @@ def observacion_publicar_preparar(db_path: Path, rev: Revisiones, *, obs_id: str
     return rev.preparar(proceso="observacion_publicar", resumen=f"Publicar {obs_id} como observación pública.",
                         acciones=[{"tipo": "observacion", "registro": publica}], cambios=[{"op": "crear_propuesta_observacion", "registro": publica}],
                         puntos_de_revision=puntos, objetos=[obs["target_id"]])
+
+
+# ----------------------------------------------------------------------------------------------------------------
+def lote_preparar(
+    db_path: Path,
+    rev: Revisiones,
+    *,
+    normas_spij: list[dict[str, Any]] | None = None,
+    articulos: list[dict[str, Any]] | None = None,
+    norma: dict[str, Any] | None = None,
+    fuente_oficial: str | None = None,
+    observaciones: list[dict[str, Any]] | None = None,
+    relaciones: dict[str, Any] | None = None,
+    aristas: list[dict[str, Any]] | None = None,
+    antinomias: list[dict[str, Any]] | None = None,
+    propuesto_por: str = "agente-mcp",
+) -> dict[str, Any]:
+    """Prepara múltiples cambios heterogéneos (normas SPIJ, artículos, observaciones, relaciones, aristas, antinomias)
+    en UNA sola llamada MCP, acumulando las revisiones listas para confirmarse juntas en 1 solo PR."""
+    creadas: list[dict[str, Any]] = []
+    errores: list[dict[str, Any]] = []
+
+    def _registrar(etiqueta: str, res: dict[str, Any]) -> None:
+        if res.get("revision_id"):
+            creadas.append({
+                "bloque": etiqueta,
+                "revision_id": res["revision_id"],
+                "proceso": res.get("proceso"),
+                "resumen": res.get("resumen"),
+                "puntos_de_revision": res.get("puntos_de_revision") or [],
+            })
+        else:
+            errores.append({"bloque": etiqueta, "errores": res.get("errores") or [res.get("error") or str(res)]})
+
+    for i, item in enumerate(normas_spij or []):
+        kw = {"propuesto_por": propuesto_por, **item}
+        _registrar(f"normas_spij[{i}]", solicitar_norma_spij(db_path, rev, **kw))
+
+    if articulos:
+        _registrar(
+            "articulos",
+            articulos_preparar(
+                db_path, rev, articulos=articulos, norma=norma,
+                fuente_oficial=fuente_oficial, propuesto_por=propuesto_por,
+            ),
+        )
+
+    for i, item in enumerate(observaciones or []):
+        _registrar(f"observaciones[{i}]", observacion_preparar(db_path, rev, **item))
+
+    if relaciones:
+        kw = {"propuesto_por": propuesto_por, **relaciones}
+        _registrar("relaciones", relaciones_preparar(db_path, rev, **kw))
+
+    for i, item in enumerate(aristas or []):
+        kw = {"propuesto_por": propuesto_por, **item}
+        _registrar(f"aristas[{i}]", arista_preparar(db_path, rev, **kw))
+
+    for i, item in enumerate(antinomias or []):
+        kw = {"propuesto_por": propuesto_por, **item}
+        _registrar(f"antinomias[{i}]", antinomia_preparar(db_path, rev, **kw))
+
+    if not creadas and not errores:
+        return {"aceptada": False, "errores": ["Envía al menos uno de: normas_spij, articulos, observaciones, relaciones, aristas o antinomias."]}
+
+    return {
+        "aceptada": bool(creadas) and not errores,
+        "parcial": bool(creadas) and bool(errores),
+        "total_revisiones_creadas": len(creadas),
+        "revisiones_creadas": creadas,
+        "errores": errores,
+        "siguiente_paso": (
+            "Muestra el resumen al usuario. Tras su confirmación, llama UNA sola vez a "
+            "confirmar_revisiones(todas=True, decision='aprobar', respuesta_observaciones='sin_observaciones') "
+            "para enviar todo en un único Pull Request en GitHub."
+        ) if creadas else "Corrige los errores indicados y vuelve a llamar a lote_preparar.",
+    }

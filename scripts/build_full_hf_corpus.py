@@ -136,6 +136,12 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-res-smv-029-2014-smv-01", norma_id="pe/res-smv/029-2014-smv-01", spij="H1117744", vig="2015-01-01", materias=["materia/mercado-valores", "materia/financiero/sistema-financiero"], marcador_fin=r"^ANEXO A$"),
     dict(folder="pe-res-smv-039-2016-smv-01", norma_id="pe/res-smv/039-2016-smv-01", spij="H1169920", vig="2017-01-01", materias=["materia/mercado-valores", "materia/financiero/sistema-financiero"], marcador_fin=r"^ANEXO A$"),
     dict(folder="pe-ds-008-2025-jus", norma_id="pe/ds/008-2025-jus", spij="H1404332", vig="2025-05-14", materias=["materia/financiero/lavado-activos", "materia/mercado-valores", "materia/financiero/sistema-financiero"]),
+    # --- v0.4.5: Beneficiario Final, Delito de Terrorismo (LA/FT) y modificatorias citadas de LMV y Libre Competencia
+    dict(folder="pe-dl-1372", norma_id="pe/dl/1372", spij="H1212958", vig="2018-08-03", materias=["materia/financiero/lavado-activos", "materia/societario"]),
+    dict(folder="pe-dley-25475", norma_id="pe/dley/25475", spij="H754495", vig="1992-05-07", materias=["materia/financiero/lavado-activos"]),
+    dict(folder="pe-ley-27649", norma_id="pe/ley/27649", spij="H820168", vig="2002-01-24", materias=["materia/mercado-valores"]),
+    dict(folder="pe-dl-1061", norma_id="pe/dl/1061", spij="H967703", vig="2008-06-29", materias=["materia/mercado-valores"]),
+    dict(folder="pe-dl-1205", norma_id="pe/dl/1205", spij="H1136860", vig="2015-09-24", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"]),
 ]
 
 EXT_DIR = ROOT / "corpus_full" / "_ext_cache"
