@@ -271,6 +271,16 @@
         </div>
 
         <div class="card">
+          <div class="card-title">Almacenamiento local y modo ligero</div>
+          <p class="card-desc" id="storage-summary">Consultando almacenamiento local…</p>
+          <div class="card-actions">
+            <button class="btn sec" id="btn-clear-cache">Limpiar caché de normas</button>
+            <button class="btn sec" id="btn-remove-offline-db">Eliminar base offline (volver a modo ligero)</button>
+          </div>
+          <p class="hint">En modo ligero el visor descarga cada norma o página wiki bajo demanda desde Hugging Face sin bajar toda la base SQLite. Si sincronizaste la base offline y quieres liberar espacio, puedes borrarla aquí en cualquier momento.</p>
+        </div>
+
+        <div class="card">
           <div class="card-title">Rutas del entorno local</div>
           <div class="form-grid">
             <div class="field"><label>Workspace IusGraph</label><input type="text" id="cfg-workspace" /></div>
@@ -317,6 +327,7 @@ function switchView(view) {
   document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.view === view));
   document.querySelectorAll("section.view").forEach(s => s.classList.toggle("active", s.id === "view-" + view));
   if (view === "services") refreshLogs();
+  if (view === "settings") refreshStorageInfo();
 }
 
 document.querySelectorAll("nav.tabs button").forEach(btn => {
@@ -353,7 +364,7 @@ async function tryLoadViewer(url) {
   const loading = document.getElementById("viewer-loading");
   const msg = document.getElementById("viewer-loading-msg");
   try {
-    await fetch(url + "/graph_data.json", { mode: "no-cors", cache: "no-store" });
+    await fetch(url + "/index.json", { mode: "no-cors", cache: "no-store" });
     frame.src = url.replace(/\/$/, "") + "/?v=" + Date.now();
     loading.classList.add("hidden");
     viewerLoaded = true;
@@ -563,9 +574,69 @@ document.getElementById("btn-sync-db").addEventListener("click", async () => {
     const out = await invoke("sync_hf_db");
     viewerLoaded = false;
     toast(out || "Base actualizada");
+    refreshStorageInfo();
     setTimeout(refreshServices, 1200);
   } catch (e) {
     toast("Error en Sync DB: " + e);
+  }
+});
+
+function formatBytes(bytes) {
+  const n = Number(bytes || 0);
+  if (n < 1024) return n + " B";
+  if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
+  return (n / 1048576).toFixed(1) + " MB";
+}
+
+async function refreshStorageInfo() {
+  if (!invoke) return;
+  const el = document.getElementById("storage-summary");
+  const btnDb = document.getElementById("btn-remove-offline-db");
+  const btnCache = document.getElementById("btn-clear-cache");
+  try {
+    const info = await invoke("get_storage_info");
+    if (el) {
+      const dbTxt = info.db_exists
+        ? `Base offline instalada (${formatBytes(info.db_bytes)})`
+        : "Modo ligero activo (sin base offline local)";
+      const cacheTxt = info.cache_files > 0
+        ? `Caché de normas/wiki: ${info.cache_files} archivo(s) (${formatBytes(info.cache_bytes)})`
+        : "Caché de normas/wiki vacía";
+      el.textContent = `${dbTxt} · ${cacheTxt}.`;
+    }
+    if (btnDb) btnDb.disabled = !info.db_exists;
+    if (btnCache) btnCache.disabled = info.cache_files === 0;
+  } catch (e) {
+    if (el) el.textContent = "No se pudo consultar el almacenamiento: " + e;
+  }
+}
+
+document.getElementById("btn-clear-cache")?.addEventListener("click", async () => {
+  if (!invoke) return;
+  toast("Limpiando caché local…");
+  try {
+    const msg = await invoke("clear_local_data", { removeDb: false, removeCache: true });
+    viewerLoaded = false;
+    toast(msg || "Caché limpiada");
+    await refreshStorageInfo();
+    setTimeout(refreshServices, 800);
+  } catch (e) {
+    toast("Error limpiando caché: " + e);
+  }
+});
+
+document.getElementById("btn-remove-offline-db")?.addEventListener("click", async () => {
+  if (!invoke) return;
+  if (!confirm("¿Eliminar la base SQLite offline y la caché local? El visor seguirá funcionando en modo ligero bajo demanda desde Hugging Face.")) return;
+  toast("Eliminando base offline…");
+  try {
+    const msg = await invoke("clear_local_data", { removeDb: true, removeCache: true });
+    viewerLoaded = false;
+    toast(msg || "Base offline eliminada");
+    await refreshStorageInfo();
+    setTimeout(refreshServices, 1000);
+  } catch (e) {
+    toast("Error eliminando base offline: " + e);
   }
 });
 
@@ -638,6 +709,7 @@ document.getElementById("btn-check-updates")?.addEventListener("click", () => ch
 initAppVersion();
 loadConfigForm();
 refreshServices();
+refreshStorageInfo();
 setTimeout(() => checkUpdates(true), 4000);
 setInterval(refreshServices, 2000);
 setInterval(() => { if (currentView === "services") refreshLogs(); }, 2000);

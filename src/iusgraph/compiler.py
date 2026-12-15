@@ -400,6 +400,8 @@ def poblar_db(db_path: Path, tablas: dict[str, list[dict[str, Any]]]) -> dict[st
         db_path.unlink()
     conn = sqlite3.connect(db_path)
     cur = conn.cursor()
+    cur.execute("PRAGMA synchronous = OFF")
+    cur.execute("PRAGMA temp_store = MEMORY")
     cur.executescript(SCHEMA)
     T = {k: tablas.get(k, []) for k in TABLAS_DATASET}
 
@@ -443,8 +445,6 @@ def poblar_db(db_path: Path, tablas: dict[str, list[dict[str, Any]]]) -> dict[st
             w.get("nivel_confianza"), _j(_as_list(w.get("jurisdicciones"))), _j(_as_list(w.get("materias"))), _j(_as_list(w.get("alias_consulta"))),
             w.get("contenido_md"), _payload(w)))
         cur.execute("INSERT INTO wiki_fts VALUES (?,?,?,?)", (w["id"], w.get("titulo") or "", " ".join(_as_list(w.get("alias_consulta")) or []), w.get("contenido_md") or ""))
-        for d in _as_list(w.get("dependencias")) or []:
-            pass
     from .observaciones import INSERT_OBS, fila_observacion
 
     for o in T["observaciones"]:
@@ -466,9 +466,9 @@ def poblar_db(db_path: Path, tablas: dict[str, list[dict[str, Any]]]) -> dict[st
         for c in T["jur_continuidad"]])
     cur.executemany("INSERT INTO wiki_alertas VALUES (?,?,?,?,?)", [
         (a["wiki_id"], a.get("target_id"), a.get("motivo"), a.get("detalle"), a.get("detectado_en")) for a in T["wiki_alertas"]])
+    lin = {a["id"]: a.get("linaje_id") for a in T["articulos"]}
     for w in T["wiki"]:
         hashes = {d.get("target_id"): d.get("hash") for d in _as_list(w.get("dependencias_hash")) or [] if isinstance(d, dict)}
-        lin = {a["id"]: a.get("linaje_id") for a in T["articulos"]}
         cur.executemany("INSERT INTO wiki_citas VALUES (?,?,?,?)", [(w["id"], d, lin.get(d), hashes.get(d)) for d in _as_list(w.get("dependencias")) or []])
     for e in T["estructura"]:
         cur.execute("INSERT OR REPLACE INTO estructura VALUES (?,?,?,?,?,?)", (

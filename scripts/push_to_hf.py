@@ -79,14 +79,18 @@ def main() -> None:
 
         web_dir = args.db.parent / "web"
         info_web = export_static_web(args.db, web_dir)
-        print(f"Exportadas particiones web: index.json ({info_web['index_bytes'] // 1024} KB) + {info_web['normas_exported']} normas.", flush=True)
+        print(
+            f"Exportadas particiones web: index.json ({info_web['index_bytes'] // 1024} KB), "
+            f"{info_web['normas_exported']} normas y {info_web.get('wikis_exported', 0)} wikis.",
+            flush=True,
+        )
         api.upload_folder(
             folder_path=str(web_dir),
             repo_id=args.repo_id,
             repo_type="dataset",
             path_in_repo="web",
-            delete_patterns=["normas/*.json"],
-            commit_message="Actualiza índice ligero y paquetes JSON norma por norma (web/)",
+            delete_patterns=["normas/*.json", "wiki/*.json"],
+            commit_message="Actualiza índice ligero, wikis y paquetes JSON norma por norma (web/)",
         )
     if args.include_vault:
         if not (args.include_vault / "normas").exists():

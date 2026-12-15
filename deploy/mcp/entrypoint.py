@@ -47,7 +47,16 @@ def sync_db(force: bool = False) -> bool:
 
         print(f"[iusgraph-mcp] Descargando {HF_DB_URL} -> {DB_PATH} ...", file=sys.stderr, flush=True)
         tmp = DB_PATH.with_suffix(".db.tmp")
-        urllib.request.urlretrieve(HF_DB_URL, tmp)
+        req = urllib.request.Request(HF_DB_URL, headers={"User-Agent": "IusGraph-MCP-Public/1.0"})
+        with urllib.request.urlopen(req, timeout=120) as resp, tmp.open("wb") as fh:
+            while True:
+                chunk = resp.read(256 * 1024)
+                if not chunk:
+                    break
+                fh.write(chunk)
+        if tmp.stat().st_size < 4096:
+            tmp.unlink(missing_ok=True)
+            raise RuntimeError("Descarga de iusgraph.db incompleta o vacía.")
         tmp.replace(DB_PATH)
         if remote_etag:
             etag_file.write_text(remote_etag, encoding="utf-8")

@@ -55,6 +55,33 @@ fn kill_process_tree(child: &mut Child) {
 const MAX_LOG_LINES: usize = 300;
 
 #[derive(Debug, Clone, Serialize)]
+pub struct StorageInfo {
+    pub db_exists: bool,
+    pub db_bytes: u64,
+    pub cache_bytes: u64,
+    pub cache_files: usize,
+}
+
+fn dir_stats(dir: &Path) -> (u64, usize) {
+    let mut bytes = 0u64;
+    let mut files = 0usize;
+    if let Ok(entries) = std::fs::read_dir(dir) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                let (b, f) = dir_stats(&path);
+                bytes += b;
+                files += f;
+            } else if let Ok(meta) = entry.metadata() {
+                bytes += meta.len();
+                files += 1;
+            }
+        }
+    }
+    (bytes, files)
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct ServiceSnapshot {
     pub id: String,
     pub name: String,
@@ -290,6 +317,58 @@ impl ServiceManager {
         match std::fs::metadata(Path::new(&cfg.db_path)) {
             Ok(meta) => meta.len() >= 4096,
             Err(_) => false,
+        }
+    }
+
+    pub fn storage_info(&self) -> StorageInfo {
+        let cfg = self.get_config();
+        let db = Path::new(&cfg.db_path);
+        let db_bytes = std::fs::metadata(db).map(|m| m.len()).unwrap_or(0);
+        let cache_dir = db
+            .parent()
+            .map(|p| p.join("web_cache"))
+            .unwrap_or_else(|| app_data_dir().join("web_cache"));
+        let (cache_bytes, cache_files) = dir_stats(&cache_dir);
+        StorageInfo {
+            db_exists: db_bytes >= 4096,
+            db_bytes,
+            cache_bytes,
+            cache_files,
+        }
+    }
+
+    pub fn clear_local_data(&self, remove_db: bool, remove_cache: bool) -> Result<String, String> {
+        let cfg = self.get_config();
+        let db = Path::new(&cfg.db_path);
+        let cache_dir = db
+            .parent()
+            .map(|p| p.join("web_cache"))
+            .unwrap_or_else(|| app_data_dir().join("web_cache"));
+
+        let _ = self.stop_service("viewer");
+        if remove_db {
+            let _ = self.stop_service("iusgraph_mcp");
+        }
+
+        let mut partes: Vec<String> = Vec::new();
+        if remove_cache && cache_dir.exists() {
+            std::fs::remove_dir_all(&cache_dir)
+                .map_err(|e| format!("No se pudo limpiar caché local: {e}"))?;
+            partes.push("caché de normas limpiado".to_string());
+        }
+        if remove_db && db.exists() {
+            std::fs::remove_file(db)
+                .map_err(|e| format!("No se pudo eliminar iusgraph.db: {e}"))?;
+            let etag = db.with_extension("etag");
+            let _ = std::fs::remove_file(etag);
+            partes.push("base offline eliminada (modo ligero activo)".to_string());
+        }
+
+        let _ = self.start_service("viewer");
+        if partes.is_empty() {
+            Ok("No había archivos locales por limpiar.".to_string())
+        } else {
+            Ok(format!("Listo: {}.", partes.join(" y ")))
         }
     }
 

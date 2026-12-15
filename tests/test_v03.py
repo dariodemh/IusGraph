@@ -20,13 +20,23 @@ ROOT = Path(__file__).resolve().parents[1]
 VAULT = ROOT / "vault"
 
 
+@pytest.fixture(scope="module")
+def _base_compilada(tmp_path_factory):
+    base = tmp_path_factory.mktemp("v03_base")
+    vault = base / "vault"
+    shutil.copytree(VAULT, vault)
+    dist = base / "dist"
+    compile_vault(vault, dist)
+    return {"vault": vault, "dist": dist}
+
+
 @pytest.fixture()
-def entorno(tmp_path: Path, monkeypatch):
+def entorno(tmp_path: Path, monkeypatch, _base_compilada):
     monkeypatch.setenv("IUSGRAPH_HOME", str(tmp_path / "home"))
     vault = tmp_path / "vault"
-    shutil.copytree(VAULT, vault)
+    shutil.copytree(_base_compilada["vault"], vault)
     dist = tmp_path / "dist"
-    compile_vault(vault, dist)
+    shutil.copytree(_base_compilada["dist"], dist)
     store = LocalStore(tmp_path / "home")
     rev = Revisiones(vault, tmp_path / "proposals", store)
     return {"vault": vault, "dist": dist, "db": dist / "iusgraph.db", "store": store, "rev": rev, "tmp": tmp_path}

@@ -3,7 +3,7 @@ mod services;
 
 use config::{load_config, save_config, DesktopConfig};
 use serde::Serialize;
-use services::{ServiceManager, ServiceSnapshot};
+use services::{ServiceManager, ServiceSnapshot, StorageInfo};
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -66,6 +66,16 @@ fn sync_hf_db(mgr: State<'_, ServiceManager>) -> Result<String, String> {
     // Reiniciar el visor para cargar la nueva base
     let _ = mgr.start_service("viewer");
     Ok(out)
+}
+
+#[tauri::command]
+fn get_storage_info(mgr: State<'_, ServiceManager>) -> StorageInfo {
+    mgr.storage_info()
+}
+
+#[tauri::command]
+fn clear_local_data(mgr: State<'_, ServiceManager>, remove_db: bool, remove_cache: bool) -> Result<String, String> {
+    mgr.clear_local_data(remove_db, remove_cache)
 }
 
 #[tauri::command]
@@ -153,6 +163,8 @@ pub fn run() {
             get_config,
             update_config,
             sync_hf_db,
+            get_storage_info,
+            clear_local_data,
             get_app_version,
             check_for_updates,
             install_update,
