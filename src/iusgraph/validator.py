@@ -354,6 +354,13 @@ def validate_vault_data(data: VaultData) -> list[str]:
                 errors.append(f"Wiki {wid}: wikis_relacionadas contiene id inválido '{rel_id}' (esperado wiki/<slug>).")
             if isinstance(rel, dict) and rel.get("relacion") and rel["relacion"] not in RELACIONES_WIKI:
                 errors.append(f"Wiki {wid}: wikis_relacionadas relación inválida '{rel['relacion']}'.")
+        for col in w.get("colaboradores", []) or []:
+            if not isinstance(col, dict) or not str(col.get("nombre") or "").strip():
+                errors.append(f"Wiki {wid}: cada colaborador debe ser un objeto con 'nombre' no vacío.")
+                continue
+            curl = str(col.get("url") or "").strip()
+            if curl and not curl.startswith(("http://", "https://")):
+                errors.append(f"Wiki {wid}: colaborador '{col.get('nombre')}' tiene url inválida (debe iniciar con http:// o https://).")
         for cid, cita in extraer_citas_literales(w.get("contenido_md") or ""):
             art = articulos_por_id.get(cid)
             if art is None:

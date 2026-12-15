@@ -877,6 +877,7 @@ Reglas de uso y eficiencia (ahorra cuota de llamadas por turno):
 2. Escritura y Pull Requests (PR) en GitHub — SIEMPRE en lote y en dos pasos:
    - Usa `lote_preparar` para preparar juntos en UNA sola llamada múltiples `normas_spij`, `articulos`, `observaciones`, `relaciones`, `aristas` y `antinomias` (o `relaciones_preparar` / `articulos_preparar` / `solicitar_norma_spij`). Nunca llames `*_preparar` uno por uno si tienes varios cambios.
    - Cuando el usuario pida preparar, revisar o abrir un Pull Request, llama a `listar_revisiones_pendientes` para ver staging. Muestra el resumen al usuario y, tras su confirmación, llama UNA sola vez a `confirmar_revisiones(todas=True, decision='aprobar', respuesta_observaciones='sin_observaciones')` (o `decision='rechazar'` para descartar residuales).
+   - Atribución de colaboradores (opcional): antes de confirmar un PR o preparar una wiki, ofrece brevemente al usuario figurar con atribución como colaborador/a (nombre y, si quiere, `@usuario` de GitHub, enlace o rol). Si acepta, pásalo en `atribucion` al llamar `confirmar_revisiones` / `confirmar_revision` (o `colaborador` en `wiki_preparar`); se acredita automáticamente en el PR, las propuestas y las páginas wiki tocadas.
 3. Vigencia y fuentes oficiales: cita SIEMPRE la versión vigente (`…/art/<n>@<fecha>`) y reporta cualquier `advertencias` de vigencia. Para Perú verifica en SPIJ MCP (`buscar_normas`); para Colombia/Chile usa `buscar_norma_externa` / `obtener_norma_externa` (`pais='co'` o `'cl'`).
 4. Wiki enciclopédica (opt-in) y texto oficial intacto:
    - Crea o actualiza wikis solo si el usuario lo pide o acepta.
@@ -1102,6 +1103,7 @@ def create_mcp_server(
             "subcapitulos": payload.get("subcapitulos") or extraer_subcapitulos(cuerpo),
             "wikis_relacionadas": extraer_enlaces_wiki(cuerpo, payload.get("wikis_relacionadas"), propia_id=w["id"]),
             "enlazada_desde": enlazada_desde,
+            "colaboradores": payload.get("colaboradores") or [],
             "contenido_md": cuerpo,
             "alertas": alertas,
             "observaciones_locales": store.listar(target_ids=[w["id"]]),
@@ -1142,6 +1144,7 @@ def create_mcp_server(
                 "materias": json.loads(r["materias_json"] or "[]"),
                 "subcapitulos": payload.get("subcapitulos") or extraer_subcapitulos(cuerpo),
                 "wikis_relacionadas": [x["id"] for x in extraer_enlaces_wiki(cuerpo, payload.get("wikis_relacionadas"), propia_id=r["id"])],
+                "colaboradores": payload.get("colaboradores") or [],
                 "alertas_count": alertas_cnt.get(r["id"], 0),
             })
         return {
@@ -1274,17 +1277,19 @@ def create_mcp_server(
         subcapitulos: list[dict[str, Any]] | None = None,
         wikis_relacionadas: list[Any] | None = None,
         alias_consulta: list[str] | None = None,
+        colaborador: dict[str, str] | str | None = None,
     ) -> dict[str, Any]:
         """OPT-IN (enciclopedia jurídica): crea o actualiza una página wiki canónica por institución o régimen (ej. `crowdfunding-pe`, `pagare-pe`, `coopac-pe`). Llama primero a `wiki_listar` para verificar si el tema corresponde a un subcapítulo dentro de una wiki existente en lugar de crear una página nueva o comparativa tipo memo (`x-vs-y`).
         - `sintesis`: `{'sintesis': md}` (resumen general enciclopédico).
         - `subcapitulos`: lista `[{'id': 'slug-cap', 'titulo': 'Título limpio', 'contenido_md': md}]` para temas específicos o comparativas (se colocan justo tras la Síntesis y se conservan los previos al actualizar).
         - `wikis_relacionadas`: lista de slugs o dicts `[{'id': 'wiki/otra-pe', 'relacion': 'relacionada|subtema|marco_general|contrasta_con|complementa', 'nota': '...'}]` (además se detectan automáticamente enlaces `[[wiki/slug|Título]]` o `` `wiki/slug` `` en el texto).
+        - `colaborador` (opcional): atribución del colaborador/a en formato texto (`'Ana Pérez (@anaperez)'`) o dict (`{'nombre': 'Ana Pérez', 'github': 'anaperez', 'url': 'https://...', 'rol': 'Abogada'}`). Se acumula sin borrar colaboradores previos.
         - Citas literales: bloque `> [!cita] <articulo_id>` con texto EXACTO. Sin jerga interna ('PR #…', 'Norma A/B'). Devuelve `revision_id` para `confirmar_revisiones`."""
         return herramientas.wiki_preparar(
             db_path, rev, slug=slug, titulo=titulo, consulta=consulta, materias=materias,
             articulos_ids=articulos_ids, jurisdicciones=jurisdicciones, fecha_corte=fecha_corte,
             sintesis=sintesis, subcapitulos=subcapitulos, wikis_relacionadas=wikis_relacionadas,
-            alias_consulta=alias_consulta,
+            alias_consulta=alias_consulta, colaborador=colaborador,
         )
 
     @mcp.tool()
@@ -1459,14 +1464,15 @@ def create_mcp_server(
         observaciones: list[dict[str, Any]] | None = None,
         cambios_solicitados: str | None = None,
         revisor: str | None = None,
+        atribucion: dict[str, str] | str | None = None,
     ) -> dict[str, Any]:
-        """Confirma UNA revisión preparada. Si hay 2+ revisiones pendientes, usa SIEMPRE `confirmar_revisiones` para agruparlas en 1 solo pull request y evitar desconexiones."""
+        """Confirma UNA revisión preparada. Si hay 2+ revisiones pendientes, usa SIEMPRE `confirmar_revisiones` para agruparlas en 1 solo pull request y evitar desconexiones. `atribucion` (opcional): reconocimiento del colaborador/a en el PR, propuestas y páginas wiki tocadas (texto `'Ana Pérez (@anaperez)'` o dict `{'nombre': '...', 'github': '...', 'url': '...', 'rol': '...'}`)."""
         import anyio
 
         return await anyio.to_thread.run_sync(
             lambda: rev.confirmar(
                 revision_id, decision, respuesta_observaciones, observaciones=observaciones,
-                cambios_solicitados=cambios_solicitados, revisor=revisor,
+                cambios_solicitados=cambios_solicitados, revisor=revisor, atribucion=atribucion,
             )
         )
 
@@ -1478,15 +1484,16 @@ def create_mcp_server(
         observaciones: list[dict[str, Any]] | None = None,
         cambios_solicitados: str | None = None,
         revisor: str | None = None,
+        atribucion: dict[str, str] | str | None = None,
         todas: bool = False,
     ) -> dict[str, Any]:
-        """RECOMENDADO cuando hay varias revisiones pendientes: confirma todas juntas (pasa `revision_ids=[...]` o `todas=True`) y las envía en UN SOLO pull request agrupado en GitHub, evitando timeouts y desconexiones del conector."""
+        """RECOMENDADO cuando hay varias revisiones pendientes: confirma todas juntas (pasa `revision_ids=[...]` o `todas=True`) y las envía en UN SOLO pull request agrupado en GitHub, evitando timeouts y desconexiones del conector. `atribucion` (opcional): reconocimiento del colaborador/a en el PR, propuestas y páginas wiki tocadas (texto `'Ana Pérez (@anaperez)'` o dict `{'nombre': '...', 'github': '...', 'url': '...', 'rol': '...'}`)."""
         import anyio
 
         return await anyio.to_thread.run_sync(
             lambda: rev.confirmar_lote(
                 revision_ids, decision, respuesta_observaciones, observaciones=observaciones,
-                cambios_solicitados=cambios_solicitados, revisor=revisor, todas=todas,
+                cambios_solicitados=cambios_solicitados, revisor=revisor, atribucion=atribucion, todas=todas,
             )
         )
 

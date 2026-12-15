@@ -123,14 +123,18 @@ El isotipo representa cuatro losas horizontales escalonadas que aluden a la prod
 - **Buscador inteligente entre pestañas:** Al escribir en la barra de búsqueda, cada pestaña (`Normas`, `Artículos`, `Antinomias`, `Wiki`) muestra su conteo de coincidencias en vivo para que el usuario nunca crea que «no hay resultados» por estar en otra pestaña.
 - **Navegación sin callejones sin salida:** El inspector mantiene historial de navegación (`← Atrás`) y sincroniza el hash de URL (`#w=pagare-pe`, `#n=pe/ley/27287`, `#g=...`) con botón de copiar enlace directo.
 
-### 6.2 Wiki jurídica enciclopédica
+### 6.2 Wiki jurídica enciclopédica y modo Solo Wiki
+- **Conmutador explícito `Grafo | Solo Wiki`:** Tanto en la web como en Desktop el usuario puede operar en modo **Solo Wiki** (ocultando por completo el lienzo del grafo) con portada filtrable por jurisdicción/búsqueda, índice lateral de páginas y lectura a pantalla completa sin distracciones. Desde cualquier wiki o norma abierta en **Solo Wiki** se puede saltar al grafo con un clic (*Ver mapa de esta wiki en el grafo*).
+- **Maquetación editorial centrada (sin columnas perdidas a la izquierda):**
+  - En lectura amplia (`Ampliar`) la hoja editorial se centra en un eje único (`max-width: 860px`) alineando cabecera, metadatos, índice y prosa.
+  - En **Solo Wiki** la hoja se centra hasta `1140px` y en pantallas anchas despliega **2 columnas**: cuerpo editorial fluido a la izquierda y **riel derecho fijo (`sticky`)** con la tabla de contenidos (`CONTENIDO`), *Wikis relacionadas* y *Enlazada desde*.
 - **Lectura primero, aparato técnico después:**
-  1. Cabecera con estado de vigencia (`Publicada · al día` o `Requiere revisión`), fecha de corte, acciones (`Ver mapa en el grafo`, `Lectura amplia`, `Copiar enlace`).
-  2. **Tabla de contenidos (TOC)** clicable de subcapítulos.
+  1. Cabecera con estado de vigencia (`Publicada · al día` o `Requiere revisión`), fecha de corte, acciones (`Ver mapa en el grafo`, `Solo Wiki` / `Ampliar`, `Copiar enlace`).
+  2. **Tabla de contenidos (TOC)** clicable de subcapítulos (en riel lateral en Solo Wiki o bloque superior alineado).
   3. **Síntesis** y **Subcapítulos temáticos** con enlaces clicables a normas, artículos, antinomias y otras páginas wiki (`[[wiki/<slug>|Título]]`).
   4. **Red de wikis:** bloque de *Wikis relacionadas* (con tipo de relación) y *Enlazada desde* (backlinks automáticos).
-  5. **Marco normativo**, **Evolución normativa** (plegable cuando supera 10 hitos para no interrumpir la lectura), **Jurisprudencia**, **Antinomias** y **Observaciones**.
-- **Puente bidireccional:** Desde cualquier **Norma** o **Antinomia** se muestra el bloque *"En las wikis"* para saltar a las páginas enciclopédicas que la analizan.
+  5. **Marco normativo**, **Evolución normativa** (plegable cuando supera 8 hitos para no interrumpir la lectura), **Jurisprudencia**, **Antinomias** y **Observaciones**.
+- **Puente bidireccional:** Desde cualquier **Norma** o **Antinomia** se muestra el bloque *"En las wikis"* para saltar a las páginas enciclopédicas que la analizan; abrir una norma o artículo citado desde **Solo Wiki** mantiene al lector en modo lectura centrada con botón `← Volver`.
 
 ### 6.3 Coherencia en IusGraph Desktop
 - Desktop adopta los **mismos tokens de Concreto visto** (`--slab`, `--bg`, `--panel`, `--ink`, `Archivo`, bordes rectos), eliminando la sensación de dos aplicaciones distintas entre el marco Desktop y el visor embebido.

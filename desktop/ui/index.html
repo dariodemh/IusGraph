@@ -331,13 +331,28 @@ function toast(msg) {
 
 function postViewerTab(tab) {
   const frame = document.getElementById("viewer-frame");
+  const mode = tab === "wiki" ? "wiki" : "grafo";
   if (viewerLoaded && frame && frame.contentWindow) {
-    try { frame.contentWindow.postMessage({ type: "iusgraph:tab", tab }, "*"); } catch {}
+    try { frame.contentWindow.postMessage({ type: "iusgraph:mode", mode }, "*"); } catch {}
     pendingViewerTab = null;
   } else {
     pendingViewerTab = tab;
   }
 }
+
+window.addEventListener("message", (e) => {
+  const msg = e.data;
+  if (!msg || typeof msg !== "object") return;
+  if (msg.type === "iusgraph:modeChanged" && (msg.mode === "wiki" || msg.mode === "grafo")) {
+    currentViewerTab = msg.mode === "wiki" ? "wiki" : "normas";
+    if (currentView === "viewer") {
+      document.querySelectorAll("nav.tabs button").forEach(b => {
+        const isAct = b.dataset.view === "viewer" && (b.dataset.vtab || "normas") === currentViewerTab;
+        b.classList.toggle("active", isAct);
+      });
+    }
+  }
+});
 
 document.getElementById("viewer-frame")?.addEventListener("load", () => {
   if (pendingViewerTab) {

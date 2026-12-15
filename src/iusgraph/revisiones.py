@@ -22,7 +22,8 @@ from .observaciones import LocalStore, construir_observacion, validar_observacio
 PREGUNTA_OBSERVACIONES = (
     "Antes de guardar: ¿tienes observaciones sobre lo que se acaba de procesar? Por ejemplo, errores de "
     "interpretación, la práctica real del regulador o del juez, criterios no escritos, advertencias de "
-    "aplicación o correcciones al grafo. Responde 'sin observaciones' si no tienes ninguna."
+    "aplicación o correcciones al grafo. Responde 'sin observaciones' si no tienes ninguna. "
+    "(Opcional: si deseas reconocimiento/atribución como colaborador/a en el PR y en la wiki/grafo, indícame tu nombre y, si quieres, tu @usuario de GitHub, enlace o rol.)"
 )
 INSTRUCCION_CLIENTE = (
     "MOSTRAR al usuario el resumen, los cambios y los puntos_de_revision. PREGUNTARLE literalmente "
@@ -106,11 +107,16 @@ class Revisiones:
         observaciones: list[dict[str, Any]] | None = None,
         cambios_solicitados: str | None = None,
         revisor: str | None = None,
+        atribucion: dict[str, Any] | str | None = None,
         canal: str = "mcp_dos_pasos",
     ) -> dict[str, Any]:
         if self.enviar is not None:
             return self._confirmar_por_buzon(revision_id, decision, respuesta_observaciones, observaciones,
-                                             cambios_solicitados, revisor, canal)
+                                             cambios_solicitados, revisor, atribucion, canal)
+        from .wiki import parsear_atribucion
+
+        col = parsear_atribucion(atribucion) or parsear_atribucion(revisor)
+        revisor_eff = revisor or (col["nombre"] if col else None)
         observaciones = observaciones or []
         path = self.store.pendientes_dir / f"{revision_id}.json"
         if not path.exists():
@@ -144,7 +150,7 @@ class Revisiones:
                 target_id=o.get("target_id") or (rev.get("objetos") or [revision_id])[0],
                 tipo=o.get("tipo", "nota_personal"),
                 texto_usuario=texto,
-                autor=o.get("autor") or revisor,
+                autor=o.get("autor") or revisor_eff,
                 visibilidad=o.get("visibilidad", "local"),
                 linaje_id=o.get("linaje_id"),
                 target_hash=o.get("target_hash"),
@@ -185,10 +191,10 @@ class Revisiones:
         escritos: list[str] = []
         if decision == "aprobar":
             for acc in rev["acciones"]:
-                escritos.append(self._ejecutar(acc, solo_proposals=respuesta_observaciones == "diferido"))
+                escritos.append(self._ejecutar(acc, solo_proposals=respuesta_observaciones == "diferido", colaborador=col))
         elif decision == "diferir":
             for acc in rev["acciones"]:
-                escritos.append(self._ejecutar(acc, solo_proposals=True))
+                escritos.append(self._ejecutar(acc, solo_proposals=True, colaborador=col))
 
         resultado = {"archivos_escritos": escritos, "observaciones_creadas": creadas, "propuestas_creadas": propuestas}
         self.store.registrar_revision(
@@ -198,7 +204,8 @@ class Revisiones:
                 "objetos": rev.get("objetos"),
                 "preparado_en": rev["preparado_en"],
                 "confirmado_en": _ahora().isoformat(timespec="seconds"),
-                "revisor": revisor,
+                "revisor": revisor_eff,
+                **({"atribucion": col} if col else {}),
                 "decision": decision,
                 "respuesta_observaciones": respuesta_observaciones,
                 "observaciones": creadas,
@@ -207,7 +214,7 @@ class Revisiones:
             }
         )
         path.unlink()
-        return {"ok": True, "revision_id": revision_id, "decision": decision, **resultado,
+        return {"ok": True, "revision_id": revision_id, "decision": decision, **({"atribucion": col} if col else {}), **resultado,
                 "nota": "Recompila (iusgraph compile) para que los cambios del vault se reflejen en iusgraph.db." if escritos else None}
 
     # ----------------------------------------------------------------------------------------------------------
@@ -219,10 +226,15 @@ class Revisiones:
         observaciones: list[dict[str, Any]] | None = None,
         cambios_solicitados: str | None = None,
         revisor: str | None = None,
+        atribucion: dict[str, Any] | str | None = None,
         canal: str = "mcp_lote",
         todas: bool = False,
     ) -> dict[str, Any]:
         """Confirma múltiples revisiones pendientes en una sola operación (y UN solo PR agrupado si usa buzón)."""
+        from .wiki import formatear_atribucion_md, parsear_atribucion
+
+        col = parsear_atribucion(atribucion) or parsear_atribucion(revisor)
+        revisor_eff = revisor or (col["nombre"] if col else None)
         if todas or (revision_ids and revision_ids == ["*"]):
             ids = [p.stem for p in sorted(self.store.pendientes_dir.glob("rev-*.json"))] if self.store.pendientes_dir.exists() else []
         else:
@@ -237,7 +249,7 @@ class Revisiones:
                 obs_i = observaciones if idx == 0 else []
                 resp_i = respuesta_observaciones if (idx == 0 or respuesta_observaciones != "con_observaciones") else "sin_observaciones"
                 r = self.confirmar(rid, decision, resp_i, observaciones=obs_i,
-                                   cambios_solicitados=cambios_solicitados, revisor=revisor, canal=canal)
+                                   cambios_solicitados=cambios_solicitados, revisor=revisor_eff, atribucion=col, canal=canal)
                 if r.get("ok"):
                     resultados.append(r)
                 else:
@@ -246,6 +258,7 @@ class Revisiones:
                 "ok": len(fallos) == 0,
                 "confirmadas": len(resultados),
                 "fallidas": len(fallos),
+                **({"atribucion": col} if col else {}),
                 "resultados": resultados,
                 "fallos": fallos,
                 "nota": "Recompila (iusgraph compile) para que los cambios del vault se reflejen en iusgraph.db." if resultados else None,
@@ -269,7 +282,7 @@ class Revisiones:
                 obs_i = observaciones if idx == 0 else []
                 resp_i = respuesta_observaciones if (idx == 0 or respuesta_observaciones != "con_observaciones") else "sin_observaciones"
                 r = sub.confirmar(rid, decision, resp_i, observaciones=obs_i,
-                                  cambios_solicitados=cambios_solicitados, revisor=revisor, canal=canal)
+                                  cambios_solicitados=cambios_solicitados, revisor=revisor_eff, atribucion=col, canal=canal)
                 if r.get("ok"):
                     confirmadas.append({"revision_id": rid, "proceso": rev_meta.get("proceso")})
                     if rev_meta.get("resumen"):
@@ -293,11 +306,12 @@ class Revisiones:
             suf = f" (parte {idx_b}/{len(bloques)})" if len(bloques) > 1 else ""
             titulo = f"Propuesta (lote): {len(confirmadas)} revisiones ({len(chunk)} archivos){suf}"[:200]
             rev_list = ", ".join(f"`{c['revision_id']}`" for c in confirmadas[:25])
+            linea_colab = f"**Colaborador/a:** {formatear_atribucion_md(col)}" if col else f"**Revisor:** {revisor_eff or 'sin indicar'}"
             cuerpo = "\n".join([
                 f"**Revisiones agrupadas ({len(confirmadas)}):** {rev_list}"
                 + (f" … (+{len(confirmadas) - 25})" if len(confirmadas) > 25 else ""),
                 f"**Decisión:** {decision} · **Observaciones:** {respuesta_observaciones}",
-                f"**Revisor:** {revisor or 'sin indicar'}",
+                linea_colab,
                 "",
                 *resumenes[:40],
                 "",
@@ -318,6 +332,7 @@ class Revisiones:
             "ok": len(fallos) == 0,
             "confirmadas": len(confirmadas),
             "fallidas": len(fallos),
+            **({"atribucion": col} if col else {}),
             "archivos_propuestos": list(archivos),
             "propuestas_enviadas": enviadas,
             "propuesta_enviada": enviadas[0] if len(enviadas) == 1 else enviadas,
@@ -330,13 +345,16 @@ class Revisiones:
 
     # ----------------------------------------------------------------------------------------------------------
     def _confirmar_por_buzon(self, revision_id, decision, respuesta_observaciones, observaciones, cambios_solicitados,
-                             revisor, canal) -> dict[str, Any]:
+                             revisor, atribucion, canal) -> dict[str, Any]:
         """Ejecuta la revisión sobre una carpeta temporal y envía lo que resulte como pull request (ver buzon.py)."""
         import shutil
         import tempfile
 
         from .buzon import EnvioFallido, guardar_en_bandeja, reintentar_bandeja
+        from .wiki import formatear_atribucion_md, parsear_atribucion
 
+        col = parsear_atribucion(atribucion) or parsear_atribucion(revisor)
+        revisor_eff = revisor or (col["nombre"] if col else None)
         path = self.store.pendientes_dir / f"{revision_id}.json"
         rev = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         tmp = Path(tempfile.mkdtemp(prefix="iusgraph-buzon-"))
@@ -344,7 +362,7 @@ class Revisiones:
             sub = Revisiones(tmp / "vault", tmp / "proposals", self.store)
             sub._remoto = True
             res = sub.confirmar(revision_id, decision, respuesta_observaciones, observaciones=observaciones,
-                                cambios_solicitados=cambios_solicitados, revisor=revisor, canal=canal)
+                                cambios_solicitados=cambios_solicitados, revisor=revisor_eff, atribucion=col, canal=canal)
             if not res.get("ok"):
                 return res
             archivos = {p.relative_to(tmp).as_posix(): p.read_text(encoding="utf-8")
@@ -358,10 +376,11 @@ class Revisiones:
         if not archivos:
             return res
         titulo = f"Propuesta ({rev.get('proceso', 'revision')}): {rev.get('resumen', revision_id)}"[:200]
+        linea_colab = f"**Colaborador/a:** {formatear_atribucion_md(col)}" if col else f"**Revisor:** {revisor_eff or 'sin indicar'}"
         cuerpo = "\n".join([
             f"**Revisión:** `{revision_id}`",
             f"**Decisión:** {decision} · **Observaciones:** {respuesta_observaciones}",
-            f"**Revisor:** {revisor or 'sin indicar'}",
+            linea_colab,
             "",
             rev.get("resumen", ""),
             "",
@@ -413,12 +432,18 @@ class Revisiones:
                         "motivo_supresion": obs["contenido_md"][:300], "observacion_id": obs["id"]},
         })
 
-    def _ejecutar(self, acc: dict[str, Any], solo_proposals: bool) -> str:
+    def _ejecutar(self, acc: dict[str, Any], solo_proposals: bool, colaborador: dict[str, str] | None = None) -> str:
+        from .wiki import inyectar_colaborador_en_wiki_md
+
         tipo = acc["tipo"]
         if self._remoto and tipo == "lote_aristas":
             solo_proposals = True  # fusionar exige el archivo del repo: va como propuesta y se aplica al revisar el PR
         if tipo == "propuesta":
-            reg = acc["registro"]
+            reg = dict(acc["registro"])
+            if colaborador:
+                reg["atribucion_colaborador"] = colaborador
+                if reg.get("propuesto_por") in (None, "", "agente-mcp"):
+                    reg["propuesto_por"] = colaborador["nombre"]
             return self._escribir_json(reg["proposal_id"], reg)
         if tipo == "archivo_vault":
             if solo_proposals:
@@ -429,20 +454,31 @@ class Revisiones:
                 if not self._remoto and acc.get("base_contenido_hash") is not None and _h(actual) != acc["base_contenido_hash"]:
                     destino = self.proposals_dir / "vault" / (acc["ruta"] + ".conflicto")
             destino.parent.mkdir(parents=True, exist_ok=True)
-            destino.write_text(acc["contenido"], encoding="utf-8")
+            contenido = acc["contenido"]
+            if colaborador and str(acc.get("ruta") or "").startswith("wiki/") and str(acc.get("ruta") or "").endswith(".md"):
+                contenido = inyectar_colaborador_en_wiki_md(contenido, colaborador)
+            destino.write_text(contenido, encoding="utf-8")
             return str(destino)
         if tipo == "lote_aristas":
             from .proposals import fusionar_lote
 
             if solo_proposals:
+                payload = {
+                    "tipo_propuesta": "lote_aristas", "estado": "pendiente", "ruta": acc["ruta"], "entradas": acc["entradas"],
+                    "alcance": acc.get("alcance"), "norma_id": acc.get("norma_id"),
+                }
+                if colaborador:
+                    payload["propuesto_por"] = colaborador["nombre"]
+                    payload["atribucion_colaborador"] = colaborador
                 return self._escribir_json(
                     f"prop-lote-{_ahora().strftime('%Y%m%dT%H%M%SZ')}-{secrets.token_hex(4)}",
-                    {"tipo_propuesta": "lote_aristas", "estado": "pendiente", "ruta": acc["ruta"], "entradas": acc["entradas"],
-                     "alcance": acc.get("alcance"), "norma_id": acc.get("norma_id")},
+                    payload,
                 )
             return str(fusionar_lote(self.vault_dir / acc["ruta"], acc["entradas"], acc.get("alcance"), acc.get("norma_id")))
         if tipo == "observacion":
             rec = dict(acc["registro"])
+            if colaborador and not rec.get("autor"):
+                rec["autor"] = colaborador["nombre"]
             if rec.get("visibilidad") == "publica" or solo_proposals:
                 return self._escribir_propuesta_observacion(rec)
             return str(self.store.agregar(rec))

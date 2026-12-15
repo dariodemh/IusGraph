@@ -473,6 +473,7 @@ def wiki_preparar(
     subcapitulos: list[dict[str, Any]] | None = None,
     wikis_relacionadas: list[Any] | None = None,
     alias_consulta: list[str] | None = None,
+    colaborador: Any = None,
 ) -> dict[str, Any]:
     slug = slugify(slug)
     if not CANONICAL_ID_PATTERNS["wiki"].match(f"wiki/{slug}"):
@@ -530,6 +531,7 @@ def wiki_preparar(
         wikis_relacionadas=wikis_relacionadas,
         existente=existente,
         hashes_dependencias=hashes,
+        colaboradores=colaborador,
         meta_extra={"fecha_corte": esq["fecha_corte"], "jurisdicciones": jurisdicciones or [], "materias": materias or [],
                     "alias_consulta": alias_consulta or ([consulta] if consulta else [])},
     )
@@ -549,6 +551,7 @@ def wiki_preparar(
             wikis_relacionadas=wikis_relacionadas,
             existente=existente,
             hashes_dependencias=hashes,
+            colaboradores=colaborador,
             meta_extra={"fecha_corte": esq["fecha_corte"], "jurisdicciones": jurisdicciones or [], "materias": materias or [],
                         "alias_consulta": alias_consulta or ([consulta] if consulta else [])},
         )

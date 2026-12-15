@@ -36,6 +36,114 @@ CITA_LITERAL_RE = re.compile(r"^>\s*\[!cita\]\s*(?P<id>\S+)\s*\n(?P<cuerpo>(?:>.
 WIKI_LINK_RE = re.compile(r"\[\[wiki/([a-z0-9\-]+)(?:\|([^\]]+))?\]\]|`wiki/([a-z0-9\-]+)`")
 
 RELACIONES_WIKI = {"relacionada", "subtema", "marco_general", "contrasta_con", "complementa"}
+_AUTORES_GENERICOS = {"", "agente-mcp", "agente", "mcp", "bot", "sin indicar", "anonimo", "anónimo", "usuario", "sistema"}
+_GITHUB_HANDLE_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
+
+
+def parsear_atribucion(raw: Any) -> dict[str, str] | None:
+    """Normaliza una atribución de colaborador desde string ('Ana Pérez (@anaperez)') o dict ({nombre, github, url, rol})."""
+    if not raw:
+        return None
+    if isinstance(raw, str):
+        txt = raw.strip()
+        if not txt or txt.lower() in _AUTORES_GENERICOS:
+            return None
+        gh = ""
+        m_gh = re.search(r"\(\s*@([A-Za-z0-9-]+)\s*\)", txt)
+        if m_gh:
+            gh = m_gh.group(1)
+            txt = (txt[: m_gh.start()] + txt[m_gh.end() :]).strip(" -·,")
+        elif txt.startswith("@") and _GITHUB_HANDLE_RE.match(txt[1:]):
+            gh = txt[1:]
+            txt = f"@{gh}"
+        url = ""
+        m_url = re.search(r"(https?://\S+)", txt)
+        if m_url:
+            url = m_url.group(1).rstrip(").,;")
+            txt = (txt[: m_url.start()] + txt[m_url.end() :]).strip(" -·,")
+        nombre = txt.strip() or (f"@{gh}" if gh else "")
+        if not nombre or nombre.lower() in _AUTORES_GENERICOS:
+            return None
+        out: dict[str, str] = {"nombre": nombre[:120]}
+        if gh and _GITHUB_HANDLE_RE.match(gh):
+            out["github"] = gh
+        if url.startswith(("http://", "https://")):
+            out["url"] = url[:300]
+        return out
+    if isinstance(raw, dict):
+        nombre = str(raw.get("nombre") or raw.get("name") or raw.get("autor") or "").strip()
+        gh = str(raw.get("github") or raw.get("handle") or "").strip().lstrip("@")
+        url = str(raw.get("url") or raw.get("web") or raw.get("linkedin") or "").strip()
+        rol = str(raw.get("rol") or raw.get("afiliacion") or raw.get("role") or "").strip()
+        if not nombre and gh:
+            nombre = f"@{gh}"
+        if not nombre or nombre.lower() in _AUTORES_GENERICOS:
+            return None
+        out = {"nombre": nombre[:120]}
+        if gh and _GITHUB_HANDLE_RE.match(gh):
+            out["github"] = gh
+        if url.startswith(("http://", "https://")):
+            out["url"] = url[:300]
+        if rol:
+            out["rol"] = rol[:120]
+        return out
+    return None
+
+
+def normalizar_colaboradores(items: Any) -> list[dict[str, str]]:
+    """Deduplica y fusiona entradas de colaboradores preservando orden."""
+    if not items:
+        return []
+    lista = items if isinstance(items, list) else [items]
+    por_clave: dict[str, dict[str, str]] = {}
+    orden: list[str] = []
+    for raw in lista:
+        c = parsear_atribucion(raw)
+        if not c:
+            continue
+        clave = (c.get("github") or c["nombre"]).lower()
+        if clave in por_clave:
+            for k in ("github", "url", "rol"):
+                if c.get(k) and not por_clave[clave].get(k):
+                    por_clave[clave][k] = c[k]
+            if c["nombre"] and not c["nombre"].startswith("@") and por_clave[clave]["nombre"].startswith("@"):
+                por_clave[clave]["nombre"] = c["nombre"]
+        else:
+            por_clave[clave] = dict(c)
+            orden.append(clave)
+    return [por_clave[k] for k in orden]
+
+
+def formatear_atribucion_md(col: dict[str, str]) -> str:
+    """Representación Markdown limpia de un colaborador para PRs y reportes."""
+    partes = [f"**{col['nombre']}**"]
+    if col.get("github"):
+        partes.append(f"([@{col['github']}](https://github.com/{col['github']}))")
+    if col.get("rol"):
+        partes.append(f"— {col['rol']}")
+    if col.get("url"):
+        partes.append(f"· {col['url']}")
+    return " ".join(partes)
+
+
+def inyectar_colaborador_en_wiki_md(contenido_md: str, atribucion: Any) -> str:
+    """Agrega un colaborador al frontmatter YAML de una página wiki sin alterar su cuerpo."""
+    col = parsear_atribucion(atribucion)
+    if not col or not contenido_md.startswith("---\n"):
+        return contenido_md
+    partes = contenido_md.split("\n---\n", 1)
+    if len(partes) != 2:
+        return contenido_md
+    meta = yaml.safe_load(partes[0][4:]) or {}
+    if not isinstance(meta, dict) or meta.get("entity_type") != "wiki":
+        return contenido_md
+    prev = meta.get("colaboradores") or []
+    combinados = normalizar_colaboradores(list(prev) + [col])
+    if combinados == prev:
+        return contenido_md
+    meta["colaboradores"] = combinados
+    fm = yaml.safe_dump(meta, sort_keys=False, allow_unicode=True).strip()
+    return f"---\n{fm}\n---\n{partes[1]}"
 SECCIONES_HISTORICAS = {"evolucion"}
 SECCIONES_FIJAS = {"sintesis", "marco-normativo", "evolucion", "jurisprudencia", "antinomias", "observaciones", "notas-libres"}
 ORDEN_SECCIONES = ["sintesis", "marco-normativo", "evolucion", "jurisprudencia", "antinomias", "observaciones", "notas-libres"]
@@ -370,6 +478,7 @@ def componer_pagina(
     existente: str | None = None,
     revision_id: str | None = None,
     hashes_dependencias: dict[str, str] | None = None,
+    colaboradores: Any = None,
 ) -> dict[str, Any]:
     """Devuelve {'contenido', 'conflictos', 'capturas_observaciones', 'dependencias', 'wikis_relacionadas'} sin escribir nada."""
     sintesis = sintesis or {}
@@ -486,6 +595,12 @@ def componer_pagina(
         }
     )
     meta.update(meta_extra or {})
+    cols_combinados = normalizar_colaboradores(
+        list(meta_prev.get("colaboradores") or [])
+        + (list(colaboradores) if isinstance(colaboradores, list) else ([colaboradores] if colaboradores else []))
+    )
+    if cols_combinados:
+        meta["colaboradores"] = cols_combinados
     if enlaces_wiki:
         meta["wikis_relacionadas"] = enlaces_wiki
     meta["dependencias"] = deps

@@ -159,4 +159,4 @@ Diseño completo en [docs/ARQUITECTURA_V0.3.md](docs/ARQUITECTURA_V0.3.md); guí
 
 ## Contribuir
 
-Ver [CONTRIBUTING.md](CONTRIBUTING.md). Las propuestas de nuevos artículos, aristas comparadas o antinomias pueden enviarse vía Pull Request o mediante el flujo HITL (`*_preparar` → `confirmar_revision`) del servidor MCP.
+Ver [CONTRIBUTING.md](CONTRIBUTING.md). Las propuestas de nuevos artículos, aristas comparadas, wikis o antinomias pueden enviarse vía Pull Request o mediante el flujo HITL (`*_preparar` → `confirmar_revisiones`) del servidor MCP. Quienes colaboren desde el MCP pueden incluir opcionalmente su atribución (`atribucion` / `colaborador`: nombre, `@usuario` de GitHub, enlace o rol) para recibir crédito en el PR y en las páginas wiki en las que participen.

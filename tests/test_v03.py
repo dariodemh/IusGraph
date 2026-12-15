@@ -400,3 +400,69 @@ def test_mcp_resolucion_tolerante_y_lote_preparar(entorno):
     )
     assert lote["aceptada"] and lote["total_revisiones_creadas"] == 2
     assert "confirmar_revisiones" in lote["siguiente_paso"]
+
+
+def test_atribucion_colaboradores_mcp_pr_y_wiki(entorno):
+    from iusgraph.compiler import compile_vault
+    from iusgraph.herramientas import wiki_preparar
+    from iusgraph.revisiones import Revisiones
+    from iusgraph.validator import validate_vault
+    from iusgraph.viewer import build_wiki_bundle
+
+    enviados: list[dict] = []
+
+    def _fake_enviar(archivos, titulo, cuerpo):
+        enviados.append({"archivos": archivos, "titulo": titulo, "cuerpo": cuerpo})
+        return {"enviada": True, "url": "https://github.com/dariodemh/IusGraph/pull/999"}
+
+    # 1) Envío vía buzón (PR) con atribución de colaborador inyectada automáticamente en wiki + PR
+    rev_pr = Revisiones(entorno["vault"], entorno["tmp"] / "p_attr", entorno["store"], enviar=_fake_enviar)
+    prep = wiki_preparar(
+        entorno["db"],
+        rev_pr,
+        slug="datos-personales-pe",
+        titulo="Protección de datos personales (Perú)",
+        materias=["materia/datos-personales"],
+        jurisdicciones=["pe"],
+        sintesis={"sintesis": "Síntesis enciclopédica del régimen de datos personales."},
+        colaborador={"nombre": "Ana Pérez", "github": "anaperez", "rol": "Abogada regulatoria"},
+    )
+    assert prep.get("revision_id")
+    res_pr = rev_pr.confirmar_lote(
+        [prep["revision_id"]],
+        decision="aprobar",
+        respuesta_observaciones="sin_observaciones",
+        atribucion="Carlos Ruiz (@cruiz) https://example.org/cruiz",
+    )
+    assert res_pr["ok"] and len(enviados) == 1
+    assert "**Colaborador/a:** **Carlos Ruiz** ([@cruiz](https://github.com/cruiz))" in enviados[0]["cuerpo"]
+    wiki_md_pr = enviados[0]["archivos"]["vault/wiki/datos-personales-pe.md"]
+    assert "Ana Pérez" in wiki_md_pr and "Carlos Ruiz" in wiki_md_pr and "cruiz" in wiki_md_pr
+
+    # 2) Escritura en vault local + validación + compilación + bundle del visor
+    rev_loc = Revisiones(entorno["vault"], entorno["tmp"] / "p_attr2", entorno["store"])
+    prep2 = wiki_preparar(
+        entorno["db"],
+        rev_loc,
+        slug="datos-personales-pe",
+        titulo="Protección de datos personales (Perú)",
+        materias=["materia/datos-personales"],
+        jurisdicciones=["pe"],
+        sintesis={"sintesis": "Síntesis enciclopédica del régimen de datos personales."},
+        colaborador={"nombre": "Ana Pérez", "github": "anaperez", "rol": "Abogada regulatoria"},
+    )
+    ok2 = rev_loc.confirmar(
+        prep2["revision_id"],
+        decision="aprobar",
+        respuesta_observaciones="sin_observaciones",
+        atribucion={"nombre": "Carlos Ruiz", "github": "cruiz", "url": "https://example.org/cruiz"},
+    )
+    assert ok2["ok"]
+    assert validate_vault(entorno["vault"]) == []
+    dist2 = entorno["tmp"] / "dist_attr"
+    compile_vault(entorno["vault"], dist2)
+    bundle = build_wiki_bundle(dist2 / "iusgraph.db", "datos-personales-pe")
+    assert bundle is not None
+    nombres = [c["nombre"] for c in bundle["colaboradores"]]
+    assert "Ana Pérez" in nombres and "Carlos Ruiz" in nombres
+
