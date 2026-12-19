@@ -352,3 +352,158 @@ def test_encabezados_smv_sin_puntuacion_con_de_o_punto_final():
     assert set(arts) == {"35", "88"}
     assert "certificados pueden negociarse" in arts["35"].versiones[0].texto
     assert "lleva los libros" in arts["88"].versiones[0].texto
+
+
+def test_nota_transicion_multioracion_epigrafe_y_orden_cronologico_dl_1256():
+    """Regresión DL 1256 art. 8: epígrafe 2026 + 8.1 modificado en 2023 y 2026 con nota de transición en varias líneas."""
+    t = """
+ Artículo 8.- De la inaplicación con efectos generales de barreras burocráticas ilegales contenidas en disposiciones administrativas (*)
+
+ (*) Epígrafe modificado por el Artículo 1 de la Ley Nº 32587 [H1438510], publicada el 08 mayo 2026. Los procedimientos a cargo de la Comisión y de la Sala que, a la fecha de entrada en vigor de la citada ley, se encuentren en trámite y no cuenten con un pronunciamiento definitivo continúan dicho trámite [H1438510] bajo las normas anteriores a la vigencia de la citada norma, cuyo texto es el siguiente:
+ "Artículo
+ 8. De la inaplicación con efectos generales de barreras burocráticas
+ ilegales contenidas en disposiciones administrativas y en actuaciones
+ materiales"
+ 8.1. Cuando en un procedimiento iniciado a pedido de parte o de oficio, la Comisión o la Sala, declare la ilegalidad de barreras burocráticas materializadas en disposiciones administrativas, dispone su inaplicación con efectos generales . (*)
+ (*) Numeral modificado por el Artículo Único de la Ley Nº 31755 [H1350693], publicada el 30 mayo 2023. Los procedimientos en trámite continúan bajo las normas anteriores a la vigencia de la citada norma, cuyo texto es el siguiente:
+
+ " 8.1.
+ Cuando en un procedimiento iniciado a pedido de parte o de oficio, la
+ Comisión o la Sala, declare la ilegalidad de barreras burocráticas
+ materializadas en disposiciones administrativas, dispone su inaplicación
+ con efectos generales, siempre que la ilegalidad no se haya originado por una revocación indirecta de
+ licencia de funcionamiento . " (*)
+
+ (*) Numeral modificado por el Artículo 1 de la Ley Nº 32587 [H1438510], publicada el 08 mayo 2026.
+ Los procedimientos a cargo de la Comisión y de la Sala continúan dicho trámite bajo las normas anteriores a la vigencia de la citada norma, cuyo texto es el siguiente:
+ "8.1.
+ Cuando en un procedimiento iniciado a pedido de parte o de oficio, la
+ Comisión o la Sala, declare la ilegalidad de barreras burocráticas
+ materializadas en disposiciones administrativas o en actuaciones materiales, dispone su inaplicación con efectos generales."
+ 8.2. En estos procedimientos puede emitir medidas correctivas.
+"""
+    a = _idx(t, "2016-12-09")["8"]
+    assert [(v.desde, v.hasta, v.estado, v.origen) for v in a.versiones] == [
+        (date(2016, 12, 9), date(2023, 5, 30), "SUSTITUIDO", None),
+        (date(2023, 5, 31), date(2026, 5, 8), "SUSTITUIDO", "Ley N° 31755"),
+        (date(2026, 5, 9), None, "VIGENTE", "Ley N° 32587"),
+    ]
+    assert "actuaciones materiales" in a.titulo
+    assert "cuyo texto es el siguiente" not in a.versiones[-1].texto
+    assert a.versiones[-1].texto.count("8.1.") == 1
+    assert "o en actuaciones materiales" in a.versiones[-1].texto
+    assert "revocación indirecta" in a.versiones[1].texto and "o en actuaciones materiales" not in a.versiones[1].texto
+    assert "revocación indirecta" not in a.versiones[0].texto
+
+
+def test_incorporacion_y_modificacion_multilinea_numeral_dl_1256_art_21():
+    """Regresión DL 1256 art. 21.4: incorporado en 2023 (en varias líneas) y modificado en 2026 sin duplicar 21.4."""
+    t = """
+ Artículo 21.- Representación en el procedimiento
+ 21.1. No se requiere de la participación de abogados.
+ "21.4. Cualquier persona natural o jurídica puede presentar denuncias en
+ representación de derechos o intereses difusos sobre disposiciones
+ administrativas." (*)(**)
+ (*) Numeral incorporado por la Segunda Disposición Complementaria Modificatoria de la Ley Nº 31914 [H1361097], publicada el 28 octubre 2023.
+ (**) Numeral modificado por el Artículo 1 de la Ley Nº 32587 [H1438510], publicada el 08 mayo 2026.
+ Los procedimientos en trámite continúan bajo las normas anteriores, cuyo texto es el siguiente:
+ "21.4.
+ Cualquier persona natural o jurídica puede presentar denuncias sobre
+ disposiciones administrativas o actuaciones materiales."
+"""
+    a = _idx(t, "2016-12-09")["21"]
+    assert [v.desde for v in a.versiones] == [date(2016, 12, 9), date(2023, 10, 29), date(2026, 5, 9)]
+    assert "21.4." not in a.versiones[0].texto
+    assert "disposiciones administrativas." in a.versiones[1].texto and "actuaciones materiales" not in a.versiones[1].texto
+    assert a.versiones[2].texto.count("21.4.") == 1 and "actuaciones materiales" in a.versiones[2].texto
+
+
+def test_notas_numeradas_spij_modificacion_y_derogacion():
+    """Regresión SPIJ con notas (1), (2), (8) en lugar de (*): Ley 29158 DF-1 y DL 861 art. 190."""
+    t = """
+ Artículo 190.- Garantía.- Toda sociedad agente debe constituir una garantía. (1)(2)
+ (1) De conformidad con el Artículo 2 del Decreto Supremo Nº 128-2000-EF [H796860], publicado el 01-11-2000, se precisa el cálculo.
+ (2) Artículo derogado por la Decimosétima Disposición Final y Transitoria de la Ley Nº 27649 [H820168], publicada el 23 enero 2002.
+
+ DISPOSICIONES FINALES
+ PRIMERA.- Relación de Ministerios
+ 1. Ministerio de Agricultura (6)
+ 2. Ministerio de Vivienda (1)(8)
+ (1) De conformidad con el Artículo 2 del Decreto Legislativo N° 1013, publicado el 14 mayo 2008, se crea el Ministerio del Ambiente.
+ (8) Disposición modificada por el Artículo Único de la Ley Nº 31894 [H1359823], publicada el 11 octubre 2023, cuyo texto es el siguiente:
+ "PRIMERA. Relación de Ministerios
+ 1. Ministerio de Desarrollo Agrario y Riego."
+"""
+    arts = _idx(t, "1996-12-09")
+    assert arts["190"].versiones[-1].estado == "DEROGADO"
+    assert arts["190"].versiones[-1].hasta == date(2002, 1, 23)
+    assert "(2)" not in arts["190"].versiones[-1].texto
+    assert arts["df-1"].versiones[-1].desde == date(2023, 10, 12)
+    assert "Desarrollo Agrario y Riego" in arts["df-1"].versiones[-1].texto
+    assert "cuyo texto es el siguiente" not in arts["df-1"].versiones[-1].texto
+
+
+def test_esquema_interno_no_traga_articulos_y_norma_modificatoria_no_extrae_articulos_ajenos():
+    """Regresión DS 007-2022-JUS (arts. 19-20 y dct-u entre comillas) y Ley 32587 (artículos citados de otra ley)."""
+    t_reg = """
+ Artículo 19.- Estructura general
+ 3.3
+ DISPOSICIONES COMPLEMENTARIAS MODIFICATORIAS
+ 3.4
+ DISPOSICIONES COMPLEMENTARIAS DEROGATORIAS
+ Artículo 20.- Título Preliminar
+ El título preliminar contiene los principios generales.
+ “DISPOSICIONES COMPLEMENTARIAS TRANSITORIAS
+ Única.- Aplicación
+ Se rigen por la norma anterior.” (*)
+ (*) Disposición incorporada por el Artículo 1 del Decreto Supremo Nº 009-2022-JUS [H1333132], publicado el 16 diciembre 2022.
+"""
+    arts = _idx(t_reg, "2022-10-07")
+    assert set(arts) == {"19", "20", "dct-u"}
+    assert "principios generales" in arts["20"].versiones[0].texto
+    assert arts["dct-u"].versiones[0].desde == date(2022, 12, 17)
+
+    t_mod = """
+ Artículo 1. Modificación de los artículos 6 y 8 del Decreto Legislativo 1256
+ Se modifican los artículos 6 y 8 del Decreto Legislativo 1256 en los siguientes términos:
+ “ Artículo 6. Atribuciones
+ La Comisión y la Sala son competentes.
+ Artículo 8. Inaplicación
+ Se dispone su inaplicación con efectos generales.
+ DISPOSICIONES COMPLEMENTARIAS FINALES Y TRANSITORIAS
+ Segunda. Demandas contencioso-administrativas
+ Texto de la segunda disposición”.
+
+ Artículo 2. Modificación del artículo 14 del Decreto Legislativo 1044
+ Se incorpora el párrafo 14.4 con el siguiente texto:
+ “ Artículo 14. Actos de violación de normas
+ Cualquier ciudadano puede presentar una denuncia informativa”.
+
+ DISPOSICIÓN COMPLEMENTARIA TRANSITORIA
+ ÚNICA. Procedimientos en trámite
+ Los procedimientos en trámite continúan bajo las normas anteriores.
+"""
+    arts_mod = _idx(t_mod, "2026-05-09")
+    assert sorted(arts_mod) == ["1", "2", "dct-u"]
+    assert "La Comisión y la Sala" in arts_mod["1"].versiones[0].texto
+    assert "denuncia informativa" in arts_mod["2"].versiones[0].texto
+
+
+def test_numerales_decimales_sin_punto_final_no_se_borran_entre_si():
+    """Regresión Res. SBS 3274-2017 art. 11: '11.1' y '11.2' sin punto final modificados en la misma fecha."""
+    t = """
+ Artículo 11. Cálculo de las tasas
+ 11.1 Las empresas determinan libremente las tasas compensatorias y moratorias. (*)
+ (*) Párrafo modificado por el Artículo Segundo de la Resolución SBS N° 03748-2021 [H1299917], publicada el 15 diciembre 2021, cuyo texto es el siguiente:
+ " 11.1 Las empresas determinan libremente las tasas dentro de los límites del BCRP."
+ 11.2 Las tasas compensatorias y moratorias se expresan en forma efectiva anual. (*)
+ (*) Párrafo modificado por el Artículo Segundo de la Resolución SBS N° 03748-2021 [H1299917], publicada el 15 diciembre 2021, cuyo texto es el siguiente:
+ "11.2 Las tasas compensatorias se expresan en forma efectiva anual."
+"""
+    a = _idx(t, "2017-11-01")["11"]
+    assert len(a.versiones) == 2
+    v = a.versiones[-1].texto
+    assert "11.1 Las empresas determinan libremente las tasas dentro de los límites del BCRP." in v
+    assert "11.2 Las tasas compensatorias se expresan en forma efectiva anual." in v
+
+

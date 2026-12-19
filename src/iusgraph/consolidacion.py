@@ -37,8 +37,29 @@ HEADING_RE = re.compile(
     # «Artículo 53-A Prácticas abusivas», «Artículo 88 De los libros» o «Artículo 35 Negociación….» (SMV/SPIJ sin puntuación tras el número)
     r"(?:(?:[.\-–—]+\s*)+|(?<=\d-[A-Z])\s+(?=[A-ZÁÉÍÓÚÑ])|\s+(?=[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)(?!.{115})(?!.*[,:;]\s*$))(?P<rest>.*)$"
 )
-NOTA_RE = re.compile(r"^\(\*+\)\s*(?P<cuerpo>.+)$")
-MARCA_RE = re.compile(r"\s*\(\*+\)\s*$")
+_NOTA_INICIO_NUM = (
+    r"(?:Art[íi]culo|Numeral|Inciso|Literal|P[áa]rrafo|Ep[íi]grafe|Sumilla|"
+    r"Disposici[óo]n|Cap[íi]tulo|Subcap[íi]tulo|T[íi]tulo|Secci[óo]n|Libro|"
+    r"Extremo|Ac[áa]pite|(?:Primer|Segundo|Tercer|Cuarto|Quinto|[ÚU]ltimo)\w*\s+p[áa]rrafo|"
+    r"De\s+conformidad|Confrontar|Rectificad[oa]|Fe\s+de\s+Erratas|Hacer\s+Click|"
+    r"NOTA\b|Ver\b|El\s+presente|La\s+presente)\b"
+)
+NOTA_RE = re.compile(
+    r"^(?:\(\*+\)\s*(?P<cuerpo>.+)|\(\d{1,2}\)\s*(?P<cuerpo_num>" + _NOTA_INICIO_NUM + r".+))$",
+    re.IGNORECASE,
+)
+MARCA_RE = re.compile(r"(?:\s*\(\*+\)|\s*(?:\(\d{1,2}\)){2,}|(?<=[.;:\"”»])\s*\(\d{1,2}\))+\s*$")
+_CONT_NOTA_RE = re.compile(
+    r"^(?:La\s+citada|El\s+citado|Las\s+modificaciones|Los\s+procedimientos|La\s+reforma|"
+    r"Dicha?\s+(?:norma|ley|resoluci[óo]n|disposici[óo]n|modificaci[óo]n)|Posteriormente|"
+    r"Con\s+excepci[óo]n|Asimismo|En\s+ese\s+sentido|Vigente\s+a\s+partir|Entra\s+en\s+vigencia|"
+    r"El\s+referido|La\s+referida|Para\s+tal\s+efecto|Cabe\s+precisar|Ver\b)",
+    re.IGNORECASE,
+)
+
+
+def _nota_cuerpo(m: re.Match) -> str:
+    return (m.group("cuerpo") or m.group("cuerpo_num") or "").strip()
 _FECHA_PUB_RE = re.compile(
     r"publicad[oa]s?\s+el\s+(\d{1,2})(?:\s+(?:de\s+)?([a-záéíóú]+)\s+(?:de\s+|del\s+)?|[-/.](\d{1,2})[-/.])(\d{4})", re.IGNORECASE
 )
@@ -157,7 +178,7 @@ _ESTRUCTURA_RANK = {
     "capitulo": 5,
     "subcapitulo": 6,
 }
-_LISTA_RE = re.compile(r"^(?:\d+[.)\-]|[a-z][.)]|[IVX]+[.)])\s")
+_LISTA_RE = re.compile(r"^(?:\d{1,3}[.)\-]|[a-z][.)]|[IVX]+[.)])\s")
 
 
 def _info_nota(cuerpo: str) -> dict[str, Any]:
@@ -176,7 +197,8 @@ def _info_nota(cuerpo: str) -> dict[str, Any]:
     info: dict[str, Any] = {
         "tipo": "nota",
         "total": False,
-        "estructura": False,
+        "estructura": bool(_ESTRUCTURA_RE.match(cuerpo)),
+        "epigrafe": False,
         "fecha": vig,
         "norma": f"{nm.group(1)} N° {nm.group(2)}" if nm else None,
         "sigue_texto": bool(re.search(r"texto es el siguiente\s*:?\s*$", cuerpo, re.IGNORECASE)),
@@ -193,6 +215,7 @@ def _info_nota(cuerpo: str) -> dict[str, Any]:
     alcance = _sin_tildes(m.group("alcance")).lower().strip()
     accion = _sin_tildes(m.group("accion")).lower()
     info["estructura"] = bool(_ESTRUCTURA_RE.match(alcance))
+    info["epigrafe"] = bool(re.match(r"^(?:epigrafe|sumilla|titulo\s+del\s+articulo)\b", alcance))
     info["total"] = bool(re.match(r"^(articulo|disposicion)\b", alcance)) and "parrafo" not in alcance
     if accion.startswith(("modific", "sustitu")):
         info["tipo"] = "modificacion"
@@ -204,7 +227,7 @@ def _info_nota(cuerpo: str) -> dict[str, Any]:
 
 
 _NOTA_PARCIAL_RE = re.compile(
-    r"^\(\*+\)\s*(?:P[áa]rrafo|Numeral|Inciso|Literal|Extremo|Acápite|(?:Primer|Segundo|Tercer|Cuarto|Quinto|[ÚU]ltimo)\w*\s+p[áa]rrafo)\b",
+    r"^(?:\(\*+\)|\(\d{1,2}\))\s*(?:P[áa]rrafo|Numeral|Inciso|Literal|Extremo|Ac[áa]pite|Ep[íi]grafe|Sumilla|(?:Primer|Segundo|Tercer|Cuarto|Quinto|[ÚU]ltimo)\w*\s+p[áa]rrafo)\b",
     re.IGNORECASE,
 )
 
@@ -286,7 +309,7 @@ def _titulo_y_cuerpo(rest: str) -> tuple[str, list[str]]:
         return t[:1] + t[1:].lower(), (["(*)"] if marcado else [])
     if limpio in _PALABRAS_SUELTAS:  # "Artículo 104.- El" + salto + "Congreso puede…": es el inicio del cuerpo
         return "", [r_sin]
-    es_titulo = len(limpio) <= 110 and (r_sin.endswith((".-", "-")) or not re.search(r"[.;:,]$", r_sin))
+    es_titulo = len(limpio) <= 150 and (r_sin.endswith((".-", "-")) or not re.search(r"[.;:,]$", r_sin))
     if es_titulo:
         return limpio, (["(*)"] if marcado else [])
     return "", [r]
@@ -355,7 +378,11 @@ def _limpiar(lineas: list[str]) -> str:
         # Unir renglones cortados (textos recientes del SPIJ vienen con saltos de línea duros)
         prev_i = len(out) - 1
         j = prev_i - 1 if out and out[-1] == "" else prev_i
-        if j >= 0 and out[j] in _PALABRAS_SUELTAS:  # "El" + "Congreso puede…" → "El Congreso puede…"
+        if j >= 0 and (
+            out[j] in _PALABRAS_SUELTAS
+            or re.fullmatch(r"(?:\d+(?:\.\d+)*[.)\-]?|[a-zñ]\)|\([a-zñ]\)|[IVXLCDM]+\.)", out[j])
+            or re.fullmatch(r"Art[íi]culo", out[j], re.IGNORECASE)
+        ):  # "El" + "Congreso puede…" o "32.2." + "La apelación…" → unidos en la misma línea
             del out[j + 1:]
             out[j] = out[j] + " " + s
             continue
@@ -451,7 +478,7 @@ def _detectar_inicio_cuerpo(lineas: list[str]) -> int | None:
 # transcriben ("Artículo 52. Fuentes de financiamiento del INDECOPI") y hasta las firmas. Aquí se convierten en
 # unidades propias con un número sintético ("DCF-1" = Primera Disposición Complementaria Final).
 _SECCION_DISP_RE = re.compile(
-    r"^(?P<unica>[ÚU]NICA\s+)?DISPOSICI[ÓO]N(?:ES)?\s+(?P<comp>COMPLEMENTARIAS?\s+)?(?P<kind>[A-ZÁÉÍÓÚ ]+?)\s*:?\s*$", re.IGNORECASE)
+    r"^(?P<q>[\"“«]\s*)?(?P<unica>[ÚU]NICA\s+)?DISPOSICI[ÓO]N(?:ES)?\s+(?P<comp>COMPLEMENTARIAS?\s+)?(?P<kind>[A-ZÁÉÍÓÚ ]+?)\s*:?\s*$", re.IGNORECASE)
 _ORD_UNIDADES = {"primera": 1, "segunda": 2, "tercera": 3, "cuarta": 4, "quinta": 5, "sexta": 6, "septima": 7, "setima": 7,
                  "octava": 8, "novena": 9}
 _ORD_RE = re.compile(
@@ -519,41 +546,169 @@ def _sigla_seccion(m: re.Match) -> str | None:
     return ("DC" + sig[1:]) if m.group("comp") else sig
 
 
+_INTRO_MOD_RE = re.compile(
+    r"\b(?:modif[íi]c(?:ase|anse|a|an)|modif[íi]qu(?:ese|ense)|sustit[úu]y(?:ese|ense|ase|anse|e|en)|"
+    r"incorp[óo]r(?:ase|anse|ese|ense|a|an)|adici[óo]n(?:ase|anse|ese|ense|a|an)|agr[ée]g(?:uese|uense|ase|anse)|"
+    r"reempl[áa]z(?:ase|anse|ese|ense)|se\s+(?:modifican?|sustituyen?|incorporan?|adicionan?|agregan?))\b",
+    re.IGNORECASE,
+)
+_CIERRE_CITA_MOD_RE = re.compile(r"[\"”»]\s*[.;]?\s*(?:\(\*+\)|\(\d{1,2}\))*\s*$")
+_INCORP_DESPUES_RE = re.compile(
+    r"^(?:\(\*+\)|\(\d{1,2}\))\s*(?:Art[íi]culo|Disposici[óo]n)\b.*\b(?:incorporad|adicionad|agregad)",
+    re.IGNORECASE,
+)
+
+
+def _es_articulo_incorporado_propio(lineas: list[str], start: int) -> bool:
+    """Devuelve True si el bloque citado que abre en `start` cierra seguido de `(*) Artículo/Disposición incorporado por…`."""
+    j = start
+    while j < len(lineas):
+        st = lineas[j].strip()
+        if j > start and _CIERRE_CITA_MOD_RE.search(st):
+            k = j + 1
+            while k < len(lineas) and not lineas[k].strip():
+                k += 1
+            return k < len(lineas) and bool(_INCORP_DESPUES_RE.match(lineas[k].strip()))
+        if j == start and _CIERRE_CITA_MOD_RE.search(st) and not re.match(r"^\s*[\"“«]\s*$", st):
+            k = j + 1
+            while k < len(lineas) and not lineas[k].strip():
+                k += 1
+            return k < len(lineas) and bool(_INCORP_DESPUES_RE.match(lineas[k].strip()))
+        j += 1
+    return False
+
+
+def _proteger_citas_modificatorias(lineas: list[str]) -> list[str]:
+    """Protege artículos/disposiciones de OTRAS normas transcritos entre comillas en una norma modificatoria."""
+    out: list[str] = []
+    en_modificatoria = False
+    en_cita_ajena = False
+    tras_nota_sigue = False
+    n = len(lineas)
+    for idx, ln in enumerate(lineas):
+        st = ln.strip()
+        if en_cita_ajena:
+            if HEADING_RE.match(st) or _SECCION_DISP_RE.match(st) or _ORD_RE.match(st):
+                out.append("› " + ln)
+            else:
+                out.append(ln)
+            if _CIERRE_CITA_MOD_RE.search(st) and not re.match(r"^\s*[\"“«]\s*$", st):
+                en_cita_ajena = False
+            continue
+
+        if NOTA_RE.match(st):
+            # Si es nota de modificación propia del SPIJ (que anuncia texto nuevo), no tratar la cita siguiente como ajena
+            if re.search(r"texto\s+es\s+el\s+siguiente\s*:?\s*$", st, re.IGNORECASE):
+                tras_nota_sigue = True
+            else:
+                # Revisar si continúa en la línea siguiente con "cuyo texto es el siguiente:"
+                k = idx + 1
+                while k < n and lineas[k].strip() and not HEADING_RE.match(lineas[k]) and not NOTA_RE.match(lineas[k].strip()) and lineas[k].strip()[0] not in "\"“«":
+                    if re.search(r"texto\s+es\s+el\s+siguiente\s*:?", lineas[k], re.IGNORECASE):
+                        tras_nota_sigue = True
+                        break
+                    k += 1
+            out.append(ln)
+            continue
+
+        if _FIRMA_RE.match(st):
+            en_modificatoria = False
+            tras_nota_sigue = False
+            out.append(ln)
+            continue
+
+        # Nuevo encabezado NO citado de la propia norma: reinicia estado modificatorio
+        m_head = HEADING_RE.match(st)
+        if m_head and not m_head.group("q"):
+            en_modificatoria = bool(_INTRO_MOD_RE.search(st))
+            tras_nota_sigue = False
+            out.append(ln)
+            continue
+
+        m_sec = _SECCION_DISP_RE.match(st) if st and not st.startswith("(") else None
+        if m_sec and not m_sec.group("q"):
+            en_modificatoria = False
+            tras_nota_sigue = False
+            out.append(ln)
+            continue
+
+        m_ord = _ORD_RE.match(st)
+        if m_ord and not m_ord.group("q"):
+            en_modificatoria = bool(_INTRO_MOD_RE.search(st))
+            tras_nota_sigue = False
+            out.append(ln)
+            continue
+
+        if en_modificatoria and not tras_nota_sigue and st and st[0] in "\"“«":
+            if (
+                (HEADING_RE.match(st) or _SECCION_DISP_RE.match(st) or _ORD_RE.match(st) or re.fullmatch(r"[\"“«]\s*", st))
+                and not _es_articulo_incorporado_propio(lineas, idx)
+            ):
+                if HEADING_RE.match(st) or _SECCION_DISP_RE.match(st) or _ORD_RE.match(st):
+                    out.append("› " + ln)
+                else:
+                    out.append(ln)
+                if not (_CIERRE_CITA_MOD_RE.search(st) and not re.match(r"^\s*[\"“«]\s*$", st)):
+                    en_cita_ajena = True
+                continue
+
+        if st and st[0] in "\"“«":
+            tras_nota_sigue = False
+        if _INTRO_MOD_RE.search(st) or re.search(r"(?:siguientes\s+t[ée]rminos|siguiente\s+texto|texto\s+siguiente|siguiente\s+manera|por\s+el\s+siguiente)\s*:\s*$", st, re.IGNORECASE):
+            en_modificatoria = True
+        out.append(ln)
+    return out
+
+
 def _marcar_disposiciones(lineas: list[str]) -> list[str]:
     out: list[str] = []
     sigla: str | None = None
+    en_disp = False
     cerrado = False  # tras la fórmula de promulgación (firmas) hasta el siguiente encabezado
+    prev_non_empty = ""
     for ln in lineas:
         st = ln.strip()
         ms = _SECCION_DISP_RE.match(st) if st and not st.startswith("(") else None
-        sig = _sigla_seccion(ms) if ms else None
+        # Ignorar menciones dentro de cuadros/esquemas numerados (p. ej. "3.4\nDISPOSICIONES COMPLEMENTARIAS DEROGATORIAS")
+        es_item_esquema = bool(re.fullmatch(r"\d+(?:\.\d+)*\.?", prev_non_empty))
+        sig = _sigla_seccion(ms) if (ms and not es_item_esquema) else None
         if sig:
             sigla, cerrado = sig, False
+            en_disp = bool(ms.group("unica"))
             out.append("")  # el rótulo de la sección no es texto de ningún artículo
             if ms.group("unica"):
                 out.append(f"Artículo {sigla}-U.- ")
+            prev_non_empty = st
             continue
         if re.match(r"^(?:T[ÍI]TULO|CAP[ÍI]TULO|LIBRO|SECCI[ÓO]N)\b", st) and not NOTA_RE.match(st):
-            sigla, cerrado = None, False
+            sigla, en_disp, cerrado = None, False, False
         if HEADING_RE.match(st):
-            if sigla in ("DCM", "DM", "DCD", "DD"):
+            if sigla in ("DCM", "DM", "DCD", "DD") and en_disp:
                 # artículo de OTRA norma transcrito por una disposición modificatoria: es texto de la disposición
                 out.append("› " + ln)
+                if st:
+                    prev_non_empty = st
                 continue
             cerrado = False
+            if not en_disp:
+                sigla = None
         if sigla:
             mo = _ORD_RE.match(st)
             if mo:
                 n = _ordinal_a_numero(mo.group("ord"))
                 if n:
                     out.append(f"{mo.group('q') or ''}Artículo {sigla}-{n}.- {mo.group('rest')}")
-                    cerrado = False
+                    en_disp, cerrado = True, False
+                    prev_non_empty = st
                     continue
         if _FIRMA_RE.match(st):
-            cerrado, sigla = True, None
+            cerrado, sigla, en_disp = True, None, False
             out.append("")
+            prev_non_empty = st
             continue
         out.append("" if cerrado and not HEADING_RE.match(st) else ln)
+        if st:
+            prev_non_empty = st
     return out
 
 
@@ -569,7 +724,8 @@ def consolidar(
     Código Civil); los artículos previos son del dispositivo aprobatorio y reciben el prefijo ``aprob-``.
     ``marcador_fin``: regex de la línea donde termina el texto normativo (p.ej. ``FE DE ERRATAS`` al final).
     """
-    texto = re.sub(r"\s*\(\*+\)\s*NOTA\s+SPIJ\s*", " ", texto)
+    texto = re.sub(r"\([ \t]*(\*+)[ \t]*\)", r"(\1)", texto)
+    texto = re.sub(r"[ \t]*\(\*+\)[ \t]*NOTA[ \t]+SPIJ[ \t]*", " ", texto)
     lineas = [re.sub(r"[ \t]+", " ", ln.replace(" ", " ")).strip() for ln in texto.splitlines()]
     # "(*)" solo en una línea y la nota en la siguiente: se reúnen para que la nota se reconozca
     for k in range(len(lineas) - 1):
@@ -577,10 +733,18 @@ def consolidar(
             j = k + 1
             while j < len(lineas) and not lineas[j]:
                 j += 1
-            if j < len(lineas) and re.match(r"^(?:Art[íi]culo|P[áa]rrafo|Numeral|Inciso|Literal|Disposici[óo]n|Cap[íi]tulo|T[íi]tulo|De conformidad)\b.*\b(?:modificad|derogad|incorporad|sustituid|suspendid|conformidad)", lineas[j], re.IGNORECASE):
+            if j < len(lineas) and re.match(
+                r"^(?:Art[íi]culo|P[áa]rrafo|Numeral|Inic?iso|Literal|Extremo|Ac[áa]pite|Ep[íi]grafe|Sumilla|"
+                r"(?:Primer|Segundo|Tercer|Cuarto|Quinto|[ÚU]ltimo)\w*\s+p[áa]rrafo|"
+                r"Disposici[óo]n|Cap[íi]tulo|T[íi]tulo|De conformidad)\b.*\b"
+                r"(?:modificad|derogad|incorporad|sustituid|suspendid|adicionad|agregad|conformidad)",
+                lineas[j],
+                re.IGNORECASE,
+            ):
                 lineas[k] = f"{lineas[k]} {lineas[j]}"
                 lineas[k + 1:j + 1] = [None] * (j - k)  # se quitan (no se dejan en blanco: la nota sigue en las líneas siguientes)
     lineas = [ln for ln in lineas if ln is not None]
+    lineas = _proteger_citas_modificatorias(lineas)
     lineas = _marcar_disposiciones(lineas)
     corte = None
     if not marcador_cuerpo:
@@ -659,16 +823,44 @@ def consolidar(
                 i += 1
                 continue
             omitir = False
-            cn = nm.group("cuerpo")
-            while (
-                i + 1 < len(cuerpo)
-                and not re.search(r"(siguiente\s*:|\.\s*$)", cn)
-                and cuerpo[i + 1].strip()
-                and not HEADING_RE.match(cuerpo[i + 1])
-                and not NOTA_RE.match(cuerpo[i + 1].strip())
-            ):
+            cn = _nota_cuerpo(nm)
+            while i + 1 < len(cuerpo) and not re.search(r"siguiente\s*:\s*$", cn, re.IGNORECASE):
+                nxt = cuerpo[i + 1].strip()
+                if (
+                    not nxt
+                    or HEADING_RE.match(cuerpo[i + 1])
+                    or NOTA_RE.match(nxt)
+                    or _RUIDO_RE.match(nxt)
+                    or nxt[0] in "\"“«"
+                    or _LISTA_RE.match(nxt)
+                ):
+                    break
+                if re.search(r"\.\s*$", cn):
+                    # La nota terminó una oración con punto: continuar si sigue otra oración de la misma nota
+                    # (p. ej. regla de transición "...bajo las normas anteriores..., cuyo texto es el siguiente:")
+                    peek: list[str] = []
+                    k_p = i + 1
+                    while k_p < len(cuerpo):
+                        pst = cuerpo[k_p].strip()
+                        if (
+                            not pst
+                            or HEADING_RE.match(cuerpo[k_p])
+                            or NOTA_RE.match(pst)
+                            or _RUIDO_RE.match(pst)
+                            or pst[0] in "\"“«"
+                            or _LISTA_RE.match(pst)
+                        ):
+                            break
+                        peek.append(pst)
+                        k_p += 1
+                    peek_txt = " ".join(peek)
+                    if not (
+                        re.search(r"texto\s+es\s+el\s+siguiente\s*:?", peek_txt, re.IGNORECASE)
+                        or _CONT_NOTA_RE.match(nxt)
+                    ):
+                        break
                 i += 1
-                cn += " " + cuerpo[i].strip()
+                cn += " " + nxt
             info = _info_nota(cn)
             i += 1
             if info["tipo"] == "nota":
@@ -699,7 +891,7 @@ def consolidar(
             if info["total"] and info["tipo"] == "incorporacion":
                 incorp = info
                 continue
-            if info["tipo"] == "modificacion" and info["sigue_texto"]:
+            if info["tipo"] == "modificacion" and info["sigue_texto"] and not info.get("epigrafe"):
                 resto = [x for x in cuerpo[i:] if x.strip()]
                 if not resto or (len(resto) <= 3 and all(len(x) < 100 for x in resto) and not any(_CIERRE_COMILLA_RE.search(x) for x in resto)):
                     fin_mod = {**info, "titulo": " ".join(x.strip().strip("\"“”«» ") for x in resto).strip(), "cotejo": True}
@@ -711,8 +903,10 @@ def consolidar(
                 while k < len(cuerpo) and not cuerpo[k].strip():
                     k += 1
                 nuevo, i, cerrado = _texto_entre_comillas(cuerpo, k)
+                if nuevo and len(nuevo) >= 2 and re.fullmatch(r"[\"“«]?\s*Art[íi]culo\s*", nuevo[0].strip(), re.IGNORECASE):
+                    nuevo = [nuevo[0].rstrip() + " " + nuevo[1].lstrip(), *nuevo[2:]]
                 hm = HEADING_RE.match(nuevo[0].strip()) if nuevo else None
-                if hm and not info["total"]:  # «"Artículo 104. El / Congreso puede…»: el encabezado no es texto del párrafo
+                if hm and not info["total"] and not info.get("epigrafe"):  # «"Artículo 104. El / Congreso puede…»: el encabezado no es texto del párrafo
                     nuevo[0] = (hm.group("q") or "") + hm.group("rest")
                 if not cerrado:
                     notas.append(f"[consolidación] texto nuevo sin cierre de comillas: {info['texto'][:100]}")
@@ -770,43 +964,169 @@ def consolidar(
         )
         nuevas: list[Version] = [version]
         actuales = list(texto_lineas)
+
+        def _rotulo_norm(linea: str) -> str | None:
+            m_r = re.match(
+                r"^\s*[\"“«]?\s*([a-zñ]{1,2}[.)]|\([a-zñ]{1,2}\)|\d+\.\d+(?:\.\d+)*[.)\-]?|\d+\s*[.)\-]|[IVXLCDM]+[.)])(?:\s|$)",
+                linea,
+            )
+            if not m_r:
+                return None
+            tok = re.sub(r"\s+", "", m_r.group(1)).lower()
+            if tok[0].isdigit():
+                return tok.rstrip(".-)")
+            return tok.strip("().").rstrip(")") + ")"
+
+        def _ubicar_afectado(lines: list[str], pos: int, nuevo_blk: list[str] | None) -> tuple[int, int] | None:
+            j = pos - 1
+            while j >= 0 and (not lines[j].strip() or lines[j].startswith("\x00EVT")):
+                j -= 1
+            if j < 0:
+                return None
+            rot_nuevo = None
+            for nl in (nuevo_blk or []):
+                if nl.strip():
+                    rot_nuevo = _rotulo_norm(nl)
+                    break
+            if rot_nuevo:
+                for k in range(j, max(-1, j - 80), -1):
+                    if lines[k].startswith("\x00EVT"):
+                        continue
+                    if _rotulo_norm(lines[k]) == rot_nuevo:
+                        return (k, j)
+            if MARCA_RE.search(lines[j]):
+                k = j
+                while k > 0 and lines[k - 1].strip() and not lines[k - 1].startswith("\x00EVT"):
+                    # Si lines[k] ya abre cita o tiene rótulo propio, o la línea previa cierra otra cita, no absorberla
+                    if lines[k].strip()[:1] in "\"“«" or _rotulo_norm(lines[k]) or _CIERRE_COMILLA_RE.search(lines[k - 1]):
+                        break
+                    k -= 1
+                return (k, j)
+            return None
+
+        def _extraer_titulo_epigrafe(nuevo_blk: list[str] | None) -> str:
+            if not nuevo_blk:
+                return ""
+            joined = " ".join(x.strip() for x in nuevo_blk if x.strip())
+            joined = re.sub(r"\s+", " ", joined).strip().strip("\"“”«»").strip()
+            joined = re.sub(r"^(?:Art[íi]culo|ART[ÍI]CULO)\s+" + _NUM + r"\s*[°º]?\s*[.\-–—]+\s*", "", joined)
+            return joined.strip().rstrip(".-–— ")
+
+        # Dividir eventos en segmentos separados por modificaciones totales
+        segmentos: list[tuple[int | None, list[int]]] = []
+        parciales_seg: list[int] = []
         for idx, ev in enumerate(eventos):
-            marcador = f"\x00EVT{idx}"
             if ev["total"]:
+                if parciales_seg:
+                    segmentos.append((None, parciales_seg))
+                    parciales_seg = []
+                segmentos.append((idx, []))
+            else:
+                parciales_seg.append(idx)
+        if parciales_seg:
+            segmentos.append((None, parciales_seg))
+
+        for total_idx, seg_idxs in segmentos:
+            if total_idx is not None:
+                ev = eventos[total_idx]
                 version.texto = materializar(actuales)
                 if ev["fecha"]:
                     version.hasta = ev["fecha"] - timedelta(days=1)
                 version.estado = _estado_cerrada(version.hasta)
-                actuales = list(ev["nuevo"] or [])
+                nuevo_tot = list(ev["nuevo"] or [])
+                first_ne = next((k_n for k_n, x_n in enumerate(nuevo_tot) if x_n.strip()), None)
+                if first_ne is not None:
+                    hm_tot = HEADING_RE.match(nuevo_tot[first_ne].strip())
+                    if hm_tot:
+                        tit_tot, rest_tot = _titulo_y_cuerpo(hm_tot.group("rest"))
+                        if tit_tot:
+                            art.titulo = tit_tot
+                        nuevo_tot[first_ne : first_ne + 1] = rest_tot
+                actuales = nuevo_tot
                 version = Version(texto="", desde=ev["fecha"], origen=ev["norma"], requiere_cotejo=bool(ev.get("fecha_incierta")))
                 nuevas.append(version)
                 continue
-            if marcador not in actuales:
-                continue
-            pos = actuales.index(marcador)
-            j = pos - 1
-            while j >= 0 and not actuales[j].strip():
-                j -= 1
-            antes = list(actuales)
-            if ev["tipo"] in ("modificacion", "derogacion"):
-                if j >= 0 and MARCA_RE.search(actuales[j]):
-                    actuales[j] = ""
+
+            # Para incorporaciones sin `sigue_texto` (texto incorporado escrito entre comillas encima de la nota),
+            # extraerlo de `actuales` antes del snapshot inicial para que aparezca solo desde su fecha de incorporación.
+            for idx in seg_idxs:
+                ev = eventos[idx]
+                marcador = f"\x00EVT{idx}"
+                if (
+                    ev["tipo"] == "incorporacion"
+                    and not ev["nuevo"]
+                    and ev["fecha"]
+                    and (not version.desde or ev["fecha"] > version.desde)
+                    and marcador in actuales
+                ):
+                    pos = actuales.index(marcador)
+                    j = pos - 1
+                    while j >= 0 and (not actuales[j].strip() or actuales[j].startswith("\x00EVT")):
+                        j -= 1
+                    if j >= 0 and MARCA_RE.search(actuales[j]):
+                        k = j
+                        while k > 0 and actuales[k - 1].strip() and not actuales[k - 1].startswith("\x00EVT"):
+                            if actuales[k].strip()[:1] in "\"“«":
+                                break
+                            k -= 1
+                        if actuales[k].strip()[:1] in "\"“«" or _rotulo_norm(actuales[k]):
+                            ev["nuevo"] = list(actuales[k : j + 1])
+                            for m_i in range(k, j + 1):
+                                if not actuales[m_i].startswith("\x00EVT"):
+                                    actuales[m_i] = ""
+
+            # Aplicar eventos parciales en orden cronológico (agrupando los de la misma fecha en una sola versión)
+            ordenados = sorted(seg_idxs, key=lambda idx: (eventos[idx]["fecha"] or version.desde or date.min, idx))
+            grupos: list[list[int]] = []
+            for idx in ordenados:
+                f_ev = eventos[idx]["fecha"]
+                if grupos and f_ev and eventos[grupos[-1][0]]["fecha"] == f_ev:
+                    grupos[-1].append(idx)
                 else:
-                    art.advertencias.append(f"No se ubicó el texto afectado por: {ev['texto'][:110]}")
-            actuales[pos:pos + 1] = ev["nuevo"] or [""]
-            if ev["fecha"] and version.desde and ev["fecha"] > version.desde:
-                version.texto = materializar(antes)
-                version.hasta = ev["fecha"] - timedelta(days=1)
-                version.estado = _estado_cerrada(version.hasta)
-                version = Version(texto="", desde=ev["fecha"], origen=ev["norma"], requiere_cotejo=True)
-                nuevas.append(version)
-                if ev.get("fecha_incierta"):
-                    art.advertencias.append(f"Entrada en vigencia diferida no computable: {ev['texto'][:110]}")
-            else:
-                version.requiere_cotejo = True
-                if not ev["fecha"]:
-                    art.advertencias.append(f"Fecha no determinada en: {ev['texto'][:110]}")
-            notas.append(ev["texto"])
+                    grupos.append([idx])
+
+            for grupo in grupos:
+                f_grp = eventos[grupo[0]]["fecha"]
+                norma_grp = next((eventos[i_g]["norma"] for i_g in grupo if eventos[i_g].get("norma")), None)
+                if f_grp and version.desde and f_grp > version.desde:
+                    version.texto = materializar(actuales)
+                    version.hasta = f_grp - timedelta(days=1)
+                    version.estado = _estado_cerrada(version.hasta)
+                    version = Version(texto="", desde=f_grp, origen=norma_grp, requiere_cotejo=True)
+                    nuevas.append(version)
+                else:
+                    version.requiere_cotejo = True
+                    if not f_grp:
+                        for i_g in grupo:
+                            art.advertencias.append(f"Fecha no determinada en: {eventos[i_g]['texto'][:110]}")
+
+                for idx in grupo:
+                    ev = eventos[idx]
+                    marcador = f"\x00EVT{idx}"
+                    if marcador not in actuales:
+                        continue
+                    pos = actuales.index(marcador)
+                    if ev.get("epigrafe"):
+                        nuevo_tit = _extraer_titulo_epigrafe(ev.get("nuevo"))
+                        if nuevo_tit:
+                            art.titulo = nuevo_tit
+                        actuales[pos] = ""
+                        if ev.get("fecha_incierta"):
+                            art.advertencias.append(f"Entrada en vigencia diferida no computable: {ev['texto'][:110]}")
+                        notas.append(ev["texto"])
+                        continue
+                    if ev["tipo"] in ("modificacion", "derogacion"):
+                        span = _ubicar_afectado(actuales, pos, ev.get("nuevo"))
+                        if span is not None:
+                            for m_i in range(span[0], span[1] + 1):
+                                if not actuales[m_i].startswith("\x00EVT"):
+                                    actuales[m_i] = ""
+                        else:
+                            art.advertencias.append(f"No se ubicó el texto afectado por: {ev['texto'][:110]}")
+                    actuales[pos : pos + 1] = ev["nuevo"] or [""]
+                    if ev.get("fecha_incierta"):
+                        art.advertencias.append(f"Entrada en vigencia diferida no computable: {ev['texto'][:110]}")
+                    notas.append(ev["texto"])
         version.texto = materializar(actuales)
 
         nuevas = [v for v in nuevas if v.texto.strip()]

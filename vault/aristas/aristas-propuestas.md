@@ -70,6 +70,42 @@ aristas:
   alcance: inter_norma
   ancla_texto: a efectuar el pago anticipado o prepago de los saldos, en forma total
     o parcial
+- id: arista/ds-115-2025-pcm-reglamenta-ley-31814
+  origen_id: pe/ds/115-2025-pcm
+  destino_id: pe/ley/31814
+  tipo: REGLAMENTA
+  nivel_confianza: verificado_humano
+  justificacion: El DS Nº 115-2025-PCM aprueba el Reglamento de la Ley Nº 31814,
+    en cumplimiento de la Única Disposición Complementaria Final de dicha ley.
+  alcance: inter_norma
+- id: arista/ds-157-2021-pcm-reglamenta-du-006-2020
+  origen_id: pe/ds/157-2021-pcm
+  destino_id: pe/du/006-2020
+  tipo: REGLAMENTA
+  nivel_confianza: verificado_humano
+  justificacion: El DS Nº 157-2021-PCM aprueba el Reglamento del Decreto de Urgencia
+    Nº 006-2020, que crea el Sistema Nacional de Transformación Digital.
+  alcance: inter_norma
+- id: arista/ley-32587-modifica-dl-1256
+  origen_id: pe/ley/32587
+  destino_id: pe/dl/1256
+  tipo: MODIFICA
+  nivel_confianza: verificado_humano
+  justificacion: El artículo 1 de la Ley Nº 32587 modifica los artículos 6 (numeral
+    6.1), 8 (epígrafe y numerales 8.1 y 8.4), 9, 21 (numeral 21.4), 32 (numeral
+    32.2) y la Segunda Disposición Complementaria Final y Transitoria del DL Nº
+    1256, con regla transitoria para procedimientos en trámite sin pronunciamiento
+    definitivo.
+  alcance: inter_norma
+- id: arista/ley-32587-modifica-dl-1044
+  origen_id: pe/ley/32587
+  destino_id: pe/dl/1044
+  tipo: MODIFICA
+  nivel_confianza: verificado_humano
+  justificacion: El artículo 2 de la Ley Nº 32587 incorpora el numeral 14.4 al
+    artículo 14 del Decreto Legislativo Nº 1044 (Ley de Represión de la Competencia
+    Desleal), regulando denuncias informativas sobre actos de violación de normas.
+  alcance: inter_norma
 ---
 
 # Aristas promovidas desde propuestas de agentes

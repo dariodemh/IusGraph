@@ -142,6 +142,26 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-ley-27649", norma_id="pe/ley/27649", spij="H820168", vig="2002-01-24", materias=["materia/mercado-valores"]),
     dict(folder="pe-dl-1061", norma_id="pe/dl/1061", spij="H967703", vig="2008-06-29", materias=["materia/mercado-valores"]),
     dict(folder="pe-dl-1205", norma_id="pe/dl/1205", spij="H1136860", vig="2015-09-24", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"]),
+    # --- v0.9.2: Inteligencia Artificial, Transformación Digital, LOPE, Producción Legislativa y Barreras Burocráticas (PR #77)
+    dict(folder="pe-ley-31814", norma_id="pe/ley/31814", spij="H1353263", vig="2023-07-06", materias=["materia/administrativo", "materia/transformacion-digital"]),
+    dict(
+        folder="pe-ds-115-2025-pcm",
+        norma_id="pe/ds/115-2025-pcm",
+        spij="H1415608",
+        vig="2026-01-20",
+        materias=["materia/administrativo", "materia/transformacion-digital"],
+        vigencia_por_articulo={
+            "dcf-1": ("2025-09-10", "Única DCF del DS 115-2025-PCM: entra en vigencia al día siguiente de su publicación (09-09-2025)."),
+            "dcf-2": ("2025-09-10", "Única DCF del DS 115-2025-PCM: entra en vigencia al día siguiente de su publicación (09-09-2025)."),
+            "dcf-4": ("2025-09-10", "Única DCF del DS 115-2025-PCM: entra en vigencia al día siguiente de su publicación (09-09-2025)."),
+            "dcf-5": ("2025-09-10", "Única DCF del DS 115-2025-PCM: entra en vigencia al día siguiente de su publicación (09-09-2025)."),
+        },
+    ),
+    dict(folder="pe-du-006-2020", norma_id="pe/du/006-2020", spij="H1252587", vig="2020-01-10", materias=["materia/administrativo", "materia/transformacion-digital"]),
+    dict(folder="pe-ds-157-2021-pcm", norma_id="pe/ds/157-2021-pcm", spij="H1292991", vig="2021-09-26", materias=["materia/administrativo", "materia/transformacion-digital"]),
+    dict(folder="pe-ley-29158", norma_id="pe/ley/29158", spij="H955918", vig="2007-12-21", materias=["materia/administrativo", "materia/constitucional"]),
+    dict(folder="pe-ds-007-2022-jus", norma_id="pe/ds/007-2022-jus", spij="H1327260", vig="2022-10-07", materias=["materia/administrativo", "materia/constitucional"]),
+    dict(folder="pe-ley-32587", norma_id="pe/ley/32587", spij="H1438510", vig="2026-05-09", materias=["materia/libre-competencia/barreras-burocraticas", "materia/libre-competencia", "materia/administrativo", "materia/competencia-desleal"]),
 ]
 
 EXT_DIR = ROOT / "corpus_full" / "_ext_cache"
@@ -373,8 +393,15 @@ def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[
     registro = VERSIONES.setdefault(norma_id, {})
     fuentes: dict[str, list[str]] = {}
     n = 0
+    vig_por_art = cfg.get("vigencia_por_articulo") or {}
     for art in arts:
-        versiones = _normalizar_versiones(list(art.versiones), vig, cerrar)
+        override = vig_por_art.get(art.slug)
+        vig_art = date.fromisoformat(override[0]) if override else vig
+        vs_in = list(art.versiones)
+        if override and vs_in and vs_in[0].desde == vig:
+            vs_in[0].desde = vig_art
+            vs_in[0].nota_vigencia = override[1]
+        versiones = _normalizar_versiones(vs_in, vig_art, cerrar)
         if not versiones:
             continue
         if art.slug in curados:

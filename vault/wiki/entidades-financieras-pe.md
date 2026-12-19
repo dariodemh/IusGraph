@@ -40,7 +40,7 @@ dependencias:
 - pe/ley/26702/art/16@2022-03-20
 - pe/ley/26702/art/18@1996-12-10
 - pe/ley/26702/art/19@2013-01-18
-- pe/ley/26702/art/20@1996-12-10
+- pe/ley/26702/art/20@2008-06-28
 - pe/ley/26702/art/22@2008-06-28
 - pe/ley/26702/art/21@2022-03-20
 - pe/ley/26702/art/23@1996-12-10
@@ -71,17 +71,17 @@ dependencias_hash:
 - target_id: pe/ley/26702/art/284@2008-12-01
   hash: sha256:77be9e29930bacea317ceae21128615c2c3aa2b6e851a9cb86e8f193a188ee53
 - target_id: pe/ley/26702/art/16@2022-03-20
-  hash: sha256:20c44833adfbb21e8526d9fc640362c3f284ca249d18e5c608914a1eb52e24d5
+  hash: sha256:0794f62a8cc95fc6dbcde39c805f08757225992cc92429338dcfe984eba3f325
 - target_id: pe/ley/26702/art/18@1996-12-10
   hash: sha256:b47f04ac190cb28ab195cbee8dfc131fa3e944f88c34598f6a660e50e35f7d4a
 - target_id: pe/ley/26702/art/19@2013-01-18
-  hash: sha256:f6f68f22474cb48672469a86c0bb6530af19910f0bcfb36585823ed7088e136d
-- target_id: pe/ley/26702/art/20@1996-12-10
+  hash: sha256:d9f0de8e3ca126882a837ced0a0b24354a3c3a746c3dfd53db1e542939e022bd
+- target_id: pe/ley/26702/art/20@2008-06-28
   hash: sha256:aaeffc672a2c3508d3a188d6a9851eb8ccbfe8c9540969ce8159f998c8c461bb
 - target_id: pe/ley/26702/art/22@2008-06-28
   hash: sha256:8181fcfde5aaa5e9e94db6beb23c9469664787822afe3d065f270853dcd5d9fc
 - target_id: pe/ley/26702/art/21@2022-03-20
-  hash: sha256:e936eceab93e82272260e7f21b580fe280991ad20c00496ef02c9cbb49aa35da
+  hash: sha256:29efb72b6cfb4acd1ae20718471555436686054976addd9b45517c84f7a6744b
 - target_id: pe/ley/26702/art/23@1996-12-10
   hash: sha256:4d4a86c000bed42a0bd04aab246fe8d818e18520027728305ca857fbd05e43bf
 - target_id: pe/ley/26702/art/24@1996-12-10
@@ -121,7 +121,7 @@ El acceso al mercado de intermediación y crédito exige autorización previa en
 
 Constituida necesariamente como **Sociedad Anónima** (`pe/ley/26702/art/12@1996-12-10`), está facultada para captar depósitos del público y ejecutar las operaciones múltiples del artículo 284 (`pe/ley/26702/art/284@2008-12-01`). Requiere un capital social mínimo en efectivo de **S/ 16,968,800** para el trimestre octubre–diciembre 2026 (base de S/ 7,500,000 en `pe/ley/26702/art/16@2022-03-20`, actualizada trimestralmente por IPM según `pe/ley/26702/art/18@1996-12-10` y Circular SBS Nº G-234-2026).
 
-- **Idoneidad y solvencia:** Organizadores, accionistas, beneficiarios finales, directores y principales funcionarios deben acreditar idoneidad moral, idoneidad técnica y solvencia económica, libres de impedimentos (`pe/ley/26702/art/19@2013-01-18`, `pe/ley/26702/art/20@1996-12-10`, `pe/ley/26702/art/22@2008-06-28`).
+- **Idoneidad y solvencia:** Organizadores, accionistas, beneficiarios finales, directores y principales funcionarios deben acreditar idoneidad moral, idoneidad técnica y solvencia económica, libres de impedimentos (`pe/ley/26702/art/19@2013-01-18`, `pe/ley/26702/art/20@2008-06-28`, `pe/ley/26702/art/22@2008-06-28`).
 - **Etapa 1 — Autorización de Organización (Res. SBS Nº 00211-2021, mod. Res. SBS Nº 02133-2026):**
   1. Expediente con minuta, fichas de organizadores y beneficiarios finales, estudio de factibilidad, **garantía dineraria del 5% del capital mínimo (S/ 848,440)** (`pe/ley/26702/art/21@2022-03-20`) y sustento de origen de fondos.
   2. Precalificación de hasta **15 días calendario**, avisos públicos en *El Peruano* y portal SBS, y evaluación integral con opinión previa del BCRP en hasta **120 días calendario** (Modalidad Estándar) o **70 días** (Modalidad Especial para conglomerados supervisados).
@@ -170,7 +170,7 @@ Comparativa vigente al trimestre octubre–diciembre 2026 (incluyendo el régime
 - [[normas/pe-ley-26702/full-art-18--1996-12-10|Art. 18 — Actualizacion de los limites]] · `pe/ley/26702/art/18@1996-12-10` · vigente desde 1996-12-10
 - [[normas/pe-ley-26702/full-art-19--2013-01-18|Art. 19 — Organizadores de empresas]] · `pe/ley/26702/art/19@2013-01-18` · vigente desde 2013-01-18
 - [[normas/pe-ley-26702/art-001|Art. 1 — Alcances de la Ley General del Sistema Financiero]] · `pe/ley/26702/art/1@1996-12-10` · vigente desde 1996-12-10
-- [[normas/pe-ley-26702/full-art-20--1996-12-10|Art. 20 — Impedimentos para ser organizador]] · `pe/ley/26702/art/20@1996-12-10` · vigente desde 1996-12-10
+- [[normas/pe-ley-26702/full-art-20--1996-12-10|Art. 20 — Impedimentos para ser organizador]] · `pe/ley/26702/art/20@2008-06-28` · vigente desde 1996-12-10
 - [[normas/pe-ley-26702/full-art-21--2022-03-20|Art. 21 — Solicitud de organizacion]] · `pe/ley/26702/art/21@2022-03-20` · vigente desde 2022-03-20
 - [[normas/pe-ley-26702/full-art-22--2008-06-28|Art. 22 — Requisitos para ser organizador]] · `pe/ley/26702/art/22@2008-06-28` · vigente desde 2008-06-28
 - [[normas/pe-ley-26702/full-art-23--1996-12-10|Art. 23 — Certificado de autorizacion de organizacion]] · `pe/ley/26702/art/23@1996-12-10` · vigente desde 1996-12-10
@@ -199,7 +199,7 @@ Comparativa vigente al trimestre octubre–diciembre 2026 (incluyendo el régime
 | 1996-12-10 | Versión del art. 16 (SUSTITUIDO), vigente hasta 2022-03-19 | `pe/ley/26702/art/16@1996-12-10` |
 | 1996-12-10 | Versión del art. 18 (VIGENTE) | `pe/ley/26702/art/18@1996-12-10` |
 | 1996-12-10 | Versión del art. 19 (SUSTITUIDO), vigente hasta 2013-01-17 | `pe/ley/26702/art/19@1996-12-10` |
-| 1996-12-10 | Versión del art. 20 (VIGENTE) | `pe/ley/26702/art/20@1996-12-10` |
+| 1996-12-10 | Versión del art. 20 (VIGENTE) | `pe/ley/26702/art/20@2008-06-28` |
 | 1996-12-10 | Versión del art. 21 (SUSTITUIDO), vigente hasta 2022-03-19 | `pe/ley/26702/art/21@1996-12-10` |
 | 1996-12-10 | Versión del art. 22 (SUSTITUIDO), vigente hasta 2008-06-27 | `pe/ley/26702/art/22@1996-12-10` |
 | 1996-12-10 | Versión del art. 23 (VIGENTE) | `pe/ley/26702/art/23@1996-12-10` |

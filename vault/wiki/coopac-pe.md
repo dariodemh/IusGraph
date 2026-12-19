@@ -30,7 +30,7 @@ dependencias:
 - pe/ley/26702/art/289@1996-12-10
 - pe/res-sbs/0480-2019/art/1@2019-02-08
 - pe/res-sbs/0480-2019/art/5@2019-02-08
-- pe/ley/26702/art/20@1996-12-10
+- pe/ley/26702/art/20@2008-06-28
 - pe/res-sbs/0480-2019/art/4@2020-04-16
 - pe/res-sbs/0480-2019/art/3@2019-02-08
 - pe/ley/26702
@@ -40,14 +40,14 @@ dependencias:
 - antinomia/secreto-bancario-const-vs-reporte-uif-ley-26702
 dependencias_hash:
 - target_id: pe/ley/26702/art/df-24@2019-01-01
-  hash: sha256:764cb61cee5c47251e31f3945176658e8770aebe09f0f249f27c062e9c8f4f4a
+  hash: sha256:a2a7f4a8f9cdc832459c1609b071201d2cf84f96d67c4799730f3b2ac8c4f04e
 - target_id: pe/ley/26702/art/289@1996-12-10
   hash: sha256:8a9dbf7ff97d88789f6028432b13d035edd8016165620fdca04e5b1b5c7acc56
 - target_id: pe/res-sbs/0480-2019/art/1@2019-02-08
   hash: sha256:dfde40fa50b2edb65d546d012845c989db67134901f326c0572cd10a24d92b90
 - target_id: pe/res-sbs/0480-2019/art/5@2019-02-08
   hash: sha256:7e729a0826c24615daf11d8b58194159bd89e7e684d6a5f307f30eae4ba2ac68
-- target_id: pe/ley/26702/art/20@1996-12-10
+- target_id: pe/ley/26702/art/20@2008-06-28
   hash: sha256:aaeffc672a2c3508d3a188d6a9851eb8ccbfe8c9540969ce8159f998c8c461bb
 - target_id: pe/res-sbs/0480-2019/art/4@2020-04-16
   hash: sha256:2d75c8be823a891b60f5670c92cbec3c3ee27d3d070a0c39629eebc8d9a3d437
@@ -76,7 +76,7 @@ El ordenamiento distingue estrictamente entre la **COOPAC ordinaria (no autoriza
 <!-- iusgraph:section id="constitucion-y-registro-coopac" titulo="Secuencia obligatoria de constitución y Registro Nacional COOPAC" managed="true" origen="llm" hash="sha256:a9f71a1996cf197a7feace8d" -->
 ## Secuencia obligatoria de constitución y Registro Nacional COOPAC
 
-1. **Asamblea General de Fundación:** Acuerdo de constitución, proyecto de estatuto, suscripción inicial y elección de órganos de gobierno y control (Consejo de Administración, Consejo de Vigilancia, Comité Electoral, Comité de Educación y gerente general — `pe/res-sbs/0480-2019/art/5@2019-02-08`), libres de los impedimentos del artículo 20 de la Ley Nº 26702 (`pe/ley/26702/art/20@1996-12-10`) y sin incompatibilidades de parentesco.
+1. **Asamblea General de Fundación:** Acuerdo de constitución, proyecto de estatuto, suscripción inicial y elección de órganos de gobierno y control (Consejo de Administración, Consejo de Vigilancia, Comité Electoral, Comité de Educación y gerente general — `pe/res-sbs/0480-2019/art/5@2019-02-08`), libres de los impedimentos del artículo 20 de la Ley Nº 26702 (`pe/ley/26702/art/20@2008-06-28`) y sin incompatibilidades de parentesco.
 2. **Aprobación previa de legalidad del estatuto por la SBS (`pe/res-sbs/0480-2019/art/4@2020-04-16`):** Requisito previo indispensable antes de inscribir en SUNARP (plazo de 30 días hábiles, silencio administrativo positivo).
 3. **Escritura pública, SUNARP y RUC:** Elevación a escritura pública, inscripción en el Libro de Cooperativas de SUNARP y obtención de RUC.
 4. **Inscripción en el Registro Nacional COOPAC (`pe/res-sbs/0480-2019/art/3@2019-02-08`, `pe/ley/26702/art/df-24@2019-01-01`):** Dentro de los **20 días hábiles** de inscrita en SUNARP. Está prohibido operar o captar depósitos antes de obtener el registro (bajo clausura inmediata con el Ministerio Público y denuncia penal). Incluye expediente completo, verificación *in situ* y resolución en **30 días hábiles**.
@@ -97,7 +97,7 @@ Si una cooperativa pretende captar depósitos de terceros no socios (`pe/ley/267
 ## Marco normativo vigente
 
 ### Ley General del Sistema Financiero y del Sistema de Seguros y Orgánica de la Superintendencia de Banca y Seguros (`pe/ley/26702`)
-- [[normas/pe-ley-26702/full-art-20--1996-12-10|Art. 20 — Impedimentos para ser organizador]] · `pe/ley/26702/art/20@1996-12-10` · vigente desde 1996-12-10
+- [[normas/pe-ley-26702/full-art-20--1996-12-10|Art. 20 — Impedimentos para ser organizador]] · `pe/ley/26702/art/20@2008-06-28` · vigente desde 1996-12-10
 - [[normas/pe-ley-26702/full-art-289--1996-12-10|Art. 289 — Cooperativas de ahorro y credito autorizadas a captar recursos del publico]] · `pe/ley/26702/art/289@1996-12-10` · vigente desde 1996-12-10
 - [[normas/pe-ley-26702/full-art-df-24--2019-01-01|Art. Vigésimo cuarta Disposición Final — Vigésimo cuarta Disposición Final]] · `pe/ley/26702/art/df-24@2019-01-01` · vigente desde 2019-01-01
 
@@ -113,7 +113,7 @@ Si una cooperativa pretende captar depósitos de terceros no socios (`pe/ley/267
 
 | Fecha | Hito | ID |
 |---|---|---|
-| 1996-12-10 | Versión del art. 20 (VIGENTE) | `pe/ley/26702/art/20@1996-12-10` |
+| 1996-12-10 | Versión del art. 20 (VIGENTE) | `pe/ley/26702/art/20@2008-06-28` |
 | 1996-12-10 | Versión del art. 289 (VIGENTE) | `pe/ley/26702/art/289@1996-12-10` |
 | 1996-12-10 | Versión del art. Vigésimo cuarta Disposición Final (SUSTITUIDO), vigente hasta 2018-12-31 | `pe/ley/26702/art/df-24@1996-12-10` |
 | 2019-01-01 | Versión del art. Vigésimo cuarta Disposición Final (VIGENTE) | `pe/ley/26702/art/df-24@2019-01-01` |

@@ -76,7 +76,7 @@ dependencias_hash:
 - target_id: pe/res-smv/045-2021-smv-02/art/30@2021-05-21
   hash: sha256:d8c13d69a5c7afc61c9ec7b1197d28eb0ff721188eae8fc4583b761c9bc08558
 - target_id: pe/res-smv/045-2021-smv-02/art/31@2025-11-15
-  hash: sha256:77ad371f0eda9f406913840f0609a58838bb2b355bbb485bc4541621ce9e56bd
+  hash: sha256:feeeaffc04cedf3b90bef3787a23d0b62e7bd8b80c93eefc8bbd32042e8f5303
 - target_id: pe/res-smv/045-2021-smv-02/art/25@2025-11-15
   hash: sha256:36b58dfb3f24f9acf91ccdbed9c0c356f1265116d59e209833ab2ef935962942
 - target_id: pe/res-smv/045-2021-smv-02/art/35@2025-11-15
