@@ -36,6 +36,24 @@ def test_dry_run_no_copia(tmp_path):
     assert res.copiados == ["normas/a/norma.md"] and not (tmp_path / "full/normas").exists()
 
 
+def test_conserva_campos_derivados_y_dry_run_no_los_anuncia(tmp_path):
+    base = "---\nentity_type: articulo\nid: pe/ley/1/art/1@2020-01-01\n"
+    _w(tmp_path / "vault/normas/a/art-1.md", base + "---\n\nTexto.\n")
+    completo = tmp_path / "full/normas/a/art-1.md"
+    _w(completo, base + "orden_documento: 1\n---\n\nTexto.\n")
+
+    seco = sincronizar_nucleo(tmp_path / "vault", tmp_path / "full", aplicar=False)
+    real = sincronizar_nucleo(tmp_path / "vault", tmp_path / "full")
+
+    assert seco.actualizados == real.actualizados == []
+    assert "orden_documento: 1" in completo.read_text(encoding="utf-8")
+
+    _w(tmp_path / "vault/normas/a/art-1.md", base + "---\n\nTexto corregido.\n")
+    assert sincronizar_nucleo(tmp_path / "vault", tmp_path / "full").actualizados == ["normas/a/art-1.md"]
+    final = completo.read_text(encoding="utf-8")
+    assert "Texto corregido." in final and "orden_documento: 1" in final
+
+
 def test_bloquea_publicar_un_dataset_mas_chico():
     publicado = {"articulos": 6888, "normas": 49, "aristas": 3197}
     assert comparar_conteos({"articulos": 89, "normas": 49, "aristas": 3197}, publicado) == [

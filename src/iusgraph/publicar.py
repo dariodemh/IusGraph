@@ -33,40 +33,32 @@ def _igual_sin_cr(a: Path, b: Path) -> bool:
 _CAMPOS_DERIVADOS_ARTICULO = ("ruta_estructural", "orden_documento")
 
 
-def _copiar_preservando_estructura(origen: Path, destino: Path) -> bool:
-    """Copia `origen` a `destino` preservando campos estructurales derivados si el origen no los declara.
+def _contenido_fusionado(origen: Path, destino: Path) -> str | None:
+    """Texto que debe quedar en `destino` al llevarle `origen`, o None si no cambiaría nada.
 
-    Devuelve True si el destino cambió realmente, False si solo difería en esos campos derivados.
+    En artículos, conserva los campos estructurales derivados (`ruta_estructural`, `orden_documento`) que el
+    destino ya tiene y el origen no declara, para no perder datos al sincronizar.
     """
     import yaml
 
     src_raw = origen.read_text(encoding="utf-8")
-    if not destino.exists() or not src_raw.startswith("---"):
-        destino.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(origen, destino)
-        return True
+    if not destino.exists():
+        return src_raw
     dst_raw = destino.read_text(encoding="utf-8")
-    if not dst_raw.startswith("---"):
-        shutil.copyfile(origen, destino)
-        return True
     sp, dp = src_raw.split("---", 2), dst_raw.split("---", 2)
-    if len(sp) < 3 or len(dp) < 3:
-        shutil.copyfile(origen, destino)
-        return True
+    if not src_raw.startswith("---") or not dst_raw.startswith("---") or len(sp) < 3 or len(dp) < 3:
+        return src_raw
     sfm, dfm = yaml.safe_load(sp[1]) or {}, yaml.safe_load(dp[1]) or {}
     if sfm.get("entity_type") != "articulo":
-        shutil.copyfile(origen, destino)
-        return True
+        return src_raw
     heredados = {k: dfm[k] for k in _CAMPOS_DERIVADOS_ARTICULO if k in dfm and k not in sfm}
     if not heredados:
-        shutil.copyfile(origen, destino)
-        return True
+        return src_raw
     sfm_merged = {**sfm, **heredados}
     if sfm_merged == dfm and sp[2].replace("\r\n", "\n") == dp[2].replace("\r\n", "\n"):
-        return False
+        return None
     fm_txt = yaml.safe_dump(sfm_merged, sort_keys=False, allow_unicode=True).strip()
-    destino.write_text(f"---\n{fm_txt}\n---{sp[2]}", encoding="utf-8")
-    return True
+    return f"---\n{fm_txt}\n---{sp[2]}"
 
 
 def sincronizar_nucleo(nucleo: Path, completo: Path, *, aplicar: bool = True) -> Sincronizacion:
@@ -86,11 +78,13 @@ def sincronizar_nucleo(nucleo: Path, completo: Path, *, aplicar: bool = True) ->
             res.normas_distintas.append(rel.as_posix())
             continue
         else:
+            # Se evalúa igual en --dry-run, para no anunciar como cambio lo que solo difiere en campos derivados.
+            contenido = _contenido_fusionado(origen, destino)
+            if contenido is None:
+                continue
+            res.actualizados.append(rel.as_posix())
             if aplicar:
-                if _copiar_preservando_estructura(origen, destino):
-                    res.actualizados.append(rel.as_posix())
-            else:
-                res.actualizados.append(rel.as_posix())
+                destino.write_text(contenido, encoding="utf-8", newline="")
     return res
 
 
