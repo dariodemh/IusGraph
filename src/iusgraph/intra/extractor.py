@@ -25,6 +25,7 @@ from .gramatica import (
     BLOQUE_CITADO_RE,
     CITA_NORMA_CO_RE,
     CITA_NORMA_LAXA_RE,
+    COLETILLA_POST_RE,
     CONTENEDOR_CONST_RE,
     CONTENEDOR_EXTERNO_RE,
     CONTENEDOR_GENERICO_RE,
@@ -35,11 +36,14 @@ from .gramatica import (
     DELIMITA_AMBITO_RE,
     DISPOSICION_RE,
     ESTRUCTURA_RE,
+    FIN_ALIAS_GENERICO_RE,
     INTRO_BLOQUE_RE,
     LEXICON,
     LEXICON_DEBIL,
     NUMERAL_DECIMAL_RE,
+    REGLAMENTO_DE_RE,
     SUBDIV_POST_RE,
+    TUO_DE_RE,
     Gramatica,
     expandir_lista,
     gramatica_para,
@@ -47,8 +51,9 @@ from .gramatica import (
     regex_fragmentos_previos,
     slug_disposicion,
 )
+from .normas_ref import ResolutorNormas
 
-PARSER_VERSION = "intra-0.1.0"
+PARSER_VERSION = "intra-0.2.0"
 DISTANCIA_MAX_MARCADOR = 90  # caracteres entre el fin del marcador léxico y la referencia
 
 CONSTITUCIONES = {"pe": "pe/const/1993", "co": "co/const/1991"}
@@ -175,49 +180,183 @@ def _dentro(pos: int, spans: list[tuple[int, int]]) -> bool:
     return any(a <= pos < b for a, b in spans)
 
 
+_SIGUE_ENUMERACION_RE = re.compile(r"^\s*[°º]?\s*(?:\.\d+)*\s*(?:,|\by\b|\be\b)", re.IGNORECASE)
+_FIN_ORACION_RE = re.compile(r"(?<!\d)[.;:](?:\s|$)|\n")
+_CONTENEDOR_EN_ENUM_RE = re.compile(
+    r"\b(?:del?|de\s+la|de\s+los|de\s+las)\s+(?=(?:la\s+|el\s+)?(?:Ley|Decreto|C[óo]digo|Reglamento|Resoluci[óo]n|"
+    r"Constituci[óo]n|TUO|Texto|Estatuto|presente|mism[oa]|(?-i:[A-ZÁÉÍÓÚÑ]{2,})\b))",
+    re.IGNORECASE,
+)
+_TOKENS_ENUM = {
+    "el", "los", "la", "las", "y", "e", "o", "del", "de", "articulo", "articulos", "parrafo", "parrafos", "numeral",
+    "numerales", "inciso", "incisos", "literal", "literales", "primer", "primero", "primera", "segundo", "segunda",
+    "tercer", "tercero", "tercera", "ultimo", "ultima", "penultimo", "penultima", "final", "finales", "bis", "ter",
+    "cuarto", "cuarta", "quinto", "quinta", "sexto", "sexta", "septimo", "septima", "octavo", "octava", "noveno",
+    "novena", "decimo", "decima", "unica", "unico", "disposicion", "disposiciones", "complementaria", "complementarias",
+    "transitoria", "transitorias", "modificatoria", "modificatorias", "derogatoria", "derogatorias", "encabezado",
+    "punto", "puntos", "sub", "subnumeral", "subnumerales", "acapite", "acapites",
+}
+
+
+def _contenedor_diferido(
+    texto: str, pos: int, norma_origen: str, jurisdiccion: str, alias: dict[str, str],
+    resolutor: ResolutorNormas | None, fecha: str | None,
+) -> tuple[str | None, str | None, bool, list[str]] | None:
+    """En una enumeración ("el artículo 97, el artículo 255 y los artículos 262-C y 262-I de la Ley General de
+    Sociedades") la norma contenedora aparece al final: la busca, siempre que lo intermedio sea solo enumeración."""
+    seg = texto[pos : pos + 400]
+    fin = _FIN_ORACION_RE.search(seg)
+    seg = seg[: fin.start()] if fin else seg
+    for c in _CONTENEDOR_EN_ENUM_RE.finditer(seg):
+        intermedio = normalizar_termino(seg[: c.start()])
+        tokens = re.findall(r"[a-z]+|\d[\w.\-]*|[ivxlc]+", intermedio)
+        if all(t in _TOKENS_ENUM or re.fullmatch(r"\d[\w.\-]*|[ivxlc]+|[a-z]", t) for t in tokens):
+            r = _contenedor(" " + seg[c.start():], norma_origen, jurisdiccion, alias, resolutor, fecha)
+            return r
+        return None  # el primer "de …" ya no es enumeración: no adivinar
+    return None
+
+
+def _alias_prefijo(resto: str, alias: dict[str, str]) -> str | None:
+    """Alias definido por la propia norma con el que empieza `resto` ("Ley General", "LMV", "Reglamento de la Ley UIF"),
+    el más largo, y solo si termina ahí ("la Ley General de Sociedades" NO es el alias "Ley General")."""
+    if not alias:
+        return None
+    t = normalizar_termino(resto)
+    mejor: tuple[int, str] | None = None
+    for clave, nid in alias.items():
+        if t.startswith(clave) and FIN_ALIAS_GENERICO_RE.match(t[len(clave):]):
+            if mejor is None or len(clave) > mejor[0]:
+                mejor = (len(clave), nid)
+    return mejor[1] if mejor else None
+
+
 def _contenedor(
-    trailing: str, norma_origen: str, jurisdiccion: str, alias: dict[str, str]
-) -> tuple[str | None, str | None, bool]:
-    """Devuelve (norma_destino, motivo_no_resuelta, es_titulo_preliminar)."""
+    trailing: str,
+    norma_origen: str,
+    jurisdiccion: str,
+    alias: dict[str, str],
+    resolutor: ResolutorNormas | None = None,
+    fecha: str | None = None,
+) -> tuple[str | None, str | None, bool, list[str]]:
+    """Devuelve (norma_destino, motivo_no_resuelta, es_titulo_preliminar, candidatos)."""
+    res = resolutor or ResolutorNormas()
+    trailing = re.sub(r"^\.\d+(?:\.\d+)*", "", trailing, count=1)
+    trailing = SUBDIV_POST_RE.sub("", trailing, count=1)
+    incorporacion = re.match(r"^\s*,?\s*(?:a\s+la|al|en\s+la|en\s+el)\s+(?P<resto>.{0,160})", trailing, re.IGNORECASE | re.DOTALL)
+    if incorporacion and jurisdiccion == "pe":
+        cm = CITA_NORMA_LAXA_RE.match(incorporacion.group("resto"))
+        if cm:
+            return res.id_para(cm.group("tipo"), cm.group("num")), None, False, []
+    trailing = COLETILLA_POST_RE.sub("", trailing, count=1)
     trailing = SUBDIV_POST_RE.sub("", trailing, count=1)
     if CONTENEDOR_PRESENTE_RE.match(trailing):
-        return norma_origen, None, False
+        return norma_origen, None, False, []
     tp = CONTENEDOR_TP_RE.match(trailing)
     if tp:
         # "artículo I del Título Preliminar de la Ley 27444" -> el TP es de OTRA norma
-        externo, motivo, _ = _contenedor(trailing[tp.end():], norma_origen, jurisdiccion, alias)
-        return externo, motivo, True
+        externo, motivo, _, cand = _contenedor(trailing[tp.end():], norma_origen, jurisdiccion, alias, res, fecha)
+        return externo, motivo, True, cand
     if CONTENEDOR_CONST_RE.match(trailing):
         const = CONSTITUCIONES.get(jurisdiccion)
-        return (const, None, False) if const else (None, "contenedor_indeterminado", False)
+        return (const, None, False, []) if const else (None, "contenedor_indeterminado", False, [])
     m = CONTENEDOR_EXTERNO_RE.match(trailing)
     if not m:
-        return norma_origen, None, False
+        return norma_origen, None, False, []
     resto = m.group("resto")
+    alias_nid = _alias_prefijo(resto, alias)
+    if alias_nid:
+        return alias_nid, None, False, []
     if jurisdiccion == "pe":
-        from ..spij_ingest import build_canonical_norm_id
-
+        tm = TUO_DE_RE.match(resto)
+        if tm:
+            tuo, base = res.tuo_de(tm.group("base"), fecha)
+            if tuo:
+                return tuo, None, False, []
+            return None, "tuo_no_ingestado", False, [base] if base else []
+        rm = REGLAMENTO_DE_RE.match(resto)
+        if rm:
+            reg, base = res.reglamento_de(rm.group("base"), fecha)
+            if reg:
+                return reg, None, False, []
+            if base:
+                return None, "reglamento_no_ingestado", False, [base]
         cm = CITA_NORMA_LAXA_RE.match(resto)
         if cm:
-            return build_canonical_norm_id(cm.group("tipo"), cm.group("num")), None, False
+            return res.id_para(cm.group("tipo"), cm.group("num")), None, False, []
+        por_nombre = res.por_nombre(resto)
+        if por_nombre:
+            return por_nombre, None, False, []
     elif jurisdiccion == "co":
         resto_norm = normalizar_termino(resto)
         for nombre_co, nid_co in ALIAS_NORMAS_CO.items():
             if resto_norm.startswith(nombre_co):
-                return nid_co, None, False
+                return nid_co, None, False, []
         cm_co = CITA_NORMA_CO_RE.match(resto)
         if cm_co:
             t_co = normalizar_termino(cm_co.group("tipo"))
             slug_t = "dl" if t_co == "decreto ley" else ("ley" if t_co.startswith("ley") else "decreto")
-            return f"co/{slug_t}/{int(cm_co.group('num'))}-{cm_co.group('anio')}", None, False
+            return f"co/{slug_t}/{int(cm_co.group('num'))}-{cm_co.group('anio')}", None, False, []
     gm = CONTENEDOR_GENERICO_RE.match(resto)
     sigla = re.match(r"^(?:la\s+|el\s+)?(?P<s>[A-ZÁÉÍÓÚÑ]{2,}(?:-[A-Z]+)?)\b", resto)
     clave = normalizar_termino(gm.group("nombre")) if gm else (normalizar_termino(sigla.group("s")) if sigla else None)
     if clave:
-        if clave in alias:
-            return alias[clave], None, False
-        return None, "contenedor_indeterminado", False
-    return norma_origen, None, False
+        tras = resto[(gm or sigla).end():]
+        # "la Ley" es alias del reglamento solo si va sola ("… de la Ley, …"); "la Ley General de X" es otra norma
+        if clave in alias and (sigla and not gm or FIN_ALIAS_GENERICO_RE.match(tras)):
+            return alias[clave], None, False, []
+        return None, "contenedor_indeterminado", False, []
+    return norma_origen, None, False, []
+
+
+_INICIO_CITA_RE = re.compile(
+    r"(?:Texto\s+[ÚU]nico\s+Ordenado|TUO|Reglamento|Ley|Decreto|C[óo]digo|Resoluci[óo]n|Constituci[óo]n)\b", re.IGNORECASE
+)
+
+
+def _parece_alias_de_norma(termino: str) -> bool:
+    t = termino.strip()
+    return bool(re.fullmatch(r"[A-ZÁÉÍÓÚÑ]{2,}(?:-[A-Z]+)?", t)) or bool(
+        re.match(r"(?i)(?:ley|reglamento|tuo|texto\s+[úu]nico|c[óo]digo|decreto|resoluci[óo]n|constituci[óo]n|estatuto)\b", t)
+    ) and len(t.split()) <= 6
+
+
+def _resolver_en_texto(texto: str, res: ResolutorNormas, ultima: bool) -> str | None:
+    """Norma que nombra `texto` ("Texto Único Ordenado de la Ley del Mercado de Valores, aprobado por …").
+    Para un alias "(en adelante, X)" la cita es la ÚLTIMA antes del paréntesis; para un glosario, la primera."""
+    inicios = [m.start() for m in _INICIO_CITA_RE.finditer(texto)]
+    if ultima:
+        inicios = list(reversed(inicios))
+    for i in inicios[:4]:
+        frag = texto[i:]
+        tm = TUO_DE_RE.match(frag)
+        if tm:
+            tuo, _ = res.tuo_de(tm.group("base"), None)
+            if tuo:
+                return tuo
+            continue
+        rm = REGLAMENTO_DE_RE.match(frag)
+        if rm:
+            reg, _ = res.reglamento_de(rm.group("base"), None)
+            if reg:
+                return reg
+        nid = res.por_cita(frag) or res.por_nombre(frag)
+        if nid:
+            return nid
+    return None
+
+
+def _snippet(texto: str, start: int, end: int) -> str:
+    """Contexto legible de la cita: sin cortar palabras ni números ("Ley 2780" en vez de "Ley 27806")."""
+    a = max(0, start - 70)
+    b = min(len(texto), end + 110)
+    if a > 0:
+        sp = texto.find(" ", a)
+        a = sp + 1 if 0 <= sp < start else a
+    if b < len(texto):
+        sp = texto.rfind(" ", end, b)
+        b = sp if sp > end else b
+    return normalizar_texto(texto[a:b])
 
 
 def _es_disposicion(art: dict[str, Any]) -> bool:
@@ -225,7 +364,10 @@ def _es_disposicion(art: dict[str, Any]) -> bool:
     return slug.startswith("dc") or "DISPOSICI" in str(art.get("titulo_articulo", "")).upper()
 
 
-def _lexer(texto: str, art: dict[str, Any], g: Gramatica, idx: IndiceArticulos, alias: dict[str, str]) -> list[Ref]:
+def _lexer(
+    texto: str, art: dict[str, Any], g: Gramatica, idx: IndiceArticulos, alias: dict[str, str],
+    resolutor: ResolutorNormas | None = None,
+) -> list[Ref]:
     norma_origen = art["norma_id"]
     jurisdiccion = g.jurisdiccion
     fecha = art.get("vigente_desde")
@@ -242,8 +384,8 @@ def _lexer(texto: str, art: dict[str, Any], g: Gramatica, idx: IndiceArticulos, 
         inicio_linea = texto.rfind("\n", 0, m.start()) + 1
         if inicio_linea == 0 and not texto[: m.start()].strip():
             continue  # encabezado del propio artículo ("Artículo 1 transitorio.- ..."), nunca una remisión
-        if not texto[inicio_linea : m.start()].strip() and re.match(r"\s*[°º]?\s*[.:]?\s*[-–—.]", texto[m.end() : m.end() + 6]):
-            continue  # encabezado "Artículo N.-" de otro artículo (artefacto de segmentación), no una remisión
+        if not re.sub(r"[›»«“”\"'>\s*_]", "", texto[inicio_linea : m.start()]) and re.match(r"\s*[°º]?\s*[.:]?\s*[-–—.]", texto[m.end() : m.end() + 6]):
+            continue  # encabezado "Artículo N.-" (también citado: '› “Artículo 97.- …' de una modificatoria), no una remisión
         previo = texto[max(0, m.start() - 160) : m.start()]
         fm = frag_re.search(previo)
         start = m.start() - (len(previo) - fm.start()) if fm else m.start()
@@ -252,7 +394,11 @@ def _lexer(texto: str, art: dict[str, Any], g: Gramatica, idx: IndiceArticulos, 
         if es_rango and slug_origen.startswith("aprob-"):
             continue  # el dispositivo aprobatorio describe cómo se divide la norma («Libro II: artículos 140 a 232»)
         trailing = texto[m.end() : m.end() + 200]
-        destino_norma, motivo, es_tp = _contenedor(trailing, norma_origen, jurisdiccion, alias)
+        destino_norma, motivo, es_tp, candidatos = _contenedor(trailing, norma_origen, jurisdiccion, alias, resolutor, fecha)
+        if destino_norma == norma_origen and not motivo and _SIGUE_ENUMERACION_RE.match(trailing):
+            diferido = _contenedor_diferido(texto, m.end(), norma_origen, jurisdiccion, alias, resolutor, fecha)
+            if diferido is not None:
+                destino_norma, motivo, es_tp, candidatos = diferido
         regla = "R-FRAG" if fragmento else ("R-RANGO" if es_rango else "R-ABS")
         if destino_norma and destino_norma != norma_origen:
             regla = "R-EXT"
@@ -270,7 +416,7 @@ def _lexer(texto: str, art: dict[str, Any], g: Gramatica, idx: IndiceArticulos, 
                 compuesto = "-".join([slugs[0]] + list(reversed(ids)))
                 if compuesto in idx.por_norma.get(destino_norma, {}):
                     slugs = [compuesto]
-        refs.append(Ref(start, m.end(), destino_norma, slugs, fragmento, regla, motivo))
+        refs.append(Ref(start, m.end(), destino_norma, slugs, fragmento, regla, motivo, candidatos=candidatos))
         ocupado.append((start, m.end()))
 
     # R-NUMDEC (PE): "numeral 248.4" sin "del artículo"
@@ -281,8 +427,8 @@ def _lexer(texto: str, art: dict[str, Any], g: Gramatica, idx: IndiceArticulos, 
             trailing = texto[m.end() : m.end() + 200]
             if re.match(r"^\s*(?:del?|de\s+la)\s+(?:art[íi]culo|presente\s+art[íi]culo)", trailing, re.I):
                 continue
-            destino_norma, motivo, _ = _contenedor(trailing, norma_origen, jurisdiccion, alias)
-            refs.append(Ref(m.start(), m.end(), destino_norma, [m.group("art")], f"numeral {m.group('art')}.{m.group('resto')}", "R-NUMDEC", motivo))
+            destino_norma, motivo, _, candidatos = _contenedor(trailing, norma_origen, jurisdiccion, alias, resolutor, fecha)
+            refs.append(Ref(m.start(), m.end(), destino_norma, [m.group("art")], f"numeral {m.group('art')}.{m.group('resto')}", "R-NUMDEC", motivo, candidatos=candidatos))
 
     # R-DEIX singular
     for m in DEIXIS_SINGULAR_RE.finditer(texto):
@@ -321,8 +467,8 @@ def _lexer(texto: str, art: dict[str, Any], g: Gramatica, idx: IndiceArticulos, 
         if _dentro(m.start(), citados):
             continue
         trailing = texto[m.end() : m.end() + 200]
-        destino_norma, motivo, _ = _contenedor(trailing, norma_origen, jurisdiccion, alias)
-        refs.append(Ref(m.start(), m.end(), destino_norma, [slug_disposicion(m.group("ord"), m.group("tipo"))], None, "R-DISP", motivo))
+        destino_norma, motivo, _, candidatos = _contenedor(trailing, norma_origen, jurisdiccion, alias, resolutor, fecha)
+        refs.append(Ref(m.start(), m.end(), destino_norma, [slug_disposicion(m.group("ord"), m.group("tipo"))], None, "R-DISP", motivo, candidatos=candidatos))
 
     return sorted(refs, key=lambda r: r.start)
 
@@ -357,9 +503,16 @@ def extraer_relaciones(
     normas_ids: Iterable[str] = (),
     aristas_manuales: Iterable[dict[str, Any]] = (),
     supresiones: Iterable[dict[str, Any]] = (),
+    normas: Iterable[dict[str, Any]] = (),
 ) -> dict[str, list[dict[str, Any]]]:
-    """Recorre todos los artículos y devuelve `aristas` derivadas, `no_resueltas` y `definiciones`."""
+    """Recorre todos los artículos y devuelve `aristas` derivadas, `no_resueltas` y `definiciones`.
+
+    `normas` (payloads completos) permite resolver citas por nombre, TUO y reglamento; `normas_ids` basta para lo demás.
+    """
+    normas = list(normas)
+    normas_ids = list(normas_ids) + [str(n["id"]) for n in normas if isinstance(n, dict) and n.get("id")]
     idx = IndiceArticulos(articulos, normas_ids)
+    resolutor = ResolutorNormas(normas, idx.normas)
     aristas_manuales = list(aristas_manuales)
     manuales = {(a.get("origen_id"), a.get("destino_id"), a.get("tipo")) for a in aristas_manuales}
     suprimidas = {s.get("id") for s in supresiones}
@@ -372,7 +525,21 @@ def extraer_relaciones(
     for a in aristas_manuales:
         if a.get("tipo") == "REGLAMENTA" and "/art/" not in str(a.get("origen_id")) and "/art/" not in str(a.get("destino_id")):
             alias_por_norma.setdefault(a["origen_id"], {}).setdefault("ley", a["destino_id"])
+    # Un reglamento llama "la Ley" a la ley que reglamenta, aunque no haya arista manual (título "Reglamento de la Ley Nº X").
+    for base, regs in resolutor._reglamento_de.items():
+        for reg in regs:
+            alias_por_norma.setdefault(reg, {}).setdefault("ley", base)
+    # "el presente Reglamento", "del Reglamento" dentro de un reglamento: la propia norma.
+    for n in resolutor.normas.values():
+        primera = normalizar_termino(str(n.get("titulo") or "")).split(" ", 1)[0]
+        if primera in ("reglamento", "norma", "normas", "directiva", "estatuto", "codigo"):
+            alias_por_norma.setdefault(str(n["id"]), {}).setdefault(primera, str(n["id"]))
     for d in definiciones:
+        contexto = d.pop("contexto_alias", "") or ""
+        if not d["alias_destino_id"] and contexto and _parece_alias_de_norma(d["termino"]):
+            destino = _resolver_en_texto(contexto, resolutor, d["regla_parser"] == "R-ALIAS")
+            if destino:
+                d["es_alias_normativo"], d["alias_destino_id"] = True, destino
         if d["es_alias_normativo"] and d["alias_destino_id"]:
             alias_por_norma.setdefault(d["norma_id"], {})[d["termino_normalizado"]] = d["alias_destino_id"]
 
@@ -388,8 +555,8 @@ def extraer_relaciones(
         linaje_origen = linaje_de(art) or aid
         fecha = art.get("vigente_desde")
 
-        for ref in _lexer(texto, art, g, idx, alias_por_norma.get(norma_origen, {})):
-            snippet = normalizar_texto(texto[max(0, ref.start - 60) : ref.end + 40])
+        for ref in _lexer(texto, art, g, idx, alias_por_norma.get(norma_origen, {}), resolutor):
+            snippet = _snippet(texto, ref.start, ref.end)
             if ref.motivo_no_resuelta or not ref.norma_id or (not ref.slugs and not ref.estructura):
                 rid = "ref/" + _h(aid, str(ref.start), ref.regla)
                 no_resueltas[rid] = {

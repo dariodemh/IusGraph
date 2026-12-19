@@ -106,7 +106,7 @@ DISPOSICION_RE = re.compile(
 # Subdivisiones que a veces siguen al número de artículo ("artículo 325 numeral 1 literal a) del Estatuto...")
 SUBDIV_POST_RE = re.compile(
     r"^\s*[°º]?(?:\s*,?\s*(?:numeral(?:es)?|incisos?|literal(?:es)?|par[áa]grafos?|p[áa]rrafos?)\s+"
-    r"[0-9a-zñ]{1,4}(?:\.[0-9]+)*\)?(?:\s*(?:,|y|e)\s*[0-9a-zñ]{1,4}(?:\.[0-9]+)*\)?)*)+",
+    r"[0-9a-zñ]{1,4}(?:\.[0-9]+)*\)?(?:\s*(?:,|y|e)\s*(?!(?:de|del|la|las|los|el|en|que|y|e)\b)[0-9a-zñ]{1,4}(?:\.[0-9]+)*\)?)*)+",
     re.IGNORECASE,
 )
 
@@ -122,8 +122,9 @@ CONTENEDOR_EXTERNO_RE = re.compile(r"^\s*[°º]?\s*,?\s*(?:del?|de\s+la|de\s+los
 # Cita de norma peruana con o sin "Nº" ("Ley Nº 27444", "Ley 27972", "Decreto Legislativo 1272")
 CITA_NORMA_LAXA_RE = re.compile(
     r"^(?:la\s+|el\s+)?(?P<tipo>Ley\s+Org[áa]nica|Ley|Decreto\s+Legislativo|Decreto\s+de\s+Urgencia|Decreto\s+Supremo|"
-    r"Decreto\s+Ley|Resoluci[óo]n\s+Suprema|Resoluci[óo]n\s+Ministerial|Resoluci[óo]n\s+SBS|Resoluci[óo]n\s+SMV)"
-    r"\s+(?:N[°º.o]?\s*|n[úu]m\.?\s*)?(?P<num>\d+(?:-\d+)*(?:-[A-Z]+)*)\b",
+    r"Decreto\s+Ley|Resoluci[óo]n\s+Suprema|Resoluci[óo]n\s+Ministerial|Resoluci[óo]n\s+SBS|Resoluci[óo]n\s+SMV|"
+    r"Resoluci[óo]n\s+Legislativa|Resoluci[óo]n\s+de\s+Superintendencia|D\.\s*Leg(?:islativo)?\.?|D\.\s*S\.|D\.\s*U\.|D\.\s*Ley)"
+    r"\s+(?:N(?:ro|[úu]m|o)?\s*\.?\s*[°º]?\s*\.?\s*|n[úu]m(?:ero)?\.?\s*)?(?P<num>\d+(?:-\d+)*(?:-[A-Z]+(?:/\d+(?:\.\d+)*)?)*)\b",
     re.IGNORECASE,
 )
 # Cita de norma colombiana ("Ley 964 de 2005", "Ley Estatutaria 1581 de 2012", "Decreto 2555 de 2010", "Decreto Ley 663 de 1993")
@@ -131,6 +132,20 @@ CITA_NORMA_CO_RE = re.compile(
     r"^(?:la\s+|el\s+)?(?P<tipo>Ley(?:\s+Estatutaria|\s+Org[áa]nica|\s+Marco)?|Decreto\s+Ley|Decreto(?:\s+Legislativo|\s+[ÚU]nico)?)"
     r"\s+(?:N[°º.o]?\s*)?(?P<num>\d+)\s+de\s+(?P<anio>\d{4})\b",
     re.IGNORECASE,
+)
+# "artículos 219 y siguientes de la Ley 27444": la coletilla no forma parte del contenedor.
+COLETILLA_POST_RE = re.compile(r"^\s*(?:,\s*)?(?:y\s+(?:siguientes|ss\.?)|et\s+seq\.?)", re.IGNORECASE)
+# "del Texto Único Ordenado de la Ley Nº 27806" / "del TUO del Decreto Legislativo 1034" / "del Reglamento de la Ley 29733"
+TUO_DE_RE = re.compile(
+    r"^(?:la\s+|el\s+)?(?:Texto\s+[ÚU]nico\s+Ordenado|T\.?\s*U\.?\s*O\.?)\s*,?\s*(?:del?|de\s+la)\s+(?P<base>.{3,160})",
+    re.IGNORECASE | re.DOTALL,
+)
+REGLAMENTO_DE_RE = re.compile(
+    r"^(?:la\s+|el\s+)?Reglamento\s+(?:General\s+)?(?:del?|de\s+la)\s+(?P<base>.{3,160})", re.IGNORECASE | re.DOTALL
+)
+# Tras un nombre genérico ("la Ley"), solo es alias si no sigue un nombre propio o número ("la Ley General de …").
+FIN_ALIAS_GENERICO_RE = re.compile(
+    r"^\s*(?:$|[,.;:)\]”\"»]|(?:y|o|e|que|se|en|para|sobre|con|cuando|a|al|no|ni|como|mediante|así)\b)", re.IGNORECASE
 )
 ALIAS_NORMAS_CO: dict[str, str] = {
     "estatuto organico del sistema financiero": "co/dl/663-1993",

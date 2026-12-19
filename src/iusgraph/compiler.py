@@ -263,7 +263,7 @@ def derivar_tablas(data: Any) -> dict[str, list[dict[str, Any]]]:
         ar.setdefault("derivada", False)
         ar.setdefault("estado", "activa")
         manuales.append(ar)
-    intra = extraer_relaciones(data.articulos, [n["id"] for n in data.normas], manuales, data.supresiones)
+    intra = extraer_relaciones(data.articulos, [n["id"] for n in data.normas], manuales, data.supresiones, normas=data.normas)
     ids_manuales = {a["id"] for a in manuales}
     aristas = manuales + [a for a in intra["aristas"] if a["id"] not in ids_manuales]
 

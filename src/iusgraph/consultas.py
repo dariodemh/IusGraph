@@ -66,9 +66,21 @@ def _obs(conn: sqlite3.Connection, ids: list[str], store: LocalStore | None) -> 
     return out
 
 
+def limpiar_sangria(texto: str) -> str:
+    """Quita sangrías heredadas del HTML de origen (no cambia palabras): '\n      13.2 …' -> '\n13.2 …'."""
+    t = re.sub(r"[ \t]+\n", "\n", texto or "")
+    t = re.sub(r"\n[ \t]+", "\n", t)
+    return re.sub(r"\n{3,}", "\n\n", t).strip()
+
+
 def _texto(art: dict[str, Any], max_chars: int) -> str:
     normativo, _ = separar_notas_editoriales(art.get("contenido_md") or "")
-    return normativo if len(normativo) <= max_chars else normativo[:max_chars] + " […]"
+    normativo = limpiar_sangria(normativo)
+    if len(normativo) <= max_chars:
+        return normativo
+    corte = normativo.rfind("\n", 0, max_chars)
+    corte = corte if corte > max_chars * 0.7 else max_chars
+    return normativo[:corte] + " […]"
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -475,22 +487,59 @@ def subgrafo_norma(
     min_confianza: str | None = None,
     articulos: list[str] | None = None,
     incluir_texto: bool = False,
+    incluir_historicas: bool = False,
+    max_chars_por_articulo: int | None = None,
 ) -> dict[str, Any]:
-    conn = _conn(db_path)
-    arts = [json.loads(r[0]) for r in conn.execute("SELECT payload_json FROM articulos WHERE norma_id = ? ORDER BY id", (norma_id,)).fetchall()]
-    if fecha:
-        arts = [a for a in arts if is_active_at_date(a.get("vigente_desde"), a.get("vigente_hasta"), fecha)]
-    if articulos:
-        from .consolidacion import slug_numero
+    """Subgrafo de una norma. Por defecto solo la versión que rige (hoy o en `fecha`), en el orden del documento.
 
-        quiere_raw = {str(x).strip().lower() for x in articulos if str(x).strip()}
-        quiere_slug = {slug_numero(str(x)) for x in articulos if str(x).strip()}
-        arts = [
-            a for a in arts
-            if str(a.get("id", "")).lower() in quiere_raw
-            or str(a.get("numero_articulo", "")).strip().lower() in quiere_raw
-            or slug_numero(str(a.get("numero_articulo", ""))) in quiere_slug
-        ]
+    Si se piden `articulos` concretos con texto, se entrega el texto COMPLETO de cada uno (hasta `max_chars_por_articulo`,
+    20 000 por defecto); sin lista, un extracto de 4 000. Lo que no se encuentre se informa en `no_encontrados`."""
+    conn = _conn(db_path)
+    todos = [json.loads(r[0]) for r in conn.execute("SELECT payload_json FROM articulos WHERE norma_id = ?", (norma_id,)).fetchall()]
+
+    def _orden(a: dict[str, Any]) -> tuple:
+        od = a.get("orden_documento")
+        return (0 if isinstance(od, int) else 1, od if isinstance(od, int) else 0, str(a.get("id")), str(a.get("vigente_desde") or ""))
+
+    todos.sort(key=_orden)
+    fecha_filtro = fecha or (None if incluir_historicas else date.today().isoformat())
+    arts = todos
+    if fecha_filtro:
+        arts = [a for a in arts if is_active_at_date(a.get("vigente_desde"), a.get("vigente_hasta"), fecha_filtro)]
+        if not fecha:
+            # Sin fecha explícita, "vigente" también excluye estados terminales con vigente_hasta abierto
+            arts = [a for a in arts if str(a.get("estado", "")).upper() not in {"DEROGADO", "SUSTITUIDO", "INCONSTITUCIONAL"}] or arts
+    no_encontrados: list[dict[str, Any]] = []
+    if articulos:
+        import fnmatch
+
+        from .mcp_server import slugs_candidatos
+
+        elegidos: list[dict[str, Any]] = []
+        for pedido in [str(x).strip() for x in articulos if str(x).strip()]:
+            limpio = re.sub(r"^(?:art[íi]culo|art\.?)\s*", "", pedido, flags=re.IGNORECASE).strip().rstrip(".").replace("°", "").replace("º", "")
+            pats = [c.replace("%", "*") for c in slugs_candidatos(limpio)]
+
+            def _coincide(a: dict[str, Any]) -> bool:
+                slug = str(a.get("id", "")).split("/art/", 1)[-1].split("@", 1)[0]
+                return (
+                    str(a.get("id", "")).lower() == pedido.lower()
+                    or str(a.get("numero_articulo", "")).strip().lower() in (pedido.lower(), limpio.lower())
+                    or any(fnmatch.fnmatchcase(slug, pt) for pt in pats)
+                )
+
+            hallados = [a for a in arts if _coincide(a)]
+            if not hallados:
+                otras = [a for a in todos if _coincide(a)]
+                no_encontrados.append({
+                    "pedido": pedido,
+                    "motivo": "sin_version_en_fecha" if otras else "no_esta_en_el_grafo",
+                    **({"versiones_disponibles": [{"id": a["id"], "vigente_desde": a.get("vigente_desde"), "vigente_hasta": a.get("vigente_hasta"), "estado": a.get("estado")} for a in otras]} if otras else {}),
+                })
+            for a in hallados:
+                if a not in elegidos:
+                    elegidos.append(a)
+        arts = sorted(elegidos, key=_orden)
     ids = {a["id"] for a in arts}
     sql = "SELECT id, origen_id, destino_id, tipo, subtipo, fuerza, nivel_confianza, ancla_en, ancla_texto, regla_parser, requiere_clasificacion, derivada FROM aristas WHERE alcance = 'intra_norma' AND estado = 'activa' AND origen_id LIKE ?"
     aristas = [dict(r) for r in conn.execute(sql, (f"{norma_id}/%",)).fetchall()]
@@ -505,17 +554,38 @@ def subgrafo_norma(
     except sqlite3.OperationalError:
         estructura, definiciones = [], []
     conn.close()
+    if ids and definiciones:
+        definiciones = [d for d in definiciones if d["articulo_id"] in ids] if articulos else definiciones
+    limite = max_chars_por_articulo or (20000 if articulos else 4000)
     art_out = []
+    truncados = []
     for a in arts:
         item = {k: a.get(k) for k in ("id", "numero_articulo", "titulo_articulo", "vigente_desde", "vigente_hasta", "estado", "linaje_id")}
         if incluir_texto:
-            item["texto"] = _texto(a, 4000)
+            item["texto"] = _texto(a, limite)
+            if item["texto"].endswith(" […]"):
+                item["texto_truncado"] = True
+                truncados.append(a["id"])
         art_out.append(item)
-    return {
+    out: dict[str, Any] = {
         "norma_id": norma_id,
+        "fecha_consulta": fecha or (None if incluir_historicas else "hoy (solo versiones vigentes)"),
+        "total_articulos": len(art_out),
         "articulos": art_out,
         "estructura": estructura,
         "aristas_intra": aristas,
         "definiciones": definiciones,
         "vacios": detectar_vacios(db_path, norma_id=norma_id, limite=20),
     }
+    if no_encontrados:
+        out["no_encontrados"] = no_encontrados
+    if truncados:
+        out["textos_truncados"] = {
+            "ids": truncados,
+            "como_leer_completo": "obtener_contexto_articulo(articulo_id=<id>, expandir='ninguno', max_chars=60000) o pide menos artículos por llamada / sube max_chars_por_articulo.",
+        }
+    if not incluir_historicas and not fecha:
+        hist = sum(1 for a in todos if a["id"] not in ids and (not articulos or a.get("linaje_id") in {x.get("linaje_id") for x in arts}))
+        if hist:
+            out["versiones_historicas_omitidas"] = hist
+    return out

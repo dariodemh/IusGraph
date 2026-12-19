@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from collections import deque
 from datetime import date
@@ -345,14 +346,122 @@ def _buscar_versiones_articulo(cur: sqlite3.Cursor, norma_id: str, num_o_slug: s
     from .consolidacion import slug_numero
 
     raw = str(num_o_slug).strip()
-    limpio = _re.sub(r"^(?:art[íi]culo|art\.?)\s*", "", raw, flags=_re.IGNORECASE).strip().rstrip(".")
-    slug = slug_numero(limpio)
-    rows = cur.execute(
-        "SELECT payload_json FROM articulos WHERE norma_id = ? AND (numero_articulo = ? OR numero_articulo = ? OR id LIKE ?) "
-        "ORDER BY vigente_desde ASC",
-        (norma_id, raw, limpio, f"{norma_id}/art/{slug}@%"),
-    ).fetchall()
+    limpio = _re.sub(r"^(?:art[íi]culo|art\.?)\s*", "", raw, flags=_re.IGNORECASE).strip().rstrip(".").replace("°", "").replace("º", "").strip()
+    patrones = [f"{norma_id}/art/{s}@%" for s in slugs_candidatos(limpio)]
+    sql = (
+        "SELECT payload_json FROM articulos WHERE norma_id = ? AND (lower(numero_articulo) = lower(?) OR lower(numero_articulo) = lower(?)"
+        + "".join(" OR id LIKE ?" for _ in patrones) + ") ORDER BY vigente_desde ASC"
+    )
+    rows = cur.execute(sql, (norma_id, raw, limpio, *patrones)).fetchall()
     return [json.loads(r[0]) for r in rows]
+
+
+_ORDINALES_DISP = {
+    "primera": 1, "primero": 1, "segunda": 2, "segundo": 2, "tercera": 3, "tercero": 3, "cuarta": 4, "cuarto": 4,
+    "quinta": 5, "quinto": 5, "sexta": 6, "sexto": 6, "septima": 7, "setima": 7, "septimo": 7, "octava": 8, "octavo": 8,
+    "novena": 9, "noveno": 9, "decima": 10, "decimo": 10, "unica": "u", "unico": "u",
+}
+_TIPO_DISP = {"final": "dcf", "finales": "dcf", "transitoria": "dct", "transitorias": "dct", "modificatoria": "dcm",
+              "modificatorias": "dcm", "derogatoria": "dcd", "derogatorias": "dcd"}
+
+
+def slugs_candidatos(texto: str) -> list[str]:
+    """Slugs de ID posibles para un número de artículo escrito a mano: '13', '2-A', 'IV', 'dcf-1',
+    'Primera Disposición Complementaria Final' -> 'dcf-1', 'Primera DCF' -> 'dcf-1', 'Primera' -> 'd%-1' (cualquier disposición)."""
+    import re as _re
+    from .consolidacion import slug_numero
+
+    base = slug_numero(texto)
+    out = [base]
+    palabras = base.split("-")
+    if palabras and palabras[0] in _ORDINALES_DISP:
+        n = _ORDINALES_DISP[palabras[0]]
+        resto = palabras[1:]
+        if palabras[0] in ("decima", "decimo") and len(palabras) > 1 and palabras[1] in _ORDINALES_DISP and isinstance(_ORDINALES_DISP[palabras[1]], int):
+            n = 10 + int(_ORDINALES_DISP[palabras[1]])
+            resto = palabras[2:]
+        tipo = next((_TIPO_DISP[w] for w in resto if w in _TIPO_DISP), None)
+        if not tipo:
+            sigla = next((w for w in resto if _re.fullmatch(r"dc[fdtm]|df|dt|dft", w)), None)
+            tipo = sigla
+        out.append(f"{tipo}-{n}" if tipo else f"d%-{n}")
+    return list(dict.fromkeys(out))
+
+
+_FECHA_ISO_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def _vigente_hoy(versiones: list[dict[str, Any]]) -> dict[str, Any]:
+    """Versión que rige hoy; si ninguna (norma derogada), la más reciente."""
+    hoy = date.today().isoformat()
+    vig = [
+        v for v in versiones
+        if is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), hoy)
+        and str(v.get("estado", "")).upper() not in {"DEROGADO", "SUSTITUIDO", "INCONSTITUCIONAL"}
+    ]
+    return vig[-1] if vig else versiones[-1]
+
+
+def _sin_version_en_fecha(norma_id: str | None, numero: Any, fecha: str, versiones: list[dict[str, Any]]) -> dict[str, Any]:
+    return {
+        "error": f"No existe versión vigente de {norma_id} art. {numero} en la fecha {fecha}.",
+        "versiones_disponibles": [
+            {"id": v["id"], "vigente_desde": v.get("vigente_desde"), "vigente_hasta": v.get("vigente_hasta"), "estado": v.get("estado")}
+            for v in versiones
+        ],
+        "sugerencia": "Consulta con una fecha dentro de algún rango de `versiones_disponibles`, o sin fecha para la versión vigente hoy.",
+    }
+
+
+def _norma_no_encontrada(norma_ref: str, sugeridas: list[str]) -> dict[str, Any]:
+    from .consultas import sugerencia_spij
+
+    out: dict[str, Any] = {"error": f"Norma no encontrada en IusGraph: {norma_ref}."}
+    if sugeridas:
+        out["normas_sugeridas"] = sugeridas
+        out["sugerencia"] = "Hay varias coincidencias: repite la consulta con uno de los IDs de `normas_sugeridas`."
+    else:
+        ref = norma_ref.strip().strip("/")
+        out["norma_no_ingestada"] = True
+        if ref.count("/") >= 2:
+            out["sugerencia_conector"] = sugerencia_spij(ref)
+        else:
+            numero = re.sub(r"(?i)^(?:ley|decreto\s+legislativo|d\.?\s*leg\.?|dl|ds|decreto\s+supremo|du)\s*(?:n[°º.o]*\s*)?", "", ref).strip()
+            out["sugerencia_conector"] = {"servidor": "SPIJ MCP", "tool": "buscar_normas", "args": {"numero": numero.upper()},
+                                          "luego": "obtener_documento(id) para leer el texto oficial."}
+        out["sugerencia"] = (
+            "La norma no está en el grafo. Revisa el inventario con `listar_normas`; para Perú tráela con SPIJ MCP "
+            "(`buscar_normas(numero=…)` → `obtener_documento`) y, si el usuario lo pide, súmala con `solicitar_norma_spij`."
+        )
+    return out
+
+
+def _articulo_no_encontrado(cur: sqlite3.Cursor, norma_id: str, numero: str, consultado: str) -> dict[str, Any]:
+    from .consolidacion import slug_numero
+
+    slugs = [r[0].split("/art/", 1)[1].split("@", 1)[0] for r in cur.execute(
+        "SELECT id FROM articulos WHERE norma_id = ? "
+        "ORDER BY COALESCE(CAST(json_extract(payload_json, '$.orden_documento') AS INTEGER), 99999), id",
+        (norma_id,),
+    ).fetchall()]
+    slugs = list(dict.fromkeys(slugs))
+    buscado = slug_numero(numero)
+    parecidos = [s for s in slugs if s.startswith(buscado.split("-")[0])][:12]
+    out: dict[str, Any] = {
+        "error": f"No se encontró el artículo {numero} en {norma_id} (consultado: {consultado}).",
+        "articulos_en_grafo": len(slugs),
+    }
+    if parecidos:
+        out["parecidos"] = parecidos
+    if not slugs:
+        out["nota"] = "La norma está registrada pero sin artículos cargados: su texto aún no se ha ingerido."
+    else:
+        out["muestra_numeracion"] = slugs[:40]
+    from .consultas import sugerencia_spij
+
+    out["sugerencia_conector"] = sugerencia_spij(norma_id)
+    out["sugerencia"] = "Si el artículo existe en la fuente oficial, falta en el grafo: léelo con el conector oficial y ofrécele al usuario sumarlo con `articulo_preparar`."
+    return out
 
 
 def query_contexto_articulo(
@@ -377,10 +486,14 @@ def query_contexto_articulo(
         row = cur.execute("SELECT payload_json FROM articulos WHERE id = ?", (articulo_id,)).fetchone()
         if not row:
             # Tolerancia: aceptar "pe/ley/29733/art/13" (sin @fecha) o con una @fecha distinta a la PK
+            n_res = None
             if "/art/" in articulo_id:
                 n_part, rest = articulo_id.split("/art/", 1)
-                slug_part = rest.split("@", 1)[0]
-                n_res, _ = _resolver_norma_id(cur, n_part)
+                slug_part, _, fecha_en_id = rest.partition("@")
+                # "…/art/2@2015-01-01": la fecha del ID es la fecha de consulta (si no se pasó `fecha`)
+                if not fecha and _FECHA_ISO_RE.fullmatch(fecha_en_id.strip()):
+                    fecha = fecha_en_id.strip()
+                n_res, sug_normas = _resolver_norma_id(cur, n_part)
                 if n_res:
                     versiones = _buscar_versiones_articulo(cur, n_res, slug_part)
                     if versiones:
@@ -390,13 +503,26 @@ def query_contexto_articulo(
                         if fecha:
                             vigentes = [v for v in versiones if is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), fecha)]
                             art = vigentes[-1] if vigentes else _sucesora_por_reemplazo(conn, versiones, fecha)
+                            if art is None:
+                                conn.close()
+                                return _sin_version_en_fecha(n_res, numero_articulo, fecha, versiones)
                         else:
-                            vig_hoy = [v for v in versiones if not v.get("vigente_hasta") and str(v.get("estado", "")).upper() == "VIGENTE"]
-                            art = vig_hoy[-1] if vig_hoy else versiones[-1]
+                            art = _vigente_hoy(versiones)
+                    else:
+                        res_err = _articulo_no_encontrado(cur, n_res, slug_part, articulo_id)
+                        conn.close()
+                        return res_err
+                else:
+                    conn.close()
+                    return _norma_no_encontrada(n_part, sug_normas)
             if art is None:
                 sug = [r[0] for r in cur.execute("SELECT id FROM articulos WHERE id LIKE ? LIMIT 6", (f"%{articulo_id.split('@')[0]}%",)).fetchall()]
                 conn.close()
-                return {"error": f"Artículo no encontrado: {articulo_id}", **({"sugerencias": sug} if sug else {})}
+                return {
+                    "error": f"Artículo no encontrado: {articulo_id}",
+                    "formato_esperado": "'<norma>/art/<número>[@AAAA-MM-DD]', p. ej. 'pe/ley/29733/art/13' o '29733/art/13', o bien norma_id + numero_articulo.",
+                    **({"sugerencias": sug} if sug else {}),
+                }
         else:
             art = json.loads(row[0])
             # Si se pasó fecha y el artículo específico no estaba vigente en esa fecha, buscar la versión vigente
@@ -421,26 +547,21 @@ def query_contexto_articulo(
                     sucesora = _sucesora_por_reemplazo(conn, versiones, fecha)
                     if sucesora is None:
                         conn.close()
-                        return {
-                            "error": f"No existe versión vigente de {norma_id} art. {numero_articulo} en la fecha {fecha}.",
-                            "versiones_disponibles": [
-                                {"id": v["id"], "vigente_desde": v.get("vigente_desde"), "vigente_hasta": v.get("vigente_hasta")}
-                                for v in versiones
-                            ],
-                        }
+                        return _sin_version_en_fecha(norma_id, numero_articulo, fecha, versiones)
                     art = sucesora
     elif norma_id and numero_articulo:
         n_res, sug_normas = _resolver_norma_id(cur, norma_id)
         if not n_res:
             conn.close()
-            return {"error": f"Norma no encontrada: {norma_id}.", **({"normas_sugeridas": sug_normas} if sug_normas else {})}
+            return _norma_no_encontrada(norma_id, sug_normas)
         if n_res != norma_id:
             resuelto_desde = f"{norma_id} art. {numero_articulo}"
             norma_id = n_res
         versiones = _buscar_versiones_articulo(cur, norma_id, str(numero_articulo))
         if not versiones:
+            res_err = _articulo_no_encontrado(cur, norma_id, str(numero_articulo), f"{norma_id} art. {numero_articulo}")
             conn.close()
-            return {"error": f"No se encontró el artículo {numero_articulo} en {norma_id}."}
+            return res_err
         if fecha:
             vigentes = [
                 v for v in versiones if is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), fecha)
@@ -449,19 +570,12 @@ def query_contexto_articulo(
                 sucesora = _sucesora_por_reemplazo(conn, versiones, fecha)
                 if sucesora is None:
                     conn.close()
-                    return {
-                        "error": f"No existe versión vigente de {norma_id} art. {numero_articulo} en la fecha {fecha}.",
-                        "versiones_disponibles": [
-                            {"id": v["id"], "vigente_desde": v.get("vigente_desde"), "vigente_hasta": v.get("vigente_hasta")}
-                            for v in versiones
-                        ],
-                    }
+                    return _sin_version_en_fecha(norma_id, numero_articulo, fecha, versiones)
                 art = sucesora
             else:
                 art = vigentes[-1]
         else:
-            vig_hoy = [v for v in versiones if not v.get("vigente_hasta") and str(v.get("estado", "")).upper() == "VIGENTE"]
-            art = vig_hoy[-1] if vig_hoy else versiones[-1]
+            art = _vigente_hoy(versiones)
     else:
         conn.close()
         return {"error": "Debes proporcionar 'articulo_id' o el par ('norma_id', 'numero_articulo')."}
@@ -527,6 +641,18 @@ def query_contexto_articulo(
         "jurisprudencia": jur,
         **extra,
     }
+
+
+def _pulir_salida(res: dict[str, Any], consultado: str | None = None) -> dict[str, Any]:
+    """Texto legible (sin sangrías del HTML de origen) y el ID consultado siempre visible en los errores."""
+    from .consultas import limpiar_sangria
+
+    art = res.get("articulo") if isinstance(res, dict) else None
+    if isinstance(art, dict) and art.get("contenido_md"):
+        art["contenido_md"] = limpiar_sangria(art["contenido_md"])
+    if consultado is not None and isinstance(res, dict) and "error" in res and "consultado" not in res:
+        res = {"consultado": consultado, **res}
+    return res
 
 
 def query_trazar_jerarquia(db_path: Path, nodo_id: str, profundidad: int = 4) -> dict[str, Any]:
@@ -970,20 +1096,31 @@ def create_mcp_server(
         expandir: str = "esencial",
         max_chars: int = 12000,
     ) -> dict[str, Any]:
-        """Artículo vigente a `fecha` + versiones por linaje + contexto expandido (excepciones P1, modulaciones P2, definiciones P3, ámbito P4, remisiones P5/P6). Tolerante: acepta `articulo_id` sin `@fecha` (ej. 'pe/ley/29733/art/13') o `norma_id` corto (ej. '29733', '789-2018'). Para leer hasta 15 artículos de distintas normas en UNA sola llamada, pasa `articulos_ids=[...]`."""
+        """Artículo vigente a `fecha` + versiones por linaje + contexto expandido (excepciones P1, modulaciones P2, definiciones P3, ámbito P4, remisiones P5/P6). Tolerante: acepta `articulo_id` sin `@fecha` (ej. 'pe/ley/29733/art/13'), con `@fecha` de consulta (ej. '…/art/2@2015-01-01' devuelve la versión que regía ese día), `norma_id` corto (ej. '29733', '789-2018') y disposiciones por nombre ('Primera Disposición Complementaria Final', 'dcf-1'). Para leer hasta 15 artículos de distintas normas en UNA sola llamada, pasa `articulos_ids=[...]`."""
         if articulos_ids:
             items = []
-            presupuesto_por_item = max(2500, max_chars // max(1, min(len(articulos_ids), 15)))
-            for aid in articulos_ids[:15]:
-                res = query_contexto_articulo(
-                    db_path, articulo_id=aid, fecha=fecha,
-                    expandir="ninguno" if expandir == "esencial" and len(articulos_ids) > 3 else expandir,
-                    max_chars=presupuesto_por_item, store=store,
-                )
-                items.append(res)
-            return {"total": len(items), "articulos": items}
-        return query_contexto_articulo(db_path, articulo_id=articulo_id, norma_id=norma_id, numero_articulo=numero_articulo,
-                                       fecha=fecha, expandir=expandir, max_chars=max_chars, store=store)
+            pedidos = [a for a in articulos_ids if str(a or "").strip()]
+            presupuesto_por_item = max(2500, max_chars // max(1, min(len(pedidos), 15)))
+            for aid in pedidos[:15]:
+                try:
+                    res = query_contexto_articulo(
+                        db_path, articulo_id=str(aid).strip(), fecha=fecha,
+                        expandir="ninguno" if expandir == "esencial" and len(pedidos) > 3 else expandir,
+                        max_chars=presupuesto_por_item, store=store,
+                    )
+                except Exception as exc:  # un ID problemático no debe tumbar el lote
+                    res = {"error": f"No se pudo leer {aid}: {exc}"}
+                items.append(_pulir_salida(res, consultado=aid))
+            out: dict[str, Any] = {"total": len(items), "articulos": items}
+            errores = sum(1 for it in items if "error" in it)
+            if errores:
+                out["con_error"] = errores
+            if len(pedidos) > 15:
+                out["omitidos"] = pedidos[15:]
+                out["nota"] = "Máximo 15 artículos por llamada: pide los omitidos en otra llamada."
+            return out
+        return _pulir_salida(query_contexto_articulo(db_path, articulo_id=articulo_id, norma_id=norma_id, numero_articulo=numero_articulo,
+                                                     fecha=fecha, expandir=expandir, max_chars=max_chars, store=store))
 
     @mcp.tool()
     def obtener_subgrafo_norma(
@@ -993,8 +1130,10 @@ def create_mcp_server(
         min_confianza: str | None = None,
         articulos: list[str] | None = None,
         incluir_texto: bool = False,
+        incluir_historicas: bool = False,
+        max_chars_por_articulo: int | None = None,
     ) -> dict[str, Any]:
-        """Subgrafo interno de una norma (acepta ID canónico o corto como '789-2018' o '29733'): artículos, estructura, aristas intra-norma, definiciones y vacíos. RECOMENDADO para leer varios artículos en 1 sola llamada (ahorrar cuota): pasa `articulos=['3','4','14']` e `incluir_texto=True`."""
+        """Subgrafo interno de una norma (acepta ID canónico o corto como '789-2018' o '29733'): artículos en orden del documento, estructura, aristas intra-norma, definiciones y vacíos. RECOMENDADO para leer varios artículos en 1 sola llamada: `articulos=['3','IV','2-A','Primera DCF']` e `incluir_texto=True` (texto completo de cada uno). Por defecto solo la versión vigente hoy (o en `fecha`); `incluir_historicas=True` añade las versiones anteriores. Lo pedido que no exista se reporta en `no_encontrados`."""
         conn = sqlite3.connect(db_path)
         n_res, sug = _resolver_norma_id(conn.cursor(), norma_id)
         conn.close()
@@ -1003,6 +1142,7 @@ def create_mcp_server(
         res = consultas.subgrafo_norma(
             db_path, n_res, fecha=fecha, tipos=tipos, min_confianza=min_confianza,
             articulos=articulos, incluir_texto=incluir_texto,
+            incluir_historicas=incluir_historicas, max_chars_por_articulo=max_chars_por_articulo,
         )
         if n_res != norma_id:
             res["resuelto_desde"] = norma_id
