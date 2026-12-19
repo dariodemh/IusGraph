@@ -1,0 +1,30 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261219T030828Z-23cb679b",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-19T03:08:28.486351+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Ley base del Reglamento de inteligencia artificial (DS 115-2025-PCM); publicada el 05-07-2023, sin vacatio legis.",
+  "advertencias": [
+    "La materia 'materia/transformacion-digital' no existe aún en el grafo."
+  ],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/ley/31814",
+    "folder": "pe-ley-31814",
+    "norma_id": "pe/ley/31814",
+    "jurisdiccion": "pe",
+    "titulo": "Ley que promueve el uso de la inteligencia artificial en favor del desarrollo económico y social del país (Ley Nº 31814)",
+    "tipo_dispositivo": "LEY",
+    "rango_jerarquico": 2,
+    "spij_id": "H1353263",
+    "vigente_desde": "2023-07-06",
+    "materias": [
+      "materia/administrativo",
+      "materia/transformacion-digital"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": null
+  }
+}

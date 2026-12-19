@@ -1,0 +1,22 @@
+{
+  "proposal_id": "prop-arista-20261219T030829Z-65013f27",
+  "tipo_propuesta": "arista",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-19T03:08:29.723679+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "El artículo 1 de la Ley 32587 modifica, entre otros, los arts. 8, 9, 21 y 32 del DL 1256, con regla de transición para procedimientos en trámite sin pronunciamiento definitivo.",
+  "advertencias": [
+    "origen_id 'pe/ley/32587' no existe aún en la base compilada."
+  ],
+  "entidad": {
+    "id": "arista/ley-32587-modifica-dl-1256",
+    "origen_id": "pe/ley/32587",
+    "destino_id": "pe/dl/1256",
+    "tipo": "MODIFICA",
+    "nivel_confianza": "llm",
+    "justificacion": "El artículo 1 de la Ley 32587 modifica, entre otros, los arts. 8, 9, 21 y 32 del DL 1256, con regla de transición para procedimientos en trámite sin pronunciamiento definitivo.",
+    "alcance": "inter_norma"
+  }
+}

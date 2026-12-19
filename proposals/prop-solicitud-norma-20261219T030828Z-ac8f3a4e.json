@@ -1,0 +1,30 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261219T030828Z-ac8f3a4e",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-19T03:08:28.534419+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Reglamento del DU 006-2020; publicado el 25-09-2021. Su art. 5.3 fija el carácter orientador de las normas del sistema para el sector privado.",
+  "advertencias": [
+    "La materia 'materia/transformacion-digital' no existe aún en el grafo."
+  ],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/ds/157-2021-pcm",
+    "folder": "pe-ds-157-2021-pcm",
+    "norma_id": "pe/ds/157-2021-pcm",
+    "jurisdiccion": "pe",
+    "titulo": "Reglamento del Decreto de Urgencia Nº 006-2020, que crea el Sistema Nacional de Transformación Digital (Decreto Supremo Nº 157-2021-PCM)",
+    "tipo_dispositivo": "DECRETO_SUPREMO",
+    "rango_jerarquico": 3,
+    "spij_id": "H1292991",
+    "vigente_desde": "2021-09-26",
+    "materias": [
+      "materia/administrativo",
+      "materia/transformacion-digital"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": null
+  }
+}

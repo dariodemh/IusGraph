@@ -1,0 +1,28 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261219T030829Z-adc2b9d5",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-19T03:08:29.555198+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Define potestad reglamentaria y reglamento ejecutivo (art. IV) y regula los reglamentos ejecutivos (art. 14). Publicado el 06-10-2022.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/ds/007-2022-jus",
+    "folder": "pe-ds-007-2022-jus",
+    "norma_id": "pe/ds/007-2022-jus",
+    "jurisdiccion": "pe",
+    "titulo": "Reglamento de la Ley Marco para la Producción y Sistematización Legislativa (Decreto Supremo Nº 007-2022-JUS)",
+    "tipo_dispositivo": "DECRETO_SUPREMO",
+    "rango_jerarquico": 3,
+    "spij_id": "H1327260",
+    "vigente_desde": "2022-10-07",
+    "materias": [
+      "materia/administrativo",
+      "materia/constitucional"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": null
+  }
+}

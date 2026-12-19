@@ -1,0 +1,43 @@
+{
+  "proposal_id": "prop-observacion-20261219T031231Z-b79b7deb",
+  "tipo_propuesta": "observacion",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-19T03:12:31.358925+00:00",
+  "propuesto_por": "usuario-local",
+  "nivel_confianza_asignado": "observacion_humana",
+  "entidad": {
+    "entity_type": "observacion",
+    "id": "obs/01MA64BEJH7WG1VE04WXXV880Y",
+    "target_id": "pe/dl/1256",
+    "target_tipo": "norma",
+    "linaje_id": null,
+    "target_fragmento": "cuyo texto es el siguiente:",
+    "target_hash": null,
+    "tipo": "correccion_grafo",
+    "autor": "usuario-local",
+    "fecha": "2026-12-19T03:08:29+00:00",
+    "nivel_confianza": "observacion_humana",
+    "vigente": true,
+    "visibilidad": "publica",
+    "origen": "propuesta_comunitaria",
+    "proposal_id": "prop-observacion-20261219T031231Z-b79b7deb",
+    "sustituye_a": null,
+    "ambito_temporal": {
+      "desde": null,
+      "hasta": null
+    },
+    "proceso_id": null,
+    "fuentes": [
+      "SPIJ H1169388"
+    ],
+    "accion_solicitada": null,
+    "etiquetas": [
+      "consolidacion",
+      "notas-de-transicion",
+      "texto-anterior"
+    ],
+    "texto_literal_usuario": true,
+    "resumen_llm": "Error sistemático de consolidación: en artículos con notas de transición de SPIJ («Los procedimientos… en trámite… continúan… bajo las normas anteriores…, cuyo texto es el siguiente:»), la versión marcada como vigente toma el texto ANTERIOR que la nota transcribe, o mezcla ambos textos. Verificado en los arts. 8, 24 (numeral 3) y 32 (numeral 32.2) del DL 1256, corregidos en este lote. El DL 1256 tiene 14 notas de ese tipo en SPIJ (Leyes 31755 y 32587): conviene auditar también los arts. 3, 5, 9, 21, 23 y demás afectados, y revisar si la regla de consolidación produce el mismo error en otras normas.",
+    "contenido_md": "Yap, manda todo lo que consideres necesario."
+  }
+}

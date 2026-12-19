@@ -1,0 +1,36 @@
+{
+  "proposal_id": "prop-jurisprudencia-20261219T031214Z-f71114e3",
+  "tipo_propuesta": "jurisprudencia",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-19T03:12:14.325911+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "INDECOPI",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "jurisprudencia",
+    "id": "pe/jur/indecopi-sel/0068-2025-sel-indecopi",
+    "organo": "Sala Especializada en Eliminación de Barreras Burocráticas del INDECOPI",
+    "organo_codigo": "indecopi-sel",
+    "tipo_pronunciamiento": "resolucion_administrativa",
+    "fuerza_vinculante": "criterio_relevante",
+    "expediente": "000013-2024/CEB",
+    "fecha_resolucion": "2025-02-28",
+    "es_precedente_vinculante": false,
+    "doctrina_jurisprudencial": false,
+    "efecto": "INTERPRETA",
+    "articulos_vinculados": [
+      "pe/dl/1256/art/14@2016-12-09"
+    ],
+    "citas_articulos": [],
+    "materias": [
+      "materia/libre-competencia/barreras-burocraticas",
+      "materia/administrativo"
+    ],
+    "ratio_decidendi_resumen": "Aunque la autoridad no está obligada a responder expresamente todos los argumentos de las partes, omitir el análisis de uno de los elementos centrales de la denuncia sobre la ilegalidad de la barrera es un vicio de nulidad trascendente (art. 10.2 de la Ley 27444, concordado con sus arts. 3.2, 3.4, 5.4 y 6.3).",
+    "ratio_nivel_confianza": "llm",
+    "fuente_oficial": "INDECOPI",
+    "contenido_md": "# Resolución 0068-2025/SEL-INDECOPI (28 de febrero de 2025)\n\n**Expediente:** 000013-2024/CEB. **Denunciante:** García-Godos & Lindley-Russo Abogados S.A.C. **Denunciada:** Municipalidad Distrital de Punta Hermosa.\n\n## Decisión\nDeclara la nulidad de la Resolución 0274-2024/CEB-INDECOPI y devuelve el expediente a la Comisión para que emita un nuevo pronunciamiento considerando todas las cuestiones de hecho y de derecho planteadas.\n\n## Criterio\nLa Comisión no evaluó uno de los argumentos principales de ilegalidad (la presunta contravención de los arts. 31.b y 132.a del DL 822) y empleó una fórmula insuficiente y contradictoria. Según la sumilla, «la omisión de análisis de uno de los elementos centrales de la denuncia, como es la presunta ilegalidad de la barrera burocrática en cuestión, implica un vicio de nulidad trascendente del acto administrativo».",
+    "id_fuente": "Resolución 0068-2025/SEL-INDECOPI"
+  }
+}

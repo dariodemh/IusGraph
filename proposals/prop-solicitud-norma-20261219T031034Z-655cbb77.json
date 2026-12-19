@@ -1,0 +1,30 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261219T031034Z-655cbb77",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-19T03:10:34.419705+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Norma con rango de ley que crea el Sistema Nacional de Transformación Digital; publicada el 09-01-2020.",
+  "advertencias": [
+    "La materia 'materia/transformacion-digital' no existe aún en el grafo."
+  ],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/du/006-2020",
+    "folder": "pe-du-006-2020",
+    "norma_id": "pe/du/006-2020",
+    "jurisdiccion": "pe",
+    "titulo": "Decreto de Urgencia que crea el Sistema Nacional de Transformación Digital (Decreto de Urgencia Nº 006-2020)",
+    "tipo_dispositivo": "DECRETO_URGENCIA",
+    "rango_jerarquico": 2,
+    "spij_id": "H1252587",
+    "vigente_desde": "2020-01-10",
+    "materias": [
+      "materia/administrativo",
+      "materia/transformacion-digital"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": null
+  }
+}

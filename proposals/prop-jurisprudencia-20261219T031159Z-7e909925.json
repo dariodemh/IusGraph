@@ -1,0 +1,37 @@
+{
+  "proposal_id": "prop-jurisprudencia-20261219T031159Z-7e909925",
+  "tipo_propuesta": "jurisprudencia",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-19T03:11:59.334380+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "INDECOPI",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "jurisprudencia",
+    "id": "pe/jur/indecopi-sel/0269-2021-sel-indecopi",
+    "organo": "Sala Especializada en Eliminación de Barreras Burocráticas del INDECOPI",
+    "organo_codigo": "indecopi-sel",
+    "tipo_pronunciamiento": "resolucion_administrativa",
+    "fuerza_vinculante": "criterio_relevante",
+    "expediente": "000104-2019/CEB",
+    "fecha_resolucion": "2021-04-29",
+    "es_precedente_vinculante": false,
+    "doctrina_jurisprudencial": false,
+    "efecto": "INTERPRETA",
+    "articulos_vinculados": [
+      "pe/dl/1256/art/14@2016-12-09",
+      "pe/const/1993/art/118@1993-12-31"
+    ],
+    "citas_articulos": [],
+    "materias": [
+      "materia/libre-competencia/barreras-burocraticas",
+      "materia/administrativo"
+    ],
+    "ratio_decidendi_resumen": "Aun cuando la ley reconozca a una entidad competencia para dictar disposiciones sobre las obligaciones de los administrados, su reglamento no puede establecer condiciones que la ley no prevé. La potestad reglamentaria está subordinada a la ley y permite desarrollarla sin transgredirla ni desnaturalizarla (STC 0001/0003-2003-AI/TC, fundamento 15).",
+    "ratio_nivel_confianza": "llm",
+    "fuente_oficial": "INDECOPI",
+    "contenido_md": "# Resolución 0269-2021/SEL-INDECOPI (29 de abril de 2021)\n\n**Expediente:** 000104-2019/CEB. **Denunciante:** Robert Joaquín Espinoza Lara. **Denunciado:** Seguro Social de Salud – EsSalud.\n\n## Decisión\nConfirma la Resolución 0447-2019/CEB-INDECOPI, que declaró barrera burocrática ilegal la exigencia de solicitar el reembolso de subsidios por maternidad dentro de un plazo máximo de seis meses, contenida en el art. 15 del Reglamento de Pago de Prestaciones Económicas de EsSalud.\n\n## Criterio\nEsSalud tiene competencia para dictar disposiciones sobre las obligaciones de los empleadores, pero el plazo impuesto condiciona un derecho de reembolso que las Leyes 26790 y 27056 no limitan. Citando al Tribunal Constitucional (STC 0001/0003-2003-AI/TC, fundamento 15), la Sala recuerda que los reglamentos ejecutivos están llamados a «complementar y desarrollar la ley que los justifica y a la que se deben» (párrafo 36). La medida contraviene el principio de legalidad.",
+    "id_fuente": "Resolución 0269-2021/SEL-INDECOPI"
+  }
+}

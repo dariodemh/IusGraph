@@ -1,0 +1,28 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261219T030828Z-4ff05c6a",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-19T03:08:28.545969+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Ya referenciada en el grafo (p. ej. notas del TUO de la Ley 27444) sin estar cargada; regula la potestad reglamentaria (art. 13) y los sistemas funcionales (arts. 43-45). Publicada el 20-12-2007.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/ley/29158",
+    "folder": "pe-ley-29158",
+    "norma_id": "pe/ley/29158",
+    "jurisdiccion": "pe",
+    "titulo": "Ley Orgánica del Poder Ejecutivo (Ley Nº 29158)",
+    "tipo_dispositivo": "LEY_ORGANICA",
+    "rango_jerarquico": 2,
+    "spij_id": "H955918",
+    "vigente_desde": "2007-12-21",
+    "materias": [
+      "materia/administrativo",
+      "materia/constitucional"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": null
+  }
+}

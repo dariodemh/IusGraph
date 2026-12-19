@@ -1,0 +1,30 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261219T030828Z-dcc79c5f",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-19T03:08:28.512123+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Publicado el 09-09-2025. Su artículo final dispone la entrada en vigencia a los 90 días hábiles siguientes a su publicación (cómputo: 20-01-2026), con excepción de la Primera, Segunda, Cuarta y Quinta Disposiciones Complementarias Finales del Reglamento, que rigen antes; el motor debe cotejar la vigencia diferenciada.",
+  "advertencias": [
+    "La materia 'materia/transformacion-digital' no existe aún en el grafo."
+  ],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/ds/115-2025-pcm",
+    "folder": "pe-ds-115-2025-pcm",
+    "norma_id": "pe/ds/115-2025-pcm",
+    "jurisdiccion": "pe",
+    "titulo": "Reglamento de la Ley Nº 31814, Ley que promueve el uso de la inteligencia artificial en favor del desarrollo económico y social del país (Decreto Supremo Nº 115-2025-PCM)",
+    "tipo_dispositivo": "DECRETO_SUPREMO",
+    "rango_jerarquico": 3,
+    "spij_id": "H1415608",
+    "vigente_desde": "2026-01-20",
+    "materias": [
+      "materia/administrativo",
+      "materia/transformacion-digital"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": null
+  }
+}

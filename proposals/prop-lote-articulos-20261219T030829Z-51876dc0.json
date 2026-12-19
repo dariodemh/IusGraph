@@ -1,0 +1,83 @@
+{
+  "proposal_id": "prop-lote-articulos-20261219T030829Z-51876dc0",
+  "tipo_propuesta": "lote_articulos",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-19T03:08:29.648321+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "normas": [
+    "pe/dl/1256"
+  ],
+  "total_articulos": 3,
+  "norma": null,
+  "articulos": [
+    {
+      "entity_type": "articulo",
+      "id": "pe/dl/1256/art/32@2026-05-09",
+      "jurisdiccion": "pe",
+      "norma_id": "pe/dl/1256",
+      "numero_articulo": "32",
+      "titulo_articulo": "Recurso de apelación",
+      "vigente_desde": "2026-05-09",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/libre-competencia/barreras-burocraticas",
+        "materia/libre-competencia",
+        "materia/administrativo"
+      ],
+      "linaje_id": "pe/dl/1256/prov/32",
+      "origen_texto": "spij",
+      "hash_contenido": "sha256:d9534d92e9f6ecd23347a1d91f08279ab94f0041e3b027ffd29389b282bf44ff",
+      "requiere_cotejo": true,
+      "contenido_md": "Artículo 32.- Recurso de apelación\n\n32.1. El único recurso impugnativo que puede interponerse durante la tramitación del procedimiento es el de apelación, contra la resolución que resuelve la suspensión de un procedimiento, contra la resolución que resuelve la liquidación de costas y costos de un procedimiento, contra la resolución que declara la improcedencia de una denuncia, contra la resolución que ordena una medida cautelar, contra la resolución que pone fin a la instancia y contra la resolución que impone multas, salvo el supuesto de incumplimiento de mandato, establecido en el artículo 34 de la presente Ley el cual es resuelto por la Comisión en instancia única. El plazo para interponer dicho recurso es de quince (15) días hábiles, contados desde el día siguiente de la notificación de la resolución.\n\n32.2. La apelación de resoluciones que ponen fin a la instancia se concede con efecto suspensivo, salvo que la Comisión determine mediante resolución motivada, que procede sin efectos suspensivos.\n\n32.3. La apelación de multas se concede con efecto suspensivo, pero es tramitada en cuaderno separado. Es improcedente el recurso de apelación sustentado únicamente en el incremento en la cuantía de la multa impuesta. La apelación de medidas cautelares se concede sin efecto suspensivo, tramitándose en cuaderno separado."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "pe/dl/1256/art/24@2023-05-31",
+      "jurisdiccion": "pe",
+      "norma_id": "pe/dl/1256",
+      "numero_articulo": "24",
+      "titulo_articulo": "Requisitos para dictar medidas cautelares",
+      "vigente_desde": "2023-05-31",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/libre-competencia/barreras-burocraticas",
+        "materia/libre-competencia",
+        "materia/administrativo"
+      ],
+      "linaje_id": "pe/dl/1256/prov/24",
+      "origen_texto": "spij",
+      "hash_contenido": "sha256:fbee4d00bec62e9d8ce3bb7db5aa28c479b5f74234a4c98913719525779d4193",
+      "requiere_cotejo": true,
+      "contenido_md": "Artículo 24.- Requisitos para dictar medidas cautelares\n\nPara dictar una medida cautelar, la Comisión, su Secretaría Técnica o la Sala, de ser el caso, debe verificar la existencia concurrente de:\n\n1. La barrera burocrática que se pretende inaplicar.\n\n2. La verosimilitud del carácter ilegal o de la carencia de razonabilidad de la barrera burocrática.\n\n3. La posibilidad de que por el transcurso del tiempo entre la interposición de la denuncia y la resolución que ponga fin al procedimiento, en primera o segunda instancia, se cause un daño que se torne en irreparable para el denunciante."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "pe/dl/1256/art/8@2026-05-09",
+      "jurisdiccion": "pe",
+      "norma_id": "pe/dl/1256",
+      "numero_articulo": "8",
+      "titulo_articulo": "De la inaplicación con efectos generales de barreras burocráticas ilegales contenidas en disposiciones administrativas",
+      "vigente_desde": "2026-05-09",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/libre-competencia/barreras-burocraticas",
+        "materia/libre-competencia",
+        "materia/administrativo"
+      ],
+      "linaje_id": "pe/dl/1256/prov/8",
+      "origen_texto": "spij",
+      "hash_contenido": "sha256:de86ef1d504720f86c1c7107760e2594dbaf893407c123c1d0aee2a851a4c460",
+      "requiere_cotejo": true,
+      "contenido_md": "Artículo 8.- De la inaplicación con efectos generales de barreras burocráticas ilegales contenidas en disposiciones administrativas\n\n8.1. Cuando en un procedimiento iniciado a pedido de parte o de oficio, la Comisión o la Sala, declare la ilegalidad de barreras burocráticas materializadas en disposiciones administrativas, dispone su inaplicación con efectos generales.\n\n8.2. En estos procedimientos, la Comisión o la Sala, de ser el caso, puede emitir medidas correctivas, ordenar la devolución de las costas y costos e imponer sanciones, cuando corresponda, de acuerdo con lo dispuesto en la presente ley.\n\n8.3. La inaplicación con efectos generales opera a partir del día siguiente de publicado el extracto de la resolución emitida por la Comisión o la Sala, de ser el caso, en el diario oficial “El Peruano”. La orden de publicación será emitida por el Indecopi hasta el décimo día hábil después de notificada la resolución respectiva. Si con posterioridad, algún funcionario, servidor público o cualquier persona que ejerza función administrativa por delegación, bajo cualquier régimen laboral o contractual, en la entidad que fuera denunciada, aplica las barreras burocráticas declaradas ilegales en la resolución objeto de publicación, puede ser sancionado de acuerdo con lo establecido en el artículo 34 de la presente ley.\n\n8.4. En aquellos procedimientos iniciados de parte con posterioridad a la publicación a la que hace referencia el presente artículo, en los que se denuncie la aplicación de una barrera burocrática declarada ilegal, materializada en la misma disposición administrativa inaplicada con efectos generales, la Comisión encausa el escrito presentado como una denuncia informativa de incumplimiento de mandato.\n\n8.5. En aquellos procedimientos en trámite, iniciados de parte hasta el día de la publicación a la que hace referencia el presente artículo y que versen sobre la misma barrera burocrática declarada ilegal inaplicada con efectos generales, la Comisión o la Sala, de ser el caso, resuelve el procedimiento en el mismo sentido y procederá conforme al numeral 8.2. cuando corresponda."
+    }
+  ],
+  "advertencias": [
+    "El artículo 'pe/dl/1256/art/32@2026-05-09' ya existe en el grafo; la propuesta sería una actualización.",
+    "El artículo 'pe/dl/1256/art/24@2023-05-31' ya existe en el grafo; la propuesta sería una actualización.",
+    "El artículo 'pe/dl/1256/art/8@2026-05-09' ya existe en el grafo; la propuesta sería una actualización."
+  ]
+}

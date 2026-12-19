@@ -1,0 +1,29 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261219T030829Z-932f3c94",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-19T03:08:29.575998+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Ya figura como version_introducida_por en artículos del DL 1256 (arts. 8, 9, 21, 32) sin estar cargada en el grafo. Publicada el 08-05-2026. El motor debe verificar el título oficial exacto en SPIJ.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/ley/32587",
+    "folder": "pe-ley-32587",
+    "norma_id": "pe/ley/32587",
+    "jurisdiccion": "pe",
+    "titulo": "Ley que modifica el Decreto Legislativo Nº 1256, Ley de Prevención y Eliminación de Barreras Burocráticas (Ley Nº 32587)",
+    "tipo_dispositivo": "LEY",
+    "rango_jerarquico": 2,
+    "spij_id": "H1438510",
+    "vigente_desde": "2026-05-09",
+    "materias": [
+      "materia/libre-competencia/barreras-burocraticas",
+      "materia/libre-competencia",
+      "materia/administrativo"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": null
+  }
+}

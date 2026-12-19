@@ -1,0 +1,23 @@
+{
+  "proposal_id": "prop-arista-20261219T030829Z-5fa3da7a",
+  "tipo_propuesta": "arista",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-19T03:08:29.682184+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "El DS 115-2025-PCM aprueba el Reglamento de la Ley 31814, en cumplimiento de la Única Disposición Complementaria Final de dicha ley.",
+  "advertencias": [
+    "origen_id 'pe/ds/115-2025-pcm' no existe aún en la base compilada.",
+    "destino_id 'pe/ley/31814' no existe aún en la base compilada."
+  ],
+  "entidad": {
+    "id": "arista/ds-115-2025-pcm-reglamenta-ley-31814",
+    "origen_id": "pe/ds/115-2025-pcm",
+    "destino_id": "pe/ley/31814",
+    "tipo": "REGLAMENTA",
+    "nivel_confianza": "llm",
+    "justificacion": "El DS 115-2025-PCM aprueba el Reglamento de la Ley 31814, en cumplimiento de la Única Disposición Complementaria Final de dicha ley.",
+    "alcance": "inter_norma"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "proposal_id": "prop-arista-20261219T030829Z-aaf4fa1f",
+  "tipo_propuesta": "arista",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-19T03:08:29.703750+00:00",
+  "propuesto_por": "agente-mcp",
+  "nivel_confianza_asignado": "llm",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "El DS 157-2021-PCM aprueba el Reglamento del Decreto de Urgencia 006-2020, que crea el Sistema Nacional de Transformación Digital.",
+  "advertencias": [
+    "origen_id 'pe/ds/157-2021-pcm' no existe aún en la base compilada.",
+    "destino_id 'pe/du/006-2020' no existe aún en la base compilada."
+  ],
+  "entidad": {
+    "id": "arista/ds-157-2021-pcm-reglamenta-du-006-2020",
+    "origen_id": "pe/ds/157-2021-pcm",
+    "destino_id": "pe/du/006-2020",
+    "tipo": "REGLAMENTA",
+    "nivel_confianza": "llm",
+    "justificacion": "El DS 157-2021-PCM aprueba el Reglamento del Decreto de Urgencia 006-2020, que crea el Sistema Nacional de Transformación Digital.",
+    "alcance": "inter_norma"
+  }
+}
