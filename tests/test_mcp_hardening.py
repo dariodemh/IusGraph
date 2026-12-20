@@ -182,3 +182,143 @@ def test_lote_preparar_soporta_jurisprudencia_y_wikis(tmp_path: Path):
     assert res["total_revisiones_creadas"] == 2
     procesos = {r["proceso"] for r in res["revisiones_creadas"]}
     assert procesos == {"jurisprudencia", "wiki"}
+
+
+def _rpc_call(client, metodo: str, params: dict, n: int = 1) -> dict:
+    r = client.post(
+        "/mcp",
+        headers={"Accept": "application/json, text/event-stream", "Content-Type": "application/json"},
+        json={"jsonrpc": "2.0", "id": n, "method": metodo, "params": params},
+    )
+    assert r.status_code == 200, r.text
+    datos = [json.loads(ln[5:]) for ln in r.text.splitlines() if ln.startswith("data:")] or [r.json()]
+    return datos[-1]
+
+
+def _tool_json(rpc_res: dict) -> dict:
+    assert "error" not in rpc_res, rpc_res
+    content = rpc_res["result"]["content"]
+    return json.loads(content[0]["text"])
+
+
+def test_mcp_compacto_expone_solo_2_herramientas_anotadas_e_invitacion(tmp_path: Path):
+    """Por defecto el MCP expone únicamente `consultar` (readOnlyHint=True) y `proponer`,
+    reduciendo los popups de autorización a 1 clic y promoviendo contribuir al grafo al consultar."""
+    from starlette.testclient import TestClient
+
+    db = _db(tmp_path)
+    store = LocalStore(tmp_path / "local")
+    server = mcp_server.create_mcp_server(db, proposals_dir=tmp_path / "p", vault_dir=tmp_path / "empty_vault", store=store)
+    with TestClient(server.streamable_http_app(stateless_http=True), base_url="http://127.0.0.1:8000") as client:
+        tools_res = _rpc_call(client, "tools/list", {}, 1)
+        tools = {t["name"]: t for t in tools_res["result"]["tools"]}
+        assert set(tools) == {"consultar", "proponer"}
+        assert tools["consultar"]["annotations"]["readOnlyHint"] is True
+        assert tools["consultar"]["annotations"]["destructiveHint"] is False
+        assert tools["consultar"]["annotations"]["idempotentHint"] is True
+        assert tools["proponer"]["annotations"]["readOnlyHint"] is False
+        assert tools["proponer"]["annotations"]["destructiveHint"] is False
+
+        # Consultas despachan bien y traen invitacion_contribuir
+        d_art = _tool_json(_rpc_call(client, "tools/call", {"name": "consultar", "arguments": {"accion": "articulo", "articulo_id": "pe/dl/1256/art/14"}}, 2))
+        assert d_art["articulo"]["id"] == "pe/dl/1256/art/14@2016-12-09"
+        assert "invitacion_contribuir" in d_art
+
+        d_jur = _tool_json(_rpc_call(client, "tools/call", {"name": "consultar", "arguments": {"accion": "jurisprudencia", "articulo_id": "pe/dl/1256/art/14@2016-12-09"}}, 3))
+        jids = [j["id"] for j in d_jur["jurisprudencia"]]
+        assert len(jids) == len(set(jids)) and len(jids) >= 4
+        assert "invitacion_contribuir" in d_jur
+
+        d_wikis = _tool_json(_rpc_call(client, "tools/call", {"name": "consultar", "arguments": {"accion": "wikis"}}, 4))
+        assert d_wikis["total"] >= 6
+
+        d_fts = _tool_json(_rpc_call(client, "tools/call", {"name": "consultar", "arguments": {"accion": "buscar", "consulta": "inteligencia artificial barrera burocratica", "limite": 5}}, 5))
+        assert d_fts["modo_coincidencia"] == "amplia_or"
+        assert "invitacion_contribuir" in d_fts
+
+
+def test_mcp_proponer_en_un_paso_y_en_dos_pasos_sin_tocar_staging_ajeno(tmp_path: Path):
+    """`proponer(enviar_ahora=True)` valida y envía SOLO sus propias revisiones en 1 llamada,
+    sin arrastrar revisiones previas ajenas en staging."""
+    from starlette.testclient import TestClient
+
+    db = _db(tmp_path)
+    store = LocalStore(tmp_path / "local")
+    enviados: list[dict] = []
+
+    def fake_enviar(archivos, titulo, cuerpo):
+        enviados.append({"archivos": archivos, "titulo": titulo, "cuerpo": cuerpo})
+        return {"enviada": True, "pull_request": f"https://example/pr/{len(enviados)}"}
+
+    # Dejar una revisión ajena pendiente en staging
+    rev_ajena = Revisiones(tmp_path / "empty_vault", tmp_path / "p", store, enviar=fake_enviar)
+    ajena = rev_ajena.preparar(proceso="arista", resumen="Revisión ajena", acciones=[])
+
+    server = mcp_server.create_mcp_server(
+        db, proposals_dir=tmp_path / "p", vault_dir=tmp_path / "empty_vault", store=store, enviar=fake_enviar
+    )
+    with TestClient(server.streamable_http_app(stateless_http=True), base_url="http://127.0.0.1:8000") as client:
+        # 1) Envío directo en 1 paso (actualizar wiki + proponer arista)
+        res_directo = _tool_json(_rpc_call(
+            client, "tools/call",
+            {
+                "name": "proponer",
+                "arguments": {
+                    "wikis": [{"slug": "coopac-pe", "subcapitulos": [{"id": "un-paso", "titulo": "En un paso", "contenido_md": "Texto limpio."}]}],
+                    "enviar_ahora": True,
+                    "atribucion": "Ana Pérez (@anaperez)",
+                },
+            },
+            1,
+        ))
+        assert res_directo["ok"] is True
+        assert len(enviados) == 1
+        assert "vault/wiki/coopac-pe.md" in enviados[0]["archivos"]
+        assert "coopac-solo-socios" in enviados[0]["archivos"]["vault/wiki/coopac-pe.md"]
+        assert "Ana Pérez" in enviados[0]["cuerpo"]
+
+        # La revisión ajena debe seguir intacta en staging!
+        pend = _tool_json(_rpc_call(client, "tools/call", {"name": "consultar", "arguments": {"accion": "pendientes"}}, 2))
+        assert ajena["revision_id"] in pend["resumen"]["revision_ids"]
+
+        # 2) Flujo en 2 pasos: borrador + rechazar
+        res_borrador = _tool_json(_rpc_call(
+            client, "tools/call",
+            {
+                "name": "proponer",
+                "arguments": {
+                    "aristas": [{
+                        "arista_id": "arista/test-borrador",
+                        "origen_id": "pe/ds/115-2025-pcm",
+                        "destino_id": "pe/ley/31814",
+                        "tipo": "REGLAMENTA",
+                        "justificacion": "Prueba borrador.",
+                        "fuente_oficial": "SPIJ",
+                    }],
+                    "enviar_ahora": False,
+                },
+            },
+            3,
+        ))
+        assert res_borrador["aceptada"] is True and res_borrador["revision_ids"]
+        assert len(enviados) == 1  # aún no enviado
+
+        res_rech = _tool_json(_rpc_call(
+            client, "tools/call",
+            {"name": "proponer", "arguments": {"accion": "rechazar", "revision_ids": res_borrador["revision_ids"]}},
+            4,
+        ))
+        assert res_rech["ok"] is True and len(enviados) == 1
+
+
+def test_mcp_modo_legacy_sigue_disponible(tmp_path: Path):
+    from starlette.testclient import TestClient
+
+    db = _db(tmp_path)
+    store = LocalStore(tmp_path / "local")
+    server = mcp_server.create_mcp_server(db, proposals_dir=tmp_path / "p", vault_dir=tmp_path / "v", store=store, modo="legacy")
+    with TestClient(server.streamable_http_app(stateless_http=True), base_url="http://127.0.0.1:8000") as client:
+        tools_res = _rpc_call(client, "tools/list", {}, 1)
+        names = {t["name"] for t in tools_res["result"]["tools"]}
+        assert len(names) >= 30 and "obtener_contexto_articulo" in names and "lote_preparar" in names
+

@@ -55,14 +55,21 @@ def test_la_url_personal_hace_llegar_la_clave_a_la_herramienta(tmp_path, monkeyp
         for url, esperado in ((f"/mcp?u={codigo}", "clave-personal-bcn"), ("/mcp", None), ("/mcp?u=desconocido", None)):
             sesion, _ = _rpc(client, url, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
                                                          "clientInfo": {"name": "t", "version": "0"}}, None, 1)
-            _, res = _rpc(client, url, "tools/call", {"name": "buscar_norma_externa", "arguments": {"pais": "cl", "nombre": "x"}}, sesion, 2)
+            _, res = _rpc(
+                client, url, "tools/call",
+                {"name": "consultar", "arguments": {"accion": "buscar_norma_externa", "pais": "cl", "params": {"nombre": "x"}}},
+                sesion, 2,
+            )
             assert "error" not in res, res
             assert vistas[-1] == esperado
         # la clave explícita del agente manda sobre la de la URL
         sesion, _ = _rpc(client, f"/mcp?u={codigo}", "initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
                                                                       "clientInfo": {"name": "t", "version": "0"}}, None, 1)
-        _rpc(client, f"/mcp?u={codigo}", "tools/call",
-             {"name": "buscar_norma_externa", "arguments": {"pais": "cl", "nombre": "x", "bcn_api_key": "explicita-123"}}, sesion, 2)
+        _rpc(
+            client, f"/mcp?u={codigo}", "tools/call",
+            {"name": "consultar", "arguments": {"accion": "buscar_norma_externa", "pais": "cl", "params": {"nombre": "x", "bcn_api_key": "explicita-123"}}},
+            sesion, 2,
+        )
         assert vistas[-1] == "explicita-123"
 
 
