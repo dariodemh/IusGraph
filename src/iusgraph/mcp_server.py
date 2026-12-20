@@ -158,11 +158,25 @@ def query_buscar_texto(
     cur = conn.cursor()
     resultados: dict[str, list[dict[str, Any]]] = {"articulos": [], "normas": [], "jurisprudencia": []}
 
+    _STOPWORDS_FTS = {
+        "a", "al", "con", "de", "del", "el", "en", "es", "la", "las", "lo", "los",
+        "o", "para", "por", "que", "se", "su", "sus", "un", "una", "unas", "unos", "y",
+    }
+
+    def _fts_tokens(raw: str) -> list[str]:
+        return [t for t in re.findall(r"[\wáéíóúñü]+", raw.strip().lower()) if t]
+
     def _safe_fts_query(raw: str) -> str:
-        tokens = [t.strip('"') for t in raw.strip().split() if t.strip()]
+        tokens = _fts_tokens(raw)
         if not tokens:
             return '""'
         return " ".join(f'"{t}"' for t in tokens)
+
+    def _relaxed_fts_query(raw: str) -> str | None:
+        tokens = [t for t in _fts_tokens(raw) if len(t) >= 3 and t not in _STOPWORDS_FTS]
+        if len(tokens) < 2:
+            return None
+        return " OR ".join(f'"{t}"*' for t in tokens[:12])
 
     def _matches_jur(rec: dict[str, Any]) -> bool:
         if not jurisdiccion:
@@ -171,19 +185,28 @@ def query_buscar_texto(
         return rec_jur == jurisdiccion
 
     fts_q = _safe_fts_query(consulta)
+    fts_or = _relaxed_fts_query(consulta)
+    modo_coincidencia = "exacta_and"
 
     if tipo in ("todos", "articulos"):
-        rows = cur.execute(
-            """
-            SELECT a.payload_json, snippet(articulos_fts, 4, '[', ']', '...', 18), bm25(articulos_fts)
-            FROM articulos_fts
-            JOIN articulos a ON a.id = articulos_fts.id
-            WHERE articulos_fts MATCH ?
-            ORDER BY bm25(articulos_fts)
-            LIMIT ?
-            """,
-            (fts_q, limite * 5),
-        ).fetchall()
+        def _query_arts(q_str: str) -> list[tuple[Any, ...]]:
+            return cur.execute(
+                """
+                SELECT a.payload_json, snippet(articulos_fts, 4, '[', ']', '...', 18), bm25(articulos_fts)
+                FROM articulos_fts
+                JOIN articulos a ON a.id = articulos_fts.id
+                WHERE articulos_fts MATCH ?
+                ORDER BY bm25(articulos_fts)
+                LIMIT ?
+                """,
+                (q_str, limite * 5),
+            ).fetchall()
+
+        rows = _query_arts(fts_q)
+        if not rows and fts_or:
+            rows = _query_arts(fts_or)
+            if rows:
+                modo_coincidencia = "amplia_or"
         for payload_str, snip, score in rows:
             art = json.loads(payload_str)
             if not _matches_jur(art) or not is_active_at_date(art.get("vigente_desde"), art.get("vigente_hasta"), fecha):
@@ -205,17 +228,24 @@ def query_buscar_texto(
                 break
 
     if tipo in ("todos", "normas"):
-        rows = cur.execute(
-            """
-            SELECT n.payload_json, snippet(normas_fts, 4, '[', ']', '...', 18), bm25(normas_fts)
-            FROM normas_fts
-            JOIN normas n ON n.id = normas_fts.id
-            WHERE normas_fts MATCH ?
-            ORDER BY bm25(normas_fts)
-            LIMIT ?
-            """,
-            (fts_q, limite * 5),
-        ).fetchall()
+        def _query_normas(q_str: str) -> list[tuple[Any, ...]]:
+            return cur.execute(
+                """
+                SELECT n.payload_json, snippet(normas_fts, 4, '[', ']', '...', 18), bm25(normas_fts)
+                FROM normas_fts
+                JOIN normas n ON n.id = normas_fts.id
+                WHERE normas_fts MATCH ?
+                ORDER BY bm25(normas_fts)
+                LIMIT ?
+                """,
+                (q_str, limite * 5),
+            ).fetchall()
+
+        rows = _query_normas(fts_q)
+        if not rows and fts_or:
+            rows = _query_normas(fts_or)
+            if rows:
+                modo_coincidencia = "amplia_or"
         for payload_str, snip, score in rows:
             norma = json.loads(payload_str)
             if not _matches_jur(norma) or not is_active_at_date(norma.get("vigente_desde"), norma.get("vigente_hasta"), fecha):
@@ -235,17 +265,24 @@ def query_buscar_texto(
                 break
 
     if tipo in ("todos", "jurisprudencia"):
-        rows = cur.execute(
-            """
-            SELECT j.payload_json, snippet(jurisprudencia_fts, 3, '[', ']', '...', 18), bm25(jurisprudencia_fts)
-            FROM jurisprudencia_fts
-            JOIN jurisprudencia j ON j.id = jurisprudencia_fts.id
-            WHERE jurisprudencia_fts MATCH ?
-            ORDER BY bm25(jurisprudencia_fts)
-            LIMIT ?
-            """,
-            (fts_q, limite * 3),
-        ).fetchall()
+        def _query_jur(q_str: str) -> list[tuple[Any, ...]]:
+            return cur.execute(
+                """
+                SELECT j.payload_json, snippet(jurisprudencia_fts, 3, '[', ']', '...', 18), bm25(jurisprudencia_fts)
+                FROM jurisprudencia_fts
+                JOIN jurisprudencia j ON j.id = jurisprudencia_fts.id
+                WHERE jurisprudencia_fts MATCH ?
+                ORDER BY bm25(jurisprudencia_fts)
+                LIMIT ?
+                """,
+                (q_str, limite * 3),
+            ).fetchall()
+
+        rows = _query_jur(fts_q)
+        if not rows and fts_or:
+            rows = _query_jur(fts_or)
+            if rows:
+                modo_coincidencia = "amplia_or"
         for payload_str, snip, score in rows:
             j = json.loads(payload_str)
             if not _matches_jur(j):
@@ -270,6 +307,7 @@ def query_buscar_texto(
         "tipo": tipo,
         "fecha": fecha,
         "jurisdiccion": jurisdiccion,
+        "modo_coincidencia": modo_coincidencia,
         "resultados": resultados,
     }
 
@@ -815,6 +853,7 @@ def query_comparar_jurisdicciones(
     materia_id: str,
     jurisdicciones: list[str] | None = None,
     fecha: str | None = None,
+    limite_articulos_por_jurisdiccion: int = 30,
 ) -> dict[str, Any]:
     """Compara normas, artículos y aristas comparadas (EQUIVALENTE_FUNCIONAL/ARMONIZA_CON/IMPLEMENTA_ACUERDO) entre jurisdicciones."""
     conn = sqlite3.connect(db_path)
@@ -822,8 +861,9 @@ def query_comparar_jurisdicciones(
     target_materias = _expand_materia_ids(cur, materia_id, incluir_submaterias=True)
     jur_filter = set(jurisdicciones) if jurisdicciones else None
 
-    por_jurisdiccion: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    por_jurisdiccion: dict[str, dict[str, Any]] = {}
     node_ids: set[str] = set()
+    arts_por_norma: dict[str, int] = {}
 
     for (raw,) in cur.execute("SELECT payload_json FROM normas").fetchall():
         n = json.loads(raw)
@@ -856,10 +896,13 @@ def query_comparar_jurisdicciones(
         if jur_filter and jur not in jur_filter:
             continue
         node_ids.add(a["id"])
+        nid = a.get("norma_id")
+        if nid:
+            arts_por_norma[nid] = arts_por_norma.get(nid, 0) + 1
         por_jurisdiccion.setdefault(jur, {"normas": [], "articulos": []})["articulos"].append(
             {
                 "id": a["id"],
-                "norma_id": a.get("norma_id"),
+                "norma_id": nid,
                 "numero_articulo": a.get("numero_articulo"),
                 "titulo_articulo": a.get("titulo_articulo"),
             }
@@ -874,6 +917,18 @@ def query_comparar_jurisdicciones(
         if ar.get("origen_id") in node_ids or ar.get("destino_id") in node_ids
     ]
     conn.close()
+
+    prioritarios = {ar.get("origen_id") for ar in aristas_comparadas} | {ar.get("destino_id") for ar in aristas_comparadas}
+    for jur, bloque in por_jurisdiccion.items():
+        for n in bloque["normas"]:
+            n["articulos_en_materia"] = arts_por_norma.get(n["id"], 0)
+        todos_arts = bloque["articulos"]
+        bloque["articulos_total"] = len(todos_arts)
+        if limite_articulos_por_jurisdiccion and len(todos_arts) > limite_articulos_por_jurisdiccion:
+            ordenados = sorted(todos_arts, key=lambda a: (0 if a["id"] in prioritarios else 1, a["id"]))
+            bloque["articulos"] = ordenados[:limite_articulos_por_jurisdiccion]
+            bloque["articulos_omitidos"] = len(todos_arts) - limite_articulos_por_jurisdiccion
+
     return {
         "materia_id": materia_id,
         "fecha": fecha,
@@ -1001,8 +1056,8 @@ Reglas de uso y eficiencia (ahorra cuota de llamadas por turno):
    - `obtener_contexto_articulo`: acepta IDs sin `@fecha` (resuelve automáticamente la versión vigente), normas cortas, o `articulos_ids=[...]` para leer hasta 15 artículos de distintas normas en 1 sola llamada.
    - También disponibles: `consultar_concepto`, `buscar_texto`, `buscar_por_materia`, `detectar_vacios`, `tareas_para_agente`, `wiki_obtener`.
 2. Escritura y Pull Requests (PR) en GitHub — SIEMPRE en lote y en dos pasos:
-   - Usa `lote_preparar` para preparar juntos en UNA sola llamada múltiples `normas_spij`, `articulos`, `observaciones`, `relaciones`, `aristas` y `antinomias` (o `relaciones_preparar` / `articulos_preparar` / `solicitar_norma_spij`). Nunca llames `*_preparar` uno por uno si tienes varios cambios.
-   - Cuando el usuario pida preparar, revisar o abrir un Pull Request, llama a `listar_revisiones_pendientes` para ver staging. Muestra el resumen al usuario y, tras su confirmación, llama UNA sola vez a `confirmar_revisiones(todas=True, decision='aprobar', respuesta_observaciones='sin_observaciones')` (o `decision='rechazar'` para descartar residuales).
+   - Usa `lote_preparar` para preparar juntos en UNA sola llamada múltiples `normas_spij`, `articulos`, `jurisprudencia`, `wikis`, `observaciones`, `relaciones`, `aristas` y `antinomias` (o `relaciones_preparar` / `articulos_preparar` / `solicitar_norma_spij`). Nunca llames `*_preparar` uno por uno si tienes varios cambios.
+   - Cuando el usuario pida preparar, revisar o abrir un Pull Request, llama a `listar_revisiones_pendientes` para ver staging. Muestra el resumen al usuario y, tras su confirmación, llama UNA sola vez a `confirmar_revisiones(revision_ids=[...], decision='aprobar', respuesta_observaciones='sin_observaciones')` pasando los IDs de tu lote (usa `todas=True` solo si el usuario pide aprobar/descartar toda la cola).
    - Atribución de colaboradores (opcional): antes de confirmar un PR o preparar una wiki, ofrece brevemente al usuario figurar con atribución como colaborador/a (nombre y, si quiere, `@usuario` de GitHub, enlace o rol). Si acepta, pásalo en `atribucion` al llamar `confirmar_revisiones` / `confirmar_revision` (o `colaborador` en `wiki_preparar`); se acredita automáticamente en el PR, las propuestas y las páginas wiki tocadas.
 3. Vigencia y fuentes oficiales: cita SIEMPRE la versión vigente (`…/art/<n>@<fecha>`) y reporta cualquier `advertencias` de vigencia. Para Perú verifica en SPIJ MCP (`buscar_normas`); para Colombia/Chile usa `buscar_norma_externa` / `obtener_norma_externa` (`pais='co'` o `'cl'`).
 4. Wiki enciclopédica (opt-in) y texto oficial intacto:
@@ -1196,9 +1251,20 @@ def create_mcp_server(
         return evaluate_bill(db_path, proyecto_id, fecha=fecha)
 
     @mcp.tool()
-    def comparar_jurisdicciones(materia_id: str, jurisdicciones: list[str] | None = None, fecha: str | None = None) -> dict[str, Any]:
-        """Compara normas, artículos y equivalencias funcionales/armonización MILA entre jurisdicciones (ej. ['pe', 'co', 'mila'])."""
-        return query_comparar_jurisdicciones(db_path, materia_id, jurisdicciones=jurisdicciones, fecha=fecha)
+    def comparar_jurisdicciones(
+        materia_id: str,
+        jurisdicciones: list[str] | None = None,
+        fecha: str | None = None,
+        limite_articulos_por_jurisdiccion: int = 30,
+    ) -> dict[str, Any]:
+        """Compara normas, artículos y equivalencias funcionales/armonización MILA entre jurisdicciones (ej. ['pe', 'co', 'mila']). Prioriza artículos con aristas comparadas y acota la lista plana con `limite_articulos_por_jurisdiccion` (por defecto 30) para evitar respuestas gigantes."""
+        return query_comparar_jurisdicciones(
+            db_path,
+            materia_id,
+            jurisdicciones=jurisdicciones,
+            fecha=fecha,
+            limite_articulos_por_jurisdiccion=limite_articulos_por_jurisdiccion,
+        )
 
     @mcp.tool()
     def wiki_obtener(slug: str) -> dict[str, Any]:
@@ -1322,8 +1388,9 @@ def create_mcp_server(
         for p in pend:
             proc = str(p.get("proceso") or "otro")
             por_proceso[proc] = por_proceso.get(proc, 0) + 1
-            if p.get("revision_id"):
-                ids.append(p["revision_id"])
+            rid = p.get("revision_id") or p.get("id")
+            if rid and p.get("estado") != "diferido":
+                ids.append(rid)
         return {
             "resumen": {
                 "total": len(pend),
@@ -1391,17 +1458,19 @@ def create_mcp_server(
         articulos: list[dict[str, Any]] | None = None,
         norma: dict[str, Any] | None = None,
         fuente_oficial: str | None = None,
+        jurisprudencia: list[dict[str, Any]] | None = None,
+        wikis: list[dict[str, Any]] | None = None,
         observaciones: list[dict[str, Any]] | None = None,
         relaciones: dict[str, Any] | None = None,
         aristas: list[dict[str, Any]] | None = None,
         antinomias: list[dict[str, Any]] | None = None,
         propuesto_por: str = "agente-mcp",
     ) -> dict[str, Any]:
-        """RECOMENDADO para ahorrar cuota de llamadas MCP: prepara en UNA sola llamada cualquier combinación de `normas_spij` (lista de args de `solicitar_norma_spij`), `articulos` (lista para `articulos_preparar`), `observaciones`, `relaciones` ({candidatas, reclasificaciones, supresiones}), `aristas` y `antinomias`. Deja todo listo en staging para abrir 1 solo PR con `confirmar_revisiones(todas=True)`."""
+        """RECOMENDADO para ahorrar cuota de llamadas MCP: prepara en UNA sola llamada cualquier combinación de `normas_spij` (lista de args de `solicitar_norma_spij`), `articulos` (lista para `articulos_preparar`), `jurisprudencia` (lista para `jurisprudencia_preparar`), `wikis` (lista para `wiki_preparar`), `observaciones`, `relaciones` ({candidatas, reclasificaciones, supresiones}), `aristas` y `antinomias`. Deja todo listo en staging para abrir 1 solo PR con `confirmar_revisiones(todas=True)`."""
         return herramientas.lote_preparar(
             db_path, rev, normas_spij=normas_spij, articulos=articulos, norma=norma, fuente_oficial=fuente_oficial,
-            observaciones=observaciones, relaciones=relaciones, aristas=aristas, antinomias=antinomias,
-            propuesto_por=propuesto_por,
+            jurisprudencia=jurisprudencia, wikis=wikis, observaciones=observaciones, relaciones=relaciones,
+            aristas=aristas, antinomias=antinomias, propuesto_por=propuesto_por,
         )
 
     @mcp.tool()

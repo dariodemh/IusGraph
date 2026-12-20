@@ -284,18 +284,27 @@ def derivar_tablas(data: Any) -> dict[str, list[dict[str, Any]]]:
                 e["articulos"].append(a["id"])
             padre = eid
 
-    # Jurisprudencia: citas y continuidad
+    # Jurisprudencia: citas y continuidad (priorizar citas_articulos y evitar duplicar con articulos_vinculados)
     jur_citas: list[dict[str, Any]] = []
     for j in data.jurisprudencia:
         j.setdefault("ratio_decidendi_resumen", j.get("ratio_decidendi"))
-        for ref in j.get("articulos_vinculados", []) or []:
-            art = art_por_id.get(ref)
-            jur_citas.append({"jur_id": j["id"], "articulo_version_id": ref if art else None, "linaje_id": art["linaje_id"] if art else None,
-                              "efecto": j.get("efecto"), "numeracion_citada": None, "nivel_confianza": "verificado_humano"})
+        cubiertos: set[tuple[str | None, str | None]] = set()
         for c in j.get("citas_articulos", []) or []:
             vid = c.get("articulo_version_id")
-            jur_citas.append({"jur_id": j["id"], "articulo_version_id": vid, "linaje_id": c.get("linaje_id") or (art_por_id[vid]["linaje_id"] if vid in art_por_id else None),
+            lin = c.get("linaje_id") or (art_por_id[vid]["linaje_id"] if vid in art_por_id else None)
+            jur_citas.append({"jur_id": j["id"], "articulo_version_id": vid, "linaje_id": lin,
                               "efecto": c.get("efecto") or j.get("efecto"), "numeracion_citada": c.get("numeracion_citada"), "nivel_confianza": c.get("nivel_confianza", "parser")})
+            if lin:
+                cubiertos.add((lin, vid))
+                cubiertos.add((lin, None))
+        for ref in j.get("articulos_vinculados", []) or []:
+            art = art_por_id.get(ref)
+            vid = ref if art else None
+            lin = art["linaje_id"] if art else None
+            if lin and ((lin, vid) in cubiertos or (lin, None) in cubiertos):
+                continue
+            jur_citas.append({"jur_id": j["id"], "articulo_version_id": vid, "linaje_id": lin,
+                              "efecto": j.get("efecto"), "numeracion_citada": None, "nivel_confianza": "verificado_humano"})
     jur_continuidad: list[dict[str, Any]] = []
     for c in jur_citas:
         versiones = por_linaje.get(c["linaje_id"] or "", [])

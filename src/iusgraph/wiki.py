@@ -594,7 +594,10 @@ def componer_pagina(
             "revision_id": revision_id,
         }
     )
-    meta.update(meta_extra or {})
+    for k, v in (meta_extra or {}).items():
+        if isinstance(v, list) and not v and meta.get(k):
+            continue
+        meta[k] = v
     cols_combinados = normalizar_colaboradores(
         list(meta_prev.get("colaboradores") or [])
         + (list(colaboradores) if isinstance(colaboradores, list) else ([colaboradores] if colaboradores else []))

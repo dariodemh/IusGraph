@@ -654,7 +654,10 @@ def aplicar_propuesta(
         fusionar_lote(target_file, [ent], alcance="intra_norma", norma_id=norma)
     elif tipo == "lote_aristas":
         archivos = []
-        for acc in rec.get("acciones", []):
+        acciones_lote = list(rec.get("acciones") or [])
+        if not acciones_lote and rec.get("ruta") and rec.get("entradas"):
+            acciones_lote = [{"ruta": rec["ruta"], "entradas": rec["entradas"], "alcance": rec.get("alcance"), "norma_id": rec.get("norma_id")}]
+        for acc in acciones_lote:
             if promover_verificado:
                 for e in acc["entradas"]:
                     if e.get("nivel_confianza") == "llm":

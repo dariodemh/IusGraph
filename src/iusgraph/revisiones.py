@@ -88,12 +88,26 @@ class Revisiones:
 
     def pendientes(self) -> list[dict[str, Any]]:
         out = []
+        ahora = _ahora()
         if self.store.pendientes_dir.exists():
             for p in sorted(self.store.pendientes_dir.glob("rev-*.json")):
-                r = json.loads(p.read_text(encoding="utf-8"))
-                out.append({k: r.get(k) for k in ("id", "proceso", "resumen", "preparado_en", "expira_en", "objetos")})
+                try:
+                    r = json.loads(p.read_text(encoding="utf-8"))
+                except Exception:
+                    continue
+                exp = r.get("expira_en")
+                if exp:
+                    try:
+                        if datetime.fromisoformat(exp) < ahora:
+                            p.unlink(missing_ok=True)
+                            continue
+                    except ValueError:
+                        pass
+                item = {k: r.get(k) for k in ("id", "proceso", "resumen", "preparado_en", "expira_en", "objetos")}
+                item["revision_id"] = r.get("id")
+                out.append(item)
         diferidas = [
-            {"id": r["id"], "proceso": r["proceso"], "confirmado_en": r["confirmado_en"], "estado": "diferido"}
+            {"id": r["id"], "revision_id": r["id"], "proceso": r["proceso"], "confirmado_en": r["confirmado_en"], "estado": "diferido"}
             for r in self.store.listar_revisiones(respuesta="diferido")
         ]
         return out + diferidas
@@ -236,7 +250,18 @@ class Revisiones:
         col = parsear_atribucion(atribucion) or parsear_atribucion(revisor)
         revisor_eff = revisor or (col["nombre"] if col else None)
         if todas or (revision_ids and revision_ids == ["*"]):
-            ids = [p.stem for p in sorted(self.store.pendientes_dir.glob("rev-*.json"))] if self.store.pendientes_dir.exists() else []
+            ids = []
+            ahora = _ahora()
+            if self.store.pendientes_dir.exists():
+                for p in sorted(self.store.pendientes_dir.glob("rev-*.json")):
+                    try:
+                        r_meta = json.loads(p.read_text(encoding="utf-8"))
+                        if r_meta.get("expira_en") and datetime.fromisoformat(r_meta["expira_en"]) < ahora:
+                            p.unlink(missing_ok=True)
+                            continue
+                    except Exception:
+                        pass
+                    ids.append(p.stem)
         else:
             ids = list(dict.fromkeys(revision_ids or []))
         if not ids:
@@ -463,17 +488,24 @@ class Revisiones:
             from .proposals import fusionar_lote
 
             if solo_proposals:
+                pid = f"prop-lote-{_ahora().strftime('%Y%m%dT%H%M%SZ')}-{secrets.token_hex(4)}"
                 payload = {
-                    "tipo_propuesta": "lote_aristas", "estado": "pendiente", "ruta": acc["ruta"], "entradas": acc["entradas"],
-                    "alcance": acc.get("alcance"), "norma_id": acc.get("norma_id"),
+                    "proposal_id": pid,
+                    "tipo_propuesta": "lote_aristas",
+                    "estado": "pendiente",
+                    "timestamp_utc": _ahora().isoformat(),
+                    "acciones": [{
+                        "tipo": "lote_aristas",
+                        "ruta": acc["ruta"],
+                        "entradas": acc["entradas"],
+                        "alcance": acc.get("alcance"),
+                        "norma_id": acc.get("norma_id"),
+                    }],
                 }
                 if colaborador:
                     payload["propuesto_por"] = colaborador["nombre"]
                     payload["atribucion_colaborador"] = colaborador
-                return self._escribir_json(
-                    f"prop-lote-{_ahora().strftime('%Y%m%dT%H%M%SZ')}-{secrets.token_hex(4)}",
-                    payload,
-                )
+                return self._escribir_json(pid, payload)
             return str(fusionar_lote(self.vault_dir / acc["ruta"], acc["entradas"], acc.get("alcance"), acc.get("norma_id")))
         if tipo == "observacion":
             rec = dict(acc["registro"])

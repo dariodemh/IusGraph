@@ -458,6 +458,42 @@ def _wikis_similares(db_path: Path, slug: str, materias: list[str] | None, titul
     return candidatas[:5]
 
 
+def _wiki_md_desde_db(db_path: Path, slug: str) -> str | None:
+    """Reconstruye el Markdown completo (frontmatter + cuerpo) de una wiki existente desde `iusgraph.db`.
+
+    Garantiza que `wiki_preparar` pueda actualizar wikis existentes (preservando síntesis, subcapítulos,
+    enlaces, colaboradores y metadatos) incluso en el MCP público donde `vault/` no está montado en disco.
+    """
+    import yaml
+
+    c = _conn(db_path)
+    try:
+        row = c.execute(
+            "SELECT payload_json, contenido_md FROM wiki WHERE slug = ? OR id = ?",
+            (slug, f"wiki/{slug}"),
+        ).fetchone()
+    except sqlite3.OperationalError:
+        row = None
+    finally:
+        c.close()
+    if not row:
+        return None
+    payload = json.loads(row["payload_json"] or "{}")
+    cuerpo = row["contenido_md"] or payload.get("contenido_md") or ""
+    if not cuerpo.strip():
+        return None
+    meta = {
+        k: v
+        for k, v in payload.items()
+        if k not in {"contenido_md", "_source_file", "estado_calculado", "subcapitulos"}
+    }
+    meta.setdefault("entity_type", "wiki")
+    meta.setdefault("id", f"wiki/{slug}")
+    meta.setdefault("slug", slug)
+    fm = yaml.safe_dump(meta, sort_keys=False, allow_unicode=True).strip()
+    return f"---\n{fm}\n---\n\n{cuerpo.lstrip()}"
+
+
 def wiki_preparar(
     db_path: Path,
     rev: Revisiones,
@@ -475,6 +511,8 @@ def wiki_preparar(
     alias_consulta: list[str] | None = None,
     colaborador: Any = None,
 ) -> dict[str, Any]:
+    from .wiki import _split_frontmatter
+
     slug = slugify(slug)
     if not CANONICAL_ID_PATTERNS["wiki"].match(f"wiki/{slug}"):
         return {"aceptada": False, "errores": [f"slug inválido '{slug}'."]}
@@ -504,11 +542,28 @@ def wiki_preparar(
     if errores:
         return {"aceptada": False, "errores": errores}
 
-    esq = construir_esqueleto(db_path, materias=materias, consulta=consulta or titulo, jurisdicciones=jurisdicciones,
-                              fecha_corte=fecha_corte, articulos_ids=articulos_ids)
     ruta = f"wiki/{slug}.md"
     destino = rev.vault_dir / ruta
-    existente = destino.read_text(encoding="utf-8") if destino.exists() else None
+    en_disco = destino.exists()
+    existente = destino.read_text(encoding="utf-8") if en_disco else _wiki_md_desde_db(db_path, slug)
+    meta_prev, _ = _split_frontmatter(existente) if existente else ({}, "")
+
+    # En actualizaciones parciales (p. ej. solo agregar un subcapítulo), heredar metadatos y artículos previos
+    materias_eff = materias if materias is not None else list(meta_prev.get("materias") or [])
+    jurisdicciones_eff = jurisdicciones if jurisdicciones is not None else list(meta_prev.get("jurisdicciones") or [])
+    alias_eff = alias_consulta if alias_consulta is not None else list(meta_prev.get("alias_consulta") or ([consulta] if consulta else []))
+    articulos_prev = [d for d in (meta_prev.get("dependencias") or []) if isinstance(d, str) and "/art/" in d]
+    articulos_eff = list(dict.fromkeys(list(articulos_ids or []) + articulos_prev)) or None
+    titulo_eff = titulo or meta_prev.get("titulo") or (consulta or slug).strip().capitalize()
+
+    esq = construir_esqueleto(
+        db_path,
+        materias=materias_eff or None,
+        consulta=consulta or titulo_eff,
+        jurisdicciones=jurisdicciones_eff or None,
+        fecha_corte=fecha_corte,
+        articulos_ids=articulos_eff,
+    )
 
     # Calcular hashes tanto para los artículos del esqueleto como para los citados en síntesis/subcapítulos
     deps_preview = set(esq["articulos"])
@@ -524,7 +579,7 @@ def wiki_preparar(
 
     pagina = componer_pagina(
         slug=slug,
-        titulo=titulo or (consulta or slug).strip().capitalize(),
+        titulo=titulo_eff,
         secciones=esq["secciones"],
         sintesis=sintesis,
         subcapitulos=subcapitulos,
@@ -532,8 +587,8 @@ def wiki_preparar(
         existente=existente,
         hashes_dependencias=hashes,
         colaboradores=colaborador,
-        meta_extra={"fecha_corte": esq["fecha_corte"], "jurisdicciones": jurisdicciones or [], "materias": materias or [],
-                    "alias_consulta": alias_consulta or ([consulta] if consulta else [])},
+        meta_extra={"fecha_corte": esq["fecha_corte"], "jurisdicciones": jurisdicciones_eff, "materias": materias_eff,
+                    "alias_consulta": alias_eff},
     )
     # Asegurar hashes de dependencias preservadas de la versión anterior si no se incluyeron arriba
     if any(d not in hashes and "/art/" in d for d in pagina["dependencias"]):
@@ -544,7 +599,7 @@ def wiki_preparar(
                     hashes[d] = hash_contenido(art.get("contenido_md") or "")
         pagina = componer_pagina(
             slug=slug,
-            titulo=titulo or (consulta or slug).strip().capitalize(),
+            titulo=titulo_eff,
             secciones=esq["secciones"],
             sintesis=sintesis,
             subcapitulos=subcapitulos,
@@ -552,8 +607,8 @@ def wiki_preparar(
             existente=existente,
             hashes_dependencias=hashes,
             colaboradores=colaborador,
-            meta_extra={"fecha_corte": esq["fecha_corte"], "jurisdicciones": jurisdicciones or [], "materias": materias or [],
-                        "alias_consulta": alias_consulta or ([consulta] if consulta else [])},
+            meta_extra={"fecha_corte": esq["fecha_corte"], "jurisdicciones": jurisdicciones_eff, "materias": materias_eff,
+                        "alias_consulta": alias_eff},
         )
 
     puntos = []
@@ -582,7 +637,7 @@ def wiki_preparar(
     vacios = [d for d in deps_previas if not d]
     return rev.preparar(
         proceso="wiki", resumen=f"{'Actualizar' if existente else 'Crear'} {ruta}: {len(esq['articulos'])} artículos, {len(pagina['wikis_relacionadas'])} enlaces wiki, {len(esq['jurisprudencia'])} sentencias.",
-        acciones=[{"tipo": "archivo_vault", "ruta": ruta, "contenido": pagina["contenido"], "base_contenido_hash": hash_archivo(destino)}],
+        acciones=[{"tipo": "archivo_vault", "ruta": ruta, "contenido": pagina["contenido"], "base_contenido_hash": hash_archivo(destino) if en_disco else None}],
         cambios=[{"op": "actualizar" if existente else "crear", "ruta": f"vault/{ruta}", "dependencias": pagina["dependencias"],
                   "wikis_relacionadas": pagina["wikis_relacionadas"], "vista_previa": pagina["contenido"][:6000]}],
         puntos_de_revision=puntos, objetos=[f"wiki/{slug}"],
@@ -668,9 +723,11 @@ def lote_preparar(
     relaciones: dict[str, Any] | None = None,
     aristas: list[dict[str, Any]] | None = None,
     antinomias: list[dict[str, Any]] | None = None,
+    jurisprudencia: list[dict[str, Any]] | None = None,
+    wikis: list[dict[str, Any]] | None = None,
     propuesto_por: str = "agente-mcp",
 ) -> dict[str, Any]:
-    """Prepara múltiples cambios heterogéneos (normas SPIJ, artículos, observaciones, relaciones, aristas, antinomias)
+    """Prepara múltiples cambios heterogéneos (normas SPIJ, artículos, jurisprudencia, wikis, observaciones, relaciones, aristas, antinomias)
     en UNA sola llamada MCP, acumulando las revisiones listas para confirmarse juntas en 1 solo PR."""
     creadas: list[dict[str, Any]] = []
     errores: list[dict[str, Any]] = []
@@ -700,6 +757,13 @@ def lote_preparar(
             ),
         )
 
+    for i, item in enumerate(jurisprudencia or []):
+        kw = {"propuesto_por": propuesto_por, **item}
+        _registrar(f"jurisprudencia[{i}]", jurisprudencia_preparar(db_path, rev, **kw))
+
+    for i, item in enumerate(wikis or []):
+        _registrar(f"wikis[{i}]", wiki_preparar(db_path, rev, **item))
+
     for i, item in enumerate(observaciones or []):
         _registrar(f"observaciones[{i}]", observacion_preparar(db_path, rev, **item))
 
@@ -716,7 +780,7 @@ def lote_preparar(
         _registrar(f"antinomias[{i}]", antinomia_preparar(db_path, rev, **kw))
 
     if not creadas and not errores:
-        return {"aceptada": False, "errores": ["Envía al menos uno de: normas_spij, articulos, observaciones, relaciones, aristas o antinomias."]}
+        return {"aceptada": False, "errores": ["Envía al menos uno de: normas_spij, articulos, jurisprudencia, wikis, observaciones, relaciones, aristas o antinomias."]}
 
     return {
         "aceptada": bool(creadas) and not errores,

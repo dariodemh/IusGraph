@@ -215,9 +215,19 @@ def jurisprudencia_por_linaje(db_path: Path, linaje_id: str | None, version_id: 
     conn = _conn(db_path)
     out = []
     try:
-        filas = conn.execute("SELECT DISTINCT jur_id, articulo_version_id, numeracion_citada, efecto FROM jur_citas WHERE linaje_id = ?", (linaje_id,)).fetchall()
+        filas_raw = conn.execute("SELECT DISTINCT jur_id, articulo_version_id, numeracion_citada, efecto FROM jur_citas WHERE linaje_id = ?", (linaje_id,)).fetchall()
     except sqlite3.OperationalError:
-        filas = []
+        filas_raw = []
+    # Deduplicar por jur_id prefiriendo la cita más rica (con numeracion_citada y articulo_version_id)
+    mejor_por_jur: dict[str, Any] = {}
+    for f in filas_raw:
+        jid = f["jur_id"]
+        prev = mejor_por_jur.get(jid)
+        score_f = (bool(f["numeracion_citada"]), bool(f["articulo_version_id"]))
+        score_p = (bool(prev["numeracion_citada"]), bool(prev["articulo_version_id"])) if prev else (False, False)
+        if prev is None or score_f > score_p:
+            mejor_por_jur[jid] = f
+    filas = list(mejor_por_jur.values())
     for f in filas:
         r = conn.execute("SELECT payload_json FROM jurisprudencia WHERE id = ?", (f["jur_id"],)).fetchone()
         if not r:
