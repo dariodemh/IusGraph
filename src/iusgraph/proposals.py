@@ -73,6 +73,8 @@ def proponer_articulo(
     persistir: bool = True,
     linaje_id: str | None = None,
     origen_texto: str = "agente_mcp",
+    existing_ids: dict[str, set[str]] | None = None,
+    conn: sqlite3.Connection | None = None,
 ) -> dict[str, Any]:
     """Valida y registra una propuesta de nuevo artículo o versión bitemporal en `proposals/`."""
     errores: list[str] = []
@@ -110,7 +112,7 @@ def proponer_articulo(
     if not fuente_oficial.strip():
         errores.append("fuente_oficial es obligatoria (ej. 'SPIJ', 'SUIN-Juriscol', 'El Peruano').")
 
-    existing = _existing_ids_from_db(db_path)
+    existing = existing_ids if existing_ids is not None else _existing_ids_from_db(db_path)
     if articulo_id in existing["articulos"]:
         advertencias.append(f"El artículo '{articulo_id}' ya existe en el grafo; la propuesta sería una actualización.")
     if norma_id not in existing["normas"]:
@@ -120,16 +122,19 @@ def proponer_articulo(
             advertencias.append(f"La materia '{m}' no existe aún en el grafo.")
 
     if db_path.exists() and not errores:
-        conn = sqlite3.connect(db_path)
+        _own_conn = conn is None
+        _conn = conn if conn is not None else sqlite3.connect(db_path)
         lin = linaje_id or f"{norma_id}/prov/{articulo_id.split('/art/')[-1].split('@')[0]}"
         try:
-            abiertas = conn.execute(
+            abiertas = _conn.execute(
                 "SELECT id, vigente_desde FROM articulos WHERE linaje_id = ? AND vigente_hasta IS NULL AND id != ?",
                 (lin, articulo_id),
             ).fetchall()
         except sqlite3.OperationalError:
             abiertas = []
-        conn.close()
+        finally:
+            if _own_conn:
+                _conn.close()
         for aid, desde in abiertas:
             if v_desde and str(desde) < v_desde.isoformat() and not vigente_hasta:
                 advertencias.append(
@@ -196,6 +201,7 @@ def proponer_arista(
     propuesto_por: str = "agente-mcp",
     persistir: bool = True,
     extra: dict[str, Any] | None = None,
+    existing_ids: dict[str, set[str]] | None = None,
 ) -> dict[str, Any]:
     """Valida y registra una propuesta de relación jurídica (arista) en `proposals/`."""
     errores: list[str] = []
@@ -210,7 +216,7 @@ def proponer_arista(
     if not fuente_oficial.strip():
         errores.append("fuente_oficial es obligatoria.")
 
-    existing = _existing_ids_from_db(db_path)
+    existing = existing_ids if existing_ids is not None else _existing_ids_from_db(db_path)
     legal_nodes = existing["normas"] | existing["articulos"] | existing["jurisprudencia"]
     if arista_id in existing["aristas"]:
         advertencias.append(f"La arista '{arista_id}' ya existe en el grafo.")
@@ -273,6 +279,7 @@ def proponer_antinomia(
     estado: str = "en_debate",
     propuesto_por: str = "agente-mcp",
     persistir: bool = True,
+    existing_ids: dict[str, set[str]] | None = None,
 ) -> dict[str, Any]:
     """Valida y registra una propuesta de antinomia en `proposals/`."""
     errores: list[str] = []
@@ -292,7 +299,7 @@ def proponer_antinomia(
     if not analisis_md.strip():
         errores.append("analisis_md no puede estar vacío.")
 
-    existing = _existing_ids_from_db(db_path)
+    existing = existing_ids if existing_ids is not None else _existing_ids_from_db(db_path)
     nodes = existing["normas"] | existing["articulos"]
     if norma_a_id not in nodes:
         advertencias.append(f"norma_a_id '{norma_a_id}' no existe aún en la base compilada.")
@@ -490,6 +497,7 @@ def proponer_solicitud_norma(
     justificacion: str = "",
     propuesto_por: str = "agente-mcp",
     persistir: bool = True,
+    existing_ids: dict[str, set[str]] | None = None,
 ) -> dict[str, Any]:
     """Propuesta ligera para ingestar una norma peruana completa vía el consolidador determinista del SPIJ."""
     from .models import get_piramide_for_jurisdiccion
@@ -512,7 +520,7 @@ def proponer_solicitud_norma(
     if not titulo.strip():
         errores.append("titulo es obligatorio.")
 
-    existing = _existing_ids_from_db(db_path)
+    existing = existing_ids if existing_ids is not None else _existing_ids_from_db(db_path)
     if norma_id in existing["normas"]:
         advertencias.append(f"La norma '{norma_id}' ya existe en el grafo; la solicitud la re-consolidaría.")
     for m in materias:
@@ -558,6 +566,116 @@ def proponer_solicitud_norma(
         "estado": "pendiente",
         "advertencias": advertencias,
         "mensaje": "Solicitud de norma completa registrada en proposals/ para consolidación determinista.",
+    }
+
+
+def proponer_solicitud_norma_externa(
+    db_path: Path,
+    proposals_dir: Path,
+    *,
+    pais: str,
+    norma_id: str,
+    titulo: str,
+    tipo_dispositivo: str,
+    materias: list[str],
+    id_norma: str | int | None = None,
+    tipo: str | None = None,
+    numero: str | int | None = None,
+    anio: int | None = None,
+    nombre: str | None = None,
+    vigente_desde: str | None = None,
+    fecha: str | None = None,
+    fuente_oficial: str | None = None,
+    justificacion: str = "",
+    propuesto_por: str = "agente-mcp",
+    persistir: bool = True,
+    existing_ids: dict[str, set[str]] | None = None,
+) -> dict[str, Any]:
+    """Propuesta ligera para ingestar una norma completa de Colombia (Senado) o Chile (BCN LeyChile) sin copiar artículos por tokens."""
+    from .models import get_piramide_for_jurisdiccion
+
+    errores: list[str] = []
+    advertencias: list[str] = []
+
+    p = str(pais or "").strip().lower()[:2]
+    if p not in {"co", "cl"}:
+        errores.append(f"pais '{pais}' inválido para solicitud externa: usa 'co' (Colombia) o 'cl' (Chile). Para Perú usa normas_spij.")
+    if not CANONICAL_ID_PATTERNS["norma"].match(norma_id):
+        errores.append(f"norma_id '{norma_id}' no cumple el patrón canónico (ej. 'cl/ley/21521' o 'co/ley/1676-2013').")
+    jur = infer_jurisdiccion(norma_id)
+    if p in {"co", "cl"} and jur != p:
+        errores.append(f"norma_id '{norma_id}' pertenece a '{jur}', no coincide con pais='{p}'.")
+    piramide = get_piramide_for_jurisdiccion(p if p in {"co", "cl"} else jur)
+    if tipo_dispositivo not in piramide:
+        errores.append(f"tipo_dispositivo '{tipo_dispositivo}' desconocido para '{p or jur}'. Válidos: {sorted(piramide)}.")
+    if p == "cl" and not id_norma and not (tipo and numero) and not nombre:
+        errores.append("Para Chile ('cl') indica id_norma (BCN LeyChile, ej. '1187323'), tipo+numero o nombre.")
+    if p == "co" and not nombre and not (numero and anio):
+        errores.append("Para Colombia ('co') indica numero+anio (ej. tipo='ley', numero='1676', anio=2013) o nombre.")
+    if vigente_desde:
+        try:
+            parse_iso_date(vigente_desde)
+        except ValueError:
+            errores.append(f"vigente_desde inválida: '{vigente_desde}' (esperado YYYY-MM-DD).")
+    if fecha:
+        try:
+            parse_iso_date(fecha)
+        except ValueError:
+            errores.append(f"fecha inválida: '{fecha}' (esperado YYYY-MM-DD).")
+    if not titulo.strip():
+        errores.append("titulo es obligatorio.")
+
+    existing = existing_ids if existing_ids is not None else _existing_ids_from_db(db_path)
+    if norma_id in existing["normas"]:
+        advertencias.append(f"La norma '{norma_id}' ya existe en el grafo; la solicitud la re-consolidaría.")
+    for m in materias:
+        if m not in existing["materias"]:
+            advertencias.append(f"La materia '{m}' no existe aún en el grafo.")
+
+    if errores:
+        return {"aceptada": False, "errores": errores, "advertencias": advertencias}
+
+    fuente_eff = (fuente_oficial or ("BCN LeyChile" if p == "cl" else "Secretaría del Senado (Colombia)")).strip()
+    proposal_id = _new_proposal_id("solicitud-norma-externa")
+    record = {
+        "proposal_id": proposal_id,
+        "tipo_propuesta": "solicitud_norma_externa",
+        "estado": "pendiente",
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "propuesto_por": propuesto_por,
+        "fuente_oficial": fuente_eff,
+        "justificacion": justificacion,
+        "advertencias": advertencias,
+        "entidad": {
+            "entity_type": "solicitud_norma_externa",
+            "id": norma_id,
+            "folder": _slugify(norma_id),
+            "norma_id": norma_id,
+            "pais": p,
+            "jurisdiccion": p,
+            "titulo": titulo.strip(),
+            "tipo_dispositivo": tipo_dispositivo,
+            "rango_jerarquico": piramide.get(tipo_dispositivo),
+            "id_norma": str(id_norma).strip() if id_norma is not None else None,
+            "tipo": tipo,
+            "numero": str(numero).strip() if numero is not None else None,
+            "anio": int(anio) if anio is not None else None,
+            "nombre": nombre,
+            "vigente_desde": vigente_desde,
+            "fecha": fecha,
+            "materias": list(materias),
+        },
+    }
+    if not persistir:
+        return {"aceptada": True, "proposal_id": proposal_id, "registro": record, "advertencias": advertencias}
+    path = _write_proposal(proposals_dir, record)
+    return {
+        "aceptada": True,
+        "proposal_id": proposal_id,
+        "archivo": str(path),
+        "estado": "pendiente",
+        "advertencias": advertencias,
+        "mensaje": f"Solicitud de norma externa ({p.upper()}) registrada en proposals/ para consolidación determinista.",
     }
 
 

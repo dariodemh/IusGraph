@@ -40,6 +40,29 @@ _PREFIJOS_PE: dict[str, list[str]] = {
 }
 
 
+_PREFIJOS_CL: dict[str, list[str]] = {
+    "LEY": ["ley"],
+    "LEY ORGANICA CONSTITUCIONAL": ["ley"],
+    "DECRETO LEY": ["dl"],
+    "D. L": ["dl"],
+    "D.L": ["dl"],
+    "DL": ["dl"],
+    "DECRETO CON FUERZA DE LEY": ["dfl"],
+    "D. F. L": ["dfl"],
+    "D.F.L": ["dfl"],
+    "DFL": ["dfl"],
+    "DECRETO SUPREMO": ["ds", "decreto"],
+    "D. S": ["ds", "decreto"],
+    "D.S": ["ds", "decreto"],
+    "DS": ["ds", "decreto"],
+    "DECRETO": ["decreto", "ds"],
+    "NORMA DE CARACTER GENERAL": ["ncg"],
+    "N. C. G": ["ncg"],
+    "N.C.G": ["ncg"],
+    "NCG": ["ncg"],
+}
+
+
 def _sin_tildes(s: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
 
@@ -77,6 +100,7 @@ class ResolutorNormas:
                 self.normas[str(n["id"])] = n
         self.ids: set[str] = set(self.normas) | {str(i) for i in normas_ids}
         self._por_nombre: dict[str, list[str]] = {}
+        self._por_nombre_jur: dict[str, dict[str, list[str]]] = {}
         self._tuo_de: dict[str, list[str]] = {}
         self._reglamento_de: dict[str, list[str]] = {}
         tuos: dict[str, str] = {}
@@ -86,12 +110,18 @@ class ResolutorNormas:
                 tuos[nid] = mt.group(1)
         # Un TUO comparte nombre con su base ("Ley del Mercado de Valores"): el nombre identifica a la base.
         for nid, n in self.normas.items():
-            if not nid.startswith("pe/") or nid in tuos:
+            if nid in tuos:
                 continue
+            jur = str(n.get("jurisdiccion") or (nid.split("/", 1)[0] if "/" in nid else "pe"))
+            bucket = self._por_nombre_jur.setdefault(jur, {})
             for nombre in self._nombres(n):
-                self._por_nombre.setdefault(nombre, [])
-                if nid not in self._por_nombre[nombre]:
-                    self._por_nombre[nombre].append(nid)
+                bucket.setdefault(nombre, [])
+                if nid not in bucket[nombre]:
+                    bucket[nombre].append(nid)
+                if jur == "pe":
+                    self._por_nombre.setdefault(nombre, [])
+                    if nid not in self._por_nombre[nombre]:
+                        self._por_nombre[nombre].append(nid)
         for nid, base_txt in tuos.items():
             base = self._base(base_txt)
             if base:
@@ -128,35 +158,65 @@ class ResolutorNormas:
             return nid
         return self.por_nombre(texto)
 
-    def por_cita(self, texto: str) -> str | None:
-        from .gramatica import CITA_NORMA_LAXA_RE
+    def por_cita(self, texto: str, jurisdiccion: str = "pe") -> str | None:
+        from .gramatica import CITA_NORMA_CL_RE, CITA_NORMA_CO_RE, CITA_NORMA_LAXA_RE
 
-        m = CITA_NORMA_LAXA_RE.match(texto.strip())
+        t = texto.strip()
+        if jurisdiccion == "cl":
+            m = CITA_NORMA_CL_RE.match(t)
+            return self.id_para(m.group("tipo"), m.group("num"), jurisdiccion="cl") if m else None
+        if jurisdiccion == "co":
+            m = CITA_NORMA_CO_RE.match(t)
+            if not m:
+                return None
+            t_co = _norm(m.group("tipo"))
+            slug_t = "dl" if t_co == "decreto ley" else ("ley" if t_co.startswith("ley") else "decreto")
+            return f"co/{slug_t}/{int(m.group('num'))}-{m.group('anio')}"
+        m = CITA_NORMA_LAXA_RE.match(t)
         if not m:
             return None
-        return self.id_para(m.group("tipo"), m.group("num"))
+        return self.id_para(m.group("tipo"), m.group("num"), jurisdiccion=jurisdiccion)
 
-    def id_para(self, tipo: str, num: str) -> str:
-        """ID del corpus para (tipo, número); si la norma no está, el ID canónico preferido (para sugerir traerla)."""
+    def id_para(self, tipo: str, num: str, jurisdiccion: str = "pe") -> str:
+        """ID del corpus para (tipo, número) en `jurisdiccion`; si la norma no está, el ID canónico preferido."""
         t = normalizar_tipo(tipo)
+        if jurisdiccion == "cl":
+            t_compact = re.sub(r"\.\s*", ".", t).rstrip(".")
+            prefijos = _PREFIJOS_CL.get(t) or _PREFIJOS_CL.get(t_compact) or ["ley"]
+            limpio = re.sub(r"\.(?=\d{3}\b)", "", num.strip())
+            variantes = _variantes_numero(limpio)
+            for p in prefijos:
+                for v in variantes:
+                    cand = f"cl/{p}/{v}"
+                    if cand in self.ids:
+                        return cand
+                    # También permitir coincidencias con sufijo de año en el corpus (ej. cl/dfl/3-1997)
+                    con_anio = sorted(i for i in self.ids if i.startswith(f"{cand}-"))
+                    if len(con_anio) == 1:
+                        return con_anio[0]
+            return f"cl/{prefijos[0]}/{variantes[0]}"
         prefijos = _PREFIJOS_PE.get(t)
         if prefijos is None:
             from ..spij_ingest import build_canonical_norm_id
 
-            return build_canonical_norm_id(tipo, num)
+            cid = build_canonical_norm_id(tipo, num)
+            if jurisdiccion != "pe" and cid.startswith("pe/"):
+                return f"{jurisdiccion}/{cid[3:]}"
+            return cid
         variantes = _variantes_numero(num)
         for p in prefijos:
             for v in variantes:
-                cand = f"pe/{p}/{v}"
+                cand = f"{jurisdiccion}/{p}/{v}"
                 if cand in self.ids:
                     return cand
-        return f"pe/{prefijos[0]}/{variantes[0]}"
+        return f"{jurisdiccion}/{prefijos[0]}/{variantes[0]}"
 
-    def por_nombre(self, texto: str) -> str | None:
-        """Nombre más largo del corpus con el que EMPIEZA el texto ("Ley General de Sociedades, …")."""
+    def por_nombre(self, texto: str, jurisdiccion: str = "pe") -> str | None:
+        """Nombre más largo del corpus (de la misma jurisdicción) con el que EMPIEZA el texto."""
         t = _norm(texto)
+        indice = self._por_nombre_jur.get(jurisdiccion, {})
         mejor: tuple[int, str] | None = None
-        for nombre, ids in self._por_nombre.items():
+        for nombre, ids in indice.items():
             if len(ids) != 1:
                 continue
             if t.startswith(nombre) and (len(t) == len(nombre) or not t[len(nombre)].isalnum()):

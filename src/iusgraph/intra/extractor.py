@@ -21,8 +21,10 @@ from ..models import (
 )
 from .definiciones import extraer_definiciones, normalizar_termino
 from .gramatica import (
+    ALIAS_NORMAS_CL,
     ALIAS_NORMAS_CO,
     BLOQUE_CITADO_RE,
+    CITA_NORMA_CL_RE,
     CITA_NORMA_CO_RE,
     CITA_NORMA_LAXA_RE,
     COLETILLA_POST_RE,
@@ -56,7 +58,7 @@ from .normas_ref import ResolutorNormas
 PARSER_VERSION = "intra-0.2.0"
 DISTANCIA_MAX_MARCADOR = 90  # caracteres entre el fin del marcador léxico y la referencia
 
-CONSTITUCIONES = {"pe": "pe/const/1993", "co": "co/const/1991"}
+CONSTITUCIONES = {"pe": "pe/const/1993", "co": "co/const/1991", "cl": "cl/const/1980"}
 _ROMANOS = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
 
 
@@ -297,6 +299,20 @@ def _contenedor(
             t_co = normalizar_termino(cm_co.group("tipo"))
             slug_t = "dl" if t_co == "decreto ley" else ("ley" if t_co.startswith("ley") else "decreto")
             return f"co/{slug_t}/{int(cm_co.group('num'))}-{cm_co.group('anio')}", None, False, []
+        por_nombre = res.por_nombre(resto, jurisdiccion="co")
+        if por_nombre:
+            return por_nombre, None, False, []
+    elif jurisdiccion == "cl":
+        resto_norm = normalizar_termino(resto)
+        for nombre_cl, nid_cl in ALIAS_NORMAS_CL.items():
+            if resto_norm.startswith(nombre_cl):
+                return nid_cl, None, False, []
+        cm_cl = CITA_NORMA_CL_RE.match(resto)
+        if cm_cl:
+            return res.id_para(cm_cl.group("tipo"), cm_cl.group("num"), jurisdiccion="cl"), None, False, []
+        por_nombre = res.por_nombre(resto, jurisdiccion="cl")
+        if por_nombre:
+            return por_nombre, None, False, []
     gm = CONTENEDOR_GENERICO_RE.match(resto)
     sigla = re.match(r"^(?:la\s+|el\s+)?(?P<s>[A-ZÁÉÍÓÚÑ]{2,}(?:-[A-Z]+)?)\b", resto)
     clave = normalizar_termino(gm.group("nombre")) if gm else (normalizar_termino(sigla.group("s")) if sigla else None)
@@ -321,7 +337,7 @@ def _parece_alias_de_norma(termino: str) -> bool:
     ) and len(t.split()) <= 6
 
 
-def _resolver_en_texto(texto: str, res: ResolutorNormas, ultima: bool) -> str | None:
+def _resolver_en_texto(texto: str, res: ResolutorNormas, ultima: bool, jurisdiccion: str = "pe") -> str | None:
     """Norma que nombra `texto` ("Texto Único Ordenado de la Ley del Mercado de Valores, aprobado por …").
     Para un alias "(en adelante, X)" la cita es la ÚLTIMA antes del paréntesis; para un glosario, la primera."""
     inicios = [m.start() for m in _INICIO_CITA_RE.finditer(texto)]
@@ -329,18 +345,19 @@ def _resolver_en_texto(texto: str, res: ResolutorNormas, ultima: bool) -> str | 
         inicios = list(reversed(inicios))
     for i in inicios[:4]:
         frag = texto[i:]
-        tm = TUO_DE_RE.match(frag)
-        if tm:
-            tuo, _ = res.tuo_de(tm.group("base"), None)
-            if tuo:
-                return tuo
-            continue
-        rm = REGLAMENTO_DE_RE.match(frag)
-        if rm:
-            reg, _ = res.reglamento_de(rm.group("base"), None)
-            if reg:
-                return reg
-        nid = res.por_cita(frag) or res.por_nombre(frag)
+        if jurisdiccion == "pe":
+            tm = TUO_DE_RE.match(frag)
+            if tm:
+                tuo, _ = res.tuo_de(tm.group("base"), None)
+                if tuo:
+                    return tuo
+                continue
+            rm = REGLAMENTO_DE_RE.match(frag)
+            if rm:
+                reg, _ = res.reglamento_de(rm.group("base"), None)
+                if reg:
+                    return reg
+        nid = res.por_cita(frag, jurisdiccion=jurisdiccion) or res.por_nombre(frag, jurisdiccion=jurisdiccion)
         if nid:
             return nid
     return None
@@ -537,7 +554,8 @@ def extraer_relaciones(
     for d in definiciones:
         contexto = d.pop("contexto_alias", "") or ""
         if not d["alias_destino_id"] and contexto and _parece_alias_de_norma(d["termino"]):
-            destino = _resolver_en_texto(contexto, resolutor, d["regla_parser"] == "R-ALIAS")
+            jur_d = infer_jurisdiccion(d.get("norma_id"))
+            destino = _resolver_en_texto(contexto, resolutor, d["regla_parser"] == "R-ALIAS", jurisdiccion=jur_d)
             if destino:
                 d["es_alias_normativo"], d["alias_destino_id"] = True, destino
         if d["es_alias_normativo"] and d["alias_destino_id"]:

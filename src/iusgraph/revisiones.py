@@ -323,7 +323,6 @@ class Revisiones:
             return {"ok": len(fallos) == 0, "confirmadas": len(confirmadas), "fallidas": len(fallos),
                     "resultados": confirmadas, "fallos": fallos, "propuestas_enviadas": []}
 
-        previos = reintentar_bandeja(self.enviar)
         items = list(archivos.items())
         bloques = [dict(items[i:i + MAX_ARCHIVOS]) for i in range(0, len(items), MAX_ARCHIVOS)]
         enviadas: list[dict[str, Any]] = []
@@ -352,6 +351,8 @@ class Revisiones:
             except EnvioFallido as e:
                 guardar_en_bandeja({"id": f"lote-{ids[0]}-{idx_b}", "archivos": chunk, "titulo": titulo, "cuerpo": cuerpo})
                 enviadas.append({"enviada": False, "error": str(e), "en_bandeja_de_salida": True})
+
+        previos = reintentar_bandeja(self.enviar, max_reintentos=2) if any(e.get("enviada") for e in enviadas) else []
 
         out: dict[str, Any] = {
             "ok": len(fallos) == 0,

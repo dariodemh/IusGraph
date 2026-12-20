@@ -72,11 +72,12 @@ def aplicar_prs(
     abiertos = listar_prs_propuestas()
     seleccion = [p for p in abiertos if pr_numbers is None or p["number"] in set(pr_numbers)]
     if not seleccion:
-        return {"ok": True, "procesados": 0, "aplicados": [], "solicitudes_norma": [], "errores": []}
+        return {"ok": True, "procesados": 0, "aplicados": [], "solicitudes_norma": [], "solicitudes_norma_externa": [], "errores": []}
 
     repo = _repo_slug()
     aplicados: list[dict[str, Any]] = []
     solicitudes: list[dict[str, Any]] = []
+    solicitudes_externas: list[dict[str, Any]] = []
     errores: list[dict[str, Any]] = []
 
     with tempfile.TemporaryDirectory(prefix="iusgraph-sync-prs-") as tmp_str:
@@ -101,6 +102,11 @@ def aplicar_prs(
                         if rec.get("tipo_propuesta") == "solicitud_norma":
                             solicitudes.append({"pr": num, **rec.get("entidad", {})})
                             pr_archivos.append(f"solicitud:{rec.get('entidad', {}).get('norma_id')}")
+                            continue
+                        if rec.get("tipo_propuesta") == "solicitud_norma_externa":
+                            ent_ext = rec.get("entidad", {})
+                            solicitudes_externas.append({"pr": num, **ent_ext})
+                            pr_archivos.append(f"solicitud_externa:{ent_ext.get('norma_id')}")
                             continue
                         pid = rec.get("proposal_id") or Path(ruta).stem
                         (tmp_props / f"{pid}.json").write_text(contenido, encoding="utf-8")
@@ -135,5 +141,6 @@ def aplicar_prs(
         "procesados": len(aplicados),
         "aplicados": aplicados,
         "solicitudes_norma": solicitudes,
+        "solicitudes_norma_externa": solicitudes_externas,
         "errores": errores,
     }

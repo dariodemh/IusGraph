@@ -1073,7 +1073,9 @@ Reglas de uso y eficiencia (ahorra cuota y evita pedir permisos repetidos):
    - `accion='norma'` (`norma_id` corto ej. `'115-2025-pcm'`, `articulos=['31','32','dcf-1']`, `incluir_texto=True`).
    - `accion='buscar'` (`consulta`, `jurisdiccion`, `limite`), `accion='normas'` (inventario), `accion='materia'`, `accion='jurisprudencia'`, `accion='jerarquia'`, `accion='fundamento'`, `accion='antinomias'`, `accion='analizar_antinomia'`, `accion='comparar'`, `accion='vacios'`, `accion='tareas'`, `accion='wiki'` (`slug`), `accion='wikis'`, `accion='observaciones'`, `accion='pendientes'`, `accion='propuestas'`, `accion='proyecto_ley'`, `accion='buscar_norma_externa'` / `accion='obtener_norma_externa'` (`pais='co'|'cl'`).
 2. Escritura y Pull Requests (`proponer(...)`):
-   - Agrupa TODO en UNA sola llamada a `proponer(...)` pasando cualquier combinación de `normas_spij`, `articulos`, `jurisprudencia`, `wikis`, `observaciones`, `relaciones`, `aristas` y `antinomias`.
+   - **REGLA DE ORO (1 sola llamada):** agrupa TODO en **UNA sola llamada** a `proponer(...)` por turno (NUNCA hagas varias llamadas seguidas a `proponer` en el mismo turno). Puedes combinar en 1 llamada `normas_spij`, `normas_externas`, `articulos`, `jurisprudencia`, `wikis`, `observaciones`, `relaciones`, `aristas` y `antinomias`.
+   - **Normas completas SIN copiar artículos:** para Perú usa `normas_spij=[...]` (`spij_id`); para **Colombia y Chile** usa **`normas_externas=[...]`** (`pais='cl'|'co'`, `norma_id`, `titulo`, `tipo_dispositivo`, `materias`, y `id_norma` para Chile o `tipo`+`numero`+`anio`/`nombre` para Colombia). El motor determinista local descarga los artículos oficiales íntegros sin truncamientos ni gastar tokens.
+   - **Normas + aristas JUNTAS (sin "ola 1 / ola 2"):** `relaciones` y `aristas` aceptan IDs canónicos de normas/artículos incluidos en el mismo lote o pendientes de ingesta; envía normas nuevas y TODAS sus aristas comparadas/internas en la MISMA llamada a `proponer(..., enviar_ahora=True)`.
    - **Envío en 1 paso:** si el usuario ya pidió o aceptó proponer/subir/abrir PR, pasa **`enviar_ahora=True`** para validar y abrir 1 solo Pull Request en GitHub en esa misma llamada (con `atribucion` opcional del colaborador/a).
    - **Borrador opcional:** si quieres mostrar vista previa antes de enviar, deja `enviar_ahora=False` y luego llama `proponer(accion='confirmar', revision_ids=[...])` (o `accion='rechazar'`).
    - Atribución opcional: ofrece brevemente figurar como colaborador/a (nombre, `@usuario` de GitHub, enlace o rol) y pásalo en `atribucion`.
@@ -1349,11 +1351,13 @@ def create_mcp_server(
         nombre: str | None = None,
         bcn_api_key: str | None = None,
         ctx: _Ctx | None = None,
+        codigo_u: str | None = None,
     ) -> dict[str, Any]:
         from . import claves_personales, fuentes_vivo
 
         try:
-            bcn_api_key = bcn_api_key or claves_personales.clave_de(claves_personales.codigo_de_contexto(ctx))
+            cod = codigo_u if codigo_u is not None else claves_personales.codigo_de_contexto(ctx)
+            bcn_api_key = bcn_api_key or claves_personales.clave_de(cod)
             return fuentes_vivo.buscar_norma_externa(
                 pais, tipo=tipo, numero=numero, anio=anio, nombre=nombre, bcn_api_key=bcn_api_key
             )
@@ -1372,18 +1376,56 @@ def create_mcp_server(
         fecha: str | None = None,
         bcn_api_key: str | None = None,
         ctx: _Ctx | None = None,
+        codigo_u: str | None = None,
+        limite: int | None = None,
+        offset: int = 0,
     ) -> dict[str, Any]:
         from . import claves_personales, fuentes_vivo
 
         try:
-            bcn_api_key = bcn_api_key or claves_personales.clave_de(claves_personales.codigo_de_contexto(ctx))
-            return fuentes_vivo.obtener_norma_externa(
+            cod = codigo_u if codigo_u is not None else claves_personales.codigo_de_contexto(ctx)
+            bcn_api_key = bcn_api_key or claves_personales.clave_de(cod)
+            res = fuentes_vivo.obtener_norma_externa(
                 pais, tipo=tipo, numero=numero, anio=anio, nombre=nombre,
                 articulos=articulos, incluir_texto=incluir_texto,
                 id_norma=id_norma, fecha=fecha, bcn_api_key=bcn_api_key,
             )
         except (ValueError, fuentes_vivo.FuenteNoDisponible) as e:
             return {"error": str(e)}
+
+        # Evita respuestas gigantes (>25 artículos con texto completo) que los clientes web truncan:
+        # devuelve una página con texto 100% íntegro + índice del resto, y orienta a usar `normas_externas`.
+        arts_all = res.get("articulos") if isinstance(res, dict) else None
+        if incluir_texto and not articulos and isinstance(arts_all, list):
+            max_page = max(1, min(int(limite) if limite else 25, 40))
+            off = max(0, int(offset or 0))
+            if len(arts_all) > max_page or off > 0:
+                pagina = arts_all[off : off + max_page]
+                res = dict(res)
+                res["total_articulos_norma"] = len(arts_all)
+                res["articulos"] = pagina
+                res["total_articulos"] = len(pagina)
+                res["paginacion"] = {
+                    "offset": off,
+                    "limite": max_page,
+                    "mostrados": len(pagina),
+                    "restantes": max(0, len(arts_all) - (off + len(pagina))),
+                    "siguiente_offset": off + len(pagina) if off + len(pagina) < len(arts_all) else None,
+                    "nota": (
+                        "Respuesta paginada con texto 100% íntegro para evitar recortes del chat. "
+                        "Pide artículos concretos con `articulos=[...]` o la siguiente página con `params={'offset': ..., 'limite': ...}` (instantáneo desde caché). "
+                        "Para incorporar la norma COMPLETA a IusGraph SIN copiar artículos, usa `proponer(normas_externas=[...], enviar_ahora=True)`."
+                    ),
+                }
+                res["indice_norma"] = [
+                    {
+                        "numero": a.get("numero"),
+                        "estado": a.get("estado"),
+                        "articulo_id_sugerido": a.get("articulo_id_sugerido"),
+                    }
+                    for a in arts_all
+                ]
+        return res
 
     # ------------------------------------------------------------------ MODO COMPACTO (2 herramientas anotadas)
     if modo_eff != "legacy":
@@ -1418,7 +1460,7 @@ def create_mcp_server(
         }
 
         @_register_tool(readonly=True, open_world=False, title="Consultar IusGraph (solo lectura)")
-        def consultar(
+        async def consultar(
             accion: str,
             pregunta: str | None = None,
             consulta: str | None = None,
@@ -1457,198 +1499,209 @@ def create_mcp_server(
             - `'observaciones'` (`target_id`, `params.incluir_linaje`, `params.solo_vigentes`).
             - `'pendientes'` (staging de PRs) / `'propuestas'` (`params.estado`, `params.tipo`).
             - `'proyecto_ley'` (`params.proyecto_id`, `fecha`).
-            - `'buscar_norma_externa'` / `'obtener_norma_externa'`: fuente oficial en vivo de Colombia (`pais='co'`) o Chile (`pais='cl'`, con `params.tipo`, `params.numero`, `params.anio`, `params.nombre`, `params.id_norma`, `articulos`, `incluir_texto`, `fecha`, `params.bcn_api_key`)."""
-            extra = dict(params or {})
-            act_raw = (accion or "").strip().lower()
-            act = _ALIAS_CONSULTA.get(act_raw, act_raw)
+            - `'buscar_norma_externa'` / `'obtener_norma_externa'`: fuente oficial en vivo de Colombia (`pais='co'`) o Chile (`pais='cl'`, con `params.tipo`, `params.numero`, `params.anio`, `params.nombre`, `params.id_norma`, `articulos`, `incluir_texto`, `fecha`, `params.offset`, `params.limite`, `params.bcn_api_key`)."""
+            import anyio
+            from . import claves_personales
 
-            if act == "concepto":
-                q = pregunta or consulta or extra.get("pregunta") or extra.get("consulta") or ""
-                if not q:
-                    return {"error": "accion='concepto' requiere `pregunta`."}
-                res = consultas.consultar_concepto(
-                    db_path, q,
-                    jurisdicciones=jurisdicciones or extra.get("jurisdicciones"),
-                    fecha=fecha or extra.get("fecha"),
-                    max_articulos=int(extra.get("max_articulos") or 6),
-                    store=store,
-                )
-            elif act == "articulo":
-                res = _do_obtener_contexto_articulo(
-                    articulo_id=articulo_id or extra.get("articulo_id"),
-                    articulos_ids=articulos_ids or extra.get("articulos_ids"),
-                    norma_id=norma_id or extra.get("norma_id"),
-                    numero_articulo=numero_articulo or extra.get("numero_articulo"),
-                    fecha=fecha or extra.get("fecha"),
-                    expandir=str(extra.get("expandir") or "esencial"),
-                    max_chars=int(extra.get("max_chars") or 12000),
-                )
-            elif act == "norma":
-                nid = norma_id or nodo_id or extra.get("norma_id") or ""
-                if not nid:
-                    return {"error": "accion='norma' requiere `norma_id`."}
-                res = _do_obtener_subgrafo_norma(
-                    nid,
-                    fecha=fecha or extra.get("fecha"),
-                    tipos=extra.get("tipos"),
-                    min_confianza=extra.get("min_confianza"),
-                    articulos=articulos or extra.get("articulos"),
-                    incluir_texto=bool(incluir_texto or extra.get("incluir_texto", False)),
-                    incluir_historicas=bool(extra.get("incluir_historicas", False)),
-                    max_chars_por_articulo=extra.get("max_chars_por_articulo"),
-                )
-            elif act == "buscar":
-                q = consulta or pregunta or extra.get("consulta") or ""
-                if not q:
-                    return {"error": "accion='buscar' requiere `consulta`."}
-                res = query_buscar_texto(
-                    db_path, q,
-                    tipo=str(extra.get("tipo") or "todos"),
-                    fecha=fecha or extra.get("fecha"),
-                    limite=int(extra.get("limite") or limite),
-                    jurisdiccion=jurisdiccion or extra.get("jurisdiccion"),
-                )
-            elif act == "normas":
-                res = query_listar_normas(
-                    db_path,
-                    jurisdiccion=jurisdiccion or extra.get("jurisdiccion"),
-                    solo_con_alertas=bool(extra.get("solo_con_alertas", False)),
-                )
-            elif act == "materia":
-                mid = materia_id or extra.get("materia_id") or ""
-                if not mid:
-                    return {"error": "accion='materia' requiere `materia_id`."}
-                res = query_buscar_por_materia(
-                    db_path, mid,
-                    incluir_submaterias=bool(extra.get("incluir_submaterias", True)),
-                    fecha=fecha or extra.get("fecha"),
-                    jurisdiccion=jurisdiccion or extra.get("jurisdiccion"),
-                )
-            elif act == "jurisprudencia":
-                res = _do_obtener_jurisprudencia(
-                    linaje_id=extra.get("linaje_id"),
-                    articulo_id=articulo_id or extra.get("articulo_id"),
-                )
-            elif act == "jerarquia":
-                nid = nodo_id or norma_id or articulo_id or extra.get("nodo_id") or ""
-                if not nid:
-                    return {"error": "accion='jerarquia' requiere `nodo_id` (o `norma_id` / `articulo_id`)."}
-                res = query_trazar_jerarquia(db_path, nid, profundidad=int(extra.get("profundidad") or 4))
-            elif act == "fundamento":
-                nid = nodo_id or norma_id or articulo_id or extra.get("nodo_id") or ""
-                if not nid:
-                    return {"error": "accion='fundamento' requiere `nodo_id` (o `norma_id` / `articulo_id`)."}
-                res = query_fundamento_normativo(db_path, nid, profundidad=int(extra.get("profundidad") or 5))
-            elif act == "antinomias":
-                res = query_listar_antinomias(
-                    db_path,
-                    materia_id=materia_id or extra.get("materia_id"),
-                    estado=extra.get("estado"),
-                )
-            elif act == "analizar_antinomia":
-                na = extra.get("norma_a_id")
-                nb = extra.get("norma_b_id")
-                if not na or not nb:
-                    return {"error": "accion='analizar_antinomia' requiere `params={'norma_a_id': ..., 'norma_b_id': ...}`."}
-                res = query_analizar_antinomia(db_path, na, nb, es_a_mas_especial=extra.get("es_a_mas_especial"))
-            elif act == "comparar":
-                mid = materia_id or extra.get("materia_id") or ""
-                if not mid:
-                    return {"error": "accion='comparar' requiere `materia_id`."}
-                res = query_comparar_jurisdicciones(
-                    db_path, mid,
-                    jurisdicciones=jurisdicciones or extra.get("jurisdicciones"),
-                    fecha=fecha or extra.get("fecha"),
-                    limite_articulos_por_jurisdiccion=int(extra.get("limite_articulos_por_jurisdiccion") or 30),
-                )
-            elif act == "vacios":
-                res = consultas.detectar_vacios(
-                    db_path,
-                    articulo_ids=articulos_ids or extra.get("articulo_ids"),
-                    norma_id=norma_id or extra.get("norma_id"),
-                )
-            elif act == "tareas":
-                res = consultas.tareas_para_agente(
-                    db_path,
-                    norma_id=norma_id or extra.get("norma_id"),
-                    tipos=extra.get("tipos"),
-                    limite=int(extra.get("limite") or limite or 25),
-                )
-            elif act == "wiki":
-                s = slug or extra.get("slug") or ""
-                if not s:
-                    return {"error": "accion='wiki' requiere `slug`."}
-                res = _do_wiki_obtener(s)
-            elif act == "wikis":
-                res = _do_wiki_listar(estado=extra.get("estado"))
-            elif act == "observaciones":
-                tid = target_id or articulo_id or norma_id or extra.get("target_id") or ""
-                if not tid:
-                    return {"error": "accion='observaciones' requiere `target_id`."}
-                res = _do_listar_observaciones(
-                    tid,
-                    incluir_linaje=bool(extra.get("incluir_linaje", True)),
-                    solo_vigentes=bool(extra.get("solo_vigentes", True)),
-                )
-            elif act == "pendientes":
-                res = _do_listar_revisiones_pendientes()
-            elif act == "propuestas":
-                res = _listar_propuestas(staging_dir, estado=extra.get("estado"), tipo=extra.get("tipo"))
-            elif act == "proyecto_ley":
-                pid = extra.get("proyecto_id") or nodo_id or ""
-                if not pid:
-                    return {"error": "accion='proyecto_ley' requiere `params={'proyecto_id': ...}`."}
-                res = evaluate_bill(db_path, pid, fecha=fecha or extra.get("fecha"))
-            elif act == "buscar_norma_externa":
-                p_code = pais or extra.get("pais") or ""
-                if not p_code:
-                    return {"error": "accion='buscar_norma_externa' requiere `pais` ('co' o 'cl')."}
-                res = _do_buscar_norma_externa(
-                    p_code,
-                    tipo=extra.get("tipo"),
-                    numero=extra.get("numero"),
-                    anio=extra.get("anio"),
-                    nombre=extra.get("nombre") or consulta or pregunta,
-                    bcn_api_key=extra.get("bcn_api_key"),
-                    ctx=ctx,
-                )
-            elif act == "obtener_norma_externa":
-                p_code = pais or extra.get("pais") or ""
-                if not p_code:
-                    return {"error": "accion='obtener_norma_externa' requiere `pais` ('co' o 'cl')."}
-                res = _do_obtener_norma_externa(
-                    p_code,
-                    tipo=extra.get("tipo"),
-                    numero=extra.get("numero"),
-                    anio=extra.get("anio"),
-                    nombre=extra.get("nombre") or consulta,
-                    articulos=articulos or extra.get("articulos"),
-                    incluir_texto=bool(extra.get("incluir_texto", True)),
-                    id_norma=extra.get("id_norma"),
-                    fecha=fecha or extra.get("fecha"),
-                    bcn_api_key=extra.get("bcn_api_key"),
-                    ctx=ctx,
-                )
-            else:
-                return {
-                    "error": f"Acción desconocida '{accion}'.",
-                    "acciones_validas": [
-                        "concepto", "articulo", "norma", "buscar", "normas", "materia",
-                        "jurisprudencia", "jerarquia", "fundamento", "antinomias",
-                        "analizar_antinomia", "comparar", "vacios", "tareas", "wiki", "wikis",
-                        "observaciones", "pendientes", "propuestas", "proyecto_ley",
-                        "buscar_norma_externa", "obtener_norma_externa",
-                    ],
-                }
+            codigo_u = claves_personales.codigo_de_contexto(ctx)
 
-            if isinstance(res, dict) and act in _ACCIONES_CON_INVITACION and ("error" not in res or res.get("norma_no_ingestada")):
-                res["invitacion_contribuir"] = INVITACION_CONTRIBUIR
-            return res
+            def _ejecutar_consulta() -> dict[str, Any]:
+                extra = dict(params or {})
+                act_raw = (accion or "").strip().lower()
+                act = _ALIAS_CONSULTA.get(act_raw, act_raw)
+
+                if act == "concepto":
+                    q = pregunta or consulta or extra.get("pregunta") or extra.get("consulta") or ""
+                    if not q:
+                        return {"error": "accion='concepto' requiere `pregunta`."}
+                    res = consultas.consultar_concepto(
+                        db_path, q,
+                        jurisdicciones=jurisdicciones or extra.get("jurisdicciones"),
+                        fecha=fecha or extra.get("fecha"),
+                        max_articulos=int(extra.get("max_articulos") or 6),
+                        store=store,
+                    )
+                elif act == "articulo":
+                    res = _do_obtener_contexto_articulo(
+                        articulo_id=articulo_id or extra.get("articulo_id"),
+                        articulos_ids=articulos_ids or extra.get("articulos_ids"),
+                        norma_id=norma_id or extra.get("norma_id"),
+                        numero_articulo=numero_articulo or extra.get("numero_articulo"),
+                        fecha=fecha or extra.get("fecha"),
+                        expandir=str(extra.get("expandir") or "esencial"),
+                        max_chars=int(extra.get("max_chars") or 12000),
+                    )
+                elif act == "norma":
+                    nid = norma_id or nodo_id or extra.get("norma_id") or ""
+                    if not nid:
+                        return {"error": "accion='norma' requiere `norma_id`."}
+                    res = _do_obtener_subgrafo_norma(
+                        nid,
+                        fecha=fecha or extra.get("fecha"),
+                        tipos=extra.get("tipos"),
+                        min_confianza=extra.get("min_confianza"),
+                        articulos=articulos or extra.get("articulos"),
+                        incluir_texto=bool(incluir_texto or extra.get("incluir_texto", False)),
+                        incluir_historicas=bool(extra.get("incluir_historicas", False)),
+                        max_chars_por_articulo=extra.get("max_chars_por_articulo"),
+                    )
+                elif act == "buscar":
+                    q = consulta or pregunta or extra.get("consulta") or ""
+                    if not q:
+                        return {"error": "accion='buscar' requiere `consulta`."}
+                    res = query_buscar_texto(
+                        db_path, q,
+                        tipo=str(extra.get("tipo") or "todos"),
+                        fecha=fecha or extra.get("fecha"),
+                        limite=int(extra.get("limite") or limite),
+                        jurisdiccion=jurisdiccion or extra.get("jurisdiccion"),
+                    )
+                elif act == "normas":
+                    res = query_listar_normas(
+                        db_path,
+                        jurisdiccion=jurisdiccion or extra.get("jurisdiccion"),
+                        solo_con_alertas=bool(extra.get("solo_con_alertas", False)),
+                    )
+                elif act == "materia":
+                    mid = materia_id or extra.get("materia_id") or ""
+                    if not mid:
+                        return {"error": "accion='materia' requiere `materia_id`."}
+                    res = query_buscar_por_materia(
+                        db_path, mid,
+                        incluir_submaterias=bool(extra.get("incluir_submaterias", True)),
+                        fecha=fecha or extra.get("fecha"),
+                        jurisdiccion=jurisdiccion or extra.get("jurisdiccion"),
+                    )
+                elif act == "jurisprudencia":
+                    res = _do_obtener_jurisprudencia(
+                        linaje_id=extra.get("linaje_id"),
+                        articulo_id=articulo_id or extra.get("articulo_id"),
+                    )
+                elif act == "jerarquia":
+                    nid = nodo_id or norma_id or articulo_id or extra.get("nodo_id") or ""
+                    if not nid:
+                        return {"error": "accion='jerarquia' requiere `nodo_id` (o `norma_id` / `articulo_id`)."}
+                    res = query_trazar_jerarquia(db_path, nid, profundidad=int(extra.get("profundidad") or 4))
+                elif act == "fundamento":
+                    nid = nodo_id or norma_id or articulo_id or extra.get("nodo_id") or ""
+                    if not nid:
+                        return {"error": "accion='fundamento' requiere `nodo_id` (o `norma_id` / `articulo_id`)."}
+                    res = query_fundamento_normativo(db_path, nid, profundidad=int(extra.get("profundidad") or 5))
+                elif act == "antinomias":
+                    res = query_listar_antinomias(
+                        db_path,
+                        materia_id=materia_id or extra.get("materia_id"),
+                        estado=extra.get("estado"),
+                    )
+                elif act == "analizar_antinomia":
+                    na = extra.get("norma_a_id")
+                    nb = extra.get("norma_b_id")
+                    if not na or not nb:
+                        return {"error": "accion='analizar_antinomia' requiere `params={'norma_a_id': ..., 'norma_b_id': ...}`."}
+                    res = query_analizar_antinomia(db_path, na, nb, es_a_mas_especial=extra.get("es_a_mas_especial"))
+                elif act == "comparar":
+                    mid = materia_id or extra.get("materia_id") or ""
+                    if not mid:
+                        return {"error": "accion='comparar' requiere `materia_id`."}
+                    res = query_comparar_jurisdicciones(
+                        db_path, mid,
+                        jurisdicciones=jurisdicciones or extra.get("jurisdicciones"),
+                        fecha=fecha or extra.get("fecha"),
+                        limite_articulos_por_jurisdiccion=int(extra.get("limite_articulos_por_jurisdiccion") or 30),
+                    )
+                elif act == "vacios":
+                    res = consultas.detectar_vacios(
+                        db_path,
+                        articulo_ids=articulos_ids or extra.get("articulo_ids"),
+                        norma_id=norma_id or extra.get("norma_id"),
+                    )
+                elif act == "tareas":
+                    res = consultas.tareas_para_agente(
+                        db_path,
+                        norma_id=norma_id or extra.get("norma_id"),
+                        tipos=extra.get("tipos"),
+                        limite=int(extra.get("limite") or limite or 25),
+                    )
+                elif act == "wiki":
+                    s = slug or extra.get("slug") or ""
+                    if not s:
+                        return {"error": "accion='wiki' requiere `slug`."}
+                    res = _do_wiki_obtener(s)
+                elif act == "wikis":
+                    res = _do_wiki_listar(estado=extra.get("estado"))
+                elif act == "observaciones":
+                    tid = target_id or articulo_id or norma_id or extra.get("target_id") or ""
+                    if not tid:
+                        return {"error": "accion='observaciones' requiere `target_id`."}
+                    res = _do_listar_observaciones(
+                        tid,
+                        incluir_linaje=bool(extra.get("incluir_linaje", True)),
+                        solo_vigentes=bool(extra.get("solo_vigentes", True)),
+                    )
+                elif act == "pendientes":
+                    res = _do_listar_revisiones_pendientes()
+                elif act == "propuestas":
+                    res = _listar_propuestas(staging_dir, estado=extra.get("estado"), tipo=extra.get("tipo"))
+                elif act == "proyecto_ley":
+                    pid = extra.get("proyecto_id") or nodo_id or ""
+                    if not pid:
+                        return {"error": "accion='proyecto_ley' requiere `params={'proyecto_id': ...}`."}
+                    res = evaluate_bill(db_path, pid, fecha=fecha or extra.get("fecha"))
+                elif act == "buscar_norma_externa":
+                    p_code = pais or extra.get("pais") or ""
+                    if not p_code:
+                        return {"error": "accion='buscar_norma_externa' requiere `pais` ('co' o 'cl')."}
+                    res = _do_buscar_norma_externa(
+                        p_code,
+                        tipo=extra.get("tipo"),
+                        numero=extra.get("numero"),
+                        anio=extra.get("anio"),
+                        nombre=extra.get("nombre") or consulta or pregunta,
+                        bcn_api_key=extra.get("bcn_api_key"),
+                        codigo_u=codigo_u,
+                    )
+                elif act == "obtener_norma_externa":
+                    p_code = pais or extra.get("pais") or ""
+                    if not p_code:
+                        return {"error": "accion='obtener_norma_externa' requiere `pais` ('co' o 'cl')."}
+                    res = _do_obtener_norma_externa(
+                        p_code,
+                        tipo=extra.get("tipo"),
+                        numero=extra.get("numero"),
+                        anio=extra.get("anio"),
+                        nombre=extra.get("nombre") or consulta,
+                        articulos=articulos or extra.get("articulos"),
+                        incluir_texto=bool(extra.get("incluir_texto", True)),
+                        id_norma=extra.get("id_norma"),
+                        fecha=fecha or extra.get("fecha"),
+                        bcn_api_key=extra.get("bcn_api_key"),
+                        codigo_u=codigo_u,
+                        limite=extra.get("limite"),
+                        offset=int(extra.get("offset") or 0),
+                    )
+                else:
+                    return {
+                        "error": f"Acción desconocida '{accion}'.",
+                        "acciones_validas": [
+                            "concepto", "articulo", "norma", "buscar", "normas", "materia",
+                            "jurisprudencia", "jerarquia", "fundamento", "antinomias",
+                            "analizar_antinomia", "comparar", "vacios", "tareas", "wiki", "wikis",
+                            "observaciones", "pendientes", "propuestas", "proyecto_ley",
+                            "buscar_norma_externa", "obtener_norma_externa",
+                        ],
+                    }
+
+                if isinstance(res, dict) and act in _ACCIONES_CON_INVITACION and ("error" not in res or res.get("norma_no_ingestada")):
+                    res["invitacion_contribuir"] = INVITACION_CONTRIBUIR
+                return res
+
+            return await anyio.to_thread.run_sync(_ejecutar_consulta)
 
         @_register_tool(readonly=False, open_world=True, title="Proponer y publicar en IusGraph")
         async def proponer(
             accion: str = "lote",
             normas_spij: list[dict[str, Any]] | None = None,
+            normas_externas: list[dict[str, Any]] | None = None,
             articulos: list[dict[str, Any]] | None = None,
             norma: dict[str, Any] | None = None,
             fuente_oficial: str | None = None,
@@ -1670,8 +1723,8 @@ def create_mcp_server(
             atribucion: dict[str, str] | str | None = None,
             propuesto_por: str = "agente-mcp",
         ) -> dict[str, Any]:
-            """Herramienta unificada de ESCRITURA y PRs en IusGraph (autorizar una sola vez).
-            - `accion='lote'` (por defecto): valida y prepara en UNA sola llamada cualquier combinación de `normas_spij`, `articulos` (+ `norma`), `jurisprudencia`, `wikis`, `observaciones`, `relaciones`, `aristas` y `antinomias`.
+            """Herramienta unificada de ESCRITURA y PRs en IusGraph (haz COMO MÁXIMO 1 llamada por turno agrupando todo).
+            - `accion='lote'` (por defecto): valida y prepara en UNA sola llamada cualquier combinación de `normas_spij`, `normas_externas` (Colombia Senado / Chile BCN solo por ID/metadatos, SIN copiar artículos!), `articulos` (+ `norma`), `jurisprudencia`, `wikis`, `observaciones`, `relaciones`, `aristas` y `antinomias`.
               * Con **`enviar_ahora=True`** (cuando el usuario ya pidió/aceptó enviarlo): valida todo y abre 1 solo Pull Request en GitHub en el acto (sin doble confirmación).
               * Con `enviar_ahora=False`: guarda en staging y devuelve `revision_ids` para revisar antes.
             - `accion='publicar_observacion'`: publica la observación local `obs_id_publicar` (admite `enviar_ahora=True`).
@@ -1697,10 +1750,12 @@ def create_mcp_server(
                     )
                 )
 
-            if act == "publicar_observacion" or (obs_id_publicar and not any([normas_spij, articulos, jurisprudencia, wikis, observaciones, relaciones, aristas, antinomias])):
+            if act == "publicar_observacion" or (obs_id_publicar and not any([normas_spij, normas_externas, articulos, jurisprudencia, wikis, observaciones, relaciones, aristas, antinomias])):
                 if not obs_id_publicar:
                     return {"aceptada": False, "errores": ["accion='publicar_observacion' requiere `obs_id_publicar`."]}
-                prep = herramientas.observacion_publicar_preparar(db_path, rev, obs_id=obs_id_publicar)
+                prep = await anyio.to_thread.run_sync(
+                    lambda: herramientas.observacion_publicar_preparar(db_path, rev, obs_id=obs_id_publicar)
+                )
                 if not prep.get("revision_id") or not enviar_ahora:
                     return prep
                 rid = prep["revision_id"]
@@ -1722,19 +1777,22 @@ def create_mcp_server(
                     "errores": [f"Acción desconocida '{accion}'. Usa 'lote', 'confirmar', 'rechazar', 'diferir' o 'publicar_observacion'."],
                 }
 
-            prep = herramientas.lote_preparar(
-                db_path, rev,
-                normas_spij=normas_spij,
-                articulos=articulos,
-                norma=norma,
-                fuente_oficial=fuente_oficial,
-                jurisprudencia=jurisprudencia,
-                wikis=wikis,
-                observaciones=observaciones,
-                relaciones=relaciones,
-                aristas=aristas,
-                antinomias=antinomias,
-                propuesto_por=propuesto_por,
+            prep = await anyio.to_thread.run_sync(
+                lambda: herramientas.lote_preparar(
+                    db_path, rev,
+                    normas_spij=normas_spij,
+                    normas_externas=normas_externas,
+                    articulos=articulos,
+                    norma=norma,
+                    fuente_oficial=fuente_oficial,
+                    jurisprudencia=jurisprudencia,
+                    wikis=wikis,
+                    observaciones=observaciones,
+                    relaciones=relaciones,
+                    aristas=aristas,
+                    antinomias=antinomias,
+                    propuesto_por=propuesto_por,
+                )
             )
             creadas_ids = [r["revision_id"] for r in (prep.get("revisiones_creadas") or []) if r.get("revision_id")]
             if not enviar_ahora or not creadas_ids or prep.get("errores"):

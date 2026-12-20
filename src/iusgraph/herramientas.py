@@ -25,11 +25,13 @@ from .models import (
 )
 from .observaciones import LocalStore, chequear_confidencialidad, construir_observacion, inferir_target_tipo, validar_observacion
 from .proposals import (
+    _existing_ids_from_db,
     proponer_antinomia,
     proponer_arista,
     proponer_articulo,
     proponer_jurisprudencia,
     proponer_solicitud_norma,
+    proponer_solicitud_norma_externa,
 )
 from .revisiones import Revisiones, hash_archivo
 from .spij_ingest import slugify
@@ -133,43 +135,50 @@ def articulos_preparar(
     norma: dict[str, Any] | None = None,
     fuente_oficial: str | None = None,
     propuesto_por: str = "agente-mcp",
+    existing_ids: dict[str, set[str]] | None = None,
 ) -> dict[str, Any]:
-    """Prepara hasta 60 artículos (+ ficha norma opcional) en UNA sola revisión HITL y UN solo PR."""
+    """Prepara hasta 250 artículos (+ ficha norma opcional) en UNA sola revisión HITL y UN solo PR."""
     from datetime import datetime, timezone
     import uuid
 
     if not articulos:
         return {"aceptada": False, "errores": ["articulos no puede estar vacío."]}
-    if len(articulos) > 60:
-        return {"aceptada": False, "errores": [f"Máximo 60 artículos por lote (recibidos {len(articulos)})."]}
+    if len(articulos) > 250:
+        return {"aceptada": False, "errores": [f"Máximo 250 artículos por lote (recibidos {len(articulos)})."]}
 
     errores: list[str] = []
     advertencias: list[str] = []
     entidades: list[dict[str, Any]] = []
     objetos: list[str] = []
+    ex_ids = existing_ids if existing_ids is not None else _existing_ids_from_db(db_path)
+    conn = sqlite3.connect(db_path) if db_path.exists() else None
 
-    for i, item in enumerate(articulos):
-        kw = dict(item)
-        kw.setdefault("propuesto_por", propuesto_por)
-        if fuente_oficial and not kw.get("fuente_oficial"):
-            kw["fuente_oficial"] = fuente_oficial
-        faltantes = [
-            k for k in ("articulo_id", "norma_id", "numero_articulo", "titulo_articulo", "vigente_desde", "contenido_md", "materias", "fuente_oficial")
-            if not kw.get(k)
-        ]
-        if faltantes:
-            errores.append(f"articulos[{i}]: faltan campos obligatorios {faltantes}.")
-            continue
-        res = proponer_articulo(db_path, rev.proposals_dir, persistir=False, **kw)
-        if not res.get("aceptada"):
-            for e in res.get("errores", []):
-                errores.append(f"articulos[{i}] ({kw.get('articulo_id')}): {e}")
-            continue
-        entidades.append(res["registro"]["entidad"])
-        objetos.append(kw["articulo_id"])
-        for adv in res.get("advertencias", []):
-            if adv not in advertencias:
-                advertencias.append(adv)
+    try:
+        for i, item in enumerate(articulos):
+            kw = dict(item)
+            kw.setdefault("propuesto_por", propuesto_por)
+            if fuente_oficial and not kw.get("fuente_oficial"):
+                kw["fuente_oficial"] = fuente_oficial
+            faltantes = [
+                k for k in ("articulo_id", "norma_id", "numero_articulo", "titulo_articulo", "vigente_desde", "contenido_md", "materias", "fuente_oficial")
+                if not kw.get(k)
+            ]
+            if faltantes:
+                errores.append(f"articulos[{i}]: faltan campos obligatorios {faltantes}.")
+                continue
+            res = proponer_articulo(db_path, rev.proposals_dir, persistir=False, existing_ids=ex_ids, conn=conn, **kw)
+            if not res.get("aceptada"):
+                for e in res.get("errores", []):
+                    errores.append(f"articulos[{i}] ({kw.get('articulo_id')}): {e}")
+                continue
+            entidades.append(res["registro"]["entidad"])
+            objetos.append(kw["articulo_id"])
+            for adv in res.get("advertencias", []):
+                if adv not in advertencias:
+                    advertencias.append(adv)
+    finally:
+        if conn is not None:
+            conn.close()
 
     norma_ent: dict[str, Any] | None = None
     if norma:
@@ -258,6 +267,29 @@ def solicitar_norma_spij(db_path: Path, rev: Revisiones, **kw: Any) -> dict[str,
     )
 
 
+def solicitar_norma_externa(db_path: Path, rev: Revisiones, **kw: Any) -> dict[str, Any]:
+    res = proponer_solicitud_norma_externa(db_path, rev.proposals_dir, persistir=False, **kw)
+    if not res.get("aceptada"):
+        return res
+    reg = res["registro"]
+    ent = reg["entidad"]
+    fuente_ref = f"BCN id_norma={ent['id_norma']}" if ent["pais"] == "cl" else (
+        ent.get("nombre") or f"{ent.get('tipo') or 'ley'} {ent.get('numero')} de {ent.get('anio')}"
+    )
+    puntos = [{"ref": ent["norma_id"], "nivel_confianza": "parser",
+               "pregunta": f"Se consolidará {ent['norma_id']} completa desde {reg['fuente_oficial']} ({fuente_ref}) por el motor determinista local sin copiar artículos por tokens. ¿Correcto el ID y materias?"}]
+    for adv in res.get("advertencias", [])[:4]:
+        puntos.append({"ref": ent["norma_id"], "nivel_confianza": "parser", "pregunta": adv})
+    return rev.preparar(
+        proceso="solicitud_norma_externa",
+        resumen=f"Solicitud de ingesta completa {ent['pais'].upper()} ({fuente_ref}) -> {ent['norma_id']} ({ent['titulo']}).",
+        acciones=[{"tipo": "propuesta", "registro": reg}],
+        cambios=[{"op": "solicitar_norma_externa", "id": reg["proposal_id"], "entidad": ent}],
+        puntos_de_revision=puntos,
+        objetos=[ent["norma_id"]],
+    )
+
+
 def arista_preparar(db_path: Path, rev: Revisiones, *, ancla_texto: str | None = None, ancla_en: str | None = None, **kw: Any) -> dict[str, Any]:
     error = verificar_ancla(db_path, ancla_texto, ancla_en, kw["origen_id"], kw["destino_id"])
     if error:
@@ -317,12 +349,56 @@ def relaciones_preparar(
     supresiones: list[dict[str, Any]] | None = None,
     destino: str = "proposals",
     propuesto_por: str = "agente-mcp",
+    nodos_lote: set[str] | None = None,
 ) -> dict[str, Any]:
     """El agente propone relaciones (incluidas implícitas), reclasifica las del parser o suprime falsos positivos."""
     errores: list[str] = []
     entradas: list[dict[str, Any]] = []
     puntos: list[dict[str, Any]] = []
     c = _conn(db_path)
+    extra_nodos: set[str] = set(nodos_lote or set())
+    for p in rev.pendientes():
+        for obj in p.get("objetos") or []:
+            if isinstance(obj, str) and obj:
+                extra_nodos.add(obj)
+    exist_cache: dict[str, bool] = {}
+
+    def _en_lote_o_staging(nid: str) -> bool:
+        if nid in extra_nodos:
+            return True
+        if "/art/" in nid and nid.split("/art/", 1)[0] in extra_nodos:
+            return True
+        if "/prov/" in nid and nid.split("/prov/", 1)[0] in extra_nodos:
+            return True
+        return False
+
+    def _id_canonico_valido(nid: str) -> bool:
+        return any(
+            CANONICAL_ID_PATTERNS[k].match(nid)
+            for k in ("norma", "articulo", "jurisprudencia", "linaje")
+            if k in CANONICAL_ID_PATTERNS
+        )
+
+    def _existe_rapido(nid: str) -> bool:
+        if _en_lote_o_staging(nid):
+            return True
+        if nid in exist_cache:
+            return exist_cache[nid]
+        ok = False
+        for tabla in ("articulos", "normas", "jurisprudencia", "aristas", "antinomias", "wiki", "estructura", "materias"):
+            try:
+                if c.execute(f"SELECT 1 FROM {tabla} WHERE id = ?", (nid,)).fetchone():
+                    ok = True
+                    break
+            except sqlite3.OperationalError:
+                pass
+        if not ok:
+            try:
+                ok = bool(c.execute("SELECT 1 FROM articulos WHERE linaje_id = ?", (nid,)).fetchone())
+            except sqlite3.OperationalError:
+                pass
+        exist_cache[nid] = ok
+        return ok
 
     def _arista_llm(o: str, d: str, tipo: str, item: dict[str, Any]) -> dict[str, Any]:
         h = hashlib.sha1(f"{o}|{d}|{tipo}|{normalizar_texto(item.get('ancla_texto') or '')}".encode()).hexdigest()[:10]
@@ -340,8 +416,18 @@ def relaciones_preparar(
             errores.append(f"candidatas[{i}]: tipo inválido '{tipo}'.")
             continue
         for x in (o, d):
-            if not x or not _existe(db_path, x):
-                errores.append(f"candidatas[{i}]: nodo inexistente '{x}'.")
+            if not x:
+                errores.append(f"candidatas[{i}]: falta origen_id o destino_id.")
+                continue
+            if not _existe_rapido(x):
+                if destino != "vault" and _id_canonico_valido(x):
+                    puntos.append({
+                        "ref": x,
+                        "nivel_confianza": "parser",
+                        "pregunta": f"'{x}' aún no está compilado en iusgraph.db (se integrará junto con su norma en el PR).",
+                    })
+                else:
+                    errores.append(f"candidatas[{i}]: nodo inexistente '{x}'.")
         if not cand.get("justificacion"):
             errores.append(f"candidatas[{i}]: falta justificacion.")
         err = verificar_ancla(db_path, cand.get("ancla_texto"), cand.get("ancla_en"), o, d)
@@ -716,6 +802,7 @@ def lote_preparar(
     rev: Revisiones,
     *,
     normas_spij: list[dict[str, Any]] | None = None,
+    normas_externas: list[dict[str, Any]] | None = None,
     articulos: list[dict[str, Any]] | None = None,
     norma: dict[str, Any] | None = None,
     fuente_oficial: str | None = None,
@@ -727,10 +814,12 @@ def lote_preparar(
     wikis: list[dict[str, Any]] | None = None,
     propuesto_por: str = "agente-mcp",
 ) -> dict[str, Any]:
-    """Prepara múltiples cambios heterogéneos (normas SPIJ, artículos, jurisprudencia, wikis, observaciones, relaciones, aristas, antinomias)
+    """Prepara múltiples cambios heterogéneos (normas SPIJ, normas externas CO/CL, artículos, jurisprudencia, wikis, observaciones, relaciones, aristas, antinomias)
     en UNA sola llamada MCP, acumulando las revisiones listas para confirmarse juntas en 1 solo PR."""
     creadas: list[dict[str, Any]] = []
     errores: list[dict[str, Any]] = []
+    ex_ids = _existing_ids_from_db(db_path)
+    nodos_lote: set[str] = set()
 
     def _registrar(etiqueta: str, res: dict[str, Any]) -> None:
         if res.get("revision_id"):
@@ -741,12 +830,19 @@ def lote_preparar(
                 "resumen": res.get("resumen"),
                 "puntos_de_revision": res.get("puntos_de_revision") or [],
             })
+            for obj in res.get("objetos") or []:
+                if isinstance(obj, str) and obj:
+                    nodos_lote.add(obj)
         else:
             errores.append({"bloque": etiqueta, "errores": res.get("errores") or [res.get("error") or str(res)]})
 
     for i, item in enumerate(normas_spij or []):
-        kw = {"propuesto_por": propuesto_por, **item}
+        kw = {"propuesto_por": propuesto_por, "existing_ids": ex_ids, **item}
         _registrar(f"normas_spij[{i}]", solicitar_norma_spij(db_path, rev, **kw))
+
+    for i, item in enumerate(normas_externas or []):
+        kw = {"propuesto_por": propuesto_por, "existing_ids": ex_ids, **item}
+        _registrar(f"normas_externas[{i}]", solicitar_norma_externa(db_path, rev, **kw))
 
     if articulos:
         _registrar(
@@ -754,6 +850,7 @@ def lote_preparar(
             articulos_preparar(
                 db_path, rev, articulos=articulos, norma=norma,
                 fuente_oficial=fuente_oficial, propuesto_por=propuesto_por,
+                existing_ids=ex_ids,
             ),
         )
 
@@ -768,19 +865,19 @@ def lote_preparar(
         _registrar(f"observaciones[{i}]", observacion_preparar(db_path, rev, **item))
 
     if relaciones:
-        kw = {"propuesto_por": propuesto_por, **relaciones}
+        kw = {"propuesto_por": propuesto_por, "nodos_lote": nodos_lote, **relaciones}
         _registrar("relaciones", relaciones_preparar(db_path, rev, **kw))
 
     for i, item in enumerate(aristas or []):
-        kw = {"propuesto_por": propuesto_por, **item}
+        kw = {"propuesto_por": propuesto_por, "existing_ids": ex_ids, **item}
         _registrar(f"aristas[{i}]", arista_preparar(db_path, rev, **kw))
 
     for i, item in enumerate(antinomias or []):
-        kw = {"propuesto_por": propuesto_por, **item}
+        kw = {"propuesto_por": propuesto_por, "existing_ids": ex_ids, **item}
         _registrar(f"antinomias[{i}]", antinomia_preparar(db_path, rev, **kw))
 
     if not creadas and not errores:
-        return {"aceptada": False, "errores": ["Envía al menos uno de: normas_spij, articulos, jurisprudencia, wikis, observaciones, relaciones, aristas o antinomias."]}
+        return {"aceptada": False, "errores": ["Envía al menos uno de: normas_spij, normas_externas, articulos, jurisprudencia, wikis, observaciones, relaciones, aristas o antinomias."]}
 
     return {
         "aceptada": bool(creadas) and not errores,

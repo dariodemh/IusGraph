@@ -214,6 +214,22 @@ def main(argv: list[str] | None = None) -> int:
         help="Solo emite aristas parser cuyos nodos destino ya existan en el vault",
     )
 
+    p_iext = sub.add_parser("ingest-externa", help="Ingesta determinista directa de normas de Colombia (Senado) o Chile (BCN LeyChile)")
+    p_iext.add_argument("--manifest", type=Path, default=None, help="JSON con lista de normas a ingestar en lote")
+    p_iext.add_argument("--pais", choices=["co", "cl"], default=None)
+    p_iext.add_argument("--id-norma", default=None, help="ID de norma en BCN LeyChile (solo Chile)")
+    p_iext.add_argument("--tipo", default=None, help="Tipo (ley, decreto, dl, dfl...)")
+    p_iext.add_argument("--numero", default=None)
+    p_iext.add_argument("--anio", type=int, default=None)
+    p_iext.add_argument("--nombre", default=None)
+    p_iext.add_argument("--norma-id", default=None, help="ID canónico override (ej. cl/ley/21521)")
+    p_iext.add_argument("--titulo", default=None)
+    p_iext.add_argument("--tipo-dispositivo", default=None)
+    p_iext.add_argument("--vigente-desde", default=None)
+    p_iext.add_argument("--materias", default=None, help="Lista separada por comas (ej. materia/fintech,materia/mercado-valores)")
+    p_iext.add_argument("--vault", type=Path, default=Path("corpus_full/vault"))
+    p_iext.add_argument("--incluir-derogados", action="store_true")
+
     p_mcp = sub.add_parser("mcp", help="Inicia el servidor MCP local sobre la base SQLite compilada")
     p_mcp.add_argument("--db", type=Path, default=Path("dist/iusgraph.db"))
     p_mcp.add_argument("--proposals-dir", type=Path, default=Path("proposals"), help="Directorio de staging para propuestas de agentes")
@@ -546,6 +562,44 @@ def main(argv: list[str] | None = None) -> int:
             cache_dir=args.cache_dir,
             on_demand=args.on_demand,
         )
+        return 0
+
+    if args.command == "ingest-externa":
+        from .ingesta_externa import ingestar_norma_externa
+
+        if args.manifest:
+            especs = json.loads(args.manifest.read_text(encoding="utf-8"))
+            if isinstance(especs, dict):
+                especs = especs.get("normas") or []
+            resultados = []
+            errores_lote = []
+            for item in especs:
+                try:
+                    resultados.append(ingestar_norma_externa(args.vault, **item))
+                except Exception as exc:
+                    errores_lote.append({"item": item.get("norma_id") or item.get("id_norma") or item.get("numero"), "error": str(exc)})
+            print(json.dumps({"ok": not errores_lote, "ingestas": resultados, "errores": errores_lote}, ensure_ascii=False, indent=2))
+            return 0 if not errores_lote else 1
+        if not args.pais or not args.materias:
+            print("Usa --manifest <archivo.json> o indica --pais y --materias.", file=sys.stderr)
+            return 2
+        mats = [m.strip() for m in args.materias.split(",") if m.strip()]
+        res = ingestar_norma_externa(
+            args.vault,
+            pais=args.pais,
+            materias=mats,
+            norma_id=args.norma_id,
+            titulo=args.titulo,
+            tipo_dispositivo=args.tipo_dispositivo,
+            vigente_desde=args.vigente_desde,
+            id_norma=args.id_norma,
+            tipo=args.tipo,
+            numero=args.numero,
+            anio=args.anio,
+            nombre=args.nombre,
+            incluir_derogados=args.incluir_derogados,
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
 
     if args.command == "export-web":

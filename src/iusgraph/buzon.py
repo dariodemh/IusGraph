@@ -71,7 +71,7 @@ def _gh(token: str, metodo: str, ruta: str, cuerpo: dict[str, Any] | None = None
                  "X-GitHub-Api-Version": "2022-11-28", "User-Agent": _UA, "Content-Type": "application/json"},
     )
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with urllib.request.urlopen(req, timeout=15) as r:
             return json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as e:
         detalle = e.read().decode("utf-8", "replace")[:300]
@@ -157,7 +157,7 @@ def guardar_en_bandeja(paquete: dict[str, Any]) -> Path:
 _CANDADO_BANDEJA = threading.Lock()
 
 
-def reintentar_bandeja(enviar: Enviar) -> list[dict[str, Any]]:
+def reintentar_bandeja(enviar: Enviar, max_reintentos: int | None = None) -> list[dict[str, Any]]:
     """Reenvía paquetes que quedaron sin enviar. Se detiene al primer fallo (el buzón sigue caído)."""
     enviados = []
     with _CANDADO_BANDEJA:  # evita que dos hilos envíen el mismo paquete (PR duplicado)
@@ -165,6 +165,8 @@ def reintentar_bandeja(enviar: Enviar) -> list[dict[str, Any]]:
         if not d.exists():
             return enviados
         for p in sorted(d.glob("*.json")):
+            if max_reintentos is not None and len(enviados) >= max_reintentos:
+                break
             if not p.exists():
                 continue
             paquete = json.loads(p.read_text(encoding="utf-8"))

@@ -11,12 +11,42 @@ Solo lectura: nada se escribe en el grafo; para incorporarlo, el agente envía c
 from __future__ import annotations
 
 import re
+import threading
+import time
 import unicodedata
 import urllib.error
 import urllib.request
 from typing import Any
 
 from .fuentes_externas import segmentar_senado_co
+
+_CACHE_TTL_SECONDS = 300.0
+_CACHE_MAX_ENTRIES = 32
+_CACHE_LOCK = threading.Lock()
+_CACHE_EXTERNAS: dict[tuple[Any, ...], tuple[float, dict[str, Any]]] = {}
+
+
+def _cache_get(key: tuple[Any, ...]) -> dict[str, Any] | None:
+    ahora = time.monotonic()
+    with _CACHE_LOCK:
+        hit = _CACHE_EXTERNAS.get(key)
+        if not hit:
+            return None
+        ts, val = hit
+        if ahora - ts > _CACHE_TTL_SECONDS:
+            _CACHE_EXTERNAS.pop(key, None)
+            return None
+        return dict(val)
+
+
+def _cache_set(key: tuple[Any, ...], val: dict[str, Any]) -> None:
+    if not val or val.get("encontrada") is False or val.get("disponible") is False or "error" in val:
+        return
+    with _CACHE_LOCK:
+        if len(_CACHE_EXTERNAS) >= _CACHE_MAX_ENTRIES:
+            viejo = min(_CACHE_EXTERNAS.items(), key=lambda kv: kv[1][0])[0]
+            _CACHE_EXTERNAS.pop(viejo, None)
+        _CACHE_EXTERNAS[key] = (time.monotonic(), dict(val))
 
 SENADO_BASE = "http://www.secretariasenado.gov.co/senado/basedoc/"
 _UA = "Mozilla/5.0 (compatible; IusGraph)"
@@ -50,7 +80,7 @@ def _sin_tildes(s: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn").lower().strip()
 
 
-def _get(url: str, timeout: int = 45) -> tuple[int, bytes]:
+def _get(url: str, timeout: int = 25) -> tuple[int, bytes]:
     req = urllib.request.Request(url, headers={"User-Agent": _UA, "Accept": "text/html,application/xhtml+xml"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -156,26 +186,43 @@ def obtener_norma_co(tipo: str | None = None, numero: str | int | None = None, a
                      incluir_texto: bool = True) -> dict[str, Any]:
     """Texto vigente de la Secretaría del Senado, segmentado por artículo (con notas de vigencia aparte)."""
     archivo = archivo_senado(tipo, numero, anio, nombre)
-    url = f"{SENADO_BASE}{archivo}.html"
-    status, raw = _get(url)
-    if status == 404 or not raw:
-        return buscar_norma_co(tipo, numero, anio, nombre)
-    paginas = [_decodificar(raw)]
-    urls = [url]
-    for n in range(1, _MAX_PAGINAS + 1):
-        u = f"{SENADO_BASE}{archivo}_pr{n:03d}.html"
-        s, r = _get(u)
-        if s != 200 or not r:
-            break
-        paginas.append(_decodificar(r))
-        urls.append(u)
-    arts = segmentar_senado_co(paginas)
+    cache_key = ("co", archivo)
+    cached = _cache_get(cache_key)
+    if cached is not None:
+        base = cached
+    else:
+        url = f"{SENADO_BASE}{archivo}.html"
+        status, raw = _get(url)
+        if status == 404 or not raw:
+            return buscar_norma_co(tipo, numero, anio, nombre)
+        paginas = [_decodificar(raw)]
+        urls = [url]
+        for n in range(1, _MAX_PAGINAS + 1):
+            u = f"{SENADO_BASE}{archivo}_pr{n:03d}.html"
+            s, r = _get(u)
+            if s != 200 or not r:
+                break
+            paginas.append(_decodificar(r))
+            urls.append(u)
+        arts_all = segmentar_senado_co(paginas)
+        base = {
+            "url": url,
+            "urls": urls,
+            "fecha": _fecha_actualizacion(paginas[0]),
+            "titulo_pagina": _titulo(paginas[0]),
+            "norma_id": _norma_id_co(archivo),
+            "arts": arts_all,
+        }
+        _cache_set(cache_key, base)
+    url = base["url"]
+    urls = base["urls"]
+    fecha = base["fecha"]
+    norma_id = base["norma_id"]
+    arts = list(base["arts"])
     if articulos:
         from .consolidacion import slug_numero
         quiere = {slug_numero(str(a)) for a in articulos}
         arts = [a for a in arts if a["slug"] in quiere]
-    fecha = _fecha_actualizacion(paginas[0])
-    norma_id = _norma_id_co(archivo)
     salida = []
     for a in arts:
         item = {
@@ -194,14 +241,13 @@ def obtener_norma_co(tipo: str | None = None, numero: str | int | None = None, a
         "fuente_oficial": url,
         "paginas": urls,
         "norma_id_sugerido": norma_id,
-        "titulo_pagina": _titulo(paginas[0]),
+        "titulo_pagina": base["titulo_pagina"],
         "version_a": fecha,
         "total_articulos": len(salida),
         "articulos": salida,
         "advertencia": ("Texto vigente compilado por la Secretaría del Senado, con anotaciones del editor separadas en "
-                        "notas_vigencia. Cita la versión indicada en version_a. Para incorporarlo al grafo usa "
-                        "articulo_preparar(origen_texto='senado_co', fuente_oficial=<url>, vigente_desde=<version_a>) "
-                        "copiando el texto SIN modificarlo."),
+                        "notas_vigencia. Cita la versión indicada en version_a. Para incorporar la norma completa a "
+                        "IusGraph sin copiar artículos usa proponer(normas_externas=[...], enviar_ahora=True)."),
     }
 
 
@@ -343,7 +389,14 @@ def obtener_norma_cl(id_norma: str | int | None = None, tipo: str | None = None,
     import xml.etree.ElementTree as ET
     from .consolidacion import slug_numero
     params = f"servicio/7/?idNorma={int(id_norma)}" + (f"&idVersion={fecha}" if fecha else "")
-    raw = _get_bcn(params)
+    cache_key = ("cl", int(id_norma), fecha or "")
+    cached_xml = _cache_get(cache_key)
+    if cached_xml is not None:
+        raw = cached_xml["raw"]
+    else:
+        raw = _get_bcn(params)
+        if raw.strip():
+            _cache_set(cache_key, {"raw": raw})
     if not raw.strip():
         return {"encontrada": False, "fuente": "BCN LeyChile (Chile)", "id_norma": str(id_norma),
                 "nota": f"BCN LeyChile no devolvió contenido para id_norma={id_norma}."}
@@ -399,8 +452,8 @@ def obtener_norma_cl(id_norma: str | int | None = None, tipo: str | None = None,
         "total_articulos": len(salida),
         "articulos": salida,
         "advertencia": ("Texto oficial de BCN LeyChile. Cita la versión indicada en version_a (y version_desde de cada "
-                        "artículo). Para incorporarlo al grafo usa articulo_preparar(origen_texto='bcn_leychile', "
-                        "id_fuente=<id_norma>, fuente_oficial=<url>) copiando el texto SIN modificarlo."),
+                        "artículo). Para incorporar la norma completa a IusGraph sin copiar artículos usa "
+                        "proponer(normas_externas=[...], enviar_ahora=True)."),
     }
 
 

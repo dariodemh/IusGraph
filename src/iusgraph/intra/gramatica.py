@@ -59,8 +59,25 @@ GRAMATICAS: dict[str, Gramatica] = {
         ],
     ),
 }
-GRAMATICAS["cl"] = GRAMATICAS["pe"]
-GRAMATICAS["mila"] = GRAMATICAS["pe"]
+GRAMATICAS["cl"] = Gramatica(
+    "cl",
+    num=GRAMATICAS["pe"].num,
+    fragmento_kw=GRAMATICAS["pe"].fragmento_kw,
+    numeral_decimal_es_fragmento=True,
+    notas=["Leyes chilenas usan punto de miles ('Ley N° 18.045') y D.F.L./D.L."],
+)
+GRAMATICAS["mila"] = Gramatica(
+    "mila",
+    num=GRAMATICAS["pe"].num,
+    fragmento_kw=GRAMATICAS["pe"].fragmento_kw,
+    numeral_decimal_es_fragmento=True,
+)
+GRAMATICAS["can"] = Gramatica(
+    "can",
+    num=GRAMATICAS["pe"].num,
+    fragmento_kw=GRAMATICAS["pe"].fragmento_kw,
+    numeral_decimal_es_fragmento=True,
+)
 
 
 def gramatica_para(jurisdiccion: str) -> Gramatica:
@@ -133,6 +150,13 @@ CITA_NORMA_CO_RE = re.compile(
     r"\s+(?:N[°º.o]?\s*)?(?P<num>\d+)\s+de\s+(?P<anio>\d{4})\b",
     re.IGNORECASE,
 )
+# Cita de norma chilena ("Ley N° 18.045", "ley 21.521", "Decreto Ley N° 211", "D.F.L. N° 3", "NCG N° 352")
+CITA_NORMA_CL_RE = re.compile(
+    r"^(?:la\s+|el\s+)?(?P<tipo>Ley(?:\s+Org[áa]nica\s+Constitucional)?|Decreto\s+con\s+Fuerza\s+de\s+Ley|D\.?\s*F\.?\s*L\.?|"
+    r"Decreto\s+Ley|D\.?\s*L\.?|Decreto\s+Supremo|D\.?\s*S\.?|Decreto|Norma\s+de\s+Car[áa]cter\s+General|N\.?\s*C\.?\s*G\.?)"
+    r"\s+(?:N(?:ro|[úu]m|o)?\s*\.?\s*[°º]?\s*\.?\s*|n[úu]m(?:ero)?\.?\s*)?(?P<num>\d{1,2}(?:\.\d{3})+|\d+(?:-\d+)?)\b",
+    re.IGNORECASE,
+)
 # "artículos 219 y siguientes de la Ley 27444": la coletilla no forma parte del contenedor.
 COLETILLA_POST_RE = re.compile(r"^\s*(?:,\s*)?(?:y\s+(?:siguientes|ss\.?)|et\s+seq\.?)", re.IGNORECASE)
 # "del Texto Único Ordenado de la Ley Nº 27806" / "del TUO del Decreto Legislativo 1034" / "del Reglamento de la Ley 29733"
@@ -150,6 +174,17 @@ FIN_ALIAS_GENERICO_RE = re.compile(
 ALIAS_NORMAS_CO: dict[str, str] = {
     "estatuto organico del sistema financiero": "co/dl/663-1993",
     "codigo de comercio": "co/decreto/410-1971",
+    "codigo de procedimiento administrativo y de lo contencioso administrativo": "co/ley/1437-2011",
+    "estatuto del consumidor": "co/ley/1480-2011",
+    "ley de garantias mobiliarias": "co/ley/1676-2013",
+    "regimen de insolvencia empresarial": "co/ley/1116-2006",
+}
+ALIAS_NORMAS_CL: dict[str, str] = {
+    "ley general de bancos": "cl/dfl/3-1997",
+    "ley de mercado de valores": "cl/ley/18045",
+    "ley sobre mercado de valores": "cl/ley/18045",
+    "ley sobre sociedades anonimas": "cl/ley/18046",
+    "ley fintec": "cl/ley/21521",
 }
 CONTENEDOR_GENERICO_RE = re.compile(
     r"^(?:la\s+|el\s+)?(?P<nombre>Ley|TUO|Texto\s+[ÚU]nico\s+Ordenado|Reglamento|C[óo]digo(?:\s+\w+)?|Decreto(?:\s+\w+)?|Estatuto|Directiva|Resoluci[óo]n)\b",
