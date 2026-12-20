@@ -1,0 +1,342 @@
+{
+  "proposal_id": "prop-lote-articulos-20261220T054453Z-46188919",
+  "tipo_propuesta": "lote_articulos",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-20T05:44:53.419353+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "BCN LeyChile (idNorma=1008668, versión 2023-08-17)",
+  "normas": [
+    "cl/ley/20393"
+  ],
+  "total_articulos": 16,
+  "norma": {
+    "ambito_competencial": "NACIONAL",
+    "contenido_md": "# Ley Nº 20.393 (Chile) — Responsabilidad Penal de las Personas Jurídicas\n\nEstablece la responsabilidad penal autónoma de las personas jurídicas (privadas y empresas públicas) por los delitos de la Ley de Delitos Económicos (Ley Nº 21.595, que incluye la colusión del art. 62 del DL 211), lavado de activos y terrorismo. Regula el Modelo de Prevención de Delitos como eximente de responsabilidad (art. 4), la autonomía de imputación (art. 5), la supervisión judicial o monitorship (art. 11 bis), el sistema de días-multa y la transmisión de responsabilidad en fusiones o divisiones (art. 18). Equivale funcionalmente a la Ley Nº 30424 del Perú y a la Ley 1778 de 2016 de Colombia.",
+    "estado": "VIGENTE",
+    "fecha_publicacion": "2009-12-02",
+    "fuente_oficial": "BCN LeyChile (idNorma=1008668)",
+    "id": "cl/ley/20393",
+    "id_bcn": "1008668",
+    "jurisdiccion": "cl",
+    "materias": [
+      "materia/financiero/lavado-activos",
+      "materia/societario"
+    ],
+    "nombre_corto": "Ley 20.393 (Chile) — Responsabilidad Penal de Personas Jurídicas",
+    "numero": "20393",
+    "rango_jerarquico": 2,
+    "sector": "Ministerio de Justicia / Ministerio Público / UAF",
+    "tipo_dispositivo": "LEY",
+    "titulo": "Ley Nº 20.393 — Establece la responsabilidad penal de las personas jurídicas en los delitos que indica",
+    "vigente_desde": "2009-12-02",
+    "entity_type": "norma"
+  },
+  "articulos": [
+    {
+      "entity_type": "articulo",
+      "id": "cl/ley/20393/art/1@2023-08-17",
+      "jurisdiccion": "cl",
+      "norma_id": "cl/ley/20393",
+      "numero_articulo": "1",
+      "titulo_articulo": "Contenido de la ley y catálogo de delitos base",
+      "vigente_desde": "2023-08-17",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/lavado-activos",
+        "materia/societario"
+      ],
+      "origen_texto": "bcn_leychile",
+      "hash_contenido": "sha256:7c7481e2aaa1b5cdfd83e17c4e3ffed47bfb588524decad5bffb2e7abb5cda9a",
+      "requiere_cotejo": true,
+      "contenido_md": "\"Artículo 1°.- Contenido de la ley. La presente ley regula la responsabilidad penal de las personas jurídicas por los delitos señalados en el inciso siguiente, el procedimiento para la investigación y establecimiento de dicha responsabilidad penal, la determinación de las sanciones procedentes y su ejecución. Los delitos por los cuales la persona jurídica responde penalmente conforme a la presente ley son los siguientes:\n\n1. Los delitos a que se refieren los artículos 1, 2, 3 y 4 de la Ley de Delitos Económicos, sean o no considerados como delitos económicos por esa ley.\n\n2. Los previstos en el artículo 8 de la ley N° 18.314 que determina conductas terroristas y fija su penalidad; en el Título II de la ley Nº 17.798, sobre Control de Armas, y en los artículos 411 quáter, 448 septies y 448 octies del Código Penal.\n\nEn lo no previsto por esta ley serán aplicables, supletoriamente, las disposiciones contenidas en el Libro I del Código Penal y en el Código Procesal Penal, en lo que resulte pertinente.\n\nPara los efectos de esta ley no será aplicable lo dispuesto en el inciso segundo del artículo 58 del Código Procesal Penal."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "cl/ley/20393/art/2@2023-08-17",
+      "jurisdiccion": "cl",
+      "norma_id": "cl/ley/20393",
+      "numero_articulo": "2",
+      "titulo_articulo": "Ámbito de aplicación personal",
+      "vigente_desde": "2023-08-17",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/lavado-activos",
+        "materia/societario"
+      ],
+      "origen_texto": "bcn_leychile",
+      "hash_contenido": "sha256:3faa000af5a2af5b0b95c7df8b3859e5750365fdb9015e46e31e82d510045084",
+      "requiere_cotejo": true,
+      "contenido_md": "Ámbito de aplicación personal. Serán penalmente responsables en los términos de esta ley las personas jurídicas de derecho privado, las empresas públicas creadas por ley; las empresas, sociedades y universidades del Estado; los partidos políticos y las personas jurídicas religiosas de derecho público."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "cl/ley/20393/art/3@2023-08-17",
+      "jurisdiccion": "cl",
+      "norma_id": "cl/ley/20393",
+      "numero_articulo": "3",
+      "titulo_articulo": "Presupuestos de la responsabilidad penal de la persona jurídica",
+      "vigente_desde": "2023-08-17",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/lavado-activos",
+        "materia/societario"
+      ],
+      "origen_texto": "bcn_leychile",
+      "hash_contenido": "sha256:91fa0973e24069c1fb9a543c44bcfd53ea916bb517544346c76606d95ca6f572",
+      "requiere_cotejo": true,
+      "contenido_md": "Presupuestos de la responsabilidad penal. Una persona jurídica será penalmente responsable por cualquiera de los delitos señalados en el artículo 1, perpetrado en el marco de su actividad por o con la intervención de alguna persona natural que ocupe un cargo, función o posición en ella, o le preste servicios gestionando asuntos suyos ante terceros, con o sin su representación, siempre que la perpetración del hecho se vea favorecida o facilitada por la falta de implementación efectiva de un modelo adecuado de prevención de tales delitos, por parte de la persona jurídica. Si concurrieren los requisitos previstos en el inciso anterior, una persona jurídica también será responsable por el hecho perpetrado por o con la intervención de una persona natural relacionada en los términos previstos por dicho inciso con una persona jurídica distinta, siempre que ésta le preste servicios gestionando asuntos suyos ante terceros, con o sin su representación, o carezca de autonomía operativa a su respecto, cuando entre ellas existan relaciones de propiedad o participación. Lo dispuesto en este artículo no tendrá aplicación cuando el hecho punible se perpetre exclusivamente en contra de la propia persona jurídica."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "cl/ley/20393/art/4@2023-08-17",
+      "jurisdiccion": "cl",
+      "norma_id": "cl/ley/20393",
+      "numero_articulo": "4",
+      "titulo_articulo": "Modelo de prevención de delitos (eximente de responsabilidad)",
+      "vigente_desde": "2023-08-17",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/lavado-activos",
+        "materia/societario"
+      ],
+      "origen_texto": "bcn_leychile",
+      "hash_contenido": "sha256:a677a9166dab4121413f10c2214613640fadc98a0b99996e05739e7b11e3d05c",
+      "requiere_cotejo": true,
+      "contenido_md": "Modelo de prevención de delitos. Se entenderá que un modelo de prevención de delitos efectivamente implementado por la persona jurídica es adecuado para los efectos de eximirla de responsabilidad penal cuando, en la medida exigible a su objeto social, giro, tamaño, complejidad, recursos y a las actividades que desarrolle, considere seria y razonablemente los siguientes aspectos:\n\n1. Identificación de las actividades o procesos de la persona jurídica que impliquen riesgo de conducta delictiva.\n\n2. Establecimiento de protocolos y procedimientos para prevenir y detectar conductas delictivas en el contexto de las actividades a que se refiere el número anterior, los que deben considerar necesariamente canales seguros de denuncia y sanciones internas para el caso de incumplimiento.\n\nEstos protocolos y procedimientos, incluyendo las sanciones internas, deberán comunicarse a todos los trabajadores. La normativa interna deberá ser incorporada expresamente en los respectivos contratos de trabajo y de prestación de servicios de todos los trabajadores, empleados y prestadores de servicios de la persona jurídica, incluidos sus máximos ejecutivos.\n\n3. Asignación de uno o más sujetos responsables de la aplicación de dichos protocolos, con la adecuada independencia, dotados de facultades efectivas de dirección y supervisión y acceso directo a la administración de la persona jurídica para informarla oportunamente de las medidas y planes implementados en el cumplimiento de su cometido, para rendir cuenta de su gestión y requerir la adopción de medidas necesarias para su cometido que pudieran ir más allá de su competencia. La persona jurídica deberá proveer al o a los responsables de los recursos y medios materiales e inmateriales necesarios para realizar adecuadamente sus labores, en consideración al tamaño y capacidad económica de la persona jurídica.\n\n4. Previsión de evaluaciones periódicas por terceros independientes y mecanismos de perfeccionamiento o actualización a partir de tales evaluaciones."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "cl/ley/20393/art/5@2023-08-17",
+      "jurisdiccion": "cl",
+      "norma_id": "cl/ley/20393",
+      "numero_articulo": "5",
+      "titulo_articulo": "Autonomía de la responsabilidad penal de la persona jurídica",
+      "vigente_desde": "2023-08-17",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/lavado-activos",
+        "materia/societario"
+      ],
+      "origen_texto": "bcn_leychile",
+      "hash_contenido": "sha256:3faa0ae3704253fdd28445b4513c28bfd8be8649d1eebb6b807f0f9ccb1c2503",
+      "requiere_cotejo": true,
+      "contenido_md": "Autonomía de la responsabilidad penal de la persona jurídica. No obstará a la responsabilidad penal de una persona jurídica la falta de declaración de responsabilidad penal de la persona natural que hubiere perpetrado el hecho o intervenido en su perpetración, sea porque ésta, a pesar de la ilicitud del hecho, no hubiere sido penalmente responsable, sea porque tal responsabilidad se hubiere extinguido, sea porque no se hubiere podido continuar el procedimiento en su contra no obstante la punibilidad del hecho. Asimismo, no obstará a la responsabilidad penal de la persona jurídica la falta de identificación de la o las personas naturales que hubieren perpetrado el hecho o intervenido en su perpetración, siempre que conste que el hecho no pudo sino haber sido perpetrado por o con la intervención de alguna de las personas y en las circunstancias señaladas en el artículo 3."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "cl/ley/20393/art/6@2023-08-17",
+      "jurisdiccion": "cl",
+      "norma_id": "cl/ley/20393",
+      "numero_articulo": "6",
+      "titulo_articulo": "Circunstancias atenuantes",
+      "vigente_desde": "2023-08-17",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/lavado-activos",
+        "materia/societario"
+      ],
+      "origen_texto": "bcn_leychile",
+      "hash_contenido": "sha256:8b223aa054090df6bc49faa0b49b42aabc59345f89934a3d5a54a3e77141fb80",
+      "requiere_cotejo": true,
+      "contenido_md": "Circunstancias atenuantes. Serán circunstancias atenuantes de la responsabilidad penal de la persona jurídica, las siguientes:\n\n1) La prevista en el número 7° del artículo 11 del Código Penal.\n\n2) La prevista en el número 9° del artículo 11 del Código Penal. Se entenderá especialmente que la persona jurídica colabora sustancialmente cuando, en cualquier estado de la investigación o del procedimiento judicial, sus representantes legales hayan puesto, antes de conocer que el procedimiento judicial se dirige contra ella, el hecho punible en conocimiento de las autoridades o aportado antecedentes para establecer los hechos investigados.\n\n3) La adopción por parte de la persona jurídica, antes de la formalización de la investigación, de medidas eficaces para prevenir la reiteración de la misma clase de delitos objeto de la investigación. Se entenderá por medidas eficaces la autonomía debidamente acreditada del encargado de prevención de delitos, así como también las medidas de prevención y supervisión implementadas que sean idóneas en relación con la situación, tamaño, giro, nivel de ingresos y complejidad de la estructura organizacional de la persona jurídica.\n\n3.- De las circunstancias que agravan la responsabilidad penal"
+    },
+    {
+      "entity_type": "articulo",
+      "id": "cl/ley/20393/art/7@2023-08-17",
+      "jurisdiccion": "cl",
+      "norma_id": "cl/ley/20393",
+      "numero_articulo": "7",
+      "titulo_articulo": "Circunstancias agravantes",
+      "vigente_desde": "2023-08-17",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/lavado-activos",
+        "materia/societario"
+      ],
+      "origen_texto": "bcn_leychile",
+      "hash_contenido": "sha256:e121263ec0e08668b9059a1507dc409a2fcc6235f6210550cabcce0a3ed6cd6f",
+      "requiere_cotejo": true,
+      "contenido_md": "Circunstancias agravantes. Constituyen circunstancias agravantes de la responsabilidad penal de la persona jurídica:\n\n1. La de haber sido condenada dentro de los diez años anteriores a la perpetración del hecho.\n\n2. Las que afecten a la persona natural que hubiere perpetrado o intervenido en el hecho, cuando su perpetración o intervención bajo esas circunstancias también se hubiere visto favorecida o facilitada por la falta de implementación efectiva de un modelo adecuado de prevención de delitos."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "cl/ley/20393/art/8@2023-08-17",
+      "jurisdiccion": "cl",
+      "norma_id": "cl/ley/20393",
+      "numero_articulo": "8",
+      "titulo_articulo": "Penas aplicables a la persona jurídica",
+      "vigente_desde": "2023-08-17",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/lavado-activos",
+        "materia/societario"
+      ],
+      "origen_texto": "bcn_leychile",
+      "hash_contenido": "sha256:02cd67f55acc897ddd8cae4440dd6b0f6e266a3a0d04767388558b6912782f37",
+      "requiere_cotejo": true,
+      "contenido_md": "Penas. Serán aplicables a la persona jurídica una o más de las siguientes penas:\n\n1. La extinción de la persona jurídica.\n\n2. La inhabilitación para contratar con el Estado.\n\n3. La pérdida de beneficios fiscales y la prohibición de recibirlos.\n\n4. La supervisión de la persona jurídica.\n\n5. La multa.\n\n6. El comiso a que se refiere el inciso tercero del artículo 14.\n\n7. La publicación de un extracto de la sentencia condenatoria."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "cl/ley/20393/art/9@2023-08-17",
+      "jurisdiccion": "cl",
+      "norma_id": "cl/ley/20393",
+      "numero_articulo": "9",
+      "titulo_articulo": "Extinción de la persona jurídica",
+      "vigente_desde": "2023-08-17",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/lavado-activos",
+        "materia/societario"
+      ],
+      "origen_texto": "bcn_leychile",
+      "hash_contenido": "sha256:cc7316e3cfa65b89679e930dc59c42efee792900bd95d73a4585c32817b9537a",
+      "requiere_cotejo": true,
+      "contenido_md": "Extinción de la persona jurídica. Por la pena de extinción de la persona jurídica se dispone la pérdida definitiva de la personalidad jurídica. Para su imposición el tribunal tendrá especialmente en cuenta el peligro de reiteración delictiva que pueda representar el funcionamiento de la persona jurídica. Esta pena sólo se podrá imponer tratándose de crímenes, si concurre la circunstancia agravante establecida en el número 1 del artículo 7 o en caso de reiteración delictiva. La pena de extinción de la persona jurídica no se aplicará a las empresas públicas creadas por ley ni a las personas jurídicas que presten un servicio de utilidad pública cuya interrupción pueda causar graves consecuencias sociales y económicas o daños serios a la comunidad o sea perjudicial para el Estado."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "cl/ley/20393/art/10@2023-08-17",
+      "jurisdiccion": "cl",
+      "norma_id": "cl/ley/20393",
+      "numero_articulo": "10",
+      "titulo_articulo": "Inhabilitación para contratar con el Estado",
+      "vigente_desde": "2023-08-17",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/lavado-activos",
+        "materia/societario"
+      ],
+      "origen_texto": "bcn_leychile",
+      "hash_contenido": "sha256:4e6a65bba44957f17ac49f43d3829862c5bb96e17e2780cf4e8c32bd86f6f86d",
+      "requiere_cotejo": true,
+      "contenido_md": "Inhabilitación para contratar con el Estado. El tribunal podrá imponer a la persona jurídica la inhabilitación para contratar con el Estado, conforme a las reglas del Párrafo 5 del Título II de la Ley de Delitos Económicos. La inhabilitación perpetua para contratar con el Estado sólo podrá ser impuesta respecto de crímenes, si concurre la circunstancia agravante prevista en el número 1 del artículo 7 o en caso de reiteración delictiva."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "cl/ley/20393/art/11-bis@2023-08-17",
+      "jurisdiccion": "cl",
+      "norma_id": "cl/ley/20393",
+      "numero_articulo": "11 BIS",
+      "titulo_articulo": "Supervisión de la persona jurídica (monitorship)",
+      "vigente_desde": "2023-08-17",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/lavado-activos",
+        "materia/societario"
+      ],
+      "origen_texto": "bcn_leychile",
+      "hash_contenido": "sha256:64667fe515919391e7408b83acce5ef8061476c0fe1509a77ad588b43e15d7a9",
+      "requiere_cotejo": true,
+      "contenido_md": "Supervisión de la persona jurídica. El tribunal podrá imponer a la persona jurídica la supervisión si, debido a la inexistencia o grave insuficiencia de un sistema efectivo de prevención de delitos, ello resulta necesario para prevenir la perpetración de nuevos delitos en su seno. La supervisión de la persona jurídica consiste en su sujeción a un supervisor nombrado por el tribunal, encargado de asegurar que la persona jurídica elabore, implemente o mejore efectivamente un sistema adecuado de prevención de delitos y de controlar dicha elaboración, implementación o mejoramiento por un plazo mínimo de seis meses y máximo de dos años. La persona jurídica estará obligada a poner a disposición del supervisor toda la información necesaria para su desempeño. El supervisor tendrá facultades para impartir instrucciones obligatorias e imponer condiciones de funcionamiento exclusivamente en lo que concierna al sistema de prevención de delitos, sin que pueda inmiscuirse en otras dimensiones de la organización o actividad de la persona jurídica. Además, tendrá derecho a acceder a todas las instalaciones y locales pertenecientes a la persona jurídica. Para los efectos de sus deberes y responsabilidad, se considerará que el supervisor tiene la calidad de empleado público. Su remuneración será fijada por el tribunal de acuerdo con criterios de mercado, será de cargo de la persona jurídica y sólo rendirá cuentas a éste de su cometido."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "cl/ley/20393/art/12@2023-08-17",
+      "jurisdiccion": "cl",
+      "norma_id": "cl/ley/20393",
+      "numero_articulo": "12",
+      "titulo_articulo": "Multa (días-multa y tope 30% ventas / doble ganancia)",
+      "vigente_desde": "2023-08-17",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/lavado-activos",
+        "materia/societario"
+      ],
+      "origen_texto": "bcn_leychile",
+      "hash_contenido": "sha256:867ddade4bf3c2a217724ee342af5524414a59e99254758314b60c40a26c9320",
+      "requiere_cotejo": true,
+      "contenido_md": "Multa. A menos que la ley disponga una forma diversa de calcular la multa, ésta se determinará mediante la multiplicación de un número de días-multa por el valor que el tribunal fije para cada día-multa en la forma prevista en el Párrafo 4 de la Ley de Delitos Económicos, cuyo producto se expresará en una suma de dinero fijada en moneda de curso legal. El valor del día-multa no podrá ser inferior a 5 ni superior a 5.000 unidades tributarias mensuales. La pena mínima de multa es de 2 días-multa y la máxima, de 400 días-multa. Cada pena de multa que imponga el tribunal será determinada por éste en el número de días-multa que comprenda y su valor. Ni aun en caso de ser aplicables los artículos 74 del Código Penal o 351 del Código Procesal Penal podrán imponerse una o más penas de multa que en conjunto excedan de 600 días-multa. Con todo, en los casos en que la ley así lo disponga, cuando el comiso de ganancias no pueda imponerse a la persona jurídica porque fueron distribuidas entre sus socios, accionistas o beneficiarios que no tuvieron conocimiento de su procedencia ilícita en el momento de su adquisición, el tribunal determinará el valor total de la multa a imponer hasta por una suma equivalente al treinta por ciento de las ventas de la persona jurídica correspondientes a la línea de productos o servicios asociada al hecho durante el período en el cual éste se hubiere perpetrado o hasta el doble de las ganancias obtenidas a través del hecho, siempre que dicho valor total fuere superior al monto máximo de la multa que corresponda imponer conforme a los incisos precedentes. No obstará a la imposición de la pena de multa la circunstancia de que el hecho dé lugar a una o más multas no constitutivas de pena conforme a otras leyes. Con todo, el monto de la pena de multa pagada será abonado a la multa no constitutiva de pena que se imponga a la persona jurídica por el mismo hecho. Si la persona jurídica hubiere pagado una multa no constitutiva de pena como consecuencia del mismo hecho, el monto pagado será abonado a la pena de multa impuesta de conformidad con esta ley."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "cl/ley/20393/art/15@2023-08-17",
+      "jurisdiccion": "cl",
+      "norma_id": "cl/ley/20393",
+      "numero_articulo": "15",
+      "titulo_articulo": "Determinación del número y naturaleza de las penas",
+      "vigente_desde": "2023-08-17",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/lavado-activos",
+        "materia/societario"
+      ],
+      "origen_texto": "bcn_leychile",
+      "hash_contenido": "sha256:290ec5309e8ad39f1dd804371d169c056b88b692293c6fd291c87a019f832b46",
+      "requiere_cotejo": true,
+      "contenido_md": "Determinación del número y naturaleza de las penas. El tribunal impondrá siempre la pena de multa. Adicionalmente, podrá imponer cualquiera otra pena que fuere procedente conforme al artículo precedente, para lo cual atenderá a los siguientes factores:\n\n1. La existencia o inexistencia de un modelo de prevención de delitos y su mayor o menor grado de implementación.\n\n2. El grado de sujeción y cumplimiento de la normativa legal y reglamentaria y de las reglas técnicas de obligatoria observancia en el ejercicio de su giro o actividad habitual.\n\n3. Los montos de dinero involucrados en la perpetración del delito.\n\n4. El tamaño, la naturaleza y el giro de la persona jurídica.\n\n5. La extensión del mal causado por el delito.\n\n6. La gravedad de las consecuencias sociales y económicas que pueda causar a la comunidad la imposición de la pena cuando se trate de empresas que presten un servicio de utilidad pública.\n\n7. Las circunstancias atenuantes o agravantes aplicables a la persona jurídica previstas en esta ley que concurrieren en el delito."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "cl/ley/20393/art/18@2023-08-17",
+      "jurisdiccion": "cl",
+      "norma_id": "cl/ley/20393",
+      "numero_articulo": "18",
+      "titulo_articulo": "Transmisión de responsabilidad en fusiones, divisiones y transformaciones",
+      "vigente_desde": "2023-08-17",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/lavado-activos",
+        "materia/societario"
+      ],
+      "origen_texto": "bcn_leychile",
+      "hash_contenido": "sha256:f3e85839bbb78b9f62e13a76261659e0cd38f47bccb37f9038e84c7d133517ca",
+      "requiere_cotejo": true,
+      "contenido_md": "Ejecución de la pena y las consecuencias adicionales en caso de disolución o transformación de la persona jurídica. En caso de transformación, fusión, absorción, división o disolución voluntaria de la persona jurídica responsable, sea antes o después de la condena, las penas y consecuencias adicionales se harán efectivas de acuerdo con las reglas siguientes:\n\n1. Si se impusiere la pena de comiso y éste recayere en una especie, se ejecutará contra la persona jurídica resultante que la tuviere o, en caso de disolución de común acuerdo, contra el socio o partícipe en el capital que la tuviere tratándose de la disolución de una persona jurídica con fines de lucro, o contra la persona que conforme a los estatutos de la persona jurídica o a la ley la hubiere recibido tratándose de la disolución de una persona jurídica sin fines de lucro. Si el comiso recayere en cantidades de dinero, se ejecutará del modo previsto para la ejecución de la multa, de acuerdo con el número siguiente.\n\n2. Si se impusiere la pena de multa, la persona jurídica resultante responderá de su pago. Si hubiere dos o más personas jurídicas resultantes todas ellas serán solidariamente responsables. En los casos de disolución de común acuerdo de una persona jurídica con fines de lucro, la multa se hará efectiva sobre los socios y partícipes en el capital, quienes responderán solidariamente. Tratándose de personas jurídicas sin fines de lucro, la multa se hará efectiva sobre las personas que hayan recibido las propiedades de aquéllas conforme a sus estatutos o a la ley, quienes responderán solidariamente.\n\n3. Si se tratare de cualquier otra pena, el tribunal decidirá si ella habrá o no de hacerse efectiva sobre las personas naturales o jurídicas a que se refieren los dos números anteriores, atendiendo a las finalidades que en cada caso se persiguieren, así como a la mayor o menor continuidad sustancial de los medios materiales y humanos de la persona jurídica inicial en la o las personas jurídicas resultantes y a la actividad desarrollada. Si por aplicación de esta regla dejare de imponerse o ejecutarse una pena, el tribunal aplicará en vez de ella una pena de multa, aun cuando ya se hubiere impuesto otra multa. En tal caso, se podrán superar hasta en un quinto los respectivos límites máximos previstos en el artículo 12.\n\nSólo se podrá limitar el efecto de la imposición de la solidaridad reduciendo el valor a pagar respecto de la persona natural que demostrare que el pago en ese régimen le ocasionará un perjuicio desproporcionado. Con todo, el valor por pagar no podrá ser nunca inferior al valor de la cuota de liquidación que se le hubiere asignado o de los bienes que hubiere recibido en virtud de la disolución.\n\nTodo lo anterior será sin perjuicio de los derechos de terceros de buena fe.\n\nLas reglas de este artículo serán también aplicables en caso de transferencia de bienes o activos de la persona jurídica responsable, antes o después de la condena, siempre que la transferencia abarque la mayor parte de los bienes o activos de ésta y que exista continuidad sustancial de los medios materiales y humanos y de la actividad de la persona jurídica responsable en el o los adquirentes, de modo que pueda presumirse una fusión, absorción o división encubiertas."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "cl/ley/20393/art/19-bis@2023-08-17",
+      "jurisdiccion": "cl",
+      "norma_id": "cl/ley/20393",
+      "numero_articulo": "19 BIS",
+      "titulo_articulo": "Comiso de ganancias",
+      "vigente_desde": "2023-08-17",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/lavado-activos",
+        "materia/societario"
+      ],
+      "origen_texto": "bcn_leychile",
+      "hash_contenido": "sha256:83613c68d1ee12cab50eb97703220c9f67d49faecca98ac733f1d8f01fba77c7",
+      "requiere_cotejo": true,
+      "contenido_md": "Comiso de ganancias. Las ganancias obtenidas por la persona jurídica, a través del delito de que es responsable, serán decomisadas conforme a las reglas sobre comiso de ganancias establecidas en el Código Penal, el Código Procesal Penal y el Código Orgánico de Tribunales. Cuando concurran los requisitos señalados en el artículo 41 de la Ley de Delitos Económicos, serán decomisadas las ganancias obtenidas por la persona jurídica a través de un hecho ilícito que corresponde a un delito, aun sin necesidad de condena, de acuerdo con las disposiciones del Título III bis del Libro IV del Código Procesal Penal. El comiso de ganancias será impuesto también respecto de la persona jurídica que hubiere recibido la ganancia como aporte a su patrimonio. No podrá imponerse el comiso respecto de las ganancias obtenidas por una persona jurídica y que hubieren sido distribuidas entre sus socios, accionistas o beneficiarios que no hubieren tenido conocimiento de su procedencia ilícita al momento de su adquisición. En tal caso, la ganancia distribuida podrá considerarse para la determinación de la pena de multa que correspondiere imponer a la persona jurídica de acuerdo con el artículo 12."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "cl/ley/20393/art/tercero@2009-12-02",
+      "jurisdiccion": "cl",
+      "norma_id": "cl/ley/20393",
+      "numero_articulo": "TERCERO",
+      "titulo_articulo": "Modificación art. 28 Ley 19.913 (UAF / lavado de activos)",
+      "vigente_desde": "2009-12-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/lavado-activos"
+      ],
+      "origen_texto": "bcn_leychile",
+      "hash_contenido": "sha256:a5f71f03b64b9f6cbdcaa86f3e39ed44d10b8fdbb1a58d11eeeb7d549fe5cc15",
+      "requiere_cotejo": true,
+      "contenido_md": "Introdúcese, en el artículo 28 de la ley Nº 19.913, que crea la Unidad de Análisis Financiero y modifica diversas disposiciones en materia de lavado y blanqueo de activos, el siguiente inciso segundo:\n\n\"Cuando la asociación se hubiere formado a través de una persona jurídica, se impondrá además, como consecuencia accesoria de la pena impuesta a los responsables individuales, la disolución o cancelación de la personalidad jurídica.\"."
+    }
+  ],
+  "advertencias": [
+    "La norma padre 'cl/ley/20393' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ]
+}

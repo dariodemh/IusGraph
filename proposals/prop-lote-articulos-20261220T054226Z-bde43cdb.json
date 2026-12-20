@@ -1,0 +1,539 @@
+{
+  "proposal_id": "prop-lote-articulos-20261220T054226Z-bde43cdb",
+  "tipo_propuesta": "lote_articulos",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-20T05:42:26.326881+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "Secretaría del Senado de Colombia (Ley 1676 de 2013, versión 2026-12-15)",
+  "normas": [
+    "co/ley/1676-2013"
+  ],
+  "total_articulos": 26,
+  "norma": {
+    "ambito_competencial": "NACIONAL",
+    "contenido_md": "# Ley 1676 de 2013 (Colombia) — Régimen de Garantías Mobiliarias\n\nEstablece el régimen funcional y unitario de garantías mobiliarias en Colombia y crea el Registro de Garantías Mobiliarias administrado centralizadamente por Confecámaras (sin calificación registral), regula la Garantía Mobiliaria Prioritaria de Adquisición (GMPA), el contrato de control sobre cuentas bancarias, las garantías sobre propiedad industrial (Decisión 486 / SIC), la ejecución especial y el pago directo, y articula la prelación en procesos de insolvencia (Ley 1116 de 2006) además de modificar la Ley 1231 de 2008 sobre factura negociable y factoring. Equivale funcionalmente al Decreto Legislativo Nº 1400 del Perú.",
+    "estado": "VIGENTE",
+    "fecha_publicacion": "2013-08-20",
+    "fuente_oficial": "Secretaría del Senado de Colombia (Ley 1676 de 2013)",
+    "id": "co/ley/1676-2013",
+    "jurisdiccion": "co",
+    "materias": [
+      "materia/financiero/titulos-valores",
+      "materia/financiero/sistema-financiero",
+      "materia/civil"
+    ],
+    "nombre_corto": "Ley 1676 de 2013 (Colombia) — Garantías Mobiliarias",
+    "numero": "1676-2013",
+    "rango_jerarquico": 2,
+    "sector": "Congreso de la República de Colombia / Confecámaras / Supersociedades",
+    "tipo_dispositivo": "LEY",
+    "titulo": "Ley 1676 de 2013 — Por la cual se promueve el acceso al crédito y se dictan normas sobre garantías mobiliarias",
+    "vigente_desde": "2014-02-20",
+    "entity_type": "norma"
+  },
+  "articulos": [
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/1@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "1",
+      "titulo_articulo": "Objeto de la ley",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/financiero/sistema-financiero",
+        "materia/civil"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:1023c832d37c8f7917383163559bcad4f23b7b8e42c8d5ededb6047e6bcf0fa8",
+      "requiere_cotejo": true,
+      "contenido_md": "Las normas contenidas en la presente ley tienen como propósito incrementar el acceso al crédito mediante la ampliación de bienes, derechos o acciones que pueden ser objeto de garantía mobiliaria simplificando la constitución, oponibilidad, prelación y ejecución de las mismas."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/2@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "2",
+      "titulo_articulo": "Ámbito de aplicación",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/financiero/sistema-financiero",
+        "materia/civil"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:08f3855d04229761920952cd84bc5b95b4962c7148dd3a7f1727deb3b07a9bf1",
+      "requiere_cotejo": true,
+      "contenido_md": "Esta ley será aplicable a la constitución, oponibilidad, prelación y ejecución de garantías mobiliarias sobre obligaciones de toda naturaleza, presentes o futuras, determinadas o determinables y a todo tipo de acciones, derechos u obligaciones sobre bienes corporales, bienes incorporales, derechos o acciones u obligaciones de otra naturaleza sobre bienes muebles o bienes mercantiles."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/3@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "3",
+      "titulo_articulo": "Concepto de garantía mobiliaria y ámbito de aplicación",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/financiero/sistema-financiero",
+        "materia/civil"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:7d1ace7d9e82ee57a96b7e42cb4984b04b3b01714663e76ee119e5c8fddf5cf9",
+      "requiere_cotejo": true,
+      "contenido_md": "Las garantías mobiliarias a que se refiere esta ley se constituirán a través de contratos que tienen el carácter de principales o por disposición de la ley sobre uno o varios bienes en garantía específicos, sobre activos circulantes, o sobre la totalidad de los bienes en garantía del garante, ya sean estos presentes o futuros, corporales o incorporales, o sobre los bienes derivados o atribuibles de los bienes en garantía susceptibles de valoración pecuniaria al momento de la constitución o posteriormente, con el fin de garantizar una o varias obligaciones propias o ajenas, sean de dar, hacer o no hacer, presentes o futuras sin importar la forma de la operación o quien sea el titular de los bienes en garantía.\n\nIndependientemente de su forma o nomenclatura, el concepto de garantía mobiliaria se refiere a toda operación que tenga como efecto garantizar una obligación con los bienes muebles del garante e incluye, entre otros, aquellos contratos, pactos o cláusulas utilizados para garantizar obligaciones respecto de bienes muebles, entre otros la venta con reserva de dominio, la prenda de establecimiento de comercio, las garantías y transferencias sobre cuentas por cobrar, incluyendo compras, cesiones en garantía, la consignación con fines de garantía y cualquier otra forma contemplada en la legislación con anterioridad a la presente ley.\n\nCuando en otras disposiciones legales se haga referencia a las normas sobre prenda, prenda civil o comercial, con tenencia o sin tenencia, prenda de establecimiento de comercio, prenda de acciones, anticresis, bonos de prenda, prenda agraria, prenda minera, prenda del derecho a explorar y explotar, volumen aprovechable o vuelo forestal, prenda de un crédito, prenda de marcas, patentes u otros derechos de análoga naturaleza, derecho de retención, y a otras similares, dichas figuras se considerarán garantías mobiliarias y se aplicará lo previsto por la presente ley.\n\nPARÁGRAFO. Al contrato de fiducia en garantía se aplicará lo dispuesto en esta ley en lo referente al registro, la oponibilidad y la restitución de la tenencia del bien objeto de comodato precario. El registro establecido en esta ley tendrá para el contrato de Fiducia Mercantil con fines de garantía los efectos previstos en el parágrafo del artículo 55 de la Ley 1116 de 2006."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/4@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "4",
+      "titulo_articulo": "Limitaciones al ámbito de aplicación",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/financiero/sistema-financiero",
+        "materia/civil"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:08494627219b74ff534ebfabfe0546e4ac298267200a55a25121b909700c4802",
+      "requiere_cotejo": true,
+      "contenido_md": "Las garantías de las que trata esta ley podrán constituirse sobre cualquier bien mueble, salvo aquellos cuya venta, permuta, arrendamiento o pignoración o utilización como garantía mobiliaria esté prohibida por ley imperativa o de orden público.\n\nSe exceptuarán de lo dispuesto en esta ley las garantías mobiliarias otorgadas sobre:\n\n1. Bienes muebles tales como las aeronaves, motores de aeronaves, helicópteros, equipo ferroviario, los elementos espaciales y otras categorías de equipo móvil reguladas por la Ley 967 de 2005.\n\n2. Valores intermediados e instrumentos financieros regulados en la Ley 964 de 2005 y las normas que la modifiquen o adicionen.\n\n3. Garantías sobre títulos valores, que seguirán las reglas del Código de Comercio, y\n\n4. Depósito de dinero en garantía, cuando el depositario es el acreedor."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/6@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "6",
+      "titulo_articulo": "Bienes en garantía",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/financiero/sistema-financiero",
+        "materia/civil"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:f008c53200a0b334f81ba751c7109c72fe5b395322a14691e6017a7bff7077b4",
+      "requiere_cotejo": true,
+      "contenido_md": "Para garantizar obligaciones presentes y futuras, propias o ajenas, el garante podrá, además de los casos contemplados en la ley, constituir garantías mobiliarias a favor del acreedor garantizado sobre:\n\n1. Derechos sobre bienes existentes y futuros sobre los que el garante adquiera derechos con posterioridad a la constitución de la garantía mobiliaria.\n\n2. Derechos patrimoniales derivados de la propiedad intelectual.\n\n3. Derecho al pago de depósitos de dinero.\n\n4. Acciones, cuotas y partes de interés representativas del capital de sociedades civiles y comerciales, siempre que no estén representadas por anotaciones en cuenta.\n\n5. Derechos a reclamar el cumplimiento de un contrato que no sea personalísimo por el obligado o por un tercero designado por las partes como cumplidor sustituto.\n\n6. En general todo otro bien mueble, incluidos los fungibles, corporales e incorporales, derechos, contratos o acciones a los que las partes atribuyan valor económico."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/8@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "8",
+      "titulo_articulo": "Definiciones",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/financiero/sistema-financiero",
+        "materia/civil"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:9a8a8a71fe05e1f228b148c0b2d7e56b7c89521f19d6df1c383dd4eca82671c2",
+      "requiere_cotejo": true,
+      "contenido_md": "Para efectos de la presente ley se entiende por:\n\nAcreedor garantizado: La persona natural, jurídica, patrimonio autónomo, o entidad gubernamental en cuyo favor se constituye una garantía mobiliaria, con o sin tenencia.\n\nAviso de inscripción registral: Información consignada en una notificación que se ha introducido ya en la base de datos del Registro.\n\nBienes derivados o atribuibles: Los que se puedan identificar como provenientes de los bienes originalmente gravados, incluyendo los nuevos bienes, entre otros, dinero en efectivo y depósitos en cuentas bancarias y cuentas de inversión, que resulten de la enajenación, transformación o sustitución de los bienes muebles dados en garantía, independientemente del número y secuencia de estas enajenaciones, transformaciones o sustituciones. Estos también incluyen los valores pagados a título de indemnización por seguros que protegían a los bienes sobre los que se había constituido la garantía, al igual que cualquier otro derecho de indemnización por pérdida, daños y perjuicios causados a estos bienes en garantía, y sus dividendos.\n\nBienes en garantía: Son todos aquellos bienes a los que se refiere el artículo 6 o y todos los inmuebles por adhesión o por destinación a los que se refiere el artículo 5 o de la presente ley.\n\nComprador o adquirente en el giro ordinario de los negocios: Es un tercero persona natural o jurídica actuando de buena fe que no tiene conocimiento de que esa venta se hace en violación de los derechos de un acreedor garantizado, los compra o adquiere y toma posesión de estos al valor de mercado, de un garante dedicado a comerciar bienes del mismo tipo que los bienes sujetos a la garantía mobiliaria, dentro del giro ordinario de sus negocios. Estarán exceptuados de esta categoría los parientes del garante dentro del cuarto grado de parentesco por consanguinidad, segundo de afinidad, primero civil, los socios de sociedades de personas, sus representantes legales, sus promotores, interventores o liquidadores.\n\nControl: El contrato de control es un acuerdo entre la institución depositaria, el garante y el acreedor garantizado, según el cual la institución depositaria acepta cumplir las instrucciones del acreedor garantizado respecto del pago de los fondos depositados en la cuenta bancaria.\n\nEl control será efectivo aun cuando el garante retenga el derecho a disponer de los depósitos.\n\nSe entenderá que existe control respecto del derecho al pago de depósitos en cuentas bancarias cuando:\n\na) Automáticamente al momento de la constitución de la garantía mobiliaria cuando la institución depositaria sea el acreedor garantizado;\n\nb) Si la institución depositaria ha suscrito un contrato de control con el garante y el acreedor garantizado.\n\nCrédito: El derecho del garante de reclamar o recibir el pago de una suma de dinero de un tercero, adeudada actualmente o que pueda adeudarse en el futuro incluyendo, entre otros, las cuentas por cobrar.\n\nDerechos de propiedad intelectual: Son los regulados por la Decisión 486 de 2000 de la Comisión de la Comunidad Andina de Naciones, relativos a patentes de invención y modelos de utilidad, esquemas de trazado de circuitos integrados, diseños industriales, secretos empresariales, marcas, lemas, nombres comerciales, y los regulados por la Ley 23 de 1982, los cuales recaen sobre las obras científicas, literarias y artísticas, las cuales comprenden todas las creaciones del espíritu en el campo científico, literario y artístico, cualquiera que sea el modo o forma de expresión y cualquiera que sea su destinación, tales como los libros, folletos y otros escritos, las conferencias, alocuciones, sermones y otras obras de la misma naturaleza; las obras dramáticas o dramático-musicales; las obras coreográficas y las pantomimas; las composiciones musicales con letra o sin ella; las obras cinematográficas, a las cuales se asimilan las obras expresadas por procedimiento análogo a la cinematografía, inclusive los videogramas; las obras de dibujo, pintura, arquitectura, escultura, grabado, litografía; las obras fotográficas o las cuales se asimilan a las expresadas por procedimiento análogo a la fotografía; las obras de arte aplicadas; las ilustraciones, mapas, planos, croquis y obras plásticas relativas a la geografía, a la topografía, a la arquitectura o a las ciencias y, en fin, toda producción del dominio científico, literario o artístico que pueda reproducirse, o definirse por cualquier forma de impresión o de reproducción, por fonografía, radiotelefonía o cualquier otro medio conocido o por conocer; las garantías mobiliarias sobre los derechos patrimoniales derivados de la propiedad intelectual, incluyen las licencias y sublicencias otorgadas sobre los mismos.\n\nDeudor: La persona a la que corresponda cumplir una obligación garantizada propia o ajena.\n\nGarante: La persona natural, jurídica, entidad gubernamental o patrimonio autónomo, sea el deudor o un tercero, que constituye una garantía mobiliaria; el término garante también incluye, entre otros, al comprador con reserva de dominio sobre bienes en venta o consignación, y al cedente o vendedor de cuentas por cobrar, y al cedente en garantía de un derecho de crédito.\n\nGarantía mobiliaria prioritaria de adquisición: Es una garantía otorgada a favor de un acreedor, incluyendo un vendedor, que financie la adquisición por parte del deudor de bienes muebles corporales sobre los cuales se crea la garantía mobiliaria Prioritaria de adquisición. Dicha garantía mobiliaria puede garantizar la adquisición presente o futura de bienes muebles presentes o por adquirirse en el futuro, financiados de dicha manera, inclusive aquellos en los que el derecho de propiedad sirve de garantía, como por ejemplo la venta con reserva de dominio sobre bienes muebles, venta bajo condición resolutoria sobre bienes muebles u operación similar que en todo caso tendrán que inscribirse en el Registro para los efectos de esta ley.\n\nInventario: Se refiere a uno o más bienes muebles en posesión de una persona para su venta, arrendamiento, transferencia, en el giro ordinario de los negocios de esa persona, así como las materias primas y los bienes en transformación. El inventario no incluye bienes muebles en posesión de un garante para su uso o consumo ordinario.\n\nRegistro: El registro de garantías mobiliarias.\n\nRegistro especial: Es aquel al que se sujeta la transferencia de derechos sobre los automotores, o los derechos de propiedad intelectual. Las garantías sobre dichos bienes deberán inscribirse en el Registro Especial al que se sujetan este tipo de bienes cuando dicho registro es constitutivo del derecho, el cual dará aviso al momento de su anotación por medio electrónico al registro general de la inscripción de la garantía, para su inscripción.\n\nTenencia: Por tenencia del acreedor garantizado se entenderá la aprehensión legítima, material o control físico, de bienes en garantía, por una persona, por su representante, o un empleado de esa persona, o por otro tercero que tenga físicamente los bienes corporales en nombre de dicha persona."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/11@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "11",
+      "titulo_articulo": "Inscripción en un registro especial (Propiedad Industrial SIC)",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/propiedad-intelectual/propiedad-industrial"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:82d2aef6554ea317f66180ac0107800339385b3083d857cc0e43d873e30070ef",
+      "requiere_cotejo": true,
+      "contenido_md": "Cuando la transferencia de la propiedad de los bienes dados en garantía esté sujeta a inscripción en un registro especial, dichos bienes podrán ser dados en garantía por las personas mencionadas en el primer inciso del artículo anterior de esta ley y por quien aparezca como titular en dicho registro especial.\n\nNo obstante lo anterior, la inscripción en el registro especial de una garantía sobre un bien o derecho sujeto a este registro no será procedente si quien hace la solicitud no es el titular inscrito.\n\nLa garantía mobiliaria deberá inscribirse en el Registro para establecer su prelación, además de la inscripción que corresponda en el registro general.\n\nPARÁGRAFO. Tratándose de la constitución de una garantía sobre un derecho de propiedad industrial, deberá estar plenamente determinado el derecho objeto de la garantía por el número de registro correspondiente. La solicitud de inscripción de la garantía sobre un bien de propiedad industrial que puede presentarse ante la Superintendencia de Industria y Comercio debe incluir además la identificación de las partes y las obligaciones garantizadas. La Superintendencia por medio electrónico e inmediatamente, informará al Registro para su anotación. Si el interesado, titular de la marca o acreedor garantizado, realiza primero la inscripción de la garantía en el Registro, el administrador del mismo enviará copia inmediatamente por medios electrónicos de la citada inscripción para que conste en el registro de la propiedad industrial."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/15@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "15",
+      "titulo_articulo": "Mensajes de datos (Ley 527 de 1999)",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/fintech"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:61fd317228110f255c25eeed13f614beb3eb831e68ccdd095a347053b3e5e664",
+      "requiere_cotejo": true,
+      "contenido_md": "Cuando la presente ley requiera que la información conste por escrito, ese requisito también quedará satisfecho con un mensaje de datos conforme a la Ley 527 de 1999.\n\nEl documento donde conste la garantía mobiliaria podrá documentarse a través de cualquier medio tangible o por medio de comunicación electrónica fehaciente que deje constancia permanente del consentimiento de las partes en la constitución de la garantía conforme a lo previsto en la Ley 527 de 1999."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/16@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "16",
+      "titulo_articulo": "Firma electrónica (Ley 527 de 1999)",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/fintech"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:fba3e854c80d0548ed2ac3770494428be1e0c0ee2a3d78ceed6bb888bbc7de0e",
+      "requiere_cotejo": true,
+      "contenido_md": "Cuando la presente ley requiera la firma de una persona, ese requisito también podrá ser satisfecho en el caso de un mensaje de datos conforme a lo previsto en la Ley 527 de 1999."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/21@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "21",
+      "titulo_articulo": "Mecanismos para la oponibilidad de la garantía mobiliaria",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/civil"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:da1a029f9316ceacab99c7e78a4b29becd22ad352ec6d84db638e55b3fe0b679",
+      "requiere_cotejo": true,
+      "contenido_md": "Una garantía mobiliaria será oponible frente a terceros por la inscripción en el registro o por la entrega de la tenencia o por el control de los bienes en garantía al acreedor garantizado o a un tercero designado por este de acuerdo con lo dispuesto en el presente título, razón por la cual no se admitirá oposición ni derecho de retención frente a la ejecución de la garantía, a la entrega, a la subasta o a cualquier acto de ejecución de la misma en los términos establecidos en esta ley.\n\nPARÁGRAFO. A partir de la vigencia de la presente ley, los efectos de las garantías mobiliarias frente a terceros se producirán con la inscripción en el registro, sin que se requiera de inscripción adicional en el Registro Mercantil."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/22@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "22",
+      "titulo_articulo": "Garantía mobiliaria prioritaria de adquisición",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/civil"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:f03fa141f15be9c0dcb9af092969245e0f99ca8d732d03e38103fc567b9287d7",
+      "requiere_cotejo": true,
+      "contenido_md": "A una garantía mobiliaria Prioritaria de adquisición para que sea oponible, debe dársele publicidad por medio de la inscripción registral de un formulario que haga referencia al carácter especial de la garantía, el cual contiene los datos indicados en el artículo 43 de esta ley.\n\nCuando se otorgue esta garantía sobre bienes del inventario, el acreedor beneficiario de la garantía deberá notificar a los acreedores precedentes con las garantías mobiliarias registradas anteriormente que puedan verse perjudicados por su prelación excepcional."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/34@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "34",
+      "titulo_articulo": "Garantía mobiliaria sobre depósitos en cuentas bancarias (contrato de control)",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/sistema-financiero",
+        "materia/financiero/titulos-valores"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:5d2ef56c8be55a91e5231bff883dc00afee5b0204007e39cc84882826b719167",
+      "requiere_cotejo": true,
+      "contenido_md": "La garantía mobiliaria sobre depósitos en cuentas bancarias, se constituye y se hace oponible mediante la adquisición del control por parte del acreedor garantizado.\n\nLo dispuesto en este capítulo no impide que la institución depositaria ejerza su derecho de compensación.\n\nAsimismo, la institución depositaria no estará obligada a suscribir un contrato de control, aun cuando así lo solicite el depositante."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/38@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "38",
+      "titulo_articulo": "El Registro de Garantías Mobiliarias",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/civil"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:225b49f5f3aa7312afe8d732bdfb3725110ecac0b0c67a76c31be06b7eb8043c",
+      "requiere_cotejo": true,
+      "contenido_md": "El registro es un sistema de archivo, de acceso público a la información de carácter nacional, que tiene por objeto dar publicidad a través de Internet, en los términos de la presente ley, a los formularios de la inscripción inicial, de la modificación, prórroga, cancelación, transferencia y ejecución de garantías mobiliarias.\n\nLos archivos electrónicos del registro deberán ser accesibles a través de Internet y las certificaciones que se extiendan sobre los datos que en él consten, ya sean en papel o en forma de mensajes de datos, se considerarán documentos públicos y sirven de plena prueba.\n\nLa administración del registro estará regulada en el reglamento del registro que al efecto emita el Gobierno Nacional."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/39@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "39",
+      "titulo_articulo": "Características del registro único (Confecámaras sin calificación registral)",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/civil"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:c69553e4c76e44e282696292100d87f9cc6d44fa1e55bf02cea91aa9cf1d68cd",
+      "requiere_cotejo": true,
+      "contenido_md": "El registro tiene las siguientes características:\n\n1. Opera por medio de la inscripción de formularios de registro diligenciados a través de internet.\n\n2. Se organiza como un registro de naturaleza personal, en función de la identificación de la persona natural o jurídica garante. A cada garante le corresponderá un folio electrónico, en el que se inscribirán cronológicamente los datos contenidos en los formularios.\n\n3. Será un registro único con una base de datos nacional que se llevará por la Confederación Colombiana de Cámaras de Comercio (Confecámaras) de manera centralizada.\n\nEn la inscripción, solo se verificará que cada uno de los campos obligatorios de los formularios de inscripción tenga algún contenido y que los documentos que según el reglamento del registro deban adjuntarse a los formularios de inscripción para efecto de la ejecución o restitución de la garantía mobiliaria por parte del garante, estén adjuntos.\n\nLos documentos que se adjunten no estarán sujetos a calificación registral alguna y no serán parte de la inscripción de la garantía mobiliaria. El registro mantendrá los documentos que se adjunten en su archivo electrónico y deberá proveer copias y/o certificaciones de los mismos, de conformidad con las disposiciones del reglamento del registro."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/48@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "48",
+      "titulo_articulo": "Prelación entre garantías constituidas sobre el mismo bien",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/civil"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:3624bc5ebf962028ad9dcef5c277506c3ea7125593a033ef1ee3fd5270f9f166",
+      "requiere_cotejo": true,
+      "contenido_md": "La prelación de una garantía mobiliaria sin tenencia, incluyendo la de sus bienes derivados o atribuibles, constituida de conformidad con esta ley, así como los gravámenes surgidos por ministerio de la ley, judiciales y tributarios, se determina por el momento de su inscripción en el registro, la cual puede preceder al otorgamiento del contrato de garantía.\n\nUna garantía mobiliaria que sea oponible mediante su inscripción en el registro, tendrá prelación sobre aquella garantía que no hubiere sido inscrita.\n\nRespecto de garantías cuya oponibilidad frente a terceros de conformidad con lo previsto en esta ley, ocurre por la tenencia del bien o por el control sobre la cuenta de depósito bancario, la prelación se determinará por el orden temporal de su oponibilidad a terceros.\n\nSi la garantía mobiliaria no se inscribió en el registro, su prelación contra otros acreedores garantizados con garantías mobiliarias no registradas será determinada por la fecha de celebración del contrato de garantía.\n\nEntre una garantía mobiliaria oponible a terceros mediante su inscripción en el registro y una garantía mobiliaria oponible a terceros por cualquier otra forma prevista en esta ley, la prelación será determinada, cualquiera que sea la fecha de constitución por el orden temporal de su inscripción o por la fecha de su oponibilidad a terceros, de ser esta anterior."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/50@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "50",
+      "titulo_articulo": "Las garantías reales en los procesos de reorganización (Ley 1116 de 2006)",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/financiero/sistema-financiero"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:ef46b62e195bde5a36919d29872921d2f24b4150dedc6ecab31cfe86be8c4c54",
+      "requiere_cotejo": true,
+      "contenido_md": "A partir de la fecha de inicio del proceso de reorganización no podrá admitirse ni continuarse demanda de ejecución o cualquier otro proceso de cobro en contra del deudor sobre bienes muebles o inmuebles necesarios para el desarrollo de la actividad económica del deudor y que hayan sido reportados por el deudor como tales dentro de la información presentada con la solicitud de inicio del proceso; con base en esta información se dará cumplimiento al numeral 9 del artículo 19 de la Ley 1116 de 2006.\n\n Los demás procesos de ejecución de la garantía real sobre bienes no necesarios para la actividad económica del deudor, podrán continuar o iniciarse por decisión del acreedor garantizado. El juez del concurso podrá autorizar la ejecución de garantías reales sobre cualquiera de los bienes del deudor, en los términos del artículo 17 de la Ley 1116, cuando estime, a solicitud del acreedor garantizado, que los citados bienes no son necesarios para la continuación de la actividad económica del deudor. También procederá la ejecución de los bienes dados en garantía cuando el juez del concurso estime que los bienes corren riesgo de deterioro o pérdida.\n\nLos bienes en garantía reportados por el deudor al inicio del proceso de reorganización de que trata el inciso 1o de este artículo, deberán ser presentados en un estado de inventario debidamente valorado a la fecha de presentación de los estados financieros allegados con la solicitud.\n\nEn caso de que los bienes objeto de garantía estén sujetos a depreciación, el acreedor podrá solicitar al promotor y, en su caso, al juez del concurso, que se adopten medidas para proteger su posición de acreedor con garantía real, tales como la sustitución del bien objeto de la garantía por un bien equivalente, la dotación de reservas, o la realización de pagos periódicos para compensar al acreedor por la pérdida de valor del bien.\n\nEl promotor con base en esta información y demás documentos de prueba que aporte el acreedor garantizado, al presentar el proyecto de calificación y graduación y determinación de derechos de voto, reconocerá al acreedor garantizado el valor de la obligación como garantizada con los intereses inicialmente pactados hasta la fecha de la celebración del acuerdo de reorganización y hasta el tope del valor del bien dado en garantía.\n\n Confirmado el acuerdo de reorganización, el acreedor garantizado tendrá derecho a que se pague su obligación con preferencia a los demás acreedores que hacen parte del acuerdo. Si el acreedor garantizado tuviere una obligación pactada a plazo, el pago se realizará en el plazo originalmente pactado y siempre y cuando se pague el monto vencido con anterioridad a la apertura del proceso de reorganización. Igual tratamiento tendrá el acreedor garantizado que accede a que se venda el bien dado en garantía como parte del acuerdo de reorganización.\n\nSi el acreedor garantizado vota afirmativamente el acuerdo de reorganización y acepta que se pague su crédito en el marco del acuerdo de reorganización con una prelación distinta a la establecida en el inciso anterior, podrá solicitar que la obligación que no sea garantizada se reconozca como crédito garantizado hasta el tope del valor del bien dado en garantía.\n\nEn caso de incumplimiento del acuerdo de reorganización, el liquidador en el proyecto de calificación y graduación de créditos reconocerá como obligación garantizada, el valor de la obligación hasta el tope del valor del bien reportado a la fecha de la solicitud de apertura del proceso de reorganización si este es mayor.\n\nEn caso de no presentarse el acuerdo de reorganización o de su no confirmación, a la liquidación por adjudicación se aplicará lo dispuesto en el presente artículo para la liquidación judicial.\n\nPARÁGRAFO. Las facilidades de pago de que trata el artículo 10 de la Ley 1116 de 2006, solo podrán referirse a las obligaciones por retenciones de carácter obligatorio a favor de las autoridades fiscales de conformidad con lo establecido en el artículo 32 de la Ley 1429 de 2010."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/54@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "54",
+      "titulo_articulo": "Prelación de la garantía mobiliaria de adquisición",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/civil"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:de504fe9119c910fdb83ef4db587b022a7a1b73db6609f7357de8da9363c8289",
+      "requiere_cotejo": true,
+      "contenido_md": "La garantía mobiliaria de adquisición tendrá prelación sobre cualquier garantía mobiliaria previamente registrada que afecte bienes muebles del mismo tipo, siempre y cuando dicha garantía se constituya y sea oponible conforme a lo establecido por esta ley, aun cuando esta garantía mobiliaria de adquisición se haya hecho oponible con posterioridad a la garantía anterior.\n\nLa garantía de adquisición se extenderá exclusivamente a los bienes muebles específicos adquiridos y a sus bienes derivados o atribuibles, siempre y cuando el acreedor garantizado cumpla con las condiciones establecidas en el artículo 22 de la presente ley."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/58@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "58",
+      "titulo_articulo": "Mecanismos de ejecución",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/civil"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:82629641014cd5cdf9e9a515c24ab6402e136bc32ce3b064b2176a5e8e4c5f8c",
+      "requiere_cotejo": true,
+      "contenido_md": "En el evento de presentarse incumplimiento del deudor, se puede ejecutar la garantía mobiliaria por el mecanismo de adjudicación o realización especial de la garantía real regulado en los artículos 467 y 468 del Código General de Proceso o de ejecución especial de la garantía, en los casos y en la forma prevista en la presente ley.\n\nPARÁGRAFO. El acreedor a quien se le haya incumplido cualquiera de las obligaciones garantizadas, podrá hacer requerimiento escrito al deudor, para que dentro del término de diez (10) días acuerde con él la procedencia de la ejecución especial de la garantía mobiliaria. De no hacerlo operará el mecanismo de ejecución judicial. De la misma manera se procederá cuando el bien objeto de la garantía tenga un valor inferior a veinte (20) salarios mínimos legales mensuales."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/60@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "60",
+      "titulo_articulo": "Pago directo y apropiación del bien",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/civil"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:e39fafc6b5b9e7c65847c2f239dbb0e894e90a0893e8bf32e8afed3c3b7809a5",
+      "requiere_cotejo": true,
+      "contenido_md": "El acreedor podrá satisfacer su crédito directamente con los bienes dados en garantía por el valor del avalúo que se realizará de conformidad con lo previsto en el parágrafo 3 o del presente artículo, cuando así se haya pactado por mutuo acuerdo o cuando el acreedor garantizado sea tenedor del bien dado en garantía.\n\nPARÁGRAFO 1o. Si el valor del bien supera el monto de la obligación garantizada, el acreedor deberá entregar el saldo correspondiente, deducidos los gastos y costos, a otros acreedores inscritos, al deudor o al propietario del bien, si fuere persona distinta al deudor, según corresponda, para lo cual se constituirá un depósito judicial a favor de quien corresponda y siga en orden de prelación, cuyo título se remitirá al juzgado correspondiente del domicilio del garante.\n\nPARÁGRAFO 2o. Si no se realizare la entrega voluntaria de los bienes en poder del garante objeto de la garantía, el acreedor garantizado podrá solicitar a la autoridad jurisdiccional competente que libre orden de aprehensión y entrega del bien, con la simple petición del acreedor garantizado.\n\nPARÁGRAFO 3o. En el evento de la apropiación del bien, este se recibirá por el valor del avalúo realizado por un perito escogido por sorteo, de la lista que para tal fin disponga la Superintendencia de Sociedades, el cual será obligatorio para garante y acreedor, y se realizará al momento de entrega o apropiación del bien por el acreedor."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/62@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "62",
+      "titulo_articulo": "Procedencia de la ejecución especial y límite del Estatuto del Consumidor",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/consumidor"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:2d2b86985a7812a5f55d188fbf9f9dd0f65ca3a44440d83a02b29ae3ee5a421b",
+      "requiere_cotejo": true,
+      "contenido_md": "La ejecución especial de las garantías mobiliarias procederá en cualquiera de los siguientes casos:\n\n1. Por mutuo acuerdo entre el acreedor y el garante contenido en el contrato de garantía, en sus modificaciones o en acuerdos posteriores. Dicho acuerdo podrá incluir un mecanismo especial para llevar a cabo la enajenación o apropiación por el acreedor del bien sobre el cual recae la garantía, para lo cual se deberá cumplir con las disposiciones relativas a los contratos de adhesión y cláusulas abusivas contenidas en el Estatuto del Consumidor.\n\n2. Cuando el acreedor garantizado sea tenedor del bien dado en garantía.\n\n3. Cuando el acreedor tenga derecho legal de retención del bien.\n\n4. Cuando el bien tenga un valor inferior a los veinte (20) salarios mínimos legales mensuales.\n\n5. Cuando se cumpla un plazo o una condición resolutoria de una obligación, siempre que expresamente se haya previsto la posibilidad de la ejecución especial.\n\n6. Cuando el bien sea perecedero."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/82@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "82",
+      "titulo_articulo": "Preferencia de la ley",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/civil"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:8ef5ff78474b81dfd77dacf13e1dc11b9e3263e138536e772304b9f3f8c05b5e",
+      "requiere_cotejo": true,
+      "contenido_md": "Las disposiciones contenidas en la presente ley para la constitución, oponibilidad, registro, prelación y ejecución de las garantías mobiliarias deben aplicarse con preferencia a las contenidas en otras leyes."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/83@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "83",
+      "titulo_articulo": "Ley aplicable en caso de conflicto de leyes",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/civil"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:210207d7c8c2bb0ecb471fb21110c314c3e7694d0c999359f0dcafbd867221d7",
+      "requiere_cotejo": true,
+      "contenido_md": "La ley aplicable a la constitución, oponibilidad, registro, prelación y ejecución será la del Estado en el que se encuentre el bien objeto de la garantía mobiliaria.\n\nSi el bien garantizado suele utilizarse en más de un Estado, la ley aplicable será la del Estado en el que se encuentre el garante.\n\nSi el bien garantizado es objeto de inscripción en un registro especial, la ley aplicable será la ley del Estado bajo cuya jurisdicción esté el registro."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/86@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "86",
+      "titulo_articulo": "Modificación art. 2 Ley 1231 de 2008 (aceptación irrevocable de la factura)",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/fintech"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:c9f609bace97956ec7422b1401e787f7328d151f2337ac3f131aab028521a004",
+      "requiere_cotejo": true,
+      "contenido_md": "Modifíquese el inciso 3o del artículo 2 o de la Ley 1231 de 2008, el cual quedará así:\n\nLa factura se considera irrevocablemente aceptada por el comprador o beneficiario del servicio, si no reclamare en contra de su contenido, bien sea mediante devolución de la misma y de los documentos de despacho, según el caso, o bien mediante reclamo escrito dirigido al emisor o tenedor del título, dentro de los tres (3) días hábiles siguientes a su recepción. En el evento en que el comprador o beneficiario del servicio no manifieste expresamente la aceptación o rechazo de la factura, y el vendedor o emisor pretenda endosarla, deberá dejar constancia de ese hecho en el título, la cual se entenderá efectuada bajo la gravedad de juramento."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/87@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "87",
+      "titulo_articulo": "Adición art. 7 Ley 1231 de 2008 (retención de factura como práctica restrictiva)",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/libre-competencia"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:370f0477ed9b11126cca389534ca4e9c8c41c6f61117be3daeaf0348985efd0d",
+      "requiere_cotejo": true,
+      "contenido_md": "Adiciónese el artículo 7 o de la Ley 1231 de 2008, con el parágrafo 1o y 2o, del siguiente tenor.\n\nPARÁGRAFO 1o. Toda retención de la factura o acto del comprador del bien o beneficiario del servicio que impida la libre circulación de la misma, constituye una práctica restrictiva de la competencia que será investigada y sancionada, de oficio o a solicitud de la parte afectada, por la Superintendencia de Industria y Comercio de conformidad con lo establecido en el artículo 16 de la Ley 590 de 2000.\n\nPARÁGRAFO 2o. Los administradores de las sociedades comerciales están obligados en la memoria de gestión anual, a dejar constancia de que no entorpecieron la libre circulación de las facturas emitidas por los vendedores o proveedores. El Revisor Fiscal en su dictamen anual deberá pronunciarse sobre el cumplimiento de lo anterior, por parte de la administración."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/88@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "88",
+      "titulo_articulo": "Modificación art. 8 Ley 1231 de 2008 (PLAFT y factoring bajo art. 103 EOSF)",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/financiero/sistema-financiero"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:6e6c563be74fb0f0afdc3c0558f423b00c1c87a85ced3be40e5a4e3ab0b495f8",
+      "requiere_cotejo": true,
+      "contenido_md": "Modifíquese el artículo 8 o de la Ley 1231 de 2008, el cual quedará así:\n\nArtículo 8o. Prevención de lavado de activos. Las empresas que presten servicios de compra de cartera al descuento deberán verificar la procedencia de los títulos que adquieran. En todo caso, el comprador o beneficiario del servicio queda exonerado de responsabilidad por la idoneidad de quienes actúen como factores.\n\nQuienes actúen como factores adoptarán medidas, metodologías y procedimientos orientados a evitar que las operaciones en que intervengan puedan ser utilizadas, directa o indirectamente, como instrumento para el ocultamiento, manejo, inversión o aprovechamiento de dinero u otros bienes provenientes de actividades delictivas o destinados a su financiación; o para dar apariencia de legalidad a las actividades delictivas o a las transacciones y fondos vinculados con las mismas; o para el lavado de activos y/o la canalización de recursos hacia la realización de actividades terroristas; o para buscar el ocultamiento de activos provenientes de dichas actividades.\n\nDeberá informarse a las autoridades competentes sobre cualquier operación sospechosa de lavado de activos o actividad delictiva. En todo caso, las empresas de factoring, deberán sujetarse a lo regulado por el artículo 103 del Estatuto Orgánico del Sistema Financiero.\n\nSolamente podrán prestar servicios de compra de cartera al descuento las instituciones financieras habilitadas para ello y las empresas legalmente organizadas como personas jurídicas e inscritas en la Cámara de Comercio correspondiente.\n\nPARÁGRAFO 1o. Para todos los efectos legales, se denomina factor a la persona jurídica que preste los servicios de compra de cartera al descuento, al cual no le son aplicables las disposiciones vigentes sobre preposición, contenidas en el presente código.\n\nPARÁGRAFO 2o. El incumplimiento de las disposiciones contenidas en este artículo dará lugar a que el factor quede en causal de disolución.\n\nPARÁGRAFO 3o. Para el factoring, la compra y venta de cartera constituye la actividad productora de renta y, en consecuencia, los rendimientos financieros derivados de las operaciones de descuento, redescuento, o factoring, constituyen un ingreso gravable o gasto deducible y la cartera de dudoso o difícil recaudo es deducible de conformidad con las normas legales que le sean aplicables para tales efectos."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1676-2013/art/91@2014-02-20",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1676-2013",
+      "numero_articulo": "91",
+      "titulo_articulo": "Vigencia y derogatorias (reforma Código Civil y Código de Comercio)",
+      "vigente_desde": "2014-02-20",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/financiero/titulos-valores",
+        "materia/civil"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:864f98c05d3f9de127ea7fedf7c7dd4ec5eb37cb2d966782536e77090cbec91e",
+      "requiere_cotejo": true,
+      "contenido_md": "La presente ley entrará en vigencia seis (6) meses después de su promulgación y deroga expresamente las disposiciones que le sean contrarias y especialmente los artículos 2414, inciso 2o del artículo 2422, se modifica el artículo 2425 en el sentido de modificar la cuantía de ciento veinticinco pesos a veinte (20) salarios mínimos legales mensuales vigentes, el 2427 del Código Civil, los artículos 1203, 1208, 1209, 1210, lo referente al Registro Mercantil del artículo 1213 del Código de Comercio; el artículo 247 de la Ley 685 de 2000; los artículos 1o, 2o, 3o de la Ley 24 de 1921. Se adiciona el artículo 24 del Código General del Proceso con un numeral 6 así: “La Superintendencia de Sociedades tendrá facultades jurisdiccionales en materia de garantías mobiliarias”. Los artículos 269 al 274 y 468 entrarán en vigencia para los efectos de esta ley y en la fecha de su promulgación.\n\nPARÁGRAFO. Las garantías mobiliarias constituidas con anterioridad a la vigencia de la presente ley, conservarán su validez hasta cuando los créditos amparados por las mismas sean extinguidos por cualquier medio legal."
+    }
+  ],
+  "advertencias": [
+    "La norma padre 'co/ley/1676-2013' aún no existe en la base compilada (requerirá alta previa o conjunta)."
+  ]
+}

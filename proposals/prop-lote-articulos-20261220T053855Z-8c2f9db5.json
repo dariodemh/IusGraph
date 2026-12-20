@@ -1,0 +1,742 @@
+{
+  "proposal_id": "prop-lote-articulos-20261220T053855Z-8c2f9db5",
+  "tipo_propuesta": "lote_articulos",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-20T05:38:55.685154+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "Secretaría del Senado de Colombia (Ley 1778 de 2016, versión 2026-12-15)",
+  "normas": [
+    "co/ley/1778-2016"
+  ],
+  "total_articulos": 37,
+  "norma": {
+    "ambito_competencial": "NACIONAL",
+    "contenido_md": "# Ley 1778 de 2016 (Colombia) — Responsabilidad Administrativa de las Personas Jurídicas por Soborno Transnacional y Programas de Ética Empresarial\n\nEstablece el régimen de responsabilidad administrativa autónoma de las personas jurídicas (y grupos empresariales / matrices y subordinadas) por soborno transnacional bajo competencia sancionadora de la Superintendencia de Sociedades, regula beneficios por colaboración, asistencia jurídica recíproca y promueve los Programas de Transparencia y Ética Empresarial (PTEE, art. 23). Actualizada con las reformas de la Ley 2195 de 2022. Equivale funcionalmente a la Ley Nº 30424 del Perú y a la Ley Nº 20.393 de Chile.",
+    "estado": "VIGENTE",
+    "fecha_publicacion": "2016-02-02",
+    "fuente_oficial": "Secretaría del Senado de Colombia (Ley 1778 de 2016)",
+    "id": "co/ley/1778-2016",
+    "jurisdiccion": "co",
+    "materias": [
+      "materia/compliance",
+      "materia/societario"
+    ],
+    "nombre_corto": "Ley 1778 de 2016 (Colombia) — Soborno transnacional y compliance corporativo",
+    "numero": "1778-2016",
+    "rango_jerarquico": 2,
+    "sector": "Congreso de la República de Colombia / Superintendencia de Sociedades",
+    "tipo_dispositivo": "LEY",
+    "titulo": "Ley 1778 de 2016 — Por la cual se dictan normas sobre la responsabilidad de las personas jurídicas por actos de corrupción transnacional y se dictan otras disposiciones en materia de lucha contra la corrupción",
+    "vigente_desde": "2016-02-02",
+    "entity_type": "norma"
+  },
+  "articulos": [
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/1@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "1",
+      "titulo_articulo": "Principios de la actuación administrativa",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:4d100cd91df07d3842f83a524b10f9bc521a18836f16315cc406f8aa08a92644",
+      "requiere_cotejo": true,
+      "contenido_md": "La Superintendencia de Sociedades deberá interpretar y aplicar las disposiciones que regulan las actuaciones y procedimientos administrativos previstos en esta ley a la luz de los principios consagrados en la Constitución Política, en la primera parte de la Ley 1437 de 2011 y en especial de los principios de debido proceso, igualdad, imparcialidad, presunción de inocencia, proporcionalidad de la sanción, seguridad jurídica, buena fe, moralidad, participación, responsabilidad, transparencia, publicidad, coordinación, eficacia, economía y celeridad."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/2@2022-01-18",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "2",
+      "titulo_articulo": "Responsabilidad administrativa de las personas jurídicas",
+      "vigente_desde": "2022-01-18",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:427a6cdf3b9170b9a67a99a7f56a97578479e7636bcccbaca7ea895914998767",
+      "requiere_cotejo": true,
+      "contenido_md": "Las personas jurídicas que por medio de uno o varios: (i) empleados, (ii) contratistas, (iii) administradores, o (iv) asociados, propios o de cualquier persona jurídica subordinada den, ofrezcan, o prometan, a un servidor público extranjero, directa o indirectamente: (i) sumas de dinero, (ii) cualquier objeto de valor pecuniario o (iii) otro beneficio o utilidad, a cambio de que el servidor público extranjero realice, omita, o retarde, cualquier acto relacionado con el ejercicio de sus funciones y en relación con un negocio o transacción internacional.\n\nDichas personas serán sancionadas administrativamente en los términos establecidos por esta ley, sin perjuicio de la responsabilidad penal a la que haya lugar para el representante legal de la persona jurídica.\n\nLas entidades que tengan la calidad de matrices, conforme al régimen previsto en la Ley 222 de 1995 o la norma que la modifique o sustituya, serán responsables y serán sancionadas, en el evento de que una de sus subordinadas incurra en alguna de las conductas enunciadas en el inciso primero de este artículo, con el consentimiento o la tolerancia de la matriz.\n\nTambién serán responsables y sancionadas las subordinadas cuando su (i) matriz o (ii) cualquier otra persona jurídica que sea parte del mismo grupo empresarial o que sea controlada directa o indirectamente por la matriz, incurra en alguna de las conductas enunciadas en el inciso primero de este artículo, en beneficio de las subordinadas.\n\nPARÁGRAFO 1o. Para los efectos de lo dispuesto en el presente artículo, se considera servidor público extranjero toda persona que tenga un cargo legislativo, administrativo o judicial en un Estado, sus subdivisiones políticas o autoridades locales, o una jurisdicción extranjera, sin importar si el individuo hubiere sido nombrado o elegido.\n\nTambién se considera servidor público extranjero toda persona que ejerza una función pública para un Estado, sus subdivisiones políticas o autoridades locales, o en una jurisdicción extranjera, sea dentro de un organismo público, o de una empresa del Estado o una entidad cuyo poder de decisión se encuentre sometido a la voluntad del Estado, sus subdivisiones políticas o autoridades locales o de una jurisdicción extranjera. Igualmente, se entenderá que ostenta la referida calidad cualquier funcionario o agente de una organización pública internacional.\n\nPARÁGRAFO 2o. Lo previsto en esta ley para las personas jurídicas se extenderá a las sucursales de sociedades que operen en el exterior, así como a las empresas industriales y comerciales del Estado, sociedades en las que el Estado tenga participación y sociedades de economía mixta.\n\nPARÁGRAFO 3o. Lo previsto en el presente artículo no se aplica cuando la conducta haya sido realizada por un asociado que no detente el control de la persona jurídica."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/3@2022-01-18",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "3",
+      "titulo_articulo": "Competencia",
+      "vigente_desde": "2022-01-18",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:0abf78e13801956513ba86b2c9c4d7f9d08f8e8e815fa587fe45a8d6cefe5281",
+      "requiere_cotejo": true,
+      "contenido_md": "Las conductas descritas en el artículo 2° de esta ley serán investigadas y sancionadas por la Superintendencia de Sociedades.\n\nLa Superintendencia tendrá competencia sobre las conductas cometidas en territorio extranjero, siempre que la persona jurídica o la sucursal de sociedad extranjera presuntamente responsable o beneficiaria de la conducta esté domiciliada en Colombia.\n\nPARÁGRAFO. La competencia prevista en este artículo no se trata del ejercicio de funciones jurisdiccionales por parte de la Superintendencia de Sociedades."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/4@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "4",
+      "titulo_articulo": "No prejudicialidad",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:4a73ddfef0b0c5b0865fd18b8fa1a6e9095ff5449e857003c2616099ed988ed7",
+      "requiere_cotejo": true,
+      "contenido_md": "El inicio, impulso y finalización de la investigación administrativa que se adelante respecto de una persona jurídica por las acciones u omisiones enunciadas conforme a lo previsto en el artículo 2 o de la presente ley, no dependerá ni estará condicionado o supeditado a la iniciación de otro proceso, cualquiera sea su naturaleza, ni a la decisión que haya de adaptarse en el mismo. La decisión de la actuación administrativa de que trata esta ley, tampoco constituirá prejudicialidad."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/5@2022-01-18",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "5",
+      "titulo_articulo": "Sanciones",
+      "vigente_desde": "2022-01-18",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:0424a079f2c51afd767c9e6571fc0443e32006e5f213af56841bc2da97e2f9c4",
+      "requiere_cotejo": true,
+      "contenido_md": "La Superintendencia de Sociedades impondrá una o varias de las siguientes sanciones a las personas jurídicas que incurran en las conductas enunciadas en el artículo 29 de esta ley. La imposición de las sanciones se realizará mediante resolución motivada, de acuerdo con los criterios de graduación previstos en el artículo 7 de la presente ley:\n\n1. Multa de hasta doscientos mil (200.000) salarios mínimos mensuales legales vigentes, a la que se le sumará el mayor valor entre el beneficio obtenido o pretendido. El Superintendente de Sociedades podrá ordenar a la persona jurídica sancionada que destine parte de la multa a la implementación o mejora de los programas de transparencia y ética empresarial.\n\n2. Inhabilidad para contratar con el Estado colombiano por un término de hasta veinte (20) años. La inhabilidad para contratar con el Estado iniciará a partir de la fecha en que la resolución sancionatoria se encuentre ejecutoriada. Esta inhabilidad será impuesta a las personas jurídicas, de acuerdo con lo previsto en el artículo 8o de la Ley 80 de 1993 o la norma que la modifique o derogue.\n\n3. Publicación en medios de amplia circulación y en la página web de la persona jurídica sancionada de un extracto de la decisión administrativa sancionatoria por un tiempo máximo de un (1) año. La persona jurídica sancionada asumirá los costos de esa publicación.\n\n4. Prohibición de recibir cualquier tipo de incentivo o subsidios del Gobierno, en un plazo de diez (10) años.\n\nPARÁGRAFO. Una vez ejecutoriado el acto administrativo por medio del cual se impongan las sanciones de que trata esta ley, este deberá inscribirse en el registro mercantil de la persona jurídica sancionada.\n\nLa Superintendencia de Sociedades remitirá el acto administrativo a la Cámara de Comercio del domicilio de la persona jurídica o a la Superintendencia Financiera de Colombia, según sea el caso, para su inscripción en el registro correspondiente a fin de que esta información se refleje en el correspondiente certificado de existencia y representación legal.\n\nEn el caso de personas que no tienen la obligación de tener el registro mercantil que llevan las Cámaras de Comercio, el acto administrativo sancionatorio se remitirá al ente de control que los supervisa o vigila, con el fin de que lo publique en su página web.\n\nLa publicación deberá realizarse en un aparte que se destine exclusivamente a la divulgación de los nombres y número de identificación tributaria de las personas que hayan sido sancionadas de conformidad con esta ley."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/6@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "6",
+      "titulo_articulo": "Sanciones en caso de reformas estatutarias",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:2346e7ebb81464c1ee1425eba9af92bfd3cec49decb225f7a6848cbfd915c893",
+      "requiere_cotejo": true,
+      "contenido_md": "En los casos en que una persona jurídica, que hubiere incurrido en la conducta descrita en el artículo 2 o, reforme o cambie su naturaleza antes de la expedición del acto administrativo sancionatorio, se seguirán las siguientes reglas:\n\n1. En los casos en que una sociedad, que hubiere incurrido en alguna de las conductas señaladas en el artículo 2 o de esta ley, se extinguiere por efecto de una fusión, la sociedad absorbente o de nueva creación se hará acreedora de la sanción señalada en esta ley.\n\n2. En los casos en que una sociedad incurra en alguna de las conductas señaladas en el artículo 2 o de esta ley y posteriormente se escinda, todas las sociedades que hayan participado en el proceso de escisión, bien como escindente o beneficiaria, estarán sujetas solidariamente a las sanciones de que trata esta ley.\n\n3. En los casos de transferencia de control sobre una sociedad que hubiere incurrido en alguna de las conductas señaladas en el artículo 2 o de esta ley, el sujeto adquirente del control estará sujeto a las sanciones de que trata esta ley.\n\n4. Las reglas precedentes serán aplicables a todas las formas asociativas diferentes de las sociedades.\n\nPARÁGRAFO. Este artículo se aplicará sin perjuicio de lo dispuesto en el Código de Comercio y la Ley 222 de 1995 en relación con la transmisión de derechos y obligaciones en fusiones y escisiones, en los casos en que exista un acto administrativo ejecutoriado imponiendo una sanción a la persona jurídica objeto de la reforma estatutaria."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/7@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "7",
+      "titulo_articulo": "Criterios de graduación de las sanciones",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:efa4313b07396e0b53720850d7b54a472eb20ea4a4fc9dd4381fbf0ba3dbe8a6",
+      "requiere_cotejo": true,
+      "contenido_md": "Las sanciones por las infracciones a la presente ley se graduarán atendiendo a los siguientes criterios:\n\n1. El beneficio económico obtenido o pretendido por el infractor con la conducta.\n\n2. La mayor o menor capacidad patrimonial del infractor.\n\n3. La reiteración de conductas.\n\n4. La resistencia, negativa u obstrucción a la acción investigadora o de supervisión y la conducta procesal del investigado.\n\n5. La utilización de medios o de persona interpuesta para ocultar la infracción, los beneficios obtenidos o el dinero, bienes o servicios susceptibles de valoración económica, o cualquier beneficio o utilidad, ofrecido o entregado a un funcionario público nacional o extranjero, o cualquiera de los efectos de la infracción.\n\n6. El reconocimiento o aceptación expresa de la infracción antes del decreto de pruebas.\n\n7. La existencia, ejecución y efectividad de programas de transparencia y ética empresarial o de mecanismos anticorrupción al interior de la empresa, conforme a lo previsto en el artículo 23 de esta ley.\n\n8. El grado de cumplimiento de las medidas cautelares.\n\n9. Haber realizado un adecuado proceso de debida diligencia, previo a un proceso de fusión, escisión, reorganización o adquisición del control en el que esté involucrada la sociedad que cometió la infracción.\n\n10. Haber puesto en conocimiento de las autoridades mencionadas en la presente ley la comisión de las conductas enunciadas en el artículo 2 o por parte de empleados, representante legal o accionistas, conforme a lo previsto en el artículo 19 de esta ley.\n\nPARÁGRAFO. El criterio de graduación previsto en el numeral 6 no podrá ser aplicado cuando se esté en presencia de reiteración de conductas."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/8@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "8",
+      "titulo_articulo": "Normas aplicables",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:cc47297489b4bfd1a739a5f604a380343a1abff6ed848b8259dd2dfc9aa7c73e",
+      "requiere_cotejo": true,
+      "contenido_md": "Las actuaciones administrativas de la Superintendencia de Sociedades tendientes a determinar la responsabilidad de las personas jurídicas por la conducta prevista en el artículo 2 o de esta ley se regirán por las disposiciones especiales del presente capítulo. En lo no previsto por la presente ley, se aplicarán las disposiciones de la parte primera de la Ley 1437 de 2011 o las normas que la modifiquen."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/9@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "9",
+      "titulo_articulo": "Caducidad de la facultad sancionatoria",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:236b9ae25e670c898e2c50e95e2ce62ac6d0ae2d422f7dda9548f94f04108fc5",
+      "requiere_cotejo": true,
+      "contenido_md": "La facultad sancionatoria establecida en esta ley tiene una caducidad de diez (10) años, contados a partir de la comisión de la conducta.\n\nLa caducidad se interrumpirá con la formulación del pliego de cargos. A partir de ese momento comenzará a correr de nuevo por diez (10) años, hasta tanto se profiera la sanción."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/10@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "10",
+      "titulo_articulo": "Formas de iniciar la actuación administrativa",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:49c9794e397d66db6adc064a39aba4e6fcd15bf1a5830d62be74753a87eba5b2",
+      "requiere_cotejo": true,
+      "contenido_md": "Las actuaciones administrativas de la Superintendencia de Sociedades tendientes a determinar la responsabilidad de las personas jurídicas por las infracciones a esta ley podrán iniciarse de oficio o por solicitud de cualquier persona."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/11@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "11",
+      "titulo_articulo": "Indagación preliminar",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:f4e7b4bc626d2b8234ddf5372edfc6348031bfe6f409c2cbed7ad3ab1237a8bc",
+      "requiere_cotejo": true,
+      "contenido_md": "Una vez iniciada la actuación administrativa, la Superintendencia de Sociedades iniciará una indagación preliminar para determinar alguna conducta de las señaladas en el artículo 2 o de esta ley. La indagación preliminar tendrá una duración máxima de un (1) año y culminará con el archivo o con la formulación de cargos contra las personas jurídicas investigadas. El término para la indagación podrá ser prorrogado hasta por un (1) año cuando se requiera asistencia jurídica recíproca."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/12@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "12",
+      "titulo_articulo": "Pliego de cargos",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:044a2c5e2099094bbb8cd55d8142bdd708b33f357e49d8c5d1dd15ad4b2349f6",
+      "requiere_cotejo": true,
+      "contenido_md": "En el evento de determinarse la existencia de una posible infracción, la Superintendencia de Sociedades procederá a la formulación de cargos mediante acto administrativo en el que se señalarán, con precisión y claridad, los hechos que lo originan, las personas objeto de la investigación, las disposiciones presuntamente vulneradas y las sanciones procedentes. Este acto administrativo deberá ser notificado personalmente a los investigados. Contra el acto administrativo de formulación de cargos no procede recurso alguno."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/13@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "13",
+      "titulo_articulo": "Medidas cautelares",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:19398d8433ee69e5528cc44c0621ebabaa573d21ed727660bf290001cb7fcdbf",
+      "requiere_cotejo": true,
+      "contenido_md": "En el pliego de cargos o en cualquier etapa posterior de la actuación administrativa, la Superintendencia de Sociedades podrá ordenar medidas cautelares cuando sean necesarias para proteger y garantizar, provisionalmente, el objeto del proceso y la efectividad de una eventual decisión sancionatoria."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/14@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "14",
+      "titulo_articulo": "Descargos",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:837f93a5885ef935140eecb06843c8aac64b33372ac9f7e30d706f74c872afb0",
+      "requiere_cotejo": true,
+      "contenido_md": "Los investigados podrán, dentro de los treinta (30) días hábiles siguientes a la notificación de la formulación de cargos, presentar los descargos a que hubiere lugar. En los descargos podrán solicitar o aportar las pruebas que pretendan hacer valer.\n\nLas pruebas inconducentes, impertinentes o superfluas serán rechazadas de manera motivada. No se atenderán las pruebas practicadas ilegalmente.\n\nLa Superintendencia de Sociedades podrá ordenar pruebas de oficio."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/15@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "15",
+      "titulo_articulo": "Período probatorio",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:819d3b02b9d80e6feb08398b755d743058b504556b1ae37d570bef0d6e793f70",
+      "requiere_cotejo": true,
+      "contenido_md": "El período probatorio y los alegatos tendrán el término prescrito en el artículo 48 de la Ley 1437 de 2011. El período probatorio podrá ser prorrogado una sola vez cuando se requiera ayuda jurídica recíproca, por el tiempo que duren estos procedimientos."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/16@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "16",
+      "titulo_articulo": "Decisión",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:15ebcd8b1d16551103266435931ef7c224acded88c20aea70cf6bd0dc5c571ed",
+      "requiere_cotejo": true,
+      "contenido_md": "Dentro de los sesenta (60) días hábiles siguientes a la presentación de los alegatos, la Superintendencia de Sociedades deberá proferir la resolución que determine la existencia de la responsabilidad de las personas jurídicas por las infracciones a esta ley."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/17@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "17",
+      "titulo_articulo": "Vía administrativa",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:5336b535dfda5cc741b0044799ef8dba6e44a17d89f0c9793d135616fc55a2ed",
+      "requiere_cotejo": true,
+      "contenido_md": "Contra la resolución que determine la existencia de la responsabilidad de las personas jurídicas por las infracciones a esta ley solo procederá el recurso de reposición."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/18@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "18",
+      "titulo_articulo": "Remisión a otras autoridades",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:b6f11f4d20add95a0cf3e12b7c0419226ca118061b4c16c918d28c00abdc6235",
+      "requiere_cotejo": true,
+      "contenido_md": "Si los hechos materia del procedimiento sancionatorio pudieren llegar a ser constitutivos de delito, falta disciplinaria o de otro tipo de infracción administrativa, la Superintendencia de Sociedades pondrá en conocimiento de los hechos a la Fiscalía General de la Nación, la Procuraduría General de la Nación o la entidad que corresponda, y acompañará copia de los documentos pertinentes."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/19@2022-01-18",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "19",
+      "titulo_articulo": "Beneficios por colaboración",
+      "vigente_desde": "2022-01-18",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:783f1fc64ae1aa2de157e4d2487c94a3f964a847b96199b16e8a13fcb4c02225",
+      "requiere_cotejo": true,
+      "contenido_md": "La Superintendencia de Sociedades podrá conceder beneficios a participantes en las infracciones descritas en esta ley, siempre y cuando los mismos la pongan en conocimiento de la Superintendencia y colaboren oportunamente con la entrega de información y pruebas relacionadas con dicha conducta.\n\nLos beneficios podrán incluir la exoneración total o parcial de la sanción. En todo caso, cualquiera sea la modalidad de exoneración, la Superintendencia deberá tener en cuenta los siguientes criterios para conceder dichos beneficios, conforme a las siguientes reglas:\n\na) La calidad y utilidad de la información suministrada a la Superintendencia para el esclarecimiento de los hechos, para la represión de las conductas y para determinar la modalidad, duración y efectos de la conducta ilegal, así como la identidad de los responsables, su grado de participación y el beneficio que hubiera obtenido con ella.\n\nb) La oportunidad en que la Superintendencia reciba la colaboración.\n\nc) La información suministrada a la Superintendencia de Sociedades no ha sido previamente conocida por ella, o no ha sido difundida por otros medios, o la conducta no ha sido objeto de alguna investigación por otras autoridades nacionales o extranjeras.\n\nd) La persona Jurídica ha adoptado las acciones remediales o las medidas correctivas adecuadas que establezca la Superintendencia de Sociedades.\n\ne) La exoneración total de la sanción podrá ser concedida siempre que de manera previa a que se hubiere iniciado la correspondiente actuación administrativa, la persona jurídica: (i) haya puesto en conocimiento de la Superintendencia, las infracciones de que trata esta ley y (ii) no se hayan ejercido las obligaciones y derechos que surgieren de un contrato originado en un negocio o transacción internacional conforme lo menciona esta ley, según sea el caso.\n\nPARÁGRAFO. En todo caso, cuando la información. haya sido entregada de manera posterior, la exoneración será parcial y no podrá superar el 50%."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/20@2022-01-18",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "20",
+      "titulo_articulo": "Actuaciones y diligencias para la investigación administrativa del soborno transnacional",
+      "vigente_desde": "2022-01-18",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:767016bf3d4322bf30048ea2ad7cdfa842ef90deb5e40289adb2da682eb6dcec",
+      "requiere_cotejo": true,
+      "contenido_md": "Para el ejercicio de las competencias previstas en esta ley, la Superintendencia de Sociedades podrá realizar todas las actuaciones autorizadas por la ley para el ejercicio de sus funciones de inspección, vigilancia y control. En especial, podrán:\n\n1. Realizar visitas de inspección, decretar y practicar pruebas y recaudar toda la información conducente.\n\n2. Solicitar a las personas naturales y jurídicas el suministro de datos, informes, libros y papeles de comercio que se requieran para el esclarecimiento de los hechos.\n\n3. Interrogar, bajo juramento y con observancia de las formalidades previstas para esta clase de pruebas en el Código General del Proceso, a cualquier persona cuyo testimonio pueda resultar útil para el esclarecimiento de los hechos durante el desarrollo de sus funciones.\n\nPARÁGRAFO 1o. La Superintendencia de Sociedades podrá acceder a información de carácter reservado cuando la solicitud se efectúe para efecto de lo previsto en el artículo segundo de esta ley y en el ejercicio de las facultades conferidas para el efecto. Corresponderá a la Superintendencia de Sociedades mantener la reserva de la información con carácter reservado que llegue a conocer.\n\nPARÁGRAFO 2o. Las competencias previstas deben ejercerse a la luz de lo dispuesto en el Código de Procedimiento Administrativo y de lo Contencioso Administrativo y en el Código General del Proceso, y no comprenden la realización de interceptaciones o registros ni otras actividades probatorias que, según la Constitución, se encuentran sometidas a reserva judicial de conformidad con lo consagrado en la Constitución y la Ley 1581 de 2012."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/21@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "21",
+      "titulo_articulo": "Renuencia a suministrar información",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:ba022737cbc73ed91f5bf17160e2ca14025cb2dc01b077856d6b3520aee476b1",
+      "requiere_cotejo": true,
+      "contenido_md": "Las personas jurídicas, que se rehúsen a presentar a la Superintendencia de Sociedades los informes o documentos requeridos en el curso de las investigaciones administrativas, los oculten, impidan o no autoricen el acceso a sus archivos a los funcionarios competentes, remitan la información solicitada con errores significativos o en forma incompleta, o no comparezcan a las diligencias probatorias de la Superintendencia de Sociedades sin justificación, serán sancionadas con multa a favor de esta Superintendencia, hasta de doscientos mil (200.000) salarios mínimos mensuales legales vigentes al momento de la ocurrencia de los hechos. La Superintendencia de Sociedades podrá imponer multas sucesivas al renuente, en los términos del artículo 90 de la Ley 1437 de 2011.\n\nLa sanción a la que se refiere el anterior inciso se aplicará sin perjuicio de la obligación de suministrar o permitir el acceso a la información o a los documentos requeridos, en los términos del artículo 20 de esta ley.\n\nDicha sanción se impondrá mediante resolución motivada, previo traslado de la solicitud de explicaciones a la persona a sancionar, quien tendrá un término de diez (10) días para presentarlas.\n\nLa resolución que ponga fin a la actuación por renuencia deberá expedirse y notificarse dentro de los dos (2) meses siguientes al vencimiento del término para dar respuesta a la solicitud de explicaciones. Contra esta resolución procede el recurso de reposición, el cual deberá interponerse dentro de los cinco (5) días siguientes a la fecha de la notificación.\n\nPARÁGRAFO. Esta actuación no suspende ni interrumpe el desarrollo del procedimiento administrativo sancionatorio que se esté adelantando para establecer la comisión de infracciones a disposiciones administrativas."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/22@2022-01-18",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "22",
+      "titulo_articulo": "Colaboración y remisión de información por parte de otras entidades públicas",
+      "vigente_desde": "2022-01-18",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:8294e309a76c677323489691e629e38da43e93f91bbc399c1c98af9ac5858683",
+      "requiere_cotejo": true,
+      "contenido_md": "La Dirección de Impuestos y Aduanas Nacionales (DIAN) y otras entidades públicas deberán \"Informar a la Superintendencia de Sociedades sobre cualquier reporte de actividad sospechosa o hecho que indique la presunta realización de conductas típicas establecidas en esta ley, y colaborar con dicha entidad para que esta pueda adelantar sus funciones de detección, investigación y sanción de conductas de soborno transnacional. En un término de doce (12) meses, a partir de la promulgación de la presente ley, el Gobierno nacional reglamentará la materia."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/23@2022-01-18",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "23",
+      "titulo_articulo": "Programas de ética empresarial",
+      "vigente_desde": "2022-01-18",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:a945098b241ccc0aba8dbc54f6fb48a859461ba3e6d7bf8434a2e1342559af54",
+      "requiere_cotejo": true,
+      "contenido_md": "La Superintendencia de Sociedades promoverá en las personas jurídicas y sucursales de sociedades extranjeras sujetas a su supervisión, la adopción de programas de transparencia y ética empresarial que incluyan mecanismos y normas internas de auditoría y mecanismos de prevención de las conductas señaladas en el artículo 2 de la presente ley.\n\nLa Superintendencia determinará el contenido de los programas de transparencia y ética empresarial, las personas jurídicas y sucursales de sociedades extranjeras sujetas a esta obligación, teniendo en cuenta criterios tales como el sector, los riesgos del mismo, el monto de los activos, ingresos, el número de empleados y objeto social."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/24@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "24",
+      "titulo_articulo": "Asistencia jurídica recíproca",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:7378952bc50579b84a4db906fcf2586b90a11152ed0871c781545278a8f84d9c",
+      "requiere_cotejo": true,
+      "contenido_md": "Para efecto del desarrollo de las actuaciones administrativas previstas en esta ley, la Superintendencia de Sociedades podrá acudir a los mecanismos de ayuda jurídica recíproca internacional previstos en el artículo 9 o de la \"Convención para combatir el cohecho de servidores públicos extranjeros en transacciones comerciales internacionales\" aprobada por la Ley 1573 de 2012.\n\nPara esos efectos podrá solicitar a autoridades extranjeras y organismos internacionales, directamente o por los conductos establecidos, cualquier elemento probatorio o la práctica de diligencias que resulten necesarias, dentro del ámbito de sus competencias.\n\nEn la solicitud de asistencia se le informará a la autoridad requerida los datos necesarios para su desarrollo, se precisarán los hechos que motivan la actuación, el objeto, los elementos probatorios, las normas presuntamente violadas, la identidad, ubicación de personas o bienes cuando ello fuere necesario, las instrucciones que convenga observar por la autoridad extranjera y el término concedido para el diligenciamiento de la petición."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/25@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "25",
+      "titulo_articulo": "Práctica de pruebas en el exterior",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:b33a654bac4e09b9385088cfda54ae66e7de339da8bb4d722657147bc5d998b2",
+      "requiere_cotejo": true,
+      "contenido_md": "La Superintendencia de Sociedades podrá trasladar funcionarios a territorio extranjero para la práctica de diligencias, con la autorización de las autoridades extranjeras legitimadas para otorgarla, previo aviso de ello al Ministerio de Relaciones Exteriores y a la representación diplomática acreditada en Colombia del país donde deba surtirse la diligencia."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/26@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "26",
+      "titulo_articulo": "Prueba trasladada",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:5ebd257ccd01ffee1cd5fabaeaa966fb41fe54033990a2cb21b59fd7375e7caf",
+      "requiere_cotejo": true,
+      "contenido_md": "Las pruebas practicadas válidamente en una actuación judicial o administrativa, dentro o fuera del país y los medios materiales de prueba, podrán trasladarse a la actuación sancionatoria de la Superintendencia mediante copias autorizadas por el respectivo funcionario.\n\nTambién podrán trasladarse los elementos materiales probatorios o evidencias físicas que la Fiscalía General de la Nación, las víctimas o la defensa hayan descubierto, aun cuando ellos no hayan sido introducidos y controvertidos en la audiencia del juicio y no tengan por consiguiente la calidad de pruebas. Estos elementos materiales probatorios o evidencias físicas deberán ser sometidos a contradicción dentro del proceso sancionatorio administrativo.\n\nCuando la Superintendencia necesite información acerca de una investigación penal en curso o requiera trasladar a la actuación sancionatoria administrativa elementos materiales probatorios o evidencias físicas que no hayan sido descubiertos, así lo solicitará a la Fiscalía General de la Nación. En cada caso, la Fiscalía evaluará la solicitud y determinará qué información o elementos materiales probatorios o evidencias físicas puede entregar, sin afectar la investigación penal ni poner en riesgo el éxito de la misma."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/27@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "27",
+      "titulo_articulo": "Convenios interinstitucionales",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:e0e7acb91a0b0c415c4c4aaebcf7bebd15f653064d656edd8f74dd2fba91a758",
+      "requiere_cotejo": true,
+      "contenido_md": "La Fiscalía General de la Nación y la Superintendencia de Sociedades suscribirán los convenios necesarios para intercambiar información y elementos de prueba y para articular sus actuaciones en las investigaciones de su competencia, en cualquiera de las etapas de la investigación."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/28@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "28",
+      "titulo_articulo": "Remisión de información",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:ee606d46d7e0552c57f1fbe430a62c9fb35165b9862a41cdebab4687c476ca79",
+      "requiere_cotejo": true,
+      "contenido_md": "La Fiscalía General de la Nación informará a la Superintendencia de Sociedades toda noticia criminal que sea calificada provisionalmente como soborno transnacional. Esta información deberá ser suministrada inmediatamente después del inicio de la indagación preliminar.\n\nLa Superintendencia de Sociedades informará a la Fiscalía General de la Nación de todas las investigaciones que se adelanten en aplicación de esta ley."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/29@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "29",
+      "titulo_articulo": "Información espontánea a autoridades extranjeras",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:2b2560a7d356653f505399fbf1c19bb9503e51540cd17333c405b9580951ab9b",
+      "requiere_cotejo": true,
+      "contenido_md": "La Fiscalía General de la Nación informará, de manera espontánea, a las autoridades judiciales y administrativas de países extranjeros sobre toda noticia criminal que sea calificada provisionalmente como cohecho por dar u ofrecer, donde la conducta bajo investigación haya sido cometida por los empleados o administradores de una persona jurídica domiciliada en el exterior."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/30@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "30",
+      "titulo_articulo": "Soborno transnacional (reforma art. 433 Código Penal)",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:57b611c2856246d75357a52fb1ceed5074b01223d8de71196a828fb65625cdc9",
+      "requiere_cotejo": true,
+      "contenido_md": "El artículo 30 de la Ley 1474 de 2011 quedará así:\n\nArtículo 30. Soborno transnacional. El artículo 433 del Código Penal quedará así:\n\nEl que dé, prometa u ofrezca a un servidor público extranjero, en provecho de este o de un tercero, directa o indirectamente, sumas de dinero, cualquier objeto de valor pecuniario u otro beneficio o utilidad a cambio de que este realice, omita o retarde cualquier acto relacionado con el ejercicio de sus funciones y en relación con un negocio o transacción internacional, incurrirá en prisión de nueve (9) a quince (15) años, inhabilitación para el ejercicio de derechos y funciones públicas por el mismo término y multa de seiscientos cincuenta (650) a cincuenta mil (50.000) salarios mínimos legales mensuales vigentes.\n\nPARÁGRAFO. Para los efectos de lo dispuesto en el presente artículo, se considera servidor público extranjero toda persona que tenga un cargo legislativo, administrativo o judicial en un Estado, sus subdivisiones políticas o autoridades locales, o una jurisdicción extranjera, sin importar si el individuo hubiere sido nombrado o elegido. También se considera servidor público extranjero toda persona que ejerza una función pública para un Estado, sus subdivisiones políticas o autoridades locales, o en una jurisdicción extranjera, sea dentro de un organismo público, o de una empresa del Estado o una entidad cuyo poder de decisión se encuentre sometido a la voluntad del Estado, sus subdivisiones políticas o autoridades locales o de una jurisdicción extranjera. También se entenderá que ostenta la referida calidad cualquier funcionario o agente de una organización pública internacional."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/31@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "31",
+      "titulo_articulo": "Inhabilidad para contratar con el Estado",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:a632dde2e74f5b7969d523023d765a05de659f36d7535629d74b1a4e2c8b8ed4",
+      "requiere_cotejo": true,
+      "contenido_md": "El artículo 1 o de la Ley 1474 de 2011 quedará así:\n\nArtículo 1o. Inhabilidad para contratar de quienes incurran en delitos contra la administración pública. El literal j) del numeral 1 del artículo 8 o de la Ley 80 de 1993 quedará así:\n\nLas personas naturales que hayan sido declaradas responsables judicialmente por la comisión de delitos contra la Administración Pública o de cualquiera de los delitos o faltas contemplados por la Ley 1474 de 2011 y sus normas modificatorias o de cualquiera de las conductas delictivas contempladas por las convenciones o tratados de lucha contra la corrupción suscritos y ratificados por Colombia, así como las personas jurídicas que hayan sido declaradas responsables administrativamente por la conducta de soborno transnacional.\n\nEsta inhabilidad procederá preventivamente aún en los casos en los que esté pendiente la decisión sobre la impugnación de la sentencia condenatoria.\n\nAsimismo, la inhabilidad se extenderá a las sociedades de las que hagan parte dichas personas en calidad de administradores, representantes legales, miembros de junta directiva o de socios controlantes, a sus matrices y a sus subordinadas y a las sucursales de sociedades extranjeras, con excepción de las sociedades anónimas abiertas.\n\nLa inhabilidad prevista en este literal se extenderá por un término de veinte (20) años."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/32@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "32",
+      "titulo_articulo": "Responsabilidad de los revisores fiscales",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:17c2d39eb25cdf8a0791f48546cacc8e0a1beee3f7bd842164c0f0697fb7d716",
+      "requiere_cotejo": true,
+      "contenido_md": "El artículo 7 o de la Ley 1474 de 2011 quedará así:\n\nArtículo 7o. Responsabilidad de los revisores fiscales. Adiciónese un numeral 5 al artículo 26 de la Ley 43 de 1990, el cual quedará así:\n\n5. Los revisores fiscales tendrán la obligación de denunciar ante las autoridades penales, disciplinarias y administrativas, los actos de corrupción así como la presunta realización de un delito contra la administración pública, un delito contra el orden económico y social, o un delito contra el patrimonio económico que hubiere detectado en el ejercicio de su cargo. También deberán poner estos hechos en conocimiento de los órganos sociales y de la administración de la sociedad. Las denuncias correspondientes deberán presentarse dentro de los seis (6) meses siguientes al momento en que el revisor fiscal hubiere tenido conocimiento de los hechos. Para los efectos de este artículo, no será aplicable el régimen de secreto profesional que ampara a los revisores fiscales."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/33@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "33",
+      "titulo_articulo": "Inhabilidad para contratar de quienes financien campañas políticas",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:769a59cf2e6c903b91d083f245f2720f655b391d8e89271e563b05d5082bdd8e",
+      "requiere_cotejo": true,
+      "contenido_md": "Modifíquese el artículo 2 o de la Ley 1474 de 2011, el cual quedará así:\n\nArtículo 2o. Inhabilidad para contratar de quienes financien campañas políticas. El numeral 1 del artículo 8 o de la Ley 80 de 1993 tendrá un nuevo literal k), el cual quedará así:\n\nLas personas naturales o jurídicas que hayan financiado campañas políticas a la Presidencia de la República, a las gobernaciones, a las alcaldías o al Congreso de la República, con aportes superiores al dos por ciento (2.0%) de las sumas máximas a invertir por los candidatos en las campañas electorales en cada circunscripción electoral, quienes no podrán celebrar contratos con las entidades públicas, incluso descentralizadas, del respectivo nivel administrativo para el cual fue elegido el candidato.\n\nLa inhabilidad se extenderá por todo el período para el cual el candidato fue elegido. Esta causal también operará para las personas que se encuentren dentro del segundo grado de consanguinidad, segundo de afinidad, o primero civil de la persona que ha financiado la campaña política.\n\nEsta inhabilidad comprenderá también a las personas jurídicas en las cuales el representante legal, los miembros de junta directiva o cualquiera de sus socios controlantes hayan financiado directamente o por interpuesta persona campañas políticas a la Presidencia de la República, a las gobernaciones, las alcaldías o al Congreso de la República.\n\nLa inhabilidad contemplada en esta norma no se aplicará respecto de los contratos de prestación de servicios profesionales."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/34@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "34",
+      "titulo_articulo": "Funciones adicionales del programa presidencial de transparencia y lucha contra la corrupción",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:1371f3943aa707aa4c0668b403b08cdede11f309fd99e3eb3b4bfbdad8e20f38",
+      "requiere_cotejo": true,
+      "contenido_md": "Adiciónese al artículo 72 de la Ley 1474 de 2011, los siguientes literales:\n\ng) Solicitar y analizar información de naturaleza pública de las entidades públicas o privadas que ejecuten recursos del Estado o presten un servicio público, y de los sujetos obligados bajo la Ley 1712 de 2014 –Ley de Transparencia y Acceso a la Información Pública–, cuando sea necesario para verificar la transparencia en el manejo de los recursos y la integridad de la administración pública, y generar alertas tempranas, que deberá poner en conocimiento de las autoridades competentes;\n\nh) Dar traslado a los entes de control y a la Fiscalía General de la Nación de presuntos delitos contra la administración pública, delitos contra el orden económico y social, o delitos contra el patrimonio económico, así como infracciones disciplinarias o fiscales, de los que haya tenido conocimiento, y de la documentación o evidencia conducente para la verificación de esos casos;\n\ni) Requerir a las comisiones regionales de moralización adelantar las investigaciones por presuntos delitos contra la administración pública, delitos contra el orden económico y social, delitos contra el patrimonio económico, infracciones disciplinarias o fiscales, de los que haya tenido conocimiento; y formular recomendaciones para prevenir y atacar riesgos sistémicos de corrupción."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/35@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "35",
+      "titulo_articulo": "Medidas contra personas jurídicas (reforma art. 34 Ley 1474 de 2011)",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:bb5c053dc92a91f60c96957cda6d837913d84cd327b9e6eeffe6a873d5f8c8b9",
+      "requiere_cotejo": true,
+      "contenido_md": "Modifíquese el artículo 34 de la Ley 1474 de 2011, el cual quedará así:\n\nArtículo 34. Medidas contra personas jurídicas. Independientemente de las responsabilidades penales individuales a que hubiere lugar, las medidas contempladas en el artículo 91 de la Ley 906 de 2004 se aplicarán a las personas jurídicas que se hayan buscado beneficiar de la comisión de delitos contra la Administración Pública, o cualquier conducta punible relacionada con el patrimonio público, realizados por su representante legal o sus administradores, directa o indirectamente.\n\nEn los delitos contra la Administración Pública o que afecten el patrimonio público, las entidades estatales posiblemente perjudicadas podrán pedir la vinculación como tercero civilmente responsable de las personas jurídicas que hayan participado en la comisión de aquellas.\n\nCuando exista sentencia penal condenatoria debidamente ejecutoriada contra el representante legal o los administradores de una sociedad domiciliada en Colombia o de una sucursal de sociedad extranjera, por el delito de cohecho por dar u ofrecer, la Superintendencia de Sociedades podrá imponer multas de hasta doscientos mil (200.000) salarios mínimos legales mensuales vigentes si, con el consentimiento de la persona condenada o con la tolerancia de la misma, dicha sociedad domiciliada en Colombia o sucursal de sociedad extranjera se benefició de la comisión de ese delito.\n\nIgualmente, podrá imponer la sanción de publicación en medios de amplia circulación y en la página web de la persona jurídica sancionada de un extracto de la decisión sancionatoria por un tiempo máximo de un (1) año. La persona jurídica sancionada asumirá los costos de esa publicación. También podrá disponer la prohibición de recibir cualquier tipo de incentivo o subsidios del Gobierno, en un plazo de 5 años.\n\nEn esta actuación, la Superintendencia de Sociedades aplicará las normas sobre procedimiento administrativo sancionatorio contenidas en el Capítulo III del Título III de la Ley 1437 de 2011.\n\nPARÁGRAFO 1o. Para efectos de la graduación de las sanciones monetarias de que trata el presente artículo, se tendrá en cuenta:\n\na) la existencia, ejecución y efectividad de programas de transparencia y ética empresarial o de mecanismos anticorrupción al interior de la sociedad domiciliada en Colombia o sucursal de sociedad extranjera;\n\nb) la realización de un proceso adecuado de debida diligencia, en caso que la sociedad domiciliada en Colombia o la sucursal de sociedad extranjera haya sido adquirida por un tercero y que\n\nc) la persona jurídica haya entregado pruebas relacionadas con la comisión de las conductas enunciadas en este artículo por parte de sus administradores o empleados.\n\nPARÁGRAFO 2o. En los casos de soborno transnacional, la Superintendencia de Sociedades aplicará el régimen sancionatorio especial previsto para esa falta administrativa."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/36@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "36",
+      "titulo_articulo": "Transitorio",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:5708cb77f86304ffd24c9f2e4d7684afa53d66d5ecaa8b335150292651a54632",
+      "requiere_cotejo": true,
+      "contenido_md": "La Superintendencia de Sociedades tendrá un plazo máximo de seis (6) meses a partir de la entrada en vigencia de esta ley para establecer y poner en funcionamiento la estructura administrativa necesaria para el ejercicio de las competencias aquí previstas. Dentro de ese lapso, deberá expedir las instrucciones administrativas relacionadas en el artículo 23 de esta ley."
+    },
+    {
+      "entity_type": "articulo",
+      "id": "co/ley/1778-2016/art/37@2016-02-02",
+      "jurisdiccion": "co",
+      "norma_id": "co/ley/1778-2016",
+      "numero_articulo": "37",
+      "titulo_articulo": "Vigencia",
+      "vigente_desde": "2016-02-02",
+      "vigente_hasta": null,
+      "estado": "VIGENTE",
+      "materias": [
+        "materia/compliance",
+        "materia/societario"
+      ],
+      "origen_texto": "senado_co",
+      "hash_contenido": "sha256:60475c90b83f1b029f5753bbf72c912ab5f21e0fae05c570af2d7030c9ce47cb",
+      "requiere_cotejo": true,
+      "contenido_md": "La presente ley rige a partir de su promulgación y deroga las demás disposiciones que le sean contrarias."
+    }
+  ],
+  "advertencias": [
+    "La norma padre 'co/ley/1778-2016' aún no existe en la base compilada (requerirá alta previa o conjunta).",
+    "La materia 'materia/compliance' no existe aún en el grafo."
+  ]
+}

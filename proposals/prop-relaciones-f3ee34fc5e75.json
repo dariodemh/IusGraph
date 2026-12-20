@@ -1,0 +1,644 @@
+{
+  "proposal_id": "prop-relaciones-f3ee34fc5e75",
+  "tipo_propuesta": "lote_aristas",
+  "estado": "pendiente",
+  "propuesto_por": "agente-mcp",
+  "acciones": [
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/b780ec2a1d",
+          "origen_id": "pe/dl/1400",
+          "destino_id": "pe/dl/295",
+          "tipo": "MODIFICA",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "origen",
+          "ancla_texto": "Incorporación del inciso 4 del artículo 885, modificación del inciso 6 del artículo 886 y del artículo 1130 del Código Civil",
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: las Disposiciones Complementarias Modificatorias 1ª, 2ª y 3ª del Decreto Legislativo Nº 1400 modifican expresamente los arts. 885, 886 y 1130 del Código Civil (DL Nº 295) para articular el régimen unitario de garantía mobiliaria con los derechos reales civiles.",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/c07aecfdc9",
+          "origen_id": "pe/dl/1400",
+          "destino_id": "pe/ley/27287",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: el Decreto Legislativo Nº 1400 (arts. 4 y 5) articula la constitución, publicidad y exclusiones de garantías mobiliarias sobre títulos valores con la Ley de Títulos Valores (Ley Nº 27287).",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/530d482d37",
+          "origen_id": "pe/dl/1400",
+          "destino_id": "pe/ley/29623",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: el Decreto Legislativo Nº 1400 (arts. 4 y 15 sobre garantía mobiliaria y cesión en garantía de derechos de crédito) se armoniza con la Ley Nº 29623 (Factura Negociable) en el financiamiento garantizado sobre cuentas por cobrar.",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/0045097e6b",
+          "origen_id": "pe/dl/1400",
+          "destino_id": "pe/ley/26702",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: el artículo 14 del Decreto Legislativo Nº 1400 regula la publicidad de la garantía mobiliaria sobre saldos en cuentas de depósito mediante contrato de control con empresas del sistema financiero supervisadas bajo la Ley Nº 26702.",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/1a5f165447",
+          "origen_id": "pe/dl/1400",
+          "destino_id": "pe/ley/27809",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: la regla de preferencia de ley y prelación del Decreto Legislativo Nº 1400 (arts. 34, 36 y 59) se articula con el orden de prelación y ejecución de garantías reales en procedimientos concursales regulados por la Ley Nº 27809.",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/8ab2fbd7bc",
+          "origen_id": "pe/ds/039-2021-pcm",
+          "destino_id": "pe/ley/31112",
+          "tipo": "REGLAMENTA",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: el Decreto Supremo Nº 039-2021-PCM aprueba el Reglamento de la Ley Nº 31112 sobre control previo de operaciones de concentración empresarial.",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/9ade4ed4b3",
+          "origen_id": "pe/ley/31112",
+          "destino_id": "pe/ds/111-2024-pcm",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "origen",
+          "ancla_texto": "Segunda Disposición Complementaria Modificatoria: Incorporación del numeral 18.4 al artículo 18 del Decreto Legislativo 1034",
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: la Ley Nº 31112 integra el control ex-ante de concentraciones con la represión ex-post de conductas anticompetitivas (TUO DL 1034, DS Nº 111-2024-PCM) e incorporó expresamente el numeral 18.4 al art. 18 del DL 1034.",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/131b8b5fa0",
+          "origen_id": "pe/ley/31112",
+          "destino_id": "pe/ley/27444",
+          "tipo": "REMITE_A",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "origen",
+          "ancla_texto": "Segunda Disposición Complementaria Final: Aplicación supletoria del Texto Único Ordenado de la Ley 27444",
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: la Segunda Disposición Complementaria Final de la Ley Nº 31112 remite supletoriamente a la Ley Nº 27444 (LPAG) para el procedimiento de control previo de concentraciones empresariales.",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/711cdc7826",
+          "origen_id": "pe/ley/31112",
+          "destino_id": "pe/dl/1033",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: los arts. 11 a 14 de la Ley Nº 31112 asignan y armonizan las competencias de control de concentraciones con la estructura orgánica de la CLC, Secretaría Técnica y Tribunal del INDECOPI prevista en el DL Nº 1033.",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/a4fa1ad9e1",
+          "origen_id": "pe/ds/002-2019-jus",
+          "destino_id": "pe/ley/30424",
+          "tipo": "REGLAMENTA",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: el Decreto Supremo Nº 002-2019-JUS aprueba el Reglamento de la Ley Nº 30424 sobre responsabilidad administrativa de las personas jurídicas y modelos de prevención.",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/5f1b3eee0d",
+          "origen_id": "pe/ley/30424",
+          "destino_id": "pe/dl/1106",
+          "tipo": "REMITE_A",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "origen",
+          "ancla_texto": "b. 1, 2, 3, 4, 5 y 6 del Decreto Legislativo 1106, Decreto Legislativo de lucha eficaz contra el lavado de activos",
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: el art. 1 literal b) de la Ley Nº 30424 remite expresamente a los arts. 1 a 6 del DL Nº 1106 (lavado de activos) como delitos base de la responsabilidad administrativa autónoma de las personas jurídicas.",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/f94185a9fd",
+          "origen_id": "pe/ley/30424",
+          "destino_id": "pe/dley/25475",
+          "tipo": "REMITE_A",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "origen",
+          "ancla_texto": "e. 2, 3, 4, 4-A, 5, 6, 6-A, 6-B y 8 del Decreto Ley 25475",
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: el art. 1 literal e) de la Ley Nº 30424 remite expresamente a los delitos de terrorismo del Decreto Ley Nº 25475 como delitos base del régimen de compliance penal peruano.",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/8bbc39752e",
+          "origen_id": "pe/ley/30424",
+          "destino_id": "pe/ley/27693",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: los modelos de prevención de la Ley Nº 30424 (y su Reglamento DS 002-2019-JUS) se armonizan con el sistema de prevención LA/FT supervisado por la UIF-Perú bajo la Ley Nº 27693.",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/92cbc518e3",
+          "origen_id": "pe/ds/016-2024-jus",
+          "destino_id": "pe/ley/29733",
+          "tipo": "REGLAMENTA",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: el Decreto Supremo Nº 016-2024-JUS aprueba el Reglamento vigente de la Ley Nº 29733, Ley de Protección de Datos Personales.",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/cf7ea0729f",
+          "origen_id": "pe/ley/29733",
+          "destino_id": "pe/ley/29571",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "origen",
+          "ancla_texto": "Sétima Disposición Complementaria Final: Competencias del INDECOPI",
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: la Sétima DCF de la Ley Nº 29733 armoniza las competencias de la Autoridad Nacional de Protección de Datos Personales con la tutela del consumidor ejercida por INDECOPI bajo el Código de Protección y Defensa del Consumidor (Ley Nº 29571).",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/37bf3a1bc9",
+          "origen_id": "pe/ds/115-2025-pcm",
+          "destino_id": "pe/ley/29733",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: el Reglamento de la Ley Nº 31814 sobre Inteligencia Artificial (DS Nº 115-2025-PCM) armoniza el despliegue de sistemas de IA con las obligaciones y principios de la Ley Nº 29733 de Protección de Datos Personales.",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/49e9ef977c",
+          "origen_id": "pe/dl/1044",
+          "destino_id": "pe/ley/29571",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: la Segunda DCF del DL Nº 1044 delimita y armoniza la represión de la competencia desleal y publicidad comercial frente a la tutela individual del consumidor bajo la Ley Nº 29571.",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/019a4701ae",
+          "origen_id": "pe/dl/1044",
+          "destino_id": "pe/dl/1075",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: la Quinta DCF del DL Nº 1044 delimita y armoniza los actos de competencia desleal vinculados a derechos de propiedad intelectual frente al régimen del DL Nº 1075 (complementario a la Decisión 486).",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/ce120475fa",
+          "origen_id": "pe/ds/208-2015-ef",
+          "destino_id": "pe/ley/29623",
+          "tipo": "REGLAMENTA",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: el Decreto Supremo Nº 208-2015-EF aprueba el Reglamento de la Ley Nº 29623 sobre financiamiento a través de la factura comercial negociable.",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/e5f9903387",
+          "origen_id": "pe/du/013-2020",
+          "destino_id": "pe/ley/29623",
+          "tipo": "MODIFICA",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: el Decreto de Urgencia Nº 013-2020 modifica y fortalece el régimen de financiamiento MIPYME mediante factura negociable regulado en la Ley Nº 29623 (además de introducir el financiamiento participativo financiero).",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/e3e9f3c31c",
+          "origen_id": "pe/ley/32587",
+          "destino_id": "pe/dl/1044",
+          "tipo": "MODIFICA",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: la Ley Nº 32587 modifica expresamente el Decreto Legislativo Nº 1044 (art. 14) para fortalecer la articulación entre barreras burocráticas y actos de violación de normas en competencia desleal.",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/1c721e7e92",
+          "origen_id": "pe/ley/32587",
+          "destino_id": "pe/dl/1256",
+          "tipo": "MODIFICA",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Perú: la Ley Nº 32587 modifica el Decreto Legislativo Nº 1256 para fortalecer el régimen de prevención y eliminación de barreras burocráticas.",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/4c83ff2639",
+          "origen_id": "co/ley/1340-2009",
+          "destino_id": "co/decreto/2153-1992",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Colombia: el art. 4 de la Ley 1340 de 2009 integra expresamente al Decreto 2153 de 1992 dentro del régimen general de protección de la competencia administrado por la SIC.",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/8b42bc93d1",
+          "origen_id": "co/ley/1340-2009",
+          "destino_id": "co/dl/663-1993",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Colombia: el art. 9 de la Ley 1340 de 2009 articula las competencias de la Superintendencia Financiera (bajo EOSF DL 663 de 1993) y el concepto previo obligatorio de la SIC en integraciones de entidades financieras vigiladas.",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/2b89079df9",
+          "origen_id": "co/ley/1231-2008",
+          "destino_id": "co/decreto/410-1971",
+          "tipo": "MODIFICA",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Colombia: la Ley 1231 de 2008 modifica expresamente el Código de Comercio (Decreto 410 de 1971, arts. 772 a 779) para unificar la factura como título valor negociable.",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/b89831eaad",
+          "origen_id": "co/ley/527-1999",
+          "destino_id": "co/ley/1231-2008",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Colombia: la Ley 527 de 1999 provee la base de mensajes de datos, equivalencia funcional y firma digital para la circulación y aceptación de facturas electrónicas bajo la Ley 1231 de 2008.",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/aeb17f0d69",
+          "origen_id": "co/ley/527-1999",
+          "destino_id": "co/decreto/410-1971",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Colombia: la Ley 527 de 1999 habilita la validez probatoria y desmaterialización mediante mensajes de datos de los títulos valores regulados en el Libro Tercero, Título III del Código de Comercio (Decreto 410 de 1971).",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/54e9528e66",
+          "origen_id": "co/ley/1480-2011",
+          "destino_id": "co/ley/1328-2009",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Colombia: el Estatuto del Consumidor (Ley 1480 de 2011) se aplica de manera general y supletoria junto con el régimen especial de protección al consumidor financiero de la Ley 1328 de 2009.",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/764f55ddc2",
+          "origen_id": "co/ley/1328-2009",
+          "destino_id": "co/dl/663-1993",
+          "tipo": "MODIFICA",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Colombia: la Ley 1328 de 2009 modifica y complementa el Estatuto Orgánico del Sistema Financiero (DL 663 de 1993) incorporando el régimen de protección al consumidor financiero y nuevas operaciones bancarias.",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/08dd326563",
+          "origen_id": "co/ley/1328-2009",
+          "destino_id": "co/ley/964-2005",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Colombia: la Ley 1328 de 2009 dicta normas complementarias del mercado de valores que se armonizan con la Ley Marco del Mercado de Valores (Ley 964 de 2005).",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/174fa900ce",
+          "origen_id": "co/decreto/2555-2010",
+          "destino_id": "co/dl/663-1993",
+          "tipo": "REGLAMENTA",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Colombia: el Decreto Único 2555 de 2010 compila y reglamenta las normas del sector financiero y asegurador en desarrollo del Estatuto Orgánico del Sistema Financiero (DL 663 de 1993).",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/8d147f6f7e",
+          "origen_id": "co/decreto/2555-2010",
+          "destino_id": "co/ley/964-2005",
+          "tipo": "REGLAMENTA",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Colombia: el Decreto Único 2555 de 2010 reglamenta los instrumentos de intervención del mercado de valores establecidos en la Ley Marco del Mercado de Valores (Ley 964 de 2005).",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/6d7733a854",
+          "origen_id": "co/ley/1735-2014",
+          "destino_id": "co/dl/663-1993",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Colombia: la Ley 1735 de 2014 crea las SEDPE como nuevas instituciones financieras bajo vigilancia de la SFC articuladas con el Estatuto Orgánico del Sistema Financiero (DL 663 de 1993).",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/e871f8dafe",
+          "origen_id": "co/ley/2294-2023",
+          "destino_id": "co/decreto/2555-2010",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Colombia: los artículos de inclusión financiera, datos abiertos, portabilidad e interoperabilidad de pagos inmediatos de la Ley 2294 de 2023 se armonizan con los Libros 17 y 35 del Decreto Único 2555 de 2010.",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/084355d39e",
+          "origen_id": "co/ley/256-1996",
+          "destino_id": "co/ley/1340-2009",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Colombia: la Ley 256 de 1996 (competencia desleal) y la Ley 1340 de 2009 (protección de la competencia) convergen institucionalmente en la Superintendencia de Industria y Comercio (SIC) como pilares complementarios del derecho de la competencia colombiano.",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/46fb2262b9",
+          "origen_id": "co/ley/526-1999",
+          "destino_id": "co/dl/663-1993",
+          "tipo": "ARMONIZA_CON",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Vínculo intra-Colombia: la Unidad de Información y Análisis Financiero (UIAF, Ley 526 de 1999) se articula con los deberes de prevención de lavado de activos de las entidades financieras del Estatuto Orgánico del Sistema Financiero (DL 663 de 1993).",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,282 @@
+{
+  "proposal_id": "prop-relaciones-666558892079",
+  "tipo_propuesta": "lote_aristas",
+  "estado": "pendiente",
+  "propuesto_por": "agente-mcp",
+  "acciones": [
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/edd53ffcc9",
+          "origen_id": "pe/ley/31112",
+          "destino_id": "cl/dl/211",
+          "tipo": "EQUIVALENTE_FUNCIONAL",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Equivalencia funcional en control previo obligatorio de operaciones de concentración empresarial: Ley Nº 31112 del Perú (INDECOPI) frente al Título IV del Decreto Ley Nº 211 de Chile (arts. 46 a 61, Fiscalía Nacional Económica y TDLC).",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/2a74c7e87e",
+          "origen_id": "pe/ley/31112",
+          "destino_id": "co/ley/1340-2009",
+          "tipo": "EQUIVALENTE_FUNCIONAL",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Equivalencia funcional en control previo de concentraciones / integraciones empresariales: Ley Nº 31112 del Perú (INDECOPI) frente a los arts. 9 a 13 de la Ley 1340 de 2009 de Colombia (SIC).",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/bf4461a992",
+          "origen_id": "cl/dl/211",
+          "destino_id": "co/ley/1340-2009",
+          "tipo": "EQUIVALENTE_FUNCIONAL",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Equivalencia funcional directa Chile–Colombia en control previo obligatorio de operaciones de concentración / integración empresarial (Título IV arts. 46–61 DL 211 de Chile ante FNE/TDLC vs. arts. 9–13 Ley 1340 de 2009 de Colombia ante SIC), cerrando el triángulo PE–CL–CO.",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/c3f5ebc0c8",
+          "origen_id": "cl/dl/211/art/39-bis@2023-08-17",
+          "destino_id": "co/ley/1340-2009/art/14@2009-07-24",
+          "tipo": "EQUIVALENTE_FUNCIONAL",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Equivalencia funcional directa Chile–Colombia en programas de clemencia / delación compensada (art. 39 bis DL 211 Chile vs. art. 14 Ley 1340 de 2009 Colombia), cerrando el triángulo PE–CL–CO.",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/daeeec1158",
+          "origen_id": "cl/dl/211/art/3@2023-08-17",
+          "destino_id": "co/decreto/2153-1992/art/47@1992-12-31",
+          "tipo": "EQUIVALENTE_FUNCIONAL",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Equivalencia funcional directa Chile–Colombia en prohibición de cárteles y acuerdos restrictivos entre competidores: art. 3 letra a) del DL 211 de Chile frente al art. 47 del Decreto 2153 de 1992 de Colombia, cerrando la arista directa faltante del triángulo PE–CL–CO.",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/8c7b81157a",
+          "origen_id": "cl/dl/211/art/3@2023-08-17",
+          "destino_id": "co/decreto/2153-1992/art/50@1992-12-31",
+          "tipo": "EQUIVALENTE_FUNCIONAL",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Equivalencia funcional directa Chile–Colombia en prohibición del abuso de posición dominante: art. 3 letra b) del DL 211 de Chile frente al art. 50 del Decreto 2153 de 1992 de Colombia, cerrando la arista directa faltante del triángulo PE–CL–CO.",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/c99281745a",
+          "origen_id": "pe/ds/111-2024-pcm/art/26@2024-10-13",
+          "destino_id": "cl/dl/211/art/39-bis@2023-08-17",
+          "tipo": "EQUIVALENTE_FUNCIONAL",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Equivalencia funcional en programas de clemencia / delación compensada para detección de cárteles: art. 26 del TUO LRCA del Perú (DS Nº 111-2024-PCM) frente al art. 39 bis del DL 211 de Chile (exención y reducción de multa ante FNE, coordinado con exención penal del art. 63).",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/8e846769cb",
+          "origen_id": "pe/ds/111-2024-pcm/art/26@2024-10-13",
+          "destino_id": "co/ley/1340-2009/art/14@2009-07-24",
+          "tipo": "EQUIVALENTE_FUNCIONAL",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Equivalencia funcional en programas de clemencia / beneficios por colaboración para desarticular prácticas restrictivas de la competencia: art. 26 del TUO LRCA del Perú (DS Nº 111-2024-PCM) frente al art. 14 de la Ley 1340 de 2009 de Colombia (SIC).",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/94bf98c9b0",
+          "origen_id": "can/decision/608/art/7@2005-04-04",
+          "destino_id": "co/decreto/2153-1992/art/47@1992-12-31",
+          "tipo": "EQUIVALENTE_FUNCIONAL",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Equivalencia funcional Comunidad Andina–Colombia en prohibición de acuerdos restrictivos entre competidores: art. 7 de la Decisión 608 (ámbito comunitario) frente al art. 47 del Decreto 2153 de 1992 (ámbito nacional colombiano).",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/9752e844c2",
+          "origen_id": "can/decision/608/art/8@2005-04-04",
+          "destino_id": "co/decreto/2153-1992/art/50@1992-12-31",
+          "tipo": "EQUIVALENTE_FUNCIONAL",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Equivalencia funcional Comunidad Andina–Colombia en abuso de posición de dominio: art. 8 de la Decisión 608 (ámbito comunitario) frente al art. 50 del Decreto 2153 de 1992 (ámbito nacional colombiano).",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/de9b2857ad",
+          "origen_id": "pe/dl/1044/art/6@2008-07-27",
+          "destino_id": "co/ley/256-1996/art/7@1996-01-18",
+          "tipo": "EQUIVALENTE_FUNCIONAL",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Equivalencia funcional en cláusula general prohibitiva de actos de competencia desleal contrarios a la buena fe comercial: art. 6 del DL Nº 1044 del Perú frente al art. 7 de la Ley 256 de 1996 de Colombia.",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/a3a5f6f2c4",
+          "origen_id": "pe/dl/1044/art/8@2008-07-27",
+          "destino_id": "co/ley/256-1996/art/11@1996-01-18",
+          "tipo": "EQUIVALENTE_FUNCIONAL",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Equivalencia funcional en tipificación de actos de engaño en competencia desleal: art. 8 del DL Nº 1044 del Perú frente al art. 11 de la Ley 256 de 1996 de Colombia.",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/fe616e5d82",
+          "origen_id": "pe/dl/1044/art/9@2008-07-27",
+          "destino_id": "co/ley/256-1996/art/10@1996-01-18",
+          "tipo": "EQUIVALENTE_FUNCIONAL",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Equivalencia funcional en tipificación de actos de confusión en competencia desleal: art. 9 del DL Nº 1044 del Perú frente al art. 10 de la Ley 256 de 1996 de Colombia.",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/1d5e1ebba8",
+          "origen_id": "pe/dl/1044/art/11@2008-07-27",
+          "destino_id": "co/ley/256-1996/art/12@1996-01-18",
+          "tipo": "EQUIVALENTE_FUNCIONAL",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Equivalencia funcional en tipificación de actos de denigración / descrédito comercial: art. 11 del DL Nº 1044 del Perú frente al art. 12 de la Ley 256 de 1996 de Colombia.",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/ce13c4f55c",
+          "origen_id": "pe/dl/1044/art/13@2008-07-27",
+          "destino_id": "co/ley/256-1996/art/16@1996-01-18",
+          "tipo": "EQUIVALENTE_FUNCIONAL",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Equivalencia funcional en tipificación de actos de violación de secretos empresariales: art. 13 del DL Nº 1044 del Perú frente al art. 16 de la Ley 256 de 1996 de Colombia.",
+          "alcance_declarado": "inter_norma"
+        },
+        {
+          "id": "arista/agente/1fbcf96f91",
+          "origen_id": "pe/dl/1044/art/14@2026-05-09",
+          "destino_id": "co/ley/256-1996/art/18@1996-01-18",
+          "tipo": "EQUIVALENTE_FUNCIONAL",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Equivalencia funcional en tipificación de actos de violación de normas como ventaja competitiva ilícita: art. 14 del DL Nº 1044 del Perú (modificado por Ley Nº 32587) frente al art. 18 de la Ley 256 de 1996 de Colombia.",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    },
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/06816c58ef",
+          "origen_id": "co/ley/1328-2009",
+          "destino_id": "pe/res-sbs/3274-2017",
+          "tipo": "EQUIVALENTE_FUNCIONAL",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "ninguna",
+          "ancla_texto": null,
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "Equivalencia funcional en prohibición de prácticas abusivas y cláusulas abusivas en contratos financieros: arts. 11 y 12 de la Ley 1328 de 2009 de Colombia frente al Reglamento de Gestión de Conducta de Mercado del Sistema Financiero del Perú (Resolución SBS Nº 3274-2017).",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    }
+  ]
+}
