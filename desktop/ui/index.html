@@ -182,7 +182,7 @@
     <div class="top-right">
       <div id="top-pills" style="display:flex;gap:6px;"></div>
       <button class="btn-top" id="btn-update-app" style="display:none;background:#1b8a4c;border-color:#23a35b;color:#fff;" title="Descargar e instalar nueva versión">↑ Actualizar</button>
-      <button class="btn-top" id="btn-sync-db" title="Opcional: descargar/actualizar la base completa iusgraph.db para modo offline y MCP local (el visor funciona ligero norma por norma sin descargarla)">↓ Base offline</button>
+      <button class="btn-top" id="btn-mode-pill" title="Modo actual de datos del grafo. Haz clic para gestionar la descarga offline en Ajustes.">Modo: Bajo demanda</button>
     </div>
   </header>
 
@@ -190,7 +190,7 @@
     <section id="view-viewer" class="view active">
       <div id="viewer-loading" class="viewer-loading">
         <div style="font-weight:800;font-size:15px;">Iniciando visualizador local de IusGraph…</div>
-        <div style="font-size:12.5px;color:var(--muted);" id="viewer-loading-msg">Conectando con 127.0.0.1:8766 (modo ligero norma por norma o base offline)</div>
+        <div style="font-size:12.5px;color:var(--muted);" id="viewer-loading-msg">Conectando con 127.0.0.1:8766 (modo bajo demanda por defecto)</div>
         <button class="btn sec" id="btn-reload-viewer">Reintentar</button>
       </div>
       <iframe id="viewer-frame" title="Visualizador IusGraph"></iframe>
@@ -241,10 +241,26 @@
           </div>
         </div>
 
+        <div class="card" id="card-offline-graph">
+          <div class="card-top">
+            <div class="card-title">Modo de datos del grafo (Bajo demanda / Offline)</div>
+            <span class="badge" id="graph-mode-badge">Bajo demanda (por defecto)</span>
+          </div>
+          <p class="card-desc">IusGraph Desktop opera <b>siempre bajo demanda por defecto</b>: carga cada norma o página wiki al abrirla sin descargar toda la base de datos. Descargar el grafo completo (<code>iusgraph.db</code>) es opcional y solo hace falta para consultar sin conexión o usar el servidor MCP local (el MCP global funciona sin descargas).</p>
+          <p class="card-desc" id="storage-summary">Consultando almacenamiento local…</p>
+          <label class="check-row"><input type="checkbox" id="cfg-offline-graph" /> Usar el grafo offline descargado en lugar del modo bajo demanda</label>
+          <div class="card-actions">
+            <button class="btn" id="btn-download-graph">Descargar grafo completo (modo offline)</button>
+            <button class="btn sec" id="btn-clear-cache">Limpiar caché bajo demanda</button>
+            <button class="btn danger" id="btn-remove-offline-db">Eliminar grafo offline y volver a bajo demanda</button>
+          </div>
+          <p class="hint" id="offline-download-hint">Al descargar el grafo completo se habilitará el modo offline automáticamente y se actualizará en segundo plano solo mientras permanezca activo.</p>
+        </div>
+
         <div class="card">
           <div class="card-title">Comportamiento y arranque</div>
           <label class="check-row"><input type="checkbox" id="cfg-minimize" /> Minimizar a la bandeja del sistema (system tray) al cerrar la ventana</label>
-          <label class="check-row"><input type="checkbox" id="cfg-ig-autostart" /> Iniciar IusGraph MCP automáticamente al abrir la app</label>
+          <label class="check-row"><input type="checkbox" id="cfg-ig-autostart" /> Iniciar IusGraph MCP local automáticamente al abrir la app (requiere grafo offline descargado)</label>
           <label class="check-row"><input type="checkbox" id="cfg-spij-autostart" /> Iniciar SPIJ MCP automáticamente al abrir la app</label>
         </div>
 
@@ -273,16 +289,6 @@
             <div class="field"><label>API-KEY de BCN LeyChile (Chile)</label><input type="password" id="cfg-bcn-key" autocomplete="off" spellcheck="false" /></div>
           </div>
           <p class="hint">Necesaria para consultar normas chilenas en vivo. Es personal: solicítala con tu cuenta en bcn.cl/leychile → «API KEY para servicios web». Colombia (Secretaría del Senado) no requiere clave. Al guardar, reinicia IusGraph MCP. La usa el MCP local de esta PC y, al guardar, queda registrada en el servidor global: en Servicios aparece tu URL personal del MCP global. Conecta Claude web, ChatGPT o Gemini con esa URL y Chile funcionará siempre, sin escribir la clave en el chat.</p>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Almacenamiento local y modo ligero</div>
-          <p class="card-desc" id="storage-summary">Consultando almacenamiento local…</p>
-          <div class="card-actions">
-            <button class="btn sec" id="btn-clear-cache">Limpiar caché de normas</button>
-            <button class="btn sec" id="btn-remove-offline-db">Eliminar base offline (volver a modo ligero)</button>
-          </div>
-          <p class="hint">En modo ligero el visor descarga cada norma o página wiki bajo demanda desde Hugging Face sin bajar toda la base SQLite. Si sincronizaste la base offline y quieres liberar espacio, puedes borrarla aquí en cualquier momento.</p>
         </div>
 
         <div class="card">
@@ -532,6 +538,7 @@ async function loadConfigForm() {
   const cfg = await invoke("get_config");
   currentConfig = cfg;
   document.getElementById("cfg-minimize").checked = !!cfg.minimize_to_tray;
+  document.getElementById("cfg-offline-graph").checked = !!cfg.offline_graph_enabled;
   document.getElementById("cfg-ig-autostart").checked = !!cfg.iusgraph_mcp_autostart;
   document.getElementById("cfg-spij-autostart").checked = !!cfg.spij_mcp_autostart;
   document.getElementById("cfg-spij-relay-url").value = cfg.spij_relay_url || "";
@@ -559,8 +566,10 @@ async function loadConfigForm() {
 
 document.getElementById("btn-save-config").addEventListener("click", async () => {
   if (!invoke) return;
+  const prevOffline = !!(currentConfig && currentConfig.offline_graph_enabled);
   const cfg = {
     minimize_to_tray: document.getElementById("cfg-minimize").checked,
+    offline_graph_enabled: document.getElementById("cfg-offline-graph").checked,
     viewer_port: Number(document.getElementById("cfg-viewer-port").value) || 8766,
     iusgraph_mcp_port: Number(document.getElementById("cfg-ig-port").value) || 8767,
     iusgraph_mcp_autostart: document.getElementById("cfg-ig-autostart").checked,
@@ -595,7 +604,11 @@ document.getElementById("btn-save-config").addEventListener("click", async () =>
   try {
     await invoke("update_config", { cfg });
     currentConfig = cfg;
-    toast("Ajustes guardados. Reinicia los servicios para aplicar cambios." + avisoUrl);
+    if (prevOffline !== cfg.offline_graph_enabled) {
+      viewerLoaded = false;
+    }
+    toast("Ajustes guardados." + (prevOffline !== cfg.offline_graph_enabled ? " Modo del visor actualizado." : " Reinicia los servicios si cambiaste puertos o claves.") + avisoUrl);
+    await refreshStorageInfo();
     await refreshServices();
   } catch (e) {
     toast("Error guardando ajustes: " + e);
@@ -613,17 +626,56 @@ document.getElementById("btn-reload-viewer").addEventListener("click", () => {
   refreshServices();
 });
 
-document.getElementById("btn-sync-db").addEventListener("click", async () => {
+document.getElementById("btn-mode-pill")?.addEventListener("click", () => {
+  switchView("settings");
+  document.getElementById("card-offline-graph")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+document.getElementById("cfg-offline-graph")?.addEventListener("change", async (e) => {
+  if (!invoke || !currentConfig) return;
+  const enabled = !!e.target.checked;
+  const nextCfg = { ...currentConfig, offline_graph_enabled: enabled };
+  try {
+    await invoke("update_config", { cfg: nextCfg });
+    currentConfig = nextCfg;
+    viewerLoaded = false;
+    toast(enabled ? "Modo offline activado." : "Modo bajo demanda activado.");
+    await refreshStorageInfo();
+    setTimeout(refreshServices, 800);
+  } catch (err) {
+    e.target.checked = !enabled;
+    toast("No se pudo cambiar el modo: " + err);
+  }
+});
+
+document.getElementById("btn-download-graph")?.addEventListener("click", async () => {
   if (!invoke) return;
-  toast("Sincronizando base desde Hugging Face…");
+  const btn = document.getElementById("btn-download-graph");
+  const hint = document.getElementById("offline-download-hint");
+  const prevText = btn ? btn.textContent : "";
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Descargando grafo completo…";
+  }
+  if (hint) hint.textContent = "Descargando iusgraph.db completo desde Hugging Face. Esto puede tardar unos segundos…";
+  toast("Descargando grafo completo desde Hugging Face…");
   try {
     const out = await invoke("sync_hf_db");
     viewerLoaded = false;
-    toast(out || "Base actualizada");
-    refreshStorageInfo();
+    await loadConfigForm();
+    await refreshStorageInfo();
+    toast(out || "Grafo offline descargado y activado");
+    if (hint) hint.textContent = "Grafo offline activo. Se mantendrá sincronizado automáticamente mientras el modo offline esté habilitado.";
     setTimeout(refreshServices, 1200);
   } catch (e) {
-    toast("Error en Sync DB: " + e);
+    toast("Error descargando grafo offline: " + e);
+    if (hint) hint.textContent = "Error al descargar el grafo offline: " + e;
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      if (btn.textContent === "Descargando grafo completo…") btn.textContent = prevText || "Descargar grafo completo (modo offline)";
+    }
+    await refreshStorageInfo();
   }
 });
 
@@ -637,18 +689,40 @@ function formatBytes(bytes) {
 async function refreshStorageInfo() {
   if (!invoke) return;
   const el = document.getElementById("storage-summary");
+  const badge = document.getElementById("graph-mode-badge");
+  const modePill = document.getElementById("btn-mode-pill");
+  const chkOffline = document.getElementById("cfg-offline-graph");
+  const btnDownload = document.getElementById("btn-download-graph");
   const btnDb = document.getElementById("btn-remove-offline-db");
   const btnCache = document.getElementById("btn-clear-cache");
   try {
     const info = await invoke("get_storage_info");
+    const isOffline = info.effective_mode === "offline";
+    if (badge) {
+      badge.textContent = isOffline ? "Offline (grafo descargado)" : "Bajo demanda (por defecto)";
+    }
+    if (modePill) {
+      modePill.textContent = isOffline ? "Modo: Offline" : "Modo: Bajo demanda";
+    }
+    if (chkOffline) {
+      chkOffline.disabled = !info.db_exists;
+      if (!info.db_exists) chkOffline.checked = false;
+    }
+    if (btnDownload && !btnDownload.disabled) {
+      btnDownload.textContent = info.db_exists
+        ? "Actualizar grafo offline"
+        : "Descargar grafo completo (modo offline)";
+    }
     if (el) {
-      const dbTxt = info.db_exists
-        ? `Base offline instalada (${formatBytes(info.db_bytes)})`
-        : "Modo ligero activo (sin base offline local)";
+      const modeTxt = isOffline
+        ? `Modo offline activo (${formatBytes(info.db_bytes)})`
+        : (info.db_exists
+          ? `Modo bajo demanda activo (hay una base offline descargada de ${formatBytes(info.db_bytes)}, desactivada)`
+          : "Modo bajo demanda activo (sin grafo offline descargado)");
       const cacheTxt = info.cache_files > 0
-        ? `Caché de normas/wiki: ${info.cache_files} archivo(s) (${formatBytes(info.cache_bytes)})`
-        : "Caché de normas/wiki vacía";
-      el.textContent = `${dbTxt} · ${cacheTxt}.`;
+        ? `Caché bajo demanda: ${info.cache_files} archivo(s) (${formatBytes(info.cache_bytes)})`
+        : "Caché bajo demanda vacía";
+      el.textContent = `${modeTxt} · ${cacheTxt}.`;
     }
     if (btnDb) btnDb.disabled = !info.db_exists;
     if (btnCache) btnCache.disabled = info.cache_files === 0;
@@ -673,16 +747,17 @@ document.getElementById("btn-clear-cache")?.addEventListener("click", async () =
 
 document.getElementById("btn-remove-offline-db")?.addEventListener("click", async () => {
   if (!invoke) return;
-  if (!confirm("¿Eliminar la base SQLite offline y la caché local? El visor seguirá funcionando en modo ligero bajo demanda desde Hugging Face.")) return;
-  toast("Eliminando base offline…");
+  if (!confirm("¿Eliminar el grafo offline (iusgraph.db) y volver al modo bajo demanda? El visor seguirá funcionando cargando cada norma bajo demanda desde Hugging Face.")) return;
+  toast("Eliminando grafo offline…");
   try {
     const msg = await invoke("clear_local_data", { removeDb: true, removeCache: true });
     viewerLoaded = false;
-    toast(msg || "Base offline eliminada");
+    await loadConfigForm();
+    toast(msg || "Grafo offline eliminado");
     await refreshStorageInfo();
     setTimeout(refreshServices, 1000);
   } catch (e) {
-    toast("Error eliminando base offline: " + e);
+    toast("Error eliminando grafo offline: " + e);
   }
 });
 

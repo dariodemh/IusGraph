@@ -55,17 +55,26 @@ fn get_config(mgr: State<'_, ServiceManager>) -> DesktopConfig {
 
 #[tauri::command]
 fn update_config(mgr: State<'_, ServiceManager>, cfg: DesktopConfig) -> Result<DesktopConfig, String> {
+    let prev = mgr.get_config();
     save_config(&cfg)?;
     mgr.update_config(cfg.clone());
+    if prev.offline_graph_enabled != cfg.offline_graph_enabled || prev.db_path != cfg.db_path {
+        let _ = mgr.start_service("viewer");
+    }
     Ok(cfg)
 }
 
 #[tauri::command]
-fn sync_hf_db(mgr: State<'_, ServiceManager>) -> Result<String, String> {
-    let out = mgr.sync_hf_db()?;
-    // Reiniciar el visor para cargar la nueva base
-    let _ = mgr.start_service("viewer");
-    Ok(out)
+async fn sync_hf_db(mgr: State<'_, ServiceManager>) -> Result<String, String> {
+    let mgr_owned = mgr.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let out = mgr_owned.sync_hf_db()?;
+        // Reiniciar el visor para activar inmediatamente la base offline descargada
+        let _ = mgr_owned.start_service("viewer");
+        Ok(out)
+    })
+    .await
+    .map_err(|e| format!("Error interno al descargar grafo offline: {e}"))?
 }
 
 #[tauri::command]
@@ -170,24 +179,23 @@ pub fn run() {
             install_update,
         ])
         .setup(move |app| {
-            // Arrancar el visor de inmediato en modo ligero bajo demanda (sin obligar a descargar iusgraph.db entero).
-            // Si el usuario ya descargó iusgraph.db para modo offline, el visor lo usa automáticamente y se auto-sincroniza.
+            // Arrancar el visor SIEMPRE en modo bajo demanda por defecto (sin descargar iusgraph.db).
+            // Solo usa modo offline y auto-sincronización si el usuario lo activó explícitamente en Ajustes.
             let mgr_bg = manager_for_setup.clone();
             let cfg_bg = initial_cfg.clone();
             std::thread::spawn(move || {
                 let _ = mgr_bg.start_service("viewer");
-                if cfg_bg.iusgraph_mcp_autostart {
-                    if mgr_bg.ensure_db_ready().is_ok() {
-                        let _ = mgr_bg.start_service("iusgraph_mcp");
-                    }
+                if cfg_bg.iusgraph_mcp_autostart && cfg_bg.offline_graph_enabled && mgr_bg.has_local_db() {
+                    let _ = mgr_bg.start_service("iusgraph_mcp");
                 }
                 if cfg_bg.spij_mcp_autostart {
                     let _ = mgr_bg.start_service("spij_mcp");
                 }
-                // Auto-sincronización silenciosa por ETag SOLO si el usuario optó por tener iusgraph.db local (offline)
+                // Auto-sincronización silenciosa por ETag SOLO si el usuario habilitó el modo offline en Ajustes
                 std::thread::sleep(std::time::Duration::from_secs(8));
                 loop {
-                    if mgr_bg.has_local_db() {
+                    let cur = mgr_bg.get_config();
+                    if cur.offline_graph_enabled && mgr_bg.has_local_db() {
                         if let Ok(true) = mgr_bg.sync_hf_db_if_changed() {
                             let _ = mgr_bg.start_service("viewer");
                         }
@@ -213,7 +221,7 @@ pub fn run() {
                         let mgr = app.state::<ServiceManager>();
                         let cfg = mgr.get_config();
                         let _ = mgr.start_service("viewer");
-                        if cfg.iusgraph_mcp_autostart {
+                        if cfg.iusgraph_mcp_autostart && cfg.offline_graph_enabled && mgr.has_local_db() {
                             let _ = mgr.start_service("iusgraph_mcp");
                         }
                         if cfg.spij_mcp_autostart {

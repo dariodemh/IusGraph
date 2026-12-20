@@ -1515,9 +1515,10 @@ def serve_local_viewer(
     open_browser: bool = True,
     remote_base: str | None = None,
     cache_dir: Path | None = None,
+    on_demand: bool = False,
 ) -> None:
-    """Inicia el visor web local interactivo (offline si existe `db_path`, o ligero bajo demanda desde HF)."""
-    use_local_db = bool(db_path and db_path.exists() and db_path.stat().st_size >= 4096)
+    """Inicia el visor web local interactivo (bajo demanda desde HF por defecto si `on_demand=True` o falta `db_path`, u offline si existe `db_path`)."""
+    use_local_db = (not on_demand) and bool(db_path and db_path.exists() and db_path.stat().st_size >= 4096)
     html_bytes = VIEWER_HTML.encode("utf-8")
 
     slug_to_norma_id: dict[str, str] = {}

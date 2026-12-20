@@ -9,6 +9,9 @@ pub const BUZON_PROPUESTAS_URL: &str = "https://mcp.iusgraph.dariomorales.com/pr
 #[serde(default)]
 pub struct DesktopConfig {
     pub minimize_to_tray: bool,
+    /// Modo offline explícito: si es false (por defecto), el visor SIEMPRE opera bajo demanda
+    /// desde Hugging Face sin descargar `iusgraph.db`. Solo se activa desde Ajustes.
+    pub offline_graph_enabled: bool,
     pub viewer_port: u16,
     pub iusgraph_mcp_port: u16,
     pub iusgraph_mcp_autostart: bool,
@@ -40,9 +43,10 @@ impl Default for DesktopConfig {
 
         Self {
             minimize_to_tray: true,
+            offline_graph_enabled: false,
             viewer_port: 8766,
             iusgraph_mcp_port: 8767,
-            iusgraph_mcp_autostart: true,
+            iusgraph_mcp_autostart: false,
             iusgraph_mcp_use_relay: false,
             iusgraph_relay_url: String::new(),
             spij_mcp_port: 3000,
@@ -244,4 +248,23 @@ pub fn resolve_spij_node(cfg: &DesktopConfig) -> String {
         return "node".to_string();
     }
     cfg.node_path.clone()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn default_config_is_strictly_on_demand() {
+        let cfg = DesktopConfig::default();
+        assert!(!cfg.offline_graph_enabled);
+        assert!(!cfg.iusgraph_mcp_autostart);
+    }
+
+    #[test]
+    fn legacy_config_without_offline_flag_defaults_to_on_demand() {
+        let raw = r#"{"minimize_to_tray": true, "iusgraph_mcp_autostart": true}"#;
+        let cfg: DesktopConfig = serde_json::from_str(raw).expect("valid legacy config");
+        assert!(!cfg.offline_graph_enabled);
+    }
 }

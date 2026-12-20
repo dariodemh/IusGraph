@@ -161,7 +161,7 @@ jobs:
             - **macOS (Intel)**: descarga `IusGraph_*_x64.dmg`, ábrelo y arrastra **IusGraph** a **Aplicaciones**.
               - *Si macOS bloquea la app por ser de un desarrollador no verificado, haz clic derecho en IusGraph → **Abrir** → **Abrir**.*
 
-            La app incluye el motor jurídico integrado, descarga automáticamente la base `iusgraph.db` en el primer arranque y se **autoactualiza** desde GitHub Releases.
+            La app incluye el motor jurídico integrado, funciona **bajo demanda por defecto** (sin descargas pesadas al iniciar; descargar el grafo completo para modo offline es opcional desde **Ajustes**) y se **autoactualiza** desde GitHub Releases.
           files: |
             release-assets/**/*.exe
             release-assets/**/*.msi

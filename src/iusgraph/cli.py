@@ -290,6 +290,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_ui = sub.add_parser("ui", help="Abre el visor web interactivo (offline si existe --db, o ligero bajo demanda desde HF)")
     p_ui.add_argument("--db", type=Path, default=Path("dist/iusgraph.db"))
+    p_ui.add_argument("--on-demand", action="store_true", help="Fuerza modo ligero bajo demanda desde Hugging Face aunque exista --db local")
     p_ui.add_argument("--remote-base", default=None, help="URL base de particiones web (por defecto HF web/)")
     p_ui.add_argument("--cache-dir", type=Path, default=None, help="Carpeta de caché local para normas bajo demanda")
     p_ui.add_argument("--host", default="127.0.0.1")
@@ -543,6 +544,7 @@ def main(argv: list[str] | None = None) -> int:
             open_browser=not args.no_browser,
             remote_base=args.remote_base,
             cache_dir=args.cache_dir,
+            on_demand=args.on_demand,
         )
         return 0
 

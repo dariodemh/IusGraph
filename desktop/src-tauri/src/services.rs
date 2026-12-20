@@ -1,8 +1,8 @@
-use crate::config::{app_data_dir, detect_sidecar_path, DesktopConfig};
+use crate::config::{app_data_dir, detect_sidecar_path, save_config, DesktopConfig};
 use serde::Serialize;
 use std::collections::{HashMap, VecDeque};
 use std::io::{BufRead, BufReader};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -56,10 +56,21 @@ const MAX_LOG_LINES: usize = 300;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct StorageInfo {
+    pub offline_graph_enabled: bool,
+    pub effective_mode: String, // "ondemand" | "offline"
+    pub db_path: String,
     pub db_exists: bool,
     pub db_bytes: u64,
     pub cache_bytes: u64,
     pub cache_files: usize,
+}
+
+fn cache_dir_for(cfg: &DesktopConfig) -> PathBuf {
+    let db = Path::new(&cfg.db_path);
+    db.parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .map(|p| p.join("web_cache"))
+        .unwrap_or_else(|| app_data_dir().join("web_cache"))
 }
 
 fn dir_stats(dir: &Path) -> (u64, usize) {
@@ -187,7 +198,7 @@ impl ServiceManager {
             ManagedService::new(
                 "viewer",
                 "IusGraph Visor",
-                "Visor interactivo de grafos (arranca ligero bajo demanda norma por norma; usa base local offline si existe).",
+                "Visor interactivo de grafos (funciona bajo demanda por defecto; el modo offline completo es opcional en Ajustes).",
                 format!("http://127.0.0.1:{}", cfg.viewer_port),
             ),
         );
@@ -196,7 +207,7 @@ impl ServiceManager {
             ManagedService::new(
                 "iusgraph_mcp",
                 "IusGraph MCP",
-                "Servidor MCP local (Streamable HTTP) para Claude Desktop y clientes locales. Para Claude web, ChatGPT o Gemini usa el servidor global.",
+                "Servidor MCP local (requiere descargar el grafo offline en Ajustes). Para Claude web, ChatGPT o Gemini usa el servidor global sin descargas.",
                 format!("http://127.0.0.1:{}/mcp", cfg.iusgraph_mcp_port),
             ),
         );
@@ -324,13 +335,19 @@ impl ServiceManager {
         let cfg = self.get_config();
         let db = Path::new(&cfg.db_path);
         let db_bytes = std::fs::metadata(db).map(|m| m.len()).unwrap_or(0);
-        let cache_dir = db
-            .parent()
-            .map(|p| p.join("web_cache"))
-            .unwrap_or_else(|| app_data_dir().join("web_cache"));
+        let db_exists = db_bytes >= 4096;
+        let cache_dir = cache_dir_for(&cfg);
         let (cache_bytes, cache_files) = dir_stats(&cache_dir);
+        let effective_mode = if cfg.offline_graph_enabled && db_exists {
+            "offline".to_string()
+        } else {
+            "ondemand".to_string()
+        };
         StorageInfo {
-            db_exists: db_bytes >= 4096,
+            offline_graph_enabled: cfg.offline_graph_enabled,
+            effective_mode,
+            db_path: cfg.db_path.clone(),
+            db_exists,
             db_bytes,
             cache_bytes,
             cache_files,
@@ -338,12 +355,9 @@ impl ServiceManager {
     }
 
     pub fn clear_local_data(&self, remove_db: bool, remove_cache: bool) -> Result<String, String> {
-        let cfg = self.get_config();
-        let db = Path::new(&cfg.db_path);
-        let cache_dir = db
-            .parent()
-            .map(|p| p.join("web_cache"))
-            .unwrap_or_else(|| app_data_dir().join("web_cache"));
+        let mut cfg = self.get_config();
+        let db = Path::new(&cfg.db_path).to_path_buf();
+        let cache_dir = cache_dir_for(&cfg);
 
         let _ = self.stop_service("viewer");
         if remove_db {
@@ -354,14 +368,21 @@ impl ServiceManager {
         if remove_cache && cache_dir.exists() {
             std::fs::remove_dir_all(&cache_dir)
                 .map_err(|e| format!("No se pudo limpiar caché local: {e}"))?;
-            partes.push("caché de normas limpiado".to_string());
+            partes.push("caché bajo demanda limpiado".to_string());
         }
-        if remove_db && db.exists() {
-            std::fs::remove_file(db)
-                .map_err(|e| format!("No se pudo eliminar iusgraph.db: {e}"))?;
-            let etag = db.with_extension("etag");
-            let _ = std::fs::remove_file(etag);
-            partes.push("base offline eliminada (modo ligero activo)".to_string());
+        if remove_db {
+            if db.exists() {
+                std::fs::remove_file(&db)
+                    .map_err(|e| format!("No se pudo eliminar iusgraph.db: {e}"))?;
+                let etag = db.with_extension("etag");
+                let _ = std::fs::remove_file(etag);
+                partes.push("grafo offline eliminado (modo bajo demanda activo)".to_string());
+            }
+            if cfg.offline_graph_enabled {
+                cfg.offline_graph_enabled = false;
+                let _ = save_config(&cfg);
+                self.update_config(cfg);
+            }
         }
 
         let _ = self.start_service("viewer");
@@ -372,46 +393,6 @@ impl ServiceManager {
         }
     }
 
-    pub fn ensure_db_ready(&self) -> Result<(), String> {
-        let cfg = self.get_config();
-        let db = Path::new(&cfg.db_path);
-        let needs_download = match std::fs::metadata(db) {
-            Ok(meta) => meta.len() < 4096,
-            Err(_) => true,
-        };
-        if !needs_download {
-            return Ok(());
-        }
-
-        {
-            let mut services = self.inner.lock().unwrap();
-            if let Some(s) = services.get_mut("viewer") {
-                s.status = "starting".to_string();
-                s.last_error = None;
-                s.push_log("[supervisor] Primera ejecución: descargando base jurídica (iusgraph.db) desde Hugging Face...".to_string());
-            }
-        }
-
-        match self.sync_hf_db() {
-            Ok(msg) => {
-                let mut services = self.inner.lock().unwrap();
-                if let Some(s) = services.get_mut("viewer") {
-                    s.push_log(format!("[supervisor] {msg}"));
-                }
-                Ok(())
-            }
-            Err(err) => {
-                let mut services = self.inner.lock().unwrap();
-                if let Some(s) = services.get_mut("viewer") {
-                    s.status = "error".to_string();
-                    s.last_error = Some(format!("No se pudo descargar la base jurídica: {err}"));
-                    s.push_log(format!("[supervisor] Error descargando base jurídica: {err}"));
-                }
-                Err(err)
-            }
-        }
-    }
-
     pub fn start_service(&self, service_id: &str) -> Result<ServiceSnapshot, String> {
         // Detener si ya estaba corriendo
         self.stop_service(service_id)?;
@@ -419,23 +400,44 @@ impl ServiceManager {
         let cfg = self.get_config();
         let viewer_port = cfg.viewer_port.to_string();
         let mcp_port = cfg.iusgraph_mcp_port.to_string();
+        let cache_dir_str = cache_dir_for(&cfg).to_string_lossy().to_string();
+        let use_offline_viewer = cfg.offline_graph_enabled && self.has_local_db();
         let mut cmd = match service_id {
-            "viewer" => self.build_engine_command(
-                &cfg,
-                &[
-                    "ui",
-                    "--db",
-                    &cfg.db_path,
-                    "--host",
-                    "127.0.0.1",
-                    "--port",
-                    &viewer_port,
-                    "--no-browser",
-                ],
-            ),
+            "viewer" => {
+                if use_offline_viewer {
+                    self.build_engine_command(
+                        &cfg,
+                        &[
+                            "ui",
+                            "--db",
+                            &cfg.db_path,
+                            "--host",
+                            "127.0.0.1",
+                            "--port",
+                            &viewer_port,
+                            "--no-browser",
+                        ],
+                    )
+                } else {
+                    self.build_engine_command(
+                        &cfg,
+                        &[
+                            "ui",
+                            "--on-demand",
+                            "--cache-dir",
+                            &cache_dir_str,
+                            "--host",
+                            "127.0.0.1",
+                            "--port",
+                            &viewer_port,
+                            "--no-browser",
+                        ],
+                    )
+                }
+            }
             "iusgraph_mcp" => {
                 if !self.has_local_db() {
-                    self.ensure_db_ready()?;
+                    return Err("El MCP local requiere descargar primero el grafo completo en Ajustes → Modo de datos del grafo (o usa el servidor MCP global sin descargas).".to_string());
                 }
                 let args: Vec<&str> = vec![
                     "mcp",
@@ -586,6 +588,12 @@ impl ServiceManager {
             String::from_utf8_lossy(&output.stderr)
         );
         if output.status.success() {
+            let mut updated_cfg = cfg;
+            if !updated_cfg.offline_graph_enabled {
+                updated_cfg.offline_graph_enabled = true;
+                let _ = save_config(&updated_cfg);
+                self.update_config(updated_cfg);
+            }
             Ok(text.trim().to_string())
         } else {
             Err(text.trim().to_string())
