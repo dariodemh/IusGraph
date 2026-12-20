@@ -81,3 +81,56 @@ def test_chile_clave_por_parametro(monkeypatch):
     assert r["resultados"] == [] and vistas == ["clave-usuario"]
     assert f._bcn_key() == ""
     assert f.buscar_norma_externa("cl", nombre="consumidor", bcn_api_key=None)["disponible"] is False
+
+
+def test_chile_usa_api_v1_con_parametro_secret(monkeypatch):
+    """Las peticiones a BCN usan API v1 (/servicio/61/ y /servicio/7/) con query param `secret` y sin Authorization."""
+    import urllib.request
+
+    peticiones = []
+
+    class _Resp:
+        def __init__(self, body: bytes):
+            self._body = body
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+        def read(self):
+            return self._body
+
+    def falso_urlopen(req, timeout=60):
+        peticiones.append((req.full_url, dict(req.header_items())))
+        if "/servicio/61/" in req.full_url:
+            return _Resp(b'<Normas total="0"></Normas>')
+        return _Resp(b"")
+
+    monkeypatch.setattr(urllib.request, "urlopen", falso_urlopen)
+    r1 = f.buscar_norma_externa("cl", tipo="ley", numero="19496", bcn_api_key="mi-clave+1")
+    assert r1["resultados"] == []
+    r2 = f.obtener_norma_externa("cl", id_norma="999999", fecha="2021-04-20", bcn_api_key="mi-clave+1")
+    assert r2["encontrada"] is False
+
+    url61, hdr61 = peticiones[0]
+    assert url61.startswith("https://www.bcn.cl/leychile/api/v1/servicio/61/?")
+    assert "cadena=ley+19496" in url61 and "secret=mi-clave%2B1" in url61
+    assert "Authorization" not in hdr61
+
+    url7, hdr7 = peticiones[1]
+    assert url7.startswith("https://www.bcn.cl/leychile/api/v1/servicio/7/?")
+    assert "idNorma=999999" in url7 and "idVersion=2021-04-20" in url7 and "secret=mi-clave%2B1" in url7
+    assert "Authorization" not in hdr7
+
+
+def test_chile_oculta_clave_en_error_de_red(monkeypatch):
+    import urllib.error
+    import urllib.request
+    import pytest
+
+    def fallo(req, timeout=60):
+        raise urllib.error.URLError(f"fallo conectando a {req.full_url}")
+
+    monkeypatch.setattr(urllib.request, "urlopen", fallo)
+    with pytest.raises(f.FuenteNoDisponible) as exc:
+        f.buscar_norma_externa("cl", nombre="consumidor", bcn_api_key="SECRETO_12345")
+    assert "SECRETO_12345" not in str(exc.value)

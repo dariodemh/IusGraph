@@ -1,8 +1,9 @@
 """Consulta EN VIVO de fuentes oficiales no-SPIJ.
 
 - Colombia: Secretaría del Senado (HTML público, segmentado con ``fuentes_externas``).
-- Chile: BCN LeyChile (XML estructurado). Exige API-KEY, enviada como ``Authorization: Bearer``;
-  se lee de la variable de entorno IUSGRAPH_BCN_API_KEY (Ajustes en la app de escritorio, o env del servidor).
+- Chile: BCN LeyChile API v1 (``https://www.bcn.cl/leychile/api/v1``, XML estructurado). Exige API-KEY,
+  enviada como parámetro de consulta ``secret`` (esquema oficial ``ApiKeyAuth``); se lee del parámetro
+  ``bcn_api_key``, de la URL personal ``?u=…`` o de la variable de entorno IUSGRAPH_BCN_API_KEY.
 
 Solo lectura: nada se escribe en el grafo; para incorporarlo, el agente envía cada artículo con ``articulo_preparar``.
 """
@@ -205,7 +206,7 @@ def obtener_norma_co(tipo: str | None = None, numero: str | int | None = None, a
 
 
 # ---------------------------------------------------------------------------------------------- Chile (BCN)
-BCN_BASE = "https://www.leychile.cl/Consulta/obtxml"
+BCN_BASE = "https://www.bcn.cl/leychile/api/v1"
 BCN_ENV = "IUSGRAPH_BCN_API_KEY"
 _NS_BCN = "{http://www.leychile.cl/esquemas}"
 _TIPO_CL = {"ley": "ley", "decreto ley": "dl", "decreto con fuerza de ley": "dfl", "decreto": "decreto",
@@ -239,23 +240,28 @@ def _sin_clave_cl() -> dict[str, Any]:
             **_INFO_CLAVE}
 
 
-def _get_bcn(params: str) -> bytes:
+def _get_bcn(endpoint: str) -> bytes:
+    import urllib.parse
+
     key = _bcn_key()
-    req = urllib.request.Request(f"{BCN_BASE}?{params}", headers={"User-Agent": _UA, "Authorization": f"Bearer {key}"})
+    sep = "&" if "?" in endpoint else "?"
+    url = f"{BCN_BASE}/{endpoint.lstrip('/')}{sep}secret={urllib.parse.quote(key, safe='')}"
+    req = urllib.request.Request(url, headers={"User-Agent": _UA})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             return r.read()
     except urllib.error.HTTPError as e:
         if e.code in (401, 403):
             raise FuenteNoDisponible(
-                "BCN LeyChile rechazó la consulta (401). La API-KEY puede no estar activa todavía, haber superado su "
-                "límite de uso, o no cubrir esta norma. Revisa su estado en bcn.cl/leychile → «API KEY para servicios web». "
+                f"BCN LeyChile rechazó la consulta ({e.code}). La API-KEY puede no estar activa todavía, haber superado su "
+                "límite de uso, o no ser válida. Revisa su estado en bcn.cl/leychile → «API KEY para servicios web». "
                 + _INFO_CLAVE["mientras_tanto"]) from e
         if e.code == 429:
             raise FuenteNoDisponible("BCN LeyChile: límite de consultas alcanzado; reintenta más tarde.") from e
         raise FuenteNoDisponible(f"BCN LeyChile respondió {e.code}.") from e
     except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
-        raise FuenteNoDisponible(f"No se pudo conectar con BCN LeyChile: {e}") from e
+        detalle = str(e).replace(key, "***") if key else str(e)
+        raise FuenteNoDisponible(f"No se pudo conectar con BCN LeyChile: {detalle}") from e
 
 
 def _fecha_dmy(s: str | None) -> str | None:
@@ -281,8 +287,14 @@ def buscar_norma_cl(tipo: str | None = None, numero: str | int | None = None, an
         raise ValueError("Indica tipo+numero (p. ej. ley 19496) o un nombre/texto a buscar.")
     import urllib.parse
     import xml.etree.ElementTree as ET
-    raw = _get_bcn(f"opt=61&cadena={urllib.parse.quote_plus(cadena)}&cantidad={max(1, min(int(cantidad), 50))}")
-    root = ET.fromstring(raw)
+    raw = _get_bcn(f"servicio/61/?cadena={urllib.parse.quote_plus(cadena)}&cantidad={max(1, min(int(cantidad), 100))}")
+    if not raw.strip():
+        return {"fuente": "BCN LeyChile (Chile)", "total": "0", "resultados": [],
+                "siguiente_paso": "obtener_norma_externa(pais='cl', id_norma=<id_norma>) para el texto por artículo."}
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError as e:
+        raise FuenteNoDisponible("BCN LeyChile devolvió una respuesta no XML o incompleta.") from e
     res = []
     for n in root.findall("Norma"):
         tn = n.find("TiposNumeros/TipoNumero")
@@ -330,8 +342,15 @@ def obtener_norma_cl(id_norma: str | int | None = None, tipo: str | None = None,
         id_norma = b["resultados"][0]["id_norma"]
     import xml.etree.ElementTree as ET
     from .consolidacion import slug_numero
-    params = f"opt=7&idNorma={int(id_norma)}" + (f"&idVersion={fecha}" if fecha else "")
-    root = ET.fromstring(_get_bcn(params))
+    params = f"servicio/7/?idNorma={int(id_norma)}" + (f"&idVersion={fecha}" if fecha else "")
+    raw = _get_bcn(params)
+    if not raw.strip():
+        return {"encontrada": False, "fuente": "BCN LeyChile (Chile)", "id_norma": str(id_norma),
+                "nota": f"BCN LeyChile no devolvió contenido para id_norma={id_norma}."}
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError as e:
+        raise FuenteNoDisponible("BCN LeyChile devolvió una respuesta no XML o incompleta.") from e
     ns = _NS_BCN
     tn = root.find(f"{ns}Identificador/{ns}TiposNumeros/{ns}TipoNumero")
     tipo_desc = (tn.findtext(f"{ns}Tipo") if tn is not None else "") or ""
