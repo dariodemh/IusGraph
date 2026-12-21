@@ -3,6 +3,8 @@ entity_type: wiki
 id: wiki/crowdfunding-pe
 slug: crowdfunding-pe
 titulo: Crowdfunding y financiamiento participativo (Perú)
+pregunta: ¿Quién puede abrir una plataforma de crowdfunding?
+orden: 3
 estado: publicada
 nivel_confianza: llm
 generado_en: '2026-12-15T06:11:18+00:00'

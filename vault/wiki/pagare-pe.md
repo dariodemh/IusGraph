@@ -3,6 +3,8 @@ entity_type: wiki
 id: wiki/pagare-pe
 slug: pagare-pe
 titulo: Pagaré (Perú)
+pregunta: ¿Qué debe tener un pagaré para ser válido?
+orden: 2
 estado: publicada
 nivel_confianza: llm
 generado_en: '2026-12-15T06:11:18+00:00'

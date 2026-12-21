@@ -1,0 +1,8 @@
+# Identidad de esta instalación. Al copiar el proyecto, cambia estos datos por los tuyos (ver docs/MONTAR_EL_TUYO.md).
+nombre: IusGraph
+descripcion: "Normas de Perú, Colombia, Chile y la región, explicadas y conectadas: qué dice cada artículo hoy, de dónde sale y con qué choca."
+web_url: https://iusgraph.dariomorales.com
+mcp_url: https://mcp.iusgraph.dariomorales.com/mcp
+repositorio: dariodemh/IusGraph
+dataset: dariodemh/iusgraph
+pais_principal: pe

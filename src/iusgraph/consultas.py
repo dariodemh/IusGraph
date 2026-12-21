@@ -209,6 +209,61 @@ def expandir_contexto(
 
 
 # ----------------------------------------------------------------------------------------------------------------
+def buscar_jurisprudencia(
+    db_path: Path,
+    texto: str | None = None,
+    norma_id: str | None = None,
+    materia_id: str | None = None,
+    jurisdiccion: str | None = None,
+    organo: str | None = None,
+    solo_vinculante: bool = False,
+    limite: int = 10,
+) -> dict[str, Any]:
+    """Resoluciones y sentencias por texto, norma, materia, país u órgano (más recientes primero; con texto, por relevancia)."""
+    from .jurisdicciones import sin_tildes
+
+    conn = _conn(db_path)
+    orden: dict[str, int] | None = None
+    if texto and texto.strip():
+        palabras = [p for p in re.findall(r"\w+", texto) if len(p) > 2 or p.isdigit()]
+        orden = {}
+        for union in (" AND ", " OR "):  # primero todo lo pedido; si no hay, lo que más se parezca
+            if palabras and not orden:
+                consulta = union.join(f'"{p}"*' for p in palabras)
+                filas = conn.execute("SELECT id FROM jurisprudencia_fts WHERE jurisprudencia_fts MATCH ? ORDER BY rank", (consulta,))
+                orden = {r[0]: i for i, r in enumerate(filas)}
+    citas: dict[str, set[str]] = {}
+    for jid, lin in conn.execute("SELECT jur_id, linaje_id FROM jur_citas WHERE linaje_id IS NOT NULL"):
+        citas.setdefault(jid, set()).add(str(lin).split("/prov/", 1)[0])
+    out = []
+    for (payload,) in conn.execute("SELECT payload_json FROM jurisprudencia ORDER BY fecha_resolucion DESC, id"):
+        j = json.loads(payload)
+        normas = {str(a).split("/art/", 1)[0] for a in j.get("articulos_vinculados") or []} | citas.get(j["id"], set())
+        vinculante = j.get("es_precedente_vinculante") in (True, 1, "true", "True")
+        if (orden is not None and j["id"] not in orden) or (norma_id and norma_id not in normas) or (solo_vinculante and not vinculante):
+            continue
+        if jurisdiccion and not j["id"].startswith(f"{jurisdiccion}/"):
+            continue
+        if materia_id and not any(m == materia_id or str(m).startswith(f"{materia_id}/") for m in j.get("materias") or []):
+            continue
+        if organo and sin_tildes(organo).lower() not in sin_tildes(f"{j.get('organo')} {j.get('organo_codigo')}").lower():
+            continue
+        out.append({
+            "id": j["id"], "organo": j.get("organo"), "expediente": j.get("expediente"), "resolucion": j.get("resolucion"),
+            "fecha_resolucion": j.get("fecha_resolucion"), "es_precedente_vinculante": vinculante,
+            "fuerza_vinculante": j.get("fuerza_vinculante"), "estado_doctrina": j.get("estado_doctrina"),
+            "ratio_decidendi_resumen": j.get("ratio_decidendi_resumen") or j.get("ratio_decidendi"),
+            "normas": sorted(normas), "url_oficial": j.get("url_oficial"),
+        })
+    conn.close()
+    if orden is not None:
+        out.sort(key=lambda x: orden[x["id"]])
+    res: dict[str, Any] = {"total": len(out), "jurisprudencia": out[:max(1, limite)]}
+    if not out:
+        res["nota"] = "Sin resultados en el grafo. No significa que no exista jurisprudencia: puede no estar cargada."
+    return res
+
+
 def jurisprudencia_por_linaje(db_path: Path, linaje_id: str | None, version_id: str | None = None) -> list[dict[str, Any]]:
     if not linaje_id:
         return []

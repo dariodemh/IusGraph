@@ -19,7 +19,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from . import jurisdicciones
+from . import jurisdicciones, proyecto
 from .intra import PARSER_VERSION, extraer_relaciones
 from .models import (
     hash_contenido,
@@ -512,12 +512,14 @@ def poblar_db(db_path: Path, tablas: dict[str, list[dict[str, Any]]]) -> dict[st
     usados = {str(n["id"]).split("/", 1)[0] for n in T["normas"]} | {str(j["id"]).split("/", 1)[0] for j in T["jurisprudencia"]}
     fichas = [j.ficha for j in jurisdicciones.todas() if j.codigo in usados]
     cur.execute("INSERT INTO meta VALUES (?, ?)", ("jurisdicciones_json", json.dumps(fichas, ensure_ascii=False)))
+    cur.execute("INSERT INTO meta VALUES (?, ?)", ("proyecto_json", json.dumps(proyecto.actual().publico(), ensure_ascii=False)))
     conn.commit()
     conn.close()
     return counts
 
 
 def compile_vault(vault_dir: Path, dist_dir: Path) -> dict[str, int]:
+    proyecto.cargar(vault_dir)
     tablas = derivar_tablas(load_vault(vault_dir))
     dataset_dir = dist_dir / "dataset"
     for name in TABLAS_DATASET:

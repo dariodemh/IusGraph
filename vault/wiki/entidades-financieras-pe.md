@@ -3,6 +3,8 @@ entity_type: wiki
 id: wiki/entidades-financieras-pe
 slug: entidades-financieras-pe
 titulo: Entidades del sistema financiero (Perú)
+pregunta: ¿Qué necesito para constituir una financiera?
+orden: 5
 estado: publicada
 nivel_confianza: llm
 generado_en: '2026-12-15T06:11:18+00:00'

@@ -3,6 +3,8 @@ entity_type: wiki
 id: wiki/coopac-pe
 slug: coopac-pe
 titulo: Cooperativas de Ahorro y Crédito — COOPAC (Perú)
+pregunta: ¿Cómo se forma una cooperativa de ahorro y crédito?
+orden: 4
 estado: publicada
 nivel_confianza: llm
 generado_en: '2026-12-15T06:11:18+00:00'

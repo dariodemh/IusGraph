@@ -1529,7 +1529,7 @@ def create_mcp_server(
             - `norma` (`norma_id` ej. '115-2025-pcm'; `articulos=['31','dcf-1']`, `incluir_texto=True`; `params.incluir_historicas`).
             - `buscar` (`consulta`, `jurisdiccion`, `fecha`, `limite`) · `normas` (inventario; `jurisdiccion`) · `materia` (`materia_id`).
             - `antinomias` (`consulta`, `norma_id`, `materia_id`, `params.estado`, `params.antinomia_id`, `params.incluir_posibles`) · `analizar_antinomia` (`params.norma_a_id`, `params.norma_b_id`).
-            - `wikis` · `wiki` (`slug`) · `jurisprudencia` (`articulo_id`) · `comparar` (`materia_id`, `jurisdicciones`).
+            - `wikis` · `wiki` (`slug`) · `jurisprudencia` (`consulta`, `norma_id`, `materia_id`, `articulo_id`, `params.organo`, `params.solo_vinculante`) · `comparar` (`materia_id`, `jurisdicciones`).
             - `jerarquia` / `fundamento` (`nodo_id`, `params.profundidad`) · `vacios` (`norma_id`) · `tareas` (`norma_id`, `params.tipos`).
             - `observaciones` (`target_id`) · `pendientes` · `propuestas` (`params.estado`) · `proyecto_ley` (`params.proyecto_id`).
             - `buscar_norma_externa` / `obtener_norma_externa` (`pais='co'|'cl'`, `params.tipo`, `params.numero`, `params.anio`, `params.nombre`, `params.id_norma`): fuente oficial en vivo."""
@@ -1607,10 +1607,22 @@ def create_mcp_server(
                         jurisdiccion=jurisdiccion or extra.get("jurisdiccion"),
                     )
                 elif act == "jurisprudencia":
-                    res = _do_obtener_jurisprudencia(
-                        linaje_id=extra.get("linaje_id"),
-                        articulo_id=articulo_id or extra.get("articulo_id"),
-                    )
+                    if articulo_id or extra.get("articulo_id") or extra.get("linaje_id"):
+                        res = _do_obtener_jurisprudencia(
+                            linaje_id=extra.get("linaje_id"),
+                            articulo_id=articulo_id or extra.get("articulo_id"),
+                        )
+                    else:
+                        res = consultas.buscar_jurisprudencia(
+                            db_path,
+                            texto=consulta or pregunta or extra.get("consulta"),
+                            norma_id=norma_id or extra.get("norma_id"),
+                            materia_id=materia_id or extra.get("materia_id"),
+                            jurisdiccion=jurisdiccion or extra.get("jurisdiccion"),
+                            organo=extra.get("organo"),
+                            solo_vinculante=bool(extra.get("solo_vinculante", False)),
+                            limite=int(extra.get("limite") or limite or 10),
+                        )
                 elif act == "jerarquia":
                     nid = nodo_id or norma_id or articulo_id or extra.get("nodo_id") or ""
                     if not nid:

@@ -3,6 +3,8 @@ entity_type: wiki
 id: wiki/fondos-de-inversion-pe
 slug: fondos-de-inversion-pe
 titulo: Fondos de inversión y sociedades administradoras — SAFI y SAF (Perú)
+pregunta: ¿Cómo funciona un fondo de inversión?
+orden: 6
 estado: publicada
 nivel_confianza: llm
 generado_en: '2026-12-15T06:11:18+00:00'

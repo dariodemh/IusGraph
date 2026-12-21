@@ -117,6 +117,10 @@ def validate_vault_data(data: VaultData) -> list[str]:
     for n in data.normas:
         nid = n.get("id")
         jur = n.get("jurisdiccion") or infer_jurisdiccion(nid)
+        prefijo = str(nid).split("/", 1)[0]
+        if prefijo not in JURISDICCIONES_VALIDAS:
+            errors.append(f"Norma {nid}: el país '{prefijo}' no está registrado. Crea `paises/{prefijo}.yaml` (ver docs/PAISES.md).")
+            continue
         if jur not in JURISDICCIONES_VALIDAS:
             errors.append(f"Norma {nid}: jurisdiccion inválida '{jur}'.")
         elif isinstance(nid, str) and not nid.startswith(f"{jur}/"):
@@ -291,7 +295,10 @@ def validate_vault_data(data: VaultData) -> list[str]:
     # 6. Jurisprudencia
     for j in data.jurisprudencia:
         jid = j.get("id")
-        _safe_parse_date(j.get("fecha_resolucion"), f"Jurisprudencia {jid}", "fecha_resolucion", errors)
+        emitida = _safe_parse_date(j.get("fecha_resolucion"), f"Jurisprudencia {jid}", "fecha_resolucion", errors)
+        publicada = _safe_parse_date(j.get("fecha_publicacion"), f"Jurisprudencia {jid}", "fecha_publicacion", errors)
+        if emitida and publicada and publicada < emitida:
+            errors.append(f"Jurisprudencia {jid}: se publicó ({publicada}) antes de emitirse ({emitida}); revisa ambas fechas.")
         for ref in j.get("articulos_vinculados", []):
             if ref not in (norma_ids | articulo_ids):
                 errors.append(f"Jurisprudencia {jid}: artículo/norma inexistente '{ref}'.")

@@ -3,6 +3,8 @@ entity_type: wiki
 id: wiki/proteccion-consumidor-financiero-pe
 slug: proteccion-consumidor-financiero-pe
 titulo: Protección al consumidor financiero (Perú)
+pregunta: ¿Qué no puede poner un banco en mi contrato?
+orden: 1
 estado: publicada
 nivel_confianza: llm
 generado_en: '2026-12-15T06:11:18+00:00'
