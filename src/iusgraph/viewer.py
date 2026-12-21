@@ -500,6 +500,7 @@ _VIEWER_HTML = r"""<!DOCTYPE html>
 [data-theme=noche]{--bg:#1B1B1A;--panel:#232321;--act:#2F2F2C;--ink:#EAE8E3;--sec:#A29F98;--line:rgba(234,232,227,.18);--slab:#8D8A83;--onslab:#151514;--anti:#FF4A3D}
 *{box-sizing:border-box;margin:0;padding:0;border-radius:0}
 html,body{height:100%}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);display:grid;grid-template-rows:64px 46px 1fr;height:100vh;overflow:hidden;font-variant-numeric:tabular-nums}
 button,input{font:inherit;color:inherit;background:none;border:0;outline:0}
 button{cursor:pointer}
@@ -512,8 +513,9 @@ header{display:flex;align-items:stretch;background:var(--slab);color:var(--onsla
 .modeSw button:last-child{border-right:0}
 .modeSw button:hover{opacity:1;background:rgba(255,255,255,.08)}
 .modeSw button.on{background:var(--panel);color:var(--ink);opacity:1}
-.counts{display:flex;align-items:center;gap:22px;flex:1;padding:0 22px;font:500 14px var(--sans);white-space:nowrap;overflow:hidden}
-.counts b{font:800 20px var(--sans);font-stretch:110%;margin-right:5px}
+/* Lo que no cabe pasa a una segunda línea, que no se ve: nada queda cortado a la mitad */
+.counts{display:flex;flex-wrap:wrap;align-content:flex-start;gap:0 22px;flex:1;height:64px;padding:0 22px;font:500 14px/64px var(--sans);white-space:nowrap;overflow:hidden}
+.counts b{font:800 20px/1 var(--sans);font-stretch:110%;margin-right:5px}
 .counts .x b{color:var(--anti)}
 .badge{margin-left:auto;padding:4px 10px;border:1px solid currentColor;font:700 11px var(--sans);letter-spacing:.04em;text-transform:uppercase;opacity:.85}
 #theme{padding:0 22px;border-left:3px solid var(--bg);font:600 13px var(--sans);color:var(--onslab);opacity:.7}#theme:hover{opacity:1}
@@ -940,8 +942,9 @@ function md(raw,opts={}){
     }
     if(/^\s*\d+\.\s+/.test(ln)){
       const it=[];
-      while(i<lines.length&&/^\s*\d+\.\s+/.test(lines[i])){it.push(lines[i].replace(/^\s*\d+\.\s+/,''));i++}
-      out+='<ol>'+it.map(x=>`<li>${inlineMd(x)}</li>`).join('')+'</ol>';continue;
+      while(i<lines.length&&/^\s*\d+\.\s+/.test(lines[i])){it.push(lines[i].match(/^\s*(\d+)\.\s+(.*)/).slice(1));i++}
+      // El número es parte del texto legal: se muestra el que trae, no el que contaría la lista
+      out+='<ol>'+it.map(([k,x])=>`<li value="${+k}">${inlineMd(x)}</li>`).join('')+'</ol>';continue;
     }
     const pl=[];
     while(i<lines.length&&lines[i].trim()&&!/^(#{1,4}\s|\s*[-*]\s|\s*\d+\.\s|\s*>|\s*\|)/.test(lines[i])){pl.push(lines[i]);i++}
@@ -1270,9 +1273,9 @@ function showHomeBody(){
   const T=temas(),max=T[0]?.normas.length||1;
   const preg=(D.wikis||[]).slice().sort((a,b)=>Boolean(b.pregunta)-Boolean(a.pregunta)||(a.orden||99)-(b.orden||99)).slice(0,7);
   const c=D.counts;
-  $('#homeBody').innerHTML=`<div class="hcols"><section><h2>Empieza por una pregunta</h2>${preg.map(w=>`<button class="hp" data-t="w" data-id="${esc(w.slug)}">${esc(w.pregunta||sinPais(w.titulo))}<small>${esc(sinPais(w.titulo))}${w.fecha_corte?' · al '+fecha(w.fecha_corte):''}</small></button>`).join('')}</section>
+  $('#homeBody').innerHTML=`<div class="hcols"><section><h2>${preg.length?'Empieza por una pregunta':'Empieza por una norma'}</h2>${preg.length?'':D.normas.slice().sort((a,b)=>(b.articulos_vigentes||0)-(a.articulos_vigentes||0)).slice(0,6).map(n=>`<button class="hp" data-t="n" data-id="${esc(n.id)}">${esc(nm(n.id))}<small>${esc(NOMJ[n.jurisdiccion]||'')}</small></button>`).join('')||'<p>Todavía no hay normas cargadas.</p>'}${preg.map(w=>`<button class="hp" data-t="w" data-id="${esc(w.slug)}">${esc(w.pregunta||sinPais(w.titulo))}<small>${esc(sinPais(w.titulo))}${w.fecha_corte?' · al '+fecha(w.fecha_corte):''}</small></button>`).join('')}</section>
   <section><h2>O por un tema</h2>${T.slice(0,12).map(t=>`<button class="viga" data-t="m" data-id="${esc(t.id)}" aria-label="${esc(t.nombre)}, ${t.normas.length} normas"><i style="width:${Math.max(3,Math.round(t.normas.length/max*46))}%"></i><span>${esc(t.nombre)}</span><em>${t.normas.length}</em></button>`).join('')}</section></div>
-  <div class="hcols"><section><h2>Normas que se contradicen</h2>${D.antinomias.map(x=>`<button class="hx" data-t="x" data-id="${esc(x.id)}">${esc(x.titulo)}<small>${x.estado==='resuelta'?'Resuelta':'En debate'}</small></button>`).join('')||'<p>Todavía no hay ninguna registrada.</p>'}</section>
+  <div class="hcols"${D.antinomias.length||SITIO.mcp_url?'':' hidden'}><section><h2>Normas que se contradicen</h2>${D.antinomias.map(x=>`<button class="hx" data-t="x" data-id="${esc(x.id)}">${esc(x.titulo)}<small>${x.estado==='resuelta'?'Resuelta':'En debate'}</small></button>`).join('')||'<p>Todavía no hay ninguna registrada.</p>'}</section>
   ${SITIO.mcp_url?`<section><h2>Pregúntale desde Claude o ChatGPT</h2><p>Añade esta dirección como conector (MCP) y pregunta con tus palabras. Responde citando el artículo vigente y también puede proponer normas o correcciones.</p><div class="copia"><code>${esc(SITIO.mcp_url)}</code><button id="copiaMcp">Copiar</button></div>
   <p>En Claude: Ajustes → Conectores → Añadir conector personalizado.</p></section>`:'<section></section>'}</div>
   ${D.jur.length?`<div class="hcols"><section style="grid-column:1/-1"><h2>Cómo lo han resuelto</h2>${D.jur.slice(0,4).map(j=>`<button class="hp" data-t="j" data-id="${esc(j.id)}">${esc(tituloJur(j))}<small>${esc(j.organo||'')} · ${fecha(j.fecha)}${j.vinculante?' · Precedente obligatorio':''}</small></button>`).join('')}<p style="margin-top:14px"><button class="lk" data-tab-ir="fallos">Ver las ${D.jur.length} resoluciones y sentencias</button></p></section></div>`:''}

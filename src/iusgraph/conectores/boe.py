@@ -136,7 +136,8 @@ class BoeEspana(Conector):
             numero = re.sub(r"^art[íi]culo\s+", "", rotulo, flags=re.IGNORECASE)
             por_fecha: dict[str, ArticuloFuente] = {}
             for v in b.findall("version"):
-                desde = iso(v.get("fecha_vigencia")) or iso(v.get("fecha_publicacion")) or rige or publicada
+                # Sin fecha propia rige desde que se publicó, pero nunca antes que la norma misma
+                desde = iso(v.get("fecha_vigencia")) or max(iso(v.get("fecha_publicacion")) or "", rige or publicada or "") or None
                 cabeza, cuerpo, notas = _parrafos(v)
                 mt = _TITULO.match(cabeza)
                 epigrafe = limpiar(mt.group("resto")).rstrip(".") if mt else ("" if cabeza.rstrip(".") == rotulo else cabeza)

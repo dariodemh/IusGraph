@@ -112,6 +112,9 @@ def main() -> int:
     if not is_win:
         dest_bin.chmod(dest_bin.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
 
+    if target == detect_rust_target():  # que arranque de verdad: un módulo que falte no lo avisa PyInstaller
+        subprocess.run([str(dest_bin), "conectores"], check=True, timeout=180, stdout=subprocess.DEVNULL)
+
     size_mb = dest_bin.stat().st_size / (1024 * 1024)
     print(f"[build_sidecar] Sidecar listo: {dest_bin} ({size_mb:.2f} MB)", flush=True)
     return 0
