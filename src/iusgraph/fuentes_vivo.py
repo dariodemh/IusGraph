@@ -468,24 +468,72 @@ def _con_clave(fn, pais: str, kw: dict[str, Any]) -> dict[str, Any]:
 def buscar_norma_externa(pais: str, **kw: Any) -> dict[str, Any]:
     if "bcn_api_key" in kw:
         return _con_clave(buscar_norma_externa, pais, kw)
-    p = _sin_tildes(pais)[:2]
+    p = _codigo(pais)
     if p == "co":
         kw.pop("id_norma", None)
         return buscar_norma_co(**kw)
     if p == "cl":
         kw.pop("id_norma", None)
         return buscar_norma_cl(**kw)
-    return {"disponible": False, "nota": f"País no soportado: {pais!r}. Perú → SPIJ MCP; Colombia → 'co'; Chile → 'cl'."}
+    c = _oficial(p)
+    return c.buscar(**kw) if c else _sin_fuente(pais)
 
 
 def obtener_norma_externa(pais: str, **kw: Any) -> dict[str, Any]:
     if "bcn_api_key" in kw:
         return _con_clave(obtener_norma_externa, pais, kw)
-    p = _sin_tildes(pais)[:2]
+    p = _codigo(pais)
     if p == "co":
         kw.pop("id_norma", None)
         kw.pop("fecha", None)
         return obtener_norma_co(**kw)
     if p == "cl":
         return obtener_norma_cl(**kw)
-    return {"disponible": False, "nota": f"País no soportado: {pais!r}. Perú → SPIJ MCP; Colombia → 'co'; Chile → 'cl'."}
+    c = _oficial(p)
+    return _como_dict(next(iter(c.obtener(**{k: v for k, v in kw.items() if k not in ("articulos", "incluir_texto", "fecha")}))), kw) if c else _sin_fuente(pais)
+
+
+def _codigo(pais: str) -> str:
+    from .jurisdicciones import resolver_codigo
+
+    return resolver_codigo(str(pais or "")) or _sin_tildes(str(pais or "")).strip()[:2]
+
+
+def _oficial(pais: str) -> Any:
+    from .conectores import conector_oficial
+
+    return conector_oficial(pais)
+
+
+def _sin_fuente(pais: str) -> dict[str, Any]:
+    return {"disponible": False, "nota": f"No hay consulta en vivo para {pais!r}. Para Perú usa el conector SPIJ; en línea están: {', '.join(paises_en_vivo())}."}
+
+
+def paises_en_vivo() -> list[str]:
+    from .jurisdicciones import todas
+
+    return [j.codigo for j in todas() if _oficial(j.codigo)]
+
+
+def _como_dict(n: Any, kw: dict[str, Any]) -> dict[str, Any]:
+    """Una norma de un conector, con el texto que rige hoy (o en `fecha`), en el formato de esta herramienta."""
+    from datetime import date
+
+    from .consolidacion import slug_numero
+    from .models import is_active_at_date
+
+    corte = kw.get("fecha") or date.today().isoformat()
+    quiere = {slug_numero(str(a)) for a in kw.get("articulos") or []}
+    arts = []
+    for a in n.articulos:
+        slug = slug_numero(a.numero)
+        if not is_active_at_date(a.vigente_desde, a.vigente_hasta, corte) or (quiere and slug not in quiere):
+            continue
+        item = {"numero": a.numero, "titulo": a.titulo, "estado": a.estado, "version_desde": a.vigente_desde, "notas_vigencia": a.notas,
+                "articulo_id_sugerido": f"{n.norma_id}/art/{slug}"}
+        if kw.get("incluir_texto", True):
+            item["texto"] = a.texto
+        arts.append(item)
+    return {"fuente": n.fuente, "fuente_oficial": n.fuente_oficial, "norma_id_sugerido": n.norma_id, "tipo": n.tipo, "numero": n.numero,
+            "titulo": n.titulo, "norma_derogada": n.derogada, "version_a": n.version_a, "total_articulos": len(arts), "articulos": arts,
+            "advertencia": "Texto consolidado de la fuente oficial. Cita version_desde de cada artículo."}

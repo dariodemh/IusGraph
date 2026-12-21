@@ -42,7 +42,8 @@ impl Default for DesktopConfig {
         let spij = detect_spij_dir(&workspace);
 
         Self {
-            minimize_to_tray: true,
+            // En Linux no siempre hay barra del sistema donde volver a encontrar la app
+            minimize_to_tray: !cfg!(target_os = "linux"),
             offline_graph_enabled: false,
             viewer_port: 8766,
             iusgraph_mcp_port: 8767,

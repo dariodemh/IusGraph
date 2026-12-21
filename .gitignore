@@ -22,3 +22,5 @@ desktop/sidecar/build/
 desktop/sidecar/dist/
 desktop/sidecar/spec/
 uwu.md
+.iusgraph/
+.claude/launch.json

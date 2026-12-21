@@ -29,6 +29,7 @@ def main() -> int:
         ("windows-x86_64", "*-setup.exe"),
         ("darwin-aarch64", "*aarch64*.app.tar.gz"),
         ("darwin-x86_64", "*x64*.app.tar.gz"),
+        ("linux-x86_64", "*.AppImage"),
     ]
 
     for platform_key, glob_pat in specs:

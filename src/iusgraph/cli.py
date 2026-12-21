@@ -9,6 +9,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from . import proyecto
 from .bill_evaluator import evaluate_bill
 from .compiler import compile_vault
 from .mcp_server import create_mcp_server, query_buscar_texto
@@ -29,6 +30,12 @@ def _publicar_hf(args: argparse.Namespace) -> int:
 
     from .publicar import sincronizar_nucleo
 
+    p = proyecto.cargar(args.vault)
+    args.repo_id = args.repo_id or p.dataset
+    args.refresh_url = p.mcp_base if args.refresh_url is None else args.refresh_url
+    if not args.repo_id:
+        print("[ERROR] Falta `dataset` en iusgraph.yaml (usuario/nombre en Hugging Face).", file=sys.stderr)
+        return 1
     if not (args.full / "normas").exists():
         print(f"[ERROR] No encuentro el corpus completo en {args.full}.", file=sys.stderr)
         return 1
@@ -94,7 +101,7 @@ def _reconstruir_web() -> None:
     import subprocess
 
     gh = shutil.which("gh")
-    ok = bool(gh) and subprocess.call([gh, "workflow", "run", "deploy-web.yml", "--repo", "dariodemh/IusGraph"]) == 0
+    ok = bool(gh and proyecto.actual().repositorio) and subprocess.call([gh, "workflow", "run", "deploy-web.yml", "--repo", proyecto.actual().repositorio]) == 0
     print("Web: reconstrucción solicitada." if ok else "Web: se actualizará en la reconstrucción diaria (no se pudo pedir ahora con `gh`).")
 
 
@@ -168,9 +175,82 @@ def _guardar_observaciones_cli(obs: list[dict], proceso: str, respuesta: str) ->
     return ids
 
 
+def _datos_externos(args: argparse.Namespace) -> int:
+    from .conectores import conector
+    from .conectores.akoma import exportar
+    from .ingesta_externa import actualizar, importar
+    from .jurisdicciones import cargar_proyecto
+
+    try:
+        if args.command == "exportar-akn":
+            xml = exportar(args.db, args.norma, args.fecha)
+            if args.out:
+                args.out.write_text(xml, encoding="utf-8", newline="\n")
+                print(f"Escrito en {args.out}")
+            else:
+                sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+                print(xml)
+            return 0
+        if args.command == "actualizar":
+            res = actualizar(args.vault, args.norma)
+        else:
+            opciones = {}
+            for o in args.opcion:
+                k, sep, v = o.partition("=")
+                if not sep:
+                    raise ValueError(f"Las opciones van como CLAVE=VALOR (recibido: {o!r}).")
+                opciones[k.strip()] = v
+            if args.buscar:
+                cargar_proyecto(args.vault)
+                res = conector(args.conector).buscar(**opciones)
+            else:
+                materias = [m.strip() for m in (args.materias or "").split(",") if m.strip()]
+                res = importar(args.vault, args.conector, opciones, materias=materias or None, tipo_dispositivo=args.tipo_dispositivo,
+                               incluir_derogados=args.incluir_derogados)
+    except (ValueError, RuntimeError, OSError) as e:
+        print(f"[ERROR] {e}", file=sys.stderr)
+        return 1
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res.get("ok", True) else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="iusgraph", description="Herramientas de IusGraph (multijurisdicción)")
     sub = parser.add_subparsers(dest="command", required=True)
+
+    p_init = sub.add_parser("init", help="Crea un proyecto nuevo para las normas de un país")
+    p_init.add_argument("carpeta", type=Path, nargs="?", default=Path("."))
+    p_init.add_argument("--pais", required=True, help="Código del país: es, mx, ar, br…")
+    p_init.add_argument("--nombre-pais", default=None, help="Nombre del país, si no viene incluido")
+    p_init.add_argument("--nombre", default=None, help="Nombre del proyecto")
+    p_init.add_argument("--idioma", default="es", help="Idioma de las normas (es, pt, en…)")
+
+    p_serv = sub.add_parser("servir", help="Visor y MCP de tu proyecto en un solo puerto; se actualiza al cambiar los archivos")
+    p_serv.add_argument("--proyecto", type=Path, default=Path("."))
+    p_serv.add_argument("--host", default="127.0.0.1", help="0.0.0.0 para abrirlo a la red")
+    p_serv.add_argument("--port", type=int, default=8000)
+    p_serv.add_argument("--vigilar", type=float, default=5.0, help="Segundos entre revisiones de cambios (0 para no vigilar)")
+
+    sub.add_parser("conectores", help="Lista las fuentes desde las que se pueden traer normas")
+
+    p_imp = sub.add_parser("importar", help="Trae normas de una base que ya existe (BOE, Akoma Ntoso, CSV, SQL, Hugging Face…)")
+    p_imp.add_argument("conector", help="Nombre del conector (ver `iusgraph conectores`)")
+    p_imp.add_argument("-o", "--opcion", action="append", default=[], metavar="CLAVE=VALOR", help="Opción del conector; se puede repetir")
+    p_imp.add_argument("--materias", default=None, help="Separadas por comas; si no existen, se crean (por defecto materia/general)")
+    p_imp.add_argument("--tipo-dispositivo", default=None, help="Fuerza el tipo de norma de la ficha del país")
+    p_imp.add_argument("--incluir-derogados", action="store_true")
+    p_imp.add_argument("--buscar", action="store_true", help="Solo busca en la fuente, sin traer nada")
+    p_imp.add_argument("--vault", type=Path, default=Path("vault"))
+
+    p_act = sub.add_parser("actualizar", help="Vuelve a consultar las fuentes de lo importado y registra lo que cambió")
+    p_act.add_argument("--norma", default=None, help="Solo esta norma (ID)")
+    p_act.add_argument("--vault", type=Path, default=Path("vault"))
+
+    p_akn = sub.add_parser("exportar-akn", help="Escribe una norma en Akoma Ntoso 3.0")
+    p_akn.add_argument("norma", help="ID de la norma, ej. pe/ley/29571")
+    p_akn.add_argument("--fecha", default=None, help="Texto vigente en esa fecha (por defecto, hoy)")
+    p_akn.add_argument("--db", type=Path, default=Path("dist/iusgraph.db"))
+    p_akn.add_argument("--out", type=Path, default=None, help="Archivo de salida (por defecto, la pantalla)")
 
     p_val = sub.add_parser("validate", help="Valida integridad referencial, canónica y temporal del vault")
     p_val.add_argument("--vault", type=Path, default=Path("vault"))
@@ -183,14 +263,14 @@ def main(argv: list[str] | None = None) -> int:
         "publish-hf",
         help="Publica el corpus completo en Hugging Face: sincroniza vault/ -> corpus_full/vault, valida, compila y sube",
     )
-    p_pub.add_argument("--repo-id", default="dariodemh/iusgraph")
+    p_pub.add_argument("--repo-id", default=None, help="Dataset de Hugging Face (por defecto, `dataset` de iusgraph.yaml)")
     p_pub.add_argument("--vault", type=Path, default=Path("vault"), help="Núcleo curado (repo)")
     p_pub.add_argument("--full", type=Path, default=Path("corpus_full/vault"), help="Corpus completo (fuera de git)")
     p_pub.add_argument("--dist", type=Path, default=Path("dist_full"))
     p_pub.add_argument("--dry-run", action="store_true", help="Solo muestra qué sincronizaría y compila; no sube")
     p_pub.add_argument("--permitir-reduccion", action="store_true")
     p_pub.add_argument("--no-sync-local-db", dest="sync_local_db", action="store_false", help="No copia dist_full/iusgraph.db hacia dist/iusgraph.db")
-    p_pub.add_argument("--refresh-url", default="https://mcp.iusgraph.dariomorales.com", help="URL del servidor MCP público para refrescar al instante tras publicar (vacío para desactivar)")
+    p_pub.add_argument("--refresh-url", default=None, help="URL del servidor MCP público para refrescar al instante tras publicar (por defecto, el de iusgraph.yaml; vacío para desactivar)")
 
     p_spr = sub.add_parser("sync-prs", help="Lista o aplica en bloque los Pull Requests abiertos de propuestas hacia vault/")
     p_spr.add_argument("--apply", action="store_true", help="Aplica los PRs seleccionados a vault/ (sin esto solo lista)")
@@ -225,10 +305,10 @@ def main(argv: list[str] | None = None) -> int:
         help="Solo emite aristas parser cuyos nodos destino ya existan en el vault",
     )
 
-    p_iext = sub.add_parser("ingest-externa", help="Ingesta determinista directa de normas de Colombia (Senado) o Chile (BCN LeyChile)")
+    p_iext = sub.add_parser("ingest-externa", help="Ingesta desde la fuente oficial del país, con metadatos a mano o en lote")
     p_iext.add_argument("--manifest", type=Path, default=None, help="JSON con lista de normas a ingestar en lote")
-    p_iext.add_argument("--pais", choices=["co", "cl"], default=None)
-    p_iext.add_argument("--id-norma", default=None, help="ID de norma en BCN LeyChile (solo Chile)")
+    p_iext.add_argument("--pais", default=None, help="Código del país (co, cl, es…)")
+    p_iext.add_argument("--id-norma", default=None, help="Identificador en la fuente (BCN LeyChile, BOE)")
     p_iext.add_argument("--tipo", default=None, help="Tipo (ley, decreto, dl, dfl...)")
     p_iext.add_argument("--numero", default=None)
     p_iext.add_argument("--anio", type=int, default=None)
@@ -256,9 +336,9 @@ def main(argv: list[str] | None = None) -> int:
     p_mcp.add_argument(
         "--relay",
         nargs="?",
-        const="https://mcp.iusgraph.dariomorales.com",
+        const=proyecto.OFICIAL.mcp_base,
         default=None,
-        help="Conecta el servidor MCP local a un relay HTTPS permanente (por defecto https://mcp.iusgraph.dariomorales.com)",
+        help="Conecta el servidor MCP local a un relay HTTPS permanente (por defecto el del grafo público)",
     )
 
     p_lprop = sub.add_parser("list-proposals", help="Lista propuestas de agentes en staging (proposals/)")
@@ -330,6 +410,38 @@ def main(argv: list[str] | None = None) -> int:
     p_web.add_argument("--cname", default=None, help="Dominio personalizado opcional (ej. iusgraph.dariomorales.com)")
 
     args = parser.parse_args(argv)
+
+    if args.command == "init":
+        from .crear import crear_proyecto
+
+        try:
+            r = crear_proyecto(args.carpeta, args.pais, args.nombre_pais, args.nombre, args.idioma)
+        except ValueError as e:
+            print(f"[ERROR] {e}", file=sys.stderr)
+            return 1
+        print(f"Proyecto «{r['nombre']}» en {r['carpeta']}")
+        for f in r["creados"]:
+            print(f"  + {f}")
+        print("\nSigue así:\n  1. Trae una norma. El README.md del proyecto trae un ejemplo; `iusgraph conectores` lista las fuentes."
+              "\n  2. Ábrelo con: iusgraph servir")
+        return 0
+
+    if args.command == "servir":
+        from .servidor import servir
+
+        return servir(args.proyecto, host=args.host, port=args.port, vigilar=args.vigilar)
+
+    if args.command == "conectores":
+        from .conectores import disponibles
+
+        for c in disponibles():
+            print(f"{c['nombre']}: {c.get('descripcion') or 'NO DISPONIBLE: ' + c['error']}")
+            for k, v in (c.get("opciones") or {}).items():
+                print(f"    -o {k}=…" + (f"  {v}" if v else ""))
+        return 0
+
+    if args.command in ("importar", "actualizar", "exportar-akn"):
+        return _datos_externos(args)
 
     if args.command == "validate":
         errors = validate_vault(args.vault)

@@ -1710,6 +1710,8 @@ window.addEventListener('keydown',e=>{
   else if(e.key==='Escape'&&document.activeElement===$('#q')){$('#q').value='';S.q='';apply();$('#q').blur()}
 });
 let modoPendiente='';
+// Dentro de la app, los enlaces externos se abren en el navegador del usuario
+if(new URLSearchParams(location.search).has('app')&&window.parent!==window)document.addEventListener('click',e=>{const a=e.target.closest?.('a[target="_blank"]');if(!a||!/^https?:/.test(a.href))return;e.preventDefault();window.parent.postMessage({type:'iusgraph:abrir',url:a.href},'*')});
 window.addEventListener('message',e=>{
   const msg=e.data;if(!msg||typeof msg!=='object')return;
   if(msg.type==='iusgraph:theme'){theme(document.documentElement.dataset.theme==='noche'?'concreto':'noche');return}

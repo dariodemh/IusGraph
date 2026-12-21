@@ -4,11 +4,18 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "iusgraph"
-version = "0.10.0"
-description = "Grafo de conocimiento jurídico bitemporal del Derecho Peruano (Obsidian + Hugging Face + MCP)"
+version = "1.0.0"
+description = "Las normas de cualquier país, conectadas artículo por artículo y con su historial: visor web, MCP para tu IA y conectores a bases que ya existen"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
+keywords = ["derecho", "legislación", "legal", "akoma-ntoso", "mcp", "knowledge-graph"]
+classifiers = [
+    "Intended Audience :: Legal Industry",
+    "Natural Language :: Spanish",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+]
 dependencies = [
     "pyyaml>=6.0.1",
 ]
@@ -23,12 +30,22 @@ hf = [
     "huggingface-hub>=0.24.0",
     "pyarrow>=16.0.0",
 ]
+sql = [
+    "sqlalchemy>=2.0",
+]
 dev = [
     "pytest>=8.0.0",
 ]
+
+[project.urls]
+Homepage = "https://iusgraph.dariomorales.com"
+Repository = "https://github.com/dariodemh/IusGraph"
 
 [project.scripts]
 iusgraph = "iusgraph.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+iusgraph = ["paises/*.yaml"]

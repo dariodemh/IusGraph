@@ -591,21 +591,25 @@ def proponer_solicitud_norma_externa(
     persistir: bool = True,
     existing_ids: dict[str, set[str]] | None = None,
 ) -> dict[str, Any]:
-    """Propuesta ligera para ingestar una norma completa de Colombia (Senado) o Chile (BCN LeyChile) sin copiar artículos por tokens."""
+    """Propuesta ligera para ingestar una norma completa desde la fuente oficial de su país, sin copiar artículos por tokens."""
     from .models import get_piramide_for_jurisdiccion
 
     errores: list[str] = []
     advertencias: list[str] = []
 
-    p = str(pais or "").strip().lower()[:2]
-    if p not in {"co", "cl"}:
-        errores.append(f"pais '{pais}' inválido para solicitud externa: usa 'co' (Colombia) o 'cl' (Chile). Para Perú usa normas_spij.")
+    from .conectores import conector_oficial
+    from .fuentes_vivo import _codigo, paises_en_vivo
+
+    p = _codigo(pais)
+    fuente_pais = conector_oficial(p)
+    if fuente_pais is None:
+        errores.append(f"pais '{pais}' no tiene fuente oficial en línea. Disponibles: {', '.join(paises_en_vivo())}. Para Perú usa normas_spij.")
     if not CANONICAL_ID_PATTERNS["norma"].match(norma_id):
         errores.append(f"norma_id '{norma_id}' no cumple el patrón canónico (ej. 'cl/ley/21521' o 'co/ley/1676-2013').")
     jur = infer_jurisdiccion(norma_id)
-    if p in {"co", "cl"} and jur != p:
+    if fuente_pais and jur != p:
         errores.append(f"norma_id '{norma_id}' pertenece a '{jur}', no coincide con pais='{p}'.")
-    piramide = get_piramide_for_jurisdiccion(p if p in {"co", "cl"} else jur)
+    piramide = get_piramide_for_jurisdiccion(p if fuente_pais else jur)
     if tipo_dispositivo not in piramide:
         errores.append(f"tipo_dispositivo '{tipo_dispositivo}' desconocido para '{p or jur}'. Válidos: {sorted(piramide)}.")
     if p == "cl" and not id_norma and not (tipo and numero) and not nombre:
@@ -635,7 +639,7 @@ def proponer_solicitud_norma_externa(
     if errores:
         return {"aceptada": False, "errores": errores, "advertencias": advertencias}
 
-    fuente_eff = (fuente_oficial or ("BCN LeyChile" if p == "cl" else "Secretaría del Senado (Colombia)")).strip()
+    fuente_eff = (fuente_oficial or {"cl": "BCN LeyChile", "co": "Secretaría del Senado (Colombia)"}.get(p) or fuente_pais.descripcion.split(",")[0]).strip()
     proposal_id = _new_proposal_id("solicitud-norma-externa")
     record = {
         "proposal_id": proposal_id,

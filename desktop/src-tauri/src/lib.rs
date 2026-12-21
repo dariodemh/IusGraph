@@ -132,6 +132,27 @@ async fn install_update(app: AppHandle, mgr: State<'_, ServiceManager>) -> Resul
     app.restart();
 }
 
+/// Abre una página en el navegador del usuario. Solo http(s): nunca archivos ni otros programas.
+#[tauri::command]
+fn abrir_enlace(url: String) -> Result<(), String> {
+    let valida = (url.starts_with("https://") || url.starts_with("http://"))
+        && !url.chars().any(|c| c.is_whitespace() || c.is_control() || c == '"');
+    if !valida {
+        return Err("Dirección no admitida.".into());
+    }
+    #[cfg(target_os = "windows")]
+    let mut cmd = {
+        let mut c = std::process::Command::new("rundll32");
+        c.arg("url.dll,FileProtocolHandler");
+        c
+    };
+    #[cfg(target_os = "macos")]
+    let mut cmd = std::process::Command::new("open");
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let mut cmd = std::process::Command::new("xdg-open");
+    cmd.arg(&url).spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
 fn focus_main_window(app: &AppHandle) {
     if let Some(win) = app.get_webview_window("main") {
         let _ = win.unminimize();
@@ -177,6 +198,7 @@ pub fn run() {
             get_app_version,
             check_for_updates,
             install_update,
+            abrir_enlace,
         ])
         .setup(move |app| {
             // Arrancar el visor SIEMPRE en modo bajo demanda por defecto (sin descargar iusgraph.db).
@@ -249,7 +271,10 @@ pub fn run() {
             if let Some(icon) = app.default_window_icon() {
                 tray_builder = tray_builder.icon(icon.clone());
             }
-            let _tray = tray_builder.build(app)?;
+            // En Linux el icono depende de una biblioteca que no todos los escritorios traen: sin ella, la app abre igual
+            if let Err(e) = tray_builder.build(app) {
+                eprintln!("[iusgraph] Sin icono en la barra del sistema: {e}");
+            }
 
             Ok(())
         })

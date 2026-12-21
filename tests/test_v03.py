@@ -354,7 +354,7 @@ def test_listar_normas_reporta_inventario_y_detecta_truncamientos(entorno):
     assert all("articulos_total" in n and "articulos_vigentes" in n for n in res["normas"])
     assert _parece_truncado("El tratamiento de datos personales solo puede ser efectuado por las")
     assert not _parece_truncado("El tratamiento de datos personales solo puede ser efectuado por las entidades públicas competentes.")
-    assert "consultar" in INSTRUCCIONES_SERVIDOR and "proponer" in INSTRUCCIONES_SERVIDOR and "Pull Request" in INSTRUCCIONES_SERVIDOR
+    assert "consultar" in INSTRUCCIONES_SERVIDOR and "proponer" in INSTRUCCIONES_SERVIDOR and "revisión" in INSTRUCCIONES_SERVIDOR
 
     # Regresión: "en concordancia con..." dentro de la prosa normativa NO debe cortarse como nota editorial
     norm, notas = separar_notas_editoriales(

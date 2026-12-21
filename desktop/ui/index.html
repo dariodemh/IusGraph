@@ -219,31 +219,34 @@
         <div class="section-head">
           <div>
             <h1>Conecta IusGraph con tu IA</h1>
-            <p>Copia esta dirección y añádela como conector. Después pregunta con tus palabras: responde citando el artículo vigente.</p>
+            <p>Se hace una sola vez. Después preguntas con tus palabras y te responde citando el artículo vigente.</p>
           </div>
         </div>
-        <div class="big-url"><span id="connect-url"></span><button id="btn-copy-url">Copiar</button></div>
-        <p class="hint" id="connect-personal" style="display:none"><b>Esta dirección es solo tuya:</b> usa tu clave de LeyChile. No la compartas.</p>
         <div class="cards">
           <div class="card">
             <div class="card-title">Claude</div>
-            <ol class="pasos"><li>Abre Ajustes y entra a Conectores.</li><li>Elige «Añadir conector personalizado».</li><li>Pega la dirección y guarda.</li></ol>
+            <div class="card-actions" style="margin:0 0 14px"><button class="btn" data-conectar="claude">Copiar dirección y abrir Claude</button></div>
+            <ol class="pasos"><li>Elige «Añadir conector personalizado».</li><li>Pega la dirección y guarda.</li><li>La primera vez que pida permiso para consultar, elige «Permitir siempre». Solo lee normas: no puede cambiar nada.</li></ol>
           </div>
           <div class="card">
             <div class="card-title">ChatGPT</div>
-            <ol class="pasos"><li>Abre Configuración y entra a los conectores o apps.</li><li>Activa el modo de desarrollador en las opciones avanzadas.</li><li>Crea uno nuevo y pega la dirección.</li></ol>
-          </div>
-          <div class="card">
-            <div class="card-title">Claude Code</div>
-            <p class="card-desc">Copia este comando y pégalo en tu terminal.</p>
-            <div class="url-box"><span id="connect-cmd"></span><button class="btn sm" id="btn-copy-cmd">Copiar</button></div>
+            <div class="card-actions" style="margin:0 0 14px"><button class="btn" data-conectar="chatgpt">Copiar dirección y abrir ChatGPT</button></div>
+            <ol class="pasos"><li>En Configuración, entra a los conectores o apps.</li><li>Activa el modo de desarrollador en las opciones avanzadas.</li><li>Crea uno nuevo y pega la dirección.</li></ol>
           </div>
         </div>
         <div class="card">
           <div class="card-title">Prueba con esto</div>
           <ul class="pasos"><li>¿Un banco puede cambiarme la tasa de interés sin avisar?</li><li>¿Qué debe tener un pagaré para ser válido en el Perú?</li><li>Falta una norma en IusGraph: búscala en el SPIJ y proponla.</li></ul>
-          <p class="hint">Cuando tu IA propone una norma o una corrección, IusGraph abre un Pull Request en GitHub para que alguien la revise antes de publicarla.</p>
+          <p class="hint">Lo que tu IA proponga queda en revisión: una persona lo mira antes de publicarlo.</p>
         </div>
+        <details class="avanzado">
+          <summary>Otras formas de conectar<small>La dirección, para cualquier programa compatible con MCP, y el comando de Claude Code.</small></summary>
+          <div class="dentro">
+            <div class="url-box"><span id="connect-url"></span><button class="btn sm" id="btn-copy-url">Copiar</button></div>
+            <p class="hint" id="connect-personal" style="display:none"><b>Esta dirección es solo tuya:</b> usa tu clave de LeyChile. No la compartas.</p>
+            <div class="url-box"><span id="connect-cmd"></span><button class="btn sm" id="btn-copy-cmd">Copiar</button></div>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -285,17 +288,16 @@
           <p class="hint" id="offline-download-hint">Mientras esté activo, se actualiza solo cuando tengas conexión.</p>
         </div>
 
-
-
-
-
         <div class="card">
           <div class="card-title">Al cerrar la ventana</div>
-          <label class="check-row"><input type="checkbox" id="cfg-minimize" /> Dejar IusGraph abierto junto al reloj de Windows</label>
+          <label class="check-row"><input type="checkbox" id="cfg-minimize" /> Dejar IusGraph abierto en segundo plano, para volver más rápido</label>
         </div>
 
+        <details class="avanzado">
+          <summary>Mis cuentas en otras bases<small>Opcional. SPIJ para leer jurisprudencia peruana completa y LeyChile para consultar normas chilenas en vivo.</small></summary>
+          <div class="dentro">
         <div class="card">
-          <div class="card-title">Cuenta del SPIJ (opcional)</div>
+          <div class="card-title">Cuenta del SPIJ</div>
           <div class="form-grid">
             <div class="field"><label>Usuario SPIJ</label><input type="text" id="cfg-spij-user" autocomplete="off" /></div>
             <div class="field"><label>Clave SPIJ</label><input type="password" id="cfg-spij-pass" autocomplete="off" /></div>
@@ -304,12 +306,14 @@
         </div>
 
         <div class="card">
-          <div class="card-title">Clave de LeyChile (opcional)</div>
+          <div class="card-title">Clave de LeyChile</div>
           <div class="form-grid">
             <div class="field"><label>Clave personal de LeyChile</label><input type="password" id="cfg-bcn-key" autocomplete="off" spellcheck="false" /></div>
           </div>
           <p class="hint">Sirve para consultar normas chilenas en vivo. Pídela con tu cuenta en bcn.cl/leychile, en «API KEY para servicios web». Al guardar queda registrada en el servidor de IusGraph y en «Conectar mi IA» aparece tu dirección personal, así no tienes que escribir la clave en el chat.</p>
         </div>
+          </div>
+        </details>
 
         <details class="avanzado" id="avanzado">
           <summary>Avanzado<small>Servicios locales, registros, puertos y rutas. No necesitas tocar nada de esto para usar IusGraph.</small></summary>
@@ -401,6 +405,7 @@ function postViewerTab(tab) {
 window.addEventListener("message", (e) => {
   const msg = e.data;
   if (!msg || typeof msg !== "object") return;
+  if (msg.type === "iusgraph:abrir" && e.source === document.getElementById("viewer-frame")?.contentWindow) { abrirEnNavegador(String(msg.url || "")); return; }
   if (msg.type === "iusgraph:modeChanged" && ["inicio", "wiki", "grafo"].includes(msg.mode)) {
     currentViewerTab = msg.mode;
     if (currentView === "viewer") {
@@ -449,6 +454,16 @@ function pintarConexion() {
   document.getElementById("connect-personal").style.display = personal ? "" : "none";
 }
 document.getElementById("btn-copy-url").addEventListener("click", () => copyText(document.getElementById("connect-url").textContent, "Dirección copiada"));
+const PAGINAS = { claude: "https://claude.ai/settings/connectors", chatgpt: "https://chatgpt.com/#settings/Connectors" };
+async function abrirEnNavegador(url) {
+  if (!/^https?:\/\//i.test(url || "")) return;
+  try { if (invoke) await invoke("abrir_enlace", { url }); else window.open(url, "_blank", "noopener"); }
+  catch (err) { toast("No se pudo abrir el navegador: " + err); }
+}
+document.querySelectorAll("[data-conectar]").forEach(b => b.addEventListener("click", async () => {
+  await copyText(document.getElementById("connect-url").textContent, "Dirección copiada. Pégala en el navegador que se abre.");
+  abrirEnNavegador(PAGINAS[b.dataset.conectar]);
+}));
 document.getElementById("btn-copy-cmd").addEventListener("click", () => copyText(document.getElementById("connect-cmd").textContent, "Comando copiado"));
 document.getElementById("btn-aviso-servicio").addEventListener("click", abrirAvanzado);
 document.getElementById("btn-theme").addEventListener("click", () => {

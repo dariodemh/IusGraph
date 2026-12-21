@@ -89,7 +89,7 @@ def main() -> None:
             repo_id=args.repo_id,
             repo_type="dataset",
             path_in_repo="web",
-            delete_patterns=["normas/*.json", "wiki/*.json"],
+            delete_patterns=["normas/*.json", "wiki/*.json", "jur/*.json"],
             commit_message="Actualiza índice ligero, wikis y paquetes JSON norma por norma (web/)",
         )
     if args.include_vault:

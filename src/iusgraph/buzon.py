@@ -27,11 +27,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+from . import proyecto
 from .observaciones import iusgraph_home
+from .proyecto import OFICIAL
 
 Enviar = Callable[[dict[str, str], str, str], dict[str, Any]]
 
-REPO_POR_DEFECTO = "dariodemh/IusGraph"
+REPO_POR_DEFECTO = OFICIAL.repositorio
 RAMA_BASE = os.environ.get("IUSGRAPH_GITHUB_BASE", "main")
 MAX_ARCHIVOS = 60
 MAX_BYTES = 1_500_000
@@ -131,8 +133,13 @@ def _sin_buzon(archivos: dict[str, str], titulo: str, cuerpo: str) -> dict[str, 
 def desde_entorno() -> Enviar | None:
     token = os.environ.get("IUSGRAPH_GITHUB_TOKEN", "").strip()
     if token:
-        repo = os.environ.get("IUSGRAPH_GITHUB_REPO", "").strip() or REPO_POR_DEFECTO
-        return lambda a, t, c: crear_pull_request(a, t, c, token=token, repo=repo)
+        def al_repositorio(a: dict[str, str], t: str, c: str) -> dict[str, Any]:
+            repo = proyecto.actual().repositorio
+            if not repo:
+                raise EnvioFallido("Falta `repositorio` en iusgraph.yaml: no hay a dónde enviar las propuestas.")
+            return crear_pull_request(a, t, c, token=token, repo=repo)
+
+        return al_repositorio
     url = os.environ.get("IUSGRAPH_BUZON_URL", "").strip()
     if url:
         return enviar_http(url)

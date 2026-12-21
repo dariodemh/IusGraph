@@ -89,6 +89,8 @@ def main() -> int:
         "--collect-submodules",
         "pydantic",
         "--collect-data",
+        "iusgraph",
+        "--collect-data",
         "certifi",
         "--hidden-import",
         "sqlite3",

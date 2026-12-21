@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
@@ -25,6 +26,7 @@ try:
 except ImportError:  # pragma: no cover
     _ToolAnnotations = None  # type: ignore
 
+from . import jurisdicciones, proyecto
 from .bill_evaluator import evaluate_bill
 from .fundamentos import cadena_de_fundamento
 from .models import infer_jurisdiccion, is_active_at_date, nivel_normativo, resolver_antinomia_heuristica, separar_notas_editoriales
@@ -1097,22 +1099,73 @@ _ACCIONES_CON_INVITACION = {
     "comparar", "vacios", "wiki", "buscar_norma_externa", "obtener_norma_externa",
 }
 
-INSTRUCCIONES_SERVIDOR = """IusGraph: normas de Perú, Colombia, Chile, CAN y MILA con sus versiones en el tiempo, relaciones, jurisprudencia, antinomias y wikis.
-Dos herramientas: `consultar` (solo lectura) y `proponer` (abre un Pull Request en GitHub). No digas que no tienes acceso a las normas sin llamar antes a `consultar`.
+INSTRUCCIONES_SERVIDOR = """__SITIO__: normas de __PAISES__ con sus versiones en el tiempo, relaciones, jurisprudencia, antinomias y wikis.
+Dos herramientas: `consultar` (solo lectura) y `proponer` (envía un cambio a revisión). No digas que no tienes acceso a las normas sin llamar antes a `consultar`.
 
-LEER — `consultar(accion=...)`. Empieza por `concepto`; casi siempre basta UNA llamada:
-- `concepto` (`pregunta`): artículos vigentes, jurisprudencia, antinomias y wikis del tema. · `articulo` (`articulo_id` sin fecha, `articulos_ids` hasta 15, o `norma_id`+`numero_articulo`) · `norma` (`norma_id` corto, ej. '29733'; con `articulos=['5','6']` e `incluir_texto=True` trae el texto) · `buscar` (`consulta`) · `wikis` / `wiki` (`slug`) · `antinomias` (`consulta`, `norma_id` o `materia_id`).
+LEER — `consultar(pregunta="…")` casi siempre basta: UNA llamada y responde. No encadenes llamadas para confirmar lo que ya tienes. Con `accion`:
+- `concepto` (`pregunta`): artículos vigentes, jurisprudencia, antinomias y wikis del tema. · `articulo` (`articulo_id` sin fecha, `articulos_ids` hasta 15, o `norma_id`+`numero_articulo`) · `norma` (`norma_id` corto, ej. '29733'; con `articulos=['5','6']` e `incluir_texto=True` trae el texto) · `buscar` (`consulta`) · `jurisprudencia` (`consulta`, `norma_id` o `articulo_id`) · `wikis` / `wiki` (`slug`) · `antinomias` (`consulta`, `norma_id` o `materia_id`).
 - Las respuestas son breves: si aparece `siguiente_offset`, pide la página siguiente con `offset`; `detalle='completo'` solo si de verdad lo necesitas.
 - Cita SIEMPRE la versión vigente con su ID (`…/art/<n>@<fecha>`) y avisa de cualquier `advertencias`. Si hay antinomias, dilo; los `posibles_conflictos` no están confirmados.
-- Responde primero en lenguaje llano y luego con el sustento: quien pregunta puede no ser abogado.
+- Responde primero en lenguaje llano y luego con el sustento: quien pregunta puede no ser abogado. No menciones herramientas, IDs internos ni detalles técnicos salvo que los pidan.
 
 PROPONER — `proponer(...)` cuando el usuario pida sumar o corregir algo:
-- Una sola llamada por turno con todo junto (`normas_spij`, `normas_externas`, `articulos`, `jurisprudencia`, `wikis`, `observaciones`, `relaciones`, `aristas`, `antinomias`). Valida y ABRE EL PULL REQUEST automáticamente; no pidas una segunda confirmación. La revisión humana ocurre en el PR. Entrega al usuario el enlace `pull_request`.
-- El PR es público: no incluyas datos personales, de clientes ni información confidencial. `enviar_ahora=False` solo si el usuario pide un borrador.
-- Normas completas sin copiar artículos: Perú `normas_spij` (`spij_id`); Colombia y Chile `normas_externas` (`pais`, `norma_id`, `titulo`, `tipo_dispositivo`, `materias`, y `id_norma` o `tipo`+`numero`+`anio`). Las relaciones pueden apuntar a normas del mismo lote.
+- Una sola llamada por turno con todo junto (`normas_spij`, `normas_externas`, `articulos`, `jurisprudencia`, `wikis`, `observaciones`, `relaciones`, `aristas`, `antinomias`). Valida y lo envía a revisión en la misma llamada; no pidas una segunda confirmación. Dile al usuario, sin jerga, que su propuesta quedó en revisión y dale el enlace `pull_request`.
+- La propuesta es pública: no incluyas datos personales, de clientes ni información confidencial. `enviar_ahora=False` solo si el usuario pide un borrador.
+- Normas completas sin copiar artículos: Perú `normas_spij` (`spij_id`); __EN_VIVO__ `normas_externas` (`pais`, `norma_id`, `titulo`, `tipo_dispositivo`, `materias`, y `id_norma` o `tipo`+`numero`+`anio`). Las relaciones pueden apuntar a normas del mismo lote.
 - Relaciones: de artículo a artículo y con cita literal (`ancla_texto`). Llama a cada norma por su nombre real, nunca 'Norma A/B'. No reescribas texto oficial.
 - Wiki: una página por institución (`pagare-pe`); revisa antes `consultar(accion='wikis')` y añade subcapítulos si ya existe.
 - `atribucion` es opcional: solo si el usuario quiere figurar como colaborador."""
+
+
+def instrucciones_para(db_path: Path) -> str:
+    """Instrucciones con el nombre y los países de la base que se sirve."""
+    from .fuentes_vivo import paises_en_vivo
+    from .jurisdicciones import nombres
+
+    codigos: list[str] = []
+    try:
+        with contextlib.closing(sqlite3.connect(f"{Path(db_path).resolve().as_uri()}?mode=ro", uri=True)) as c:
+            codigos = [r[0] for r in c.execute("SELECT jurisdiccion FROM normas GROUP BY 1 ORDER BY count(*) DESC") if r[0]]
+    except (sqlite3.Error, ValueError):
+        pass
+    unir = lambda xs: ", ".join(xs[:-1]) + " y " + xs[-1] if len(xs) > 1 else "".join(xs)  # noqa: E731
+    return (INSTRUCCIONES_SERVIDOR.replace("__SITIO__", proyecto.actual().nombre).replace("__PAISES__", unir(nombres(codigos)) or "varios países")
+            .replace("__EN_VIVO__", unir(nombres(paises_en_vivo()))))
+
+
+def cargar_contexto(db_path: Path) -> None:
+    """Países y datos del proyecto con que se compiló la base."""
+    if not Path(db_path).exists():
+        return
+    try:
+        with contextlib.closing(sqlite3.connect(f"{Path(db_path).resolve().as_uri()}?mode=ro", uri=True)) as c:
+            jurisdicciones.cargar_db(c)
+            proyecto.cargar_db(c)
+    except sqlite3.Error:
+        pass
+
+
+def _marca(db_path: Path) -> int:
+    try:
+        return Path(db_path).stat().st_mtime_ns
+    except OSError:
+        return 0
+
+
+def deducir_accion(p: dict[str, Any]) -> str:
+    """La acción que pide quien solo pasó los datos: preguntar no debería exigir conocer las opciones."""
+    for clave, accion in (("slug", "wiki"), ("articulo_id", "articulo"), ("articulos_ids", "articulo"), ("pregunta", "concepto")):
+        if p.get(clave):
+            return accion
+    if p.get("norma_id"):
+        return "articulo" if p.get("numero_articulo") else "norma"
+    if p.get("consulta"):
+        return "concepto"
+    if p.get("materia_id"):
+        return "materia"
+    if p.get("target_id"):
+        return "observaciones"
+    return "jerarquia" if p.get("nodo_id") else "wikis"
 
 
 def _make_annotations(readonly: bool, open_world: bool = False, title: str | None = None) -> Any:
@@ -1146,6 +1199,17 @@ def create_mcp_server(
             ) from exc
 
     from . import consultas, herramientas
+
+    cargar_contexto(db_path)
+    contexto = {"marca": _marca(db_path)}
+
+    def _al_dia() -> None:
+        """La base se reemplaza sin reiniciar: si cambió, vuelve a leer sus países."""
+        marca = _marca(db_path)
+        if marca != contexto["marca"]:
+            contexto["marca"] = marca
+            cargar_contexto(db_path)
+
     from .ligero import aligerar
     from .observaciones import LocalStore
     from .revisiones import Revisiones
@@ -1160,7 +1224,7 @@ def create_mcp_server(
     rev = Revisiones(vault, staging_dir, store, enviar=enviar)
     modo_eff = (modo or ("legacy" if os.environ.get("IUSGRAPH_MCP_LEGACY_TOOLS") == "1" else "compacto")).strip().lower()
     try:
-        mcp = _ServerClass("iusgraph", instructions=INSTRUCCIONES_SERVIDOR)
+        mcp = _ServerClass("iusgraph", instructions=instrucciones_para(db_path))
     except TypeError:
         mcp = _ServerClass("iusgraph")
 
@@ -1497,9 +1561,9 @@ def create_mcp_server(
             "externa": "obtener_norma_externa",
         }
 
-        @_register_tool(readonly=True, open_world=False, title="Consultar IusGraph (solo lectura)", solo_texto=True)
+        @_register_tool(readonly=True, open_world=False, title="Consultar normas (solo lectura)", solo_texto=True)
         async def consultar(
-            accion: str,
+            accion: str = "",
             pregunta: str | None = None,
             consulta: str | None = None,
             articulo_id: str | None = None,
@@ -1522,9 +1586,9 @@ def create_mcp_server(
             params: dict[str, Any] | None = None,
             ctx: _Ctx | None = None,
         ) -> str:
-            """Lee IusGraph (solo lectura). Respuestas breves por defecto; `offset` para la página siguiente, `detalle='completo'` para todo.
+            """Lee IusGraph (solo lectura). Para cualquier duda jurídica basta `pregunta`. Respuestas breves por defecto; `offset` para la página siguiente, `detalle='completo'` para todo.
             `accion`:
-            - `concepto` (`pregunta`, `jurisdicciones`, `fecha`): punto de partida para cualquier duda jurídica.
+            - `concepto` (`pregunta`, `jurisdicciones`, `fecha`): punto de partida y acción por defecto.
             - `articulo` (`articulo_id` sin @fecha, `articulos_ids` hasta 15, o `norma_id`+`numero_articulo`; `fecha`).
             - `norma` (`norma_id` ej. '115-2025-pcm'; `articulos=['31','dcf-1']`, `incluir_texto=True`; `params.incluir_historicas`).
             - `buscar` (`consulta`, `jurisdiccion`, `fecha`, `limite`) · `normas` (inventario; `jurisdiccion`) · `materia` (`materia_id`).
@@ -1532,7 +1596,7 @@ def create_mcp_server(
             - `wikis` · `wiki` (`slug`) · `jurisprudencia` (`consulta`, `norma_id`, `materia_id`, `articulo_id`, `params.organo`, `params.solo_vinculante`) · `comparar` (`materia_id`, `jurisdicciones`).
             - `jerarquia` / `fundamento` (`nodo_id`, `params.profundidad`) · `vacios` (`norma_id`) · `tareas` (`norma_id`, `params.tipos`).
             - `observaciones` (`target_id`) · `pendientes` · `propuestas` (`params.estado`) · `proyecto_ley` (`params.proyecto_id`).
-            - `buscar_norma_externa` / `obtener_norma_externa` (`pais='co'|'cl'`, `params.tipo`, `params.numero`, `params.anio`, `params.nombre`, `params.id_norma`): fuente oficial en vivo."""
+            - `buscar_norma_externa` / `obtener_norma_externa` (`pais='co'|'cl'|'es'`, `params.tipo`, `params.numero`, `params.anio`, `params.nombre`, `params.id_norma`): fuente oficial en vivo."""
             import anyio
             from . import claves_personales
 
@@ -1540,7 +1604,10 @@ def create_mcp_server(
 
             def _ejecutar_consulta() -> dict[str, Any]:
                 extra = dict(params or {})
-                act_raw = (accion or "").strip().lower()
+                _al_dia()
+                act_raw = (accion or "").strip().lower() or deducir_accion({
+                    "slug": slug, "articulo_id": articulo_id, "articulos_ids": articulos_ids, "pregunta": pregunta, "norma_id": norma_id,
+                    "numero_articulo": numero_articulo, "consulta": consulta, "materia_id": materia_id, "target_id": target_id, "nodo_id": nodo_id})
                 act = _ALIAS_CONSULTA.get(act_raw, act_raw)
                 completo = str(extra.get("detalle") or detalle or "").strip().lower() == "completo"
 
@@ -1700,7 +1767,7 @@ def create_mcp_server(
                 elif act == "buscar_norma_externa":
                     p_code = pais or extra.get("pais") or ""
                     if not p_code:
-                        return {"error": "accion='buscar_norma_externa' requiere `pais` ('co' o 'cl')."}
+                        return {"error": "accion='buscar_norma_externa' requiere `pais` (código del país, ej. 'co', 'cl', 'es')."}
                     res = _do_buscar_norma_externa(
                         p_code,
                         tipo=extra.get("tipo"),
@@ -1713,7 +1780,7 @@ def create_mcp_server(
                 elif act == "obtener_norma_externa":
                     p_code = pais or extra.get("pais") or ""
                     if not p_code:
-                        return {"error": "accion='obtener_norma_externa' requiere `pais` ('co' o 'cl')."}
+                        return {"error": "accion='obtener_norma_externa' requiere `pais` (código del país, ej. 'co', 'cl', 'es')."}
                     res = _do_obtener_norma_externa(
                         p_code,
                         tipo=extra.get("tipo"),
@@ -1753,7 +1820,7 @@ def create_mcp_server(
 
             return _compacto(await anyio.to_thread.run_sync(_ejecutar_consulta))
 
-        @_register_tool(readonly=False, open_world=True, title="Proponer a IusGraph (abre un Pull Request)", solo_texto=True)
+        @_register_tool(readonly=False, open_world=True, title="Enviar una propuesta a revisión", solo_texto=True)
         async def proponer(
             accion: str = "lote",
             normas_spij: list[dict[str, Any]] | None = None,
@@ -1779,9 +1846,9 @@ def create_mcp_server(
             atribucion: dict[str, str] | str | None = None,
             propuesto_por: str = "agente-mcp",
         ) -> str:
-            """Propone cambios a IusGraph y ABRE EL PULL REQUEST en la misma llamada (el PR es público y ahí ocurre la revisión humana).
-            Úsala cuando el usuario pida sumar o corregir algo, con todo junto en 1 llamada. Entrega el enlace del PR al usuario.
-            - `accion='lote'` (por defecto): `normas_spij`, `normas_externas` (Colombia/Chile por ID, sin copiar artículos), `articulos` (+ `norma`), `jurisprudencia`, `wikis`, `observaciones`, `relaciones`, `aristas`, `antinomias`.
+            """Envía un cambio a revisión en una sola llamada (abre un Pull Request público; una persona lo revisa antes de publicarlo).
+            Úsala cuando el usuario pida sumar o corregir algo, con todo junto en 1 llamada. Entrega el enlace al usuario.
+            - `accion='lote'` (por defecto): `normas_spij`, `normas_externas` (de la fuente oficial de otro país por ID, sin copiar artículos), `articulos` (+ `norma`), `jurisprudencia`, `wikis`, `observaciones`, `relaciones`, `aristas`, `antinomias`.
               Si algún bloque tiene errores no se envía nada: corrige SOLO esos bloques y repite pasando también `revision_ids` con los que ya quedaron listos.
             - `enviar_ahora=False`: solo borrador (si el usuario pide verlo antes). Luego `accion='confirmar'` con `revision_ids`, o `'rechazar'` / `'diferir'`.
             - `accion='publicar_observacion'` (`obs_id_publicar`): publica una observación local.
