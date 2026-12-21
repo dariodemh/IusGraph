@@ -1392,7 +1392,7 @@ function updateTabCounts(){
   $('#tc-articulos').textContent=show&&aCnt?aCnt:'';
   $('#tc-antinomias').textContent=show?xCnt:'';
   $('#tc-fallos').textContent=show?fallosFiltrados().length:'';
-  $('#tc-wiki').textContent=show?wCnt:(D.wikis?.length||'');
+  $('#tc-wiki').textContent=show?wCnt:'';
 }
 function renderList(){
   updateTabCounts();

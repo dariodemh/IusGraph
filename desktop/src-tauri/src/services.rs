@@ -305,6 +305,7 @@ impl ServiceManager {
             let mut c = Command::new(sidecar);
             c.current_dir(&work_dir)
                 .env("PYTHONUNBUFFERED", "1")
+                .env("IUSGRAPH_PADRE", std::process::id().to_string())
                 .env("PYTHONIOENCODING", "utf-8")
                 .args(args);
             c
@@ -312,6 +313,7 @@ impl ServiceManager {
             let mut c = Command::new(&cfg.python_path);
             c.current_dir(&work_dir)
                 .env("PYTHONUNBUFFERED", "1")
+                .env("IUSGRAPH_PADRE", std::process::id().to_string())
                 .env("PYTHONIOENCODING", "utf-8");
             if args.first() == Some(&"sync-db") {
                 let ep = work_dir.join("desktop").join("sidecar").join("entrypoint.py");

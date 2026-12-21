@@ -8,8 +8,11 @@ from __future__ import annotations
 
 import argparse
 import multiprocessing
+import os
 import ssl
 import sys
+import threading
+import time
 import urllib.request
 from pathlib import Path
 
@@ -80,8 +83,35 @@ def _run_sync_db(argv: list[str]) -> int:
     return 0
 
 
+def _vigilar_app(pid: int) -> None:
+    """Termina este proceso cuando la app deja de existir: si se cierra de golpe, no queda un motor suelto ocupando el puerto."""
+    if sys.platform == "win32":
+        import ctypes
+
+        k = ctypes.WinDLL("kernel32", use_last_error=True)
+        k.OpenProcess.restype = ctypes.c_void_p
+        k.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+        h = k.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE
+        if not h:
+            return
+        k.WaitForSingleObject(h, 0xFFFFFFFF)
+    else:
+        while True:
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                break
+            except PermissionError:
+                return
+            time.sleep(2)
+    os._exit(0)
+
+
 def main() -> int:
     multiprocessing.freeze_support()
+    padre = os.environ.get("IUSGRAPH_PADRE", "")
+    if padre.isdigit() and int(padre) > 1:
+        threading.Thread(target=_vigilar_app, args=(int(padre),), daemon=True).start()
 
     # Forzar UTF-8 en stdout/stderr en Windows para evitar errores de consola
     for stream in (sys.stdout, sys.stderr):
