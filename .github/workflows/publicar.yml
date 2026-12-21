@@ -3,6 +3,9 @@ name: Publicar imagen y paquete
 on:
   workflow_dispatch:
   push:
+    # En las ramas de versión solo construye y prueba; publica únicamente con la etiqueta
+    branches:
+      - "release/**"
     tags:
       - "v*"
 
