@@ -157,6 +157,7 @@ npm run tauri build  # instaladores nativos
 - **Conectores a bases que ya existen:** BOE con todo su historial, Senado de Colombia, LeyChile, Akoma Ntoso, CSV, SQL y Hugging Face. `iusgraph actualizar` trae los cambios y conserva las versiones anteriores.
 - **App para Linux** (`.deb` y AppImage), además de Windows y macOS.
 - **Más fácil con tu IA:** basta con preguntar; las mismas dos herramientas y ningún permiso nuevo. La app copia la dirección y abre Claude o ChatGPT.
+- **Entiende preguntas comunes:** «crowdfunding» encuentra «financiamiento participativo», y se cita el TUO vigente en lugar de la norma que ordena.
 - **Resoluciones y sentencias** en el buscador y junto a cada norma y artículo que interpretan.
 
 ### v0.10.0 — Para cualquiera

@@ -153,6 +153,7 @@ npm run tauri build  # native installers
 - **Connectors to existing databases:** Spain's BOE with full history, Colombia's Senate, LeyChile, Akoma Ntoso, CSV, SQL and Hugging Face. `iusgraph actualizar` brings in changes and keeps earlier versions.
 - **Linux app** (`.deb` and AppImage), alongside Windows and macOS.
 - **Easier with your AI:** just ask; the same two tools and no new permissions. The app copies the address and opens Claude or ChatGPT.
+- **Understands everyday questions:** "crowdfunding" finds "financiamiento participativo", and the consolidated text in force is cited instead of the law it consolidates.
 - **Rulings** in the search box and next to every statute and article they interpret.
 
 ### v0.10.0 — For anyone

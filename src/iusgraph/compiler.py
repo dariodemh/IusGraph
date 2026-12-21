@@ -460,7 +460,7 @@ def poblar_db(db_path: Path, tablas: dict[str, list[dict[str, Any]]]) -> dict[st
             w["id"], w.get("slug"), w.get("titulo"), w.get("estado"), w.get("estado_calculado"), w.get("fecha_corte"), str(w.get("generado_en") or ""),
             w.get("nivel_confianza"), _j(_as_list(w.get("jurisdicciones"))), _j(_as_list(w.get("materias"))), _j(_as_list(w.get("alias_consulta"))),
             w.get("contenido_md"), _payload(w)))
-        cur.execute("INSERT INTO wiki_fts VALUES (?,?,?,?)", (w["id"], w.get("titulo") or "", " ".join(_as_list(w.get("alias_consulta")) or []), w.get("contenido_md") or ""))
+        cur.execute("INSERT INTO wiki_fts VALUES (?,?,?,?)", (w["id"], w.get("titulo") or "", " ".join([*(_as_list(w.get("alias_consulta")) or []), str(w.get("pregunta") or "")]).strip(), w.get("contenido_md") or ""))
     from .observaciones import INSERT_OBS, fila_observacion
 
     for o in T["observaciones"]:

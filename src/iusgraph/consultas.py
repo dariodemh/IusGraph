@@ -464,28 +464,14 @@ def consultar_concepto(
     """Respuesta de SOLO LECTURA a una consulta jurídica. Nunca escribe. Ofrece (no ejecuta) convertirla en wiki."""
     fecha = fecha or date.today().isoformat()
     conn = _conn(db_path)
-    q = _fts(pregunta)
-    articulos: list[dict[str, Any]] = []
-    if q:
-        for (aid,) in conn.execute("SELECT id FROM articulos_fts WHERE articulos_fts MATCH ? ORDER BY rank LIMIT 60", (q,)).fetchall():
-            a = _art(conn, aid)
-            if a is None or (jurisdicciones and a.get("jurisdiccion") not in jurisdicciones):
-                continue
-            if not is_active_at_date(a.get("vigente_desde"), a.get("vigente_hasta"), fecha) or str(a.get("estado", "")).upper() in {"SUSTITUIDO", "DEROGADO", "INCONSTITUCIONAL"}:
-                continue
-            articulos.append(a)
-            if len(articulos) >= max_articulos:
-                break
-    wiki_existente = []
-    try:
-        if q:
-            for r in conn.execute("SELECT w.id, w.titulo, w.estado_calculado FROM wiki_fts f JOIN wiki w ON w.id = f.id WHERE wiki_fts MATCH ? LIMIT 3", (q,)).fetchall():
-                wiki_existente.append(dict(r))
-    except sqlite3.OperationalError:
-        pass
+    from .busqueda import buscar_articulos, conceptos
+
+    articulos, wikis = buscar_articulos(conn, pregunta, jurisdicciones, fecha, max_articulos)
+    wiki_existente = [dict(r) for w in wikis for r in conn.execute("SELECT id, titulo, estado_calculado FROM wiki WHERE id = ?", (w,))]
+    q = " OR ".join(conceptos(pregunta))
     jur_fts = []
     if q:
-        for (jid,) in conn.execute("SELECT id FROM jurisprudencia_fts WHERE jurisprudencia_fts MATCH ? LIMIT 5", (q,)).fetchall():
+        for (jid,) in conn.execute("SELECT id FROM jurisprudencia_fts WHERE jurisprudencia_fts MATCH ? ORDER BY rank LIMIT 5", (q,)).fetchall():
             r = conn.execute("SELECT payload_json FROM jurisprudencia WHERE id = ?", (jid,)).fetchone()
             if r:
                 j = json.loads(r[0])
