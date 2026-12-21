@@ -367,6 +367,17 @@ def sugerencia_spij(norma_id: str, id_spij: str | None = None) -> dict[str, Any]
                     "args": {"pais": "cl", "tipo": tipo_cl, "numero": num_cl},
                     "luego": "obtener_norma_externa(pais='cl', id_norma=<id_norma>)",
                     "nota": "BCN LeyChile; requiere la API-KEY personal del usuario (Ajustes de la app, o parámetro bcn_api_key). Sin ella, pide el texto oficial al usuario y envíalo con articulo_preparar."}
+        from .fuentes_vivo import paises_en_vivo
+
+        if pais in paises_en_vivo():  # otro país cuya ficha declara una fuente oficial en línea
+            from .jurisdicciones import obtener
+
+            seg, _, resto = norma_id.partition("/")[2].partition("/")
+            j = obtener(pais)
+            args = {"pais": pais, "tipo": j.nombres_tipo.get(j.segmentos.get(seg, ""), None) if j else None,
+                    "numero": re.sub(r"^(\d+)-(\d{4})$", r"\1/\2", resto)}
+            return {"servidor": "IusGraph MCP", "tool": "buscar_norma_externa", "args": args,
+                    "luego": f"obtener_norma_externa(pais='{pais}', id_norma=<id_norma>)"}
         return {"servidor": "fuente oficial", "nota": "Conector aún no integrado: trae el texto oficial y envíalo con articulo_preparar."}
     if id_spij:
         return {"servidor": "SPIJ MCP", "tool": "obtener_documento", "args": {"id": id_spij}}

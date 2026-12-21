@@ -190,6 +190,11 @@ def test_titulo_del_senado_sale_del_texto_y_no_de_la_pestana():
 def test_por_mcp_solo_se_exponen_fuentes_oficiales():
     assert {c["nombre"] for c in disponibles()} >= {"boe_es", "bcn_cl", "senado_co", "akoma_ntoso", "tabla", "huggingface"}
     assert conector_oficial("es").nombre == "boe_es" and conector_oficial("pe") is None
+    from iusgraph.consultas import sugerencia_spij
+
+    s = sugerencia_spij("es/ley/39-2015")
+    assert s["tool"] == "buscar_norma_externa" and s["args"] == {"pais": "es", "tipo": "Ley", "numero": "39/2015"}
+    assert "aún no integrado" in sugerencia_spij("mx/ley/1-2000")["nota"]
     assert not conector("akoma_ntoso").oficial and not conector("tabla").oficial
 
 
