@@ -110,6 +110,14 @@ def _fecha_actualizacion(html: str) -> str | None:
 
 def _titulo(html: str) -> str | None:
     import html as _h
+    # El Senado usa el mismo <title> para todas las leyes: el nombre real va centrado al inicio del texto
+    centrados = [re.sub(r"\s+", " ", _h.unescape(re.sub(r"<[^>]+>", " ", p))).strip()
+                 for p in re.findall(r"<p[^>]*class=\"centrado\"[^>]*>(.*?)</p>", html, re.IGNORECASE | re.DOTALL)[:12]]
+    for i, c in enumerate(centrados):
+        if re.match(r"(LEY|DECRETO|ACTO LEGISLATIVO)\b.*\d+ DE \d{4}$", c, re.IGNORECASE):
+            objeto = next((x for x in centrados[i + 1:] if re.match(r"Por (medio d?el? |medio de )?(la|el|lo) cual\b", x, re.IGNORECASE)), "")
+            nombre = c.capitalize()
+            return f"{nombre}, {objeto[0].lower()}{objeto[1:].rstrip('.')}" if objeto else nombre
     m = re.search(r"<title>(.*?)</title>", html, re.IGNORECASE | re.DOTALL)
     return re.sub(r"\s+", " ", _h.unescape(m.group(1))).strip() if m else None
 

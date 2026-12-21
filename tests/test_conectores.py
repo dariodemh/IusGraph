@@ -178,6 +178,15 @@ def test_exportar_akoma_ntoso_ida_y_vuelta(mx: Path):
         akoma.exportar(mx / "dist/iusgraph.db", "bo/ley/999")
 
 
+def test_titulo_del_senado_sale_del_texto_y_no_de_la_pestana():
+    from iusgraph.fuentes_vivo import _titulo
+
+    pag = ('<title>Leyes desde 1992 [LEY_1480_2011]</title><p class="centrado"><SPAN><span class="b">LEY 1480 DE 2011</span></SPAN></p>'
+           '<p class="centrado">(octubre 12)</p><p class="centrado">Por medio de la cual se expide el Estatuto del Consumidor.</p>')
+    assert _titulo(pag) == "Ley 1480 de 2011, por medio de la cual se expide el Estatuto del Consumidor"
+    assert _titulo("<title>Otra  página</title>") == "Otra página"
+
+
 def test_por_mcp_solo_se_exponen_fuentes_oficiales():
     assert {c["nombre"] for c in disponibles()} >= {"boe_es", "bcn_cl", "senado_co", "akoma_ntoso", "tabla", "huggingface"}
     assert conector_oficial("es").nombre == "boe_es" and conector_oficial("pe") is None

@@ -256,6 +256,7 @@ def build_index_snapshot(db_path: Path) -> dict[str, Any]:
     conn.row_factory = sqlite3.Row
     meta, materias, normas, aristas, antinomias, wikis = _query_normas_base(conn)
     total_arts = int(conn.execute("SELECT COUNT(*) FROM articulos").fetchone()[0])
+    total_aristas = int(conn.execute("SELECT COUNT(*) FROM aristas").fetchone()[0])  # el índice no lista las internas de cada norma
     posibles = candidatas(conn)
     jurisprudencia = _query_jurisprudencia(conn)
     conn.close()
@@ -268,7 +269,7 @@ def build_index_snapshot(db_path: Path) -> dict[str, Any]:
             "materias": len(materias),
             "normas": len(normas),
             "articulos": total_arts,
-            "aristas": len(aristas),
+            "aristas": total_aristas,
             "antinomias": len(antinomias),
             "wikis": len(wikis),
             "jurisprudencia": len(jurisprudencia),
@@ -1527,7 +1528,7 @@ const FUERZA={precedente_observancia_obligatoria:'Precedente de observancia obli
 const CONT={texto_identico:'El artículo dice hoy lo mismo.',cambio_menor:'El artículo tuvo después un cambio menor.',cambio_sustancial:'El artículo cambió bastante después: verifica si el criterio todavía sirve.',derogado:'El artículo ya no está vigente.',version_interpretada_no_ingestada:'Interpretó una versión anterior del artículo que no está cargada: compara con el texto actual.'};
 // El tema va entre paréntesis en el título; si ahí solo hay una fecha, se usa lo que decidió
 const tituloJur=j=>{const m=String(j.titulo||'').match(/\((.+)\)\s*$/);if(m&&!/^\d{1,2} de \w+ de \d{4}$/.test(m[1]))return m[1];
-  const r=String(j.ratio||'').replace(/\s+/g,' ').split(/(?<=[a-záéíóú]{3})\. /)[0];return r?(r.length>110?r.slice(0,r.lastIndexOf(' ',109))+'…':r):(j.titulo||j.id)};
+  const r=String(j.ratio||'').replace(/\s+/g,' ').split(/(?<=[a-záéíóú]{3})(?<!\b(?:arts?|incs?|n[uú]ms?|exp|res|párr|lit|disp))\. /i)[0];return r?(r.length>110?r.slice(0,r.lastIndexOf(' ',109))+'…':r):(j.titulo||j.id)};
 const numJur=j=>j.resolucion?'Res. '+j.resolucion:(j.expediente?'Exp. '+j.expediente:'');
 const textoJur=j=>[j.titulo,j.organo,j.expediente,j.resolucion,j.ratio,(j.materias||[]).map(m=>MAT.get(m)).join(' '),(j.normas||[]).map(nm).join(' ')].join(' ');
 const fallosFiltrados=()=>D.jur.filter(j=>(S.j==='todas'||j.id.split('/')[0]===S.j)&&(!S.date||!j.fecha||j.fecha<=S.date)&&(!S.q||nz(textoJur(j)).includes(S.q)));

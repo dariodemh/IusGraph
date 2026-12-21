@@ -7,11 +7,12 @@
 | I want to… | Use |
 |---|---|
 | Search or read without installing anything | **[iusgraph.dariomorales.com](https://iusgraph.dariomorales.com)** |
-| Have it on my computer, offline too | **[Windows and macOS app](https://github.com/dariodemh/IusGraph/releases/latest)** |
+| Have it on my computer, offline too | **[Windows, macOS and Linux app](https://github.com/dariodemh/IusGraph/releases/latest)** |
 | Ask from Claude or ChatGPT | Add `https://mcp.iusgraph.dariomorales.com/mcp` as a connector |
+| Build one with my country's statutes | [Step-by-step guide](docs/MONTAR_EL_TUYO.md) (in Spanish), no code |
 | Work with the data | [Hugging Face dataset](https://huggingface.co/datasets/dariodemh/iusgraph), no account or token |
 
-**Missing a statute or found an error?** Tell your AI with IusGraph connected: it prepares the proposal and opens the Pull Request by itself. A person reviews it before it is published.
+**Missing a statute or found an error?** Tell your AI with IusGraph connected: it prepares the proposal and sends it for review. A person checks it before it is published.
 
 IusGraph helps you find your way to the official source; it does not replace a lawyer.
 
@@ -50,7 +51,7 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 
 ### Option 4 — Web viewer or desktop app (no terminal required)
 - **Web (zero install):** [iusgraph.dariomorales.com](https://iusgraph.dariomorales.com)
-- **Desktop (Windows `.exe`/`.msi` & macOS `.dmg`):** download the latest installer from [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest). It updates itself.
+- **Desktop (Windows `.exe`/`.msi`, macOS `.dmg`, Linux `.deb`/`.AppImage`):** download the latest installer from [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest). It updates itself.
 
 ## Included Corpus
 
@@ -65,6 +66,17 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 | MILA | 2 | Supervisors' and exchanges' agreements |
 
 **Where everything lives.** GitHub hosts the engine, desktop app, MCP deployment setup, and the **curated core** (`vault/`). The **full corpus** —consolidated text article by article, across all versions— lives on Hugging Face (`datasets/dariodemh/iusgraph`: Parquet, `iusgraph.db`, and Markdown in `vault/`), regenerated via `scripts/build_full_hf_corpus.py`.
+
+## Build your own
+
+```bash
+pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.0.0"
+iusgraph init my-statutes --pais es && cd my-statutes
+iusgraph importar boe_es -o numero=39/2015 -o tipo=Ley
+iusgraph servir      # viewer at http://localhost:8000 and MCP at http://localhost:8000/mcp
+```
+
+The interface and the automatic cross-reference reader are Spanish-only; statutes can be in any language. Guides, in Spanish: [full setup, Docker included](docs/MONTAR_EL_TUYO.md) · [add a country](docs/PAISES.md) · [connect an existing database](docs/CONECTORES.md)
 
 ## Quickstart (Developers)
 
@@ -123,7 +135,7 @@ The previous 35 tools remain available with `IUSGRAPH_MCP_LEGACY_TOOLS=1`.
 
 The `desktop/` directory contains the Rust + Tauri v2 app (installers in [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest)):
 - **Search, Wiki and Map**, same as the web.
-- **Connect my AI:** the connector address ready to copy, with steps for Claude, ChatGPT and Claude Code.
+- **Connect my AI:** one button copies the address and opens Claude or ChatGPT, with the steps next to it.
 - **Settings:** offline use, SPIJ account and LeyChile key. Local services, ports, paths and logs live under **Advanced**.
 
 ```bash
@@ -134,6 +146,14 @@ npm run tauri build  # native installers
 ```
 
 ## Changelog Highlights
+
+### v1.0.0 — For any country
+- **Your own IusGraph, no code:** `iusgraph init`, `importar` and `servir` take you from an empty folder to a site with search, a map and a connection for your AI. Also as a single Docker image.
+- **Countries as files:** hierarchy, citation style and colours live in a YAML file. Peru, Colombia, Chile, Mexico and Spain are included.
+- **Connectors to existing databases:** Spain's BOE with full history, Colombia's Senate, LeyChile, Akoma Ntoso, CSV, SQL and Hugging Face. `iusgraph actualizar` brings in changes and keeps earlier versions.
+- **Linux app** (`.deb` and AppImage), alongside Windows and macOS.
+- **Easier with your AI:** just ask; the same two tools and no new permissions. The app copies the address and opens Claude or ChatGPT.
+- **Rulings** in the search box and next to every statute and article they interpret.
 
 ### v0.10.0 — For anyone
 - **New home:** start with a question, not a graph. It searches wikis, conflicts, statutes and the titles of every article in force.

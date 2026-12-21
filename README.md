@@ -7,13 +7,14 @@
 | Quiero… | Uso |
 |---|---|
 | Buscar o leer sin instalar nada | **[iusgraph.dariomorales.com](https://iusgraph.dariomorales.com)** |
-| Tenerlo en mi computadora, también sin internet | **[App para Windows y macOS](https://github.com/dariodemh/IusGraph/releases/latest)** |
+| Tenerlo en mi computadora, también sin internet | **[App para Windows, macOS y Linux](https://github.com/dariodemh/IusGraph/releases/latest)** |
 | Preguntarle desde Claude o ChatGPT | Añade `https://mcp.iusgraph.dariomorales.com/mcp` como conector |
+| Montar uno con las normas de mi país | [Guía paso a paso](docs/MONTAR_EL_TUYO.md), sin programar |
 | Trabajar con los datos | [Dataset en Hugging Face](https://huggingface.co/datasets/dariodemh/iusgraph), sin cuenta ni token |
 
 **Prueba a preguntar:** *¿Un banco puede cambiarme la tasa de interés sin avisar?* · *¿Qué debe tener un pagaré para ser válido?* · *¿Quién puede abrir una plataforma de crowdfunding?*
 
-**¿Falta una norma o hay un error?** Díselo a tu IA con IusGraph conectado: prepara la propuesta y abre el Pull Request sola. Una persona la revisa antes de publicarla.
+**¿Falta una norma o hay un error?** Díselo a tu IA con IusGraph conectado: prepara la propuesta y la envía a revisión. Una persona la mira antes de publicarla.
 
 IusGraph orienta y lleva a la fuente oficial; no reemplaza a un abogado.
 
@@ -52,7 +53,7 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 
 ### Opción 4 — Visor web o app de escritorio (sin consola)
 - **Web (cero instalación):** [iusgraph.dariomorales.com](https://iusgraph.dariomorales.com)
-- **Escritorio (Windows `.exe`/`.msi` y macOS `.dmg`):** descarga el último instalador desde [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest). Se actualiza sola.
+- **Escritorio (Windows `.exe`/`.msi`, macOS `.dmg`, Linux `.deb`/`.AppImage`):** descarga el último instalador desde [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest). Se actualiza sola.
 
 ## Corpus incluido
 
@@ -69,6 +70,17 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 Los temas con más normas son financiero y bancario (67), mercado de valores (30), fintech (25), administrativo (24) y libre competencia (15). La lista completa está en la pestaña **Mapa** del visor.
 
 **Dónde vive cada cosa.** GitHub guarda el motor, la app de escritorio, el despliegue MCP y el **núcleo curado** (`vault/`). El **corpus completo** —texto consolidado artículo por artículo, con todas sus versiones— vive en Hugging Face (`datasets/dariodemh/iusgraph`: Parquet, `iusgraph.db` y el Markdown en `vault/`), y se regenera con `scripts/build_full_hf_corpus.py`.
+
+## Monta el tuyo
+
+```bash
+pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.0.0"
+iusgraph init mis-normas --pais es && cd mis-normas
+iusgraph importar boe_es -o numero=39/2015 -o tipo=Ley
+iusgraph servir      # visor en http://localhost:8000 y MCP en http://localhost:8000/mcp
+```
+
+[Guía completa, también con Docker](docs/MONTAR_EL_TUYO.md) · [Agregar un país](docs/PAISES.md) · [Conectar una base existente](docs/CONECTORES.md)
 
 ## Inicio rápido (desarrolladores)
 
@@ -127,7 +139,7 @@ Las 35 herramientas anteriores siguen disponibles con `IUSGRAPH_MCP_LEGACY_TOOLS
 
 El directorio `desktop/` contiene la app en Rust + Tauri v2 (instaladores en [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest)):
 - **Buscar, Wiki y Mapa**, igual que en la web.
-- **Conectar mi IA:** la dirección del conector lista para copiar, con los pasos para Claude, ChatGPT y Claude Code.
+- **Conectar mi IA:** un botón copia la dirección y abre Claude o ChatGPT, con los pasos al lado.
 - **Ajustes:** uso sin internet, cuenta del SPIJ y clave de LeyChile. Los servicios locales, puertos, rutas y registros están en **Avanzado**.
 
 ```bash
@@ -138,6 +150,14 @@ npm run tauri build  # instaladores nativos
 ```
 
 ## Historial de novedades
+
+### v1.0.0 — Para cualquier país
+- **Tu propio IusGraph sin programar:** `iusgraph init`, `importar` y `servir` llevan de una carpeta vacía a un sitio con buscador, mapa y conexión para tu IA. También en una sola imagen de Docker.
+- **Países como archivos:** jerarquía, forma de citar y colores van en una ficha YAML. Vienen Perú, Colombia, Chile, México y España.
+- **Conectores a bases que ya existen:** BOE con todo su historial, Senado de Colombia, LeyChile, Akoma Ntoso, CSV, SQL y Hugging Face. `iusgraph actualizar` trae los cambios y conserva las versiones anteriores.
+- **App para Linux** (`.deb` y AppImage), además de Windows y macOS.
+- **Más fácil con tu IA:** basta con preguntar; las mismas dos herramientas y ningún permiso nuevo. La app copia la dirección y abre Claude o ChatGPT.
+- **Resoluciones y sentencias** en el buscador y junto a cada norma y artículo que interpretan.
 
 ### v0.10.0 — Para cualquiera
 - **Portada nueva:** se empieza con una pregunta, no con un grafo. Busca a la vez en wikis, conflictos, normas y títulos de todos los artículos vigentes.
