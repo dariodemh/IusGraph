@@ -2,11 +2,22 @@
 
 [Español](README.md) | **English**
 
-Bitemporal **multi-jurisdiction** legal knowledge graph (Peru, Colombia, Chile, Andean Community, and the MILA regional framework) with three interfaces backed by a single source of truth:
+**What does the law say?** IusGraph gathers statutes from Peru, Colombia, Chile, the Andean Community and MILA, explains them and connects them: what each article says today, what it said before, where it comes from and which other rule it clashes with. Always with the literal text and its source. The content is in Spanish.
 
-1. **Markdown Vault (`vault/`):** human-auditable files with YAML frontmatter (statutes, versioned articles, complementary provisions, legal domains, domestic and comparative edges, antinomies, case law, and bills).
-2. **Public Dataset on Hugging Face Hub ([`dariodemh/iusgraph`](https://huggingface.co/datasets/dariodemh/iusgraph)):** full corpus in Apache Parquet, versioned Markdown vault, and a precompiled SQLite FTS5 database (`iusgraph.db`: **47 statutes**, **6,878 article versions**, **3,195 edges**, and **22 legal domains**), accessible **with no account or token required**.
-3. **Web Viewer + Desktop App (Tauri v2) + MCP Server (local, HTTPS relay, and Docker):** explore the graph at [iusgraph.dariomorales.com](https://iusgraph.dariomorales.com), run the desktop app (Windows/macOS), or connect your AI agent via MCP to query the legal system and submit proposals in `proposals/`.
+| I want to… | Use |
+|---|---|
+| Search or read without installing anything | **[iusgraph.dariomorales.com](https://iusgraph.dariomorales.com)** |
+| Have it on my computer, offline too | **[Windows and macOS app](https://github.com/dariodemh/IusGraph/releases/latest)** |
+| Ask from Claude or ChatGPT | Add `https://mcp.iusgraph.dariomorales.com/mcp` as a connector |
+| Work with the data | [Hugging Face dataset](https://huggingface.co/datasets/dariodemh/iusgraph), no account or token |
+
+**Missing a statute or found an error?** Tell your AI with IusGraph connected: it prepares the proposal and opens the Pull Request by itself. A person reviews it before it is published.
+
+IusGraph helps you find your way to the official source; it does not replace a lawyer.
+
+### How it is built
+
+A single source of truth, the human-auditable **Markdown vault (`vault/`)**, compiles to Parquet and SQLite FTS5 (`iusgraph.db`: **134 statutes**, **14,511 article versions**, **8,592 edges** and **34 legal domains**). The web viewer, the desktop app (Tauri v2) and the MCP server all come from it.
 
 ## Licenses
 
@@ -39,22 +50,19 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 
 ### Option 4 — Web viewer or desktop app (no terminal required)
 - **Web (zero install):** [iusgraph.dariomorales.com](https://iusgraph.dariomorales.com)
-- **Desktop — Tauri v2 (Windows `.exe`/`.msi` & macOS `.dmg`):** download the latest installer from [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest). Includes system tray, local service manager (**Viewer & DB**, **IusGraph MCP** with HTTPS Relay, and optional **SPIJ MCP**), live logs, and one-click `iusgraph.db` sync from Hugging Face.
+- **Desktop (Windows `.exe`/`.msi` & macOS `.dmg`):** download the latest installer from [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest). It updates itself.
 
 ## Included Corpus
 
-The consolidated corpus currently covers **47 statutes**, **6,878 article versions** (including independently segmented complementary provisions), **3,195 traceable edges**, and **22 legal domains** across 5 jurisdictions:
+**134 statutes**, **14,511 article versions** (with complementary provisions segmented), **8,592 traceable edges**, **34 legal domains**, **18 rulings**, **5 antinomies** and **6 wiki pages**.
 
-- **Peru — 33 statutes (audited against SPIJ):**
-  - *Constitutional & Administrative:* 1993 Political Constitution (`H682678`), General Administrative Procedure Act Law 27444 (`H805476`) + TUO DS 006-2026-JUS (`H1437910`) + historical TUO DS 004-2019-JUS (`H1226958`).
-  - *Civil, Corporate & Data Protection:* Civil Code DL 295 (`H682684`), General Corporations Act Law 26887 (`H777285`), Personal Data Protection Act Law 29733 (`H1034642`) + Regulation DS 016-2024-JUS (`H1390746`).
-  - *Capital Markets, Banking & Consumer Protection:* Securities Market Act DL 861 (`H772545`) + TUO DS 020-2023-EF (`H1340226`), Banking Act Law 26702 (`H773064`), MILA Regulation Res. CONASEV 107-2010 (`H1018854`), Consumer Protection Code Law 29571 (`H682697`), Financial Consumer Act Law 28587 (`H896572`), Complaints Book Regulation DS 011-2011-PCM, and Market Conduct Management Regulation Res. SBS 3274-2017.
-  - *Competition & Intellectual Property:* INDECOPI Organization & Functions Act DL 1033, Anticompetitive Conduct Act DL 1034 (`H967427`) with both TUOs (DS 030-2019-PCM repealed and DS 111-2024-PCM in force), Merger Control Act Law 31112 + Regulation DS 039-2021-PCM, Unfair Competition Act DL 1044 (`H967537`), Industrial Property DL 1075 (`H967717`), Delegating Act Law 29157 (`H955917`), and Copyright Act DL 822.
-  - *AML/CFT & Corporate Compliance:* UIF-Peru Act Law 27693, UIF Regulation Res. SBS 789-2018 (`H1201862`), Money Laundering Act DL 1106, and Corporate Administrative Liability Act Law 30424 + Regulation DS 002-2019-JUS.
-- **Colombia — 8 statutes (SUIN-Juriscol / Secretaría del Senado):** 1991 Constitution, Law 964 of 2005 (Securities Market), Decree 2555 of 2010 (Financial Sector), Decree-Law 663 of 1993 (EOSF), Law 1328 of 2009 (Financial Consumer), Decree 4087 of 2010 (MILA), Law 1340 of 2009, and Decree 2153 of 1992 (Competition).
-- **Chile — 2 statutes (CMF / BCN LeyChile):** NCG No. 352 of 2013 (Public Offering of Foreign Securities / MILA) and DL 211 (Competition, 2023-08-17 consolidated version).
-- **Andean Community (`can`) — 2 instruments (Official Gazette):** Decision 608 (Competition) and Decision 486 (Common Industrial Property Regime).
-- **MILA — 2 regional instruments:** SMV–SFC–CMF Supervisors Memorandum of Understanding (2010) and MILA Stock Exchanges Agreement (2010).
+| Jurisdiction | Statutes | Source |
+|---|---:|---|
+| Peru | 87 | SPIJ |
+| Colombia | 26 | SUIN-Juriscol / Secretaría del Senado |
+| Chile | 17 | BCN LeyChile / CMF |
+| Andean Community | 2 | Official Gazette |
+| MILA | 2 | Supervisors' and exchanges' agreements |
 
 **Where everything lives.** GitHub hosts the engine, desktop app, MCP deployment setup, and the **curated core** (`vault/`). The **full corpus** —consolidated text article by article, across all versions— lives on Hugging Face (`datasets/dariodemh/iusgraph`: Parquet, `iusgraph.db`, and Markdown in `vault/`), regenerated via `scripts/build_full_hf_corpus.py`.
 
@@ -104,18 +112,19 @@ docker run -p 8080:80 -e PORT=80 iusgraph-mcp
 ```
 
 ### Available MCP Tools
-- **Read-only query tools:** `buscar_por_materia`, `buscar_texto`, `obtener_contexto_articulo`, `trazar_jerarquia`, `fundamento_normativo`, `listar_antinomias`, `analizar_antinomia`, `evaluar_proyecto_ley`, `comparar_jurisdicciones`.
-- **Write tools (v0.3+, mandatory human-in-the-loop review):** `articulo_preparar`, `arista_preparar`, `antinomia_preparar`, `relaciones_preparar`, `wiki_preparar`, `observacion_preparar` → `confirmar_revision`. Legacy `proponer_*` tools remain available as deprecated aliases and also require confirmation. No agent modifies `vault/` without human review.
+There are two, so your client asks for as few permissions as possible:
+
+- **`consultar`** (read-only): plain-language questions, articles, statutes, case law, hierarchy, antinomies, cross-country comparison, wikis and gaps. Answers are brief; `detalle="completo"` and `offset` bring the rest.
+- **`proponer`**: adds or corrects statutes, articles, edges, antinomies, case law and wikis. **It opens the Pull Request in the same call**; `enviar_ahora=False` leaves only a draft. Nothing enters `vault/` until a person approves the PR.
+
+The previous 35 tools remain available with `IUSGRAPH_MCP_LEGACY_TOOLS=1`.
 
 ## Desktop App (Tauri v2)
 
-The `desktop/` directory contains the native Rust + Tauri v2 desktop application (prebuilt installers available in [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest)):
-- **System tray** and control panel to start, stop, and restart background services.
-- **Unified service manager:**
-  - `IusGraph Visor & DB`: local graph and bitemporal statute viewer.
-  - `IusGraph MCP`: local Streamable HTTP MCP server with built-in HTTPS Relay support and automatic public URL detection.
-  - `SPIJ MCP` (optional): local SPIJ connector using your own IP and Downloads folder.
-- **One-click Hugging Face sync:** downloads the latest `iusgraph.db` and reloads the viewer automatically.
+The `desktop/` directory contains the Rust + Tauri v2 app (installers in [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest)):
+- **Search, Wiki and Map**, same as the web.
+- **Connect my AI:** the connector address ready to copy, with steps for Claude, ChatGPT and Claude Code.
+- **Settings:** offline use, SPIJ account and LeyChile key. Local services, ports, paths and logs live under **Advanced**.
 
 ```bash
 cd desktop
@@ -125,6 +134,14 @@ npm run tauri build  # native installers
 ```
 
 ## Changelog Highlights
+
+### v0.10.0 — For anyone
+- **New home:** start with a question, not a graph. It searches wikis, conflicts, statutes and the titles of every article in force.
+- **Readable maps:** they open by topic, wiki, or statute with its neighbours; plain citations stay hidden until you ask.
+- **Faster MCP:** paginated answers 3 to 30 times shorter. `proponer` opens the Pull Request by itself.
+- **Antinomies:** found from any version of the article and by topic. Possible, unreviewed conflicts are shown separately.
+- **Wikis:** they warn when a new statute on the topic appears and list what they do not cite yet.
+- **Desktop:** three tabs, "Connect my AI", and technical settings under "Advanced". Corrected statutes no longer stay stale in the cache.
 
 ### v0.4.0 — Tauri v2 Desktop App, MCP Relay, and Public Docker
 - **Native desktop app (`desktop/`):** Tauri v2 supervisor (replacing the legacy PyInstaller bundle) for Viewer, IusGraph MCP, and SPIJ MCP, with system tray, live logs, persistent config, and Hugging Face sync.
@@ -159,4 +176,4 @@ Full architecture in [docs/ARQUITECTURA_V0.3.md](docs/ARQUITECTURA_V0.3.md); con
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Proposals for new articles, comparative edges, or antinomies can be submitted via Pull Request or through the MCP server's HITL workflow (`*_preparar` → `confirmar_revision`).
+See [CONTRIBUTING.md](CONTRIBUTING.md). Proposals for new articles, comparative edges, or antinomies can be submitted via Pull Request or with the MCP server's `proponer` tool, which opens the Pull Request for you.

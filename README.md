@@ -2,11 +2,24 @@
 
 **Español** | [English](README.en.md)
 
-Grafo de conocimiento jurídico bitemporal **multijurisdicción** (Perú, Colombia, Chile, Comunidad Andina y marco regional MILA) con tres interfaces sobre una sola fuente de verdad:
+**¿Qué dice la ley?** IusGraph reúne normas de Perú, Colombia, Chile, la Comunidad Andina y MILA, las explica y las conecta: qué dice cada artículo hoy, qué decía antes, de dónde nace y con qué otra norma choca. Siempre con el texto literal y su fuente.
 
-1. **Bóveda Markdown (`vault/`):** archivos con YAML frontmatter auditables por humanos (normas, artículos versionados, disposiciones complementarias, materias, aristas domésticas y comparadas, antinomias, jurisprudencia y proyectos de ley).
-2. **Dataset público en Hugging Face Hub ([`dariodemh/iusgraph`](https://huggingface.co/datasets/dariodemh/iusgraph)):** corpus completo en Apache Parquet, bóveda Markdown versionada y base SQLite FTS5 precompilada (`iusgraph.db`: **47 normas**, **6,878 versiones de artículos**, **3,195 aristas** y **22 materias**), accesible **sin necesidad de cuenta ni token**.
-3. **Visor Web + App de Escritorio (Tauri v2) + Servidor MCP (local, relay HTTPS y Docker):** explora el grafo en [iusgraph.dariomorales.com](https://iusgraph.dariomorales.com), usa la app de escritorio (Windows/macOS) o conecta tu agente AI vía MCP para consultar el ordenamiento y proponer cambios en `proposals/`.
+| Quiero… | Uso |
+|---|---|
+| Buscar o leer sin instalar nada | **[iusgraph.dariomorales.com](https://iusgraph.dariomorales.com)** |
+| Tenerlo en mi computadora, también sin internet | **[App para Windows y macOS](https://github.com/dariodemh/IusGraph/releases/latest)** |
+| Preguntarle desde Claude o ChatGPT | Añade `https://mcp.iusgraph.dariomorales.com/mcp` como conector |
+| Trabajar con los datos | [Dataset en Hugging Face](https://huggingface.co/datasets/dariodemh/iusgraph), sin cuenta ni token |
+
+**Prueba a preguntar:** *¿Un banco puede cambiarme la tasa de interés sin avisar?* · *¿Qué debe tener un pagaré para ser válido?* · *¿Quién puede abrir una plataforma de crowdfunding?*
+
+**¿Falta una norma o hay un error?** Díselo a tu IA con IusGraph conectado: prepara la propuesta y abre el Pull Request sola. Una persona la revisa antes de publicarla.
+
+IusGraph orienta y lleva a la fuente oficial; no reemplaza a un abogado.
+
+### Cómo está hecho
+
+Una sola fuente de verdad, la **bóveda Markdown (`vault/`)**, auditable por personas, se compila a Parquet y a SQLite FTS5 (`iusgraph.db`: **134 normas**, **14.511 versiones de artículos**, **8.592 aristas** y **34 materias**). De ahí salen el visor web, la app de escritorio (Tauri v2) y el servidor MCP.
 
 ## Licencias
 
@@ -39,22 +52,21 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 
 ### Opción 4 — Visor web o app de escritorio (sin consola)
 - **Web (cero instalación):** [iusgraph.dariomorales.com](https://iusgraph.dariomorales.com)
-- **Escritorio — Tauri v2 (Windows `.exe`/`.msi` y macOS `.dmg`):** descarga el último instalador desde [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest). Incluye bandeja del sistema, panel de servicios locales (**Visor & DB**, **IusGraph MCP** con Relay HTTPS y **SPIJ MCP** opcional), logs en vivo y sincronización en un clic de `iusgraph.db` desde Hugging Face.
+- **Escritorio (Windows `.exe`/`.msi` y macOS `.dmg`):** descarga el último instalador desde [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest). Se actualiza sola.
 
 ## Corpus incluido
 
-Actualmente el corpus consolidado reúne **47 normas**, **6,878 versiones de artículos** (incluyendo disposiciones complementarias segmentadas), **3,195 aristas trazables** y **22 materias** en 5 jurisdicciones:
+**134 normas**, **14.511 versiones de artículos** (con disposiciones complementarias segmentadas), **8.592 aristas trazables**, **34 materias**, **18 resoluciones**, **5 antinomias** y **6 páginas wiki**.
 
-- **Perú — 33 normas (auditado contra SPIJ):**
-  - *Constitucional y Administrativo:* Constitución Política de 1993 (`H682678`), LPAG Ley 27444 (`H805476`) + TUO DS 006-2026-JUS (`H1437910`) + TUO histórico DS 004-2019-JUS (`H1226958`).
-  - *Civil, Societario y Protección de Datos:* Código Civil DL 295 (`H682684`), Ley General de Sociedades Ley 26887 (`H777285`), Ley de Protección de Datos Personales Ley 29733 (`H1034642`) + Reglamento DS 016-2024-JUS (`H1390746`).
-  - *Mercado de Valores, Banca y Consumidor:* LMV DL 861 (`H772545`) + TUO DS 020-2023-EF (`H1340226`), Ley de Bancos Ley 26702 (`H773064`), Reglamento MILA Res. CONASEV 107-2010 (`H1018854`), Código de Protección al Consumidor Ley 29571 (`H682697`), Ley Complementaria del Consumidor Financiero Ley 28587 (`H896572`), Reglamento del Libro de Reclamaciones DS 011-2011-PCM y Reglamento de Gestión de Conducta de Mercado Res. SBS 3274-2017.
-  - *Libre Competencia y Propiedad Intelectual:* Ley de Organización y Funciones del INDECOPI DL 1033, Ley de Represión de Conductas Anticompetitivas DL 1034 (`H967427`) con sus dos TUO (DS 030-2019-PCM derogado y DS 111-2024-PCM vigente), Control Previo de Concentraciones Ley 31112 + Reglamento DS 039-2021-PCM, Ley de Represión de la Competencia Desleal DL 1044 (`H967537`), Propiedad Industrial DL 1075 (`H967717`), Ley autoritativa Ley 29157 (`H955917`) y Ley sobre el Derecho de Autor DL 822.
-  - *PLAFT y Compliance Corporativo:* UIF-Perú Ley 27693, Norma UIF Res. SBS 789-2018 (`H1201862`), Lavado de Activos DL 1106, y Responsabilidad Administrativa de Personas Jurídicas Ley 30424 + Reglamento DS 002-2019-JUS.
-- **Colombia — 8 normas (SUIN-Juriscol / Secretaría del Senado):** Constitución 1991, Ley 964 de 2005 (LMV), Decreto 2555 de 2010 (DUF), Decreto Ley 663 de 1993 (EOSF), Ley 1328 de 2009 (Consumidor Financiero), Decreto 4087 de 2010 (MILA), Ley 1340 de 2009 y Decreto 2153 de 1992 (Libre Competencia).
-- **Chile — 2 normas (CMF / BCN LeyChile):** NCG Nº 352 de 2013 (Oferta Pública de Valores Extranjeros / MILA) y DL 211 (Libre Competencia, versión 17-08-2023).
-- **Comunidad Andina (`can`) — 2 normas (Gaceta Oficial):** Decisión 608 (Libre Competencia) y Decisión 486 (Régimen Común sobre Propiedad Industrial).
-- **MILA — 2 instrumentos:** Memorando de Entendimiento de Supervisores SMV–SFC–CMF (2010) y Acuerdo de Bolsas MILA (2010).
+| Jurisdicción | Normas | Fuente |
+|---|---:|---|
+| Perú | 87 | SPIJ |
+| Colombia | 26 | SUIN-Juriscol / Secretaría del Senado |
+| Chile | 17 | BCN LeyChile / CMF |
+| Comunidad Andina | 2 | Gaceta Oficial |
+| MILA | 2 | Acuerdos de supervisores y bolsas |
+
+Los temas con más normas son financiero y bancario (67), mercado de valores (30), fintech (25), administrativo (24) y libre competencia (15). La lista completa está en la pestaña **Mapa** del visor.
 
 **Dónde vive cada cosa.** GitHub guarda el motor, la app de escritorio, el despliegue MCP y el **núcleo curado** (`vault/`). El **corpus completo** —texto consolidado artículo por artículo, con todas sus versiones— vive en Hugging Face (`datasets/dariodemh/iusgraph`: Parquet, `iusgraph.db` y el Markdown en `vault/`), y se regenera con `scripts/build_full_hf_corpus.py`.
 
@@ -104,18 +116,19 @@ docker run -p 8080:80 -e PORT=80 iusgraph-mcp
 ```
 
 ### Herramientas MCP disponibles
-- **Consulta (solo lectura):** `buscar_por_materia`, `buscar_texto`, `obtener_contexto_articulo`, `trazar_jerarquia`, `fundamento_normativo`, `listar_antinomias`, `analizar_antinomia`, `evaluar_proyecto_ley`, `comparar_jurisdicciones`.
-- **Escritura (v0.3+, con revisión humana obligatoria):** `articulo_preparar`, `arista_preparar`, `antinomia_preparar`, `relaciones_preparar`, `wiki_preparar`, `observacion_preparar` → `confirmar_revision`. Los antiguos `proponer_*` siguen disponibles como alias deprecados y también exigen confirmación. Ningún agente modifica `vault/` sin revisión humana.
+Son dos, para que tu cliente pida los menos permisos posibles:
+
+- **`consultar`** (solo lectura): preguntas en lenguaje común, artículos, normas, jurisprudencia, jerarquía, antinomias, comparación entre países, wikis y vacíos. Responde en breve; `detalle="completo"` y `offset` traen el resto.
+- **`proponer`**: suma o corrige normas, artículos, relaciones, antinomias, jurisprudencia y wikis. **Abre el Pull Request en la misma llamada**; con `enviar_ahora=False` deja solo un borrador. Nada entra a `vault/` sin que una persona apruebe el PR.
+
+Las 35 herramientas anteriores siguen disponibles con `IUSGRAPH_MCP_LEGACY_TOOLS=1`.
 
 ## App de Escritorio (Tauri v2)
 
-El directorio `desktop/` contiene la aplicación nativa de escritorio en Rust + Tauri v2 (disponible precompilada en [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest)):
-- **Bandeja del sistema** y ventana de control para iniciar, detener y reiniciar servicios en segundo plano.
-- **Gestor unificado de servicios:**
-  - `IusGraph Visor & DB`: visor local de grafos y articulado bitemporal.
-  - `IusGraph MCP`: servidor MCP Streamable HTTP con soporte integrado de Relay HTTPS y detección automática de URL pública.
-  - `SPIJ MCP` (opcional): conector local del SPIJ usando tu propia IP y carpeta de descargas.
-- **Sincronización con Hugging Face:** botón dedicado para descargar la última `iusgraph.db` y recargar el visor automáticamente.
+El directorio `desktop/` contiene la app en Rust + Tauri v2 (instaladores en [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest)):
+- **Buscar, Wiki y Mapa**, igual que en la web.
+- **Conectar mi IA:** la dirección del conector lista para copiar, con los pasos para Claude, ChatGPT y Claude Code.
+- **Ajustes:** uso sin internet, cuenta del SPIJ y clave de LeyChile. Los servicios locales, puertos, rutas y registros están en **Avanzado**.
 
 ```bash
 cd desktop
@@ -125,6 +138,14 @@ npm run tauri build  # instaladores nativos
 ```
 
 ## Historial de novedades
+
+### v0.10.0 — Para cualquiera
+- **Portada nueva:** se empieza con una pregunta, no con un grafo. Busca a la vez en wikis, conflictos, normas y títulos de todos los artículos vigentes.
+- **Mapas que se leen:** abren por tema, por wiki o por norma con sus vecinas; las simples citas quedan ocultas hasta que las pides.
+- **MCP más rápido:** respuestas entre 3 y 30 veces más cortas y paginadas. `proponer` abre el Pull Request solo.
+- **Antinomias:** se encuentran desde cualquier versión del artículo y por tema. Los posibles conflictos sin revisar se muestran aparte.
+- **Wikis:** avisan cuando sale una norma nueva del tema y listan lo que todavía no citan.
+- **Desktop:** tres pestañas, «Conectar mi IA» y lo técnico en «Avanzado». Las normas corregidas ya no se quedan viejas en la caché.
 
 ### v0.4.0 — App de escritorio Tauri v2, Relay MCP y Docker público
 - **App de escritorio nativa (`desktop/`):** supervisor Tauri v2 (reemplaza el antiguo empaquetado PyInstaller) para Visor, IusGraph MCP y SPIJ MCP, con bandeja del sistema, logs en tiempo real, configuración persistente y sincronización con Hugging Face.
@@ -159,4 +180,4 @@ Diseño completo en [docs/ARQUITECTURA_V0.3.md](docs/ARQUITECTURA_V0.3.md); guí
 
 ## Contribuir
 
-Ver [CONTRIBUTING.md](CONTRIBUTING.md). Las propuestas de nuevos artículos, aristas comparadas, wikis o antinomias pueden enviarse vía Pull Request o mediante el flujo HITL (`*_preparar` → `confirmar_revisiones`) del servidor MCP. Quienes colaboren desde el MCP pueden incluir opcionalmente su atribución (`atribucion` / `colaborador`: nombre, `@usuario` de GitHub, enlace o rol) para recibir crédito en el PR y en las páginas wiki en las que participen.
+Ver [CONTRIBUTING.md](CONTRIBUTING.md). Las propuestas de nuevos artículos, aristas comparadas, wikis o antinomias pueden enviarse vía Pull Request o con la herramienta `proponer` del servidor MCP, que abre el Pull Request por ti. Quienes colaboren desde el MCP pueden incluir opcionalmente su atribución (`atribucion` / `colaborador`: nombre, `@usuario` de GitHub, enlace o rol) para recibir crédito en el PR y en las páginas wiki en las que participen.

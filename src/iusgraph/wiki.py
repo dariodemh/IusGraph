@@ -622,6 +622,10 @@ def componer_pagina(
 # --------------------------------------------------------------------------------------------------------------
 # Vigencia: alertas `requiere_revision` (se calculan al compilar; no escriben en vault/)
 # --------------------------------------------------------------------------------------------------------------
+# Sugerencias de mejora: la página sigue siendo correcta, solo podría estar más completa
+MOTIVOS_SUGERENCIA = {"norma_sin_citar", "jurisprudencia_sin_citar"}
+
+
 def calcular_alertas(
     wiki: dict[str, Any],
     articulos_por_id: dict[str, dict[str, Any]],
@@ -632,6 +636,7 @@ def calcular_alertas(
     observaciones_publicas: list[dict[str, Any]],
     hashes_registrados: dict[str, str] | None = None,
     hoy: str | None = None,
+    normas: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     hoy = hoy or date.today().isoformat()
     fecha_corte = str(wiki.get("fecha_corte") or str(wiki.get("generado_en", ""))[:10] or hoy)
@@ -639,6 +644,7 @@ def calcular_alertas(
     deps = list(wiki.get("dependencias") or [])
     hashes_registrados = hashes_registrados or {d.get("target_id"): d.get("hash") for d in wiki.get("dependencias_hash", []) if isinstance(d, dict)}
     alertas: list[dict[str, Any]] = []
+    jur_avisada: set[str] = set()
 
     def add(target: str, motivo: str, detalle: str) -> None:
         alertas.append({"wiki_id": wiki["id"], "target_id": target, "motivo": motivo, "detalle": detalle})
@@ -665,15 +671,36 @@ def calcular_alertas(
         if registrado and registrado != hash_contenido(art.get("contenido_md") or ""):
             add(dep, "hash_distinto", "El texto del artículo cambió desde que se escribió la página (corrección o fe de erratas).")
         for j in jur_por_linaje.get(linaje, []):
-            if str(j.get("fecha_resolucion") or "") > generado and j["id"] not in deps:
-                add(dep, "nueva_jurisprudencia", f"{j['id']} ({j.get('fecha_resolucion')}) se vincula a este artículo.")
+            if j["id"] not in deps and j["id"] not in jur_avisada:
+                jur_avisada.add(j["id"])
+                if str(j.get("fecha_resolucion") or "") > generado:
+                    add(dep, "nueva_jurisprudencia", f"{j['id']} ({j.get('fecha_resolucion')}) se vincula a este artículo.")
+                else:
+                    add(j["id"], "jurisprudencia_sin_citar", f"{j.get('organo') or 'Sentencia'} ({j.get('fecha_resolucion') or 's/f'}) interpreta un artículo citado y la página no la menciona.")
             if j.get("estado_doctrina") == "apartada" and j["id"] in deps:
                 add(j["id"], "precedente_apartado", "El precedente citado fue apartado.")
     dep_set = set(deps)
+    linaje_de_dep = {(articulos_por_id.get(d) or {}).get("linaje_id") for d in deps} - {None}
     for ant in antinomias:
-        if {ant.get("norma_a_id"), ant.get("norma_b_id")} & dep_set and ant["id"] not in dep_set:
+        extremos = {ant.get("norma_a_id"), ant.get("norma_b_id")}
+        linajes_ant = {(articulos_por_id.get(e) or {}).get("linaje_id") for e in extremos} - {None}
+        if (extremos & dep_set or linajes_ant & linaje_de_dep) and ant["id"] not in dep_set:
             add(ant["id"], "nueva_antinomia", f"Antinomia no citada en la página: {ant.get('titulo')}.")
     for o in observaciones_publicas:
         if o.get("tipo") == "alerta_vigencia" and o.get("vigente", True) and (o.get("target_id") in dep_set or o.get("target_id") == wiki["id"]):
             add(o["target_id"], "observacion_alerta_vigencia", o.get("contenido_md", "")[:200])
+    # Normas del mismo tema y país que la página no cita: es la única forma de notar lo que FALTA, no solo lo que cambió
+    citadas = {str(d).split("/art/", 1)[0] for d in deps}
+    temas, paises = set(wiki.get("materias") or []), set(wiki.get("jurisdicciones") or [])
+    for n in normas or []:
+        if n["id"] in citadas or not temas & set(n.get("materias") or []) or (paises and str(n["id"]).split("/", 1)[0] not in paises):
+            continue
+        if str(n.get("estado") or "").upper() == "DEROGADO" or n.get("tuo_de") in citadas:
+            continue
+        nombre = n.get("nombre_corto") or n.get("titulo") or n["id"]
+        desde = str(n.get("fecha_publicacion") or n.get("vigente_desde") or "")
+        if desde > generado:
+            add(n["id"], "norma_nueva_en_tema", f"{nombre} se publicó después de escribir la página ({desde}).")
+        else:
+            add(n["id"], "norma_sin_citar", f"{nombre} trata este tema y la página no la menciona.")
     return alertas

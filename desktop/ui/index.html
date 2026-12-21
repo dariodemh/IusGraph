@@ -52,13 +52,8 @@
   nav.tabs button:hover { color: #fff; background: rgba(255,255,255,.07); }
   nav.tabs button.active { color: var(--ink); background: var(--surface); }
 
-  .top-left, .top-right { display: flex; align-items: center; gap: 8px; }
-  .pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 11.5px; font-weight: 600; color: var(--topbar-ink); background: rgba(255,255,255,.06);
-    border: 1px solid rgba(221,219,213,.22); padding: 4px 9px; border-radius: 0; cursor: pointer;
-  }
-  .pill:hover { background: rgba(255,255,255,.14); }
+  .top-left, .top-right { display: flex; align-items: stretch; gap: 8px; }
+  .top-right > .btn-top { align-self: center; }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--off); }
   .dot.running { background: var(--ok); }
   .dot.starting { background: var(--warn); }
@@ -69,10 +64,14 @@
     padding: 5px 10px; font-family: var(--sans); font-size: 11.5px; font-weight: 700; cursor: pointer;
   }
   .btn-top:hover { background: rgba(255,255,255,.12); }
+  .btn-top.aviso { background: var(--err); border-color: var(--err); color: #fff; }
+  nav.tabs.der { margin: 0 -14px 0 6px; }
+  nav.tabs.der button:last-child { border-right: 0; }
+  button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--warn); outline-offset: 2px; }
 
   main { flex: 1 1 auto; position: relative; overflow: hidden; }
   section.view { position: absolute; inset: 0; display: none; }
-  section.view.active { display: flex; flex-direction: column; }
+  section.view.active { display: flex; flex-direction: column; overflow-y: auto; }
 
   /* Viewer iframe */
   #viewer-frame { width: 100%; height: 100%; border: 0; background: var(--bg); }
@@ -84,7 +83,7 @@
 
   /* Services & Settings panels */
   .panel-wrap {
-    flex: 1 1 auto; overflow-y: auto; padding: 22px 26px;
+    flex: 0 0 auto; padding: 22px 26px;
     display: flex; flex-direction: column; gap: 16px; max-width: 1180px; width: 100%; margin: 0 auto;
   }
   .section-head {
@@ -123,8 +122,24 @@
   button.btn.sec:hover { background: var(--bg); }
   button.btn.danger { background: var(--surface); color: var(--err); border-color: var(--err); }
   button.btn.danger:hover { background: var(--err); color: #fff; }
+  .url-box .btn { flex: none; white-space: nowrap; }
   button.btn.sm { padding: 4px 8px; font-size: 11px; border-width: 1px; }
   button.btn:disabled { opacity: .42; cursor: not-allowed; }
+
+  /* Conectar mi IA */
+  .big-url { display: flex; border: 3px solid var(--ink); background: var(--surface); }
+  .big-url span { flex: 1; min-width: 0; padding: 14px 16px; font: 15px var(--code); overflow-wrap: anywhere; }
+  .big-url button { flex: none; border: 0; padding: 0 22px; background: var(--ink); color: var(--surface); font: 800 14px var(--sans); cursor: pointer; }
+  .big-url button:hover { background: var(--topbar); }
+  .pasos { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.6; }
+  .pasos li + li { margin-top: 4px; }
+
+  /* Avanzado */
+  details.avanzado { border: 3px solid var(--ink); background: var(--act); }
+  details.avanzado > summary { padding: 14px 18px; font-weight: 800; font-size: 15px; cursor: pointer; }
+  details.avanzado > summary small { display: block; margin-top: 2px; font-weight: 500; font-size: 12.5px; color: var(--muted); }
+  details.avanzado .dentro { display: flex; flex-direction: column; gap: 14px; padding: 0 18px 18px; }
+  details.avanzado h2 { margin: 10px 0 0; font-size: 15px; font-weight: 800; }
 
   /* Logs */
   .logs-box {
@@ -170,51 +185,64 @@
     <div class="top-left">
       <div class="brand">
         <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><rect x="0" y="1" width="16" height="3"/><rect x="2" y="5" width="12" height="3"/><rect x="4.5" y="9" width="7" height="2.5"/><rect x="7" y="12" width="2" height="4"/></svg>
-        <span>IusGraph Desktop</span>
+        <span>IusGraph</span>
       </div>
       <nav class="tabs">
-        <button data-view="viewer" data-vtab="normas" class="active">Grafo</button>
+        <button data-view="viewer" data-vtab="inicio" class="active">Buscar</button>
         <button data-view="viewer" data-vtab="wiki">Wiki</button>
-        <button data-view="services">Servicios locales</button>
-        <button data-view="settings">Ajustes</button>
+        <button data-view="viewer" data-vtab="grafo">Mapa</button>
       </nav>
     </div>
     <div class="top-right">
-      <div id="top-pills" style="display:flex;gap:6px;"></div>
-      <button class="btn-top" id="btn-update-app" style="display:none;background:#1b8a4c;border-color:#23a35b;color:#fff;" title="Descargar e instalar nueva versión">↑ Actualizar</button>
-      <button class="btn-top" id="btn-mode-pill" title="Modo actual de datos del grafo. Haz clic para gestionar la descarga offline en Ajustes.">Modo: Bajo demanda</button>
+      <button class="btn-top" id="btn-update-app" style="display:none;background:var(--ok);border-color:var(--ok);color:#fff;" title="Descargar e instalar la nueva versión">Actualizar</button>
+      <button class="btn-top aviso" id="btn-aviso-servicio" style="display:none"></button>
+      <button class="btn-top" id="btn-theme">Día / Noche</button>
+      <nav class="tabs der">
+        <button data-view="connect">Conectar mi IA</button>
+        <button data-view="settings">Ajustes</button>
+      </nav>
     </div>
   </header>
 
   <main>
     <section id="view-viewer" class="view active">
       <div id="viewer-loading" class="viewer-loading">
-        <div style="font-weight:800;font-size:15px;">Iniciando visualizador local de IusGraph…</div>
-        <div style="font-size:12.5px;color:var(--muted);" id="viewer-loading-msg">Conectando con 127.0.0.1:8766 (modo bajo demanda por defecto)</div>
+        <div style="font-weight:800;font-size:22px;">Abriendo IusGraph…</div>
+        <div style="font-size:13px;color:var(--muted);" id="viewer-loading-msg">La primera vez puede tardar unos segundos.</div>
         <button class="btn sec" id="btn-reload-viewer">Reintentar</button>
       </div>
       <iframe id="viewer-frame" title="Visualizador IusGraph"></iframe>
     </section>
 
-    <section id="view-services" class="view">
+    <section id="view-connect" class="view">
       <div class="panel-wrap">
         <div class="section-head">
           <div>
-            <h1>Servicios locales en segundo plano</h1>
-            <p>Corren en tu PC sin abrir ventanas de consola. Al cerrar la app quedan activos junto al reloj de Windows.</p>
+            <h1>Conecta IusGraph con tu IA</h1>
+            <p>Copia esta dirección y añádela como conector. Después pregunta con tus palabras: responde citando el artículo vigente.</p>
           </div>
         </div>
-        <div class="cards" id="service-cards"></div>
-        <div class="logs-box">
-          <div class="logs-bar">
-            <div class="logs-tabs" id="log-tabs">
-              <button data-log="viewer" class="active">IusGraph Visor</button>
-              <button data-log="iusgraph_mcp">IusGraph MCP</button>
-              <button data-log="spij_mcp">SPIJ MCP</button>
-            </div>
-            <button class="btn-top" id="btn-clear-logs">Limpiar logs</button>
+        <div class="big-url"><span id="connect-url"></span><button id="btn-copy-url">Copiar</button></div>
+        <p class="hint" id="connect-personal" style="display:none"><b>Esta dirección es solo tuya:</b> usa tu clave de LeyChile. No la compartas.</p>
+        <div class="cards">
+          <div class="card">
+            <div class="card-title">Claude</div>
+            <ol class="pasos"><li>Abre Ajustes y entra a Conectores.</li><li>Elige «Añadir conector personalizado».</li><li>Pega la dirección y guarda.</li></ol>
           </div>
-          <pre id="log-output">Sin registros todavía.</pre>
+          <div class="card">
+            <div class="card-title">ChatGPT</div>
+            <ol class="pasos"><li>Abre Configuración y entra a los conectores o apps.</li><li>Activa el modo de desarrollador en las opciones avanzadas.</li><li>Crea uno nuevo y pega la dirección.</li></ol>
+          </div>
+          <div class="card">
+            <div class="card-title">Claude Code</div>
+            <p class="card-desc">Copia este comando y pégalo en tu terminal.</p>
+            <div class="url-box"><span id="connect-cmd"></span><button class="btn sm" id="btn-copy-cmd">Copiar</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Prueba con esto</div>
+          <ul class="pasos"><li>¿Un banco puede cambiarme la tasa de interés sin avisar?</li><li>¿Qué debe tener un pagaré para ser válido en el Perú?</li><li>Falta una norma en IusGraph: búscala en el SPIJ y proponla.</li></ul>
+          <p class="hint">Cuando tu IA propone una norma o una corrección, IusGraph abre un Pull Request en GitHub para que alguien la revise antes de publicarla.</p>
         </div>
       </div>
     </section>
@@ -223,15 +251,15 @@
       <div class="panel-wrap">
         <div class="section-head">
           <div>
-            <h1>Ajustes de IusGraph Desktop</h1>
-            <p>Las credenciales del SPIJ y rutas locales se guardan únicamente en tu computadora.</p>
+            <h1>Ajustes</h1>
+            <p>Todo se guarda en tu computadora, salvo la clave de LeyChile, que también se registra en el servidor de IusGraph.</p>
           </div>
           <button class="btn" id="btn-save-config">Guardar ajustes</button>
         </div>
 
         <div class="card">
           <div class="card-top">
-            <div class="card-title">Actualizaciones de la aplicación</div>
+            <div class="card-title">Versión</div>
             <span class="badge" id="app-version-badge">v…</span>
           </div>
           <p class="card-desc" id="update-status-msg">IusGraph busca automáticamente nuevas versiones al abrirse.</p>
@@ -243,29 +271,69 @@
 
         <div class="card" id="card-offline-graph">
           <div class="card-top">
-            <div class="card-title">Modo de datos del grafo (Bajo demanda / Offline)</div>
-            <span class="badge" id="graph-mode-badge">Bajo demanda (por defecto)</span>
+            <div class="card-title">Usar sin internet</div>
+            <span class="badge" id="graph-mode-badge">Con internet</span>
           </div>
-          <p class="card-desc">IusGraph Desktop opera <b>siempre bajo demanda por defecto</b>: carga cada norma o página wiki al abrirla sin descargar toda la base de datos. Descargar el grafo completo (<code>iusgraph.db</code>) es opcional y solo hace falta para consultar sin conexión o usar el servidor MCP local (el MCP global funciona sin descargas).</p>
+          <p class="card-desc">Normalmente IusGraph descarga cada norma cuando la abres. Si vas a trabajar sin conexión, descarga todo el contenido una vez.</p>
           <p class="card-desc" id="storage-summary">Consultando almacenamiento local…</p>
-          <label class="check-row"><input type="checkbox" id="cfg-offline-graph" /> Usar el grafo offline descargado en lugar del modo bajo demanda</label>
+          <label class="check-row"><input type="checkbox" id="cfg-offline-graph" /> Usar el contenido descargado</label>
           <div class="card-actions">
-            <button class="btn" id="btn-download-graph">Descargar grafo completo (modo offline)</button>
-            <button class="btn sec" id="btn-clear-cache">Limpiar caché bajo demanda</button>
-            <button class="btn danger" id="btn-remove-offline-db">Eliminar grafo offline y volver a bajo demanda</button>
+            <button class="btn" id="btn-download-graph">Descargar todo</button>
+            <button class="btn sec" id="btn-clear-cache">Borrar copias temporales</button>
+            <button class="btn danger" id="btn-remove-offline-db">Borrar lo descargado</button>
           </div>
-          <p class="hint" id="offline-download-hint">Al descargar el grafo completo se habilitará el modo offline automáticamente y se actualizará en segundo plano solo mientras permanezca activo.</p>
+          <p class="hint" id="offline-download-hint">Mientras esté activo, se actualiza solo cuando tengas conexión.</p>
+        </div>
+
+
+
+
+
+        <div class="card">
+          <div class="card-title">Al cerrar la ventana</div>
+          <label class="check-row"><input type="checkbox" id="cfg-minimize" /> Dejar IusGraph abierto junto al reloj de Windows</label>
         </div>
 
         <div class="card">
-          <div class="card-title">Comportamiento y arranque</div>
-          <label class="check-row"><input type="checkbox" id="cfg-minimize" /> Minimizar a la bandeja del sistema (system tray) al cerrar la ventana</label>
-          <label class="check-row"><input type="checkbox" id="cfg-ig-autostart" /> Iniciar IusGraph MCP local automáticamente al abrir la app (requiere grafo offline descargado)</label>
-          <label class="check-row"><input type="checkbox" id="cfg-spij-autostart" /> Iniciar SPIJ MCP automáticamente al abrir la app</label>
+          <div class="card-title">Cuenta del SPIJ (opcional)</div>
+          <div class="form-grid">
+            <div class="field"><label>Usuario SPIJ</label><input type="text" id="cfg-spij-user" autocomplete="off" /></div>
+            <div class="field"><label>Clave SPIJ</label><input type="password" id="cfg-spij-pass" autocomplete="off" /></div>
+          </div>
+          <p class="hint">Solo hace falta para leer el texto completo de la jurisprudencia peruana.</p>
         </div>
 
         <div class="card">
-          <div class="card-title">Relays y Puertos locales</div>
+          <div class="card-title">Clave de LeyChile (opcional)</div>
+          <div class="form-grid">
+            <div class="field"><label>Clave personal de LeyChile</label><input type="password" id="cfg-bcn-key" autocomplete="off" spellcheck="false" /></div>
+          </div>
+          <p class="hint">Sirve para consultar normas chilenas en vivo. Pídela con tu cuenta en bcn.cl/leychile, en «API KEY para servicios web». Al guardar queda registrada en el servidor de IusGraph y en «Conectar mi IA» aparece tu dirección personal, así no tienes que escribir la clave en el chat.</p>
+        </div>
+
+        <details class="avanzado" id="avanzado">
+          <summary>Avanzado<small>Servicios locales, registros, puertos y rutas. No necesitas tocar nada de esto para usar IusGraph.</small></summary>
+          <div class="dentro">
+            <h2>Servicios en esta computadora</h2>
+            <div class="cards" id="service-cards"></div>
+            <div class="logs-box">
+              <div class="logs-bar">
+                <div class="logs-tabs" id="log-tabs">
+                  <button data-log="viewer" class="active">Visor</button>
+                  <button data-log="iusgraph_mcp">IusGraph MCP</button>
+                  <button data-log="spij_mcp">SPIJ MCP</button>
+                </div>
+                <button class="btn-top" id="btn-clear-logs">Limpiar registros</button>
+              </div>
+              <pre id="log-output">Sin registros todavía.</pre>
+            </div>
+        <div class="card">
+          <div class="card-title">Arranque de servicios</div>
+          <label class="check-row"><input type="checkbox" id="cfg-ig-autostart" /> Iniciar el MCP local de IusGraph al abrir la app (necesita el contenido descargado)</label>
+          <label class="check-row"><input type="checkbox" id="cfg-spij-autostart" /> Iniciar el MCP del SPIJ al abrir la app</label>
+        </div>
+        <div class="card">
+          <div class="card-title">Puertos y relay</div>
           <div class="form-grid">
             <div class="field"><label>Relay SPIJ MCP</label><input type="text" id="cfg-spij-relay-url" /></div>
             <div class="field"><label>Puerto Visor IusGraph</label><input type="number" id="cfg-viewer-port" /></div>
@@ -273,33 +341,18 @@
             <div class="field"><label>Puerto SPIJ MCP</label><input type="number" id="cfg-spij-port" /></div>
           </div>
         </div>
-
-        <div class="card">
-          <div class="card-title">Cuenta SPIJ (opcional — solo para texto completo de jurisprudencia)</div>
-          <div class="form-grid">
-            <div class="field"><label>Usuario SPIJ</label><input type="text" id="cfg-spij-user" autocomplete="off" /></div>
-            <div class="field"><label>Clave SPIJ</label><input type="password" id="cfg-spij-pass" autocomplete="off" /></div>
-            <div class="field"><label>Carpeta local spijmcp</label><input type="text" id="cfg-spij-dir" /></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Fuentes oficiales extranjeras (IusGraph MCP)</div>
-          <div class="form-grid">
-            <div class="field"><label>API-KEY de BCN LeyChile (Chile)</label><input type="password" id="cfg-bcn-key" autocomplete="off" spellcheck="false" /></div>
-          </div>
-          <p class="hint">Necesaria para consultar normas chilenas en vivo. Es personal: solicítala con tu cuenta en bcn.cl/leychile → «API KEY para servicios web». Colombia (Secretaría del Senado) no requiere clave. Al guardar, reinicia IusGraph MCP. La usa el MCP local de esta PC y, al guardar, queda registrada en el servidor global: en Servicios aparece tu URL personal del MCP global. Conecta Claude web, ChatGPT o Gemini con esa URL y Chile funcionará siempre, sin escribir la clave en el chat.</p>
-        </div>
-
         <div class="card">
           <div class="card-title">Rutas del entorno local</div>
           <div class="form-grid">
+            <div class="field"><label>Carpeta local spijmcp</label><input type="text" id="cfg-spij-dir" /></div>
             <div class="field"><label>Workspace IusGraph</label><input type="text" id="cfg-workspace" /></div>
             <div class="field"><label>Base de datos (iusgraph.db)</label><input type="text" id="cfg-db" /></div>
             <div class="field"><label>Ejecutable Python</label><input type="text" id="cfg-python" /></div>
             <div class="field"><label>Ejecutable Node.js</label><input type="text" id="cfg-node" /></div>
           </div>
         </div>
+          </div>
+        </details>
       </div>
     </section>
   </main>
@@ -321,7 +374,7 @@ async function registrarClavePersonal(bcnKey) {
 }
 const invoke = window.__TAURI__?.core?.invoke;
 let currentView = "viewer";
-let currentViewerTab = "normas";
+let currentViewerTab = "inicio"; // inicio | wiki | grafo, igual que en el visor
 let pendingViewerTab = null;
 let activeLogService = "viewer";
 let viewerLoaded = false;
@@ -337,9 +390,8 @@ function toast(msg) {
 
 function postViewerTab(tab) {
   const frame = document.getElementById("viewer-frame");
-  const mode = tab === "wiki" ? "wiki" : "grafo";
   if (viewerLoaded && frame && frame.contentWindow) {
-    try { frame.contentWindow.postMessage({ type: "iusgraph:mode", mode }, "*"); } catch {}
+    try { frame.contentWindow.postMessage({ type: "iusgraph:mode", mode: tab }, "*"); } catch {}
     pendingViewerTab = null;
   } else {
     pendingViewerTab = tab;
@@ -349,11 +401,11 @@ function postViewerTab(tab) {
 window.addEventListener("message", (e) => {
   const msg = e.data;
   if (!msg || typeof msg !== "object") return;
-  if (msg.type === "iusgraph:modeChanged" && (msg.mode === "wiki" || msg.mode === "grafo")) {
-    currentViewerTab = msg.mode === "wiki" ? "wiki" : "normas";
+  if (msg.type === "iusgraph:modeChanged" && ["inicio", "wiki", "grafo"].includes(msg.mode)) {
+    currentViewerTab = msg.mode;
     if (currentView === "viewer") {
       document.querySelectorAll("nav.tabs button").forEach(b => {
-        const isAct = b.dataset.view === "viewer" && (b.dataset.vtab || "normas") === currentViewerTab;
+        const isAct = b.dataset.view === "viewer" && b.dataset.vtab === currentViewerTab;
         b.classList.toggle("active", isAct);
       });
     }
@@ -372,15 +424,37 @@ function switchView(view, vtab) {
   if (vtab) currentViewerTab = vtab;
   document.querySelectorAll("nav.tabs button").forEach(b => {
     const isAct = view === "viewer"
-      ? (b.dataset.view === "viewer" && (b.dataset.vtab || "normas") === currentViewerTab)
+      ? (b.dataset.view === "viewer" && b.dataset.vtab === currentViewerTab)
       : (b.dataset.view === view);
     b.classList.toggle("active", isAct);
   });
   document.querySelectorAll("section.view").forEach(s => s.classList.toggle("active", s.id === "view-" + view));
   if (view === "viewer" && vtab) postViewerTab(vtab);
-  if (view === "services") refreshLogs();
-  if (view === "settings") refreshStorageInfo();
+  if (view === "connect") pintarConexion();
+  if (view === "settings") { refreshStorageInfo(); refreshLogs(); }
 }
+
+function abrirAvanzado() {
+  switchView("settings");
+  const d = document.getElementById("avanzado");
+  d.open = true;
+  d.scrollIntoView({ block: "start" });
+}
+
+function pintarConexion() {
+  const personal = currentConfig && currentConfig.mcp_url_personal;
+  const url = personal || GLOBAL_MCP_URL;
+  document.getElementById("connect-url").textContent = url;
+  document.getElementById("connect-cmd").textContent = `claude mcp add --transport http iusgraph "${url}"`;
+  document.getElementById("connect-personal").style.display = personal ? "" : "none";
+}
+document.getElementById("btn-copy-url").addEventListener("click", () => copyText(document.getElementById("connect-url").textContent, "Dirección copiada"));
+document.getElementById("btn-copy-cmd").addEventListener("click", () => copyText(document.getElementById("connect-cmd").textContent, "Comando copiado"));
+document.getElementById("btn-aviso-servicio").addEventListener("click", abrirAvanzado);
+document.getElementById("btn-theme").addEventListener("click", () => {
+  if (currentView !== "viewer") switchView("viewer");
+  try { document.getElementById("viewer-frame").contentWindow.postMessage({ type: "iusgraph:theme" }, "*"); } catch {}
+});
 
 document.querySelectorAll("nav.tabs button").forEach(btn => {
   btn.addEventListener("click", () => switchView(btn.dataset.view, btn.dataset.vtab));
@@ -417,31 +491,28 @@ async function tryLoadViewer(url) {
   const msg = document.getElementById("viewer-loading-msg");
   try {
     await fetch(url + "/index.json", { mode: "no-cors", cache: "no-store" });
-    frame.src = url.replace(/\/$/, "") + "/?v=" + Date.now();
+    frame.src = url.replace(/\/$/, "") + "/?app=1&v=" + Date.now();
     loading.classList.add("hidden");
     viewerLoaded = true;
     return;
   } catch {}
-  msg.textContent = "Esperando respuesta en " + url + "…";
+  msg.textContent = "Todavía está arrancando. Si no abre en un minuto, pulsa Reintentar.";
 }
+
+const viewerLoadingVisible = () => !document.getElementById("viewer-loading").classList.contains("hidden");
 
 async function refreshServices() {
   if (!invoke) return;
   const list = await invoke("get_services_state");
 
-  // Top bar pills
-  const pills = document.getElementById("top-pills");
-  pills.innerHTML = list.map(s => `
-    <div class="pill" data-jump="${esc(s.id)}" title="${esc(s.name)}: ${statusLabel(s.status)}">
-      <span class="dot ${esc(s.status)}"></span>
-      <span>${esc(s.id === "viewer" ? "Visor" : s.id === "iusgraph_mcp" ? "IusGraph MCP" : "SPIJ MCP")}</span>
-    </div>
-  `).join("");
-  pills.querySelectorAll(".pill").forEach(p => p.addEventListener("click", () => {
-    activeLogService = p.dataset.jump;
-    document.querySelectorAll("#log-tabs button").forEach(b => b.classList.toggle("active", b.dataset.log === activeLogService));
-    switchView("services");
-  }));
+  // Los servicios solo se asoman a la barra cuando uno falla
+  const caidos = list.filter(s => s.status === "error");
+  const aviso = document.getElementById("btn-aviso-servicio");
+  aviso.style.display = caidos.length ? "" : "none";
+  aviso.textContent = caidos.length === 1 ? `${caidos[0].name} falló` : `${caidos.length} servicios fallaron`;
+  if (viewerLoadingVisible() && caidos.some(s => s.id === "viewer")) {
+    document.getElementById("viewer-loading-msg").textContent = "No se pudo abrir. Pulsa Reintentar o revisa Ajustes, Avanzado.";
+  }
 
   // Viewer auto-load
   const viewerSvc = list.find(s => s.id === "viewer");
@@ -453,8 +524,7 @@ async function refreshServices() {
   const cards = document.getElementById("service-cards");
   cards.innerHTML = list.map(s => {
     const isRunning = s.status === "running" || s.status === "starting";
-    const globalUrl = s.id === "iusgraph_mcp" ? ((currentConfig && currentConfig.mcp_url_personal) || GLOBAL_MCP_URL) : "";
-    const urlToCopy = globalUrl || s.public_url || s.local_url;
+    const urlToCopy = s.public_url || s.local_url;
     return `
       <div class="card">
         <div class="card-top">
@@ -469,16 +539,7 @@ async function refreshServices() {
             <button class="btn sec sm" data-copy="${esc(s.local_url)}">Copiar</button>
           </div>
         </div>
-        ${globalUrl ? `
-          <div>
-            <div class="url-label">${currentConfig && currentConfig.mcp_url_personal ? "Tu URL personal del servidor global (Claude web, ChatGPT, Gemini) — da acceso a tu API-KEY de BCN; no la compartas" : "Servidor global (Claude web, ChatGPT, Gemini)"}</div>
-            <div class="url-box">
-              <span>${esc(globalUrl)}</span>
-              <button class="btn sm" data-copy="${esc(globalUrl)}">Copiar URL</button>
-            </div>
-          </div>
-        ` : ""}
-        ${s.public_url && !globalUrl ? `
+        ${s.public_url ? `
           <div>
             <div class="url-label">URL fija permanente (Relay)</div>
             <div class="url-box">
@@ -487,7 +548,7 @@ async function refreshServices() {
             </div>
           </div>
         ` : ""}
-        ${!s.available ? `<div style="font-size:12px;color:var(--warn);">No se detectó la carpeta spijmcp. Configúrala en <b>Ajustes</b>.</div>` : ""}
+        ${!s.available ? `<div style="font-size:12px;color:var(--warn);">No se detectó la carpeta spijmcp. Configúrala en <b>Rutas del entorno local</b>, más abajo.</div>` : ""}
         ${s.last_error ? `<div style="font-size:12px;color:var(--err);">${esc(s.last_error)}</div>` : ""}
         <div class="card-actions">
           ${isRunning
@@ -515,7 +576,7 @@ async function refreshServices() {
           if (id === "viewer") viewerLoaded = false;
           await invoke("restart_service", { serviceId: id });
         }
-        toast("Acción ejecutada: " + id);
+        toast("Listo");
         await refreshServices();
         await refreshLogs();
       } catch (e) {
@@ -595,7 +656,7 @@ document.getElementById("btn-save-config").addEventListener("click", async () =>
   } else if (claveCambio || !cfg.mcp_url_personal) {
     try {
       cfg.mcp_url_personal = await registrarClavePersonal(cfg.bcn_api_key);
-      avisoUrl = " Tu URL personal del MCP global está en Servicios: úsala en Claude web, ChatGPT o Gemini.";
+      avisoUrl = " Tu dirección personal ya está en «Conectar mi IA».";
     } catch (e) {
       cfg.mcp_url_personal = "";
       avisoUrl = " No se pudo registrar la clave en el servidor global (" + e.message + "); se usará la URL general.";
@@ -626,11 +687,6 @@ document.getElementById("btn-reload-viewer").addEventListener("click", () => {
   refreshServices();
 });
 
-document.getElementById("btn-mode-pill")?.addEventListener("click", () => {
-  switchView("settings");
-  document.getElementById("card-offline-graph")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-});
-
 document.getElementById("cfg-offline-graph")?.addEventListener("change", async (e) => {
   if (!invoke || !currentConfig) return;
   const enabled = !!e.target.checked;
@@ -639,7 +695,7 @@ document.getElementById("cfg-offline-graph")?.addEventListener("change", async (
     await invoke("update_config", { cfg: nextCfg });
     currentConfig = nextCfg;
     viewerLoaded = false;
-    toast(enabled ? "Modo offline activado." : "Modo bajo demanda activado.");
+    toast(enabled ? "Ahora usa el contenido descargado." : "Ahora usa internet.");
     await refreshStorageInfo();
     setTimeout(refreshServices, 800);
   } catch (err) {
@@ -655,25 +711,25 @@ document.getElementById("btn-download-graph")?.addEventListener("click", async (
   const prevText = btn ? btn.textContent : "";
   if (btn) {
     btn.disabled = true;
-    btn.textContent = "Descargando grafo completo…";
+    btn.textContent = "Descargando…";
   }
-  if (hint) hint.textContent = "Descargando iusgraph.db completo desde Hugging Face. Esto puede tardar unos segundos…";
-  toast("Descargando grafo completo desde Hugging Face…");
+  if (hint) hint.textContent = "Son unos 100 MB. Puede tardar unos minutos según tu conexión.";
+  toast("Descargando el contenido…");
   try {
     const out = await invoke("sync_hf_db");
     viewerLoaded = false;
     await loadConfigForm();
     await refreshStorageInfo();
-    toast(out || "Grafo offline descargado y activado");
-    if (hint) hint.textContent = "Grafo offline activo. Se mantendrá sincronizado automáticamente mientras el modo offline esté habilitado.";
+    toast(out || "Listo: ya puedes usar IusGraph sin internet");
+    if (hint) hint.textContent = "Mientras esté activo, se actualiza solo cuando tengas conexión.";
     setTimeout(refreshServices, 1200);
   } catch (e) {
-    toast("Error descargando grafo offline: " + e);
-    if (hint) hint.textContent = "Error al descargar el grafo offline: " + e;
+    toast("No se pudo descargar: " + e);
+    if (hint) hint.textContent = "No se pudo descargar: " + e;
   } finally {
     if (btn) {
       btn.disabled = false;
-      if (btn.textContent === "Descargando grafo completo…") btn.textContent = prevText || "Descargar grafo completo (modo offline)";
+      if (btn.textContent === "Descargando…") btn.textContent = prevText || "Descargar todo";
     }
     await refreshStorageInfo();
   }
@@ -690,7 +746,6 @@ async function refreshStorageInfo() {
   if (!invoke) return;
   const el = document.getElementById("storage-summary");
   const badge = document.getElementById("graph-mode-badge");
-  const modePill = document.getElementById("btn-mode-pill");
   const chkOffline = document.getElementById("cfg-offline-graph");
   const btnDownload = document.getElementById("btn-download-graph");
   const btnDb = document.getElementById("btn-remove-offline-db");
@@ -699,10 +754,7 @@ async function refreshStorageInfo() {
     const info = await invoke("get_storage_info");
     const isOffline = info.effective_mode === "offline";
     if (badge) {
-      badge.textContent = isOffline ? "Offline (grafo descargado)" : "Bajo demanda (por defecto)";
-    }
-    if (modePill) {
-      modePill.textContent = isOffline ? "Modo: Offline" : "Modo: Bajo demanda";
+      badge.textContent = isOffline ? "Sin internet" : "Con internet";
     }
     if (chkOffline) {
       chkOffline.disabled = !info.db_exists;
@@ -710,18 +762,18 @@ async function refreshStorageInfo() {
     }
     if (btnDownload && !btnDownload.disabled) {
       btnDownload.textContent = info.db_exists
-        ? "Actualizar grafo offline"
-        : "Descargar grafo completo (modo offline)";
+        ? "Volver a descargar"
+        : "Descargar todo";
     }
     if (el) {
       const modeTxt = isOffline
-        ? `Modo offline activo (${formatBytes(info.db_bytes)})`
+        ? `Usando el contenido descargado (${formatBytes(info.db_bytes)})`
         : (info.db_exists
-          ? `Modo bajo demanda activo (hay una base offline descargada de ${formatBytes(info.db_bytes)}, desactivada)`
-          : "Modo bajo demanda activo (sin grafo offline descargado)");
+          ? `Tienes ${formatBytes(info.db_bytes)} descargados, sin usar`
+          : "Nada descargado todavía");
       const cacheTxt = info.cache_files > 0
-        ? `Caché bajo demanda: ${info.cache_files} archivo(s) (${formatBytes(info.cache_bytes)})`
-        : "Caché bajo demanda vacía";
+        ? `${formatBytes(info.cache_bytes)} en copias temporales`
+        : "sin copias temporales";
       el.textContent = `${modeTxt} · ${cacheTxt}.`;
     }
     if (btnDb) btnDb.disabled = !info.db_exists;
@@ -747,17 +799,17 @@ document.getElementById("btn-clear-cache")?.addEventListener("click", async () =
 
 document.getElementById("btn-remove-offline-db")?.addEventListener("click", async () => {
   if (!invoke) return;
-  if (!confirm("¿Eliminar el grafo offline (iusgraph.db) y volver al modo bajo demanda? El visor seguirá funcionando cargando cada norma bajo demanda desde Hugging Face.")) return;
-  toast("Eliminando grafo offline…");
+  if (!confirm("¿Borrar el contenido descargado? IusGraph seguirá funcionando con internet.")) return;
+  toast("Borrando…");
   try {
     const msg = await invoke("clear_local_data", { removeDb: true, removeCache: true });
     viewerLoaded = false;
     await loadConfigForm();
-    toast(msg || "Grafo offline eliminado");
+    toast(msg || "Contenido borrado");
     await refreshStorageInfo();
     setTimeout(refreshServices, 1000);
   } catch (e) {
-    toast("Error eliminando grafo offline: " + e);
+    toast("No se pudo borrar: " + e);
   }
 });
 
@@ -783,7 +835,7 @@ async function checkUpdates(silent = true) {
     if (info && info.version) {
       pendingUpdate = info;
       if (topBtn) {
-        topBtn.textContent = "↑ Actualizar a v" + info.version;
+        topBtn.textContent = "Actualizar a v" + info.version;
         topBtn.style.display = "inline-block";
       }
       if (settingsBtn) settingsBtn.style.display = "inline-block";
@@ -816,7 +868,7 @@ async function runInstallUpdate() {
   try {
     await invoke("install_update");
   } catch (e) {
-    if (topBtn) { topBtn.disabled = false; topBtn.textContent = pendingUpdate ? ("↑ Actualizar a v" + pendingUpdate.version) : "↑ Actualizar"; }
+    if (topBtn) { topBtn.disabled = false; topBtn.textContent = pendingUpdate ? ("Actualizar a v" + pendingUpdate.version) : "Actualizar"; }
     if (settingsBtn) { settingsBtn.disabled = false; settingsBtn.textContent = "Instalar actualización y reiniciar"; }
     if (statusEl) statusEl.textContent = "Error al actualizar: " + e;
     toast("Error al actualizar: " + e);
@@ -828,12 +880,13 @@ document.getElementById("btn-install-update-settings")?.addEventListener("click"
 document.getElementById("btn-check-updates")?.addEventListener("click", () => checkUpdates(false));
 
 initAppVersion();
-loadConfigForm();
+pintarConexion();
+loadConfigForm().then(pintarConexion);
 refreshServices();
 refreshStorageInfo();
 setTimeout(() => checkUpdates(true), 4000);
 setInterval(refreshServices, 2000);
-setInterval(() => { if (currentView === "services") refreshLogs(); }, 2000);
+setInterval(() => { if (currentView === "settings" && document.getElementById("avanzado").open) refreshLogs(); }, 2000);
 </script>
 </body>
 </html>

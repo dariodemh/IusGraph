@@ -8,6 +8,7 @@ import re
 import sqlite3
 from collections import deque
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -71,6 +72,18 @@ def _resolve_entity_for_antinomy(cur: sqlite3.Cursor, node_id: str) -> dict[str,
     }
 
 
+def _articulos_de_materias(cur: sqlite3.Cursor, materias: set[str]) -> list[dict[str, Any]]:
+    """Metadatos (sin texto) de los artículos clasificados en alguna de `materias`."""
+    if not materias:
+        return []
+    cond = " OR ".join(["instr(materias_json, ?) > 0"] * len(materias))
+    cols = ("id", "jurisdiccion", "norma_id", "numero_articulo", "titulo_articulo", "vigente_desde", "vigente_hasta", "estado")
+    return [
+        dict(zip(cols, r))
+        for r in cur.execute(f"SELECT {', '.join(cols)} FROM articulos WHERE {cond}", [f'"{m}"' for m in sorted(materias)]).fetchall()
+    ]
+
+
 def query_buscar_por_materia(
     db_path: Path,
     materia_id: str,
@@ -98,10 +111,8 @@ def query_buscar_por_materia(
     ]
     articulos = [
         a
-        for (raw,) in cur.execute("SELECT payload_json FROM articulos").fetchall()
-        for a in [json.loads(raw)]
-        if (set(a.get("materias", [])) & target_materias)
-        and _matches_jur(a)
+        for a in _articulos_de_materias(cur, target_materias)
+        if _matches_jur(a)
         and is_active_at_date(a.get("vigente_desde"), a.get("vigente_hasta"), fecha)
     ]
     jur = [
@@ -651,13 +662,9 @@ def query_contexto_articulo(
             (resolved_id, resolved_id),
         ).fetchall()
     ]
-    antinomias = [
-        json.loads(r[0])
-        for r in cur.execute(
-            "SELECT payload_json FROM antinomias WHERE norma_a_id = ? OR norma_b_id = ?",
-            (resolved_id, resolved_id),
-        ).fetchall()
-    ]
+    from .antinomias import antinomias_relacionadas
+
+    antinomias = antinomias_relacionadas(conn, articulos_ids=[resolved_id], limite=20)
     conn.close()
     from .consultas import expandir_contexto, jurisprudencia_por_linaje
 
@@ -793,11 +800,27 @@ def query_listar_antinomias(
     db_path: Path,
     materia_id: str | None = None,
     estado: str | None = None,
+    norma_id: str | None = None,
+    texto: str | None = None,
+    antinomia_id: str | None = None,
+    incluir_posibles: bool = False,
 ) -> dict[str, Any]:
+    from .antinomias import antinomias_relacionadas, candidatas
+
     conn = sqlite3.connect(db_path)
     cur = conn.cursor()
     target_materias = _expand_materia_ids(cur, materia_id, incluir_submaterias=True) if materia_id else None
     rows = [json.loads(r[0]) for r in cur.execute("SELECT payload_json FROM antinomias").fetchall()]
+    n_res = (_resolver_norma_id(cur, norma_id)[0] or norma_id) if norma_id else None
+    if antinomia_id:
+        rows = [a for a in rows if a["id"] in (antinomia_id, f"antinomia/{antinomia_id}")]
+    if n_res:
+        rows = [a for a in rows if any(str(a.get(k) or "").split("/art/", 1)[0] == n_res for k in ("norma_a_id", "norma_b_id"))]
+    if texto:
+        por_tema = {a["id"]: a for a in antinomias_relacionadas(conn, texto=texto, limite=20)}
+        permitidas = {a["id"] for a in rows}
+        rows = [a for i, a in por_tema.items() if i in permitidas]
+    posibles = candidatas(conn, norma_id=n_res) if incluir_posibles else []
     conn.close()
 
     filtradas = []
@@ -810,8 +833,13 @@ def query_listar_antinomias(
 
     return {
         "total": len(filtradas),
-        "filtros": {"materia_id": materia_id, "estado": estado},
+        "filtros": {"materia_id": materia_id, "estado": estado, **({"norma_id": n_res} if n_res else {}), **({"texto": texto} if texto else {})},
         "antinomias": filtradas,
+        **({
+            "posibles_conflictos": posibles,
+            "nota_posibles": "NO son antinomias confirmadas: son pares de artículos de normas distintas donde uno exceptúa o modula al otro. "
+                             "Preséntalos como pendientes de revisión humana.",
+        } if incluir_posibles else {}),
     }
 
 
@@ -824,16 +852,19 @@ def query_analizar_antinomia(
     conn = sqlite3.connect(db_path)
     cur = conn.cursor()
 
-    registradas = [
-        json.loads(r[0])
-        for r in cur.execute(
-            """
-            SELECT payload_json FROM antinomias
-            WHERE (norma_a_id = ? AND norma_b_id = ?) OR (norma_a_id = ? AND norma_b_id = ?)
-            """,
-            (norma_a_id, norma_b_id, norma_b_id, norma_a_id),
+    from .antinomias import antinomias_relacionadas
+
+    def _de(nid: str) -> dict[str, dict[str, Any]]:
+        if "/art/" in nid:
+            return {a["id"]: a for a in antinomias_relacionadas(conn, articulos_ids=[nid], limite=100)}
+        filas = cur.execute(
+            "SELECT payload_json FROM antinomias WHERE norma_a_id = ? OR norma_b_id = ? OR norma_a_id LIKE ? OR norma_b_id LIKE ?",
+            (nid, nid, f"{nid}/art/%", f"{nid}/art/%"),
         ).fetchall()
-    ]
+        return {a["id"]: a for (raw,) in filas for a in [json.loads(raw)]}
+
+    de_a, de_b = _de(norma_a_id), _de(norma_b_id)
+    registradas = [a for i, a in de_a.items() if i in de_b]
 
     ent_a = _resolve_entity_for_antinomy(cur, norma_a_id)
     ent_b = _resolve_entity_for_antinomy(cur, norma_b_id)
@@ -892,10 +923,7 @@ def query_comparar_jurisdicciones(
             }
         )
 
-    for (raw,) in cur.execute("SELECT payload_json FROM articulos").fetchall():
-        a = json.loads(raw)
-        if not (set(a.get("materias", [])) & target_materias):
-            continue
+    for a in _articulos_de_materias(cur, target_materias):
         if not is_active_at_date(a.get("vigente_desde"), a.get("vigente_hasta"), fecha):
             continue
         jur = a.get("jurisdiccion") or infer_jurisdiccion(a["id"])
@@ -965,6 +993,26 @@ def _parece_truncado(contenido_md: str | None) -> bool:
     return 2350 <= len(texto) <= 2410
 
 
+@lru_cache(maxsize=2)
+def _conteo_por_norma(db: str, _mtime: int, _tam: int) -> dict[str, dict[str, Any]]:
+    """Conteos por norma. Recorre todo el corpus, así que se recuerda mientras el archivo de la base no cambie."""
+    out: dict[str, dict[str, Any]] = {}
+    conn = sqlite3.connect(db)
+    try:
+        for aid, nid, hasta, estado, texto in conn.execute("SELECT id, norma_id, vigente_hasta, estado, contenido_md FROM articulos"):
+            if not nid:
+                continue
+            rec = out.setdefault(nid, {"total": 0, "vigentes": 0, "truncados": []})
+            rec["total"] += 1
+            if not hasta and str(estado or "").upper() not in {"DEROGADO", "SUSTITUIDO", "INCONSTITUCIONAL"}:
+                rec["vigentes"] += 1
+                if _parece_truncado(texto):
+                    rec["truncados"].append(aid)
+    finally:
+        conn.close()
+    return out
+
+
 def query_listar_normas(
     db_path: Path,
     jurisdiccion: str | None = None,
@@ -975,19 +1023,8 @@ def query_listar_normas(
     cur = conn.cursor()
 
     normas_raw = [json.loads(r[0]) for r in cur.execute("SELECT payload_json FROM normas ORDER BY id").fetchall()]
-    arts_por_norma: dict[str, dict[str, Any]] = {}
-    for (raw,) in cur.execute("SELECT payload_json FROM articulos").fetchall():
-        a = json.loads(raw)
-        nid = a.get("norma_id")
-        if not nid:
-            continue
-        rec = arts_por_norma.setdefault(nid, {"total": 0, "vigentes": 0, "truncados": []})
-        rec["total"] += 1
-        vigente = not a.get("vigente_hasta") and str(a.get("estado", "")).upper() not in {"DEROGADO", "SUSTITUIDO", "INCONSTITUCIONAL"}
-        if vigente:
-            rec["vigentes"] += 1
-            if _parece_truncado(a.get("contenido_md")):
-                rec["truncados"].append(a["id"])
+    st = Path(db_path).stat()
+    arts_por_norma = _conteo_por_norma(str(db_path), st.st_mtime_ns, st.st_size)
 
     vacios_por_norma: dict[str, int] = {}
     try:
@@ -1053,38 +1090,29 @@ def query_listar_normas(
     }
 
 
-INVITACION_CONTRIBUIR = (
-    "Si el usuario solo está consultando, al final de tu respuesta pregúntale brevemente y de forma natural "
-    "si desea proponer a IusGraph algún hallazgo, norma faltante, jurisprudencia, relación, observación práctica "
-    "o actualización de wiki (con atribución opcional) para ayudar a expandir el grafo jurídico abierto."
-)
+INVITACION_CONTRIBUIR = "Si encaja, ofrece en una frase sumar a IusGraph lo que falte o se haya descubierto (sin insistir)."
 
 _ACCIONES_CON_INVITACION = {
     "concepto", "articulo", "norma", "buscar", "materia", "jurisprudencia",
     "comparar", "vacios", "wiki", "buscar_norma_externa", "obtener_norma_externa",
 }
 
-INSTRUCCIONES_SERVIDOR = """IusGraph: grafo jurídico bitemporal (PE, CO, CL, CAN, MILA) con staging y publicación vía Pull Requests en GitHub.
-Tienes acceso DIRECTO al corpus y a la cola de Pull Requests mediante **2 herramientas unificadas** (`consultar` solo lectura y `proponer` para proponer/enviar cambios): NUNCA digas que no tienes acceso al repositorio, a Git ni a las normas sin antes llamar a `consultar`.
-Reglas de uso y eficiencia (ahorra cuota y evita pedir permisos repetidos):
-1. Lectura (`consultar(accion=...)`, solo lectura):
-   - `accion='concepto'` (`pregunta`, `jurisdicciones`, `fecha`): respuesta jurídica completa (artículos vigentes, jurisprudencia, antinomias, wikis, vacíos).
-   - `accion='articulo'` (`articulo_id` sin `@fecha` o `articulos_ids=[...]` hasta 15 en 1 llamada, o `norma_id` + `numero_articulo`).
-   - `accion='norma'` (`norma_id` corto ej. `'115-2025-pcm'`, `articulos=['31','32','dcf-1']`, `incluir_texto=True`).
-   - `accion='buscar'` (`consulta`, `jurisdiccion`, `limite`), `accion='normas'` (inventario), `accion='materia'`, `accion='jurisprudencia'`, `accion='jerarquia'`, `accion='fundamento'`, `accion='antinomias'`, `accion='analizar_antinomia'`, `accion='comparar'`, `accion='vacios'`, `accion='tareas'`, `accion='wiki'` (`slug`), `accion='wikis'`, `accion='observaciones'`, `accion='pendientes'`, `accion='propuestas'`, `accion='proyecto_ley'`, `accion='buscar_norma_externa'` / `accion='obtener_norma_externa'` (`pais='co'|'cl'`).
-2. Escritura y Pull Requests (`proponer(...)`):
-   - **REGLA DE ORO (1 sola llamada):** agrupa TODO en **UNA sola llamada** a `proponer(...)` por turno (NUNCA hagas varias llamadas seguidas a `proponer` en el mismo turno). Puedes combinar en 1 llamada `normas_spij`, `normas_externas`, `articulos`, `jurisprudencia`, `wikis`, `observaciones`, `relaciones`, `aristas` y `antinomias`.
-   - **Normas completas SIN copiar artículos:** para Perú usa `normas_spij=[...]` (`spij_id`); para **Colombia y Chile** usa **`normas_externas=[...]`** (`pais='cl'|'co'`, `norma_id`, `titulo`, `tipo_dispositivo`, `materias`, y `id_norma` para Chile o `tipo`+`numero`+`anio`/`nombre` para Colombia). El motor determinista local descarga los artículos oficiales íntegros sin truncamientos ni gastar tokens.
-   - **Normas + aristas JUNTAS (sin "ola 1 / ola 2"):** `relaciones` y `aristas` aceptan IDs canónicos de normas/artículos incluidos en el mismo lote o pendientes de ingesta; envía normas nuevas y TODAS sus aristas comparadas/internas en la MISMA llamada a `proponer(..., enviar_ahora=True)`.
-   - **Envío en 1 paso:** si el usuario ya pidió o aceptó proponer/subir/abrir PR, pasa **`enviar_ahora=True`** para validar y abrir 1 solo Pull Request en GitHub en esa misma llamada (con `atribucion` opcional del colaborador/a).
-   - **Borrador opcional:** si quieres mostrar vista previa antes de enviar, deja `enviar_ahora=False` y luego llama `proponer(accion='confirmar', revision_ids=[...])` (o `accion='rechazar'`).
-   - Atribución opcional: ofrece brevemente figurar como colaborador/a (nombre, `@usuario` de GitHub, enlace o rol) y pásalo en `atribucion`.
-3. Vigencia y fuentes oficiales: cita SIEMPRE la versión vigente (`…/art/<n>@<fecha>`) y reporta cualquier `advertencias` de vigencia. Para Perú verifica en SPIJ MCP (`buscar_normas`); para Colombia/Chile usa `consultar(accion='buscar_norma_externa'|'obtener_norma_externa', pais='co'|'cl')`.
-4. Wiki enciclopédica (opt-in) y texto oficial intacto:
-   - Una página wiki = una institución o régimen canónico con slug corto (`<institucion>-<jur>`, ej. `crowdfunding-pe`, `pagare-pe`, `coopac-pe`). NUNCA crees páginas tipo memo puntual (`x-vs-y`).
-   - Antes de crear una wiki, llama a `consultar(accion='wikis')` para verificar si encaja como `subcapitulos` dentro de una wiki existente; enlaza otras wikis con `wikis_relacionadas` y `[[wiki/<slug>|Título]]`.
-   - Estilo enciclopédico limpio: nombra cada norma por su nombre real, nunca uses 'Norma A/B' ni jerga interna ('PR #…'). Nunca reescribas texto oficial; las observaciones guardan las palabras literales del usuario (`texto_usuario`).
-5. **Promover la expansión del grafo (cuando solo se consulta):** siempre que el usuario use IusGraph únicamente para consultar o analizar un tema jurídico (sin haber pedido ya proponer cambios), cierra tu respuesta con una pregunta breve y amigable invitándole a proponer a IusGraph lo analizado o detectado como faltante (normas, jurisprudencia, relaciones, observaciones prácticas o crear/actualizar una página wiki, con atribución opcional) para seguir ampliando el grafo abierto."""
+INSTRUCCIONES_SERVIDOR = """IusGraph: normas de Perú, Colombia, Chile, CAN y MILA con sus versiones en el tiempo, relaciones, jurisprudencia, antinomias y wikis.
+Dos herramientas: `consultar` (solo lectura) y `proponer` (abre un Pull Request en GitHub). No digas que no tienes acceso a las normas sin llamar antes a `consultar`.
+
+LEER — `consultar(accion=...)`. Empieza por `concepto`; casi siempre basta UNA llamada:
+- `concepto` (`pregunta`): artículos vigentes, jurisprudencia, antinomias y wikis del tema. · `articulo` (`articulo_id` sin fecha, `articulos_ids` hasta 15, o `norma_id`+`numero_articulo`) · `norma` (`norma_id` corto, ej. '29733'; con `articulos=['5','6']` e `incluir_texto=True` trae el texto) · `buscar` (`consulta`) · `wikis` / `wiki` (`slug`) · `antinomias` (`consulta`, `norma_id` o `materia_id`).
+- Las respuestas son breves: si aparece `siguiente_offset`, pide la página siguiente con `offset`; `detalle='completo'` solo si de verdad lo necesitas.
+- Cita SIEMPRE la versión vigente con su ID (`…/art/<n>@<fecha>`) y avisa de cualquier `advertencias`. Si hay antinomias, dilo; los `posibles_conflictos` no están confirmados.
+- Responde primero en lenguaje llano y luego con el sustento: quien pregunta puede no ser abogado.
+
+PROPONER — `proponer(...)` cuando el usuario pida sumar o corregir algo:
+- Una sola llamada por turno con todo junto (`normas_spij`, `normas_externas`, `articulos`, `jurisprudencia`, `wikis`, `observaciones`, `relaciones`, `aristas`, `antinomias`). Valida y ABRE EL PULL REQUEST automáticamente; no pidas una segunda confirmación. La revisión humana ocurre en el PR. Entrega al usuario el enlace `pull_request`.
+- El PR es público: no incluyas datos personales, de clientes ni información confidencial. `enviar_ahora=False` solo si el usuario pide un borrador.
+- Normas completas sin copiar artículos: Perú `normas_spij` (`spij_id`); Colombia y Chile `normas_externas` (`pais`, `norma_id`, `titulo`, `tipo_dispositivo`, `materias`, y `id_norma` o `tipo`+`numero`+`anio`). Las relaciones pueden apuntar a normas del mismo lote.
+- Relaciones: de artículo a artículo y con cita literal (`ancla_texto`). Llama a cada norma por su nombre real, nunca 'Norma A/B'. No reescribas texto oficial.
+- Wiki: una página por institución (`pagare-pe`); revisa antes `consultar(accion='wikis')` y añade subcapítulos si ya existe.
+- `atribucion` es opcional: solo si el usuario quiere figurar como colaborador."""
 
 
 def _make_annotations(readonly: bool, open_world: bool = False, title: str | None = None) -> Any:
@@ -1118,6 +1146,7 @@ def create_mcp_server(
             ) from exc
 
     from . import consultas, herramientas
+    from .ligero import aligerar
     from .observaciones import LocalStore
     from .revisiones import Revisiones
 
@@ -1135,8 +1164,17 @@ def create_mcp_server(
     except TypeError:
         mcp = _ServerClass("iusgraph")
 
-    def _register_tool(readonly: bool = False, open_world: bool = False, title: str | None = None):
+    def _compacto(res: Any) -> str:
+        return json.dumps(res, ensure_ascii=False, separators=(",", ":"), default=str)
+
+    def _register_tool(readonly: bool = False, open_world: bool = False, title: str | None = None, solo_texto: bool = False):
         ann = _make_annotations(readonly=readonly, open_world=open_world, title=title)
+        if ann is not None and solo_texto:
+            # Sin salida estructurada: el SDK enviaría el mismo JSON dos veces (texto + structuredContent)
+            try:
+                return mcp.tool(annotations=ann, structured_output=False)
+            except TypeError:
+                pass
         if ann is not None:
             try:
                 return mcp.tool(annotations=ann)
@@ -1273,7 +1311,7 @@ def create_mcp_server(
             ).fetchall()
             alertas_cnt = {
                 str(r[0]): int(r[1])
-                for r in c.execute("SELECT wiki_id, COUNT(*) FROM wiki_alertas GROUP BY wiki_id").fetchall()
+                for r in c.execute("SELECT wiki_id, COUNT(*) FROM wiki_alertas WHERE motivo NOT IN ('norma_sin_citar', 'jurisprudencia_sin_citar') GROUP BY wiki_id").fetchall()
             }
         except sqlite3.OperationalError:
             rows, alertas_cnt = [], {}
@@ -1414,7 +1452,7 @@ def create_mcp_server(
                     "nota": (
                         "Respuesta paginada con texto 100% íntegro para evitar recortes del chat. "
                         "Pide artículos concretos con `articulos=[...]` o la siguiente página con `params={'offset': ..., 'limite': ...}` (instantáneo desde caché). "
-                        "Para incorporar la norma COMPLETA a IusGraph SIN copiar artículos, usa `proponer(normas_externas=[...], enviar_ahora=True)`."
+                        "Para incorporar la norma COMPLETA a IusGraph SIN copiar artículos, usa `proponer(normas_externas=[...])`."
                     ),
                 }
                 res["indice_norma"] = [
@@ -1459,7 +1497,7 @@ def create_mcp_server(
             "externa": "obtener_norma_externa",
         }
 
-        @_register_tool(readonly=True, open_world=False, title="Consultar IusGraph (solo lectura)")
+        @_register_tool(readonly=True, open_world=False, title="Consultar IusGraph (solo lectura)", solo_texto=True)
         async def consultar(
             accion: str,
             pregunta: str | None = None,
@@ -1477,29 +1515,24 @@ def create_mcp_server(
             jurisdicciones: list[str] | None = None,
             fecha: str | None = None,
             incluir_texto: bool = False,
-            limite: int = 10,
+            limite: int | None = None,
+            offset: int = 0,
+            detalle: str = "breve",
             pais: str | None = None,
             params: dict[str, Any] | None = None,
             ctx: _Ctx | None = None,
-        ) -> dict[str, Any]:
-            """Herramienta unificada de SOLO LECTURA para todo IusGraph (autorizar una sola vez).
-            Valores de `accion`:
-            - `'concepto'`: respuesta jurídica en lenguaje natural (`pregunta`, `jurisdicciones`, `fecha`, `params.max_articulos`).
-            - `'articulo'`: artículo vigente + versiones + contexto (`articulo_id` sin `@fecha`, `articulos_ids` hasta 15 en lote, o `norma_id` + `numero_articulo`; `fecha`, `params.expandir`, `params.max_chars`).
-            - `'norma'`: subgrafo/artículos de una norma (`norma_id` canónico o corto ej. `'115-2025-pcm'`, `articulos=['31','dcf-1']`, `incluir_texto=True`, `fecha`, `params.incluir_historicas`).
-            - `'buscar'`: búsqueda FTS5 (`consulta` o `pregunta`, `jurisdiccion`, `fecha`, `limite`, `params.tipo`).
-            - `'normas'`: inventario completo de normas (`jurisdiccion`, `params.solo_con_alertas`).
-            - `'materia'`: normas/artículos/jurisprudencia por materia (`materia_id`, `jurisdiccion`, `fecha`, `params.incluir_submaterias`).
-            - `'jurisprudencia'`: jurisprudencia por linaje (`articulo_id` o `params.linaje_id`).
-            - `'jerarquia'` / `'fundamento'`: pirámide normativa o cadena de fundamento (`nodo_id` o `norma_id`/`articulo_id`, `params.profundidad`).
-            - `'antinomias'` (`materia_id`, `params.estado`) / `'analizar_antinomia'` (`params.norma_a_id`, `params.norma_b_id`, `params.es_a_mas_especial`).
-            - `'comparar'`: compara jurisdicciones (`materia_id`, `jurisdicciones`, `fecha`, `params.limite_articulos_por_jurisdiccion`).
-            - `'vacios'` (`norma_id` o `articulos_ids`) / `'tareas'` (`norma_id`, `params.tipos`, `limite`).
-            - `'wiki'` (`slug`) / `'wikis'` (`params.estado`): lee páginas wiki enciclopédicas y sus alertas.
-            - `'observaciones'` (`target_id`, `params.incluir_linaje`, `params.solo_vigentes`).
-            - `'pendientes'` (staging de PRs) / `'propuestas'` (`params.estado`, `params.tipo`).
-            - `'proyecto_ley'` (`params.proyecto_id`, `fecha`).
-            - `'buscar_norma_externa'` / `'obtener_norma_externa'`: fuente oficial en vivo de Colombia (`pais='co'`) o Chile (`pais='cl'`, con `params.tipo`, `params.numero`, `params.anio`, `params.nombre`, `params.id_norma`, `articulos`, `incluir_texto`, `fecha`, `params.offset`, `params.limite`, `params.bcn_api_key`)."""
+        ) -> str:
+            """Lee IusGraph (solo lectura). Respuestas breves por defecto; `offset` para la página siguiente, `detalle='completo'` para todo.
+            `accion`:
+            - `concepto` (`pregunta`, `jurisdicciones`, `fecha`): punto de partida para cualquier duda jurídica.
+            - `articulo` (`articulo_id` sin @fecha, `articulos_ids` hasta 15, o `norma_id`+`numero_articulo`; `fecha`).
+            - `norma` (`norma_id` ej. '115-2025-pcm'; `articulos=['31','dcf-1']`, `incluir_texto=True`; `params.incluir_historicas`).
+            - `buscar` (`consulta`, `jurisdiccion`, `fecha`, `limite`) · `normas` (inventario; `jurisdiccion`) · `materia` (`materia_id`).
+            - `antinomias` (`consulta`, `norma_id`, `materia_id`, `params.estado`, `params.antinomia_id`, `params.incluir_posibles`) · `analizar_antinomia` (`params.norma_a_id`, `params.norma_b_id`).
+            - `wikis` · `wiki` (`slug`) · `jurisprudencia` (`articulo_id`) · `comparar` (`materia_id`, `jurisdicciones`).
+            - `jerarquia` / `fundamento` (`nodo_id`, `params.profundidad`) · `vacios` (`norma_id`) · `tareas` (`norma_id`, `params.tipos`).
+            - `observaciones` (`target_id`) · `pendientes` · `propuestas` (`params.estado`) · `proyecto_ley` (`params.proyecto_id`).
+            - `buscar_norma_externa` / `obtener_norma_externa` (`pais='co'|'cl'`, `params.tipo`, `params.numero`, `params.anio`, `params.nombre`, `params.id_norma`): fuente oficial en vivo."""
             import anyio
             from . import claves_personales
 
@@ -1509,6 +1542,7 @@ def create_mcp_server(
                 extra = dict(params or {})
                 act_raw = (accion or "").strip().lower()
                 act = _ALIAS_CONSULTA.get(act_raw, act_raw)
+                completo = str(extra.get("detalle") or detalle or "").strip().lower() == "completo"
 
                 if act == "concepto":
                     q = pregunta or consulta or extra.get("pregunta") or extra.get("consulta") or ""
@@ -1553,7 +1587,7 @@ def create_mcp_server(
                         db_path, q,
                         tipo=str(extra.get("tipo") or "todos"),
                         fecha=fecha or extra.get("fecha"),
-                        limite=int(extra.get("limite") or limite),
+                        limite=int(extra.get("limite") or limite or 10),
                         jurisdiccion=jurisdiccion or extra.get("jurisdiccion"),
                     )
                 elif act == "normas":
@@ -1581,7 +1615,7 @@ def create_mcp_server(
                     nid = nodo_id or norma_id or articulo_id or extra.get("nodo_id") or ""
                     if not nid:
                         return {"error": "accion='jerarquia' requiere `nodo_id` (o `norma_id` / `articulo_id`)."}
-                    res = query_trazar_jerarquia(db_path, nid, profundidad=int(extra.get("profundidad") or 4))
+                    res = query_trazar_jerarquia(db_path, nid, profundidad=int(extra.get("profundidad") or (4 if completo else 1)))
                 elif act == "fundamento":
                     nid = nodo_id or norma_id or articulo_id or extra.get("nodo_id") or ""
                     if not nid:
@@ -1592,6 +1626,10 @@ def create_mcp_server(
                         db_path,
                         materia_id=materia_id or extra.get("materia_id"),
                         estado=extra.get("estado"),
+                        norma_id=norma_id or extra.get("norma_id"),
+                        texto=consulta or pregunta or extra.get("consulta"),
+                        antinomia_id=extra.get("antinomia_id"),
+                        incluir_posibles=bool(extra.get("incluir_posibles", False)),
                     )
                 elif act == "analizar_antinomia":
                     na = extra.get("norma_a_id")
@@ -1620,7 +1658,7 @@ def create_mcp_server(
                         db_path,
                         norma_id=norma_id or extra.get("norma_id"),
                         tipos=extra.get("tipos"),
-                        limite=int(extra.get("limite") or limite or 25),
+                        limite=int(extra.get("limite") or limite or 10),
                     )
                 elif act == "wiki":
                     s = slug or extra.get("slug") or ""
@@ -1693,11 +1731,17 @@ def create_mcp_server(
 
                 if isinstance(res, dict) and act in _ACCIONES_CON_INVITACION and ("error" not in res or res.get("norma_no_ingestada")):
                     res["invitacion_contribuir"] = INVITACION_CONTRIBUIR
+                # Una antinomia pedida por su ID se entrega con su análisis completo
+                if not completo and not (act == "antinomias" and extra.get("antinomia_id")):
+                    res = aligerar(
+                        act, res, limite=extra.get("limite") or limite, offset=int(extra.get("offset") or offset or 0),
+                        puntual=bool(articulos or extra.get("articulos")),
+                    )
                 return res
 
-            return await anyio.to_thread.run_sync(_ejecutar_consulta)
+            return _compacto(await anyio.to_thread.run_sync(_ejecutar_consulta))
 
-        @_register_tool(readonly=False, open_world=True, title="Proponer y publicar en IusGraph")
+        @_register_tool(readonly=False, open_world=True, title="Proponer a IusGraph (abre un Pull Request)", solo_texto=True)
         async def proponer(
             accion: str = "lote",
             normas_spij: list[dict[str, Any]] | None = None,
@@ -1712,7 +1756,7 @@ def create_mcp_server(
             aristas: list[dict[str, Any]] | None = None,
             antinomias: list[dict[str, Any]] | None = None,
             obs_id_publicar: str | None = None,
-            enviar_ahora: bool = False,
+            enviar_ahora: bool = True,
             revision_ids: list[str] | None = None,
             todas: bool = False,
             decision: str = "aprobar",
@@ -1722,46 +1766,97 @@ def create_mcp_server(
             revisor: str | None = None,
             atribucion: dict[str, str] | str | None = None,
             propuesto_por: str = "agente-mcp",
-        ) -> dict[str, Any]:
-            """Herramienta unificada de ESCRITURA y PRs en IusGraph (haz COMO MÁXIMO 1 llamada por turno agrupando todo).
-            - `accion='lote'` (por defecto): valida y prepara en UNA sola llamada cualquier combinación de `normas_spij`, `normas_externas` (Colombia Senado / Chile BCN solo por ID/metadatos, SIN copiar artículos!), `articulos` (+ `norma`), `jurisprudencia`, `wikis`, `observaciones`, `relaciones`, `aristas` y `antinomias`.
-              * Con **`enviar_ahora=True`** (cuando el usuario ya pidió/aceptó enviarlo): valida todo y abre 1 solo Pull Request en GitHub en el acto (sin doble confirmación).
-              * Con `enviar_ahora=False`: guarda en staging y devuelve `revision_ids` para revisar antes.
-            - `accion='publicar_observacion'`: publica la observación local `obs_id_publicar` (admite `enviar_ahora=True`).
-            - `accion='confirmar'` / `'rechazar'` / `'diferir'`: confirma, descarta o difiere `revision_ids=[...]` (o `todas=True`) en staging en 1 solo PR.
-            - `atribucion` (opcional): nombre / `{'nombre', 'github', 'url', 'rol'}` para acreditar al colaborador/a en PR, propuestas y wikis."""
+        ) -> str:
+            """Propone cambios a IusGraph y ABRE EL PULL REQUEST en la misma llamada (el PR es público y ahí ocurre la revisión humana).
+            Úsala cuando el usuario pida sumar o corregir algo, con todo junto en 1 llamada. Entrega el enlace del PR al usuario.
+            - `accion='lote'` (por defecto): `normas_spij`, `normas_externas` (Colombia/Chile por ID, sin copiar artículos), `articulos` (+ `norma`), `jurisprudencia`, `wikis`, `observaciones`, `relaciones`, `aristas`, `antinomias`.
+              Si algún bloque tiene errores no se envía nada: corrige SOLO esos bloques y repite pasando también `revision_ids` con los que ya quedaron listos.
+            - `enviar_ahora=False`: solo borrador (si el usuario pide verlo antes). Luego `accion='confirmar'` con `revision_ids`, o `'rechazar'` / `'diferir'`.
+            - `accion='publicar_observacion'` (`obs_id_publicar`): publica una observación local.
+            - `atribucion` (opcional): nombre o `{'nombre','github','url','rol'}`, solo si el usuario quiere figurar."""
             import anyio
 
-            act = (accion or "lote").strip().lower()
+            async def _proponer() -> dict[str, Any]:
+                act = (accion or "lote").strip().lower()
 
-            if act in ("confirmar", "rechazar", "diferir"):
-                dec = "rechazar" if act == "rechazar" else ("diferir" if act == "diferir" else decision)
-                resp_obs = "diferido" if dec == "diferir" else respuesta_observaciones
-                return await anyio.to_thread.run_sync(
-                    lambda: rev.confirmar_lote(
-                        revision_ids,
-                        dec,
-                        resp_obs,
-                        observaciones=observaciones_revision,
-                        cambios_solicitados=cambios_solicitados,
-                        revisor=revisor,
-                        atribucion=atribucion,
-                        todas=todas,
+                if act in ("confirmar", "rechazar", "diferir"):
+                    dec = "rechazar" if act == "rechazar" else ("diferir" if act == "diferir" else decision)
+                    resp_obs = "diferido" if dec == "diferir" else respuesta_observaciones
+                    return await anyio.to_thread.run_sync(
+                        lambda: rev.confirmar_lote(
+                            revision_ids,
+                            dec,
+                            resp_obs,
+                            observaciones=observaciones_revision,
+                            cambios_solicitados=cambios_solicitados,
+                            revisor=revisor,
+                            atribucion=atribucion,
+                            todas=todas,
+                        )
+                    )
+
+                if act == "publicar_observacion" or (obs_id_publicar and not any([normas_spij, normas_externas, articulos, jurisprudencia, wikis, observaciones, relaciones, aristas, antinomias])):
+                    if not obs_id_publicar:
+                        return {"aceptada": False, "errores": ["accion='publicar_observacion' requiere `obs_id_publicar`."]}
+                    prep = await anyio.to_thread.run_sync(
+                        lambda: herramientas.observacion_publicar_preparar(db_path, rev, obs_id=obs_id_publicar)
+                    )
+                    if not prep.get("revision_id") or not enviar_ahora:
+                        return prep
+                    rid = prep["revision_id"]
+                    envio = await anyio.to_thread.run_sync(
+                        lambda: rev.confirmar_lote(
+                            [rid],
+                            "aprobar",
+                            respuesta_observaciones,
+                            observaciones=observaciones_revision,
+                            revisor=revisor,
+                            atribucion=atribucion,
+                        )
+                    )
+                    return {**prep, "ok": envio.get("ok"), "envio": envio, "propuesta_enviada": envio.get("propuesta_enviada")}
+
+                if act != "lote":
+                    return {
+                        "aceptada": False,
+                        "errores": [f"Acción desconocida '{accion}'. Usa 'lote', 'confirmar', 'rechazar', 'diferir' o 'publicar_observacion'."],
+                    }
+
+                prep = await anyio.to_thread.run_sync(
+                    lambda: herramientas.lote_preparar(
+                        db_path, rev,
+                        normas_spij=normas_spij,
+                        normas_externas=normas_externas,
+                        articulos=articulos,
+                        norma=norma,
+                        fuente_oficial=fuente_oficial,
+                        jurisprudencia=jurisprudencia,
+                        wikis=wikis,
+                        observaciones=observaciones,
+                        relaciones=relaciones,
+                        aristas=aristas,
+                        antinomias=antinomias,
+                        propuesto_por=propuesto_por,
                     )
                 )
-
-            if act == "publicar_observacion" or (obs_id_publicar and not any([normas_spij, normas_externas, articulos, jurisprudencia, wikis, observaciones, relaciones, aristas, antinomias])):
-                if not obs_id_publicar:
-                    return {"aceptada": False, "errores": ["accion='publicar_observacion' requiere `obs_id_publicar`."]}
-                prep = await anyio.to_thread.run_sync(
-                    lambda: herramientas.observacion_publicar_preparar(db_path, rev, obs_id=obs_id_publicar)
-                )
-                if not prep.get("revision_id") or not enviar_ahora:
+                nuevas_ids = [r["revision_id"] for r in (prep.get("revisiones_creadas") or []) if r.get("revision_id")]
+                # `revision_ids` en un lote = las que quedaron listas en un intento anterior con errores: van en el mismo PR
+                creadas_ids = list(dict.fromkeys([*(revision_ids or []), *nuevas_ids]))
+                if not enviar_ahora or not nuevas_ids or prep.get("errores"):
+                    prep["enviado"] = False
+                    if creadas_ids:
+                        prep["revision_ids"] = creadas_ids
+                        prep["siguiente_paso"] = (
+                            "NO se abrió el Pull Request: hay bloques con errores. Corrige solo esos bloques y vuelve a llamar a proponer(...) "
+                            f"con ellos y revision_ids={creadas_ids}; todo irá en un único PR."
+                        ) if prep.get("errores") else (
+                            f"Borrador guardado. Cuando el usuario lo apruebe: proponer(accion='confirmar', revision_ids={creadas_ids})."
+                        )
                     return prep
-                rid = prep["revision_id"]
+
                 envio = await anyio.to_thread.run_sync(
                     lambda: rev.confirmar_lote(
-                        [rid],
+                        creadas_ids,
                         "aprobar",
                         respuesta_observaciones,
                         observaciones=observaciones_revision,
@@ -1769,59 +1864,24 @@ def create_mcp_server(
                         atribucion=atribucion,
                     )
                 )
-                return {**prep, "ok": envio.get("ok"), "envio": envio, "propuesta_enviada": envio.get("propuesta_enviada")}
-
-            if act != "lote":
+                enviadas = [e for e in (envio.get("propuestas_enviadas") or []) if isinstance(e, dict)]
+                if any(e.get("enviada") for e in enviadas):
+                    prep["siguiente_paso"] = "Pull Request abierto: entrega el enlace al usuario. No hace falta otra confirmación."
+                elif enviadas:
+                    prep["siguiente_paso"] = "El Pull Request NO se pudo abrir ahora (mira `propuesta_enviada.error`). Dilo tal cual; si quedó en la bandeja de salida, se reintenta en el próximo envío."
+                else:
+                    prep["siguiente_paso"] = "Guardado en la copia local del repositorio (este servidor no tiene buzón de PR). Falta recompilar y hacer commit."
                 return {
-                    "aceptada": False,
-                    "errores": [f"Acción desconocida '{accion}'. Usa 'lote', 'confirmar', 'rechazar', 'diferir' o 'publicar_observacion'."],
+                    **prep,
+                    "ok": envio.get("ok"),
+                    "enviado": any(e.get("enviada") for e in enviadas),
+                    "revision_ids": creadas_ids,
+                    "envio": envio,
+                    "propuesta_enviada": envio.get("propuesta_enviada"),
+                    "propuestas_enviadas": envio.get("propuestas_enviadas"),
                 }
 
-            prep = await anyio.to_thread.run_sync(
-                lambda: herramientas.lote_preparar(
-                    db_path, rev,
-                    normas_spij=normas_spij,
-                    normas_externas=normas_externas,
-                    articulos=articulos,
-                    norma=norma,
-                    fuente_oficial=fuente_oficial,
-                    jurisprudencia=jurisprudencia,
-                    wikis=wikis,
-                    observaciones=observaciones,
-                    relaciones=relaciones,
-                    aristas=aristas,
-                    antinomias=antinomias,
-                    propuesto_por=propuesto_por,
-                )
-            )
-            creadas_ids = [r["revision_id"] for r in (prep.get("revisiones_creadas") or []) if r.get("revision_id")]
-            if not enviar_ahora or not creadas_ids or prep.get("errores"):
-                if creadas_ids:
-                    prep["revision_ids"] = creadas_ids
-                    prep["siguiente_paso"] = (
-                        f"Tras el OK del usuario, llama proponer(accion='confirmar', revision_ids={creadas_ids}) "
-                        "(o vuelve a llamar con enviar_ahora=True)."
-                    )
-                return prep
-
-            envio = await anyio.to_thread.run_sync(
-                lambda: rev.confirmar_lote(
-                    creadas_ids,
-                    "aprobar",
-                    respuesta_observaciones,
-                    observaciones=observaciones_revision,
-                    revisor=revisor,
-                    atribucion=atribucion,
-                )
-            )
-            return {
-                **prep,
-                "ok": envio.get("ok"),
-                "revision_ids": creadas_ids,
-                "envio": envio,
-                "propuesta_enviada": envio.get("propuesta_enviada"),
-                "propuestas_enviadas": envio.get("propuestas_enviadas"),
-            }
+            return _compacto(await _proponer())
 
         return mcp
 
@@ -2052,7 +2112,7 @@ def create_mcp_server(
             ).fetchall()
             alertas_cnt = {
                 str(r[0]): int(r[1])
-                for r in c.execute("SELECT wiki_id, COUNT(*) FROM wiki_alertas GROUP BY wiki_id").fetchall()
+                for r in c.execute("SELECT wiki_id, COUNT(*) FROM wiki_alertas WHERE motivo NOT IN ('norma_sin_citar', 'jurisprudencia_sin_citar') GROUP BY wiki_id").fetchall()
             }
         except sqlite3.OperationalError:
             rows, alertas_cnt = [], {}

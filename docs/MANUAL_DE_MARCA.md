@@ -113,23 +113,23 @@ El isotipo representa cuatro losas horizontales escalonadas que aluden a la prod
 
 ## 6. Principios de UX (Web y Desktop)
 
-### 6.1 Grafo sencillo de usar
-- **Arranque ligero:** Se carga primero el índice (`index.json`); el articulado de cada norma y cada página wiki se descargan bajo demanda al abrirlos.
-- **Limpieza visual bajo control:**
-  - *Niveles* (vista por defecto): ubica cada norma en su piso jerárquico real.
-  - *Red*: agrupa por densidad de relaciones.
-  - *Pizarra limpia*: vacía el lienzo para construir un mapa a medida desde cero, ofreciendo accesos rápidos (cargar el mapa de una Wiki o sumar normas con `+ Pizarra`).
-  - *Conectadas* y *Fundamentos*: filtros de un clic para eliminar ruido.
-- **Buscador inteligente entre pestañas:** Al escribir en la barra de búsqueda, cada pestaña (`Normas`, `Artículos`, `Antinomias`, `Wiki`) muestra su conteo de coincidencias en vivo para que el usuario nunca crea que «no hay resultados» por estar en otra pestaña.
-- **Navegación sin callejones sin salida:** El inspector mantiene historial de navegación (`← Atrás`) y sincroniza el hash de URL (`#w=pagare-pe`, `#n=pe/ley/27287`, `#g=...`) con botón de copiar enlace directo.
+### 6.1 Empezar por una pregunta
+- **Tres pestañas: `Buscar | Wiki | Mapa`.** La portada es la pregunta «¿Qué dice la ley sobre…?» escrita en grande; el campo es parte de la frase. Debajo, preguntas reales ligadas a una wiki y los temas como losas cuyo largo es su número de normas.
+- **Palabras de la gente:** «Conflictos» o «Normas que se contradicen» antes que «antinomia», «Perú» antes que «PE», «Vigente desde el 2 oct 2010» antes que una tabla de campos. El término técnico, el identificador y la constancia de auditoría van en **Datos técnicos**.
+- **El buscador responde junto:** wikis, conflictos, normas y títulos de artículos vigentes (`buscar.json`, que se descarga al escribir).
+- **El mapa nunca abre lleno.** Primero se elige un tema, una wiki o una norma; una norma muestra solo sus vecinas. Las simples citas están ocultas hasta pulsar *Ver citas*. Las 134 normas a la vez son una opción de *Más*, no el inicio.
+- **Un mapa que no se lee no sirve:** hay un zoom mínimo; si no cabe, se recorre arrastrando. Las barras viven en un mismo contenedor y no se encima ninguna.
+- **Lo posible no es lo confirmado:** los posibles conflictos van aparte y rotulados «sin revisar».
+- **Sin callejones sin salida:** historial (`← Atrás`), un paso atrás en el mapa y enlaces directos (`#w=`, `#n=`, `#a=`, `#x=`, `#t=`, `#mapa`).
 
-### 6.2 Wiki jurídica enciclopédica y modo Solo Wiki
-- **Conmutador explícito `Grafo | Solo Wiki`:** Tanto en la web como en Desktop el usuario puede operar en modo **Solo Wiki** (ocultando por completo el lienzo del grafo) con portada filtrable por jurisdicción/búsqueda, índice lateral de páginas y lectura a pantalla completa sin distracciones. Desde cualquier wiki o norma abierta en **Solo Wiki** se puede saltar al grafo con un clic (*Ver mapa de esta wiki en el grafo*).
+### 6.2 Wiki jurídica
+- **Se lee sin el mapa:** portada filtrable, índice lateral y lectura a pantalla completa. Desde cualquier página o norma se salta a su mapa con un clic.
+- **Avisos honestos:** «Algo cambió desde que se escribió esta página» solo aparece si cambió lo citado o salió una norma nueva del tema. Lo que falta citar va en un bloque plegado, sin tono de alarma.
 - **Maquetación editorial centrada (sin columnas perdidas a la izquierda):**
   - En lectura amplia (`Ampliar`) la hoja editorial se centra en un eje único (`max-width: 860px`) alineando cabecera, metadatos, índice y prosa.
   - En **Solo Wiki** la hoja se centra hasta `1140px` y en pantallas anchas despliega **2 columnas**: cuerpo editorial fluido a la izquierda y **riel derecho fijo (`sticky`)** con la tabla de contenidos (`CONTENIDO`), *Wikis relacionadas* y *Enlazada desde*.
 - **Lectura primero, aparato técnico después:**
-  1. Cabecera con estado de vigencia (`Publicada · al día` o `Requiere revisión`), fecha de corte, acciones (`Ver mapa en el grafo`, `Solo Wiki` / `Ampliar`, `Copiar enlace`).
+  1. Cabecera con estado de vigencia (`Sin cambios en lo que cita` o `Requiere revisión`), fecha de corte, acciones (`Ver mapa en el grafo`, `Solo Wiki` / `Ampliar`, `Copiar enlace`).
   2. **Tabla de contenidos (TOC)** clicable de subcapítulos (en riel lateral en Solo Wiki o bloque superior alineado).
   3. **Síntesis** y **Subcapítulos temáticos** con enlaces clicables a normas, artículos, antinomias y otras páginas wiki (`[[wiki/<slug>|Título]]`).
   4. **Red de wikis:** bloque de *Wikis relacionadas* (con tipo de relación) y *Enlazada desde* (backlinks automáticos).
@@ -138,7 +138,8 @@ El isotipo representa cuatro losas horizontales escalonadas que aluden a la prod
 
 ### 6.3 Coherencia en IusGraph Desktop
 - Desktop adopta los **mismos tokens de Concreto visto** (`--slab`, `--bg`, `--panel`, `--ink`, `Archivo`, bordes rectos), eliminando la sensación de dos aplicaciones distintas entre el marco Desktop y el visor embebido.
-- Accesos directos claros en la barra superior: **Grafo**, **Wiki**, **Servicios locales**, **Ajustes**, más estado de servicios, actualización automática y gestión transparente del modo ligero vs. base offline.
+- La barra tiene **Buscar, Wiki, Mapa**, y a la derecha **Conectar mi IA** y **Ajustes**. El visor embebido (`?app=1`) oculta su propia cabecera para no repetirla.
+- Servicios, puertos, rutas y registros viven en **Ajustes → Avanzado**. Un servicio solo aparece en la barra cuando falla.
 
 ---
 

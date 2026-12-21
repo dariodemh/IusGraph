@@ -29,7 +29,7 @@ from .models import (
 )
 from .observaciones import calcular_estado_anclaje
 from .parser import load_vault
-from .wiki import calcular_alertas, extraer_dependencias, extraer_enlaces_wiki, extraer_subcapitulos
+from .wiki import MOTIVOS_SUGERENCIA, calcular_alertas, extraer_dependencias, extraer_enlaces_wiki, extraer_subcapitulos
 
 try:
     import pyarrow as pa  # type: ignore
@@ -364,11 +364,11 @@ def derivar_tablas(data: Any) -> dict[str, list[dict[str, Any]]]:
         for d in deps:
             art = art_por_id.get(d)
             wiki_citas.append({"wiki_id": w["id"], "target_id": d, "linaje_id": art["linaje_id"] if art else None, "hash_citado": hashes.get(d)})
-        alertas = calcular_alertas(w, art_por_id, por_linaje, ids_existentes, jur_por_linaje, data.antinomias, data.observaciones, hashes, hoy)
+        alertas = calcular_alertas(w, art_por_id, por_linaje, ids_existentes, jur_por_linaje, data.antinomias, data.observaciones, hashes, hoy, normas=data.normas)
         for al in alertas:
             al["detectado_en"] = hoy
         wiki_alertas.extend(alertas)
-        w["estado_calculado"] = "requiere_revision" if alertas else (w.get("estado") or "publicada")
+        w["estado_calculado"] = "requiere_revision" if any(a["motivo"] not in MOTIVOS_SUGERENCIA for a in alertas) else (w.get("estado") or "publicada")
 
     return {
         "materias": data.materias,

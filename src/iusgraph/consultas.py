@@ -374,7 +374,7 @@ def tareas_para_agente(db_path: Path, norma_id: str | None = None, tipos: list[s
             pass
     if quiere("actualizar_wiki"):
         try:
-            for r in conn.execute("SELECT w.id, group_concat(a.motivo || ': ' || a.target_id, ' | ') AS motivos FROM wiki w JOIN wiki_alertas a ON a.wiki_id = w.id GROUP BY w.id LIMIT ?", (limite,)).fetchall():
+            for r in conn.execute("SELECT w.id, group_concat(a.motivo || ': ' || a.target_id, ' | ') AS motivos FROM wiki w JOIN wiki_alertas a ON a.wiki_id = w.id GROUP BY w.id ORDER BY max(a.motivo NOT IN ('norma_sin_citar', 'jurisprudencia_sin_citar')) DESC LIMIT ?", (limite,)).fetchall():
                 tareas.append({"tipo": "actualizar_wiki", "objetivo": r["id"], "detalle": r["motivos"],
                                "entregar_con": "wiki_preparar(slug=…) — solo si el usuario lo pide o confirma"})
         except sqlite3.OperationalError:
@@ -436,11 +436,12 @@ def consultar_concepto(
                 j = json.loads(r[0])
                 jur_fts.append({"id": j["id"], "organo": j.get("organo"), "expediente": j.get("expediente"),
                                 "ratio_decidendi_resumen": j.get("ratio_decidendi_resumen") or j.get("ratio_decidendi")})
-    antinomias = []
-    ids = [a["id"] for a in articulos] + sorted({a["norma_id"] for a in articulos})
-    if ids:
-        ph = ",".join("?" * len(ids))
-        antinomias = [json.loads(r[0]) for r in conn.execute(f"SELECT payload_json FROM antinomias WHERE norma_a_id IN ({ph}) OR norma_b_id IN ({ph})", ids * 2).fetchall()]
+    from .antinomias import antinomias_relacionadas
+
+    antinomias = antinomias_relacionadas(
+        conn, articulos_ids=[a["id"] for a in articulos], normas_ids={a["norma_id"] for a in articulos},
+        texto=pregunta, jurisdicciones=jurisdicciones, limite=5,
+    )
     conn.close()
 
     presupuesto = max_chars // max(1, len(articulos)) if articulos else max_chars

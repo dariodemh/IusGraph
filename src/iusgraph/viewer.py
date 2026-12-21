@@ -12,6 +12,7 @@ import json
 import sqlite3
 import ssl
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -20,8 +21,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from .antinomias import candidatas
 from .models import nivel_normativo
-from .wiki import extraer_enlaces_wiki, extraer_subcapitulos
+from .wiki import MOTIVOS_SUGERENCIA, extraer_enlaces_wiki, extraer_subcapitulos
 
 DEFAULT_REMOTE_WEB_BASE = "https://huggingface.co/datasets/dariodemh/iusgraph/resolve/main/web"
 
@@ -60,7 +62,7 @@ def _query_wikis_index(conn: sqlite3.Connection) -> list[dict[str, Any]]:
         return []
     alertas_por_wiki: dict[str, int] = {}
     if _tabla_existe(conn, "wiki_alertas"):
-        for wid, cnt in conn.execute("SELECT wiki_id, COUNT(*) FROM wiki_alertas GROUP BY wiki_id").fetchall():
+        for wid, cnt in conn.execute("SELECT wiki_id, COUNT(*) FROM wiki_alertas WHERE motivo NOT IN ('norma_sin_citar', 'jurisprudencia_sin_citar') GROUP BY wiki_id").fetchall():
             alertas_por_wiki[str(wid)] = int(cnt)
     wikis: list[dict[str, Any]] = []
     for r in conn.execute(
@@ -188,6 +190,7 @@ def build_index_snapshot(db_path: Path) -> dict[str, Any]:
     conn.row_factory = sqlite3.Row
     meta, materias, normas, aristas, antinomias, wikis = _query_normas_base(conn)
     total_arts = int(conn.execute("SELECT COUNT(*) FROM articulos").fetchone()[0])
+    posibles = candidatas(conn)
     conn.close()
     return {
         "partitioned": True,
@@ -205,8 +208,27 @@ def build_index_snapshot(db_path: Path) -> dict[str, Any]:
         "articulos": [],
         "aristas": aristas,
         "antinomias": antinomias,
+        "posibles_conflictos": posibles,
         "wikis": wikis,
     }
+
+
+def build_search_index(db_path: Path) -> dict[str, Any]:
+    """Títulos de los artículos vigentes, para buscar en todo el corpus sin descargar el texto de cada norma.
+
+    Formato compacto: `{"normas": {<norma_id>: [[<slug@fecha>, <número>, <título>], ...]}}`."""
+    conn = sqlite3.connect(db_path)
+    normas: dict[str, list[list[str]]] = {}
+    for aid, nid, num, titulo in conn.execute(
+        "SELECT id, norma_id, numero_articulo, titulo_articulo FROM articulos "
+        "WHERE vigente_hasta IS NULL AND estado NOT IN ('DEROGADO', 'SUSTITUIDO', 'INCONSTITUCIONAL') ORDER BY norma_id, id"
+    ):
+        t = str(titulo or "").strip()
+        if not t or t.lower() in (f"artículo {num}".lower(), f"articulo {num}".lower(), str(num).lower()):
+            continue
+        normas.setdefault(nid, []).append([str(aid).split("/art/", 1)[-1], str(num), t[:140]])
+    conn.close()
+    return {"normas": normas}
 
 
 def build_norma_bundle(db_path: Path, norma_id: str, max_article_chars: int = 12000) -> dict[str, Any]:
@@ -338,7 +360,8 @@ def build_wiki_bundle(db_path: Path, slug: str) -> dict[str, Any] | None:
         "dependencias": deps,
         "dependencias_normas": sorted({n for d in deps if (n := _norma_de_dep(d))}),
         "antinomias_ids": sorted({d for d in deps if isinstance(d, str) and d.startswith("antinomia/")}),
-        "alertas": alertas,
+        "alertas": [a for a in alertas if a["motivo"] not in MOTIVOS_SUGERENCIA],
+        "sugerencias": [a for a in alertas if a["motivo"] in MOTIVOS_SUGERENCIA],
         "contenido_md": cuerpo,
     }
 
@@ -393,7 +416,8 @@ VIEWER_HTML = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IUSGRAPH</title>
+<title>IusGraph — ¿Qué dice la ley?</title>
+<meta name="description" content="Normas de Perú, Colombia, Chile y la región, explicadas y conectadas: qué dice cada artículo hoy, de dónde sale y con qué choca.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.2/cytoscape.min.js"></script>
@@ -434,7 +458,7 @@ header{display:flex;align-items:stretch;background:var(--slab);color:var(--onsla
 #date{font:600 13px var(--sans);color:var(--ink);color-scheme:light}
 [data-theme=noche] #date{color-scheme:dark}
 #clear{padding:0 18px;font:600 13px var(--sans);border-right:0}#clear:hover,.tools button:hover{background:var(--act)}
-main{display:grid;grid-template-columns:330px 1fr 450px;min-height:0;transition:grid-template-columns .15s}
+main{display:grid;grid-template-columns:290px 1fr 420px;min-height:0;transition:grid-template-columns .15s}
 main.wide{grid-template-columns:280px 28% 1fr}
 main.solo{grid-template-columns:300px 1fr}
 main.solo #stage{display:none}
@@ -483,19 +507,24 @@ aside{border-right:3px solid var(--ink)}
 #cy{position:absolute;inset:0}
 #emptyBoard{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:1;padding:24px}
 #emptyBoard.show{display:flex}
-#emptyBoard .box{max-width:460px;padding:22px 24px;background:var(--panel);border:3px solid var(--ink);pointer-events:auto}
+#emptyBoard .box{max-width:620px;max-height:100%;overflow:auto;padding:22px 24px;background:var(--panel);border:3px solid var(--ink);pointer-events:auto}
 #emptyBoard h4{font:800 16px var(--sans);margin-bottom:8px}
 #emptyBoard p{font:400 13.5px/1.5 var(--sans);color:var(--sec)}
 #emptyBoard .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 #emptyBoard .quick button{padding:6px 10px;border:2px solid var(--ink);background:var(--act);font:700 12px var(--sans)}
 #emptyBoard .quick button:hover{background:var(--ink);color:var(--panel)}
-#scopeBar{position:absolute;top:14px;left:14px;display:none;align-items:center;background:var(--panel);border:3px solid var(--ink);padding:0;z-index:3;max-width:calc(100% - 390px)}
+#scopeBar{display:none;align-items:center;background:var(--panel);border:3px solid var(--ink);min-width:0;max-width:100%}
 #scopeBar.show{display:flex}
 #scopeBar button{height:32px;padding:0 11px;font:700 12px var(--sans);border-right:1px solid var(--line);white-space:nowrap}
 #scopeBar button:hover{background:var(--act)}
 #scopeBar button.on{background:var(--ink);color:var(--panel)}
 #scopeBar .st{padding:0 12px;font:700 12px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tools{position:absolute;top:14px;right:14px;display:flex;border:3px solid var(--ink);background:var(--panel);font:700 12px var(--sans);z-index:2;flex-wrap:wrap}
+.stageTop{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;z-index:3;pointer-events:none}
+.stageTop>*{pointer-events:auto}
+.tools{position:relative;display:flex;margin-left:auto;border:3px solid var(--ink);background:var(--panel);font:700 12px var(--sans)}
+.tools .mas{position:absolute;top:35px;right:-3px;display:none;flex-direction:column;min-width:230px;border:3px solid var(--ink);background:var(--panel)}
+.tools .mas.show{display:flex}
+.tools .mas button{height:36px;text-align:left;border-right:0;border-bottom:1px solid var(--line)}.tools .mas button:last-child{border-bottom:0}
 .tools button{height:32px;padding:0 10px;border-right:1px solid var(--line)}.tools button:last-child{border:0}.tools button.on{background:var(--ink);color:var(--panel)}
 .legend{position:absolute;left:14px;bottom:14px;display:flex;gap:14px;padding:8px 12px;background:var(--panel);border:3px solid var(--ink);font:700 12px var(--sans);z-index:2}
 .legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-2px}
@@ -570,6 +599,50 @@ main.wide .prose{padding:22px 30px 48px}
 .prose table.mdt{width:100%;border-collapse:collapse;font:400 13px/1.45 var(--sans)}
 .prose table.mdt th,.prose table.mdt td{padding:7px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:left;vertical-align:top}
 .prose table.mdt th{background:var(--ink);color:var(--panel);font-weight:700}
+.sugBox{margin:14px 24px 0;border:2px solid var(--ink);background:var(--act);font:500 13px/1.45 var(--sans)}
+.sugBox summary{padding:10px 14px;font-weight:700;cursor:pointer}
+.sugBox .mini{padding:7px 14px;grid-template-columns:1fr}
+.sugBox .mini span:last-child{white-space:normal}
+details.tec{border-top:3px solid var(--ink)}
+details.tec>summary{padding:14px 24px;font:700 13px var(--sans);cursor:pointer;color:var(--sec)}
+details.tec>summary:hover{background:var(--act)}
+.lead{font:500 16px/1.5 var(--sans);padding:16px 24px;border-bottom:1px solid var(--line)}
+.lead b{font-weight:800}
+/* Portada: una pregunta escrita en grande y los temas como losas cuyo largo es su número de normas */
+#home{display:none;grid-row:2/-1;overflow:auto;background:var(--bg)}
+body.home #home{display:block}
+body.enapp{grid-template-rows:0 46px 1fr}
+body.enapp header{visibility:hidden;height:0;overflow:hidden}
+body.home .ctl,body.home main{display:none}
+.hq{padding:clamp(28px,6vh,72px) clamp(18px,5vw,76px) clamp(20px,3.4vh,40px);background:var(--panel);border-bottom:3px solid var(--ink)}
+.hq label{display:block;font:900 clamp(30px,5vw,74px)/1 var(--sans);font-stretch:118%;letter-spacing:-.03em}
+.hq input{display:block;width:100%;margin-top:.18em;padding:.06em 0 .1em;border-bottom:6px solid var(--ink);font:900 clamp(30px,5vw,74px)/1.1 var(--sans);font-stretch:118%;letter-spacing:-.03em}
+.hq input::placeholder{color:var(--sec);opacity:.55}
+.hq input:focus-visible{outline:0;background:var(--act)}
+.hq p{margin-top:16px;max-width:70ch;font:500 15.5px/1.5 var(--sans);color:var(--sec)}
+.hcols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-bottom:3px solid var(--ink)}
+.hcols>section{padding:26px clamp(18px,5vw,76px) 34px}
+.hcols>section+section{border-left:3px solid var(--ink);padding-left:34px}
+#home h2{font:800 20px/1.2 var(--sans);margin-bottom:14px}
+.hp{display:block;width:100%;padding:15px 0;border-top:2px solid var(--ink);text-align:left;font:700 clamp(17px,1.5vw,21px)/1.25 var(--sans)}
+.hp:last-child{border-bottom:2px solid var(--ink)}
+.hp small{display:block;margin-top:3px;font:500 13px var(--sans);color:var(--sec)}
+.hp:hover{background:var(--ink);color:var(--panel);padding-left:12px}.hp:hover small{color:inherit}
+.viga{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:5px;text-align:left;font:700 14px var(--sans)}
+.viga i{flex:none;height:34px;background:var(--slab)}
+.viga span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.viga em{font:600 13px var(--sans);color:var(--sec)}
+.viga:hover i{background:var(--ink)}.viga:hover span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.hx{display:block;width:100%;margin-bottom:10px;padding:12px 16px;border-left:8px solid var(--anti);background:var(--panel);text-align:left;font:600 14.5px/1.4 var(--sans)}
+.hx:hover{background:var(--act)}
+.hx small{display:block;margin-top:4px;font:500 13px var(--sans);color:var(--sec)}
+.hfoot{padding:24px clamp(18px,5vw,76px) 40px;font:500 13.5px/1.6 var(--sans);color:var(--sec);max-width:110ch}
+.copia{display:flex;margin:12px 0 14px;border:3px solid var(--ink);background:var(--panel)}
+.copia code{flex:1;min-width:0;padding:10px 12px;overflow:auto;white-space:nowrap;font:13px var(--code)}
+.copia button{flex:none;padding:0 16px;background:var(--ink);color:var(--panel);font:700 13px var(--sans)}
+.res{padding:20px clamp(18px,5vw,76px) 50px}
+.res h2{margin-top:22px}
+.res .row{max-width:980px;background:var(--panel);border:0;border-bottom:1px solid var(--line)}.res .row:hover{background:var(--act)}
 .alertBox{margin:14px 24px 0;padding:10px 14px;border:2px solid var(--anti);background:var(--act);font:500 13px/1.45 var(--sans)}
 #aq{display:block;width:calc(100% - 48px);margin:0 24px 8px;padding:8px 0;border-bottom:2px solid var(--ink);font:500 14px var(--sans)}
 #aq::placeholder{color:var(--sec)}
@@ -581,41 +654,51 @@ main.wide .prose{padding:22px 30px 48px}
 .vs .t{-webkit-line-clamp:4;margin-top:6px}.vs .p{margin-top:10px;display:inline-block;padding:3px 8px;font:800 12px var(--sans);background:var(--anti);color:#fff}
 .crit{padding:0 24px 16px;font:400 13px/1.6 var(--sans);list-style:none}.crit li{border-bottom:1px solid var(--line);padding:6px 0}
 @media(max-width:1180px){main,main.wide{grid-template-columns:290px 1fr;grid-template-rows:1fr 46vh}#ins{grid-column:1/-1;border-left:0;border-top:3px solid var(--ink)}main.solo{grid-template-columns:260px 1fr;grid-template-rows:1fr}main.solo #ins{grid-column:auto;border-top:0}main.solo .wiki-grid.has-rail{display:block}main.solo .wiki-grid.has-rail .wiki-rail{display:none}main.solo .wiki-grid.has-rail .toc-inline,main.solo .wiki-grid.has-rail .red-inline{display:block}body{overflow:auto;height:auto;min-height:100vh}main{height:calc(100vh - 110px + 46vh)}main.solo{height:calc(100vh - 110px)}}
-@media(max-width:760px){.counts span:nth-child(n+3){display:none}.brand{font-size:20px;padding:0 14px}.modeSw button{padding:0 12px;font-size:12px}.ctl{flex-wrap:wrap;height:auto}.ctl>*{border-bottom:1px solid var(--line)}#q{flex-basis:100%}body{grid-template-rows:56px auto auto}main,main.wide{grid-template-columns:1fr;grid-template-rows:40vh 58vh auto;height:auto}main.solo{grid-template-columns:1fr;grid-template-rows:34vh auto;height:auto}#stage{border-top:3px solid var(--ink)}.legend{display:none}main.wide .doc-shell,main.solo .doc-shell{border-left:0;border-right:0}}
+@media(max-width:900px){.hcols{grid-template-columns:1fr}.hcols>section+section{border-left:0;border-top:3px solid var(--ink);padding-left:clamp(18px,5vw,76px)}}
+@media(max-width:760px){.counts{display:none}.brand{font-size:20px;padding:0 14px;gap:8px}.modeSw{flex:1}.modeSw button{flex:1;padding:0 8px;font-size:13px}#theme{padding:0 14px}.ctl{flex-wrap:wrap;height:auto}.ctl>*{border-bottom:1px solid var(--line)}#q{flex-basis:100%}.seg{flex:1 1 100%;overflow-x:auto}.seg button{flex:1;padding:0 8px}.ctl label{flex:1}body{display:block;overflow:auto;height:auto}header{height:56px}main,main.wide{grid-template-columns:1fr;grid-template-rows:62vh auto auto;height:auto}main:not(.solo) aside{order:3;height:60vh;border-right:0;border-top:3px solid var(--ink)}main:not(.solo) #stage{order:1}main:not(.solo) #ins{order:2}main.solo{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto}main.solo aside{order:2;height:60vh;border-right:0;border-top:3px solid var(--ink)}#ins{overflow:visible}.legend{display:none}main.wide .doc-shell,main.solo .doc-shell{border-left:0;border-right:0}.wiki-cards{grid-template-columns:1fr;padding:16px}.prose,main.solo .prose{padding:18px 18px 40px}.viga i{height:28px}.tools button{padding:0 8px}.hq label,.hq input{font-size:clamp(24px,7.6vw,46px)}}
+@media(max-width:480px){.brand{font-size:0;gap:0}.modeSw button{padding:0 6px}}
 </style>
 </head>
 <body>
 <header>
   <div class="brand"><svg width="24" height="24" viewBox="0 0 16 16" aria-hidden="true"><rect x="0" y="1" width="16" height="3"/><rect x="2" y="5" width="12" height="3"/><rect x="4.5" y="9" width="7" height="2.5"/><rect x="7" y="12" width="2" height="4"/></svg>IusGraph</div>
-  <div class="modeSw" id="modeSw" role="tablist" aria-label="Modo de trabajo"><button data-mode="grafo" class="on" role="tab">Grafo</button><button data-mode="wiki" role="tab">Solo Wiki</button></div>
+  <div class="modeSw" id="modeSw" role="tablist" aria-label="Modo de trabajo"><button data-mode="inicio" class="on" role="tab">Buscar</button><button data-mode="wiki" role="tab">Wiki</button><button data-mode="grafo" role="tab">Mapa</button></div>
   <div class="counts" id="counts"></div>
   <button id="theme"></button>
 </header>
 <div class="ctl">
-  <input id="q" placeholder="Buscar norma, artículo, wiki o número (pulsa /)" autocomplete="off">
-  <div class="seg" id="seg"><button data-j="todas" class="on">Todas</button><button data-j="pe">PE</button><button data-j="co">CO</button><button data-j="cl">CL</button><button data-j="mila">MILA</button><button data-j="can">CAN</button></div>
-  <label>Vigente al <input type="date" id="date"></label>
-  <button id="clear">Reiniciar</button>
+  <input id="q" placeholder="Filtra por nombre, tema o número (tecla /)" aria-label="Filtrar" autocomplete="off">
+  <div class="seg" id="seg"><button data-j="todas" class="on">Todas</button><button data-j="pe">Perú</button><button data-j="co">Colombia</button><button data-j="cl">Chile</button><button data-j="mila">MILA</button><button data-j="can">CAN</button></div>
+  <label title="Muestra solo lo que regía en esa fecha">Vigente al <input type="date" id="date"></label>
+  <button id="clear">Limpiar</button>
 </div>
+<div id="home"></div>
 <main id="main">
-  <aside><div class="tabs" id="tabs"><button data-tab="normas" class="on">Normas<span class="tc" id="tc-normas"></span></button><button data-tab="articulos">Artículos<span class="tc" id="tc-articulos"></span></button><button data-tab="antinomias">Antinomias<span class="tc" id="tc-antinomias"></span></button><button data-tab="wiki">Wiki<span class="tc" id="tc-wiki"></span></button></div><div id="list"></div></aside>
+  <aside><div class="tabs" id="tabs"><button data-tab="normas" class="on">Normas<span class="tc" id="tc-normas"></span></button><button data-tab="articulos">Artículos<span class="tc" id="tc-articulos"></span></button><button data-tab="antinomias" title="Antinomias: normas que se contradicen">Conflictos<span class="tc" id="tc-antinomias"></span></button><button data-tab="wiki">Wiki<span class="tc" id="tc-wiki"></span></button></div><div id="list"></div></aside>
   <section id="stage">
     <div id="cy"></div>
-    <div id="emptyBoard"><div class="box"><h4>Pizarra limpia</h4><p>El lienzo está vacío. Selecciona normas en la lista izquierda y usa <b>+ Pizarra</b>, o arranca al instante con el mapa de una página de la <b>Wiki</b>:</p><div class="quick" id="boardQuick"></div></div></div>
+    <div id="emptyBoard"><div class="box"><h4>¿Qué mapa quieres ver?</h4><p>Elige un tema o una página de la wiki y verás solo sus normas, ordenadas de la Constitución hacia abajo. También puedes tocar cualquier norma de la lista.</p><div class="quick" id="boardQuick"></div></div></div>
+    <div class="stageTop">
     <div id="scopeBar">
-      <button id="btnBackMap">← Mapa completo</button>
+      <button id="btnBackMap">← Otro mapa</button>
       <button id="btnScopeAll" title="Mostrar solo artículos conectados o todos">Solo conectados</button>
       <span class="st" id="scopeTitle"></span>
     </div>
     <div class="tools">
-      <button data-a="niv" class="on" title="Cada norma en el piso de su nivel">Niveles</button>
-      <button data-a="cose" title="Agrupa por relaciones">Red</button>
-      <button data-a="board" title="Vaciar el lienzo y armar un grafo limpio solo con las normas que elijas">Pizarra limpia</button>
-      <button data-a="conn" title="Ocultar normas sueltas sin relaciones visibles">Conectadas</button>
-      <button data-a="fund" title="Mostrar solo vigas de fundamento, reglamento y TUO">Fundamentos</button>
-      <button data-a="fit">Ajustar</button>
+      <button data-a="citas" title="Muestra también cuando una norma solo menciona a otra">Ver citas</button>
+      <button data-a="fit">Ver todo</button>
       <button data-a="in" aria-label="Acercar">+</button>
       <button data-a="out" aria-label="Alejar">−</button>
+      <button data-a="mas" aria-haspopup="true" aria-expanded="false">Más</button>
+      <div class="mas" id="masOpc">
+        <button data-a="niv" class="on" title="Cada norma en el piso de su nivel">Ordenar por jerarquía</button>
+        <button data-a="cose" title="Agrupa por relaciones">Ordenar como red</button>
+        <button data-a="conn" title="Oculta normas sin relaciones visibles">Ocultar normas sueltas</button>
+        <button data-a="fund" title="Solo de dónde nace cada norma, reglamentos y TUO">Solo de dónde nace cada norma</button>
+        <button data-a="board" title="Arma un mapa a mano con + Pizarra">Pizarra en blanco</button>
+        <button data-a="todo">Todas las normas a la vez</button>
+      </div>
+    </div>
     </div>
     <div class="legend"><span><i style="background:var(--pe)"></i>Perú</span><span><i style="background:var(--co)"></i>Colombia</span><span><i style="background:var(--cl)"></i>Chile</span><span><i style="background:var(--mila)"></i>MILA</span><span><i style="background:var(--can)"></i>CAN</span></div>
   </section>
@@ -633,9 +716,15 @@ const per=x=>`${x.vigente_desde||'—'}${x.vigente_hasta?' / '+x.vigente_hasta:'
 const slugOf=id=>String(id||'').replace(/\//g,'-');
 const MAT=new Map(),N=new Map(),A=new Map(),X=new Map(),E=new Map(),ART=new Map(),INTRA=new Map(),G=new Map(),W=new Map(),WFULL=new Map();
 const LOADED=new Set(),LOADING=new Map(),WLOADING=new Map();
-let D,cy,MODE_LABEL='';
+if(new URLSearchParams(location.search).has('app'))document.body.classList.add('enapp');
+let D,cy;
 const HIST=[];
-let S={tab:'normas',j:'todas',q:'',date:'',sel:null,scope:null,scopeAll:false,board:null,boardLabel:'',onlyConn:false,onlyFund:false,wide:false,solo:false};
+const S0=()=>({mode:'inicio',tab:'normas',j:'todas',q:'',date:'',sel:null,scope:null,scopeAll:false,board:new Set(),boardLabel:'',foco:null,citas:false,onlyConn:false,onlyFund:false,wide:false,solo:true});
+let S=S0();
+const MCP_URL='https://mcp.iusgraph.dariomorales.com/mcp';
+const MESES=['ene','feb','mar','abr','may','jun','jul','ago','set','oct','nov','dic'];
+const fecha=d=>{const m=String(d||'').match(/^(\d{4})-(\d\d)-(\d\d)/);return m?`${+m[3]} ${MESES[+m[2]-1]} ${m[1]}`:''};
+const NOMJ={pe:'Perú',co:'Colombia',cl:'Chile',mila:'MILA',can:'Comunidad Andina'};
 const RELWIKI={relacionada:'Relacionada',subtema:'Subtema',marco_general:'Marco general',contrasta_con:'Contrasta con',complementa:'Complementa'};
 const AB={decreto:'DEC',ley:'LEY',resolucion:'RES',legislativo:'LEG',supremo:'SUP',circular:'CIRC',codigo:'COD',constitucion:'CONST',const:'CONST',reglamento:'REG',acuerdo:'ACU',externa:'EXT',organica:'ORG',estatutaria:'EST',ds:'DS',dl:'DL',dley:'DLEY',ncg:'NCG',res:'RES',sbs:'SBS',smv:'SMV',conasev:'CONASEV',mou:'MOU',de:'',del:'',la:'',el:'',y:''};
 function short(id,j){
@@ -804,9 +893,9 @@ function style(){
   const c={ink:css('--ink'),bg:css('--bg'),sec:css('--sec'),anti:css('--anti'),slab:css('--slab'),onslab:css('--onslab'),pe:css('--pe'),co:css('--co'),cl:css('--cl'),mila:css('--mila'),can:css('--can')};
   const lblSt={label:'data(verbo)','font-family':'Archivo','font-weight':700,'font-size':10,color:c.ink,'text-background-color':c.bg,'text-background-opacity':1,'text-background-padding':3,'text-rotation':'autorotate',opacity:1};
   return[
-    {selector:'node',style:{width:22,height:22,shape:'rectangle','background-color':e=>c[e.data('j')]||c.sec,'border-width':2,'border-color':c.ink,label:'data(label)','font-family':'Archivo','font-weight':600,'font-size':12,color:c.ink,'text-valign':'bottom','text-margin-y':6,'text-wrap':'wrap','text-max-width':170,'text-background-color':c.bg,'text-background-opacity':.92,'text-background-padding':2,'text-background-shape':'rectangle','overlay-opacity':0}},
-    {selector:'node.art',style:{width:18,height:18,'font-size':11,'text-max-width':110}},
-    {selector:'node.extnorm',style:{width:26,height:26,shape:'diamond','border-width':3,'font-weight':800}},
+    {selector:'node',style:{width:22,height:22,shape:'rectangle','background-color':e=>c[e.data('j')]||c.sec,'border-width':2,'border-color':c.ink,label:'data(label)','font-family':'Archivo','font-weight':600,'font-size':13,'min-zoomed-font-size':7,color:c.ink,'text-valign':'bottom','text-margin-y':6,'text-wrap':'wrap','text-max-width':170,'text-background-color':c.bg,'text-background-opacity':.92,'text-background-padding':2,'text-background-shape':'rectangle','overlay-opacity':0}},
+    {selector:'node.art',style:{width:20,height:20,'font-size':15,'text-max-width':150}},
+    {selector:'node.extnorm',style:{width:28,height:28,shape:'diamond','border-width':3,'font-weight':800,'font-size':15}},
     {selector:'edge',style:{width:1.3,'line-color':c.sec,'target-arrow-color':c.sec,'target-arrow-shape':'triangle','arrow-scale':.8,'curve-style':'bezier',label:'',opacity:.7,'overlay-opacity':0}},
     {selector:'edge.deriva',style:{width:3,'line-color':c.ink,'target-arrow-color':c.ink,opacity:.85}},
     {selector:'edge.anti',style:{'line-color':c.anti,'target-arrow-shape':'none','line-style':'dashed','line-dash-pattern':[8,4],width:3,opacity:1}},
@@ -815,7 +904,7 @@ function style(){
     {selector:'node.focus',style:{width:30,height:30,'border-width':4,'font-weight':800,'font-size':13}},
     {selector:'.faded',style:{opacity:.13}},
     {selector:'.off',style:{display:'none'}},
-    {selector:'node.slab',style:{shape:'rectangle','background-color':c.slab,'border-width':0,width:'data(w)',height:14,label:'data(label)','font-family':'Archivo','font-weight':800,'font-size':17,color:c.ink,'text-valign':'center','text-halign':'left','text-margin-x':-16,'text-wrap':'wrap','text-max-width':190,'text-justification':'right','text-background-opacity':0,events:'no'}},
+    {selector:'node.slab',style:{shape:'rectangle','background-color':c.slab,'border-width':0,width:'data(w)',height:14,label:'data(label)','font-family':'Archivo','font-weight':800,'font-size':17,color:c.ink,'text-valign':'top','text-halign':'center','text-margin-y':-5,'text-wrap':'none','text-background-opacity':1,'text-background-color':c.bg,'text-background-padding':3,events:'no'}},
     {selector:'node.slab.hide',style:{display:'none'}}
   ];
 }
@@ -823,15 +912,15 @@ const COSE={name:'cose',animate:false,randomize:true,nodeRepulsion:()=>60000,ide
 const COSE_ART={name:'cose',animate:false,randomize:true,nodeRepulsion:()=>18000,idealEdgeLength:()=>110,edgeElasticity:()=>100,gravity:.25,padding:40,nodeOverlap:24,componentSpacing:60,numIter:1200};
 const setLayoutBtn=a=>{document.querySelectorAll('.tools button[data-a="niv"],.tools button[data-a="cose"]').forEach(b=>b.classList.toggle('on',b.dataset.a===a))};
 const syncToolToggles=()=>{
-  document.querySelector('.tools button[data-a="board"]')?.classList.toggle('on',S.board!==null);
+  document.querySelector('.tools button[data-a="citas"]')?.classList.toggle('on',S.citas);
   document.querySelector('.tools button[data-a="conn"]')?.classList.toggle('on',S.onlyConn);
   document.querySelector('.tools button[data-a="fund"]')?.classList.toggle('on',S.onlyFund);
 };
-const run=l=>{cy.nodes('.slab').addClass('hide');const vis=cy.elements(':visible').not('.slab');if(vis.nonempty())vis.layout(l).run();setLayoutBtn('cose')};
+const run=l=>{cy.nodes('.slab').addClass('hide');const vis=enMapa().union(aristasEnMapa());if(vis.nonempty())vis.layout(l).run();setLayoutBtn('cose')};
 const NIVELES=[['SUPRANACIONAL','Derecho comunitario andino'],['CONSTITUCIONAL','Constitución'],['LEGAL','Rango de ley (incluye TUO)'],['REGLAMENTARIO','Reglamentos'],['ADMINISTRATIVO','Resoluciones de reguladores'],['INTEGRACION','Acuerdos de integración (MILA)']];
 function niveles(){
   if(S.scope){gridArticulos();return}
-  const vis=cy.nodes(':visible').not('.slab'),piso=new Map(),COL=7,DX=210,DY=110;
+  const vis=enMapa(),piso=new Map(),DX=205,DY=104,COL=Math.max(2,Math.min(vis.length>60?12:7,Math.floor((cy.width()-24)/(vis.length>60?70:DX*.82))));
   vis.forEach(n=>{const k=N.get(n.id())?.nivel||'ADMINISTRATIVO';(piso.get(k)||piso.set(k,[]).get(k)).push(n)});
   const pos={};let y=0;
   NIVELES.forEach(([k,t])=>{const f=piso.get(k),slab=cy.$id('slab:'+k);slab.toggleClass('hide',!f);if(!f)return;
@@ -839,21 +928,33 @@ function niveles(){
     const filas=Math.ceil(f.length/COL),ancho=Math.min(COL,f.length);
     pos['slab:'+k]={x:0,y};slab.data({w:ancho*DX+60,label:t+' · '+f.length});
     f.forEach((n,i)=>{const r=Math.floor(i/COL),c=i%COL,enFila=Math.min(COL,f.length-r*COL);pos[n.id()]={x:DX*(c-(enFila-1)/2),y:y+44+r*DY}});
-    y+=44+filas*DY+40});
-  const toLayout=cy.nodes(':visible').union(cy.nodes('.slab').not('.hide'));
+    y+=44+filas*DY+62});
+  const toLayout=enMapa().union(cy.nodes('.slab').not('.hide'));
   if(toLayout.nonempty())toLayout.layout({name:'preset',positions:n=>pos[n.id()]||n.position(),fit:true,padding:36}).run();
+  encuadrar(toLayout);
   setLayoutBtn('niv');
 }
+// Un mapa que no se puede leer no sirve: si no cabe a tamaño legible, se muestra desde arriba y se recorre arrastrando
+function encuadrar(els){
+  if(S.board===null&&!S.foco||els.empty())return;
+  const z=Math.max(.82,Math.min(1.05,cy.zoom()));
+  const bb=els.boundingBox();cy.zoom(z);
+  const cabe=bb.h*z<=cy.height()-170;
+  cy.pan({x:cy.width()/2-(bb.x1+bb.w/2)*z,y:cabe?cy.height()/2-(bb.y1+bb.h/2)*z+30:116-bb.y1*z});
+}
 function gridArticulos(){
-  const arts=cy.nodes('.art:visible'), exts=cy.nodes('.extnorm:visible'), COL=8, DX=140, DY=85, pos={};
+  const arts=cy.nodes('.art').not('.off'), exts=cy.nodes('.extnorm').not('.off'), COL=8, DX=140, DY=85, pos={};
   arts.forEach((n,i)=>{const r=Math.floor(i/COL),c=i%COL;pos[n.id()]={x:c*DX,y:r*DY}});
   exts.forEach((n,i)=>{pos[n.id()]={x:COL*DX+140,y:i*95}});
-  const vis=cy.nodes(':visible');
+  const vis=enMapa();
   if(vis.nonempty())vis.layout({name:'preset',positions:n=>pos[n.id()]||n.position(),fit:true,padding:36}).run();
   setLayoutBtn('niv');
 }
-function reset(){cy.elements().not('.slab').removeClass('faded hl focus show')}
-function ego(n){reset();cy.elements().not('.slab').addClass('faded');n.closedNeighborhood().removeClass('faded').addClass('hl');n.addClass('focus')}
+// Normas en pantalla. No se usa `:visible`: cytoscape lo recalcula un cuadro después de cambiar clases
+const enMapa=()=>cy.nodes().not('.slab').not('.off');
+const aristasEnMapa=()=>cy.edges().not('.off').filter(e=>!e.source().hasClass('off')&&!e.target().hasClass('off'));
+function reset(){if(cy)cy.elements().not('.slab').removeClass('faded hl focus show')}
+function ego(n){reset();cy.elements().not('.slab').addClass('faded');const v=n.closedNeighborhood();v.removeClass('faded');(v.edges().not('.off').length<=8?v:v.nodes()).addClass('hl');n.addClass('focus')}
 const nl=n=>{const c=(n.nombre_corto||'').replace(/\s*\(.*?\)\s*/g,' ').trim();return c?(c.length>44?c.slice(0,43)+'…':c):short(n.id,n.jurisdiccion)};
 function buildMacroElements(){
   G.clear();
@@ -876,7 +977,7 @@ function mountCy(els){
     else open('n',e.target.id());
   });
   cy.on('tap','edge',e=>{const d=e.target.data();open(e.target.hasClass('anti')?'x':(G.has(d.ref)?'g':'e'),d.ref)});
-  cy.on('tap',e=>{if(e.target===cy){reset();S.sel=null;cy.$(':selected').unselect();S.scope?showNorma(N.get(S.scope)):summary();renderList()}});
+  cy.on('tap',e=>{if(e.target===cy){reset();S.sel=null;cy.$(':selected').unselect();if(S.scope)showNorma(N.get(S.scope));else if(S.foco)volverMapa();else summary();renderList()}});
   cy.on('mouseover','node',e=>e.target.connectedEdges().addClass('show'));
   cy.on('mouseover','edge',e=>e.target.addClass('show'));
   cy.on('mouseout','node,edge',()=>cy.edges().removeClass('show'));
@@ -888,31 +989,37 @@ function updateScopeBar(){
     sb.classList.add('show');$('#btnScopeAll').style.display='';eb.classList.remove('show');
     return;
   }
-  if(S.board!==null){
-    sb.classList.add('show');$('#btnScopeAll').style.display='none';
-    const label=S.boardLabel||'Pizarra limpia';
-    $('#scopeTitle').textContent=`${label} · ${S.board.size} norma(s)`;
-    const empty=S.board.size===0;
-    eb.classList.toggle('show',empty);
-    if(empty){
-      const bq=$('#boardQuick');
-      if(bq){
-        bq.innerHTML=(D.wikis||[]).slice(0,5).map(w=>`<button data-quick-wiki="${esc(w.slug)}">${esc(w.titulo.replace(/\s*\(Perú\)$/i,''))}</button>`).join('')
-          +`<button data-quick-map="1">Volver al mapa completo</button>`;
-        bq.onclick=e=>{
-          const wb=e.target.closest('[data-quick-wiki]');
-          if(wb){const w=W.get(wb.dataset.quickWiki);if(w){enterBoard(w.dependencias_normas||[],'Wiki: '+w.titulo.slice(0,32));open('w',w.slug)}}
-          else if(e.target.closest('[data-quick-map]'))exitScopeOrBoard();
-        };
-      }
-    }
+  if(S.foco){
+    sb.classList.add('show');$('#btnScopeAll').style.display='none';eb.classList.remove('show');
+    const k=enMapa().length-1;
+    $('#scopeTitle').textContent=nl(N.get(S.foco))+' · '+(k===1?'1 norma vinculada':k+' normas vinculadas');
     return;
   }
-  sb.classList.remove('show');eb.classList.remove('show');
+  if(S.board===null){
+    sb.classList.add('show');$('#btnScopeAll').style.display='none';eb.classList.remove('show');
+    $('#scopeTitle').textContent='Todas · '+enMapa().length+' normas';
+    return;
+  }
+  const empty=S.board.size===0;
+  eb.classList.toggle('show',empty);
+  if(!empty){
+    sb.classList.add('show');$('#btnScopeAll').style.display='none';
+    $('#scopeTitle').textContent=(S.boardLabel||'Tu pizarra')+' · '+S.board.size+(S.board.size===1?' norma':' normas');
+    return;
+  }
+  const bq=$('#boardQuick');
+  bq.innerHTML=temas().slice(0,10).map(t=>`<button data-qt="${esc(t.id)}">${esc(t.nombre)} · ${t.normas.length}</button>`).join('')
+    +(D.wikis||[]).map(w=>`<button data-quick-wiki="${esc(w.slug)}">Wiki: ${esc(sinPais(w.titulo))}</button>`).join('');
+  bq.onclick=e=>{
+    const wb=e.target.closest('[data-quick-wiki]'),tb=e.target.closest('[data-qt]');
+    if(wb){const w=W.get(wb.dataset.quickWiki);if(w){enterBoard(w.dependencias_normas||[],sinPais(w.titulo));open('w',w.slug)}}
+    else if(tb)mapaTema(tb.dataset.qt);
+  };
+  sb.classList.remove('show');
 }
 async function enterNormaGraph(nid){
   const n=N.get(nid);if(!n)return;
-  S.board=null;S.boardLabel='';syncToolToggles();
+  S.foco=null;syncToolToggles();
   $('#scopeBar').classList.add('show');$('#btnScopeAll').style.display='';$('#emptyBoard').classList.remove('show');
   $('#scopeTitle').textContent='Cargando grafo de '+nm(nid)+'…';
   try{await loadNorma(nid)}catch(err){$('#scopeTitle').textContent='Error cargando '+nm(nid);return}
@@ -932,7 +1039,7 @@ function renderNormaGraph(nid){
   intra.forEach(e=>{connected.add(e.origen_id);connected.add(e.destino_id)});
   const extEdges=D.aristas.filter(e=>{const s=normOf(e.origen_id),t=normOf(e.destino_id);return(s===nid&&t!==nid&&N.has(t))||(t===nid&&s!==nid&&N.has(s))});
   extEdges.forEach(e=>{if(chosenIds.has(e.origen_id))connected.add(e.origen_id);if(chosenIds.has(e.destino_id))connected.add(e.destino_id)});
-  let showArts=(!S.scopeAll&&connected.size>0&&chosen.length>80)?chosen.filter(a=>connected.has(a.id)):chosen;
+  let showArts=(!S.scopeAll&&connected.size>5)?chosen.filter(a=>connected.has(a.id)):chosen;
   if(showArts.length>220)showArts=showArts.slice(0,220);
   const visIds=new Set(showArts.map(a=>a.id));
   const els=[];
@@ -952,26 +1059,37 @@ function renderNormaGraph(nid){
     els.push({data:{id:'e:'+e.id,source:s===nid?artLocal:otro,target:s===nid?otro:artLocal,tipo:T,verbo:verbo(T),ref:e.id},classes:DERIVA.includes(T)?'deriva':''});
   });
   $('#scopeBar').classList.add('show');$('#btnScopeAll').style.display='';
-  $('#btnScopeAll').textContent=S.scopeAll?'Mostrando todos':'Solo conectados';
-  $('#btnScopeAll').classList.toggle('on',S.scopeAll);
-  $('#scopeTitle').textContent=`${nm(nid)} · ${showArts.length}/${chosen.length} arts · ${intra.length} rel. internas`;
+  $('#btnScopeAll').textContent=S.scopeAll?'Solo los conectados':'Ver todos';
+  $('#btnScopeAll').style.display=!S.scopeAll&&showArts.length===chosen.length?'none':'';
+  $('#scopeTitle').textContent=`${nm(nid)} · ${showArts.length===chosen.length?chosen.length:showArts.length+' de '+chosen.length} artículos`;
   mountCy(els);
   intra.length>0?run(COSE_ART):gridArticulos();
 }
 function exitScopeOrBoard(){
-  S.scope=null;S.scopeAll=false;S.board=null;S.boardLabel='';
-  syncToolToggles();updateScopeBar();
-  initGraph();apply();niveles();
-  if(S.sel&&S.sel.t==='n'&&N.has(S.sel.id))open('n',S.sel.id,true);
-  else if(!S.sel)summary();
+  volverMapa();
 }
-function enterBoard(normaIds,label='Pizarra limpia'){
+// Un paso atrás en el mapa: de los artículos a la norma, de la norma a su tema, del tema a elegir otro mapa
+function volverMapa(){
+  if(S.scope){const n=S.scope;S.scope=null;S.scopeAll=false;initGraph();S.sel=null;verVecinas(n);open('n',n,false,true);return}
+  S.sel=null;history.replaceState(null,'','#mapa');
+  if(S.foco)S.foco=null;else{S.board=new Set();S.boardLabel=''}
+  syncToolToggles();reset();apply();relayout();summary();
+}
+function verVecinas(nid){
+  S.foco=nid;syncToolToggles();applyGraph();relayout();
+  const nodo=cy.getElementById(nid);if(nodo.nonempty())ego(nodo);
+}
+function verMapa(fn){if(S.mode!=='grafo')setMode('grafo',{keepSel:true,sinDibujar:true});if(!cy)initGraph();fn()}
+function mapaTema(id){const t=tema(id);if(t)verMapa(()=>{S.sel=null;enterBoard(t.normas.map(n=>n.id),t.nombre);showTema(t);history.replaceState(null,'','#t='+encodeURIComponent(id)+'&mapa=1')})}
+function enterBoard(normaIds,label='Tu pizarra'){
   if(S.scope){S.scope=null;S.scopeAll=false;initGraph()}
+  S.foco=null;
   S.board=new Set((normaIds||[]).filter(id=>N.has(id)));
   S.boardLabel=label;
   syncToolToggles();apply();relayout();
 }
 function toggleBoardNorma(nid){
+  S.foco=null;
   if(S.board===null)S.board=new Set([nid]);
   else if(S.board.has(nid))S.board.delete(nid);
   else S.board.add(nid);
@@ -979,32 +1097,127 @@ function toggleBoardNorma(nid){
   if(S.sel&&S.sel.t==='n'&&S.sel.id===nid)showNorma(N.get(nid));
 }
 function setWide(v){S.wide=!!v&&!S.solo;$('#main').classList.toggle('wide',S.wide);setTimeout(()=>{if(cy&&!S.solo)cy.resize()},180)}
+const modoVisible=()=>S.mode==='wiki'&&S.tab!=='wiki'?'inicio':S.mode;
+function marcarModo(){
+  const m=modoVisible();
+  document.querySelectorAll('#modeSw button').forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  try{if(window.parent!==window)window.parent.postMessage({type:'iusgraph:modeChanged',mode:m},'*')}catch(_){}
+}
 function setMode(mode,opts={}){
-  const wantSolo=mode==='wiki';
-  S.solo=wantSolo;
-  if(wantSolo)S.wide=false;
+  if(!['inicio','wiki','grafo'].includes(mode))mode='inicio';
+  S.mode=mode;S.solo=mode!=='grafo';
+  if(S.solo)S.wide=false;
+  document.body.classList.toggle('home',mode==='inicio');
   $('#main').classList.toggle('solo',S.solo);
   $('#main').classList.toggle('wide',S.wide);
-  document.querySelectorAll('#modeSw button').forEach(b=>b.classList.toggle('on',b.dataset.mode===(S.solo?'wiki':'grafo')));
-  try{if(window.parent!==window)window.parent.postMessage({type:'iusgraph:modeChanged',mode:S.solo?'wiki':'grafo'},'*')}catch(_){}
-  if(S.solo){
+  marcarModo();
+  if(mode==='inicio'){S.sel=null;HIST.length=0;history.replaceState(null,'',location.pathname);showHome();return}
+  if(mode==='wiki'){
+    if(opts.leer)return;
     selectTab('wiki');
     if(S.sel&&S.sel.t==='w'){showWiki(W.get(S.sel.id));history.replaceState(null,'','#w='+encodeURIComponent(S.sel.id)+'&solo=1')}
-    else if(opts.keepSel&&S.sel){
-      if(S.sel.t==='n')showNorma(N.get(S.sel.id));
-      else if(S.sel.t==='a')showArt(A.get(S.sel.id));
-      else if(S.sel.t==='x')showAnti(X.get(S.sel.id));
-      else{S.sel=null;showWikiHome()}
-    }else{S.sel=null;history.replaceState(null,'','#wiki');showWikiHome()}
-  }else{
-    if(S.sel&&S.sel.t==='w'){showWiki(W.get(S.sel.id));history.replaceState(null,'','#w='+encodeURIComponent(S.sel.id))}
-    else if(opts.keepSel&&S.sel){
-      if(S.sel.t==='n')showNorma(N.get(S.sel.id));
-      else if(S.sel.t==='a')showArt(A.get(S.sel.id));
-      else if(S.sel.t==='x')showAnti(X.get(S.sel.id));
-    }else{if(S.tab==='wiki'&&!opts.keepTab)selectTab('normas');summary();history.replaceState(null,'',location.pathname)}
-    setTimeout(()=>{if(cy){applyGraph();cy.resize();relayout()}},180);
+    else{S.sel=null;history.replaceState(null,'','#wiki');showWikiHome()}
+    return;
   }
+  if(!cy)initGraph();
+  if(opts.sinDibujar){cy.resize();return}
+  if(S.tab==='wiki'&&!opts.keepTab)selectTab('normas');
+  if(S.sel&&S.sel.t==='w'){const w=W.get(S.sel.id);S.foco=null;S.scope=null;enterBoard(w.dependencias_normas||[],sinPais(w.titulo));showWiki(w)}
+  else if(S.sel&&S.sel.t==='m'){mapaTema(S.sel.id);return}
+  else if(S.sel&&['n','a'].includes(S.sel.t)){const s0=S.sel;S.sel=null;open(s0.t,s0.id,false,true)}
+  else{S.sel=null;summary();history.replaceState(null,'','#mapa')}
+  cy.resize();renderList();applyGraph();relayout();
+}
+// ---------------------------------------------------------------- portada, temas y búsqueda en lenguaje común
+const sinPais=t=>String(t||'').replace(/\s*\(Perú\)\s*$/i,'');
+const PREGUNTAS={
+ 'proteccion-consumidor-financiero-pe':'¿Qué no puede poner un banco en mi contrato?',
+ 'pagare-pe':'¿Qué debe tener un pagaré para ser válido?',
+ 'crowdfunding-pe':'¿Quién puede abrir una plataforma de crowdfunding?',
+ 'coopac-pe':'¿Cómo se forma una cooperativa de ahorro y crédito?',
+ 'entidades-financieras-pe':'¿Qué necesito para constituir una financiera?',
+ 'fondos-de-inversion-pe':'¿Cómo funciona un fondo de inversión?'};
+let TEMAS=null,IDX=null,IDXP=null;
+function temas(){
+  if(TEMAS)return TEMAS;
+  const m=new Map();
+  D.normas.forEach(n=>new Set((n.materias||[]).map(x=>x.split('/').slice(0,2).join('/'))).forEach(id=>(m.get(id)||m.set(id,[]).get(id)).push(n)));
+  return TEMAS=[...m].map(([id,normas])=>({id,normas,nombre:(MAT.get(id)||id.replace('materia/','')).replace(/^Derecho del? /,'').replace(/^Derecho /,'').replace(/^./,c=>c.toUpperCase())})).sort((a,b)=>b.normas.length-a.normas.length);
+}
+const tema=id=>temas().find(t=>t.id===id);
+const HUECAS=new Set('que como cual cuales cuando donde quien para por con sin una uno unos unas los las del desde hasta entre sobre segun esta este esto estos estas puede puedo pueden debe debo deben tiene tener tengo hay ser son fue mas muy todo toda dice ley leyes norma normas articulo articulos art quiero necesito hacer saber mis sus'.split(' '));
+const raiz=w=>/\d/.test(w)?w:w.slice(0,6);
+function tokens(q){const t=nz(q).split(/[^a-z0-9ñ]+/).filter(w=>w.length>2||/\d/.test(w));const u=t.filter(w=>!HUECAS.has(w));return[...new Set((u.length?u:t).map(raiz))]}
+// Cuántas palabras de la pregunta empiezan alguna palabra del texto
+function puntos(txt,ts){const x=' '+nz(txt).replace(/[^a-z0-9ñ]+/g,' ');let p=0;ts.forEach(t=>{if(x.includes(' '+t))p++});return p}
+function cargarIndice(){
+  return IDXP||(IDXP=fetch('./buscar.json').then(r=>r.ok?r.json():null).then(d=>{
+    IDX=[];Object.entries(d?.normas||{}).forEach(([nid,arts])=>{if(N.has(nid))arts.forEach(a=>IDX.push({id:nid+'/art/'+a[0],nid,num:a[1],t:a[2],z:' '+nz(a[2]).replace(/[^a-z0-9ñ]+/g,' ')}))});
+  }).catch(()=>{IDX=[]}));
+}
+function buscarArts(ts,max){
+  if(!IDX||!ts.length)return[];
+  const min=Math.max(1,Math.ceil(ts.length*.6)),out=[];
+  IDX.forEach(a=>{let p=0;ts.forEach(t=>{if(a.z.includes(' '+t))p++});if(p>=min)out.push([p-a.z.length/400+(jk(N.get(a.nid).jurisdiccion)==='pe'?.1:0),a])});
+  return out.sort((x,y)=>y[0]-x[0]).slice(0,max).map(x=>x[1]);
+}
+function buscarTodo(q){
+  const ts=tokens(q);if(!ts.length)return null;
+  const min=Math.max(1,Math.ceil(ts.length*.6));
+  const orden=(l,f)=>l.map(x=>[puntos(f(x),ts),x]).filter(x=>x[0]>=min).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  return{ts,
+    wikis:orden(D.wikis||[],w=>[w.titulo,(w.alias||[]).join(' '),(w.subcapitulos||[]).map(c=>c.titulo).join(' '),PREGUNTAS[w.slug]||''].join(' ')).slice(0,4),
+    normas:orden(D.normas,n=>[n.titulo,n.nombre_corto,n.id.replace(/\//g,' '),(n.materias||[]).map(m=>MAT.get(m)).join(' ')].join(' ')).slice(0,8),
+    conflictos:orden(D.antinomias,x=>x.titulo).slice(0,4),
+    arts:buscarArts(ts,14)};
+}
+function showResultados(q){
+  const r=buscarTodo(q),el=$('#homeBody');
+  if(!r){showHomeBody();return}
+  const g=(t,h)=>h?`<h2>${t}</h2>${h}`:'';
+  const h=g('Explicado en la wiki',r.wikis.map(w=>row('w',w.slug,'',sinPais(w.titulo),(w.subcapitulos||[]).slice(0,3).map(c=>c.titulo).join(' · '))).join(''))
+    +g('Conflictos entre normas',r.conflictos.map(x=>row('x',x.id,N.get(normOf(x.norma_a_id))?.jurisdiccion,x.titulo,'Antinomia '+String(x.estado||'').replace(/_/g,' '))).join(''))
+    +g('Normas',r.normas.map(n=>row('n',n.id,n.jurisdiccion,n.nombre_corto||n.titulo,n.nombre_corto?n.titulo:(NIVTXT[n.nivel]||''))).join(''))
+    +g('Artículos',r.arts.map(a=>row('a',a.id,N.get(a.nid).jurisdiccion,a.t,nm(a.nid)+' · '+an(a.num))).join(''));
+  el.innerHTML=`<div class="res">${h||(IDX?`<h2>Nada con «${esc(q)}»</h2><p style="max-width:60ch">Prueba con menos palabras o con el número de la norma. Si falta una norma, puedes proponerla desde Claude o ChatGPT con IusGraph conectado.</p>`:'<h2>Buscando…</h2>')}</div>`;
+}
+function showHomeBody(){
+  const T=temas(),max=T[0]?.normas.length||1;
+  const preg=(D.wikis||[]).slice().sort((a,b)=>(b.slug in PREGUNTAS)-(a.slug in PREGUNTAS)||Object.keys(PREGUNTAS).indexOf(a.slug)-Object.keys(PREGUNTAS).indexOf(b.slug)).slice(0,7);
+  const c=D.counts;
+  $('#homeBody').innerHTML=`<div class="hcols"><section><h2>Empieza por una pregunta</h2>${preg.map(w=>`<button class="hp" data-t="w" data-id="${esc(w.slug)}">${esc(PREGUNTAS[w.slug]||sinPais(w.titulo))}<small>${esc(sinPais(w.titulo))}${w.fecha_corte?' · al '+fecha(w.fecha_corte):''}</small></button>`).join('')}</section>
+  <section><h2>O por un tema</h2>${T.slice(0,12).map(t=>`<button class="viga" data-t="m" data-id="${esc(t.id)}" aria-label="${esc(t.nombre)}, ${t.normas.length} normas"><i style="width:${Math.max(3,Math.round(t.normas.length/max*46))}%"></i><span>${esc(t.nombre)}</span><em>${t.normas.length}</em></button>`).join('')}</section></div>
+  <div class="hcols"><section><h2>Normas que se contradicen</h2>${D.antinomias.map(x=>`<button class="hx" data-t="x" data-id="${esc(x.id)}">${esc(x.titulo)}<small>${x.estado==='resuelta'?'Resuelta':'En debate'}</small></button>`).join('')||'<p>Todavía no hay ninguna registrada.</p>'}</section>
+  <section><h2>Pregúntale desde Claude o ChatGPT</h2><p>Añade esta dirección como conector (MCP) y pregunta con tus palabras. Responde citando el artículo vigente y también puede proponer normas o correcciones.</p><div class="copia"><code>${MCP_URL}</code><button id="copiaMcp">Copiar</button></div>
+  <p>En Claude: Ajustes → Conectores → Añadir conector personalizado.</p></section></div>
+  <div class="hfoot">${fmt(c.normas??D.normas.length)} normas y ${fmt(c.articulos??0)} versiones de artículos de Perú, Colombia, Chile, la Comunidad Andina y MILA.${DATOS_AL?' Datos al '+DATOS_AL+'.':''} IusGraph es un proyecto abierto: sirve para orientarte y llegar a la fuente oficial, no reemplaza a un abogado.</div>`;
+  $('#copiaMcp').onclick=e=>navigator.clipboard?.writeText(MCP_URL).then(()=>{e.target.textContent='Copiado';setTimeout(()=>e.target.textContent='Copiar',1500)}).catch(()=>{});
+}
+let DATOS_AL='',ultimaQ='';
+function showHome(){
+  const h=$('#home');
+  h.innerHTML=`<div class="hq"><label for="hq">¿Qué dice la ley sobre</label><input id="hq" autocomplete="off" spellcheck="false" placeholder="cláusulas abusivas?"></div><div id="homeBody"></div>`;
+  const i=$('#hq');i.value=ultimaQ;
+  let tm;
+  i.onfocus=()=>cargarIndice();
+  i.oninput=()=>{ultimaQ=i.value;clearTimeout(tm);tm=setTimeout(()=>{showResultados(ultimaQ);cargarIndice().then(()=>{if(S.mode==='inicio')showResultados(ultimaQ)})},90)};
+  i.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(tm);showResultados(ultimaQ=i.value);$('#homeBody .row')?.click()}else if(e.key==='Escape'){i.value=ultimaQ='';showHomeBody()}};
+  ultimaQ?showResultados(ultimaQ):showHomeBody();
+  if(matchMedia('(min-width:900px)').matches)i.focus({preventScroll:true});
+}
+function showTema(t){
+  setWide(false);
+  const ids=new Set(t.normas.map(n=>n.id)),wk=(D.wikis||[]).filter(w=>(w.materias||[]).some(m=>m===t.id||m.startsWith(t.id+'/')));
+  const xs=D.antinomias.filter(x=>ids.has(normOf(x.norma_a_id))||ids.has(normOf(x.norma_b_id)));
+  const niv=NIVELES.map(x=>x[0]);
+  const porJ=Object.keys(NOMJ).map(j=>[j,t.normas.filter(n=>jk(n.jurisdiccion)===j&&(S.j==='todas'||S.j===j)).sort((a,b)=>niv.indexOf(a.nivel)-niv.indexOf(b.nivel))]).filter(x=>x[1].length);
+  $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml('t='+encodeURIComponent(t.id))}<div class="ih" style="border-top:10px solid var(--ink)"><div class="kick">Tema</div><h2>${esc(t.nombre)}</h2></div>
+  ${S.solo?`<div class="ctaRow"><button class="cta" id="btnTemaMapa"><span>Ver el mapa de este tema</span></button></div>`:''}
+  ${wk.length?`<h3><span>Explicado en la wiki</span><span>${wk.length}</span></h3>${wk.map(w=>`<div class="mini" data-t="w" data-id="${esc(w.slug)}"><span>WIKI</span><span>${esc(sinPais(w.titulo))}</span></div>`).join('')}`:''}
+  ${xs.length?`<h3><span>Normas que se contradicen</span><span>${xs.length}</span></h3>${xs.map(x=>`<div class="mini" data-t="x" data-id="${esc(x.id)}"><span style="color:var(--anti)">${x.estado==='resuelta'?'resuelta':'en debate'}</span><span>${esc(x.titulo)}</span></div>`).join('')}`:''}
+  ${porJ.map(([j,l])=>`<h3><span>${NOMJ[j]}</span><span>${l.length}</span></h3>${l.map(n=>row('n',n.id,j,n.nombre_corto||n.titulo,NIVTXT[n.nivel]||'')).join('')}`).join('')}</div>`;
+  bindNavBar('t='+encodeURIComponent(t.id));
+  if($('#btnTemaMapa'))$('#btnTemaMapa').onclick=()=>mapaTema(t.id);
 }
 function filteredWikis(){
   return (D.wikis||[]).filter(w=>{
@@ -1026,7 +1239,7 @@ function showWikiHome(){
   const list=filteredWikis();
   const cards=list.map(w=>{
     const caps=w.subcapitulos||[];
-    const st=w.estado_calculado==='requiere_revision'?'⚠ Requiere revisión':'Al día';
+    const st=w.estado_calculado==='requiere_revision'?'Requiere revisión':'Sin cambios desde el '+fecha(w.fecha_corte);
     const jurs=(w.jurisdicciones||[]).map(x=>x.toUpperCase()).join(' · ');
     const mats=(w.materias||[]).slice(0,2).map(m=>MAT.get(m)||m.replace(/^materia\//,'')).join(' · ');
     const capHtml=caps.length?`<ol class="whc">${caps.slice(0,3).map(c=>`<li>${esc(c.titulo)}</li>`).join('')}${caps.length>3?`<li style="color:var(--sec)">y ${caps.length-3} capítulo(s) más…</li>`:''}</ol>`:'';
@@ -1036,33 +1249,42 @@ function showWikiHome(){
   (D.wikis||[]).forEach(w=>(w.colaboradores||[]).forEach(c=>{const k=(c.github||c.nombre||'').toLowerCase();if(k&&!colMap.has(k))colMap.set(k,c)}));
   const cols=Array.from(colMap.values());
   const colHtml=cols.length?`<h3><span>Colaboradores de la Wiki</span><span>${cols.length}</span></h3><div class="hint" style="padding-top:10px">${cols.map(fmtColab).filter(Boolean).join(' · ')}</div>`:'';
-  $('#ins').innerHTML=`<div class="doc-shell"><div class="ih" style="border-top:10px solid var(--ink)"><div class="kick">Modo Solo Wiki · Enciclopedia jurídica conectada al grafo</div><h2>${list.length} ${list.length===1?'página':'páginas'} en la Wiki jurídica</h2></div>
-  <div class="hint" style="padding-top:16px">Lee cada institución jurídica con sus subcapítulos, citas literales verificadas y enlaces entre temas —sin necesidad de abrir el grafo. Cuando quieras ver el mapa de relaciones de una página, pulsa <b>Ver mapa en el grafo</b>.</div>
+  $('#ins').innerHTML=`<div class="doc-shell"><div class="ih" style="border-top:10px solid var(--ink)"><h2>Wiki jurídica</h2></div>
+  <div class="hint" style="padding-top:16px">Cada página explica una institución completa: qué es, qué exige la ley hoy, cómo ha cambiado y dónde hay dudas. Todo enlaza al artículo que lo dice.</div>
   ${cards?`<div class="wiki-cards">${cards}</div>`:'<div class="more">Ninguna página wiki coincide con el filtro actual.</div>'}${colHtml}</div>`;
 }
 function applyGraph(){
+  if(!cy)return;
   if(S.scope){
     cy.nodes('.art').forEach(n=>{const a=A.get(n.id());n.toggleClass('faded',!!(S.q&&a&&!nz(a.numero_articulo+' '+a.titulo_articulo+' '+a.contenido_md).includes(S.q)))});
     return;
   }
+  if(!cy)return;
+  const esCita=e=>['REMITE_A','CITA'].includes(e.data('tipo'));
+  let vecinas=null,conCitas=S.citas;
+  if(S.foco){
+    const n=cy.getElementById(S.foco),ed=n.connectedEdges();
+    if(ed.filter(e=>!esCita(e)).empty())conCitas=true; // si solo la citan, eso es lo que hay que mostrar
+    vecinas=new Set([S.foco]);ed.forEach(e=>{if(conCitas||!esCita(e)){vecinas.add(e.source().id());vecinas.add(e.target().id())}});
+  }
   cy.edges().forEach(e=>{
-    const hideFund=S.onlyFund&&!e.hasClass('deriva')&&!e.hasClass('anti');
-    e.toggleClass('off',hideFund);
+    const tapa=(!conCitas&&esCita(e))||(S.onlyFund&&!e.hasClass('deriva')&&!e.hasClass('anti'))||(S.foco&&e.source().id()!==S.foco&&e.target().id()!==S.foco);
+    e.toggleClass('off',!!tapa);
   });
   cy.nodes().not('.slab').forEach(n=>{
     const x=N.get(n.id());
-    const inBoard=S.board===null||S.board.has(n.id());
-    const ok=inBoard&&(S.j==='todas'||jk(x.jurisdiccion)===S.j)&&live(x);
+    const inBoard=vecinas?vecinas.has(n.id()):(S.board===null||S.board.has(n.id()));
+    const ok=inBoard&&(S.j==='todas'||jk(x.jurisdiccion)===S.j||n.id()===S.foco)&&live(x);
     n.toggleClass('off',!ok);
   });
   if(S.onlyConn){
-    cy.nodes(':visible').not('.slab').forEach(n=>{
-      const hasEdge=n.connectedEdges(':visible').some(e=>!e.source().hasClass('off')&&!e.target().hasClass('off'));
+    enMapa().forEach(n=>{
+      const hasEdge=n.connectedEdges().not('.off').some(e=>!e.source().hasClass('off')&&!e.target().hasClass('off'));
       if(!hasEdge)n.addClass('off');
     });
   }
   updateScopeBar();
-  if(!S.sel){reset();if(S.q)cy.nodes(':visible').not('.slab').forEach(n=>{const x=N.get(n.id());n.toggleClass('faded',!nz(x.id+' '+x.titulo).includes(S.q))})}
+  if(!S.sel){reset();if(S.q)enMapa().forEach(n=>{const x=N.get(n.id());n.toggleClass('faded',!nz(x.id+' '+x.titulo).includes(S.q))})}
 }
 function row(t,id,j,title,meta,extraCls=''){const on=S.sel&&S.sel.t===t&&S.sel.id===id?' on':'';const jc=t==='w'?'<span class="jc wk">WIKI</span>':`<span class="jc" style="background:${jcol(j)}">${esc((jk(j)||'—').toUpperCase())}</span>`;return`<div class="row${on}${extraCls}" data-t="${t}" data-id="${esc(id)}">${jc}<div><div class="t">${esc(title)}</div><div class="m">${esc(meta)}</div></div></div>`}
 function updateTabCounts(){
@@ -1083,13 +1305,17 @@ function updateTabCounts(){
 function renderList(){
   updateTabCounts();
   let h='',k=0,c=0;
-  if(S.tab==='normas')D.normas.forEach(n=>{if(pass(n,n.jurisdiccion,n.id+' '+n.titulo+' '+n.tipo_dispositivo)){const tag=(LOADED.has(n.id)?' · ✓':'')+(S.board&&S.board.has(n.id)?' · en pizarra':'');h+=row('n',n.id,n.jurisdiccion,n.nombre_corto||n.titulo,(NIVTXT[n.nivel]||'')+' · '+(n.articulos_count||0)+' arts'+tag)}});
+  if(S.tab==='normas')D.normas.forEach(n=>{if(pass(n,n.jurisdiccion,n.id+' '+n.titulo+' '+n.tipo_dispositivo)){const tag='';h+=row('n',n.id,n.jurisdiccion,n.nombre_corto||n.titulo,(NIVTXT[n.nivel]||'')+' · '+(n.articulos_count||0)+' arts'+tag)}});
   else if(S.tab==='articulos'){
-    if(D.partitioned&&!D.articulos.length){
-      h='<div class="more">Modo ligero activo: abre una norma en la pestaña <b>Normas</b> para cargar su articulado bajo demanda sin descargar todo el grafo.</div>';
+    const ts=tokens(S.q);
+    if(D.partitioned&&ts.length){
+      if(!IDX){h='<div class="more">Buscando…</div>';cargarIndice().then(()=>{if(S.tab==='articulos')renderList()})}
+      else buscarArts(ts,400).filter(a=>S.j==='todas'||jk(N.get(a.nid).jurisdiccion)===S.j).slice(0,150).forEach(a=>{h+=row('a',a.id,N.get(a.nid).jurisdiccion,a.t,nm(a.nid)+' · '+an(a.num))});
+    }else if(D.partitioned&&!D.articulos.length){
+      h='<div class="more">Escribe arriba para buscar entre todos los artículos, o abre una norma para ver los suyos.</div>';
     }else{
       D.articulos.forEach(a=>{if(pass(a,a.jurisdiccion,a.id+' '+a.numero_articulo+' '+a.titulo_articulo+' '+a.norma_id)){c++;if(k++<400)h+=row('a',a.id,a.jurisdiccion,(a.titulo_articulo||AN(a.numero_articulo)),nm(a.norma_id)+' · '+an(a.numero_articulo))}});
-      if(D.partitioned)h=`<div class="more">Artículos cargados de ${LOADED.size} norma(s). Abre otra norma para sumar su articulado.</div>`+h;
+      if(D.partitioned)h='<div class="more">Artículos de las normas que has abierto. Escribe arriba para buscar entre todos.</div>'+h;
     }
   }
   else if(S.tab==='wiki'){
@@ -1098,14 +1324,18 @@ function renderList(){
       const subTxt=(w.subcapitulos||[]).map(x=>x.titulo).join(' ');
       const qOk=!S.q||nz(w.titulo+' '+w.slug+' '+(w.alias||[]).join(' ')+' '+subTxt).includes(S.q);
       if(jurOk&&qOk){
-        const st=w.estado_calculado==='requiere_revision'?'⚠ requiere revisión':'al día';
+        const st=w.estado_calculado==='requiere_revision'?'requiere revisión':'al '+fecha(w.fecha_corte);
         const caps=(w.subcapitulos||[]).length;
         h+=row('w',w.slug,'',w.titulo,`${st}${caps?' · '+caps+' cap.':''} · ${w.dependencias_normas.length} normas`);
       }
     });
     if(!h)h='<div class="more">Sin páginas wiki para este filtro.</div>';
   }
-  else D.antinomias.forEach(a=>{const j=N.get(normOf(a.norma_a_id))?.jurisdiccion;if((S.j==='todas'||[a.norma_a_id,a.norma_b_id].some(i=>jk(N.get(normOf(i))?.jurisdiccion)===S.j))&&(!S.q||nz(a.id+' '+a.titulo).includes(S.q)))h+=row('x',a.id,j,a.titulo,String(a.tipo_antinomia||'').toLowerCase()+' · '+String(a.estado||'').toLowerCase())});
+  else D.antinomias.forEach(a=>{const j=N.get(normOf(a.norma_a_id))?.jurisdiccion;if((S.j==='todas'||[a.norma_a_id,a.norma_b_id].some(i=>jk(N.get(normOf(i))?.jurisdiccion)===S.j))&&(!S.q||nz(a.id+' '+a.titulo).includes(S.q)))h+=row('x',a.id,j,a.titulo,a.estado==='resuelta'?'resuelta':'en debate')});
+  if(S.tab==='antinomias'){
+    const ps=(D.posibles||[]).filter(p=>E.has(p.arista_id)&&(S.j==='todas'||jk(p.norma_a_id.split('/')[0])===S.j)&&(!S.q||nz(p.norma_a+' '+p.norma_b).includes(S.q)));
+    if(ps.length)h+=`<div class="more"><b>Posibles, sin revisar.</b> Un artículo exceptúa o modula a otro de otra norma. Nadie ha confirmado que se contradigan.</div>`+ps.map(p=>row('e',p.arista_id,p.norma_a_id.split('/')[0],lbl(p.norma_a_id)+' ↔ '+lbl(p.norma_b_id),p.relacion==='EXCEPCIONA'?'posible · exceptúa':'posible · modula')).join('');
+  }
   if(c>400)h+=`<div class="more">${fmt(c-400)} más. Escribe en el buscador para acotar.</div>`;
   $('#list').innerHTML=h||'<div class="more">Nada coincide con la búsqueda o los filtros.</div>';
 }
@@ -1113,15 +1343,15 @@ const kv=rows=>'<table class="kv">'+rows.filter(r=>r[1]!==''&&r[1]!=null).map(r=
 const lk=(t,id,txt)=>`<span class="lk" data-t="${t}" data-id="${esc(id)}">${esc(txt)}</span>`;
 function summary(){
   setWide(false);
+  if(S.mode==='inicio')return;
   if(S.solo){showWikiHome();return}
   const g={};['pe','co','cl','mila','can'].forEach(j=>g[j]={n:0,a:0,v:0});
   D.normas.forEach(n=>{const j=jk(n.jurisdiccion);if(g[j]){g[j].n++;g[j].a+=(n.articulos_count||0);if(/vigente/i.test(n.estado||''))g[j].v++}});
-  const NOMJ={pe:'Perú',co:'Colombia',cl:'Chile',mila:'MILA',can:'Comunidad Andina'};
   $('#ins').innerHTML=`<div class="doc-shell"><div class="ih"><h2>${fmt(D.normas.length)} normas de ${Object.values(g).filter(x=>x.n).length} ordenamientos</h2></div>
-  <div class="hint" style="padding-top:16px">Explora <b>norma por norma</b> sin descargar todo el corpus, limpia el lienzo con <b>Pizarra limpia</b> o pasa a <b>Solo Wiki</b> arriba si prefieres leer directamente la enciclopedia jurídica.</div>
+  <div class="hint" style="padding-top:16px">Toca una norma, en la lista o en el mapa, para ver con cuáles se conecta y qué dice. Cuanto más arriba está en el mapa, más rango tiene.</div>
   <table class="kv"><tr><th></th><td style="color:var(--sec)">Normas · artículos · vigentes</td></tr>${Object.entries(g).filter(([,x])=>x.n).map(([j,x])=>`<tr><th class="j"><span class="jc" style="background:var(--${j});display:inline-block;width:40px;margin-right:8px">${j.toUpperCase()}</span>${NOMJ[j]}</th><td>${fmt(x.n)} · ${fmt(x.a)} · ${fmt(x.v)}</td></tr>`).join('')}</table>
-  ${(D.wikis||[]).length?`<h3><span>Wiki jurídica</span><span>${D.wikis.length}</span></h3>${D.wikis.map(w=>`<div class="mini" data-t="w" data-id="${esc(w.slug)}"><span>WIKI</span><span>${esc(w.titulo)}</span></div>`).join('')}`:''}
-  ${D.antinomias.length?`<h3><span>Antinomias</span><span>${D.antinomias.length}</span></h3>${D.antinomias.map(a=>`<div class="mini" data-t="x" data-id="${esc(a.id)}"><span style="color:var(--anti)">${esc(String(a.tipo_antinomia||'').toLowerCase())}</span><span>${esc(a.titulo)}</span></div>`).join('')}`:''}</div>`;
+  ${(D.wikis||[]).length?`<h3><span>Explicado en la wiki</span><span>${D.wikis.length}</span></h3>${D.wikis.map(w=>`<div class="mini" data-t="w" data-id="${esc(w.slug)}"><span>WIKI</span><span>${esc(w.titulo)}</span></div>`).join('')}`:''}
+  ${D.antinomias.length?`<h3><span>Normas que se contradicen</span><span>${D.antinomias.length}</span></h3>${D.antinomias.map(a=>`<div class="mini" data-t="x" data-id="${esc(a.id)}"><span style="color:var(--anti)">${a.estado==='resuelta'?'resuelta':'en debate'}</span><span>${esc(a.titulo)}</span></div>`).join('')}`:''}</div>`;
 }
 function artRows(nid,q){
   if(D.partitioned&&!LOADED.has(nid))return'<div class="more">Cargando articulado de esta norma…</div>';
@@ -1145,7 +1375,7 @@ function nace(n){
 }
 function navBarHtml(hashParam){
   const prev=HIST.length?HIST[HIST.length-1]:null;
-  const backBtn=prev?`<button id="btnHistBack">← ${esc(prev.label.length>32?prev.label.slice(0,31)+'…':prev.label)}</button>`:(S.solo?`<button id="btnWikiHomeTop">← Portada Wiki</button>`:'<span></span>');
+  const backBtn=prev?`<button id="btnHistBack">← ${esc(prev.label.length>32?prev.label.slice(0,31)+'…':prev.label)}</button>`:(S.solo?`<button id="btnWikiHomeTop">← ${S.tab==='wiki'&&!ultimaQ?'Todas las páginas':(ultimaQ?'Resultados':'Inicio')}</button>`:'<span></span>');
   const copyBtn=hashParam?`<button id="btnCopyLink" title="Copiar enlace directo">Copiar enlace</button>`:'';
   return (prev||S.solo||hashParam)?`<div class="navBar">${backBtn}${copyBtn}</div>`:'';
 }
@@ -1153,15 +1383,18 @@ function bindNavBar(hashParam){
   const bb=$('#btnHistBack');
   if(bb)bb.onclick=()=>{const prev=HIST.pop();if(prev)open(prev.t,prev.id,true,true)};
   const wh=$('#btnWikiHomeTop');
-  if(wh)wh.onclick=()=>{S.sel=null;history.replaceState(null,'','#wiki');renderList();showWikiHome()};
+  if(wh)wh.onclick=()=>setModeLimpio(S.tab==='wiki'&&!ultimaQ?'wiki':'inicio');
   const cb=$('#btnCopyLink');
   if(cb&&hashParam)cb.onclick=()=>{
     const url=location.origin+location.pathname+'#'+hashParam;
     navigator.clipboard?.writeText(url).then(()=>{cb.textContent='Copiado';setTimeout(()=>{cb.textContent='Copiar enlace'},1400)}).catch(()=>{location.hash=hashParam});
   };
 }
+function setModeLimpio(m){S.sel=null;HIST.length=0;setMode(m)}
 function wikisDeNorma(nid){return (D.wikis||[]).filter(w=>(w.dependencias_normas||[]).includes(nid))}
 function wikisDeAnti(aid){return (D.wikis||[]).filter(w=>(w.antinomias_ids||[]).includes(aid))}
+// La constancia de auditoría va en los datos técnicos; aquí interesa de qué trata la norma
+const resumen=n=>String(n.resumen||'').replace(/^\s*(#[^\n]*\n+)*/,'').replace(/^Texto (oficial|íntegro)[^.]*?(auditado|verificado|obtenido)[^.]*\.\s*/i,'');
 function showNorma(n){
   setWide(false);
   const src=/^https?:\/\//.test(n.fuente_oficial||'')?`<a href="${esc(n.fuente_oficial)}" target="_blank" rel="noopener">${esc(n.fuente_oficial.replace(/^https?:\/\//,'').slice(0,42))}</a>`:esc(n.fuente_oficial||'');
@@ -1175,20 +1408,21 @@ function showNorma(n){
   const wList=wikisDeNorma(n.id);
   const btnGraph=S.scope===n.id
     ?`<button class="cta sec" id="btnScopeToggle"><span>← Volver al mapa</span></button>`
-    :`<button class="cta" id="btnScopeToggle"><span>Grafo interno (${fmt(totalArts)} arts · ${fmt(intraN)} rel.)</span></button>`;
-  const btnBoard=`<button class="cta sec" id="btnBoardNorma" style="width:auto;white-space:nowrap">${inBoard?'− Quitar de pizarra':'+ Pizarra'}</button>`;
+    :`${S.solo?'<button class="cta" id="btnVecinas"><span>Ver con qué normas se conecta</span></button>':''}<button class="cta sec" id="btnScopeToggle"><span>Mapa de sus artículos</span></button>`;
+  const btnBoard=S.solo?'':`<button class="cta sec" id="btnBoardNorma" style="width:auto;white-space:nowrap">${inBoard?'− Pizarra':'+ Pizarra'}</button>`;
   const hp='n='+encodeURIComponent(n.id);
   $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml(hp)}<div class="ih" style="border-top:10px solid ${jcol(n.jurisdiccion)}"><div class="kick">${esc(NIVTXT[n.nivel]||'')}${tipoTxt(n.tipo_dispositivo)&&n.nivel!=='CONSTITUCIONAL'?' · '+esc(tipoTxt(n.tipo_dispositivo)):''}</div><h2>${esc(n.titulo)}</h2></div>
   <div class="ctaRow">${btnGraph}${btnBoard}</div>
-  ${kv([['Estado',String(n.estado||'').toLowerCase()],['Vigencia',per(n)],['Rango',n.tuo_de?'El de la norma que ordena':''],['Última modificación',mod,1],['Fuente',src,1],['SPIJ',n.id_spij],['SUIN',n.id_suin],['Revisada contra la fuente',n.fecha_auditoria_fuente],['Materias',(n.materias||[]).map(m=>MAT.get(m)||m.replace(/^materia\//,'')).join(' · ')],['Identificador',`<code>${esc(n.id)}</code>`,1]])}
+<div class="lead"><b>${esc(NOMJ[jk(n.jurisdiccion)]||'')}</b> · ${/vigente|modificado/i.test(n.estado||'')&&!n.vigente_hasta?'Vigente desde el '+(fecha(n.vigente_desde)||'—'):esc(String(n.estado||'').toLowerCase())+(n.vigente_hasta?' el '+fecha(n.vigente_hasta):'')}${src&&/^<a/.test(src)?' · '+src.replace(/>[^<]*<\/a>$/,'>Texto oficial</a>'):''}</div>
   ${wList.length?`<h3><span>En las wikis</span><span>${wList.length}</span></h3>${wList.map(w=>`<div class="mini" data-t="w" data-id="${esc(w.slug)}"><span>WIKI</span><span>${esc(w.titulo)}</span></div>`).join('')}`:''}
-  ${n.resumen?`<h3><span>Resumen</span></h3><div class="sum">${md(n.resumen)}</div>`:''}
+  ${resumen(n)?`<h3><span>De qué trata</span></h3><div class="sum">${md(resumen(n))}</div>`:''}
   ${nace(n)}
   <h3><span>Artículos y versiones</span><span>${fmt(totalArts)}</span></h3><input id="aq" placeholder="Filtrar por número o palabra" autocomplete="off"><div id="al">${artRows(n.id,'')}</div>
-  <h3><span>Todas sus relaciones</span><span>${rel.length}</span></h3>${rel.slice(0,300).map(r=>`<div class="mini rl" data-t="${r[0]}" data-id="${esc(r[1])}"><span style="${r[0]==='x'?'color:var(--anti)':''}">${esc(r[2])}</span><span>${esc(r[4]?lbl(r[2].startsWith('←')?r[4].origen_id:r[4].destino_id):nm(r[3]))}</span></div>`).join('')||'<div class="more">—</div>'}</div>`;
+  <h3><span>Todas sus relaciones</span><span>${rel.length}</span></h3>${rel.slice(0,300).map(r=>`<div class="mini rl" data-t="${r[0]}" data-id="${esc(r[1])}"><span style="${r[0]==='x'?'color:var(--anti)':''}">${esc(r[2])}</span><span>${esc(r[4]?lbl(r[2].startsWith('←')?r[4].origen_id:r[4].destino_id):nm(r[3]))}</span></div>`).join('')||'<div class="more">—</div>'}<details class="tec"><summary>Datos técnicos y fuente</summary>${kv([['Estado',String(n.estado||'').toLowerCase()],['Vigencia',per(n)],['Rango',n.tuo_de?'El de la norma que ordena':''],['Última modificación',mod,1],['Fuente',src,1],['SPIJ',n.id_spij],['SUIN',n.id_suin],['Revisada contra la fuente',n.fecha_auditoria_fuente],['Materias',(n.materias||[]).map(m=>MAT.get(m)||m.replace(/^materia\//,'')).join(' · ')],['Identificador',`<code>${esc(n.id)}</code>`,1]])}</details></div>`;
   bindNavBar(hp);
-  $('#btnScopeToggle').onclick=()=>{if(S.solo)setMode('grafo',{keepSel:true});S.scope===n.id?exitScopeOrBoard():enterNormaGraph(n.id)};
-  $('#btnBoardNorma').onclick=()=>{if(S.solo)setMode('grafo',{keepSel:true});toggleBoardNorma(n.id)};
+  $('#btnScopeToggle').onclick=()=>verMapa(()=>{S.scope===n.id?volverMapa():enterNormaGraph(n.id)});
+  if($('#btnVecinas'))$('#btnVecinas').onclick=()=>verMapa(()=>open('n',n.id,false,true));
+  if($('#btnBoardNorma'))$('#btnBoardNorma').onclick=()=>toggleBoardNorma(n.id);
   $('#aq').oninput=e=>$('#al').innerHTML=artRows(n.id,nz(e.target.value));
   if(D.partitioned&&!LOADED.has(n.id)){
     loadNorma(n.id).then(()=>{
@@ -1212,8 +1446,10 @@ async function showWiki(meta){
   let w;
   try{w=await loadWiki(meta.slug)}catch(err){$('#ins').innerHTML=`<div class="doc-shell">${navBarHtml('')}<div class="ih" style="border-top:10px solid var(--anti)"><h2>No se pudo cargar la wiki</h2></div><div class="more">${esc(String(err.message||err))}</div></div>`;bindNavBar('');return}
   if(!S.sel||S.sel.t!=='w'||S.sel.id!==meta.slug)return;
-  const st=w.estado_calculado==='requiere_revision'?'Requiere revisión':'Publicada · al día';
-  const alertasHtml=(w.alertas||[]).length?`<div class="alertBox"><b>Alertas de vigencia (${w.alertas.length}):</b><ul>${w.alertas.map(a=>`<li><code>${esc(a.target_id)}</code> — ${esc(a.detalle||a.motivo)}</li>`).join('')}</ul></div>`:'';
+  const st=w.estado_calculado==='requiere_revision'?'Requiere revisión':'Sin cambios en lo que cita';
+  const alertasHtml=(w.alertas||[]).length?`<div class="alertBox"><b>Algo cambió desde que se escribió esta página (${w.alertas.length}):</b><ul>${w.alertas.map(a=>`<li><code>${esc(a.target_id)}</code> — ${esc(a.detalle||a.motivo)}</li>`).join('')}</ul></div>`:'';
+  const sug=w.sugerencias||[];
+  const sugHtml=sug.length?`<details class="sugBox"><summary>${sug.length===1?'1 norma o sentencia del tema no está citada aquí':sug.length+' normas o sentencias del tema no están citadas aquí'}</summary>${sug.slice(0,40).map(a=>`<div class="mini"${N.has(a.target_id)?` data-t="n" data-id="${esc(a.target_id)}"`:''}><span>${esc(a.detalle)}</span></div>`).join('')}</details>`:'';
   const parsed=md(w.contenido_md,{withToc:true,foldEvol:true});
   const tocItems=parsed.toc.map(x=>`<li><a data-jump="${x.id}">${esc(x.title)}</a></li>`).join('');
   const tocHtml=parsed.toc.length>2?`<div class="toc toc-inline"><div class="tt">Contenido</div><ol>${tocItems}</ol></div>`:'';
@@ -1226,14 +1462,14 @@ async function showWiki(meta){
   const railHtml=hasRail?`<aside class="wiki-rail">${parsed.toc.length>2?`<div class="rt">Contenido</div><ol>${tocItems}</ol>`:''}${relW.length?`<div class="rt">Wikis relacionadas (${relW.length})</div>${relW.map(renderWCard).join('')}`:''}${backW.length?`<div class="rt">Enlazada desde (${backW.length})</div>${backW.map(renderWCard).join('')}`:''}</aside>`:'';
   const secBtns=S.solo
     ?`<button class="cta sec" id="btnWikiHome" style="width:auto;white-space:nowrap">Todas las wikis</button>`
-    :`<button class="cta sec" id="btnWikiSolo" style="width:auto;white-space:nowrap" title="Ocultar el grafo y operar solo en la Wiki">Solo Wiki</button><button class="cta sec" id="btnWikiWide" style="width:auto;white-space:nowrap">${S.wide?'Vista normal':'Ampliar'}</button>`;
+    :`<button class="cta sec" id="btnWikiSolo" style="width:auto;white-space:nowrap" title="Leer sin el mapa">Leer sin mapa</button><button class="cta sec" id="btnWikiWide" style="width:auto;white-space:nowrap">${S.wide?'Vista normal':'Ampliar'}</button>`;
   const colsHtml=(w.colaboradores||[]).map(fmtColab).filter(Boolean).join(' · ');
-  $('#ins').innerHTML=`<div class="doc-shell">${navBarHtml(hp)}<div class="ih" style="border-top:10px solid ${w.estado_calculado==='requiere_revision'?'var(--anti)':'var(--ink)'}"><div class="kick">Wiki jurídica · ${esc(st)} · corte ${esc(w.fecha_corte||'—')}</div><h2>${esc(w.titulo)}</h2></div>
+  $('#ins').innerHTML=`<div class="doc-shell">${navBarHtml(hp)}<div class="ih" style="border-top:10px solid ${w.estado_calculado==='requiere_revision'?'var(--anti)':'var(--ink)'}"><div class="kick">Wiki · ${esc(st)} · escrita al ${esc(fecha(w.fecha_corte)||'—')}</div><h2>${esc(w.titulo)}</h2></div>
   <div class="ctaRow">
-    <button class="cta" id="btnWikiGraph"><span>Ver mapa de esta wiki en el grafo (${(w.dependencias_normas||[]).length} normas)</span></button>
+    <button class="cta" id="btnWikiGraph"><span>Ver el mapa de sus ${(w.dependencias_normas||[]).length} normas</span></button>
     ${secBtns}
   </div>
-  ${alertasHtml}
+  ${alertasHtml}${sugHtml}
   ${kv([['Jurisdicciones',(w.jurisdicciones||[]).map(x=>x.toUpperCase()).join(' · ')],['Materias',(w.materias||[]).map(m=>MAT.get(m)||m.replace(/^materia\//,'')).join(' · ')],['Colaboradores',colsHtml,1],['Normas citadas',(w.dependencias_normas||[]).map(id=>lk('n',id,nm(id))).join(' · '),1]])}
   <div class="wiki-grid${hasRail?' has-rail':''}">
     <div class="wiki-main">
@@ -1245,24 +1481,24 @@ async function showWiki(meta){
   </div></div>`;
   bindNavBar(hp);
   $('#btnWikiGraph').onclick=()=>{
-    const label='Wiki: '+(w.titulo.length>38?w.titulo.slice(0,37)+'…':w.titulo);
-    if(S.solo)setMode('grafo',{keepSel:true});
-    enterBoard(w.dependencias_normas||[],label);
+    verMapa(()=>{enterBoard(w.dependencias_normas||[],sinPais(w.titulo));open('w',w.slug,false,true)});
   };
   if($('#btnWikiWide'))$('#btnWikiWide').onclick=()=>{setWide(!S.wide);$('#btnWikiWide').textContent=S.wide?'Vista normal':'Ampliar'};
   if($('#btnWikiSolo'))$('#btnWikiSolo').onclick=()=>setMode('wiki');
   if($('#btnWikiHome'))$('#btnWikiHome').onclick=()=>{S.sel=null;history.replaceState(null,'','#wiki');renderList();showWikiHome()};
   document.querySelectorAll('a[data-jump]').forEach(a=>{a.onclick=()=>{const el=document.getElementById(a.dataset.jump);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}});
 }
+const CRIT={lex_superior:'La norma de mayor rango prevalece (lex superior)',lex_specialis:'La norma especial prevalece sobre la general (lex specialis)',lex_posterior:'La norma más reciente prevalece (lex posterior)',competencia:'Decide a qué autoridad le toca regular (competencia)'};
 function showAnti(x){
   setWide(false);
   const wList=wikisDeAnti(x.id);
   const side=id=>{const nid=normOf(id),n=N.get(nid),a=A.get(id);const art=a?`${AN(a.numero_articulo)} · ${per(a)}`:'';return`<div data-t="${a?'a':'n'}" data-id="${esc(a?id:nid)}" style="border-top:8px solid ${jcol(n?.jurisdiccion)}"><div class="kick">${esc(art)}</div><div class="t">${esc(n?(n.nombre_corto||n.titulo):id)}</div>${a?`<div class="t" style="opacity:.75">${esc(a.titulo_articulo||'')}</div>`:''}${x.prevalece_id===id?'<div class="p">Prevalece</div>':''}</div>`};
-  $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml('')}<div class="ih" style="border-top:10px solid var(--anti)"><div class="kick">Antinomia ${esc(String(x.tipo_antinomia||'').toLowerCase())}</div><h2>${esc(x.titulo)}</h2></div><div class="vs">${side(x.norma_a_id)}${side(x.norma_b_id)}</div>
-  ${kv([['Estado',String(x.estado||'').toLowerCase()],['Prevalece',x.prevalece_id?lk('n',x.prevalece_id,lbl(x.prevalece_id)):'—',1],['Identificador',`<code>${esc(x.id)}</code>`,1]])}
+  $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml('')}<div class="ih" style="border-top:10px solid var(--anti)"><div class="kick">Normas que se contradicen</div><h2>${esc(x.titulo)}</h2></div><div class="vs">${side(x.norma_a_id)}${side(x.norma_b_id)}</div>
+  ${kv([['Estado',x.estado==='resuelta'?'Resuelta':'En debate'],['Prevalece',x.prevalece_id?lk('n',x.prevalece_id,lbl(x.prevalece_id)):'Sin definir',1]])}
   ${wList.length?`<h3><span>En las wikis</span><span>${wList.length}</span></h3>${wList.map(w=>`<div class="mini" data-t="w" data-id="${esc(w.slug)}"><span>WIKI</span><span>${esc(w.titulo)}</span></div>`).join('')}`:''}
-  <h3><span>Criterios de solución</span><span>${(x.criterios||[]).length}</span></h3><ul class="crit">${(x.criterios||[]).map(c=>`<li>${esc(typeof c==='string'?c:JSON.stringify(c))}</li>`).join('')}</ul>
-  <h3><span>Análisis</span></h3><div class="prose">${md(x.analisis_md)}</div></div>`;
+  <div class="hint" style="padding-top:14px">Una antinomia aparece cuando dos normas vigentes dan respuestas distintas al mismo caso. ${x.estado==='resuelta'?'Aquí hay una regla que indica cuál se aplica.':'Aquí todavía se discute cuál se aplica.'}</div>
+  <h3><span>Criterios de solución</span><span>${(x.criterios||[]).length}</span></h3><ul class="crit">${(x.criterios||[]).map(c=>`<li>${esc(typeof c==='string'?(CRIT[c]||c.replace(/_/g,' ')):JSON.stringify(c))}</li>`).join('')}</ul>
+  <h3><span>Análisis</span></h3><div class="prose">${md(x.analisis_md)}</div><details class="tec"><summary>Datos técnicos</summary>${kv([['Tipo',esc(String(x.tipo_antinomia||'').toLowerCase()),1],['Identificador',`<code>${esc(x.id)}</code>`,1]])}</details></div>`;
   bindNavBar('');
 }
 function showEdge(e){
@@ -1298,6 +1534,7 @@ function histLabel(sel){
   if(sel.t==='n')return nm(sel.id);
   if(sel.t==='a')return lbl(sel.id);
   if(sel.t==='x')return X.get(sel.id)?.titulo||'Antinomia';
+  if(sel.t==='m')return tema(sel.id)?.nombre||'Tema';
   return 'Relación';
 }
 async function open(t,id,center,skipHist){
@@ -1310,97 +1547,106 @@ async function open(t,id,center,skipHist){
       if(match)id=match.id;
     }
   }
-  const map={n:N,a:A,x:X,e:E,g:G,w:W},o=map[t]?.get(id);if(!o)return;
+  const map={n:N,a:A,x:X,e:E,g:G,w:W},o=t==='m'?tema(id):map[t]?.get(id);if(!o)return;
+  if(S.mode==='inicio'){setMode('wiki',{leer:true});selectTab(t==='w'?'wiki':(t==='x'?'antinomias':'normas'))}
   if(!skipHist&&S.sel&&(S.sel.t!==t||S.sel.id!==id)){
     HIST.push({t:S.sel.t,id:S.sel.id,label:histLabel(S.sel)});
     if(HIST.length>25)HIST.shift();
   }
-  S.sel={t,id};cy.$(':selected').unselect();
+  S.sel={t,id};if(cy)cy.$(':selected').unselect();
   if(t==='w')history.replaceState(null,'','#w='+encodeURIComponent(id)+(S.solo?'&solo=1':''));
-  else if(t==='n'&&!S.solo)history.replaceState(null,'','#n='+encodeURIComponent(id));
+  else if(['n','a','x','m'].includes(t))history.replaceState(null,'','#'+(t==='m'?'t':t)+'='+encodeURIComponent(id)+(S.solo?'':'&mapa=1'));
   let node;
   if(t==='w'){showWiki(o);renderList();$('#ins').scrollTop=0;return}
+  if(t==='m'){S.solo?showTema(o):mapaTema(id);renderList();$('#ins').scrollTop=0;return}
+  if(S.solo){({n:showNorma,a:showArt,x:showAnti,e:showEdge,g:showGrupo})[t](o);$('#ins').scrollTop=0;if(matchMedia('(max-width:760px)').matches)scrollTo(0,0);renderList();return}
+  if(t==='n'&&!S.scope&&S.foco!==id){showNorma(o);verVecinas(id);$('#ins').scrollTop=0;renderList();return}
   if(t==='n'){showNorma(o);node=cy.getElementById(id)}
   else if(t==='a'){showArt(o);node=S.scope?cy.getElementById(id):cy.getElementById(o.norma_id)}
   else{t==='x'?showAnti(o):t==='g'?showGrupo(o):showEdge(o);const ed=cy.getElementById(t==='g'?id:(t==='x'?'x:':'e:')+id);if(ed.nonempty()){reset();cy.elements().not('.slab').addClass('faded');ed.union(ed.connectedNodes()).removeClass('faded').addClass('hl');ed.select()}}
   if(!S.solo&&node&&node.nonempty()&&!node.hasClass('off')){ego(node);if(center)cy.animate({center:{eles:node},duration:260})}
   $('#ins').scrollTop=0;renderList();
 }
-function apply(){renderList();if(!S.solo)applyGraph();else if(!S.sel)showWikiHome()}
-function counts(){const c=D.counts||{},an=c.antinomias??D.antinomias.length,wk=c.wikis??(D.wikis||[]).length;$('#counts').innerHTML=`<span><b>${fmt(c.normas??D.normas.length)}</b>normas</span><span><b>${fmt(c.articulos??D.articulos.length)}</b>artículos</span><span><b>${fmt(c.aristas??D.aristas.length)}</b>relaciones</span>${wk?`<span><b>${fmt(wk)}</b>wikis</span>`:''}${an?`<span class="x"><b>${fmt(an)}</b>${an===1?'antinomia':'antinomias'}</span>`:''}${MODE_LABEL?`<span class="badge">${esc(MODE_LABEL)}</span>`:''}`}
-function theme(t){document.documentElement.dataset.theme=t;$('#theme').textContent=t==='noche'?'Concreto':'Noche';localStorage.setItem('lx-theme',t);if(cy)cy.style(style())}
+function apply(){renderList();if(S.mode==='inicio')return;if(!S.solo)applyGraph();else if(!S.sel)showWikiHome();else if(S.sel.t==='m')showTema(tema(S.sel.id))}
+function counts(){const c=D.counts||{},n=(k,v,s,p)=>v?`<span${k?' class="x"':''}><b>${fmt(v)}</b>${v===1?s:p}</span>`:'';$('#counts').innerHTML=n(0,c.normas??D.normas.length,'norma','normas')+n(0,c.aristas??D.aristas.length,'relación','relaciones')+(DATOS_AL?`<span>Datos al ${DATOS_AL}</span>`:'')}
+function theme(t){document.documentElement.dataset.theme=t;$('#theme').textContent=t==='noche'?'Día':'Noche';localStorage.setItem('lx-theme',t);if(cy)cy.style(style())}
 theme(localStorage.getItem('lx-theme')==='noche'?'noche':'concreto');
 $('#theme').onclick=()=>theme(document.documentElement.dataset.theme==='noche'?'concreto':'noche');
 $('#q').oninput=e=>{S.q=nz(e.target.value.trim());apply()};
 $('#date').onchange=e=>{S.date=e.target.value;if(S.scope)renderNormaGraph(S.scope);else{apply();relayout()}};
 function relayout(){if(S.solo||!cy)return;if(S.scope){document.querySelector('.tools button[data-a="cose"].on')?run(COSE_ART):gridArticulos();return}document.querySelector('.tools button[data-a="cose"].on')?run(COSE):niveles()}
-$('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.j=b.dataset.j;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));if(S.scope)exitScopeOrBoard();else{apply();relayout()}};
-$('#modeSw').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.mode)};
+$('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.j=b.dataset.j;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));apply();if(!S.scope)relayout()};
+$('#modeSw').onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.mode==='inicio'?(ultimaQ='',setModeLimpio('inicio')):setMode(b.dataset.mode)};
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;selectTab(b.dataset.tab)};
-function selectTab(tab){S.tab=tab;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));renderList();$('#list').scrollTop=0}
+function selectTab(tab){S.tab=tab;marcarModo();document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));renderList();$('#list').scrollTop=0}
 window.addEventListener('keydown',e=>{
-  if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#q').focus();$('#q').select()}
+  if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();const i=S.mode==='inicio'?$('#hq'):$('#q');i.focus();i.select()}
   else if(e.key==='Escape'&&document.activeElement===$('#q')){$('#q').value='';S.q='';apply();$('#q').blur()}
 });
+let modoPendiente='';
 window.addEventListener('message',e=>{
   const msg=e.data;if(!msg||typeof msg!=='object')return;
-  if(msg.type==='iusgraph:mode'&&msg.mode){setMode(msg.mode);return}
+  if(msg.type==='iusgraph:theme'){theme(document.documentElement.dataset.theme==='noche'?'concreto':'noche');return}
+  if(!D){modoPendiente=msg.mode||modoPendiente;return}
+  if(msg.type==='iusgraph:mode'&&msg.mode){if(msg.mode!==modoVisible())msg.mode==='inicio'?setModeLimpio('inicio'):setMode(msg.mode);return}
   if(msg.type==='iusgraph:tab'&&msg.tab){
     if(msg.tab==='wiki')setMode('wiki');
-    else{if(S.solo)setMode('grafo',{keepTab:true});selectTab(msg.tab)}
+    else{if(S.mode!=='grafo')setMode('grafo',{keepTab:true});selectTab(msg.tab)}
   }
 });
 $('#clear').onclick=()=>{
-  const keepSolo=S.solo;
-  HIST.length=0;
-  S={tab:keepSolo?'wiki':S.tab,j:'todas',q:'',date:'',sel:null,scope:null,scopeAll:false,board:null,boardLabel:'',onlyConn:false,onlyFund:false,wide:false,solo:keepSolo};
+  const m=S.mode;HIST.length=0;
+  S={...S0(),tab:m==='wiki'?'wiki':'normas'};
   $('#q').value='';$('#date').value='';
   document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.j==='todas'));
-  syncToolToggles();updateScopeBar();
-  if(keepSolo){history.replaceState(null,'','#wiki');renderList();showWikiHome()}
-  else{setWide(false);history.replaceState(null,'',location.pathname);initGraph();apply();reset();summary();niveles()}
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===S.tab));
+  syncToolToggles();if(cy){cy.destroy();cy=null}
+  setMode(m);if(m==='grafo')renderList();
 };
-$('#btnBackMap').onclick=()=>exitScopeOrBoard();
+$('#btnBackMap').onclick=()=>volverMapa();
+$('#home').onclick=e=>{const r=e.target.closest('[data-t]');if(r)open(r.dataset.t,r.dataset.id,true)};
 $('#btnScopeAll').onclick=()=>{S.scopeAll=!S.scopeAll;if(S.scope)renderNormaGraph(S.scope)};
 $('#list').onclick=e=>{const r=e.target.closest('[data-t]');if(r)open(r.dataset.t,r.dataset.id,true)};
 $('#ins').onclick=e=>{const r=e.target.closest('[data-t]');if(r)open(r.dataset.t,r.dataset.id,true)};
+const menuMas=v=>{$('#masOpc').classList.toggle('show',v);document.querySelector('[data-a="mas"]').setAttribute('aria-expanded',v)};
+document.addEventListener('click',e=>{if(!e.target.closest('.tools'))menuMas(false)});
 document.querySelector('.tools').onclick=e=>{
   const a=e.target.closest('button')?.dataset.a;if(!a)return;
-  if(a==='fit'){const vis=cy.elements(':visible');if(vis.nonempty())cy.animate({fit:{eles:vis,padding:40},duration:260})}
+  if(a==='mas'){menuMas(!$('#masOpc').classList.contains('show'));return}
+  menuMas(false);
+  if(a==='fit'){const vis=enMapa().union(cy.nodes('.slab').not('.hide'));if(vis.nonempty())cy.animate({fit:{eles:vis,padding:40},duration:260})}
   else if(a==='cose')run(S.scope?COSE_ART:COSE);
   else if(a==='niv')niveles();
-  else if(a==='board'){
-    if(S.board!==null)exitScopeOrBoard();
-    else enterBoard(S.sel&&S.sel.t==='n'?[S.sel.id]:[],'Pizarra limpia');
-  }
+  else if(a==='citas'){S.citas=!S.citas;syncToolToggles();if(!S.scope){applyGraph();relayout()}}
+  else if(a==='todo'){if(S.scope){S.scope=null;initGraph()}S.foco=null;S.sel=null;S.board=null;reset();apply();relayout();summary()}
+  else if(a==='board'){const n=S.sel&&S.sel.t==='n'?[S.sel.id]:[];S.foco=null;enterBoard(n,'Tu pizarra')}
   else if(a==='conn'){S.onlyConn=!S.onlyConn;syncToolToggles();applyGraph();relayout()}
   else if(a==='fund'){S.onlyFund=!S.onlyFund;syncToolToggles();applyGraph();relayout()}
   else cy.zoom({level:cy.zoom()*(a==='in'?1.25:.8),renderedPosition:{x:cy.width()/2,y:cy.height()/2}});
 };
 const fetchIndex=()=>fetch('./index.json').then(r=>r.ok?r.json():fetch('./graph_data.json').then(r2=>{if(!r2.ok)throw new Error(r2.status);return r2.json()}));
-const fetchMode=()=>fetch('./api/mode').then(r=>r.ok?r.json():{}).catch(()=>({}));
-Promise.all([fetchIndex(),fetchMode(),document.fonts.ready]).then(([d,m])=>{
-  MODE_LABEL=m&&m.mode==='ondemand'?'Bajo demanda (HF)':(m&&m.mode==='offline'?'Base local offline':'');
-  D={partitioned:Boolean(d.partitioned),counts:d.counts||{},normas:d.normas||[],articulos:d.articulos||[],aristas:d.aristas||[],antinomias:d.antinomias||[],wikis:d.wikis||[]};
+Promise.all([fetchIndex(),document.fonts.ready]).then(([d])=>{
+  DATOS_AL=fecha(d.meta?.compiled_at_utc);
+  D={partitioned:Boolean(d.partitioned),counts:d.counts||{},normas:d.normas||[],articulos:d.articulos||[],aristas:d.aristas||[],antinomias:d.antinomias||[],posibles:d.posibles_conflictos||[],wikis:d.wikis||[]};
   (d.materias||[]).forEach(x=>MAT.set(x.id,x.nombre));
   D.normas.forEach(n=>N.set(n.id,n));
   (D.wikis||[]).forEach(w=>W.set(w.slug,w));
   D.articulos.forEach(a=>{A.set(a.id,a);(ART.get(a.norma_id)||ART.set(a.norma_id,[]).get(a.norma_id)).push(a)});
   if(!D.partitioned)D.normas.forEach(n=>LOADED.add(n.id));
   D.antinomias.forEach(x=>X.set(x.id,x));D.aristas.forEach(e=>E.set(e.id,e));
-  counts();initGraph();apply();summary();
-  const rawHash=location.hash.slice(1);
-  const hs=new URLSearchParams(rawHash);
-  hs.has('red')?run(COSE):niveles();
-  if(rawHash==='wiki'||hs.get('mode')==='wiki'){setMode('wiki')}
-  else if(hs.get('w')&&W.has(hs.get('w'))){
-    selectTab('wiki');
-    if(hs.get('solo')==='1')setMode('wiki');
-    open('w',hs.get('w'),true);
-  }
-  else if(hs.get('g')&&N.has(hs.get('g')))enterNormaGraph(hs.get('g'));
-  else if(hs.get('n')&&N.has(hs.get('n')))open('n',hs.get('n'),true);
-}).catch(err=>{$('#ins').innerHTML=`<div class="ih" style="border-top:10px solid var(--anti)"><h2>No se pudieron cargar los datos</h2></div><div class="hint" style="padding-top:16px">${esc(String(err.message||err))}</div>`});
+  counts();syncToolToggles();
+  const rawHash=location.hash.slice(1),hs=new URLSearchParams(rawHash);
+  const va=(t,id)=>{if(hs.get('mapa')==='1')setMode('grafo');else setMode('wiki',{leer:true});selectTab(t==='w'?'wiki':(t==='x'?'antinomias':'normas'));open(t,id,true,true)};
+  if(rawHash==='wiki'||hs.get('mode')==='wiki')setMode('wiki');
+  else if(hs.has('mapa')&&!hs.get('mapa')||hs.has('red')||hs.get('mode')==='grafo')setMode('grafo');
+  else if(W.has(hs.get('w')))va('w',hs.get('w'));
+  else if(N.has(hs.get('g')))verMapa(()=>enterNormaGraph(hs.get('g')));
+  else if(N.has(hs.get('n')))va('n',hs.get('n'));
+  else if(hs.get('a'))va('a',hs.get('a'));
+  else if(X.has(hs.get('x')))va('x',hs.get('x'));
+  else if(tema(hs.get('t')))hs.get('mapa')==='1'?mapaTema(hs.get('t')):va('m',hs.get('t'));
+  else setMode(modoPendiente||'inicio');
+}).catch(err=>{document.body.classList.add('home');$('#home').innerHTML=`<div class="ih" style="border-top:10px solid var(--anti)"><h2>No se pudieron cargar los datos</h2></div><div class="hint" style="padding-top:16px">${esc(String(err.message||err))}</div>`});
 </script>
 </body>
 </html>
@@ -1422,6 +1668,8 @@ def export_static_web(db_path: Path, out_dir: Path, cname: str | None = None) ->
     index_data = build_index_snapshot(db_path)
     (out_dir / "index.html").write_text(VIEWER_HTML, encoding="utf-8")
     (out_dir / "index.json").write_text(json.dumps(index_data, ensure_ascii=False), encoding="utf-8")
+
+    (out_dir / "buscar.json").write_text(json.dumps(build_search_index(db_path), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     norma_files: list[str] = []
     for n in index_data["normas"]:
@@ -1445,9 +1693,13 @@ def export_static_web(db_path: Path, out_dir: Path, cname: str | None = None) ->
         "index_bytes": (out_dir / "index.json").stat().st_size,
         "normas_exported": len(norma_files),
         "wikis_exported": len(wiki_files),
-        "files": ["index.html", "index.json"] + (["CNAME"] if cname else []),
+        "files": ["index.html", "index.json", "buscar.json"] + (["CNAME"] if cname else []),
         "counts": index_data["counts"],
     }
+
+
+# Segundos durante los que un archivo ya comprobado contra el servidor se sirve sin volver a preguntar
+REVALIDAR_S = 120
 
 
 class _OnDemandCache:
@@ -1460,47 +1712,57 @@ class _OnDemandCache:
         (self.cache_dir / "normas").mkdir(parents=True, exist_ok=True)
         (self.cache_dir / "wiki").mkdir(parents=True, exist_ok=True)
         self._ctx = _ssl_context()
+        self._visto: dict[str, float] = {}
 
     def _fetch_bytes(self, rel_path: str, *, use_etag: bool = False) -> bytes | None:
+        """Sirve la copia local si sigue siendo la última. Con `use_etag` se pregunta al servidor (una respuesta 304 no
+        descarga nada); lo ya comprobado hace menos de `REVALIDAR_S` no se vuelve a preguntar, y sin red se usa la copia."""
         local = self.cache_dir / rel_path
         etag_file = local.with_suffix(local.suffix + ".etag")
         url = f"{self.remote_base}/{rel_path}"
+        hay_copia = local.exists() and local.stat().st_size > 2
 
-        if local.exists() and local.stat().st_size > 2 and not use_etag:
+        if hay_copia and (not use_etag or time.monotonic() - self._visto.get(rel_path, -1e9) < REVALIDAR_S):
             return local.read_bytes()
 
-        headers = {"User-Agent": "IusGraph-Viewer/0.5"}
-        if use_etag and local.exists() and etag_file.exists():
+        headers = {"User-Agent": "IusGraph-Viewer/1.0"}
+        if hay_copia and etag_file.exists():
             headers["If-None-Match"] = etag_file.read_text(encoding="utf-8").strip()
 
         req = urllib.request.Request(url, headers=headers)
         try:
-            with urllib.request.urlopen(req, context=self._ctx, timeout=30) as resp:
+            # Con copia local no se hace esperar a nadie por una red lenta: se muestra lo que hay
+            with urllib.request.urlopen(req, context=self._ctx, timeout=6 if hay_copia else 30) as resp:
                 raw = resp.read()
                 etag = resp.headers.get("ETag") or resp.headers.get("X-Linked-Etag")
                 local.parent.mkdir(parents=True, exist_ok=True)
-                local.write_bytes(raw)
+                tmp = local.with_name(f"{local.name}.{threading.get_ident()}.tmp")
+                tmp.write_bytes(raw)
+                tmp.replace(local)
                 if etag:
                     etag_file.write_text(etag, encoding="utf-8")
+                else:
+                    etag_file.unlink(missing_ok=True)
+                self._visto[rel_path] = time.monotonic()
                 return raw
         except urllib.error.HTTPError as exc:
-            if exc.code == 304 and local.exists():
-                return local.read_bytes()
-            if local.exists():
-                return local.read_bytes()
-            return None
+            if exc.code == 304:
+                self._visto[rel_path] = time.monotonic()
+            return local.read_bytes() if hay_copia else None
         except Exception:
-            if local.exists():
-                return local.read_bytes()
-            return None
+            self._visto[rel_path] = time.monotonic()  # sin red: no insistir en cada clic
+            return local.read_bytes() if hay_copia else None
 
     def get_index(self) -> bytes | None:
         return self._fetch_bytes("index.json", use_etag=True)
 
+    def get_busqueda(self) -> bytes | None:
+        return self._fetch_bytes("buscar.json", use_etag=True)
+
     def get_norma(self, slug: str) -> bytes | None:
         if not slug or "/" in slug or "\\" in slug or ".." in slug:
             return None
-        return self._fetch_bytes(f"normas/{slug}.json", use_etag=False)
+        return self._fetch_bytes(f"normas/{slug}.json", use_etag=True)
 
     def get_wiki(self, slug: str) -> bytes | None:
         if not slug or "/" in slug or "\\" in slug or ".." in slug:
@@ -1563,6 +1825,15 @@ def serve_local_viewer(
                         self._send(503, json.dumps({"error": "No se pudo obtener index.json desde Hugging Face."}).encode("utf-8"))
                 else:
                     self._send(404, b"{}")
+            elif parsed == "/buscar.json":
+                raw = None
+                if use_local_db and db_path is not None:
+                    if "buscar" not in norma_mem_cache:
+                        norma_mem_cache["buscar"] = json.dumps(build_search_index(db_path), ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+                    raw = norma_mem_cache["buscar"]
+                elif remote_cache is not None:
+                    raw = remote_cache.get_busqueda()
+                self._send(200 if raw else 404, raw or b"{}")
             elif parsed.startswith("/normas/") and parsed.endswith(".json"):
                 slug = parsed[len("/normas/") : -len(".json")]
                 if use_local_db and db_path is not None:

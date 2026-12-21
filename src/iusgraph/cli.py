@@ -84,7 +84,18 @@ def _publicar_hf(args: argparse.Namespace) -> int:
         refresh_url = getattr(args, "refresh_url", None)
         if refresh_url:
             _notificar_refresh_mcp(refresh_url)
+        _reconstruir_web()
     return rc
+
+
+def _reconstruir_web() -> None:
+    """Pide a GitHub Actions regenerar la web con el corpus recién publicado, sin esperar a la reconstrucción diaria."""
+    import shutil
+    import subprocess
+
+    gh = shutil.which("gh")
+    ok = bool(gh) and subprocess.call([gh, "workflow", "run", "deploy-web.yml", "--repo", "dariodemh/IusGraph"]) == 0
+    print("Web: reconstrucción solicitada." if ok else "Web: se actualizará en la reconstrucción diaria (no se pudo pedir ahora con `gh`).")
 
 
 def _notificar_refresh_mcp(base_url: str) -> None:
@@ -490,15 +501,20 @@ def main(argv: list[str] | None = None) -> int:
             pg = paginas.setdefault(wid, {"id": wid, "estado": est, "estado_calculado": calc, "archivo": src, "alertas": []})
             if motivo:
                 pg["alertas"].append({"motivo": motivo, "target_id": target, "detalle": detalle})
+        from .wiki import MOTIVOS_SUGERENCIA
+
+        def importantes(pg: dict) -> list:
+            return [a for a in pg["alertas"] if a["motivo"] not in MOTIVOS_SUGERENCIA]
+
         if args.marcar:
             for pg in paginas.values():
-                if pg["alertas"] and pg["archivo"]:
+                if importantes(pg) and pg["archivo"]:
                     f = args.vault / pg["archivo"]
                     raw = f.read_text(encoding="utf-8")
                     f.write_text(re.sub(r"(?m)^estado:\s*\S+\s*$", "estado: requiere_revision", raw, count=1), encoding="utf-8")
                     pg["marcada"] = True
         print(json.dumps(list(paginas.values()), ensure_ascii=False, indent=2))
-        return 1 if any(p["alertas"] for p in paginas.values()) and not args.marcar else 0
+        return 1 if any(importantes(p) for p in paginas.values()) and not args.marcar else 0
 
     if args.command == "obs":
         store = LocalStore()

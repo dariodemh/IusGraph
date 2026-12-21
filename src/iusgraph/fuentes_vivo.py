@@ -247,7 +247,7 @@ def obtener_norma_co(tipo: str | None = None, numero: str | int | None = None, a
         "articulos": salida,
         "advertencia": ("Texto vigente compilado por la Secretaría del Senado, con anotaciones del editor separadas en "
                         "notas_vigencia. Cita la versión indicada en version_a. Para incorporar la norma completa a "
-                        "IusGraph sin copiar artículos usa proponer(normas_externas=[...], enviar_ahora=True)."),
+                        "IusGraph sin copiar artículos usa proponer(normas_externas=[...])."),
     }
 
 
@@ -453,7 +453,7 @@ def obtener_norma_cl(id_norma: str | int | None = None, tipo: str | None = None,
         "articulos": salida,
         "advertencia": ("Texto oficial de BCN LeyChile. Cita la versión indicada en version_a (y version_desde de cada "
                         "artículo). Para incorporar la norma completa a IusGraph sin copiar artículos usa "
-                        "proponer(normas_externas=[...], enviar_ahora=True)."),
+                        "proponer(normas_externas=[...])."),
     }
 
 

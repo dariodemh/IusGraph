@@ -238,7 +238,7 @@ def test_mcp_compacto_expone_solo_2_herramientas_anotadas_e_invitacion(tmp_path:
 
 
 def test_mcp_proponer_en_un_paso_y_en_dos_pasos_sin_tocar_staging_ajeno(tmp_path: Path):
-    """`proponer(enviar_ahora=True)` valida y envía SOLO sus propias revisiones en 1 llamada,
+    """`proponer(...)` valida y envía por defecto SOLO sus propias revisiones en 1 llamada,
     sin arrastrar revisiones previas ajenas en staging."""
     from starlette.testclient import TestClient
 
@@ -265,13 +265,12 @@ def test_mcp_proponer_en_un_paso_y_en_dos_pasos_sin_tocar_staging_ajeno(tmp_path
                 "name": "proponer",
                 "arguments": {
                     "wikis": [{"slug": "coopac-pe", "subcapitulos": [{"id": "un-paso", "titulo": "En un paso", "contenido_md": "Texto limpio."}]}],
-                    "enviar_ahora": True,
                     "atribucion": "Ana Pérez (@anaperez)",
                 },
             },
             1,
         ))
-        assert res_directo["ok"] is True
+        assert res_directo["ok"] is True and res_directo["enviado"] is True
         assert len(enviados) == 1
         assert "vault/wiki/coopac-pe.md" in enviados[0]["archivos"]
         assert "coopac-solo-socios" in enviados[0]["archivos"]["vault/wiki/coopac-pe.md"]

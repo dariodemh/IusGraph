@@ -1,6 +1,6 @@
 [package]
 name = "iusgraph-desktop"
-version = "0.7.0"
+version = "0.10.0"
 description = "IusGraph Desktop — Visualizador jurídico nativo y gestor de servicios locales"
 authors = ["Darío Morales"]
 edition = "2021"
