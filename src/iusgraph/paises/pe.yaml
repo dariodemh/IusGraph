@@ -1,0 +1,67 @@
+# Perú. Formato: docs/PAISES.md
+codigo: pe
+nombre: Perú
+gentilicio: peruana
+orden: 1
+color: {claro: "#C0182B", oscuro: "#F0445A"}
+constitucion: pe/const/1993
+
+tipos_dispositivo:
+  CONSTITUCION: {rango: 1, id: const, nombre: Constitución}
+  TRATADO_DDHH: {rango: 1, nombre: Tratado de derechos humanos}
+  LEY_REFORMA_CONSTITUCIONAL: {rango: 1, nombre: Ley de reforma constitucional}
+  LEY: {rango: 2, id: ley, nombre: Ley}
+  LEY_ORGANICA: {rango: 2, id: lo, nombre: Ley orgánica}
+  DECRETO_LEGISLATIVO: {rango: 2, id: dl, nombre: Decreto legislativo}
+  DECRETO_LEY: {rango: 2, id: dley, nombre: Decreto ley}
+  DECRETO_URGENCIA: {rango: 2, id: du, nombre: Decreto de urgencia}
+  ORDENANZA_REGIONAL: {rango: 2, nombre: Ordenanza regional}
+  ORDENANZA_MUNICIPAL: {rango: 2, nombre: Ordenanza municipal}
+  TRATADO: {rango: 2, nombre: Tratado}
+  DECRETO_SUPREMO: {rango: 3, id: ds, nombre: Decreto supremo}
+  RESOLUCION_SUPREMA: {rango: 4, id: rs, nombre: Resolución suprema}
+  RESOLUCION_MINISTERIAL: {rango: 5, id: rm, nombre: Resolución ministerial}
+  RESOLUCION_SBS: {rango: 5, id: [res-sbs, rsbs], nombre: Resolución SBS}
+  RESOLUCION_SMV: {rango: 5, id: [res-smv, rsmv], nombre: Resolución SMV}
+  RESOLUCION_SUNARP: {rango: 5, id: res-sunarp, nombre: Resolución SUNARP}
+  RESOLUCION_SUPERINTENDENCIA: {rango: 5, id: rsup, nombre: Resolución de superintendencia}
+  RESOLUCION_CONSEJO_DIRECTIVO: {rango: 5, nombre: Resolución de consejo directivo}
+  RESOLUCION_JEFATURAL: {rango: 5, nombre: Resolución jefatural}
+  # Circulares SBS: normas generales del mismo órgano que emite las resoluciones SBS.
+  CIRCULAR: {rango: 5, id: [circular-sbs, circular-bcrp], nombre: Circular}
+  RESOLUCION_DIRECTORAL: {rango: 6, nombre: Resolución directoral}
+  DIRECTIVA: {rango: 6, nombre: Directiva}
+
+gramatica:
+  numero_articulo: '\d+(?:-[A-Za-z])?(?:\s+(?:bis|ter|qu[aá]ter))?'
+  subdivisiones: 'numeral(?:es)?|incisos?|literal(?:es)?|p[áa]rrafos?|sub-?numeral(?:es)?'
+  numeral_decimal_es_fragmento: true   # "248.4" = numeral 4 del artículo 248
+  notas:
+    - En técnica peruana 'inciso' es un ítem enumerado.
+
+# Un TUO o un reglamento se cita por la norma que ordena o reglamenta ("el TUO de la Ley 27444").
+tuo_y_reglamentos: true
+
+citas:
+  - patron: '^(?:la\s+|el\s+)?(?P<tipo>Ley\s+Org[áa]nica|Ley|Decreto\s+Legislativo|Decreto\s+de\s+Urgencia|Decreto\s+Supremo|Decreto\s+Ley|Resoluci[óo]n\s+Suprema|Resoluci[óo]n\s+Ministerial|Resoluci[óo]n\s+SBS|Resoluci[óo]n\s+SMV|Resoluci[óo]n\s+Legislativa|Resoluci[óo]n\s+de\s+Superintendencia|D\.\s*Leg(?:islativo)?\.?|D\.\s*S\.|D\.\s*U\.|D\.\s*Ley)\s+(?:N(?:ro|[úu]m|o)?\s*\.?\s*[°º]?\s*\.?\s*|n[úu]m(?:ero)?\.?\s*)?(?P<num>\d+(?:-\d+)*(?:-[A-Z]+(?:/\d+(?:\.\d+)*)?)*)\b'
+    tipos:
+      Ley: ley
+      Ley orgánica: [ley, lo]
+      Decreto legislativo: dl
+      D. Leg: dl
+      D. Legislativo: dl
+      Decreto ley: dley
+      D. Ley: dley
+      Decreto de urgencia: du
+      D. U.: du
+      Decreto supremo: ds
+      D. S.: ds
+      Resolución suprema: rs
+      Resolución ministerial: rm
+      Resolución SBS: [res-sbs, rsbs]
+      Resolución SMV: [res-smv, rsmv]
+      Resolución legislativa: rleg
+      Resolución de superintendencia: rsup
+
+fuentes:
+  - {conector: spij, nombre: SPIJ (MINJUS), url: "https://spij.minjus.gob.pe"}

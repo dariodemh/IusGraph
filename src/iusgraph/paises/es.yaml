@@ -1,0 +1,47 @@
+# España (derecho estatal). Formato: docs/PAISES.md
+# Para una comunidad autónoma, crea otra ficha: `codigo: es-ct`.
+codigo: es
+nombre: España
+gentilicio: española
+orden: 5
+color: {claro: "#8A2BA8", oscuro: "#C987DE"}
+constitucion: es/const/1978
+
+tipos_dispositivo:
+  CONSTITUCION: {rango: 1, id: const, nombre: Constitución}
+  TRATADO: {rango: 2, id: tratado, nombre: Tratado, sinonimos: [Acuerdo Internacional, Instrumento]}
+  LEY_ORGANICA: {rango: 2, id: lo, nombre: Ley orgánica}
+  LEY: {rango: 2, id: ley, nombre: Ley}
+  REAL_DECRETO_LEGISLATIVO: {rango: 2, id: rdleg, nombre: Real decreto legislativo}
+  REAL_DECRETO_LEY: {rango: 2, id: rdl, nombre: Real decreto-ley, sinonimos: [Real Decreto Ley, Decreto-ley, Decreto-Ley]}
+  # Códigos aprobados por real decreto en el siglo XIX: tienen rango de ley.
+  CODIGO: {rango: 2, id: codigo, nombre: Código}
+  REAL_DECRETO: {rango: 3, id: rd, nombre: Real decreto, sinonimos: [Decreto]}
+  ORDEN: {rango: 4, id: orden, nombre: Orden}
+  RESOLUCION: {rango: 5, id: res, nombre: Resolución}
+  CIRCULAR: {rango: 5, id: circular, nombre: Circular}
+  INSTRUCCION: {rango: 6, id: instruccion, nombre: Instrucción}
+
+gramatica:
+  numero_articulo: '\d+(?:\s+(?:bis|ter|qu[aá]ter|quinquies|sexies|septies|octies|nonies|decies))?'
+  subdivisiones: 'apartados?|letras?|p[áa]rrafos?|incisos?|n[úu]meros?'
+  numeral_decimal_es_fragmento: true   # "artículo 21.3" = apartado 3 del artículo 21
+
+citas:
+  - patron: '^(?:la\s+|el\s+)?(?P<tipo>Ley\s+Org[áa]nica|Ley|Real\s+Decreto\s+Legislativo|Real\s+Decreto[\s-]+Ley|Real\s+Decreto)\s+(?P<num>\d+)/(?P<anio>\d{4})\b'
+    sin_ceros: true
+    tipos:
+      Ley orgánica: lo
+      Ley: ley
+      Real decreto legislativo: rdleg
+      Real decreto-ley: rdl
+      Real decreto ley: rdl
+      Real decreto: rd
+
+alias:
+  codigo civil: es/codigo/civil
+  codigo penal: es/lo/10-1995
+  estatuto de los trabajadores: es/rdleg/2-2015
+
+fuentes:
+  - {conector: boe_es, nombre: BOE · Legislación consolidada, url: "https://www.boe.es"}

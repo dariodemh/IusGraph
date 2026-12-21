@@ -1,0 +1,59 @@
+# Colombia. Formato: docs/PAISES.md
+codigo: co
+nombre: Colombia
+gentilicio: colombiana
+orden: 2
+color: {claro: "#E0B000", oscuro: "#F2C232"}
+constitucion: co/const/1991
+
+tipos_dispositivo:
+  CONSTITUCION: {rango: 1, id: const, nombre: Constitución}
+  BLOQUE_CONSTITUCIONALIDAD: {rango: 1, nombre: Bloque de constitucionalidad}
+  ACTO_LEGISLATIVO: {rango: 1, id: acto-legislativo, nombre: Acto legislativo}
+  LEY: {rango: 2, id: ley, nombre: Ley}
+  LEY_ESTATUTARIA: {rango: 2, nombre: Ley estatutaria}
+  LEY_ORGANICA: {rango: 2, nombre: Ley orgánica}
+  LEY_MARCO: {rango: 2, nombre: Ley marco}
+  DECRETO_LEY: {rango: 2, id: [dl, dfl], nombre: Decreto ley}
+  DECRETO_LEGISLATIVO: {rango: 2, nombre: Decreto legislativo}
+  TRATADO: {rango: 2, nombre: Tratado}
+  DECRETO_UNICO: {rango: 3, nombre: Decreto único}
+  DECRETO_REGLAMENTARIO: {rango: 3, nombre: Decreto reglamentario}
+  DECRETO: {rango: 3, id: decreto, nombre: Decreto}
+  RESOLUCION: {rango: 4, id: res-dian, nombre: Resolución}
+  CIRCULAR_EXTERNA: {rango: 5, nombre: Circular externa}
+  CIRCULAR_BASICA: {rango: 5, nombre: Circular básica}
+  ACUERDO: {rango: 5, nombre: Acuerdo}
+  DIRECTIVA: {rango: 6, nombre: Directiva}
+
+gramatica:
+  numero_articulo: '\d+(?:\.\d+)*(?:\s+(?:bis|ter))?'
+  subdivisiones: 'numeral(?:es)?|incisos?|literal(?:es)?|par[áa]grafos?|p[áa]rrafos?'
+  numeral_decimal_es_fragmento: false   # "2.31.1.1.1" es el número del artículo
+  notas:
+    - En técnica colombiana 'inciso' es un párrafo (inciso 2 = segundo párrafo), no un ítem enumerado.
+    - Los decretos únicos (p. ej. Decreto 2555 de 2010) numeran 'artículo 2.31.1.1.1' (parte.libro.título.capítulo.artículo).
+
+citas:
+  - patron: '^(?:la\s+|el\s+)?(?P<tipo>Ley(?:\s+Estatutaria|\s+Org[áa]nica|\s+Marco)?|Decreto\s+Ley|Decreto(?:\s+Legislativo|\s+[ÚU]nico)?)\s+(?:N[°º.o]?\s*)?(?P<num>\d+)\s+de\s+(?P<anio>\d{4})\b'
+    sin_ceros: true
+    tipos:
+      Ley: ley
+      Ley estatutaria: ley
+      Ley orgánica: ley
+      Ley marco: ley
+      Decreto ley: dl
+      Decreto: decreto
+      Decreto legislativo: decreto
+      Decreto único: decreto
+
+alias:
+  estatuto organico del sistema financiero: co/dl/663-1993
+  codigo de comercio: co/decreto/410-1971
+  codigo de procedimiento administrativo y de lo contencioso administrativo: co/ley/1437-2011
+  estatuto del consumidor: co/ley/1480-2011
+  ley de garantias mobiliarias: co/ley/1676-2013
+  regimen de insolvencia empresarial: co/ley/1116-2006
+
+fuentes:
+  - {conector: senado_co, nombre: Secretaría del Senado, url: "http://www.secretariasenado.gov.co"}

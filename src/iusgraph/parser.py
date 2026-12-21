@@ -8,6 +8,7 @@ from typing import Any
 
 import yaml
 
+from .jurisdicciones import cargar_proyecto
 from .models import VaultData
 
 
@@ -37,6 +38,7 @@ def parse_markdown_frontmatter(path: Path) -> tuple[dict[str, Any], str]:
 
 
 def load_vault(vault_dir: Path) -> VaultData:
+    cargar_proyecto(vault_dir)
     data = VaultData()
     for md_file in sorted(vault_dir.rglob("*.md")):
         if any(part.startswith(".") for part in md_file.relative_to(vault_dir).parts):

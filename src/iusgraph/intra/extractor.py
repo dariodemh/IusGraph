@@ -12,6 +12,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Iterable
 
+from ..jurisdicciones import obtener
 from ..models import (
     infer_jurisdiccion,
     is_active_at_date,
@@ -21,12 +22,7 @@ from ..models import (
 )
 from .definiciones import extraer_definiciones, normalizar_termino
 from .gramatica import (
-    ALIAS_NORMAS_CL,
-    ALIAS_NORMAS_CO,
     BLOQUE_CITADO_RE,
-    CITA_NORMA_CL_RE,
-    CITA_NORMA_CO_RE,
-    CITA_NORMA_LAXA_RE,
     COLETILLA_POST_RE,
     CONTENEDOR_CONST_RE,
     CONTENEDOR_EXTERNO_RE,
@@ -49,6 +45,7 @@ from .gramatica import (
     Gramatica,
     expandir_lista,
     gramatica_para,
+    lee_citas,
     regex_articulos,
     regex_fragmentos_previos,
     slug_disposicion,
@@ -58,7 +55,6 @@ from .normas_ref import ResolutorNormas
 PARSER_VERSION = "intra-0.2.0"
 DISTANCIA_MAX_MARCADOR = 90  # caracteres entre el fin del marcador léxico y la referencia
 
-CONSTITUCIONES = {"pe": "pe/const/1993", "co": "co/const/1991", "cl": "cl/const/1980"}
 _ROMANOS = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
 
 
@@ -246,10 +242,11 @@ def _contenedor(
     trailing = re.sub(r"^\.\d+(?:\.\d+)*", "", trailing, count=1)
     trailing = SUBDIV_POST_RE.sub("", trailing, count=1)
     incorporacion = re.match(r"^\s*,?\s*(?:a\s+la|al|en\s+la|en\s+el)\s+(?P<resto>.{0,160})", trailing, re.IGNORECASE | re.DOTALL)
-    if incorporacion and jurisdiccion == "pe":
-        cm = CITA_NORMA_LAXA_RE.match(incorporacion.group("resto"))
-        if cm:
-            return res.id_para(cm.group("tipo"), cm.group("num")), None, False, []
+    pais = obtener(jurisdiccion)
+    if incorporacion and pais and pais.tuo_y_reglamentos:
+        incorporada = res.por_cita(incorporacion.group("resto"), jurisdiccion)
+        if incorporada:
+            return incorporada, None, False, []
     trailing = COLETILLA_POST_RE.sub("", trailing, count=1)
     trailing = SUBDIV_POST_RE.sub("", trailing, count=1)
     if CONTENEDOR_PRESENTE_RE.match(trailing):
@@ -260,7 +257,7 @@ def _contenedor(
         externo, motivo, _, cand = _contenedor(trailing[tp.end():], norma_origen, jurisdiccion, alias, res, fecha)
         return externo, motivo, True, cand
     if CONTENEDOR_CONST_RE.match(trailing):
-        const = CONSTITUCIONES.get(jurisdiccion)
+        const = pais.constitucion if pais else None
         return (const, None, False, []) if const else (None, "contenedor_indeterminado", False, [])
     m = CONTENEDOR_EXTERNO_RE.match(trailing)
     if not m:
@@ -269,50 +266,23 @@ def _contenedor(
     alias_nid = _alias_prefijo(resto, alias)
     if alias_nid:
         return alias_nid, None, False, []
-    if jurisdiccion == "pe":
+    if pais and pais.tuo_y_reglamentos:
         tm = TUO_DE_RE.match(resto)
         if tm:
-            tuo, base = res.tuo_de(tm.group("base"), fecha)
+            tuo, base = res.tuo_de(tm.group("base"), fecha, jurisdiccion)
             if tuo:
                 return tuo, None, False, []
             return None, "tuo_no_ingestado", False, [base] if base else []
         rm = REGLAMENTO_DE_RE.match(resto)
         if rm:
-            reg, base = res.reglamento_de(rm.group("base"), fecha)
+            reg, base = res.reglamento_de(rm.group("base"), fecha, jurisdiccion)
             if reg:
                 return reg, None, False, []
             if base:
                 return None, "reglamento_no_ingestado", False, [base]
-        cm = CITA_NORMA_LAXA_RE.match(resto)
-        if cm:
-            return res.id_para(cm.group("tipo"), cm.group("num")), None, False, []
-        por_nombre = res.por_nombre(resto)
-        if por_nombre:
-            return por_nombre, None, False, []
-    elif jurisdiccion == "co":
-        resto_norm = normalizar_termino(resto)
-        for nombre_co, nid_co in ALIAS_NORMAS_CO.items():
-            if resto_norm.startswith(nombre_co):
-                return nid_co, None, False, []
-        cm_co = CITA_NORMA_CO_RE.match(resto)
-        if cm_co:
-            t_co = normalizar_termino(cm_co.group("tipo"))
-            slug_t = "dl" if t_co == "decreto ley" else ("ley" if t_co.startswith("ley") else "decreto")
-            return f"co/{slug_t}/{int(cm_co.group('num'))}-{cm_co.group('anio')}", None, False, []
-        por_nombre = res.por_nombre(resto, jurisdiccion="co")
-        if por_nombre:
-            return por_nombre, None, False, []
-    elif jurisdiccion == "cl":
-        resto_norm = normalizar_termino(resto)
-        for nombre_cl, nid_cl in ALIAS_NORMAS_CL.items():
-            if resto_norm.startswith(nombre_cl):
-                return nid_cl, None, False, []
-        cm_cl = CITA_NORMA_CL_RE.match(resto)
-        if cm_cl:
-            return res.id_para(cm_cl.group("tipo"), cm_cl.group("num"), jurisdiccion="cl"), None, False, []
-        por_nombre = res.por_nombre(resto, jurisdiccion="cl")
-        if por_nombre:
-            return por_nombre, None, False, []
+    externa = res.por_alias(resto, jurisdiccion) or res.por_cita(resto, jurisdiccion) or res.por_nombre(resto, jurisdiccion)
+    if externa:
+        return externa, None, False, []
     gm = CONTENEDOR_GENERICO_RE.match(resto)
     sigla = re.match(r"^(?:la\s+|el\s+)?(?P<s>[A-ZÁÉÍÓÚÑ]{2,}(?:-[A-Z]+)?)\b", resto)
     clave = normalizar_termino(gm.group("nombre")) if gm else (normalizar_termino(sigla.group("s")) if sigla else None)
@@ -341,20 +311,22 @@ def _resolver_en_texto(texto: str, res: ResolutorNormas, ultima: bool, jurisdicc
     """Norma que nombra `texto` ("Texto Único Ordenado de la Ley del Mercado de Valores, aprobado por …").
     Para un alias "(en adelante, X)" la cita es la ÚLTIMA antes del paréntesis; para un glosario, la primera."""
     inicios = [m.start() for m in _INICIO_CITA_RE.finditer(texto)]
+    pais = obtener(jurisdiccion)
+    usa_tuo = bool(pais and pais.tuo_y_reglamentos)
     if ultima:
         inicios = list(reversed(inicios))
     for i in inicios[:4]:
         frag = texto[i:]
-        if jurisdiccion == "pe":
+        if usa_tuo:
             tm = TUO_DE_RE.match(frag)
             if tm:
-                tuo, _ = res.tuo_de(tm.group("base"), None)
+                tuo, _ = res.tuo_de(tm.group("base"), None, jurisdiccion)
                 if tuo:
                     return tuo
                 continue
             rm = REGLAMENTO_DE_RE.match(frag)
             if rm:
-                reg, _ = res.reglamento_de(rm.group("base"), None)
+                reg, _ = res.reglamento_de(rm.group("base"), None, jurisdiccion)
                 if reg:
                     return reg
         nid = res.por_cita(frag, jurisdiccion=jurisdiccion) or res.por_nombre(frag, jurisdiccion=jurisdiccion)
@@ -568,7 +540,10 @@ def extraer_relaciones(
         if not isinstance(aid, str) or "/art/" not in aid or not norma_origen:
             continue
         texto, _ = separar_notas_editoriales(art.get("contenido_md") or "")
-        g = gramatica_para(art.get("jurisdiccion") or infer_jurisdiccion(aid))
+        jur = art.get("jurisdiccion") or infer_jurisdiccion(aid)
+        if not lee_citas(jur):
+            continue
+        g = gramatica_para(jur)
         es_disp = _es_disposicion(art)
         linaje_origen = linaje_de(art) or aid
         fecha = art.get("vigente_desde")

@@ -1,0 +1,57 @@
+# Chile. Formato: docs/PAISES.md
+codigo: cl
+nombre: Chile
+gentilicio: chilena
+orden: 3
+color: {claro: "#1D4FA3", oscuro: "#6E98E6"}
+constitucion: cl/const/1980
+
+tipos_dispositivo:
+  CONSTITUCION: {rango: 1, id: const, nombre: Constitución}
+  LEY_ORGANICA_CONSTITUCIONAL: {rango: 2, nombre: Ley orgánica constitucional}
+  LEY: {rango: 2, id: ley, nombre: Ley}
+  DECRETO_LEY: {rango: 2, id: dl, nombre: Decreto ley}
+  DECRETO_CON_FUERZA_DE_LEY: {rango: 2, id: dfl, nombre: Decreto con fuerza de ley}
+  DECRETO_SUPREMO: {rango: 3, id: [ds, decreto], nombre: Decreto supremo, sinonimos: [Decreto]}
+  RESOLUCION_EXENTA: {rango: 5, nombre: Resolución exenta}
+  NORMA_CARACTER_GENERAL: {rango: 5, id: ncg, nombre: Norma de carácter general}
+  CIRCULAR: {rango: 5, id: circular, nombre: Circular}
+
+gramatica:
+  numero_articulo: '\d+(?:-[A-Za-z])?(?:\s+(?:bis|ter|qu[aá]ter))?'
+  subdivisiones: 'numeral(?:es)?|incisos?|literal(?:es)?|p[áa]rrafos?|sub-?numeral(?:es)?'
+  numeral_decimal_es_fragmento: true
+  notas:
+    - Leyes chilenas usan punto de miles ('Ley N° 18.045') y D.F.L./D.L.
+
+citas:
+  - patron: '^(?:la\s+|el\s+)?(?P<tipo>Ley(?:\s+Org[áa]nica\s+Constitucional)?|Decreto\s+con\s+Fuerza\s+de\s+Ley|D\.?\s*F\.?\s*L\.?|Decreto\s+Ley|D\.?\s*L\.?|Decreto\s+Supremo|D\.?\s*S\.?|Decreto|Norma\s+de\s+Car[áa]cter\s+General|N\.?\s*C\.?\s*G\.?)\s+(?:N(?:ro|[úu]m|o)?\s*\.?\s*[°º]?\s*\.?\s*|n[úu]m(?:ero)?\.?\s*)?(?P<num>\d{1,2}(?:\.\d{3})+|\d+(?:-\d+)?)\b'
+    quitar_miles: true
+    completar_anio: true
+    tipo_por_defecto: ley
+    tipos:
+      Ley: ley
+      Ley orgánica constitucional: ley
+      Decreto ley: dl
+      D.L: dl
+      DL: dl
+      Decreto con fuerza de ley: dfl
+      D.F.L: dfl
+      DFL: dfl
+      Decreto supremo: [ds, decreto]
+      D.S: [ds, decreto]
+      DS: [ds, decreto]
+      Decreto: [decreto, ds]
+      Norma de carácter general: ncg
+      N.C.G: ncg
+      NCG: ncg
+
+alias:
+  ley general de bancos: cl/dfl/3-1997
+  ley de mercado de valores: cl/ley/18045
+  ley sobre mercado de valores: cl/ley/18045
+  ley sobre sociedades anonimas: cl/ley/18046
+  ley fintec: cl/ley/21521
+
+fuentes:
+  - {conector: bcn_cl, nombre: BCN LeyChile, url: "https://www.bcn.cl/leychile"}

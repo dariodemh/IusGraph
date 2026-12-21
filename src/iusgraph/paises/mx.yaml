@@ -1,0 +1,27 @@
+# México (derecho federal). Formato: docs/PAISES.md
+# Las leyes federales no llevan número: se citan por su nombre ("Ley Federal del Trabajo"), que el lector de citas
+# busca en los títulos del corpus. Para un estado, crea otra ficha: `codigo: mx-jal`.
+codigo: mx
+nombre: México
+gentilicio: mexicana
+orden: 4
+color: {claro: "#7A3E12", oscuro: "#D08A55"}
+constitucion: mx/const/1917
+
+tipos_dispositivo:
+  CONSTITUCION: {rango: 1, id: const, nombre: Constitución}
+  TRATADO_DDHH: {rango: 1, nombre: Tratado de derechos humanos}
+  TRATADO: {rango: 2, id: tratado, nombre: Tratado}
+  LEY: {rango: 2, id: ley, nombre: Ley, sinonimos: [Ley general, Ley federal, Ley orgánica, Ley reglamentaria]}
+  CODIGO: {rango: 2, id: codigo, nombre: Código}
+  REGLAMENTO: {rango: 3, id: reglamento, nombre: Reglamento}
+  DECRETO: {rango: 3, id: decreto, nombre: Decreto}
+  NORMA_OFICIAL_MEXICANA: {rango: 5, id: nom, nombre: Norma Oficial Mexicana, sinonimos: [NOM]}
+  DISPOSICIONES_CARACTER_GENERAL: {rango: 5, id: dcg, nombre: Disposiciones de carácter general}
+  ACUERDO: {rango: 5, id: acuerdo, nombre: Acuerdo}
+  CIRCULAR: {rango: 6, id: circular, nombre: Circular}
+
+gramatica:
+  numero_articulo: '\d+(?:-[A-Za-z])?(?:\s+(?:bis|ter|qu[aá]ter|quintus|sextus))?'
+  subdivisiones: 'fracci[óo]n(?:es)?|incisos?|apartados?|p[áa]rrafos?|numeral(?:es)?'
+  numeral_decimal_es_fragmento: true

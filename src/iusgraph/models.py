@@ -7,98 +7,22 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
-JURISDICCIONES_VALIDAS = {"pe", "co", "cl", "mx", "mila", "can", "int"}
+from . import jurisdicciones
+from .jurisdicciones import PatronConPais
 
-# Pirámide normativa peruana (menor número = mayor jerarquía)
-PIRAMIDE_PERU: dict[str, int] = {
-    "CONSTITUCION": 1,
-    "TRATADO_DDHH": 1,
-    "LEY": 2,
-    "LEY_ORGANICA": 2,
-    "LEY_REFORMA_CONSTITUCIONAL": 1,
-    "DECRETO_LEGISLATIVO": 2,
-    "DECRETO_LEY": 2,
-    "DECRETO_URGENCIA": 2,
-    "ORDENANZA_REGIONAL": 2,
-    "ORDENANZA_MUNICIPAL": 2,
-    "TRATADO": 2,
-    "DECRETO_SUPREMO": 3,
-    "RESOLUCION_SUPREMA": 4,
-    "RESOLUCION_MINISTERIAL": 5,
-    "RESOLUCION_DIRECTORAL": 6,
-    "RESOLUCION_SBS": 5,
-    "RESOLUCION_SMV": 5,
-    "RESOLUCION_SUNARP": 5,
-    "RESOLUCION_SUPERINTENDENCIA": 5,
-    "RESOLUCION_CONSEJO_DIRECTIVO": 5,
-    "RESOLUCION_JEFATURAL": 5,
-    "CIRCULAR": 5,  # circulares SBS: normas generales del mismo órgano que emite las resoluciones SBS
-    "DIRECTIVA": 6,
-}
-
-# Pirámide normativa colombiana (SUIN-Juriscol)
-PIRAMIDE_COLOMBIA: dict[str, int] = {
-    "CONSTITUCION": 1,
-    "BLOQUE_CONSTITUCIONALIDAD": 1,
-    "ACTO_LEGISLATIVO": 1,
-    "LEY_ESTATUTARIA": 2,
-    "LEY_ORGANICA": 2,
-    "LEY_MARCO": 2,
-    "LEY": 2,
-    "DECRETO_LEY": 2,
-    "DECRETO_LEGISLATIVO": 2,
-    "TRATADO": 2,
-    "DECRETO_UNICO": 3,
-    "DECRETO_REGLAMENTARIO": 3,
-    "DECRETO": 3,
-    "RESOLUCION": 4,
-    "CIRCULAR_EXTERNA": 5,
-    "CIRCULAR_BASICA": 5,
-    "ACUERDO": 5,
-    "DIRECTIVA": 6,
-}
-
-# Pirámide normativa chilena (BCN / CMF)
-PIRAMIDE_CHILE: dict[str, int] = {
-    "CONSTITUCION": 1,
-    "LEY_ORGANICA_CONSTITUCIONAL": 2,
-    "LEY": 2,
-    "DECRETO_LEY": 2,
-    "DECRETO_CON_FUERZA_DE_LEY": 2,
-    "DECRETO_SUPREMO": 3,
-    "RESOLUCION_EXENTA": 5,
-    "NORMA_CARACTER_GENERAL": 5,
-    "CIRCULAR": 5,
-}
-
-# Instrumentos de integración regional MILA / nuam y derecho comunitario
-PIRAMIDE_MILA: dict[str, int] = {
-    "TRATADO": 1,
-    "DECISION_CAN": 1,
-    "ACUERDO_MARCO": 2,
-    "MEMORANDO_ENTENDIMIENTO": 3,
-    "CONVENIO_INTEGRACION": 3,
-    "REGLAMENTO_MILA": 4,
-    "NORMA_OPERATIVA": 5,
-}
-
-PIRAMIDES_POR_JURISDICCION: dict[str, dict[str, int]] = {
-    "pe": PIRAMIDE_PERU,
-    "co": PIRAMIDE_COLOMBIA,
-    "cl": PIRAMIDE_CHILE,
-    "mila": PIRAMIDE_MILA,
-    "can": PIRAMIDE_MILA,
-    "int": PIRAMIDE_MILA,
-}
+# Los países y sus tipos de norma vienen de las fichas de `paises/` (ver jurisdicciones.py). Son los mismos objetos
+# del registro: al agregar un país, quien haya importado estos nombres también lo ve.
+JURISDICCIONES_VALIDAS = jurisdicciones.CODIGOS
+PIRAMIDES_POR_JURISDICCION = jurisdicciones.PIRAMIDES
+PIRAMIDE_PERU: dict[str, int] = jurisdicciones.PIRAMIDES["pe"]
+PIRAMIDE_COLOMBIA: dict[str, int] = jurisdicciones.PIRAMIDES["co"]
+PIRAMIDE_CHILE: dict[str, int] = jurisdicciones.PIRAMIDES["cl"]
+PIRAMIDE_MILA: dict[str, int] = jurisdicciones.PIRAMIDES["mila"]
 
 
 def infer_jurisdiccion(node_id: str | None) -> str:
     """Infiere el código de jurisdicción desde el prefijo del ID canónico (ej. 'co/ley/964' -> 'co')."""
-    if isinstance(node_id, str) and "/" in node_id:
-        prefix = node_id.split("/", 1)[0]
-        if prefix in JURISDICCIONES_VALIDAS:
-            return prefix
-    return "pe"
+    return jurisdicciones.codigo_de(node_id) or "pe"
 
 
 def get_piramide_for_jurisdiccion(jurisdiccion: str) -> dict[str, int]:
@@ -159,10 +83,10 @@ def nivel_normativo(norma: dict[str, Any]) -> str:
     prevalece por primacía de aplicación, por eso va en su propia franja aunque su `rango_jerarquico` sea 1."""
     jur = str(norma.get("jurisdiccion") or infer_jurisdiccion(str(norma.get("id") or "")))
     tipo = str(norma.get("tipo_dispositivo") or "")
-    if jur == "can" or tipo == "DECISION_CAN":
-        return "SUPRANACIONAL"
-    if jur in {"mila", "int"}:
-        return "INTEGRACION"
+    pais = jurisdicciones.obtener(jur)
+    franja = pais and (pais.franjas_tipo.get(tipo) or pais.franja)
+    if franja:
+        return franja
     try:
         rango = int(norma.get("rango_jerarquico"))
     except (TypeError, ValueError):
@@ -214,17 +138,15 @@ TIPOS_ANTINOMIA = {"total-total", "total-parcial", "parcial-parcial"}
 
 ESTADOS_ANTINOMIA = {"resuelta", "en_debate", "requiere_derogacion_expresa"}
 
-_JUR_PREFIX = r"(?:pe|co|cl|mx|mila|can|int)"
-
-CANONICAL_ID_PATTERNS: dict[str, re.Pattern[str]] = {
+CANONICAL_ID_PATTERNS: dict[str, Any] = {
     "materia": re.compile(r"^materia/[a-z0-9\-]+(?:/[a-z0-9\-]+)*$"),
-    "norma": re.compile(rf"^{_JUR_PREFIX}/[a-z0-9\-]+/[a-z0-9\-]+$"),
-    "articulo": re.compile(rf"^{_JUR_PREFIX}/[a-z0-9\-]+/[a-z0-9\-]+/art/[a-z0-9\-]+@\d{{4}}-\d{{2}}-\d{{2}}$"),
-    "jurisprudencia": re.compile(rf"^{_JUR_PREFIX}/jur/[a-z0-9\-]+/[a-z0-9\-]+$"),
+    "norma": PatronConPais(r"^{jur}/[a-z0-9\-]+/[a-z0-9\-]+$"),
+    "articulo": PatronConPais(r"^{jur}/[a-z0-9\-]+/[a-z0-9\-]+/art/[a-z0-9\-]+@\d{4}-\d{2}-\d{2}$"),
+    "jurisprudencia": PatronConPais(r"^{jur}/jur/[a-z0-9\-]+/[a-z0-9\-]+$"),
     "antinomia": re.compile(r"^antinomia/[a-z0-9\-]+$"),
-    "proyecto_ley": re.compile(rf"^{_JUR_PREFIX}/pl/\d{{4}}-[a-z0-9\-]+$"),
+    "proyecto_ley": PatronConPais(r"^{jur}/pl/\d{4}-[a-z0-9\-]+$"),
     "arista": re.compile(r"^arista/[a-z0-9\-]+(?:/[a-z0-9\-]+)?$"),
-    "linaje": re.compile(rf"^{_JUR_PREFIX}/[a-z0-9\-]+/[a-z0-9\-]+/prov/[a-z0-9\-]+$"),
+    "linaje": PatronConPais(r"^{jur}/[a-z0-9\-]+/[a-z0-9\-]+/prov/[a-z0-9\-]+$"),
     "observacion": re.compile(r"^obs/[0-9A-HJKMNP-TV-Z]{26}$"),
     "wiki": re.compile(r"^wiki/[a-z0-9\-]+$"),
 }

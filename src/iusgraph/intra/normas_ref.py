@@ -13,58 +13,17 @@ El lexer reconoce "de la Ley Nº 27444", "del TUO de la Ley 27806", "del Código
 from __future__ import annotations
 
 import re
-import unicodedata
 from typing import Any, Iterable
 
-from ..models import is_active_at_date
-
-# Tipo normalizado (sin tildes, mayúsculas) -> prefijos de ID posibles, en orden de preferencia.
-_PREFIJOS_PE: dict[str, list[str]] = {
-    "LEY": ["ley"],
-    "LEY ORGANICA": ["ley", "lo"],
-    "DECRETO LEGISLATIVO": ["dl"],
-    "D. LEG": ["dl"],
-    "D. LEGISLATIVO": ["dl"],
-    "DECRETO LEY": ["dley"],
-    "D. LEY": ["dley"],
-    "DECRETO DE URGENCIA": ["du"],
-    "D. U.": ["du"],
-    "DECRETO SUPREMO": ["ds"],
-    "D. S.": ["ds"],
-    "RESOLUCION SUPREMA": ["rs"],
-    "RESOLUCION MINISTERIAL": ["rm"],
-    "RESOLUCION SBS": ["res-sbs", "rsbs"],
-    "RESOLUCION SMV": ["res-smv", "rsmv"],
-    "RESOLUCION LEGISLATIVA": ["rleg"],
-    "RESOLUCION DE SUPERINTENDENCIA": ["rsup"],
-}
+from ..jurisdicciones import ReglaCita, normalizar_tipo, obtener
+from ..jurisdicciones import sin_tildes as _sin_tildes
+from ..models import is_active_at_date, infer_jurisdiccion
 
 
-_PREFIJOS_CL: dict[str, list[str]] = {
-    "LEY": ["ley"],
-    "LEY ORGANICA CONSTITUCIONAL": ["ley"],
-    "DECRETO LEY": ["dl"],
-    "D. L": ["dl"],
-    "D.L": ["dl"],
-    "DL": ["dl"],
-    "DECRETO CON FUERZA DE LEY": ["dfl"],
-    "D. F. L": ["dfl"],
-    "D.F.L": ["dfl"],
-    "DFL": ["dfl"],
-    "DECRETO SUPREMO": ["ds", "decreto"],
-    "D. S": ["ds", "decreto"],
-    "D.S": ["ds", "decreto"],
-    "DS": ["ds", "decreto"],
-    "DECRETO": ["decreto", "ds"],
-    "NORMA DE CARACTER GENERAL": ["ncg"],
-    "N. C. G": ["ncg"],
-    "N.C.G": ["ncg"],
-    "NCG": ["ncg"],
-}
+def _usa_tuo(norma_id: str) -> bool:
+    pais = obtener(norma_id.split("/", 1)[0])
+    return bool(pais and pais.tuo_y_reglamentos)
 
-
-def _sin_tildes(s: str) -> str:
-    return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
 
 
 def _norm(s: str) -> str:
@@ -72,12 +31,6 @@ def _norm(s: str) -> str:
     t = re.sub(r"[“”\"«»'()]", " ", t)
     t = re.sub(r"^(?:la|el|los|las)\s+", "", t.strip())
     return re.sub(r"\s+", " ", t).strip()
-
-
-def normalizar_tipo(tipo: str) -> str:
-    t = re.sub(r"\s+", " ", _sin_tildes(tipo).upper().strip()).rstrip(".")
-    t = re.sub(r"^D\.\s*", "D. ", t)
-    return t
 
 
 def _variantes_numero(num: str) -> list[str]:
@@ -99,14 +52,13 @@ class ResolutorNormas:
             if isinstance(n, dict) and n.get("id"):
                 self.normas[str(n["id"])] = n
         self.ids: set[str] = set(self.normas) | {str(i) for i in normas_ids}
-        self._por_nombre: dict[str, list[str]] = {}
         self._por_nombre_jur: dict[str, dict[str, list[str]]] = {}
         self._tuo_de: dict[str, list[str]] = {}
         self._reglamento_de: dict[str, list[str]] = {}
         tuos: dict[str, str] = {}
         for nid, n in self.normas.items():
             mt = re.match(r"(?i)^\s*(?:Texto\s+[ÚU]nico\s+Ordenado|TUO)\s+(?:del?|de\s+la)\s+(.+)$", str(n.get("titulo") or ""))
-            if nid.startswith("pe/") and mt:
+            if mt and _usa_tuo(nid):
                 tuos[nid] = mt.group(1)
         # Un TUO comparte nombre con su base ("Ley del Mercado de Valores"): el nombre identifica a la base.
         for nid, n in self.normas.items():
@@ -118,21 +70,17 @@ class ResolutorNormas:
                 bucket.setdefault(nombre, [])
                 if nid not in bucket[nombre]:
                     bucket[nombre].append(nid)
-                if jur == "pe":
-                    self._por_nombre.setdefault(nombre, [])
-                    if nid not in self._por_nombre[nombre]:
-                        self._por_nombre[nombre].append(nid)
         for nid, base_txt in tuos.items():
-            base = self._base(base_txt)
+            base = self._base(base_txt, infer_jurisdiccion(nid))
             if base:
                 self._tuo_de.setdefault(base, []).append(nid)
         for nid, n in self.normas.items():
-            if not nid.startswith("pe/") or nid in tuos:
+            if nid in tuos or not _usa_tuo(nid):
                 continue
             titulo = str(n.get("titulo") or "")
             mr = re.match(r"(?i)^\s*Reglamento\s+(?:General\s+)?(?:del?|de\s+la)\s+(.+)$", titulo)
             if mr:
-                base = self._base(mr.group(1))
+                base = self._base(mr.group(1), infer_jurisdiccion(nid))
                 if base:
                     self._reglamento_de.setdefault(base, []).append(nid)
 
@@ -151,65 +99,63 @@ class ResolutorNormas:
                 out.append(nv)
         return out
 
-    def _base(self, texto: str) -> str | None:
+    def _base(self, texto: str, jurisdiccion: str = "pe") -> str | None:
         """Identifica la norma base de "TUO de <base>" o "Reglamento de <base>" (ID del corpus o canónico)."""
-        nid = self.por_cita(texto)
-        if nid:
-            return nid
-        return self.por_nombre(texto)
+        return self.por_cita(texto, jurisdiccion) or self.por_nombre(texto, jurisdiccion)
 
     def por_cita(self, texto: str, jurisdiccion: str = "pe") -> str | None:
-        from .gramatica import CITA_NORMA_CL_RE, CITA_NORMA_CO_RE, CITA_NORMA_LAXA_RE
-
+        """Norma que cita el comienzo del texto, según las reglas `citas:` de la ficha del país."""
+        pais = obtener(jurisdiccion)
         t = texto.strip()
-        if jurisdiccion == "cl":
-            m = CITA_NORMA_CL_RE.match(t)
-            return self.id_para(m.group("tipo"), m.group("num"), jurisdiccion="cl") if m else None
-        if jurisdiccion == "co":
-            m = CITA_NORMA_CO_RE.match(t)
-            if not m:
-                return None
-            t_co = _norm(m.group("tipo"))
-            slug_t = "dl" if t_co == "decreto ley" else ("ley" if t_co.startswith("ley") else "decreto")
-            return f"co/{slug_t}/{int(m.group('num'))}-{m.group('anio')}"
-        m = CITA_NORMA_LAXA_RE.match(t)
-        if not m:
-            return None
-        return self.id_para(m.group("tipo"), m.group("num"), jurisdiccion=jurisdiccion)
+        for regla in pais.citas if pais else ():
+            m = regla.patron.match(t)
+            if m:
+                return self.id_para(m.group("tipo"), m.group("num"), jurisdiccion, m.groupdict().get("anio"), regla)
+        return None
 
-    def id_para(self, tipo: str, num: str, jurisdiccion: str = "pe") -> str:
-        """ID del corpus para (tipo, número) en `jurisdiccion`; si la norma no está, el ID canónico preferido."""
+    def id_para(self, tipo: str, num: str, jurisdiccion: str = "pe", anio: str | None = None,
+                regla: ReglaCita | None = None) -> str:
+        """ID del corpus para (tipo, número[, año]); si la norma no está, el ID canónico preferido."""
+        pais = obtener(jurisdiccion)
         t = normalizar_tipo(tipo)
-        if jurisdiccion == "cl":
-            t_compact = re.sub(r"\.\s*", ".", t).rstrip(".")
-            prefijos = _PREFIJOS_CL.get(t) or _PREFIJOS_CL.get(t_compact) or ["ley"]
-            limpio = re.sub(r"\.(?=\d{3}\b)", "", num.strip())
-            variantes = _variantes_numero(limpio)
-            for p in prefijos:
-                for v in variantes:
-                    cand = f"cl/{p}/{v}"
-                    if cand in self.ids:
-                        return cand
-                    # También permitir coincidencias con sufijo de año en el corpus (ej. cl/dfl/3-1997)
-                    con_anio = sorted(i for i in self.ids if i.startswith(f"{cand}-"))
-                    if len(con_anio) == 1:
-                        return con_anio[0]
-            return f"cl/{prefijos[0]}/{variantes[0]}"
-        prefijos = _PREFIJOS_PE.get(t)
+        # "D. F. L." / "D.F.L" / "DFL": se prueban también sin espacios
+        claves = (t, re.sub(r"\.\s*", ".", t).rstrip("."))
+        reglas = [regla] if regla else list(pais.citas) if pais else []
+        prefijos, usada = None, regla
+        for r in reglas:
+            prefijos = next((r.tipos[k] for k in claves if k in r.tipos), None) or ([r.tipo_por_defecto] if r.tipo_por_defecto else None)
+            if prefijos:
+                usada = r
+                break
         if prefijos is None:
             from ..spij_ingest import build_canonical_norm_id
 
             cid = build_canonical_norm_id(tipo, num)
-            if jurisdiccion != "pe" and cid.startswith("pe/"):
-                return f"{jurisdiccion}/{cid[3:]}"
-            return cid
-        variantes = _variantes_numero(num)
+            return f"{jurisdiccion}/{cid[3:]}" if jurisdiccion != "pe" and cid.startswith("pe/") else cid
+        n = num.strip()
+        if usada and usada.quitar_miles:
+            n = re.sub(r"\.(?=\d{3}\b)", "", n)
+        if usada and usada.sin_ceros:
+            n = re.sub(r"^0+(?=\d)", "", n)
+        variantes = _variantes_numero(f"{n}-{anio}" if anio else n)
         for p in prefijos:
             for v in variantes:
                 cand = f"{jurisdiccion}/{p}/{v}"
                 if cand in self.ids:
                     return cand
+                if usada and usada.completar_anio:  # "D.F.L. Nº 3" -> cl/dfl/3-1997, si es el único
+                    con_anio = sorted(i for i in self.ids if i.startswith(f"{cand}-"))
+                    if len(con_anio) == 1:
+                        return con_anio[0]
         return f"{jurisdiccion}/{prefijos[0]}/{variantes[0]}"
+
+    def por_alias(self, texto: str, jurisdiccion: str) -> str | None:
+        """Nombre de uso corriente declarado en `alias:` de la ficha ("Estatuto del Consumidor")."""
+        pais = obtener(jurisdiccion)
+        if not pais or not pais.alias:
+            return None
+        t = _norm(texto)
+        return next((nid for nombre, nid in pais.alias.items() if t.startswith(nombre)), None)
 
     def por_nombre(self, texto: str, jurisdiccion: str = "pe") -> str | None:
         """Nombre más largo del corpus (de la misma jurisdicción) con el que EMPIEZA el texto."""
@@ -233,15 +179,15 @@ class ResolutorNormas:
         pool = vivos or ids
         return sorted(pool, key=lambda i: str(self.normas[i].get("vigente_desde") or ""))[-1]
 
-    def tuo_de(self, base_texto: str, fecha: str | None) -> tuple[str | None, str | None]:
+    def tuo_de(self, base_texto: str, fecha: str | None, jurisdiccion: str = "pe") -> tuple[str | None, str | None]:
         """(tuo_id, base_id). tuo_id None si el corpus no tiene el TUO de esa base."""
-        base = self._base(base_texto)
+        base = self._base(base_texto, jurisdiccion)
         if not base:
             return None, None
         return self._vigente(self._tuo_de.get(base, []), fecha), base
 
-    def reglamento_de(self, base_texto: str, fecha: str | None) -> tuple[str | None, str | None]:
-        base = self._base(base_texto)
+    def reglamento_de(self, base_texto: str, fecha: str | None, jurisdiccion: str = "pe") -> tuple[str | None, str | None]:
+        base = self._base(base_texto, jurisdiccion)
         if not base:
             return None, None
         return self._vigente(self._reglamento_de.get(base, []), fecha), base

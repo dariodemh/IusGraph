@@ -22,6 +22,7 @@ from typing import Any
 
 import yaml
 
+from .jurisdicciones import PatronConPais
 from .models import hash_contenido, is_active_at_date, normalizar_texto, separar_notas_editoriales
 
 SECCION_RE = re.compile(
@@ -29,8 +30,8 @@ SECCION_RE = re.compile(
     re.DOTALL,
 )
 ATTR_RE = re.compile(r'(\w+)="([^"]*)"')
-ID_CANONICO_RE = re.compile(
-    r"`((?:pe|co|cl|mx|mila|can|int)/[a-z0-9\-]+/[a-z0-9\-]+(?:/(?:art|jur|prov)/[a-z0-9\-]+)?(?:/[a-z0-9\-]+)?(?:@\d{4}-\d{2}-\d{2})?|antinomia/[a-z0-9\-]+)`"
+ID_CANONICO_RE = PatronConPais(
+    r"`({jur}/[a-z0-9\-]+/[a-z0-9\-]+(?:/(?:art|jur|prov)/[a-z0-9\-]+)?(?:/[a-z0-9\-]+)?(?:@\d{4}-\d{2}-\d{2})?|antinomia/[a-z0-9\-]+)`"
 )
 CITA_LITERAL_RE = re.compile(r"^>\s*\[!cita\]\s*(?P<id>\S+)\s*\n(?P<cuerpo>(?:>.*(?:\n|$))+)", re.MULTILINE)
 WIKI_LINK_RE = re.compile(r"\[\[wiki/([a-z0-9\-]+)(?:\|([^\]]+))?\]\]|`wiki/([a-z0-9\-]+)`")

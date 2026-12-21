@@ -1,0 +1,15 @@
+# Otros instrumentos internacionales
+codigo: int
+nombre: Internacional
+orden: 22
+color: {claro: "#5A5A55", oscuro: "#B9B9B2"}
+franja: INTEGRACION
+
+tipos_dispositivo:
+  TRATADO: {rango: 1, id: tratado, nombre: Tratado}
+  DECISION_CAN: {rango: 1, id: decision, nombre: Decisión andina, franja: SUPRANACIONAL}
+  ACUERDO_MARCO: {rango: 2, nombre: Acuerdo marco}
+  MEMORANDO_ENTENDIMIENTO: {rango: 3, id: mou, nombre: Memorando de entendimiento}
+  CONVENIO_INTEGRACION: {rango: 3, id: acuerdo, nombre: Convenio de integración}
+  REGLAMENTO_MILA: {rango: 4, id: reglamento, nombre: Reglamento MILA}
+  NORMA_OPERATIVA: {rango: 5, nombre: Norma operativa}

@@ -19,6 +19,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from . import jurisdicciones
 from .intra import PARSER_VERSION, extraer_relaciones
 from .models import (
     hash_contenido,
@@ -507,6 +508,10 @@ def poblar_db(db_path: Path, tablas: dict[str, list[dict[str, Any]]]) -> dict[st
     cur.execute("INSERT INTO meta VALUES (?, ?)", ("counts_json", json.dumps(counts, ensure_ascii=False)))
     cur.execute("INSERT INTO meta VALUES (?, ?)", ("derivados_json", json.dumps(derivados, ensure_ascii=False)))
     cur.execute("INSERT INTO meta VALUES (?, ?)", ("parser_version", PARSER_VERSION))
+    # Las fichas de los países que aparecen en la base viajan con ella: el visor y el MCP no necesitan nada más.
+    usados = {str(n["id"]).split("/", 1)[0] for n in T["normas"]} | {str(j["id"]).split("/", 1)[0] for j in T["jurisprudencia"]}
+    fichas = [j.ficha for j in jurisdicciones.todas() if j.codigo in usados]
+    cur.execute("INSERT INTO meta VALUES (?, ?)", ("jurisdicciones_json", json.dumps(fichas, ensure_ascii=False)))
     conn.commit()
     conn.close()
     return counts
@@ -517,6 +522,9 @@ def compile_vault(vault_dir: Path, dist_dir: Path) -> dict[str, int]:
     dataset_dir = dist_dir / "dataset"
     for name in TABLAS_DATASET:
         _write_jsonl_and_parquet(tablas[name], dataset_dir, name)
+    # Las fichas de país también van con el dataset, para poder reconstruir la base desde los Parquet.
+    (dataset_dir / "paises.json").write_text(
+        json.dumps([j.ficha for j in jurisdicciones.todas()], ensure_ascii=False, indent=1), encoding="utf-8")
     return poblar_db(dist_dir / "iusgraph.db", tablas)
 
 
@@ -524,6 +532,10 @@ def compile_parquet_to_sqlite(parquet_dir: Path, db_path: Path) -> dict[str, int
     """Reconstruye `iusgraph.db` (SQLite + FTS5) directamente desde tablas Parquet (ej. descargadas de Hugging Face)."""
     if pq is None:
         raise RuntimeError("Se requiere 'pyarrow' para reconstruir SQLite desde Parquet.")
+    fichas = parquet_dir / "paises.json"
+    if fichas.exists():
+        for ficha in json.loads(fichas.read_text(encoding="utf-8")):
+            jurisdicciones.registrar(jurisdicciones.desde_ficha(ficha, "paises.json"))
 
     def _load_table(name: str) -> list[dict[str, Any]]:
         p = parquet_dir / f"{name}.parquet"
