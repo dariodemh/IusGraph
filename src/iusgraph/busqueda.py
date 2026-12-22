@@ -165,7 +165,7 @@ def _palabras(pregunta: str) -> list[str]:
 def conceptos(pregunta: str) -> list[str]:
     """Una consulta FTS5 por concepto de la pregunta, con sus equivalentes."""
     out: dict[str, str] = {}
-    resto = f" {' '.join(re.findall(r'[^\W_]+', sin_tildes(pregunta).lower()))} "
+    resto = " " + " ".join(re.findall(r"[^\W_]+", sin_tildes(pregunta).lower())) + " "
     for frase in _COMPUESTAS:  # «entidad pública» es un solo concepto, no dos
         if f" {frase} " in resto:
             resto = resto.replace(f" {frase} ", " ")
