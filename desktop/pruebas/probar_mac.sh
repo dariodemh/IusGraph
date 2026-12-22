@@ -16,6 +16,9 @@ antes=$(version); echo "Instalada: $antes"
 open /Applications/IusGraph.app
 espera "el motor responde" 90 vivo
 sleep 10; screencapture -x "$carpeta/mac-$nombre.png"
+avisos=$(osascript -e 'tell application "System Events" to get name of every process whose name contains "UserNotificationCenter"' 2>&1 || true)
+echo "Avisos del sistema: ${avisos:-ninguno}"
+[ "$que" = actualizar ] || [ -z "$avisos" ] || falla "la app pide un permiso al abrirse"
 if [ "$que" = actualizar ]; then
   clic "Actualizar a v"
   cambio() { [ "$(version 2>/dev/null || echo "$antes")" != "$antes" ]; }
