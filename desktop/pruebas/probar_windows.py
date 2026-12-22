@@ -120,6 +120,9 @@ def main() -> None:
         direccion = p.js("document.getElementById('connect-url').textContent")
         for boton, pagina in (("claude", "claude.ai/settings/connectors"), ("chatgpt", "chatgpt.com/#settings")):
             ps("Set-Clipboard 'nada'")
+            if os.environ.get("CI"):  # con Edge ya abierto, el proceso que lleva la dirección dura un instante y no se alcanza a ver
+                subprocess.run(["taskkill", "/IM", "msedge.exe", "/F"], capture_output=True)
+                time.sleep(2)
             p.pedir("Page.bringToFront")
             p.clic(f"[data-conectar={boton}]")
             esperar(f"«{boton}» abre {pagina}", lambda: pagina in ps("Get-CimInstance Win32_Process | % { $_.CommandLine }"), 40)
