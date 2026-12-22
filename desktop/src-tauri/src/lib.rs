@@ -132,6 +132,26 @@ async fn install_update(app: AppHandle, mgr: State<'_, ServiceManager>) -> Resul
     app.restart();
 }
 
+/// Dentro del AppImage las variables apuntan a las bibliotecas empaquetadas; el navegador debe usar las del sistema.
+#[cfg(all(unix, not(target_os = "macos")))]
+fn entorno_del_sistema(cmd: &mut std::process::Command) {
+    let Ok(dir) = std::env::var("APPDIR") else { return };
+    if dir.is_empty() {
+        return;
+    }
+    for (clave, valor) in std::env::vars() {
+        if !valor.contains(&dir) || clave == "APPDIR" {
+            continue;
+        }
+        let resto: Vec<&str> = valor.split(':').filter(|p| !p.is_empty() && !p.contains(&dir)).collect();
+        if resto.is_empty() {
+            cmd.env_remove(&clave);
+        } else {
+            cmd.env(&clave, resto.join(":"));
+        }
+    }
+}
+
 /// Abre una página en el navegador del usuario. Solo http(s): nunca archivos ni otros programas.
 #[tauri::command]
 fn abrir_enlace(url: String) -> Result<(), String> {
@@ -149,7 +169,11 @@ fn abrir_enlace(url: String) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     let mut cmd = std::process::Command::new("open");
     #[cfg(all(unix, not(target_os = "macos")))]
-    let mut cmd = std::process::Command::new("xdg-open");
+    let mut cmd = {
+        let mut c = std::process::Command::new("xdg-open");
+        entorno_del_sistema(&mut c);
+        c
+    };
     cmd.arg(&url).spawn().map(|_| ()).map_err(|e| e.to_string())
 }
 

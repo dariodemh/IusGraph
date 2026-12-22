@@ -92,17 +92,17 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Versión anterior
+      - name: Instalar la versión anterior y actualizar desde la app
         run: |
           gh release download "$DESDE" -R "$GITHUB_REPOSITORY" -p "*_${{ matrix.arq }}.dmg" -D anterior
-          bash desktop/pruebas/probar_mac.sh anterior/*.dmg "${{ matrix.arq }}-anterior" capturas || echo "::warning::La versión anterior no pasó la prueba"
+          bash desktop/pruebas/probar_mac.sh actualizar anterior/*.dmg "${{ matrix.arq }}-anterior" capturas
       - uses: actions/download-artifact@v4
         if: inputs.construidas
         with: { name: "IusGraph-macOS-${{ matrix.arq }}", path: nueva }
       - if: ${{ !inputs.construidas }}
         run: gh release download -R "$GITHUB_REPOSITORY" -p "*_${{ matrix.arq }}.dmg" -D nueva
-      - name: Versión nueva encima
-        run: bash desktop/pruebas/probar_mac.sh "$(find nueva -name '*.dmg')" "${{ matrix.arq }}-nueva" capturas
+      - name: Instalar la nueva y pulsar los botones de Claude y ChatGPT
+        run: bash desktop/pruebas/probar_mac.sh botones "$(find nueva -name '*.dmg')" "${{ matrix.arq }}-nueva" capturas
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "capturas-mac-${{ matrix.arq }}", path: capturas }

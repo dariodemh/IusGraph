@@ -1103,6 +1103,7 @@ INSTRUCCIONES_SERVIDOR = """__SITIO__: normas de __PAISES__ con sus versiones en
 Dos herramientas: `consultar` (solo lectura) y `proponer` (envía un cambio a revisión). No digas que no tienes acceso a las normas sin llamar antes a `consultar`.
 
 LEER — `consultar(pregunta="…")` casi siempre basta: UNA llamada y responde. No encadenes llamadas para confirmar lo que ya tienes. Con `accion`:
+- En `pregunta`, junto a las palabras del usuario, agrega los términos con que lo diría la ley: «¿puedo donar todos mis bienes? límites de la donación, donación inoficiosa».
 - `concepto` (`pregunta`): artículos vigentes, jurisprudencia, antinomias y wikis del tema. · `articulo` (`articulo_id` sin fecha, `articulos_ids` hasta 15, o `norma_id`+`numero_articulo`) · `norma` (`norma_id` corto, ej. '29733'; con `articulos=['5','6']` e `incluir_texto=True` trae el texto) · `buscar` (`consulta`) · `jurisprudencia` (`consulta`, `norma_id` o `articulo_id`) · `wikis` / `wiki` (`slug`) · `antinomias` (`consulta`, `norma_id` o `materia_id`).
 - Las respuestas son breves: si aparece `siguiente_offset`, pide la página siguiente con `offset`; `detalle='completo'` solo si de verdad lo necesitas.
 - Cita SIEMPRE la versión vigente con su ID (`…/art/<n>@<fecha>`) y avisa de cualquier `advertencias`. Si hay antinomias, dilo; los `posibles_conflictos` no están confirmados.
@@ -1586,7 +1587,7 @@ def create_mcp_server(
             params: dict[str, Any] | None = None,
             ctx: _Ctx | None = None,
         ) -> str:
-            """Lee IusGraph (solo lectura). Para cualquier duda jurídica basta `pregunta`. Respuestas breves por defecto; `offset` para la página siguiente, `detalle='completo'` para todo.
+            """Lee IusGraph (solo lectura). Para cualquier duda jurídica basta `pregunta` (lo que dijo el usuario más los términos legales que correspondan). Respuestas breves por defecto; `offset` para la página siguiente, `detalle='completo'` para todo.
             `accion`:
             - `concepto` (`pregunta`, `jurisdicciones`, `fecha`): punto de partida y acción por defecto.
             - `articulo` (`articulo_id` sin @fecha, `articulos_ids` hasta 15, o `norma_id`+`numero_articulo`; `fecha`).

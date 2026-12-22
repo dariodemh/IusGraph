@@ -41,11 +41,17 @@ def esperar(que: str, f, segundos: int = 120):
         except Exception as e:  # noqa: BLE001 — todavía no está listo
             ultimo = e
         time.sleep(1)
+    captura(Path(sys.argv[2]), "windows-falla")
+    print(ps("Get-CimInstance Win32_Process -Filter \"Name like '%webview2%' or Name like 'iusgraph%'\" | % { $_.CommandLine.Substring(0, [Math]::Min(700, $_.CommandLine.Length)) }"))
     raise SystemExit(f"FALLA: {que} ({ultimo})")
 
 
 def abrir() -> None:
-    subprocess.Popen([str(APP)], env={**os.environ, "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS": "--remote-debugging-port=9222 --remote-allow-origins=*"})
+    opciones = "--remote-debugging-port=9222 --remote-allow-origins=*"
+    # Con una sesión de administrador, WebView2 solo atiende la política del equipo; la variable vale para las demás
+    ps(r"$k='HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'; New-Item $k -Force | Out-Null; "
+       f"Set-ItemProperty $k '{APP.name}' '{opciones}'")
+    subprocess.Popen([str(APP)], env={**os.environ, "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS": opciones})
 
 
 def cerrar() -> None:

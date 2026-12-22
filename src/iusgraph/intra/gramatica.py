@@ -11,6 +11,7 @@ import re
 from dataclasses import dataclass, field
 
 from ..jurisdicciones import Jurisdiccion, obtener
+from .idiomas import IDIOMAS
 
 ORDINALES = (
     r"primer[oa]?|segund[oa]|tercer[oa]?|cuart[oa]|quint[oa]|sext[oa]|s[ée]ptim[oa]|octav[oa]|noven[oa]|"
@@ -52,23 +53,23 @@ def gramatica_para(jurisdiccion: str) -> Gramatica:
     if previa and previa[0] is pais:
         return previa[1]
     d = pais.gramatica if pais else {}
+    otro = IDIOMAS.get(pais.idioma) if pais else None
     g = Gramatica(
         jurisdiccion,
-        num=str(d.get("numero_articulo") or _NUM),
-        fragmento_kw=str(d.get("subdivisiones") or _FRAG),
+        num=str(d.get("numero_articulo") or (otro.numero if otro else _NUM)),
+        fragmento_kw=str(d.get("subdivisiones") or (otro.subdivisiones if otro else _FRAG)),
         numeral_decimal_es_fragmento=bool(d.get("numeral_decimal_es_fragmento", True)),
         notas=[str(n) for n in d.get("notas") or []],
-        palabra_articulo=str(d.get("palabra_articulo") or r"art[íi]culos?|arts?\."),
+        palabra_articulo=str(d.get("palabra_articulo") or (otro.palabra if otro else r"art[íi]culos?|arts?\.")),
     )
     _CACHE[jurisdiccion] = (pais, g)
     return g
 
 
 def lee_citas(jurisdiccion: str) -> bool:
-    """El lector de remisiones entiende textos en español. En otro idioma tomaría "section 5 of the Companies Act" por
-    un artículo de la propia norma, así que ahí no se deriva nada (las relaciones se agregan a mano)."""
+    """El lector de remisiones entiende español, portugués e inglés. En otro idioma no se deriva nada: no se adivina."""
     pais = obtener(jurisdiccion)
-    return pais is None or pais.idioma == "es"
+    return pais is None or pais.idioma == "es" or pais.idioma in IDIOMAS
 
 
 ROMANO = r"[IVXLC]+"

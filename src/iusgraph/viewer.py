@@ -12,6 +12,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import socketserver
 import sqlite3
 import ssl
 import threading
@@ -1859,6 +1860,15 @@ def export_static_web(db_path: Path, out_dir: Path, cname: str | None = None) ->
 REVALIDAR_S = 120
 
 
+class _ServidorLocal(ThreadingHTTPServer):
+    """El de Python averigua el nombre del equipo en la red al arrancar; en macOS eso hace aparecer el permiso «encontrar
+    dispositivos en la red local», que aquí no hace falta."""
+
+    def server_bind(self) -> None:
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = str(self.server_address[0]), int(self.server_address[1])
+
+
 class _OnDemandCache:
     """Caché local bajo demanda desde Hugging Face (`web/index.json` + `web/normas/*.json` + `web/wiki/*.json`)."""
 
@@ -2048,7 +2058,7 @@ def serve_local_viewer(
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
             return
 
-    server = ThreadingHTTPServer((host, port), Handler)
+    server = _ServidorLocal((host, port), Handler)
     url = f"http://{host}:{port}"
     modo_txt = f"offline ({db_path})" if use_local_db else f"ligero bajo demanda ({DEFAULT_REMOTE_WEB_BASE})"
     print(f"IusGraph Viewer activo en {url} [modo: {modo_txt}] (Ctrl+C para salir)", flush=True)

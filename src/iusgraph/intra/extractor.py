@@ -50,6 +50,8 @@ from .gramatica import (
     regex_fragmentos_previos,
     slug_disposicion,
 )
+from . import idiomas
+from .idiomas import IDIOMAS
 from .normas_ref import ResolutorNormas
 
 PARSER_VERSION = "intra-0.2.0"
@@ -124,6 +126,12 @@ class IndiceArticulos:
         if not activas:
             return None, "sin_version_en_fecha", [v["id"] for v in versiones]
         return activas[-1], None, []
+
+    def primera_durante(self, norma_id: str, slug: str, desde: str | None, hasta: str | None) -> dict[str, Any] | None:
+        """Primera versión que rigió mientras regía quien la cita. Para fuentes que solo traen el texto actual: la sección 10
+        (de 2000) sigue remitiendo a la 4 aunque de esta solo se tenga la redacción de 2026."""
+        return next((v for v in self.por_norma.get(norma_id, {}).get(slug, [])
+                     if str(v.get("vigente_desde") or "") >= str(desde or "") and (not hasta or str(v.get("vigente_desde") or "") < hasta)), None)
 
     def vecino(self, norma_id: str, slug: str, fecha: str | None, paso: int) -> str | None:
         orden = self._orden(norma_id, fecha)
@@ -361,6 +369,9 @@ def _lexer(
     jurisdiccion = g.jurisdiccion
     fecha = art.get("vigente_desde")
     slug_origen = art["id"].split("/art/", 1)[1].split("@", 1)[0]
+    pais = obtener(jurisdiccion)
+    if pais and pais.idioma in IDIOMAS:
+        return _lexer_idioma(texto, norma_origen, slug_origen, fecha, g, pais, idx, resolutor or ResolutorNormas())
     citados = _spans_citados(texto)
     frag_re = regex_fragmentos_previos(g)
     refs: list[Ref] = []
@@ -462,7 +473,32 @@ def _lexer(
     return sorted(refs, key=lambda r: r.start)
 
 
-def _clasificar(texto: str, ref: Ref, es_disposicion: bool) -> tuple[str, str, str | None, str | None, int, str | None]:
+def _lexer_idioma(texto: str, norma_origen: str, slug_origen: str, fecha: str | None, g: Gramatica, pais: Any, idx: IndiceArticulos,
+                  res: ResolutorNormas) -> list[Ref]:
+    """Lo mismo que `_lexer` para textos en portugués e inglés."""
+    refs: list[Ref] = []
+    for c in idiomas.leer(texto, pais.idioma, g.palabra_articulo):
+        destino, motivo, de = norma_origen, None, c["de"]
+        if de == "constitucion":
+            destino = pais.constitucion
+        elif de == "indeterminada":
+            destino = None
+        elif de != "propia":
+            destino = res.por_alias(de, pais.codigo) or res.por_cita(de, pais.codigo) or res.por_nombre(de, pais.codigo)
+        if not destino:
+            motivo = "contenedor_indeterminado"
+        base = [_slug(n) for n in c["numeros"]]
+        slugs = idx.rango(destino, base[0], base[1], fecha) if destino and c["rango"] else base if destino else []
+        regla = "R-EXT" if destino != norma_origen else "R-RANGO" if c["rango"] else "R-FRAG" if c["fragmento"] else "R-ABS"
+        refs.append(Ref(c["inicio"], c["fin"], destino, slugs, c["fragmento"], regla, motivo))
+    i = idiomas.IDIOMAS[pais.idioma]
+    for m in re.finditer(i.vecino, texto, re.IGNORECASE):
+        vecino = idx.vecino(norma_origen, slug_origen, fecha, 1 if re.fullmatch(i.adelante, m.group("dir"), re.IGNORECASE) else -1)
+        refs.append(Ref(m.start(), m.end(), norma_origen, [vecino] if vecino else [], None, "R-DEIX", None if vecino else "deixis_sin_vecino_ingestado"))
+    return sorted(refs, key=lambda r: r.start)
+
+
+def _clasificar(texto: str, ref: Ref, es_disposicion: bool, lexico: Any = None) -> tuple[str, str, str | None, str | None, int, str | None]:
     """Devuelve (tipo, ancla_en, fuerza, subtipo, inicio_ancla, regla_lexicon)."""
     cortes = [m.end() for m in re.finditer(r"[.;]\s|\n", texto[: ref.start])]
     inicio_clausula = cortes[-1] if cortes else 0
@@ -470,7 +506,7 @@ def _clasificar(texto: str, ref: Ref, es_disposicion: bool) -> tuple[str, str, s
     if ref.regla == "R-ESTR" and DELIMITA_AMBITO_RE.search(texto[inicio_clausula : ref.end + 120]):
         return "DELIMITA_AMBITO", "origen", None, None, inicio_clausula, "R-LEX-AMBITO"
     mejor = None
-    for patron, tipo, ancla_en, fuerza, subtipo, solo_disp, regla in LEXICON:
+    for patron, tipo, ancla_en, fuerza, subtipo, solo_disp, regla in lexico or LEXICON:
         if solo_disp and not es_disposicion:
             continue
         for m in patron.finditer(clausula):
@@ -544,6 +580,8 @@ def extraer_relaciones(
         if not lee_citas(jur):
             continue
         g = gramatica_para(jur)
+        pais = obtener(jur)
+        lexico = idiomas.IDIOMAS[pais.idioma].lexico if pais and pais.idioma in idiomas.IDIOMAS else None
         es_disp = _es_disposicion(art)
         linaje_origen = linaje_de(art) or aid
         fecha = art.get("vigente_desde")
@@ -562,13 +600,15 @@ def extraer_relaciones(
                     "regla_parser": ref.regla,
                 }
                 continue
-            tipo, ancla_en, fuerza, subtipo, ini_ancla, regla_lex = _clasificar(texto, ref, es_disp)
+            tipo, ancla_en, fuerza, subtipo, ini_ancla, regla_lex = _clasificar(texto, ref, es_disp, lexico)
             ancla = normalizar_texto(texto[ini_ancla : ref.end])[-400:]
             destinos: list[tuple[str, str]] = []
             if ref.estructura:
                 destinos.append((ref.estructura, ref.estructura))
             for slug in ref.slugs:
                 version, motivo, candidatos = idx.version(ref.norma_id, slug, fecha)
+                if version is None and lexico and motivo == "sin_version_en_fecha":
+                    version = idx.primera_durante(ref.norma_id, slug, fecha, art.get("vigente_hasta"))
                 if version is None:
                     rid = "ref/" + _h(aid, str(ref.start), slug)
                     no_resueltas[rid] = {

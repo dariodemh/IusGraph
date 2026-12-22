@@ -70,13 +70,13 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 ## Build your own
 
 ```bash
-pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.0.0"
+pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.0.1"
 iusgraph init my-statutes --pais es && cd my-statutes
 iusgraph importar boe_es -o numero=39/2015 -o tipo=Ley
 iusgraph servir      # viewer at http://localhost:8000 and MCP at http://localhost:8000/mcp
 ```
 
-The interface and the automatic cross-reference reader are Spanish-only; statutes can be in any language. Guides, in Spanish: [full setup, Docker included](docs/MONTAR_EL_TUYO.md) · [add a country](docs/PAISES.md) · [connect an existing database](docs/CONECTORES.md)
+The interface is in Spanish. Statutes can be in any language; cross-references are detected automatically in Spanish, Portuguese and English. Guides, in Spanish: [full setup, Docker included](docs/MONTAR_EL_TUYO.md) · [add a country](docs/PAISES.md) · [connect an existing database](docs/CONECTORES.md)
 
 ## Quickstart (Developers)
 
@@ -146,6 +146,14 @@ npm run tauri build  # native installers
 ```
 
 ## Changelog Highlights
+
+### v1.0.1 — Sharper answers
+- **Better with everyday questions:** "how long does a public body have to answer me?" (asked in Spanish) leads to the statutory deadline. Your AI also adds the legal terms to what you ask.
+- **Past dates:** asking about an earlier date returns the version in force then, even if it has since been replaced.
+- **Statutes in Portuguese and English:** articles that cite each other are linked automatically; when it is unclear which statute a citation means, nothing is guessed.
+- **`iusgraph actualizar`** always fetches the text from the official source again.
+- **Linux:** the buttons that open Claude or ChatGPT use the system browser from the AppImage too.
+- Every app version is installed, opened and tested on Windows, macOS and Linux before release.
 
 ### v1.0.0 — For any country
 - **Your own IusGraph, no code:** `iusgraph init`, `importar` and `servir` take you from an empty folder to a site with search, a map and a connection for your AI. Also as a single Docker image.

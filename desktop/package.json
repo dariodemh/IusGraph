@@ -1,7 +1,7 @@
 {
   "name": "iusgraph-desktop",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "IusGraph Desktop (Tauri v2) — Visualizador nativo + Hub de servicios jurídicos locales",
   "scripts": {
     "tauri": "tauri",

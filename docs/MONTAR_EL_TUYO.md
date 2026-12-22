@@ -7,7 +7,7 @@ Un sitio con las normas de tu país, su buscador, su mapa y una dirección para 
 Con Python 3.11 o superior:
 
 ```bash
-pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.0.0"
+pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.0.1"
 ```
 
 O solo con Docker, sin instalar Python:
@@ -83,6 +83,6 @@ Para recibir propuestas como Pull Requests, define en el servidor la variable `I
 |---|---|
 | Guardar versiones, buscar, comparar, mapas, wikis, MCP | Cualquier país |
 | Jerarquía entre normas | La que digas en la ficha del país |
-| Detectar solo que un artículo remite a otro | Textos en español. En otros idiomas, las relaciones se agregan a mano |
+| Detectar solo que un artículo remite a otro | Textos en español, portugués e inglés. En otros idiomas, las relaciones se agregan a mano |
 | Traer el historial completo de cada artículo | Donde la fuente lo publica: España (BOE), archivos Akoma Ntoso con fechas y tablas con vigencia |
 | Interfaz | Español |

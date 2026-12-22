@@ -23,7 +23,7 @@ Con eso, el Decreto Supremo 4000 de 2019 se identifica como `bo/ds/4000-2019`.
 |---|---|
 | `codigo` | Dos letras (`mx`) o una región (`es-ct`). Es el inicio de todos los identificadores |
 | `nombre`, `gentilicio` | Cómo se muestra |
-| `idioma` | `es` por defecto |
+| `idioma` | `es` por defecto. Con `es`, `pt` o `en` se conectan solos los artículos que se citan entre sí |
 | `orden` | Posición en los filtros; menor va primero |
 | `color` | `{claro: "#8A4B08", oscuro: "#E0A458"}` para el modo día y noche |
 | `constitucion` | ID de su constitución, p. ej. `bo/const/2009` |

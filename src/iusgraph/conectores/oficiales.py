@@ -17,6 +17,7 @@ class _EnVivo(Conector):
         return fuentes_vivo.buscar_norma_externa(self.pais, **o)
 
     def obtener(self, **o: Any) -> Iterable[NormaFuente]:
+        fuentes_vivo.olvidar_respuestas()
         datos = fuentes_vivo.obtener_norma_externa(self.pais, incluir_texto=True, **o)
         if datos.get("encontrada") is False or datos.get("disponible") is False or datos.get("error"):
             raise FuenteNoDisponible(str(datos.get("error") or datos.get("motivo") or datos.get("nota") or datos))

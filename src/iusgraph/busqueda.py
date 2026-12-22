@@ -26,58 +26,110 @@ quien quienes quiere quiero regula regulan respecto sabe saber se sea sean segun
 tenemos tener tengo tenga tiene tienen toda todas todo todos tras tu tus un una unas uno unos usted va valido vez vigente vigentes voy y ya yo pasa articulo articulos
 derecho legal legales juridico juridica obligatorio""".split())
 
-# Palabra común -> cómo lo escriben las normas. Las frases van entre comillas en la consulta.
-_EQUIVALENTES: dict[str, tuple[str, ...]] = {
+# Palabras comunes (separadas por |) -> cómo lo escriben las normas. Las frases se buscan juntas.
+_GRUPOS: dict[str, tuple[str, ...]] = {
     "banco": ("bancos", "bancario", "bancaria", "empresa del sistema financiero", "empresas del sistema financiero", "entidad financiera", "entidades financieras",
               "establecimiento de credito", "entidades de credito"),
     "financiera": ("empresa financiera", "empresas del sistema financiero", "entidad financiera"),
     "crowdfunding": ("financiamiento participativo", "financiacion participativa", "financiacion colaborativa", "financiamiento colectivo", "crowdlending"),
-    "avisar": ("aviso", "informar", "comunicar", "comunicacion previa", "notificar"),
+    "avisar|avisarme|informar": ("aviso", "informar", "comunicar", "comunicacion previa", "notificar", "notificacion"),
+    "notificar|notifican|notificarme": ("notificacion", "notificaciones"),
     "cambiar": ("cambio", "modificar", "modificacion", "modificacion unilateral", "variacion"),
-    "abrir": ("constituir", "constitucion", "autorizacion", "organizacion", "funcionamiento"),
+    "abrir|montar|operar": ("constituir", "constitucion", "autorizacion", "organizacion", "funcionamiento"),
+    "constituir": ("constitucion",),
     "poner": ("establecer", "incluir", "constituir"),
-    "prestamo": ("credito", "mutuo"),
-    "deuda": ("obligacion", "deudor", "credito"),
+    "prestamo|prestamos": ("credito", "mutuo"),
+    "prestar": ("prestamo", "mutuo"),
+    "deuda|deudas|debo": ("obligacion", "deudor", "credito", "deuda"),
+    "antes de tiempo|pagar antes|pagar por adelantado|prepagar|cancelar antes": ("pago anticipado", "pagos anticipados", "adelanto de cuotas", "prepago"),
+    "cobrar|cobran|cobrarme|cobranza": ("cobro", "cobranza", "cobros"),
+    "intereses|interes": ("tasa de interes", "interes convencional", "interes compensatorio", "interes moratorio"),
+    "maximo|tope|limite": ("maxima", "limite", "limites"),
     "tarjeta": ("tarjetas de credito", "tarjeta de credito"),
-    "devolver": ("devolucion", "reembolso", "restitucion"),
-    "reclamar": ("reclamo", "reclamacion", "queja", "libro de reclamaciones"),
-    "queja": ("reclamo", "reclamacion"),
+    "devolver|devolucion|reembolso": ("devolucion", "reembolso", "restitucion"),
+    "reclamar|reclamo|reclamos": ("reclamo", "reclamacion", "queja", "libro de reclamaciones"),
+    "queja|quejo|quejarme|quejar": ("queja", "reclamo", "reclamacion"),
+    "malogrado|fallado|defectuoso|defecto|roto": ("defecto", "defectos", "defectuoso", "idoneidad", "vicios ocultos", "vicio oculto", "reparacion o reposicion"),
+    "vendieron|compre|comprar|compra": ("consumidor", "compraventa", "adquisicion"),
+    "producto|productos": ("productos o servicios",),
+    "cliente|clientes": ("consumidor", "consumidores", "usuario"),
+    "garantia": ("garantias",),
     "demandar": ("demanda", "accion judicial"),
-    "multa": ("multas", "sancion", "sanciones"),
-    "castigo": ("sancion", "pena"),
-    "sueldo": ("remuneracion", "salario"),
-    "despedir": ("despido", "extincion del contrato de trabajo"),
-    "despido": ("despedir", "extincion del contrato de trabajo"),
+    "multa|multas": ("multas", "sancion", "sanciones"),
+    "castigo|castigan": ("sancion", "pena"),
+    "pena|carcel|prision": ("pena privativa de la libertad", "reprimido"),
+    "prescribe|prescribir|prescrita|prescrito|prescriben": ("prescripcion", "prescribir", "prescribe"),
+    "vence|vencer|vencio": ("vencimiento", "caducidad"),
+    "caduca|caducar": ("caducidad",),
+    "sueldo|salario": ("remuneracion", "salario"),
+    "despedir|despido|despidieron|botar": ("despido", "extincion del contrato de trabajo"),
     "jefe": ("empleador",),
-    "alquiler": ("arrendamiento", "renta"),
-    "inquilino": ("arrendatario",),
-    "casero": ("arrendador",),
-    "herencia": ("sucesion", "heredero", "herederos"),
-    "divorcio": ("divorciar", "disolucion del vinculo matrimonial"),
-    "empresa": ("sociedad", "sociedades", "persona juridica"),
-    "acciones": ("accionista", "accionistas"),
+    "alquiler|alquilar|alquilo": ("arrendamiento", "renta", "arrendatario"),
+    "inquilino": ("arrendatario", "arrendamiento"),
+    "casero": ("arrendador", "arrendamiento"),
+    "sacarme|desalojar|desalojo": ("desocupar", "desalojo", "restitucion del bien", "fin de arrendamiento"),
+    "herencia|heredar|heredero|herederos": ("sucesion", "heredero", "herederos"),
+    "desheredar": ("desheredacion", "desheredar"),
+    "hijo|hijos": ("descendientes", "descendiente"),
+    "testamento|testar": ("testamentaria", "testador"),
+    "pension de alimentos|pension alimenticia": ("alimentos",),
+    "mayor de edad|mayores de edad": ("mayores de edad", "mayores de dieciocho"),
+    "divorcio|divorciar|divorciarme": ("divorciar", "disolucion del vinculo matrimonial", "separacion de cuerpos"),
+    "causales|causal|motivos": ("causales", "causas", "causal"),
+    "donar|donacion|regalar": ("donacion", "donante"),
+    "perro|gato|mascota": ("animal", "animales"),
+    "muerde|mordio|muerda": ("danos", "dano causado"),
+    "indemnizacion|indemnizar|indemnicen": ("indemnizacion", "resarcimiento"),
+    "empresa|empresas": ("sociedad", "sociedades", "persona juridica"),
+    "sac|sociedad anonima cerrada": ("sociedad anonima cerrada", "sociedad anonima"),
+    "accionistas|acciones|socio|socios": ("accionista", "accionistas", "acciones"),
+    "sociedad anonima|sociedades anonimas": ("sociedad", "sociedades"),
+    "debe decir|debe contener|debe tener|tiene que decir|tiene que tener": ("contenido", "contener", "contendra", "requisitos"),
+    "resolucion|resoluciones": ("acto administrativo", "actos administrativos"),
+    "disolver|disuelve|disolverse|cerrar mi empresa": ("disolucion", "disuelve"),
+    "fusion|fusiones|fusionarse|comprar una empresa": ("fusion", "concentracion empresarial", "operacion de concentracion", "operaciones de concentracion"),
+    "repartir|reparten|reparto": ("distribucion", "distribuir", "reparto"),
+    "dividendos|utilidades": ("dividendo", "dividendos", "utilidades"),
     "bolsa": ("mercado de valores", "bolsa de valores"),
     "invertir": ("inversion", "inversionista", "inversor"),
-    "criptomonedas": ("activos virtuales", "activo virtual", "criptoactivos", "criptomoneda"),
-    "bitcoin": ("activos virtuales", "activo virtual", "criptoactivos"),
+    "criptomonedas|criptomoneda|bitcoin|cripto": ("activos virtuales", "activo virtual", "criptoactivos", "criptomoneda"),
+    "emitir|emite|emitirlo|emitirla": ("emision", "emisor", "emisores", "emisoras", "emitir"),
     "ia": ("inteligencia artificial",),
     "privacidad": ("datos personales", "intimidad"),
     "datos": ("datos personales",),
-    "marca": ("marcas", "signo distintivo", "signos distintivos"),
-    "copiar": ("reproduccion", "imitacion"),
-    "engano": ("engañoso", "publicidad engañosa", "induccion a error"),
+    "arco|derechos arco": ("derecho de acceso", "derecho de rectificacion", "derecho de oposicion", "derecho de cancelacion", "rectificacion", "oposicion", "supresion"),
+    "extranjero|otro pais|fuera del pais|exterior": ("flujo transfronterizo", "transfronterizo", "exterior", "extranjero"),
+    "marca|marcas": ("marcas", "signo distintivo", "signos distintivos"),
+    "copiar|copian|copia": ("reproduccion", "imitacion"),
+    "oponer|opongo|oponerme": ("oposicion", "oposiciones"),
+    "enganosa|enganoso|engano|enganar": ("actos de engaño", "engañoso", "publicidad engañosa", "induccion a error"),
+    "competidor|competidores|competencia": ("competencia desleal", "competidores", "libre competencia"),
+    "ponerse de acuerdo|concertar|coludirse|cartel": ("colusorias", "acuerdos", "concertacion"),
+    "precio|precios": ("precios",),
     "estafa": ("fraude", "engaño"),
-    "lavado": ("lavado de activos", "blanqueo de capitales"),
-    "tiempo": ("plazo", "plazos", "plazo maximo"),
-    "demorar": ("plazo", "demora"),
-    "responder": ("resolver", "respuesta", "pronunciarse", "resolucion"),
+    "lavado|lavado de activos|lavado de dinero": ("lavado de activos", "blanqueo de capitales"),
+    "tiempo|dias|demora|demorar|demoran": ("plazo", "plazos", "plazo maximo", "dias habiles", "demora"),
+    "responder|responde|contestar|contesta|contestan|responden": ("resolver", "respuesta", "pronunciarse", "resolucion", "silencio administrativo"),
     "secreto": ("reserva",),
-    "quebrar": ("insolvencia", "concursal", "quiebra", "liquidacion"),
+    "secreto bancario": ("secreto bancario", "reserva bancaria"),
+    "levantar|levanta": ("levantamiento",),
+    "quebrar|quiebra|insolvencia": ("insolvencia", "concursal", "quiebra", "liquidacion"),
     "silencio": ("silencio administrativo",),
-    "apelar": ("apelacion", "recurso administrativo", "recursos administrativos"),
-    "tramite": ("procedimiento administrativo", "tramites"),
-    "abusivas": ("clausulas abusivas", "abusivo", "vejatorias"),
+    "apelar|apelo|impugnar": ("apelacion", "recurso administrativo", "recursos administrativos", "impugnacion"),
+    "tramite|tramites": ("procedimiento administrativo", "tramites", "tramitacion"),
+    "entidad publica|entidades publicas|municipalidad|municipio|ministerio|funcionario|funcionarios|resolucion administrativa|acto administrativo":
+        ("procedimiento administrativo", "acto administrativo", "administrados", "autoridad administrativa", "entidades de la administracion publica"),
+    "acto juridico|actos juridicos|negocio juridico": ("acto juridico", "actos juridicos", "negocio juridico"),
+    "usucapion": ("prescripcion adquisitiva", "usucapion"),
+    "comparativa|comparar|compararse": ("comparacion", "comparativa"),
+    "dos veces|doble sancion": ("non bis in idem", "simultaneamente"),
+    "via judicial|juicio": ("accion", "acciones", "judicial"),
+    "nulo|nula|anular|invalido": ("nulidad", "nulo", "invalidez"),
+    "responsabilidad|responsable": ("responsabilidades", "responde", "responsable"),
+    "abusivas|abusiva|abusivo|abusivos": ("clausulas abusivas", "abusivo", "abusivos", "abusivas", "vejatorias"),
 }
+_EQUIVALENTES: dict[str, tuple[str, ...]] = {k: v for grupo, v in _GRUPOS.items() for k in grupo.split("|")}
+_COMPUESTAS = sorted((k for k in _EQUIVALENTES if " " in k), key=len, reverse=True)
 
 
 def _raiz(t: str) -> str:
@@ -88,11 +140,18 @@ def _raiz(t: str) -> str:
     return re.sub(r"(?:(?<=[bcdfghjklmnpqrstvxyz])es|s)$", "", t)
 
 
+def _comienzo(t: str) -> str:
+    """Con qué empieza la familia de la palabra: 'notificar' y 'notificación' -> 'notifica'."""
+    r = _raiz(t)
+    familia = re.match(r"(.{4,}a)(?:r|cion)$", r)
+    return familia.group(1) if familia else r
+
+
 def _termino(t: str) -> str:
     t = sin_tildes(t)
     if " " in t:
         return f'"{t}"'
-    r = _raiz(t)
+    r = _comienzo(t)
     return f'"{r}"*' if len(r) >= 5 else f'"{r}"'
 
 
@@ -106,7 +165,12 @@ def _palabras(pregunta: str) -> list[str]:
 def conceptos(pregunta: str) -> list[str]:
     """Una consulta FTS5 por concepto de la pregunta, con sus equivalentes."""
     out: dict[str, str] = {}
-    for t in _palabras(pregunta):
+    resto = f" {' '.join(re.findall(r'[^\W_]+', sin_tildes(pregunta).lower()))} "
+    for frase in _COMPUESTAS:  # «entidad pública» es un solo concepto, no dos
+        if f" {frase} " in resto:
+            resto = resto.replace(f" {frase} ", " ")
+            out[frase] = " OR ".join(dict.fromkeys(_termino(x) for x in (frase, *_EQUIVALENTES[frase])))
+    for t in _palabras(resto):
         r = _raiz(t)
         iguales = _EQUIVALENTES.get(t) or _EQUIVALENTES.get(r) or ()
         out.setdefault(r, " OR ".join(dict.fromkeys(_termino(x) for x in (t, *iguales))))
@@ -125,6 +189,12 @@ def _frases(pregunta: str) -> list[str]:
         if sig and all(x in {"de", "del", "la", "el", "y", "en", "los", "las"} for x in toks[i + 1:i + 1 + sig[0]]):
             out.append(f'"{" ".join(toks[i:i + 2 + sig[0]])}"')
     return out
+
+
+def _precision(titulo: str, comienzos: tuple[str, ...]) -> float:
+    """Qué parte del epígrafe habla de lo que se pregunta: «Causales de nulidad» dice más que un título largo que la menciona."""
+    ts = [t for t in re.findall(r"[^\W\d_]+", sin_tildes(titulo).lower()) if t not in _VACIAS and len(t) > 2]
+    return sum(t.startswith(comienzos) for t in ts) / len(ts) if ts and comienzos else 0.0
 
 
 def paises_nombrados(pregunta: str) -> list[str]:
@@ -188,9 +258,17 @@ def buscar_articulos(conn: sqlite3.Connection, pregunta: str, paises: list[str] 
 
     principal = proyecto.actual().pais_principal
     # Con un texto único ordenado vigente, se cita ese y no la norma que ordena
-    ordenadas = {b for (pj, desde) in conn.execute("SELECT payload_json, vigente_desde FROM normas WHERE payload_json LIKE '%\"tuo_de\"%'")
-                 for d in [json.loads(pj)] if str(d.get("estado", "VIGENTE")).upper() == "VIGENTE" and (not desde or desde <= fecha)
-                 for b in (d["tuo_de"] if isinstance(d.get("tuo_de"), list) else [d.get("tuo_de")]) if b}
+    ordenadas = set()
+    for tuo, pj, desde, hasta in conn.execute("SELECT id, payload_json, vigente_desde, vigente_hasta FROM normas WHERE payload_json LIKE '%\"tuo_de\"%'"):
+        d = json.loads(pj)
+        if is_active_at_date(desde, hasta, fecha) and (hasta or str(d.get("estado", "VIGENTE")).upper() == "VIGENTE"):
+            for base in d["tuo_de"] if isinstance(d.get("tuo_de"), list) else [d.get("tuo_de")]:
+                # Si del texto ordenado solo hay unos cuantos artículos, no reemplaza a la norma: se perdería la respuesta
+                n_tuo, n_base = (conn.execute("SELECT count(DISTINCT linaje_id) FROM articulos WHERE norma_id = ?", (x,)).fetchone()[0] for x in (tuo, base))
+                if n_tuo * 2 >= n_base:
+                    ordenadas.add(base)
+    comienzos = tuple({x for c in cs for f in re.findall(r'"([^"]+)"', c) for x in f.split() if len(x) >= 4 and x not in _VACIAS})
+    generales = {i for i, r, pj in conn.execute("SELECT id, rango_jerarquico, payload_json FROM normas") if (r or 9) <= 2 or '"tuo_de"' in pj}
     filas = []
     # Los que tocan lo esencial de la pregunta; lo demás solo haría lenta la respuesta
     ids = list({i for i, c in cubre.items() if c >= 0.3 * suma} | set(en_wiki))
@@ -200,16 +278,24 @@ def buscar_articulos(conn: sqlite3.Connection, pregunta: str, paises: list[str] 
                               f"WHERE id IN ({','.join('?' * len(lote))})", lote).fetchall()
     orden = []
     for i, nid, jur, desde, hasta, estado, linaje, titulo in filas:
-        if nid in ordenadas or (paises and jur not in paises) or str(estado or "").upper() in {"SUSTITUIDO", "DEROGADO", "INCONSTITUCIONAL"}:
+        if nid in ordenadas or (paises and jur not in paises):
+            continue
+        # Con fecha de cierre manda la fecha: una versión hoy sustituida sí regía en el pasado que se consulta
+        if not hasta and str(estado or "").upper() in {"SUSTITUIDO", "DEROGADO", "INCONSTITUCIONAL"}:
             continue
         if not is_active_at_date(desde, hasta, fecha):
             continue
         de_norma = min(1.0, normas.get(nid, 0.0) / suma)
-        c = min(1.0, cubre.get(i, 0.0) / suma + 0.5 * de_norma)
-        s = (puntaje.get(i, 0.0) / suma) * (0.25 + c) + 0.4 * de_norma * cubre.get(i, 0.0) / suma + 0.45 * en_wiki.get(i, 0.0) + 0.35 * juntas.get(i, 0.0) + 0.2 * rotulos.get(i, 0.0) / suma
+        c = min(1.0, cubre.get(i, 0.0) / suma + 0.7 * de_norma)
+        s = (puntaje.get(i, 0.0) / suma) * (0.25 + c) + 0.5 * de_norma * cubre.get(i, 0.0) / suma + 0.45 * en_wiki.get(i, 0.0) + 0.35 * juntas.get(i, 0.0)
+        s += 0.8 * rotulos.get(i, 0.0) / suma * (0.25 + 0.75 * _precision(titulo or "", comienzos))
         if define and c > 0.7 and re.match(r"(definici|concepto|glosario)", sin_tildes(titulo or "").lower()):
             s += 0.6
-        orden.append((s * (1.25 if jur == principal and not paises else 1.0), i, linaje or i))
+        if nid in generales:  # la ley general antes que el reglamento de un sector, si la pregunta no nombra el sector
+            s *= 1.15
+        if re.match(r"(d[cdft]|anexo|aprob)", i.split("/art/", 1)[-1]):
+            s *= 0.8
+        orden.append((s * (1.6 if jur == principal and not paises else 1.0), i, linaje or i))
     orden.sort(key=lambda x: (-x[0], x[1]))
     out, vistos = [], set()
     for _, i, linaje in orden:

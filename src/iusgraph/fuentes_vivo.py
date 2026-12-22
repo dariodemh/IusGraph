@@ -39,6 +39,12 @@ def _cache_get(key: tuple[Any, ...]) -> dict[str, Any] | None:
         return dict(val)
 
 
+def olvidar_respuestas() -> None:
+    """Quien importa o actualiza quiere lo que la fuente dice ahora, no lo de hace unos minutos."""
+    with _CACHE_LOCK:
+        _CACHE_EXTERNAS.clear()
+
+
 def _cache_set(key: tuple[Any, ...], val: dict[str, Any]) -> None:
     if not val or val.get("encontrada") is False or val.get("disponible") is False or "error" in val:
         return

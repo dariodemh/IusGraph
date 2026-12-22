@@ -74,7 +74,7 @@ Los temas con más normas son financiero y bancario (67), mercado de valores (30
 ## Monta el tuyo
 
 ```bash
-pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.0.0"
+pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.0.1"
 iusgraph init mis-normas --pais es && cd mis-normas
 iusgraph importar boe_es -o numero=39/2015 -o tipo=Ley
 iusgraph servir      # visor en http://localhost:8000 y MCP en http://localhost:8000/mcp
@@ -150,6 +150,14 @@ npm run tauri build  # instaladores nativos
 ```
 
 ## Historial de novedades
+
+### v1.0.1 — Respuestas más certeras
+- **Entiende mejor las preguntas de todos los días:** «¿en cuánto tiempo debe responderme una entidad pública?» lleva al plazo máximo de la LPAG. Tu IA, además, agrega los términos legales a lo que preguntas.
+- **Fechas pasadas:** al preguntar por una fecha anterior se responde con la versión que regía entonces, aunque hoy esté sustituida.
+- **Leyes en portugués e inglés:** los artículos que se citan entre sí se conectan solos; si no está claro de qué ley habla una cita, no se adivina.
+- **`iusgraph actualizar`** vuelve a pedir siempre el texto a la fuente oficial.
+- **Linux:** los botones para abrir Claude o ChatGPT usan el navegador del sistema también desde el AppImage.
+- Cada versión de la app se instala, se abre y se prueba en Windows, macOS y Linux antes de publicarse.
 
 ### v1.0.0 — Para cualquier país
 - **Tu propio IusGraph sin programar:** `iusgraph init`, `importar` y `servir` llevan de una carpeta vacía a un sitio con buscador, mapa y conexión para tu IA. También en una sola imagen de Docker.

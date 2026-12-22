@@ -75,4 +75,4 @@ try:
     wd("DELETE", s)
 finally:
     driver.terminate()
-    subprocess.run(["pkill", "-f", "iusgraph"], check=False)
+    subprocess.run(["pkill", "iusgraph"], check=False)  # por nombre de programa, no por ruta

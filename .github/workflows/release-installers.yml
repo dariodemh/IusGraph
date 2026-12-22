@@ -174,8 +174,15 @@ jobs:
             desktop/src-tauri/target/release/bundle/appimage/*.AppImage.sig
             desktop/src-tauri/target/release/bundle/deb/*.deb
 
-  publish-release:
+  # Nada se publica sin haberlo instalado, abierto y pulsado en máquinas limpias
+  probar:
     needs: [build-windows, build-macos, build-linux]
+    uses: ./.github/workflows/probar-apps.yml
+    with:
+      construidas: true
+
+  publish-release:
+    needs: [probar]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
@@ -183,6 +190,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
+          pattern: IusGraph-*
           path: release-assets
           merge-multiple: true
 

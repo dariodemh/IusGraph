@@ -1,17 +1,38 @@
 #!/bin/bash
-# Instala el .dmg como lo haría una persona (abrirlo y arrastrar a Aplicaciones), abre la app y comprueba el motor.
-# Uso: probar_mac.sh ARCHIVO.dmg NOMBRE CARPETA
+# Prueba la app en macOS como la usaría una persona.
+# Uso: probar_mac.sh actualizar|botones ARCHIVO.dmg NOMBRE CARPETA
 set -euo pipefail
-dmg="$1"; nombre="$2"; carpeta="$3"; mkdir -p "$carpeta"
+que="$1"; dmg="$2"; nombre="$3"; carpeta="$4"; mkdir -p "$carpeta"; aqui="$(cd "$(dirname "$0")" && pwd)"
+falla() { echo "FALLA: $1"; screencapture -x "$carpeta/mac-$nombre-falla.png" || true; exit 1; }
+vivo() { curl -sf -m 3 -o /dev/null http://127.0.0.1:8766/; }
+espera() { local que="$1" n="$2"; shift 2; for _ in $(seq 1 "$n"); do "$@" && { echo "OK $que"; return 0; }; sleep 1; done; falla "$que"; }
+version() { defaults read /Applications/IusGraph.app/Contents/Info CFBundleShortVersionString; }
+clic() { osascript -l JavaScript "$aqui/clic_mac.js" "$1" || falla "botón $1"; }
+muerto() { ! vivo; }
+
 punto=$(hdiutil attach -nobrowse "$dmg" | awk -F'\t' '/\/Volumes\//{print $NF}')
 rm -rf /Applications/IusGraph.app; cp -R "$punto/IusGraph.app" /Applications/; hdiutil detach "$punto" >/dev/null
-echo "Instalada: $(defaults read /Applications/IusGraph.app/Contents/Info CFBundleShortVersionString) $(lipo -archs /Applications/IusGraph.app/Contents/MacOS/* | tr '\n' ' ')"
+antes=$(version); echo "Instalada: $antes"
 open /Applications/IusGraph.app
-for i in $(seq 1 90); do curl -sf -o /dev/null http://127.0.0.1:8766/ && break; sleep 1; done
-curl -sf -o /dev/null http://127.0.0.1:8766/ && echo "OK el motor responde" || { echo "FALLA: el motor no responde"; exit 1; }
-sleep 10
-screencapture -x "$carpeta/mac-$nombre.png" || echo "sin captura"
-osascript -e 'tell application "System Events" to get {name, size} of windows of (first process whose bundle identifier is "com.dariomorales.iusgraph")' || echo "sin acceso a la ventana"
+espera "el motor responde" 90 vivo
+sleep 10; screencapture -x "$carpeta/mac-$nombre.png"
+if [ "$que" = actualizar ]; then
+  clic "Actualizar a v"
+  cambio() { [ "$(version 2>/dev/null || echo "$antes")" != "$antes" ]; }
+  espera "se instaló la versión nueva" 180 cambio
+  sleep 10; espera "la app volvió a abrirse sola" 90 vivo
+  echo "Actualizada: $antes -> $(version)"; screencapture -x "$carpeta/mac-$nombre-actualizada.png"
+else
+  clic "Conectar mi IA"; sleep 2
+  for par in "Claude|claude.ai" "ChatGPT|chatgpt.com"; do
+    printf nada | pbcopy
+    clic "abrir ${par%|*}"; sleep 6
+    [ "$(pbpaste)" = "https://mcp.iusgraph.dariomorales.com/mcp" ] || falla "«${par%|*}» no copió la dirección: $(pbpaste)"
+    url=$(osascript -e 'tell application "Safari" to get URL of front document' 2>&1 || true)
+    echo "Copiado: $(pbpaste) · Navegador: $url"
+    pgrep -x Safari >/dev/null || falla "«${par%|*}» no abrió el navegador"
+    screencapture -x "$carpeta/mac-$nombre-${par%|*}.png"
+  done
+fi
 osascript -e 'tell application "IusGraph" to quit' || true
-for i in $(seq 1 20); do curl -sf -o /dev/null http://127.0.0.1:8766/ || { echo "OK el motor se cierra con la app"; exit 0; }; sleep 1; done
-echo "FALLA: el motor quedó suelto"; exit 1
+espera "el motor se cierra con la app" 20 muerto

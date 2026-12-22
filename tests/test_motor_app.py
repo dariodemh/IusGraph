@@ -26,3 +26,16 @@ def test_el_motor_termina_cuando_la_app_muere():
         for p in (app, motor):
             if p.poll() is None:
                 p.kill()
+
+
+def test_el_visor_no_pregunta_por_equipos_de_la_red(monkeypatch):
+    """`socket.getfqdn` hace que macOS pida permiso para «encontrar dispositivos en la red local»."""
+    import socket
+    from http.server import BaseHTTPRequestHandler
+
+    from iusgraph.viewer import _ServidorLocal
+
+    monkeypatch.setattr(socket, "getfqdn", lambda *a: (_ for _ in ()).throw(AssertionError("consultó la red")))
+    s = _ServidorLocal(("127.0.0.1", 0), BaseHTTPRequestHandler)
+    assert s.server_name == "127.0.0.1" and s.server_port > 0
+    s.server_close()
