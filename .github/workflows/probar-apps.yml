@@ -1,0 +1,108 @@
+name: Probar las apps instaladas
+
+# Instala, actualiza, abre y pulsa los botones de la app en máquinas limpias. Deja capturas.
+# Antes de publicar una versión lo llama release-installers.yml con lo recién construido.
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      construidas:
+        description: Probar los instaladores de esta misma ejecución en lugar de los publicados
+        type: boolean
+        default: false
+  push:
+    branches: ["release/**"]
+    paths: ["desktop/pruebas/**", ".github/workflows/probar-apps.yml"]
+
+permissions:
+  contents: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  DESDE: v0.10.0
+  PYTHONUTF8: "1"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install websocket-client pillow
+      - name: Instalar la versión anterior y actualizar desde la app
+        shell: pwsh
+        run: |
+          gh release download $env:DESDE -R $env:GITHUB_REPOSITORY -p '*-setup.exe' -D anterior
+          Start-Process (Get-ChildItem anterior/*.exe).FullName -ArgumentList '/S' -Wait
+          python desktop/pruebas/probar_windows.py actualizar capturas
+      - uses: actions/download-artifact@v4
+        if: inputs.construidas
+        with: { name: IusGraph-Windows-Installers, path: nueva }
+      - name: Instalar la nueva encima
+        if: inputs.construidas
+        shell: pwsh
+        run: Start-Process (Get-ChildItem nueva -Recurse -Filter *-setup.exe).FullName -ArgumentList '/S' -Wait
+      - name: Pulsar los botones de Claude y ChatGPT
+        run: python desktop/pruebas/probar_windows.py botones capturas
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: capturas-windows, path: capturas }
+
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Escritorio de prueba
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xclip webkit2gtk-driver libfuse2 dbus-x11
+          cargo install tauri-driver --locked
+          printf '#!/bin/bash\n{ echo "$@"; env | grep -E "^(LD_LIBRARY_PATH|PATH|GTK_|GIO_|GDK_|XDG_DATA_DIRS|PYTHONHOME)" ; } > /tmp/xdg-open.log\n' | sudo tee /usr/local/bin/xdg-open >/dev/null
+          sudo chmod +x /usr/local/bin/xdg-open
+      - uses: actions/download-artifact@v4
+        if: inputs.construidas
+        with: { name: IusGraph-Linux, path: nueva }
+      - if: ${{ !inputs.construidas }}
+        run: gh release download -R "$GITHUB_REPOSITORY" -p '*.deb' -p '*.AppImage' -D nueva
+      - name: Paquete .deb
+        run: |
+          sudo apt-get install -y "$(find "$PWD/nueva" -name '*.deb')"
+          app=$(dpkg -L "$(dpkg-deb -f "$(find nueva -name '*.deb')" Package)" | grep '^/usr/bin/' | grep -v engine | head -1)
+          PATH="$HOME/.cargo/bin:$PATH" dbus-run-session xvfb-run -a -s "-screen 0 1440x900x24" python3 desktop/pruebas/probar_linux.py "$app" deb capturas
+      - name: AppImage
+        if: always()
+        run: |
+          app=$(find "$PWD/nueva" -name '*.AppImage'); chmod +x "$app"
+          PATH="$HOME/.cargo/bin:$PATH" dbus-run-session xvfb-run -a -s "-screen 0 1440x900x24" python3 desktop/pruebas/probar_linux.py "$app" appimage capturas
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: capturas-linux, path: capturas }
+
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-latest, arq: aarch64 }
+          - { runner: macos-15-intel, arq: x64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versión anterior
+        run: |
+          gh release download "$DESDE" -R "$GITHUB_REPOSITORY" -p "*_${{ matrix.arq }}.dmg" -D anterior
+          bash desktop/pruebas/probar_mac.sh anterior/*.dmg "${{ matrix.arq }}-anterior" capturas || echo "::warning::La versión anterior no pasó la prueba"
+      - uses: actions/download-artifact@v4
+        if: inputs.construidas
+        with: { name: "IusGraph-macOS-${{ matrix.arq }}", path: nueva }
+      - if: ${{ !inputs.construidas }}
+        run: gh release download -R "$GITHUB_REPOSITORY" -p "*_${{ matrix.arq }}.dmg" -D nueva
+      - name: Versión nueva encima
+        run: bash desktop/pruebas/probar_mac.sh "$(find nueva -name '*.dmg')" "${{ matrix.arq }}-nueva" capturas
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "capturas-mac-${{ matrix.arq }}", path: capturas }
