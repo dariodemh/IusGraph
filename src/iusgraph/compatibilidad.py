@@ -10,7 +10,11 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from pydantic import BeforeValidator
+try:
+    from pydantic import BeforeValidator
+except ImportError:  # sin el extra `mcp` no hay servidor, pero el visor y la web se generan igual
+    def BeforeValidator(func: Any) -> Any:  # type: ignore[no-redef]
+        return func
 
 _T, _B, _N = {"type": "string"}, {"type": "boolean"}, {"type": "integer"}
 _L = {"type": "array", "items": _T}

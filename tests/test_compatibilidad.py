@@ -2,6 +2,8 @@
 
 import asyncio
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -74,3 +76,9 @@ def test_cada_definicion_va_una_sola_vez():
     r = {"resultados": [{"articulo": {"id": str(i)}, "definiciones_usadas": list(d)} for i in range(3)]}
     salida = [x for q in ligero.aligerar("concepto", r)["resultados"] for x in q.get("definiciones_usadas", [])]
     assert [x["definido_en"] for x in salida] == ["pe/x/1/art/2@2019-01-01"]
+
+
+def test_sin_el_extra_mcp_la_linea_de_comandos_funciona():
+    """La web se publica desde una instalación mínima, sin `mcp` ni `pydantic`."""
+    codigo = "import sys; sys.modules['pydantic'] = sys.modules['mcp'] = None; from iusgraph.cli import main"
+    subprocess.run([sys.executable, "-c", codigo], check=True)
