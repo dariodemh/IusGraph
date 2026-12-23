@@ -100,3 +100,11 @@ def test_una_materia_mal_escrita_no_pisa_otra_ficha(tmp_path):
     with pytest.raises(ValueError, match="materia/datos"):
         asegurar_materias(tmp_path, ["materia/proteccion-datos"])
     assert ficha.read_text(encoding="utf-8") == antes
+
+
+def test_sin_la_clave_de_chile_avisa_una_sola_vez(mundo, monkeypatch):
+    _, nucleo, db, _ = mundo
+    monkeypatch.delenv(nocturno.BCN_ENV, raising=False)
+    monkeypatch.setattr(nocturno, "origen_de", lambda n: ("bcn_cl", {"id_norma": "1"}))
+    inf = ejecutar(db, nucleo, pausa=0)
+    assert len(inf.avisos) == 1 and "LeyChile" in inf.avisos[0] and not inf.revisadas

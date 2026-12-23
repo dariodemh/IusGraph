@@ -112,8 +112,15 @@ def asegurar_materias(vault_dir: Path, materias: list[str]) -> list[str]:
 
 
 def _mismo_texto(a: str, b: str) -> bool:
-    plano = lambda t: re.sub(r"\s+", " ", t).strip()  # noqa: E731
+    # Sin el encabezado, que lo escribe IusGraph y no la ley
+    plano = lambda t: re.sub(r"\s+", " ", t.split("\n\n", 1)[-1]).strip()  # noqa: E731
     return plano(a) == plano(b)
+
+
+def _nombre_corto(titulo: str) -> str:
+    """«Ley 1266 de 2008, por la cual se dictan…» se conoce por lo que va antes de la coma."""
+    m = re.match(r"(.{6,80}?\d{4}), por (?:medio|la|el|lo)\b", titulo, re.IGNORECASE)
+    return m.group(1) if m else titulo[:110]
 
 
 def escribir_norma(
@@ -143,7 +150,9 @@ def escribir_norma(
     tipo_disp = tipo_dispositivo or j.segmentos.get(seg) or j.tipo_desde(n.tipo, nid)
     if n.tipo and seg in {j.segmento_de(t) for t in j.piramide}:
         escrito = j.tipo_desde(n.tipo)
-        if escrito and not tipo_dispositivo and j.segmento_de(escrito) == seg:
+        # Una ley estatutaria no tiene segmento propio: su ID empieza como el de cualquier ley
+        es_clase_de = bool(escrito and tipo_disp and escrito.startswith(f"{tipo_disp}_") and escrito not in j.segmentos.values())
+        if escrito and not tipo_dispositivo and (j.segmento_de(escrito) == seg or es_clase_de):
             tipo_disp = escrito
     if tipo_disp not in j.piramide:
         raise ValueError(f"tipo_dispositivo '{tipo_disp}' inválido para {j.nombre}. Válidos: {sorted(j.piramide)}.")
@@ -171,7 +180,7 @@ def escribir_norma(
         "id": nid,
         "jurisdiccion": j.codigo,
         "titulo": titulo,
-        "nombre_corto": (nombre_corto or titulo[:110]).strip(),
+        "nombre_corto": (nombre_corto or _nombre_corto(titulo)).strip(),
         "tipo_dispositivo": tipo_disp,
         "numero": str(n.numero or nid.rsplit("/", 1)[-1]).strip(),
         "rango_jerarquico": int(j.piramide[tipo_disp]),
@@ -218,7 +227,7 @@ def escribir_norma(
             ordenes[slug] = i
         v_art = _iso_o_none(a.vigente_desde) or version_a or v_norma
         aid = f"{nid}/art/{slug}@{v_art}"
-        encabezado = num if not re.match(r"[\dIVXLCDM]+\b|[úu]nico", num, re.IGNORECASE) else f"Artículo {num}" if j.idioma == "es" else f"{num}"
+        encabezado = num if not re.match(r"\d|[IVXLCDM]+\b|[úu]nico", num, re.IGNORECASE) else f"Artículo {num}" if j.idioma == "es" else f"{num}"
         contenido = encabezado + (f".- {a.titulo}" if a.titulo and not a.titulo.lower().startswith("art") else "") + f"\n\n{texto}"
         if historico and estado == "VIGENTE":
             estado = "SUSTITUIDO"

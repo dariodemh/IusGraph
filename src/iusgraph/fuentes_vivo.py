@@ -114,6 +114,17 @@ def _fecha_actualizacion(html: str) -> str | None:
     return f"{m.group(3)}-{_MESES[_sin_tildes(m.group(2))]:02d}-{int(m.group(1)):02d}"
 
 
+def _fecha_publicacion(html: str) -> str | None:
+    """La del Diario Oficial que encabeza la ley. La de «Última actualización» es de la página, no de la ley."""
+    import html as _h
+    t = re.sub(r"\s+", " ", _h.unescape(re.sub(r"<[^>]+>", " ", html)))
+    cabeza = re.split(r"ART[ÍI]CULO (?:1(?!\d)|PRIMERO)", t, maxsplit=1)[0]  # después, las notas citan los diarios de otras leyes
+    m = re.search(r"Diario Oficial No\.? ?[\d.]+,? del? (\d{1,2})[o°º]?\.? de (\w+) de (\d{4})", cabeza)
+    if not m or _sin_tildes(m.group(2)) not in _MESES:
+        return None
+    return f"{m.group(3)}-{_MESES[_sin_tildes(m.group(2))]:02d}-{int(m.group(1)):02d}"
+
+
 def _titulo(html: str) -> str | None:
     import html as _h
     # El Senado usa el mismo <title> para todas las leyes: el nombre real va centrado al inicio del texto
@@ -223,6 +234,7 @@ def obtener_norma_co(tipo: str | None = None, numero: str | int | None = None, a
             "url": url,
             "urls": urls,
             "fecha": _fecha_actualizacion(paginas[0]),
+            "publicada": _fecha_publicacion(paginas[0]),
             "titulo_pagina": _titulo(paginas[0]),
             "norma_id": _norma_id_co(archivo),
             "arts": arts_all,
@@ -256,6 +268,7 @@ def obtener_norma_co(tipo: str | None = None, numero: str | int | None = None, a
         "paginas": urls,
         "norma_id_sugerido": norma_id,
         "titulo_pagina": base["titulo_pagina"],
+        "fecha_publicacion": base["publicada"],
         "version_a": fecha,
         "total_articulos": len(salida),
         "articulos": salida,
@@ -465,6 +478,7 @@ def obtener_norma_cl(id_norma: str | int | None = None, tipo: str | None = None,
             item["texto"] = texto
         salida.append(item)
     titulo = (root.findtext(f"{ns}Metadatos/{ns}TituloNorma") or "").strip()
+    ident = root.find(f"{ns}Identificador")
     return {
         "fuente": "BCN LeyChile (Chile)",
         "fuente_oficial": f"https://www.leychile.cl/Navegar?idNorma={int(id_norma)}&idVersion={root.get('fechaVersion')}",
@@ -472,6 +486,7 @@ def obtener_norma_cl(id_norma: str | int | None = None, tipo: str | None = None,
         "norma_id_sugerido": norma_id,
         "tipo": tipo_desc, "numero": num, "titulo": titulo,
         "norma_derogada": root.get("derogado") == "derogado",
+        "fecha_publicacion": ident.get("fechaPublicacion") if ident is not None else None,
         "version_a": root.get("fechaVersion"),
         "total_articulos": len(salida),
         "articulos": salida,

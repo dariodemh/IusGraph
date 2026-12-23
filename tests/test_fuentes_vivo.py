@@ -48,7 +48,7 @@ def test_chile_sin_clave_y_parseo(monkeypatch):
 
 def test_chile_xml(monkeypatch):
     xml = (b'<?xml version="1.0" encoding="UTF-8"?><Norma xmlns="http://www.leychile.cl/esquemas" normaId="1" '
-           b'fechaVersion="2023-08-17" derogado="no derogado"><Identificador><TiposNumeros><TipoNumero><Tipo>Decreto Ley</Tipo>'
+           b'fechaVersion="2023-08-17" derogado="no derogado"><Identificador fechaPublicacion="1973-12-22"><TiposNumeros><TipoNumero><Tipo>Decreto Ley</Tipo>'
            b'<Numero>211</Numero></TipoNumero></TiposNumeros></Identificador><Metadatos><TituloNorma>T</TituloNorma></Metadatos>'
            b'<EstructurasFuncionales><EstructuraFuncional tipoParte="Art\xc3\xadculo" transitorio="no transitorio" derogado="no derogado" fechaVersion="2005-03-07" idParte="9">'
            b'<Texto>Art\xc3\xadculo \xc3\xbanico.- F\xc3\xadjase el texto</Texto><Metadatos><NombreParte>UNICO</NombreParte></Metadatos><EstructurasFuncionales>'
@@ -60,7 +60,7 @@ def test_chile_xml(monkeypatch):
     monkeypatch.setenv("IUSGRAPH_BCN_API_KEY", "x")
     monkeypatch.setattr(f, "_get_bcn", lambda params: xml)
     r = f.obtener_norma_externa("cl", id_norma="1")
-    assert r["norma_id_sugerido"] == "cl/dl/211" and r["version_a"] == "2023-08-17"
+    assert r["norma_id_sugerido"] == "cl/dl/211" and r["version_a"] == "2023-08-17" and r["fecha_publicacion"] == "1973-12-22"
     assert [(a["numero"], a["estado"]) for a in r["articulos"]] == [("3", "VIGENTE"), ("1 transitorio", "DEROGADO")]
     assert r["articulos"][0]["texto"] == "El que ejecute o celebre."
     assert r["articulos"][0]["articulo_id_sugerido"] == "cl/dl/211/art/3"
@@ -134,3 +134,33 @@ def test_chile_oculta_clave_en_error_de_red(monkeypatch):
     with pytest.raises(f.FuenteNoDisponible) as exc:
         f.buscar_norma_externa("cl", nombre="consumidor", bcn_api_key="SECRETO_12345")
     assert "SECRETO_12345" not in str(exc.value)
+
+
+_PAGINA_CO = """<p>&Uacute;ltima actualizaci&oacute;n: 15 de diciembre de 2026 - (Diario Oficial No. 53.711 - 3 de diciembre de 2026)</p>
+<p class="centrado">LEY ESTATUTARIA 1266 DE 2008</p><p class="centrado">(diciembre 31)</p><p>Diario Oficial No. 47.219 de 31 de diciembre de 2008</p>
+<p class="centrado">Por la cual se regula el h&aacute;beas data.</p>"""
+
+
+def test_fecha_de_publicacion_es_la_de_la_ley_y_no_la_de_la_pagina():
+    assert f._fecha_publicacion(_PAGINA_CO) == "2008-12-31"
+    assert f._fecha_publicacion("Diario Oficial No. 43.673, de 21 de agosto de 1999") == "1999-08-21"
+    # Lo que citan las notas de los artículos es de otras leyes
+    assert f._fecha_publicacion("<p>ARTÍCULO 1o. OBJETO.</p> publicada en el Diario Oficial No. 51.842 de 29 de octubre de 2021") is None
+
+
+def test_lo_que_trae_el_senado_rige_desde_que_se_publico_la_ley(tmp_path, monkeypatch):
+    from iusgraph.conectores.oficiales import SenadoColombia
+    from iusgraph.ingesta_externa import escribir_norma
+
+    arts = [{"numero": n, "titulo": "Objeto", "estado": "VIGENTE", "modificado": m, "notas": ["Artículo modificado por la Ley 2157 de 2021."] if m else [], "texto": "Texto de la ley.", "slug": n.lower()}
+            for n, m in (("1", False), ("13", True), ("19A", False))]
+    monkeypatch.setattr(f, "_get", lambda url, timeout=25: (404, b"") if "_pr0" in url else (200, _PAGINA_CO.encode("cp1252")))
+    monkeypatch.setattr(f, "segmentar_senado_co", lambda paginas: arts)
+    n = next(iter(SenadoColombia().obtener(tipo="ley", numero=1266, anio=2008)))
+    escribir_norma(tmp_path, n, materias=["materia/general"])
+    carpeta = tmp_path / "normas" / "co-ley-1266-2008"
+    ficha = (carpeta / "norma.md").read_text(encoding="utf-8")
+    assert "vigente_desde: '2008-12-31'" in ficha and "nombre_corto: Ley estatutaria 1266 de 2008\n" in ficha and "LEY_ESTATUTARIA" in ficha
+    # Del artículo modificado no se sabe desde cuándo rige su texto de hoy: no se le inventa la fecha de la ley
+    assert sorted(x.name for x in carpeta.glob("art-*")) == ["art-1-2008-12-31.md", "art-13-2026-12-15.md", "art-19a-2008-12-31.md"]
+    assert "Artículo 19A.- Objeto" in (carpeta / "art-19a-2008-12-31.md").read_text(encoding="utf-8")

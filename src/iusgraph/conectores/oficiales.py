@@ -21,15 +21,19 @@ class _EnVivo(Conector):
         datos = fuentes_vivo.obtener_norma_externa(self.pais, incluir_texto=True, **o)
         if datos.get("encontrada") is False or datos.get("disponible") is False or datos.get("error"):
             raise FuenteNoDisponible(str(datos.get("error") or datos.get("motivo") or datos.get("nota") or datos))
+        # Un artículo que nunca se modificó rige desde que se publicó la ley. De los demás la fuente no da la fecha del
+        # cambio: quedan con la del texto consultado, que es lo único comprobado
+        publicada = datos.get("fecha_publicacion")
         arts = []
         for i, a in enumerate(datos.get("articulos") or [], 1):
             extra = {"id_parte_bcn": str(a["id_parte_bcn"])} if a.get("id_parte_bcn") else {}
             arts.append(ArticuloFuente(numero=str(a.get("numero") or i).strip(), titulo=str(a.get("titulo") or "").strip(),
                                        texto=str(a.get("texto") or "").strip(), estado=str(a.get("estado") or "VIGENTE").upper(),
-                                       vigente_desde=a.get("version_desde"), notas=list(a.get("notas_vigencia") or []), extra=extra))
+                                       vigente_desde=a.get("version_desde") or (publicada if a.get("modificado") is False else None), notas=list(a.get("notas_vigencia") or []), extra=extra))
+        titulo = datos.get("titulo") or datos.get("titulo_pagina") or ""
         yield NormaFuente(
-            jurisdiccion=self.pais, titulo=datos.get("titulo") or datos.get("titulo_pagina") or "", articulos=arts,
-            norma_id=datos.get("norma_id_sugerido"), tipo=datos.get("tipo") or o.get("tipo"), numero=datos.get("numero"),
+            jurisdiccion=self.pais, titulo=titulo, articulos=arts, fecha_publicacion=publicada,
+            norma_id=datos.get("norma_id_sugerido"), tipo="LEY_ESTATUTARIA" if titulo.lower().startswith("ley estatutaria") else datos.get("tipo") or o.get("tipo"), numero=datos.get("numero"),
             version_a=datos.get("version_a"), derogada=bool(datos.get("norma_derogada")), emisor=self.emisor,
             fuente=datos.get("fuente") or "", fuente_oficial=datos.get("fuente_oficial") or "",
             extra={"id_bcn": str(datos["id_norma"])} if self.pais == "cl" and datos.get("id_norma") else {},

@@ -24,7 +24,7 @@ import yaml
 from .conectores import conector
 from .conectores.base import NormaFuente
 from .consolidacion import slug_numero
-from .fuentes_vivo import _sin_rotulo_final
+from .fuentes_vivo import BCN_ENV, _bcn_key, _sin_rotulo_final
 from .ingesta_externa import _dump_md, importar
 
 MAX_CAMBIOS = .4  # si difiere más que esto, lo que cambió es la página y no la ley: se avisa y no se escribe nada
@@ -179,9 +179,13 @@ def ejecutar(db: Path, vault: Path, recetas: Path | None = None, pausa: float = 
     conn = sqlite3.connect(db)
     try:
         normas = [json.loads(p) for (p,) in conn.execute("SELECT payload_json FROM normas ORDER BY id")]
+        sin_clave = 0
         for n in normas:
             o = origen_de(n) if not solo or n["id"] == solo else None
             if not o:
+                continue
+            if o[0] == "bcn_cl" and not _bcn_key():
+                sin_clave += 1
                 continue
             aviso(n["id"])
             try:
@@ -191,6 +195,8 @@ def ejecutar(db: Path, vault: Path, recetas: Path | None = None, pausa: float = 
             except (RuntimeError, ValueError, OSError) as e:
                 inf.avisos.append(f"`{n['id']}`: no se pudo consultar ({str(e)[:160]}).")
             time.sleep(pausa)  # las fuentes son de todos
+        if sin_clave:
+            inf.avisos.append(f"{sin_clave} normas de Chile no se compararon: falta la clave gratuita de LeyChile (secreto `{BCN_ENV}` del repositorio).")
     finally:
         conn.close()
     hay = {n["id"] for n in normas}
