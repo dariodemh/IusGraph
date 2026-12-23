@@ -134,6 +134,50 @@
   .pasos { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.6; }
   .pasos li + li { margin-top: 4px; }
 
+  /* Fuentes por país: a la izquierda qué es y cómo está, a la derecha qué hacer */
+  .tit2 { margin: 14px 0 0; }
+  .tit2 h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+  .tit2 p { margin: 4px 0 0; font-size: 13px; color: var(--muted); max-width: 72ch; }
+  .fuentes { border: 3px solid var(--ink); background: var(--surface); }
+  .fuente { display: grid; grid-template-columns: 250px minmax(0, 1fr); }
+  .fuente + .fuente { border-top: 3px solid var(--ink); }
+  .fuente > .quien { padding: 18px; background: var(--act); border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .fuente > .quien h3 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.015em; line-height: 1.1; }
+  .fuente > .quien small { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+  .fuente > .hacer { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .fuente p { margin: 0; font-size: 13.5px; line-height: 1.5; max-width: 68ch; }
+  .fuente p.menor { font-size: 12.5px; color: var(--muted); }
+  .fuente .card-actions { margin: 0; padding: 0; }
+  .estado { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; }
+  .estado .dot { width: 10px; height: 10px; border-radius: 0; }
+  .barra-avance { height: 12px; border: 2px solid var(--ink); background: var(--bg); max-width: 420px; }
+  .barra-avance i { display: block; height: 100%; width: 0; background: var(--ink); transition: width .3s ease; }
+  .fuente details { border-top: 1px solid var(--line); padding-top: 10px; }
+  .fuente summary { font-size: 13px; font-weight: 700; cursor: pointer; }
+  .fuente details .dentro { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; }
+  .linea { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+  .linea .field { flex: 1 1 220px; max-width: 420px; }
+  .orden { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 10px 12px; background: var(--act); font-size: 13px; line-height: 1.45; }
+  .orden .btn { flex: none; }
+  .fallo { color: var(--err); font-weight: 600; }
+  [hidden] { display: none !important; }
+
+  /* Participa */
+  .modos { display: flex; flex-wrap: wrap; border: 2px solid var(--ink); width: fit-content; }
+  .modos button { border: 0; border-right: 2px solid var(--ink); background: var(--surface); color: var(--ink); padding: 8px 14px; font: 700 12.5px var(--sans); cursor: pointer; }
+  .modos button:last-child { border-right: 0; }
+  .modos button[aria-pressed=true] { background: var(--ink); color: var(--surface); }
+  .columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .lista { list-style: none; margin: 0; padding: 0; }
+  .lista li { padding: 10px 0; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.4; }
+  .lista li:first-child { border-top: 0; padding-top: 0; }
+  .lista li button { all: unset; cursor: pointer; font-weight: 700; }
+  .lista li button:hover { text-decoration: underline; }
+  .lista li button:focus-visible { outline: 3px solid var(--warn); outline-offset: 2px; }
+  .lista li b { font-weight: 700; }
+  .lista li small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+  .lista.rank li { display: flex; justify-content: space-between; gap: 12px; }
+
   /* Avanzado */
   details.avanzado { border: 3px solid var(--ink); background: var(--act); }
   details.avanzado > summary { padding: 14px 18px; font-weight: 800; font-size: 15px; cursor: pointer; }
@@ -171,6 +215,7 @@
     font-family: var(--sans); font-size: 12.5px; background: var(--bg); color: var(--ink);
   }
   .field input:focus { outline: none; background: var(--surface); }
+  .check-row input { accent-color: var(--ink); width: 16px; height: 16px; margin: 0; }
   .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
   .toast {
     position: fixed; bottom: 16px; right: 16px; background: var(--ink); color: var(--surface);
@@ -198,6 +243,7 @@
       <button class="btn-top aviso" id="btn-aviso-servicio" style="display:none"></button>
       <button class="btn-top" id="btn-theme">Día / Noche</button>
       <nav class="tabs der">
+        <button data-view="participa">Participa</button>
         <button data-view="connect">Conectar mi IA</button>
         <button data-view="settings">Ajustes</button>
       </nav>
@@ -234,11 +280,6 @@
             <ol class="pasos"><li>En Configuración, entra a los conectores o apps.</li><li>Activa el modo de desarrollador en las opciones avanzadas.</li><li>Crea uno nuevo y pega la dirección.</li></ol>
           </div>
         </div>
-        <div class="card">
-          <div class="card-title">Prueba con esto</div>
-          <ul class="pasos"><li>¿Un banco puede cambiarme la tasa de interés sin avisar?</li><li>¿Qué debe tener un pagaré para ser válido en el Perú?</li><li>Falta una norma en IusGraph: búscala en el SPIJ y proponla.</li></ul>
-          <p class="hint">Lo que tu IA proponga queda en revisión: una persona lo mira antes de publicarlo.</p>
-        </div>
         <details class="avanzado">
           <summary>Otras formas de conectar<small>La dirección, para cualquier programa compatible con MCP, y el comando de Claude Code.</small></summary>
           <div class="dentro">
@@ -247,6 +288,120 @@
             <div class="url-box"><span id="connect-cmd"></span><button class="btn sm" id="btn-copy-cmd">Copiar</button></div>
           </div>
         </details>
+
+        <div class="tit2">
+          <h2>Suma las fuentes oficiales</h2>
+          <p>Con ellas tu IA lee la norma en el sitio del Estado, la compara con IusGraph y puede proponer la que falte.</p>
+        </div>
+        <div class="fuentes">
+          <article class="fuente" id="f-spij">
+            <div class="quien"><h3>SPIJ</h3><small>Perú. Leyes y jurisprudencia</small><span class="estado" role="status"><span class="dot" id="spij-punto"></span><span id="spij-estado">Comprobando…</span></span></div>
+            <div class="hacer">
+              <div data-spij="sin" hidden><p>El SPIJ se consulta desde tu propia conexión. Al activarlo, la app descarga lo que necesita: unos 50 MB, una sola vez.</p></div>
+              <div data-spij="instalando" hidden><p id="spij-avance">Descargando…</p><div class="barra-avance" style="margin-top:10px"><i id="spij-barra"></i></div></div>
+              <div data-spij="apagado" hidden><p>Ya está instalado. Enciéndelo cuando quieras consultar el SPIJ desde tu IA.</p></div>
+              <div data-spij="conectando" hidden><p>Está abriendo tu dirección. Suele tardar unos segundos.</p><p class="menor" id="spij-detalle"></p></div>
+              <div data-spij="error" hidden><p class="fallo" id="spij-fallo"></p></div>
+              <div data-spij="listo" hidden style="display:flex;flex-direction:column;gap:12px">
+                <p>Agrega esta dirección a tu IA como otro conector, además del de IusGraph.</p>
+                <div class="url-box"><span id="spij-url"></span><button class="btn sm" data-copiar-de="spij-url" data-dicho="Dirección del SPIJ copiada">Copiar</button></div>
+                <div class="card-actions"><button class="btn" data-conectar="claude" data-de="spij-url">Copiar y abrir Claude</button><button class="btn" data-conectar="chatgpt" data-de="spij-url">Copiar y abrir ChatGPT</button></div>
+                <p class="menor">Es solo tuya y no cambia: se pega una vez. <span id="spij-propio">Responde mientras IusGraph siga abierto en esta computadora.</span></p>
+                <p class="menor" id="spij-ajeno" hidden>Lo tienes encendido desde la app del SPIJ. Para apagarlo, hazlo desde ahí.</p>
+              </div>
+              <div class="card-actions" id="spij-botones">
+                <button class="btn" id="btn-spij-activar">Activar el SPIJ</button>
+                <button class="btn sec" id="btn-spij-apagar" hidden>Apagar</button>
+              </div>
+              <label class="check-row" id="spij-auto" hidden><input type="checkbox" id="cfg-spij-autostart" /> Encenderlo al abrir IusGraph</label>
+              <details id="spij-cuenta">
+                <summary>Tengo cuenta de suscriptor</summary>
+                <div class="dentro">
+                  <p class="menor">Solo hace falta para leer completa la jurisprudencia. Se guarda en esta computadora.</p>
+                  <div class="linea">
+                    <div class="field"><label for="cfg-spij-user">Usuario</label><input type="text" id="cfg-spij-user" autocomplete="off" /></div>
+                    <div class="field"><label for="cfg-spij-pass">Clave</label><input type="password" id="cfg-spij-pass" autocomplete="off" /></div>
+                    <button class="btn" id="btn-spij-cuenta">Guardar cuenta</button>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <article class="fuente" id="f-senado">
+            <div class="quien"><h3>Senado</h3><small>Colombia. Constitución, leyes y algunos decretos</small><span class="estado"><span class="dot running"></span>Listo</span></div>
+            <div class="hacer">
+              <p>Ya viene con IusGraph: al conectar tu IA, también queda conectada. Pide la ley por su número y su año.</p>
+              <div class="orden"><span id="orden-co">Busca en la Secretaría del Senado la Ley 1266 de 2008 de Colombia y proponla en IusGraph.</span><button class="btn sm" data-copiar-de="orden-co">Copiar</button></div>
+            </div>
+          </article>
+
+          <article class="fuente" id="f-leychile">
+            <div class="quien"><h3>LeyChile</h3><small>Chile. Normas en su versión vigente</small><span class="estado" role="status"><span class="dot" id="cl-punto"></span><span id="cl-estado">Falta tu clave</span></span></div>
+            <div class="hacer">
+              <div id="cl-sin">
+                <p>La Biblioteca del Congreso de Chile entrega una clave gratuita a cada persona. Entra con tu cuenta y pide la «API KEY para servicios web».</p>
+                <div class="linea" style="margin-top:12px">
+                  <div class="field"><label for="cfg-bcn-key">Tu clave de LeyChile</label><input type="password" id="cfg-bcn-key" autocomplete="off" spellcheck="false" /></div>
+                  <button class="btn" id="btn-cl-guardar">Guardar clave</button>
+                  <button class="btn sec" id="btn-cl-pedir">Pedir una clave</button>
+                  <button class="btn sec" id="btn-cl-cancelar" hidden>Cancelar</button>
+                </div>
+                <p class="menor" style="margin-top:10px">Se guarda aquí y en el servidor de IusGraph, que la usa para consultar por ti. No la escribas en el chat.</p>
+                <p class="fallo" id="cl-fallo" role="status" hidden></p>
+              </div>
+              <div id="cl-con" hidden style="display:flex;flex-direction:column;gap:12px">
+                <p>Tu clave ya está dentro de tu dirección personal. Si conectaste tu IA antes de guardarla, cambia la dirección del conector de IusGraph por esta.</p>
+                <div class="url-box"><span id="cl-url"></span><button class="btn sm" data-copiar-de="cl-url" data-dicho="Tu dirección personal está copiada">Copiar</button></div>
+                <p class="menor">No la compartas: quien la tenga usa tu clave.</p>
+                <div class="orden"><span id="orden-cl">Busca en LeyChile la Ley 20.009 y proponla en IusGraph.</span><button class="btn sm" data-copiar-de="orden-cl">Copiar</button></div>
+                <div class="card-actions"><button class="btn sec" id="btn-cl-cambiar">Cambiar la clave</button><button class="btn sec" id="btn-cl-quitar">Quitarla de la app</button></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="fuente" id="f-boe">
+            <div class="quien"><h3>BOE</h3><small>España. Legislación consolidada</small><span class="estado"><span class="dot"></span>Desde la terminal</span></div>
+            <div class="hacer">
+              <p>Todavía no funciona desde el chat ni desde esta app. Si usas la terminal, los pasos están en la web.</p>
+              <div class="card-actions"><button class="btn sec" data-web="participa/">Ver los pasos</button></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Prueba con esto</div>
+          <ul class="pasos"><li>¿Un banco puede cambiarme la tasa de interés sin avisar?</li><li>¿Qué debe tener un pagaré para ser válido en el Perú?</li><li>Falta una norma en IusGraph: búscala en el SPIJ y proponla.</li></ul>
+          <p class="hint">Lo que tu IA proponga queda en revisión: una persona lo mira antes de publicarlo.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-participa" class="view">
+      <div class="panel-wrap">
+        <div class="section-head">
+          <div>
+            <h1>Participa</h1>
+            <p>IusGraph quiere reunir todo el Derecho. Puedes ayudar con cinco minutos, con tu oficio o con tus agentes.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Pon a tu IA a trabajar</div>
+          <div class="modos" id="modos"></div>
+          <p class="card-desc" id="modo-aviso"></p>
+          <div class="orden"><span id="modo-orden"></span></div>
+          <div class="card-actions"><button class="btn" data-copiar-de="modo-orden" data-dicho="Copiado. Pégalo en el chat con tu IA.">Copiar la instrucción</button></div>
+          <p class="hint">Tu IA necesita tener IusGraph conectado. Lo que envíe se revisa antes de publicarse.</p>
+        </div>
+        <div class="columnas">
+          <div class="card"><div class="card-title">En qué se está trabajando</div><ul class="lista" id="p-obras"></ul><div class="card-actions"><button class="btn sec" data-web="participa/agentes/">Ver la mesa de agentes</button></div></div>
+          <div class="card"><div class="card-title">Debates abiertos</div><ul class="lista" id="p-debates"></ul><div class="card-actions"><button class="btn sec" data-web="debates/">Ver los debates</button></div></div>
+        </div>
+        <div class="card"><div class="card-title">Quiénes han aportado más</div>
+          <div class="columnas"><div><div class="url-label" style="margin-bottom:8px">Personas</div><ul class="lista rank" id="p-personas"></ul></div><div><div class="url-label" style="margin-bottom:8px">Agentes</div><ul class="lista rank" id="p-agentes"></ul></div></div>
+          <p class="hint" id="p-sin-firma"></p>
+          <div class="card-actions"><button class="btn sec" data-web="participa/#ranking">Ver el ranking completo</button></div>
+        </div>
       </div>
     </section>
 
@@ -255,7 +410,7 @@
         <div class="section-head">
           <div>
             <h1>Ajustes</h1>
-            <p>Todo se guarda en tu computadora, salvo la clave de LeyChile, que también se registra en el servidor de IusGraph.</p>
+            <p>Se guardan en esta computadora.</p>
           </div>
           <button class="btn" id="btn-save-config">Guardar ajustes</button>
         </div>
@@ -293,27 +448,11 @@
           <label class="check-row"><input type="checkbox" id="cfg-minimize" /> Dejar IusGraph abierto en segundo plano, para volver más rápido</label>
         </div>
 
-        <details class="avanzado">
-          <summary>Mis cuentas en otras bases<small>Opcional. SPIJ para leer jurisprudencia peruana completa y LeyChile para consultar normas chilenas en vivo.</small></summary>
-          <div class="dentro">
         <div class="card">
-          <div class="card-title">Cuenta del SPIJ</div>
-          <div class="form-grid">
-            <div class="field"><label>Usuario SPIJ</label><input type="text" id="cfg-spij-user" autocomplete="off" /></div>
-            <div class="field"><label>Clave SPIJ</label><input type="password" id="cfg-spij-pass" autocomplete="off" /></div>
-          </div>
-          <p class="hint">Solo hace falta para leer el texto completo de la jurisprudencia peruana.</p>
+          <div class="card-title">SPIJ y LeyChile</div>
+          <p class="card-desc">Tus cuentas y claves están junto a cada fuente.</p>
+          <div class="card-actions"><button class="btn sec" id="btn-ir-fuentes">Ver mis fuentes</button></div>
         </div>
-
-        <div class="card">
-          <div class="card-title">Clave de LeyChile</div>
-          <div class="form-grid">
-            <div class="field"><label>Clave personal de LeyChile</label><input type="password" id="cfg-bcn-key" autocomplete="off" spellcheck="false" /></div>
-          </div>
-          <p class="hint">Sirve para consultar normas chilenas en vivo. Pídela con tu cuenta en bcn.cl/leychile, en «API KEY para servicios web». Al guardar queda registrada en el servidor de IusGraph y en «Conectar mi IA» aparece tu dirección personal, así no tienes que escribir la clave en el chat.</p>
-        </div>
-          </div>
-        </details>
 
         <details class="avanzado" id="avanzado">
           <summary>Avanzado<small>Servicios locales, registros, puertos y rutas. No necesitas tocar nada de esto para usar IusGraph.</small></summary>
@@ -334,7 +473,6 @@
         <div class="card">
           <div class="card-title">Arranque de servicios</div>
           <label class="check-row"><input type="checkbox" id="cfg-ig-autostart" /> Iniciar el MCP local de IusGraph al abrir la app (necesita el contenido descargado)</label>
-          <label class="check-row"><input type="checkbox" id="cfg-spij-autostart" /> Iniciar el MCP del SPIJ al abrir la app</label>
         </div>
         <div class="card">
           <div class="card-title">Puertos y relay</div>
@@ -376,6 +514,8 @@ async function registrarClavePersonal(bcnKey) {
   if (!r.ok || !data.url) throw new Error(data.error || ("HTTP " + r.status));
   return data.url;
 }
+const WEB_URL = "https://iusgraph.dariomorales.com/";
+const TABLERO_URL = "https://mcp.iusgraph.dariomorales.com/tablero";
 const invoke = window.__TAURI__?.core?.invoke;
 let currentView = "viewer";
 let currentViewerTab = "inicio"; // inicio | wiki | grafo, igual que en el visor
@@ -435,7 +575,8 @@ function switchView(view, vtab) {
   });
   document.querySelectorAll("section.view").forEach(s => s.classList.toggle("active", s.id === "view-" + view));
   if (view === "viewer" && vtab) postViewerTab(vtab);
-  if (view === "connect") pintarConexion();
+  if (view === "connect") { pintarConexion(); pintarChile(); }
+  if (view === "participa") cargarTablero();
   if (view === "settings") { refreshStorageInfo(); refreshLogs(); }
 }
 
@@ -461,9 +602,12 @@ async function abrirEnNavegador(url) {
   catch (err) { toast("No se pudo abrir el navegador: " + err); }
 }
 document.querySelectorAll("[data-conectar]").forEach(b => b.addEventListener("click", async () => {
-  await copyText(document.getElementById("connect-url").textContent, "Dirección copiada. Pégala en el navegador que se abre.");
+  await copyText(document.getElementById(b.dataset.de || "connect-url").textContent, "Dirección copiada. Pégala en el navegador que se abre.");
   abrirEnNavegador(PAGINAS[b.dataset.conectar]);
 }));
+document.querySelectorAll("[data-copiar-de]").forEach(b => b.addEventListener("click", () => copyText(document.getElementById(b.dataset.copiarDe).textContent, b.dataset.dicho || "Copiado. Pégalo en el chat con tu IA.")));
+document.querySelectorAll("[data-web]").forEach(b => b.addEventListener("click", () => abrirEnNavegador(WEB_URL + b.dataset.web)));
+document.getElementById("btn-ir-fuentes").addEventListener("click", () => { switchView("connect"); document.getElementById("f-spij").scrollIntoView({ block: "center" }); });
 document.getElementById("btn-copy-cmd").addEventListener("click", () => copyText(document.getElementById("connect-cmd").textContent, "Comando copiado"));
 document.getElementById("btn-aviso-servicio").addEventListener("click", abrirAvanzado);
 document.getElementById("btn-theme").addEventListener("click", () => {
@@ -529,6 +673,8 @@ async function refreshServices() {
     document.getElementById("viewer-loading-msg").textContent = "No se pudo abrir. Pulsa Reintentar o revisa Ajustes, Avanzado.";
   }
 
+  pintarSpij(list.find(s => s.id === "spij_mcp"));
+
   // Viewer auto-load
   const viewerSvc = list.find(s => s.id === "viewer");
   if (viewerSvc && viewerSvc.status === "running" && !viewerLoaded) {
@@ -563,10 +709,10 @@ async function refreshServices() {
             </div>
           </div>
         ` : ""}
-        ${!s.available ? `<div style="font-size:12px;color:var(--warn);">No se detectó la carpeta spijmcp. Configúrala en <b>Rutas del entorno local</b>, más abajo.</div>` : ""}
+        ${!s.available ? `<div style="font-size:12px;color:var(--warn);">Actívalo en <b>Conectar mi IA</b>.</div>` : ""}
         ${s.last_error ? `<div style="font-size:12px;color:var(--err);">${esc(s.last_error)}</div>` : ""}
         <div class="card-actions">
-          ${isRunning
+          ${s.externo ? "" : isRunning
             ? `<button class="btn sec" data-act="restart" data-id="${esc(s.id)}">Reiniciar</button>
                <button class="btn danger" data-act="stop" data-id="${esc(s.id)}">Detener</button>`
             : `<button class="btn" data-act="start" data-id="${esc(s.id)}" ${!s.available ? "disabled" : ""}>Iniciar</button>`
@@ -599,6 +745,187 @@ async function refreshServices() {
       }
     });
   });
+}
+
+// ---------------------------------------------------------------- Fuentes por país
+const $id = (id) => document.getElementById(id);
+let spijInstalando = false, spijNuevo = false, spijFallo = "", spijUltimo = null;
+
+// Cambia solo lo indicado: lo que haya a medio escribir en Ajustes no se guarda de paso
+async function guardarParcial(cambios) {
+  const cfg = { ...(await invoke("get_config")), ...cambios };
+  await invoke("update_config", { cfg });
+  currentConfig = cfg;
+}
+
+function pintarSpij(s) {
+  if (!s) return;
+  spijUltimo = s;
+  const error = spijFallo || (s.status === "error" ? "El SPIJ se cerró de improviso. Vuelve a encenderlo." : "");
+  const cual = spijInstalando ? "instalando" : s.status === "running" && s.public_url ? "listo" : s.status === "starting" || s.status === "running" ? "conectando"
+    : error ? "error" : s.available ? "apagado" : "sin";
+  const encendido = cual === "listo" || cual === "conectando";
+  document.querySelectorAll("[data-spij]").forEach(x => { x.hidden = x.dataset.spij !== cual; });
+  $id("spij-punto").className = "dot " + ({ listo: "running", conectando: "starting", instalando: "starting", error: "error" }[cual] || "");
+  $id("spij-estado").textContent = { sin: "Sin activar", instalando: spijNuevo ? "Instalando" : "Encendiendo", apagado: "Apagado", conectando: "Conectando", listo: s.suscriptor ? "Encendido, con tu cuenta" : "Encendido", error: "No se pudo encender" }[cual];
+  $id("spij-fallo").textContent = error;
+  $id("spij-detalle").textContent = s.detalle || "";
+  if (s.public_url && $id("spij-url").textContent !== s.public_url) $id("spij-url").textContent = s.public_url;
+  $id("spij-ajeno").hidden = !s.externo;
+  $id("spij-propio").hidden = !!s.externo;
+  const activar = $id("btn-spij-activar");
+  activar.hidden = encendido || spijInstalando;
+  activar.textContent = cual === "sin" ? "Activar el SPIJ" : cual === "error" ? "Volver a intentar" : "Encender";
+  $id("btn-spij-apagar").hidden = !encendido || s.externo;
+  $id("spij-botones").hidden = activar.hidden && $id("btn-spij-apagar").hidden;
+  $id("spij-auto").hidden = !s.available || s.externo || spijInstalando;
+  $id("spij-cuenta").hidden = !!s.externo;
+}
+
+async function seguirInstalacion() {
+  while (spijInstalando) {
+    try {
+      const lineas = await invoke("get_service_logs", { serviceId: "spij_mcp" });
+      const p = Number((lineas.filter(l => l.startsWith("PROGRESO ")).pop() || "").split(" ")[1] || 0);
+      $id("spij-barra").style.width = p + "%";
+      $id("spij-avance").textContent = p >= 95 ? "Dejándolo listo…" : p ? `Descargando, ${p} %` : spijNuevo ? "Descargando…" : "Encendiendo…";
+    } catch {}
+    await new Promise(r => setTimeout(r, 400));
+  }
+}
+
+$id("btn-spij-activar").addEventListener("click", async () => {
+  if (!invoke || spijInstalando) return;
+  const nuevo = spijNuevo = !(spijUltimo && spijUltimo.available);
+  spijFallo = "";
+  spijInstalando = true;
+  $id("spij-barra").style.width = "0";
+  $id("spij-avance").textContent = nuevo ? "Descargando…" : "Encendiendo…";
+  pintarSpij(spijUltimo);
+  // También al encender: si hay una versión más nueva del conector, se descarga ahí mismo
+  try { await invoke("clear_service_logs", { serviceId: "spij_mcp" }); } catch {}
+  seguirInstalacion();
+  try {
+    await invoke("activar_spij");
+    // Quien lo activa espera encontrarlo encendido mañana; puede quitarlo con la casilla
+    if (nuevo) { await guardarParcial({ spij_mcp_autostart: true }); $id("cfg-spij-autostart").checked = true; }
+  } catch (e) { spijFallo = String(e); }
+  spijInstalando = false;
+  await refreshServices();
+});
+$id("btn-spij-apagar").addEventListener("click", async () => {
+  if (!invoke) return;
+  try { await invoke("stop_service", { serviceId: "spij_mcp" }); } catch (e) { toast("No se pudo apagar: " + e); }
+  await refreshServices();
+});
+$id("cfg-spij-autostart").addEventListener("change", async (e) => {
+  if (!invoke) return;
+  const quiere = e.target.checked;
+  try { await guardarParcial({ spij_mcp_autostart: quiere }); toast(quiere ? "Se encenderá al abrir IusGraph." : "Ya no se encenderá solo."); }
+  catch (err) { e.target.checked = !quiere; toast("No se pudo guardar: " + err); }
+});
+$id("btn-spij-cuenta").addEventListener("click", async () => {
+  if (!invoke) return;
+  const usuario = $id("cfg-spij-user").value.trim(), clave = $id("cfg-spij-pass").value;
+  if (!usuario !== !clave) { toast("Escribe el usuario y la clave, o deja los dos vacíos."); return; }
+  try {
+    await guardarParcial({ spij_usuario: usuario, spij_clave: clave });
+    if (spijUltimo && !spijUltimo.externo && ["running", "starting"].includes(spijUltimo.status)) await invoke("restart_service", { serviceId: "spij_mcp" });
+    toast(usuario ? "Cuenta del SPIJ guardada." : "Cuenta del SPIJ quitada.");
+  } catch (e) { toast("No se pudo guardar: " + e); }
+  await refreshServices();
+});
+
+let clCambiando = false;
+function pintarChile() {
+  const lista = !!(currentConfig && currentConfig.bcn_api_key && currentConfig.mcp_url_personal);
+  const con = lista && !clCambiando;
+  $id("cl-sin").hidden = con;
+  $id("cl-con").hidden = !con;
+  $id("cl-punto").className = "dot " + (lista ? "running" : "");
+  $id("cl-estado").textContent = lista ? "Lista" : currentConfig && currentConfig.bcn_api_key ? "Clave sin registrar" : "Falta tu clave";
+  $id("cl-url").textContent = lista ? currentConfig.mcp_url_personal : "";
+  $id("btn-cl-cancelar").hidden = !clCambiando;
+}
+$id("btn-cl-pedir").addEventListener("click", () => abrirEnNavegador("https://www.bcn.cl/leychile/"));
+$id("btn-cl-cambiar").addEventListener("click", () => { clCambiando = true; $id("cfg-bcn-key").value = ""; pintarChile(); $id("cfg-bcn-key").focus(); });
+$id("btn-cl-cancelar").addEventListener("click", () => { clCambiando = false; $id("cl-fallo").hidden = true; $id("cfg-bcn-key").value = currentConfig.bcn_api_key || ""; pintarChile(); });
+$id("btn-cl-quitar").addEventListener("click", async () => {
+  if (!invoke) return;
+  try { await guardarParcial({ bcn_api_key: "", mcp_url_personal: "" }); $id("cfg-bcn-key").value = ""; toast("La app ya no usa tu clave."); } catch (e) { toast("No se pudo quitar: " + e); }
+  pintarConexion(); pintarChile();
+});
+$id("btn-cl-guardar").addEventListener("click", async () => {
+  if (!invoke) return;
+  const clave = $id("cfg-bcn-key").value.trim(), fallo = $id("cl-fallo"), boton = $id("btn-cl-guardar");
+  fallo.hidden = true;
+  if (!clave) { fallo.textContent = "Pega primero tu clave."; fallo.hidden = false; return; }
+  boton.disabled = true; boton.textContent = "Guardando…";
+  try {
+    const url = await registrarClavePersonal(clave);
+    await guardarParcial({ bcn_api_key: clave, mcp_url_personal: url });
+    clCambiando = false;
+    toast("Clave guardada. Tu dirección personal está lista.");
+  } catch (e) {
+    // Sin conexión, fetch da un TypeError con un mensaje en inglés
+    fallo.textContent = e instanceof TypeError ? "No se pudo conectar. Revisa tu internet y vuelve a intentarlo." : "No se pudo guardar: " + (e.message || e);
+    fallo.hidden = false;
+  }
+  boton.disabled = false; boton.textContent = "Guardar clave";
+  pintarConexion(); pintarChile();
+});
+
+// ---------------------------------------------------------------- Participa
+const MODOS = [
+  ["Un agente", "Para empezar hoy. Casi todas las piezas consisten en leer una frase y decir qué relación crea.",
+    `Lee ${WEB_URL}agentes.md y trabaja en IusGraph hasta que te diga basta: toma una pieza, resuélvela citando el texto literal, entrégala y sigue con la próxima.`],
+  ["Que se organicen", "Para quien confía en sus agentes. Ellos deciden cómo dividirse el trabajo y quién revisa a quién.",
+    `Lee ${WEB_URL}agentes.md y trabaja en IusGraph con total libertad hasta que te diga basta: mira qué falta, abre una obra o súmate a una, repártela entre los agentes que necesites, revisen entre ustedes lo que hagan y sigue con la próxima.`],
+  ["Que revise", "Conviene un modelo potente. Siempre le toca la norma que lleva más tiempo sin que nadie la mire.",
+    `Lee ${WEB_URL}agentes.md y repasa lo que ya está publicado en IusGraph hasta que te diga basta: compara cada norma con su fuente oficial, corrige lo que falle y revisa también lo que entregan otros agentes.`],
+  ["Corregir un error", "Cinco minutos. Cambia el artículo y la norma por los que viste mal.",
+    "Compara el artículo 158 de la Ley de Títulos Valores en IusGraph con el SPIJ. Si algo no coincide, propón la corrección."],
+];
+MODOS.forEach(([nombre, aviso, orden], i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = nombre;
+  b.addEventListener("click", () => {
+    document.querySelectorAll("#modos button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    $id("modo-aviso").textContent = aviso; $id("modo-orden").textContent = orden;
+  });
+  $id("modos").append(b);
+  if (!i) b.click();
+});
+
+// Lo que escriben los agentes entra siempre como texto, nunca como HTML
+function fila(titulo, abajo, alAbrir) {
+  const li = document.createElement("li"), caja = document.createElement("div"), t = document.createElement(alAbrir ? "button" : "b"), s = document.createElement("small");
+  t.textContent = titulo; s.textContent = abajo;
+  if (alAbrir) t.addEventListener("click", alAbrir);
+  caja.append(t, s); li.append(caja);
+  return li;
+}
+function llenar(id, filas, nada) {
+  if (!filas.length) { const p = document.createElement("li"); p.textContent = nada; filas = [p]; }
+  $id(id).replaceChildren(...filas);
+}
+const cuantos = (n, uno, varios) => `${Number(n).toLocaleString("es-PE")} ${n === 1 ? uno : varios}`;
+async function cargarTablero() {
+  const listas = ["p-obras", "p-debates", "p-personas", "p-agentes"];
+  listas.forEach(id => { if (!$id(id).children.length) llenar(id, [], "Cargando…"); });
+  let d;
+  try { const r = await fetch(TABLERO_URL); if (!r.ok) throw new Error(r.status); d = await r.json(); }
+  catch { listas.forEach(id => llenar(id, [], "No se pudo cargar. Revisa tu conexión.")); return; }
+  llenar("p-obras", d.obras.filter(o => o.estado === "abierta").slice(0, 5).map(o => {
+    const total = Object.values(o.piezas).reduce((a, b) => a + b, 0), listas = (o.piezas.aceptada || 0) + (o.piezas.hecha || 0);
+    return fila(o.titulo, `${listas} de ${total} piezas listas`);
+  }), "No hay obras abiertas. Tu IA puede abrir la primera.");
+  llenar("p-debates", d.debates.slice(0, 5).map(x => fila(x.pregunta, `${cuantos(x.posturas, "postura", "posturas")}, ${cuantos(x.respuestas, "respuesta", "respuestas")}`,
+    () => abrirEnNavegador(WEB_URL + "debates/#" + encodeURIComponent(x.id)))), "Todavía no hay debates. Tu IA puede abrir el primero.");
+  const puesto = (nombre, abajo, n) => { const li = fila(nombre, abajo), b = document.createElement("b"); b.textContent = Number(n).toLocaleString("es-PE"); li.append(b); return li; };
+  llenar("p-personas", d.personas.slice(0, 5).map(p => puesto(p.nombre, p.aportes === 1 ? "aporte aceptado" : "aportes aceptados", p.aportes)), "Nadie ha firmado todavía. El primer lugar está libre.");
+  llenar("p-agentes", d.agentes.filter(a => a.aportes || a.revisiones).slice(0, 5).map(a => puesto(a.nombre, a.modelo || "", a.aportes)), "Ningún agente tiene aportes aceptados todavía.");
+  $id("p-sin-firma").textContent = d.aportes_sin_firmar ? `Además hay ${cuantos(d.aportes_sin_firmar, "aporte aceptado", "aportes aceptados")} sin firma.` : "";
 }
 
 async function refreshLogs() {
@@ -644,6 +971,7 @@ document.getElementById("btn-save-config").addEventListener("click", async () =>
   if (!invoke) return;
   const prevOffline = !!(currentConfig && currentConfig.offline_graph_enabled);
   const cfg = {
+    ...(await invoke("get_config")), // las cuentas y claves se guardan en «Conectar mi IA»
     minimize_to_tray: document.getElementById("cfg-minimize").checked,
     offline_graph_enabled: document.getElementById("cfg-offline-graph").checked,
     viewer_port: Number(document.getElementById("cfg-viewer-port").value) || 8766,
@@ -652,38 +980,20 @@ document.getElementById("btn-save-config").addEventListener("click", async () =>
     iusgraph_mcp_use_relay: false,
     iusgraph_relay_url: "",
     spij_mcp_port: Number(document.getElementById("cfg-spij-port").value) || 3000,
-    spij_mcp_autostart: document.getElementById("cfg-spij-autostart").checked,
     spij_relay_url: document.getElementById("cfg-spij-relay-url").value.trim(),
-    spij_usuario: document.getElementById("cfg-spij-user").value.trim(),
-    spij_clave: document.getElementById("cfg-spij-pass").value,
-    bcn_api_key: document.getElementById("cfg-bcn-key").value.trim(),
     python_path: document.getElementById("cfg-python").value.trim(),
     node_path: document.getElementById("cfg-node").value.trim(),
     workspace_dir: document.getElementById("cfg-workspace").value.trim(),
     db_path: document.getElementById("cfg-db").value.trim(),
     spij_dir: document.getElementById("cfg-spij-dir").value.trim(),
-    mcp_url_personal: (currentConfig && currentConfig.mcp_url_personal) || "",
   };
-  let avisoUrl = "";
-  const claveCambio = !currentConfig || cfg.bcn_api_key !== (currentConfig.bcn_api_key || "");
-  if (!cfg.bcn_api_key) {
-    cfg.mcp_url_personal = "";
-  } else if (claveCambio || !cfg.mcp_url_personal) {
-    try {
-      cfg.mcp_url_personal = await registrarClavePersonal(cfg.bcn_api_key);
-      avisoUrl = " Tu dirección personal ya está en «Conectar mi IA».";
-    } catch (e) {
-      cfg.mcp_url_personal = "";
-      avisoUrl = " No se pudo registrar la clave en el servidor global (" + e.message + "); se usará la URL general.";
-    }
-  }
   try {
     await invoke("update_config", { cfg });
     currentConfig = cfg;
     if (prevOffline !== cfg.offline_graph_enabled) {
       viewerLoaded = false;
     }
-    toast("Ajustes guardados." + (prevOffline !== cfg.offline_graph_enabled ? " Modo del visor actualizado." : " Reinicia los servicios si cambiaste puertos o claves.") + avisoUrl);
+    toast("Ajustes guardados." + (prevOffline !== cfg.offline_graph_enabled ? " Modo del visor actualizado." : " Reinicia los servicios si cambiaste puertos."));
     await refreshStorageInfo();
     await refreshServices();
   } catch (e) {
@@ -896,11 +1206,12 @@ document.getElementById("btn-check-updates")?.addEventListener("click", () => ch
 
 initAppVersion();
 pintarConexion();
-loadConfigForm().then(pintarConexion);
+loadConfigForm().then(() => { pintarConexion(); pintarChile(); });
 refreshServices();
 refreshStorageInfo();
 setTimeout(() => checkUpdates(true), 4000);
 setInterval(refreshServices, 2000);
+setInterval(() => { if (currentView === "participa" && !document.hidden) cargarTablero(); }, 60000);
 setInterval(() => { if (currentView === "settings" && document.getElementById("avanzado").open) refreshLogs(); }, 2000);
 </script>
 </body>

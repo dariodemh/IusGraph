@@ -66,6 +66,13 @@ def motor_vivo() -> bool:
         return False
 
 
+def spij_vivo() -> bool:
+    try:
+        return urllib.request.urlopen("http://127.0.0.1:3000/health", timeout=3).status == 200
+    except OSError:
+        return False
+
+
 class Pagina:
     def __init__(self) -> None:
         t = esperar("la ventana cargó", lambda: next((x for x in json.load(urllib.request.urlopen("http://127.0.0.1:9222/json", timeout=3))
@@ -132,7 +139,17 @@ def main() -> None:
                 raise SystemExit(f"FALLA: «{boton}» no copió la dirección ({copiado!r})")
             time.sleep(3)
             captura(carpeta, f"windows-{antes}-{boton}")
+        if p.js("!!document.getElementById('btn-spij-activar')"):  # desde la 1.5.1
+            p.clic("#btn-spij-activar")
+            esperar("el SPIJ se instala y se enciende", lambda: p.js("document.getElementById('spij-estado').textContent") == "Encendido", 180)
+            print("Dirección del SPIJ:", "/u/" in p.js("document.getElementById('spij-url').textContent"), flush=True)
+            time.sleep(1)
+            captura(carpeta, f"windows-{antes}-spij")
+            p.clic("[data-view=participa]")
+            esperar("Participa muestra el tablero", lambda: "Cargando" not in p.js("document.getElementById('p-obras').textContent"), 30)
+            captura(carpeta, f"windows-{antes}-participa")
     cerrar()
+    esperar("el SPIJ se apaga con la app", lambda: not spij_vivo(), 20)
 
 
 main()

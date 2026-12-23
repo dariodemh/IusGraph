@@ -18,24 +18,33 @@ struct UpdateInfo {
     body: Option<String>,
 }
 
-#[tauri::command]
+// Fuera del hilo de la ventana: pregunta por la red local cómo está el SPIJ
+#[tauri::command(async)]
 fn get_services_state(mgr: State<'_, ServiceManager>) -> Vec<ServiceSnapshot> {
     mgr.snapshots()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn start_service(mgr: State<'_, ServiceManager>, service_id: String) -> Result<ServiceSnapshot, String> {
     mgr.start_service(&service_id)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn stop_service(mgr: State<'_, ServiceManager>, service_id: String) -> Result<(), String> {
     mgr.stop_service(&service_id)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn restart_service(mgr: State<'_, ServiceManager>, service_id: String) -> Result<ServiceSnapshot, String> {
     mgr.start_service(&service_id)
+}
+
+#[tauri::command]
+async fn activar_spij(mgr: State<'_, ServiceManager>) -> Result<ServiceSnapshot, String> {
+    let mgr = mgr.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || mgr.activar_spij())
+        .await
+        .map_err(|e| format!("Error interno al activar el SPIJ: {e}"))?
 }
 
 #[tauri::command]
@@ -134,7 +143,7 @@ async fn install_update(app: AppHandle, mgr: State<'_, ServiceManager>) -> Resul
 
 /// Dentro del AppImage las variables apuntan a las bibliotecas empaquetadas; el navegador debe usar las del sistema.
 #[cfg(all(unix, not(target_os = "macos")))]
-fn entorno_del_sistema(cmd: &mut std::process::Command) {
+pub(crate) fn entorno_del_sistema(cmd: &mut std::process::Command) {
     let Ok(dir) = std::env::var("APPDIR") else { return };
     if dir.is_empty() {
         return;
@@ -212,6 +221,7 @@ pub fn run() {
             start_service,
             stop_service,
             restart_service,
+            activar_spij,
             get_service_logs,
             clear_service_logs,
             get_config,

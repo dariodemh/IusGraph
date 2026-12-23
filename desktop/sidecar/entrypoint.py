@@ -107,6 +107,23 @@ def _vigilar_app(pid: int) -> None:
     os._exit(0)
 
 
+def _instalar_spij(argv: list[str]) -> int:
+    from iusgraph.instalar_spij import instalar
+
+    parser = argparse.ArgumentParser(prog="iusgraph-engine instalar-spij")
+    parser.add_argument("--dest", type=Path, required=True, help="Carpeta donde queda el conector")
+    args = parser.parse_args(argv)
+    try:
+        instalar(args.dest, lambda x: print(x, flush=True))
+    except RuntimeError as e:
+        print(f"MOTIVO: {e}", flush=True)
+        return 1
+    except OSError as e:  # también cubre los fallos de red
+        print(f"MOTIVO: No se pudo descargar. Revisa tu conexión y vuelve a intentarlo. ({e})", flush=True)
+        return 1
+    return 0
+
+
 def main() -> int:
     multiprocessing.freeze_support()
     padre = os.environ.get("IUSGRAPH_PADRE", "")
@@ -124,6 +141,8 @@ def main() -> int:
     argv = sys.argv[1:]
     if argv and argv[0] == "sync-db":
         return _run_sync_db(argv[1:])
+    if argv and argv[0] == "instalar-spij":
+        return _instalar_spij(argv[1:])
 
     from iusgraph.cli import main as cli_main
 

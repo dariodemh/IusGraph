@@ -36,6 +36,12 @@ else
     pgrep -x Safari >/dev/null || falla "«${par%|*}» no abrió el navegador"
     screencapture -x "$carpeta/mac-$nombre-${par%|*}.png"
   done
+  clic "Activar el SPIJ"
+  spij() { curl -sf -m 3 http://127.0.0.1:3000/ui/api/estado | grep -q '"relayEstado":"conectado"'; }
+  espera "el SPIJ se instala y se enciende" 180 spij
+  sleep 3; screencapture -x "$carpeta/mac-$nombre-spij.png"
 fi
 osascript -e 'tell application "IusGraph" to quit' || true
 espera "el motor se cierra con la app" 20 muerto
+sin_spij() { ! curl -sf -m 3 -o /dev/null http://127.0.0.1:3000/health; }
+espera "el SPIJ se apaga con la app" 20 sin_spij

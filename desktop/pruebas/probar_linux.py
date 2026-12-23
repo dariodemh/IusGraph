@@ -72,6 +72,14 @@ try:
         if copiado != direccion:
             raise SystemExit(f"FALLA: «{boton}» no copió la dirección ({copiado!r})")
         foto(boton)
+    lee = lambda x: wd("POST", s + "/execute/sync", {"script": f"return document.getElementById('{x}').textContent", "args": []})  # noqa: E731
+    if wd("POST", s + "/execute/sync", {"script": "return !!document.getElementById('btn-spij-activar')", "args": []}):  # desde la 1.5.1
+        clic("#btn-spij-activar")
+        esperar("el SPIJ se instala y se enciende", lambda: lee("spij-estado") == "Encendido", 180)
+        foto("spij")
+        clic("[data-view=participa]")
+        esperar("Participa muestra el tablero", lambda: "Cargando" not in lee("p-obras"), 30)
+        foto("participa")
     wd("DELETE", s)
 finally:
     driver.terminate()

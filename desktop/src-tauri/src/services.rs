@@ -1,7 +1,8 @@
-use crate::config::{app_data_dir, detect_sidecar_path, save_config, DesktopConfig};
+use crate::config::{app_data_dir, detect_sidecar_path, detect_spij_dir, save_config, spij_propio_dir, tiene_spij, DesktopConfig};
 use serde::Serialize;
 use std::collections::{HashMap, VecDeque};
-use std::io::{BufRead, BufReader};
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
@@ -54,6 +55,65 @@ fn kill_process_tree(child: &mut Child) {
 
 const MAX_LOG_LINES: usize = 300;
 
+/// Lo que el conector del SPIJ cuenta de sí mismo en su panel local.
+#[derive(Debug, Clone, PartialEq)]
+struct EstadoSpij {
+    url: String,
+    conectado: bool,
+    detalle: String,
+    suscriptor: bool,
+}
+
+fn leer_estado_spij(cuerpo: &str) -> Option<EstadoSpij> {
+    let d: serde_json::Value = serde_json::from_str(cuerpo).ok()?;
+    let texto = |k: &str| d.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let url = texto("urlMcp");
+    // Otro programa podría estar en ese puerto: solo vale la respuesta que trae una dirección del SPIJ
+    if !url.contains("/u/") {
+        return None;
+    }
+    Some(EstadoSpij {
+        url,
+        conectado: texto("relayEstado") == "conectado",
+        detalle: texto("relayDetalle"),
+        suscriptor: texto("modo") == "suscriptor",
+    })
+}
+
+fn preguntar_estado_spij(puerto: u16) -> Option<EstadoSpij> {
+    let espera = std::time::Duration::from_millis(400);
+    let mut s = TcpStream::connect_timeout(&SocketAddr::from(([127, 0, 0, 1], puerto)), espera).ok()?;
+    s.set_read_timeout(Some(espera * 3)).ok()?;
+    s.set_write_timeout(Some(espera)).ok()?;
+    // HTTP/1.0: la respuesta llega entera y sin trozos, y la conexión se cierra al terminar
+    write!(s, "GET /ui/api/estado HTTP/1.0\r\nHost: 127.0.0.1:{puerto}\r\nConnection: close\r\n\r\n").ok()?;
+    let mut crudo = Vec::new();
+    s.take(64 * 1024).read_to_end(&mut crudo).ok()?;
+    let texto = String::from_utf8_lossy(&crudo);
+    leer_estado_spij(texto.split_once("\r\n\r\n")?.1)
+}
+
+/// Puerto del conector del SPIJ que la persona tenga abierto por su cuenta (su app propia lo anota al arrancar).
+fn puerto_spij_ajeno() -> Option<u16> {
+    let home = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).ok()?;
+    let crudo = std::fs::read_to_string(Path::new(&home).join(".spij-mcp").join("ui-state.json")).ok()?;
+    let d: serde_json::Value = serde_json::from_str(&crudo).ok()?;
+    u16::try_from(d.get("port")?.as_u64()?).ok()
+}
+
+/// Si la app se cierra de golpe, el conector se apaga solo en vez de quedar suelto con la dirección tomada.
+fn guardian_node(app: u32) -> String {
+    format!("data:text/javascript,setInterval(()=>{{try{{process.kill({app},0)}}catch(e){{if(e.code==='ESRCH')process.exit(0)}}}},2000).unref()")
+}
+
+/// El puerto preferido o, si otro programa lo ocupa, uno libre.
+fn puerto_disponible(preferido: u16) -> u16 {
+    if TcpListener::bind(("127.0.0.1", preferido)).is_ok() {
+        return preferido;
+    }
+    TcpListener::bind(("127.0.0.1", 0)).and_then(|l| l.local_addr()).map(|a| a.port()).unwrap_or(preferido)
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct StorageInfo {
     pub offline_graph_enabled: bool,
@@ -103,6 +163,10 @@ pub struct ServiceSnapshot {
     pub pid: Option<u32>,
     pub last_error: Option<String>,
     pub available: bool,
+    /// Lo abrió otra app: aquí se usa, pero no se apaga.
+    pub externo: bool,
+    pub detalle: String,
+    pub suscriptor: bool,
 }
 
 struct ManagedService {
@@ -114,6 +178,8 @@ struct ManagedService {
     public_url: Option<String>,
     last_error: Option<String>,
     child: Option<Child>,
+    /// Puerto real, que puede no ser el preferido si estaba ocupado.
+    puerto: Option<u16>,
     logs: VecDeque<String>,
 }
 
@@ -128,6 +194,7 @@ impl ManagedService {
             public_url: None,
             last_error: None,
             child: None,
+            puerto: None,
             logs: VecDeque::with_capacity(MAX_LOG_LINES),
         }
     }
@@ -248,8 +315,27 @@ impl ServiceManager {
         }
     }
 
+    /// Si la carpeta del SPIJ falta o se borró, vuelve a buscarla: así aparece apenas se instala, sin reiniciar la app.
+    fn config_con_spij(&self) -> DesktopConfig {
+        let mut guard = self.config.lock().unwrap();
+        if !tiene_spij(&guard.spij_dir) {
+            guard.spij_dir = detect_spij_dir(Path::new(&guard.workspace_dir));
+        }
+        guard.clone()
+    }
+
+    /// (estado, si es de otra app). Pregunta por la red local, así que nunca se llama con los servicios bloqueados.
+    fn estado_spij(&self) -> (Option<EstadoSpij>, bool) {
+        let propio = self.inner.lock().unwrap().get("spij_mcp").and_then(|s| s.child.as_ref().and(s.puerto));
+        match propio {
+            Some(p) => (preguntar_estado_spij(p), false),
+            None => (puerto_spij_ajeno().and_then(preguntar_estado_spij), true),
+        }
+    }
+
     pub fn snapshots(&self) -> Vec<ServiceSnapshot> {
-        let cfg = self.get_config();
+        let cfg = self.config_con_spij();
+        let (spij, ajeno) = self.estado_spij();
         let mut services = self.inner.lock().unwrap();
         let order = ["viewer", "iusgraph_mcp", "spij_mcp"];
         let mut out = Vec::new();
@@ -257,19 +343,32 @@ impl ServiceManager {
             if let Some(s) = services.get_mut(id) {
                 s.refresh_exit_state();
                 let available = match id {
-                    "spij_mcp" => !cfg.spij_dir.trim().is_empty() && Path::new(&cfg.spij_dir).join("src").join("server.js").exists(),
+                    "spij_mcp" => tiene_spij(&cfg.spij_dir),
                     _ => true,
                 };
+                let spij = spij.as_ref().filter(|_| id == "spij_mcp");
+                // Entre la pregunta y este momento pudo encenderse el propio: entonces lo ajeno ya no cuenta
+                let externo = spij.is_some() && ajeno && s.child.is_none();
+                if let (Some(e), Some(_)) = (spij, s.child.as_ref()) {
+                    s.status = if e.conectado { "running" } else { "starting" }.to_string();
+                    s.public_url = Some(e.url.clone());
+                }
                 out.push(ServiceSnapshot {
                     id: s.id.clone(),
                     name: s.name.clone(),
                     description: s.description.clone(),
-                    status: s.status.clone(),
+                    status: match spij {
+                        Some(e) if externo => if e.conectado { "running" } else { "starting" }.to_string(),
+                        _ => s.status.clone(),
+                    },
                     local_url: s.local_url.clone(),
-                    public_url: s.public_url.clone(),
+                    public_url: spij.map(|e| e.url.clone()).or_else(|| s.public_url.clone()),
                     pid: s.child.as_ref().map(|c| c.id()),
                     last_error: s.last_error.clone(),
-                    available,
+                    available: available || externo,
+                    externo,
+                    detalle: spij.map(|e| e.detalle.clone()).unwrap_or_default(),
+                    suscriptor: spij.is_some_and(|e| e.suscriptor),
                 });
             }
         }
@@ -315,7 +414,7 @@ impl ServiceManager {
                 .env("PYTHONUNBUFFERED", "1")
                 .env("IUSGRAPH_PADRE", std::process::id().to_string())
                 .env("PYTHONIOENCODING", "utf-8");
-            if args.first() == Some(&"sync-db") {
+            if matches!(args.first(), Some(&"sync-db") | Some(&"instalar-spij")) {
                 let ep = work_dir.join("desktop").join("sidecar").join("entrypoint.py");
                 c.arg(ep).args(args);
             } else {
@@ -399,7 +498,13 @@ impl ServiceManager {
         // Detener si ya estaba corriendo
         self.stop_service(service_id)?;
 
-        let cfg = self.get_config();
+        if service_id == "spij_mcp" && puerto_spij_ajeno().and_then(preguntar_estado_spij).is_some() {
+            // Ya está encendido desde su propia app: dos a la vez se pelearían por la misma dirección
+            return self.snapshots().into_iter().find(|s| s.id == service_id).ok_or_else(|| "Servicio no encontrado".to_string());
+        }
+
+        let cfg = self.config_con_spij();
+        let puerto_spij = puerto_disponible(cfg.spij_mcp_port);
         let viewer_port = cfg.viewer_port.to_string();
         let mcp_port = cfg.iusgraph_mcp_port.to_string();
         let cache_dir_str = cache_dir_for(&cfg).to_string_lossy().to_string();
@@ -463,22 +568,22 @@ impl ServiceManager {
                 c
             }
             "spij_mcp" => {
-                if cfg.spij_dir.trim().is_empty() {
-                    return Err("Configura la ruta de la carpeta spijmcp en Ajustes antes de iniciar SPIJ MCP.".to_string());
-                }
-                let server_js = Path::new(&cfg.spij_dir).join("src").join("server.js");
-                if !server_js.exists() {
-                    return Err(format!("No se encontró {}", server_js.display()));
+                if !tiene_spij(&cfg.spij_dir) {
+                    return Err("El SPIJ todavía no está instalado. Actívalo en «Conectar mi IA».".to_string());
                 }
                 let mut c = Command::new(crate::config::resolve_spij_node(&cfg));
+                // El panel del conector, sin ventana: reintenta solo si no hay internet y no toca el portapapeles
                 c.current_dir(&cfg.spij_dir)
-                    .arg(server_js)
-                    .args(["--port", &cfg.spij_mcp_port.to_string(), "--host", "127.0.0.1"]);
+                    .args(["--import", &guardian_node(std::process::id())])
+                    .arg(Path::new(&cfg.spij_dir).join("src").join("server.js"))
+                    .args(["--port", &puerto_spij.to_string(), "--host", "127.0.0.1"]);
                 if !cfg.spij_relay_url.trim().is_empty() {
-                    c.args(["--relay", cfg.spij_relay_url.trim()]);
+                    c.args(["--ui", "--minimized", "--relay", cfg.spij_relay_url.trim()]);
                 } else {
                     c.arg("--http");
                 }
+                #[cfg(all(unix, not(target_os = "macos")))]
+                crate::entorno_del_sistema(&mut c);
                 if !cfg.spij_usuario.trim().is_empty() {
                     c.env("SPIJ_USUARIO", cfg.spij_usuario.trim());
                 }
@@ -511,6 +616,13 @@ impl ServiceManager {
             if let Some(s) = services.get_mut(service_id) {
                 s.child = Some(child);
                 s.status = "running".to_string();
+                if service_id == "spij_mcp" {
+                    s.puerto = Some(puerto_spij);
+                    s.local_url = format!("http://127.0.0.1:{puerto_spij}/mcp");
+                    if !cfg.spij_relay_url.trim().is_empty() {
+                        s.status = "starting".to_string(); // encendido es cuando ya se puede usar desde la IA
+                    }
+                }
                 s.last_error = None;
                 s.public_url = None;
                 s.push_log(format!("[supervisor] Iniciando {}...", s.name));
@@ -564,6 +676,50 @@ impl ServiceManager {
             s.public_url = None;
         }
         Ok(())
+    }
+
+    /// Instala o pone al día el conector del SPIJ y lo enciende. El avance queda en sus registros («PROGRESO 40»).
+    pub fn activar_spij(&self) -> Result<ServiceSnapshot, String> {
+        let cfg = self.config_con_spij();
+        let propio = spij_propio_dir();
+        // Una copia que puso la persona (su instalador, su carpeta) se usa tal cual
+        if !tiene_spij(&cfg.spij_dir) || Path::new(&cfg.spij_dir) == propio {
+            self.stop_service("spij_mcp")?;
+            if let Err(motivo) = self.instalar_spij(&cfg, &propio) {
+                // Sin internet, lo que ya estaba instalado sigue sirviendo
+                if !tiene_spij(&propio.to_string_lossy()) {
+                    return Err(motivo);
+                }
+            }
+        }
+        self.start_service("spij_mcp")
+    }
+
+    fn instalar_spij(&self, cfg: &DesktopConfig, destino: &Path) -> Result<(), String> {
+        let mut cmd = self.build_engine_command(cfg, &["instalar-spij", "--dest", &destino.to_string_lossy()]);
+        cmd.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null());
+        #[cfg(target_os = "windows")]
+        cmd.creation_flags(CREATE_NO_WINDOW);
+        let mut child = cmd.spawn().map_err(|e| format!("No se pudo iniciar la instalación: {e}"))?;
+        let mut motivo = String::new();
+        if let Some(out) = child.stdout.take() {
+            for linea in BufReader::new(out).lines().map_while(Result::ok) {
+                if let Some(m) = linea.strip_prefix("MOTIVO: ") {
+                    motivo = m.to_string();
+                }
+                if let Some(s) = self.inner.lock().unwrap().get_mut("spij_mcp") {
+                    s.push_log(linea);
+                }
+            }
+        }
+        let bien = child.wait().map(|c| c.success()).unwrap_or(false);
+        if bien {
+            Ok(())
+        } else if motivo.is_empty() {
+            Err("La instalación se interrumpió. Vuelve a intentarlo.".to_string())
+        } else {
+            Err(motivo)
+        }
     }
 
     pub fn stop_all(&self) {
@@ -626,5 +782,31 @@ impl ServiceManager {
             }
         }
         Ok(updated)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn el_estado_del_spij_se_lee_de_su_panel() {
+        let e = leer_estado_spij(r#"{"ok":true,"modo":"suscriptor","urlMcp":"https://x.pe/u/abc/mcp","relayEstado":"conectado","relayDetalle":""}"#).unwrap();
+        assert!(e.conectado && e.suscriptor);
+        assert_eq!(e.url, "https://x.pe/u/abc/mcp");
+        assert!(!leer_estado_spij(r#"{"urlMcp":"https://x.pe/u/abc/mcp","relayEstado":"reconectando"}"#).unwrap().conectado);
+    }
+
+    #[test]
+    fn otro_programa_en_el_puerto_no_pasa_por_el_spij() {
+        assert_eq!(leer_estado_spij(r#"{"ok":true}"#), None);
+        assert_eq!(leer_estado_spij("<html></html>"), None);
+    }
+
+    #[test]
+    fn con_el_puerto_ocupado_se_usa_otro() {
+        let ocupado = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let p = ocupado.local_addr().unwrap().port();
+        assert_ne!(puerto_disponible(p), p);
     }
 }

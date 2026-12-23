@@ -202,8 +202,18 @@ fn detect_db_path(workspace: &Path) -> String {
     app_db.to_string_lossy().to_string()
 }
 
-fn detect_spij_dir(workspace: &Path) -> String {
-    let mut candidates: Vec<PathBuf> = Vec::new();
+/// Carpeta del conector del SPIJ que instala la propia app (con su Node incluido).
+pub fn spij_propio_dir() -> PathBuf {
+    app_data_dir().join("spij")
+}
+
+pub fn tiene_spij(dir: &str) -> bool {
+    !dir.trim().is_empty() && Path::new(dir).join("src").join("server.js").exists()
+}
+
+pub fn detect_spij_dir(workspace: &Path) -> String {
+    // 0. El que instala esta app
+    let mut candidates: Vec<PathBuf> = vec![spij_propio_dir()];
     // 1. Instalación de SPIJ MCP (instalador Inno Setup, trae runtime\node.exe)
     #[cfg(target_os = "windows")]
     {
