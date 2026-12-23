@@ -102,7 +102,10 @@ def asegurar_materias(vault_dir: Path, materias: list[str]) -> list[str]:
             nombre = partes[i - 1].replace("-", " ").capitalize()
             meta = {"entity_type": "materia", "id": mid, "nombre": nombre, "padre_id": "/".join(partes[: i - 1]) if i > 2 else None}
             carpeta.mkdir(parents=True, exist_ok=True)
-            (carpeta / f"{'-'.join(partes[1:i])}.md").write_text(_dump_md(meta, f"# {nombre}"), encoding="utf-8")
+            ficha = carpeta / f"{'-'.join(partes[1:i])}.md"
+            if ficha.exists():  # el archivo ya es de otra materia: no se pisa
+                raise ValueError(f"No existe la materia '{mid}'. {ficha.name} ya guarda '{_leer(ficha).get('id')}': usa esa.")
+            ficha.write_text(_dump_md(meta, f"# {nombre}"), encoding="utf-8")
             existentes.add(mid)
             creadas.append(mid)
     return creadas

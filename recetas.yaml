@@ -1,0 +1,6 @@
+# Normas que el extractor nocturno traerá de su fuente oficial, tres por noche como máximo.
+# Para pedir una, agrega una entrada. `iusgraph conectores` muestra las opciones de cada fuente.
+- norma: co/ley/1266-2008
+  conector: senado_co
+  opciones: {tipo: ley, numero: 1266, anio: 2008}
+  materias: [materia/datos-personales]

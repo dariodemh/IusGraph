@@ -1,0 +1,57 @@
+name: Extractor nocturno
+
+# Compara las normas publicadas con su fuente oficial, trae las de recetas.yaml y abre un pull request con lo que cambió.
+on:
+  schedule:
+    - cron: "23 7 * * *"   # 2:23 a. m. en Lima
+  workflow_dispatch:
+
+concurrency:
+  group: nocturno
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  extraer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - name: Descargar la base publicada
+        run: |
+          mkdir -p dist
+          curl -fL "https://huggingface.co/datasets/dariodemh/iusgraph/resolve/main/iusgraph.db" -o dist/iusgraph.db
+      - name: Comparar con las fuentes
+        env:
+          # Opcional: clave gratuita de LeyChile. Sin ella, las normas de Chile quedan como aviso.
+          IUSGRAPH_BCN_API_KEY: ${{ secrets.IUSGRAPH_BCN_API_KEY }}
+        run: |
+          iusgraph nocturno --informe informe.md | tee salida.txt
+          sed -n '/^Se compararon/,$p' salida.txt >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - name: Validar lo que se trajo
+        run: |
+          if [ -f informe.md ]; then iusgraph validate; fi
+      - name: Abrir el pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f informe.md ] || { echo "Nada cambió esta noche."; exit 0; }
+          git add vault
+          # La rama depende de lo que cambió: el mismo cambio no se propone dos veces, aunque se haya rechazado
+          rama="nocturno/$(sed -n 's/^- `\([^`]*\)`.*/\1/p' informe.md | sort | sha1sum | cut -c1-12)"
+          if [ "$(gh pr list --state all --head "$rama" --json number --jq length)" != "0" ]; then
+            echo "Ese cambio ya se propuso."; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$rama"
+          git commit -m "datos: cambios en las fuentes oficiales"
+          git push --force origin "$rama"
+          gh pr create --head "$rama" --title "Cambios en las fuentes oficiales" --body-file informe.md

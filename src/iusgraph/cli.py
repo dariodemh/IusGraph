@@ -409,6 +409,17 @@ def main(argv: list[str] | None = None) -> int:
     p_web.add_argument("--out", type=Path, default=Path("dist_web"))
     p_web.add_argument("--cname", default=None, help="Dominio personalizado opcional (ej. iusgraph.dariomorales.com)")
 
+    p_noc = sub.add_parser("nocturno", help="Compara lo publicado con su fuente oficial y trae las normas de recetas.yaml")
+    p_noc.add_argument("--db", type=Path, default=Path("dist/iusgraph.db"))
+    p_noc.add_argument("--vault", type=Path, default=Path("vault"))
+    p_noc.add_argument("--recetas", type=Path, default=Path("recetas.yaml"))
+    p_noc.add_argument("--informe", type=Path, default=None, help="Dónde escribir el informe. Solo se crea si hay algo que enviar")
+    p_noc.add_argument("--norma", default=None, help="Revisar solo esta norma")
+    p_tab = sub.add_parser("tablero", help="Tablero de agentes: verlo u ocultar algo que no debe estar")
+    p_tab.add_argument("--ruta", type=Path, default=None, help="Archivo del tablero (por defecto, el de esta instalación)")
+    p_tab.add_argument("--ocultar", help="agente:<nombre>, obra:<id>, pieza:<id>, nota:<n> o persona:<nombre>")
+    p_tab.add_argument("--mostrar", help="Deshace --ocultar")
+
     args = parser.parse_args(argv)
 
     if args.command == "init":
@@ -728,6 +739,28 @@ def main(argv: list[str] | None = None) -> int:
             incluir_derogados=args.incluir_derogados,
         )
         print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "nocturno":
+        from .nocturno import ejecutar
+
+        inf = ejecutar(args.db, args.vault, args.recetas, solo=args.norma, aviso=lambda s: print(f"  {s}", flush=True))
+        print(inf.markdown())
+        if args.informe and inf.hay_que_enviar:
+            args.informe.write_text(inf.markdown(), encoding="utf-8")
+        # Si no se pudo leer ninguna fuente, la noche falló aunque no haya cambios
+        return 0 if inf.revisadas or inf.nuevas or not inf.avisos else 1
+
+    if args.command == "tablero":
+        from .tablero import Tablero
+
+        tab = Tablero(args.ruta)
+        que = args.ocultar or args.mostrar
+        if que:
+            hecho = tab.ocultar(que, mostrar=not args.ocultar)
+            print("Listo." if hecho else f"No se encontró {que}.")
+            return 0 if hecho else 1
+        print(json.dumps(tab.leer(), ensure_ascii=False, indent=2))
         return 0
 
     if args.command == "export-web":

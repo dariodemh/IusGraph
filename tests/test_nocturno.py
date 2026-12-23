@@ -1,0 +1,102 @@
+"""Extractor nocturno: solo avisa de cambios reales y conserva la versión anterior."""
+
+import sqlite3
+
+import pytest
+
+from iusgraph import nocturno
+from iusgraph.compiler import compile_vault
+from iusgraph.conectores.base import ArticuloFuente, NormaFuente
+from iusgraph.ingesta_externa import asegurar_materias, escribir_norma
+from iusgraph.nocturno import ejecutar, mismo_texto, origen_de
+from iusgraph.publicar import sincronizar_nucleo
+from iusgraph.validator import validate_vault
+
+URL = "http://www.secretariasenado.gov.co/senado/basedoc/ley_9999_2011.html"
+TEXTOS = {str(i): f"El consumidor número {i} tiene derecho a recibir información clara. PARÁGRAFO. Se exceptúan los casos de fuerza mayor." for i in range(1, 9)}
+
+
+def _norma(textos, notas=(), desde=None, **kw):
+    return NormaFuente(jurisdiccion="co", titulo="Ley 9999 de 2011", norma_id="co/ley/9999-2011", tipo="ley", numero="9999", version_a="2026-12-15", fuente="Senado", fuente_oficial=URL,
+                       vigente_desde="2011-10-12", fecha_publicacion="2011-10-12", articulos=[ArticuloFuente(numero=k, titulo="Objeto", texto=v, notas=list(notas), vigente_desde=desde) for k, v in textos.items()], **kw)
+
+
+@pytest.fixture()
+def mundo(tmp_path, monkeypatch):
+    completo, nucleo = tmp_path / "completo", tmp_path / "nucleo"
+    for v in (completo, nucleo):
+        (v / "normas").mkdir(parents=True)
+        asegurar_materias(v, ["materia/general"])
+    escribir_norma(completo, _norma(TEXTOS, desde="2011-10-12"), materias=["materia/general"])
+    compile_vault(completo, tmp_path / "dist")
+    fuente = {"norma": _norma(TEXTOS)}
+
+    class Falso:
+        oficial = True
+
+        def obtener(self, **o):
+            assert o == {"nombre": "ley_9999_2011"}
+            if isinstance(fuente["norma"], Exception):
+                raise fuente["norma"]
+            yield fuente["norma"]
+
+    monkeypatch.setattr(nocturno, "conector", lambda n: Falso())
+    return completo, nucleo, tmp_path / "dist" / "iusgraph.db", fuente
+
+
+def test_sin_cambios_no_escribe_nada(mundo):
+    _, nucleo, db, fuente = mundo
+    fuente["norma"] = _norma({k: v.replace(" ", "\n", 1) + ("\n\nDISPOSICIONES FINALES." if k == "3" else "") for k, v in TEXTOS.items()})
+    inf = ejecutar(db, nucleo, pausa=0)
+    assert inf.revisadas == ["co/ley/9999-2011"] and not inf.hay_que_enviar and not inf.avisos
+    assert not list((nucleo / "normas").rglob("*.md"))
+
+
+def test_un_cambio_guarda_la_version_anterior_y_llega_al_corpus(mundo, tmp_path):
+    completo, nucleo, db, fuente = mundo
+    nuevo = {**TEXTOS, "4": TEXTOS["4"].replace(" PARÁGRAFO. Se exceptúan los casos de fuerza mayor.", "")}
+    fuente["norma"] = _norma(nuevo, notas=["Artículo modificado por la Ley 2500, publicada el 3 de marzo de 2026."])
+    inf = ejecutar(db, nucleo, pausa=0)
+    assert [c["articulo_id"] for c in inf.cambios] == ["co/ley/9999-2011/art/4"]
+    assert not ejecutar(db, nucleo, pausa=0).cambios  # mientras no se publique, no lo repite
+    sincronizar_nucleo(nucleo, completo)
+    assert validate_vault(completo) == []
+    compile_vault(completo, tmp_path / "dist2")
+    with sqlite3.connect(tmp_path / "dist2" / "iusgraph.db") as c:
+        filas = c.execute("SELECT vigente_desde, vigente_hasta, estado, contenido_md FROM articulos WHERE norma_id = 'co/ley/9999-2011' AND numero_articulo = '4' ORDER BY 1").fetchall()
+    assert [f[:3] for f in filas] == [("2011-10-12", "2026-03-02", "SUSTITUIDO"), ("2026-03-03", None, "VIGENTE")]
+    assert "PARÁGRAFO" in filas[0][3] and "PARÁGRAFO" not in filas[1][3]
+
+
+def test_si_cambia_la_pagina_entera_avisa_y_no_toca(mundo):
+    _, nucleo, db, fuente = mundo
+    fuente["norma"] = _norma({k: "Error 503" for k in TEXTOS})
+    inf = ejecutar(db, nucleo, pausa=0)
+    assert not inf.hay_que_enviar and "no se tocó nada" in inf.avisos[0]
+    fuente["norma"] = RuntimeError("caída")
+    inf = ejecutar(db, nucleo, pausa=0)
+    assert not inf.revisadas and "caída" in inf.avisos[0]
+
+
+def test_que_cuenta_como_el_mismo_texto():
+    g = "Artículo 5.- Definiciones\n\nPara los efectos de esta ley, el productor responde.\n\nTÍTULO SEGUNDO"
+    assert mismo_texto(g, "Para los efectos de esta ley, el productor responde.")
+    assert not mismo_texto(g, "Para los efectos de esta ley, el productor no responde.")
+    assert not mismo_texto("Artículo 5\n\nResponde el productor. No responde el vendedor.", "Responde el productor.")
+    assert not mismo_texto("Artículo 5\n\nSalvo dolo, responde el productor.", "responde el productor.")
+
+
+def test_origen_solo_de_fuentes_que_se_leen_desde_un_servidor():
+    assert origen_de({"fuente_oficial": URL}) == ("senado_co", {"nombre": "ley_9999_2011"})
+    assert origen_de({"fuente_oficial": "https://www.leychile.cl/Navegar?idNorma=83135&idVersion=2025-12-17"}) == ("bcn_cl", {"id_norma": "83135"})
+    assert origen_de({"fuente_oficial": "https://spij.minjus.gob.pe/x"}) is None
+
+
+def test_una_materia_mal_escrita_no_pisa_otra_ficha(tmp_path):
+    (tmp_path / "materias").mkdir()
+    ficha = tmp_path / "materias" / "proteccion-datos.md"
+    ficha.write_text("---\nentity_type: materia\nid: materia/datos\nnombre: Datos\n---\n# Datos\n", encoding="utf-8")
+    antes = ficha.read_text(encoding="utf-8")
+    with pytest.raises(ValueError, match="materia/datos"):
+        asegurar_materias(tmp_path, ["materia/proteccion-datos"])
+    assert ficha.read_text(encoding="utf-8") == antes
