@@ -366,7 +366,7 @@ def sugerencia_spij(norma_id: str, id_spij: str | None = None) -> dict[str, Any]
             return {"servidor": "IusGraph MCP", "tool": "buscar_norma_externa",
                     "args": {"pais": "cl", "tipo": tipo_cl, "numero": num_cl},
                     "luego": "obtener_norma_externa(pais='cl', id_norma=<id_norma>)",
-                    "nota": "BCN LeyChile; requiere la API-KEY personal del usuario (Ajustes de la app, o parámetro bcn_api_key). Sin ella, pide el texto oficial al usuario y envíalo con articulo_preparar."}
+                    "nota": "BCN LeyChile; requiere la API-KEY personal del usuario (en la app, «Conectar mi IA»; o parámetro bcn_api_key). Sin ella, pide el texto oficial al usuario y envíalo con articulo_preparar."}
         from .fuentes_vivo import paises_en_vivo
 
         if pais in paises_en_vivo():  # otro país cuya ficha declara una fuente oficial en línea

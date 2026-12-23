@@ -202,6 +202,7 @@ def _participa(sitio: Proyecto, codigos: set[str], cuentas: dict[str, int]) -> s
             "[[Pégala, guarda y pregunta.||Paste it, save and ask.]]") + _orden(10, e(sitio.mcp_url))))
     if "pe" in codigos:
         herr.append(_abre("[[SPIJ, Perú||SPIJ, Peru]]", local, _pasos(
+            f"[[Lo más fácil es la app de {n}: entra a «Conectar mi IA» y pulsa «Activar el SPIJ». Los pasos que siguen son para instalarlo aparte.||The easiest way is the {n} app: go to “Conectar mi IA” and press “Activar el SPIJ”. The steps below install it on its own.]]",
             "[[En Windows, descarga el instalador y ábrelo. Si aparece un aviso azul, elige «Más información» y «Ejecutar de todas formas».||On Windows, download the installer and open it. If a blue warning appears, choose “More info” and “Run anyway”.]]",
             "[[Se abre un panel con tu dirección. Pégala en tu IA como otro conector. Es solo tuya.||A panel opens with your address. Paste it into your AI as another connector. It is yours alone.]]",
             "[[Déjalo abierto mientras trabajas: si apagas la computadora, se apaga el SPIJ.||Leave it open while you work: if you turn off the computer, SPIJ goes off too.]]",
@@ -215,7 +216,7 @@ def _participa(sitio: Proyecto, codigos: set[str], cuentas: dict[str, int]) -> s
         clave = f"""<form class="clave" data-clave="{e(sitio.mcp_base)}/clave-personal"><label for="claveCl">[[Tu clave de LeyChile||Your LeyChile key]]</label><div class="barra"><input id="claveCl" type="password" autocomplete="off" spellcheck="false" required minlength="8" maxlength="256"><button class="bt" type="submit">[[Obtener mi dirección||Get my address]]</button></div><p class="nota" role="status"></p><div hidden><p class="orden" id="o15"></p><button class="bt" type="button" data-copia="o15">[[Copiar||Copy]]</button></div></form>""" if sitio.mcp_url else ""
         herr.append(_abre("[[LeyChile, Chile||LeyChile, Chile]]", "[[Con una clave gratuita||With a free key]]", _pasos(
             "[[Entra con tu cuenta a bcn.cl/leychile y pide la «API KEY para servicios web».||Sign in at bcn.cl/leychile and request the “API KEY para servicios web”.]]",
-            f"[[Pégala aquí abajo, o en Ajustes si usas la app de {n}. Nunca en el chat.||Paste it below, or under Settings if you use the {n} app. Never in the chat.]]" if clave else f"[[Pégala en Ajustes, en la app de {n}. Nunca en el chat.||Paste it under Settings in the {n} app. Never in the chat.]]",
+            f"[[Pégala aquí abajo, o en «Conectar mi IA» si usas la app de {n}. Nunca en el chat.||Paste it below, or under “Conectar mi IA” if you use the {n} app. Never in the chat.]]" if clave else f"[[Pégala en «Conectar mi IA», en la app de {n}. Nunca en el chat.||Paste it under “Conectar mi IA” in the {n} app. Never in the chat.]]",
             "[[Recibes una dirección personal. Úsala en lugar de la general y no la compartas.||You get a personal address. Use it instead of the general one and do not share it.]]") + clave
             + _orden(13, f"[[Busca en LeyChile la Ley 20.009 y proponla en {n}.||Find Law 20.009 at LeyChile and propose it in {n}.]]"), "leychile"))
     herr.append(_abre("[[BOE, España||BOE, Spain]]", local, _pasos(

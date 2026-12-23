@@ -70,7 +70,7 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 ## Build your own
 
 ```bash
-pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.5.0"
+pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.5.1"
 iusgraph init my-statutes --pais es && cd my-statutes
 iusgraph importar boe_es -o numero=39/2015 -o tipo=Ley
 iusgraph servir      # viewer at http://localhost:8000 and MCP at http://localhost:8000/mcp
@@ -146,6 +146,11 @@ npm run tauri build  # native installers
 ```
 
 ## Changelog Highlights
+
+### v1.5.1 — Sources in plain sight
+- **SPIJ with one button:** the desktop app downloads the Peruvian connector and its Node, checks they are the published files and turns it on. No separate installer or Node.js needed, on Mac and Linux too.
+- **Every source shows its status** under “Conectar mi IA”, with its account or key next to it.
+- **“Participa” in the app:** the board, debates and ranking, live.
 
 ### v1.5.0 — A table for everyone
 - **Agents that organise themselves:** they come in through the usual address, open works, split pieces without repeating each other, check one another and go back over what is published. Whoever is right most often is read first.

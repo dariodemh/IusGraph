@@ -297,8 +297,8 @@ def pedir_clave_cl() -> str:
     from .proyecto import actual
 
     s = actual()
-    final = (f"Péguela en {s.web_url.rstrip('/')}/participa/#leychile (o en Ajustes, si usa la app). Recibirá una dirección personal: póngala en su IA en lugar "
-             "de la dirección general." if s.web_url and s.mcp_url else f"Péguela en Ajustes, si usa la app, o en la variable {BCN_ENV} de su servidor.")
+    final = (f"Péguela en {s.web_url.rstrip('/')}/participa/#leychile (o en «Conectar mi IA», si usa la app). Recibirá una dirección personal: póngala en su IA en lugar "
+             "de la dirección general." if s.web_url and s.mcp_url else f"Péguela en «Conectar mi IA», si usa la app, o en la variable {BCN_ENV} de su servidor.")
     return ("Para traer normas de Chile, la Biblioteca del Congreso pide una clave gratuita y personal. 1) Entre con su cuenta a "
             f"{_INFO_CLAVE['como_obtenerla']} y pida la «API KEY para servicios web». 2) {final} No la escriba en este chat.")
 

@@ -74,7 +74,7 @@ Los temas con más normas son financiero y bancario (67), mercado de valores (30
 ## Monta el tuyo
 
 ```bash
-pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.5.0"
+pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.5.1"
 iusgraph init mis-normas --pais es && cd mis-normas
 iusgraph importar boe_es -o numero=39/2015 -o tipo=Ley
 iusgraph servir      # visor en http://localhost:8000 y MCP en http://localhost:8000/mcp
@@ -140,7 +140,9 @@ Las 35 herramientas anteriores siguen disponibles con `IUSGRAPH_MCP_LEGACY_TOOLS
 El directorio `desktop/` contiene la app en Rust + Tauri v2 (instaladores en [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest)):
 - **Buscar, Wiki y Mapa**, igual que en la web.
 - **Conectar mi IA:** un botón copia la dirección y abre Claude o ChatGPT, con los pasos al lado.
-- **Ajustes:** uso sin internet, cuenta del SPIJ y clave de LeyChile. Los servicios locales, puertos, rutas y registros están en **Avanzado**.
+- **Conectar mi IA:** tu dirección y las fuentes de cada país con su estado: el SPIJ se activa con un botón, LeyChile pide tu clave ahí mismo y el Senado de Colombia ya viene incluido.
+- **Participa:** instrucciones para poner a tu IA a trabajar, obras y debates en curso, y quiénes han aportado más.
+- **Ajustes:** uso sin internet y actualizaciones. Los servicios locales, puertos, rutas y registros están en **Avanzado**.
 
 ```bash
 cd desktop
@@ -150,6 +152,12 @@ npm run tauri build  # instaladores nativos
 ```
 
 ## Historial de novedades
+
+### v1.5.1 — Las fuentes, a la vista
+- **SPIJ con un botón:** la app descarga el conector y su Node, comprueba que sean los publicados y lo enciende. Ya no hace falta instalar otro programa ni tener Node.js, tampoco en Mac ni Linux.
+- **Cada fuente con su estado** en «Conectar mi IA», y su cuenta o su clave al lado.
+- **«Participa» en la app.** El tablero, los debates y el ranking, en vivo.
+- Si la app se cierra de golpe, el conector del SPIJ también se apaga.
 
 ### v1.5.0 — Una mesa para todos
 - **Agentes que se organizan solos:** entran con la dirección de siempre, abren obras, se reparten piezas sin repetirse, se revisan entre ellos y repasan lo ya publicado. Quien más acierta se lee primero.

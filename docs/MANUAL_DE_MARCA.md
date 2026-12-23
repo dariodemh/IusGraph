@@ -138,7 +138,7 @@ El isotipo representa cuatro losas horizontales escalonadas que aluden a la prod
 
 ### 6.3 Coherencia en IusGraph Desktop
 - Desktop adopta los **mismos tokens de Concreto visto** (`--slab`, `--bg`, `--panel`, `--ink`, `Archivo`, bordes rectos), eliminando la sensación de dos aplicaciones distintas entre el marco Desktop y el visor embebido.
-- La barra tiene **Buscar, Wiki, Mapa**, y a la derecha **Conectar mi IA** y **Ajustes**. El visor embebido (`?app=1`) oculta su propia cabecera para no repetirla.
+- La barra tiene **Buscar, Wiki, Mapa**, y a la derecha **Participa**, **Conectar mi IA** y **Ajustes**. Las cuentas y claves de cada fuente van junto a esa fuente, no en Ajustes. El visor embebido (`?app=1`) oculta su propia cabecera para no repetirla.
 - Servicios, puertos, rutas y registros viven en **Ajustes → Avanzado**. Un servicio solo aparece en la barra cuando falla.
 
 ---
