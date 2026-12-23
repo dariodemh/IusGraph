@@ -410,7 +410,7 @@ def _as_list(v: Any) -> Any:
     return v
 
 
-def poblar_db(db_path: Path, tablas: dict[str, list[dict[str, Any]]]) -> dict[str, int]:
+def poblar_db(db_path: Path, tablas: dict[str, list[dict[str, Any]]], temas: list[dict[str, Any]] | None = None) -> dict[str, int]:
     db_path.parent.mkdir(parents=True, exist_ok=True)
     if db_path.exists():
         db_path.unlink()
@@ -513,6 +513,7 @@ def poblar_db(db_path: Path, tablas: dict[str, list[dict[str, Any]]]) -> dict[st
     fichas = [j.ficha for j in jurisdicciones.todas() if j.codigo in usados]
     cur.execute("INSERT INTO meta VALUES (?, ?)", ("jurisdicciones_json", json.dumps(fichas, ensure_ascii=False)))
     cur.execute("INSERT INTO meta VALUES (?, ?)", ("proyecto_json", json.dumps(proyecto.actual().publico(), ensure_ascii=False)))
+    cur.execute("INSERT INTO meta VALUES (?, ?)", ("temas_json", json.dumps(temas or [], ensure_ascii=False)))
     conn.commit()
     conn.close()
     return counts
@@ -527,7 +528,7 @@ def compile_vault(vault_dir: Path, dist_dir: Path) -> dict[str, int]:
     # Las fichas de país también van con el dataset, para poder reconstruir la base desde los Parquet.
     (dataset_dir / "paises.json").write_text(
         json.dumps([j.ficha for j in jurisdicciones.todas()], ensure_ascii=False, indent=1), encoding="utf-8")
-    return poblar_db(dist_dir / "iusgraph.db", tablas)
+    return poblar_db(dist_dir / "iusgraph.db", tablas, proyecto.temas(vault_dir))
 
 
 def compile_parquet_to_sqlite(parquet_dir: Path, db_path: Path) -> dict[str, int]:

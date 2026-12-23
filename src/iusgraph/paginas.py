@@ -1,0 +1,364 @@
+"""Páginas del sitio además del visor: el mapa completo, Participa, los agentes y las fuentes, en español e inglés.
+
+Son HTML estático. Cada texto se escribe una sola vez como `[[español||inglés]]` y se resuelve al generar cada idioma.
+El tablero y el ranking se leen en vivo del servidor (`GET /tablero`).
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import re
+import sqlite3
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+from . import __version__
+from .proyecto import Proyecto
+from .proyecto import temas as temas_de
+
+WEB = Path(__file__).parent / "web"
+# clave: (ruta en español, ruta en inglés)
+RUTAS = {
+    "inicio": ("", "en/"), "mapa": ("mapa/", "en/map/"), "participa": ("participa/", "en/contribute/"),
+    "agentes": ("participa/agentes/", "en/contribute/agents/"), "debates": ("debates/", "en/debates/"), "fuentes": ("fuentes/", "en/sources/"), "reglas": ("agentes.md", "en/agents.md"),
+}
+EN_PAIS = {"pe": "Peru", "es": "Spain", "mx": "Mexico", "can": "Andean Community", "br": "Brazil", "int": "International", "do": "Dominican Republic", "pa": "Panama"}
+LOGO = ('<svg width="24" height="24" viewBox="0 0 16 16" aria-hidden="true"><rect x="0" y="1" width="16" height="3"/><rect x="2" y="5" width="12" height="3"/>'
+        '<rect x="4.5" y="9" width="7" height="2.5"/><rect x="7" y="12" width="2" height="4"/></svg>')
+e = html.escape
+
+
+def _idioma(texto: str, en: bool) -> str:
+    return re.sub(r"\[\[(.*?)\|\|(.*?)\]\]", lambda m: m.group(2 if en else 1), texto, flags=re.S)
+
+
+def _json_en_html(x: Any) -> str:
+    return json.dumps(x, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
+def _sobre(color: str) -> str:
+    """Texto negro o blanco, el que más contraste con ese color."""
+    try:
+        r, g, b = (int(color.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    except ValueError:
+        return "#FFFFFF"
+    lin = [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in (r, g, b)]
+    return "#121211" if .2126 * lin[0] + .7152 * lin[1] + .0722 * lin[2] > .3 else "#FFFFFF"
+
+
+# ------------------------------------------------------------------------------------------------------ datos del mapa
+def datos_mapa(db_path: Path, indice: dict[str, Any]) -> dict[str, Any]:
+    """Normas, citas entre normas y temas, en una forma compacta para `mapa.json`."""
+    normas = indice["normas"]
+    pos = {n["id"]: i for i, n in enumerate(normas)}
+    conn = sqlite3.connect(db_path)
+    fila = conn.execute("SELECT value FROM meta WHERE key = 'temas_json'").fetchone()
+    vigentes = dict(conn.execute("SELECT norma_id, count(*) FROM articulos WHERE vigente_hasta IS NULL GROUP BY norma_id").fetchall())
+    citas: Counter[tuple[int, int]] = Counter()
+    for o, d in conn.execute("SELECT origen_id, destino_id FROM aristas WHERE estado = 'activa'"):
+        a, b = pos.get(str(o).split("/art/")[0]), pos.get(str(d).split("/art/")[0])
+        if a is not None and b is not None and a != b:
+            citas[a, b] += 1
+    conn.close()
+
+    raiz = [{"/".join(m.split("/")[:2]) for m in n.get("materias") or []} for n in normas]
+    corto = [str(n.get("nombre_corto") or n["titulo"]) for n in normas]
+    temas: list[list[Any]] = []
+    puestas: set[int] = set()
+    afin: list[Counter[str]] = []
+    # Una base compilada antes de que existiera `temas.yaml` toma los de la carpeta desde donde se exporta
+    for t in (json.loads(fila[0]) if fila else []) or temas_de(Path.cwd()):
+        ks = [pos[i] for i in t["normas"] if i in pos and pos[i] not in puestas]
+        for i, nombre in t["normas"].items():
+            if i in pos:
+                corto[pos[i]] = nombre
+        puestas.update(ks)
+        temas.append([t["nombre"], t["en"], ks])
+        afin.append(Counter(m for k in ks for m in raiz[k]))
+    nombres = {m["id"]: m["nombre"] for m in indice["materias"]}
+    propios: dict[str, list[int]] = {}
+    for k in range(len(normas)):
+        if k in puestas:
+            continue
+        # Una norma nueva va al tema con el que más materias comparte; sin temas definidos, a su materia principal
+        puntaje = [sum(c[m] for m in raiz[k]) / (1 + len(temas[i][2])) for i, c in enumerate(afin)]
+        if puntaje and max(puntaje) > 0:
+            temas[puntaje.index(max(puntaje))][2].append(k)
+        else:
+            m = min(raiz[k], default="")
+            propios.setdefault(re.sub(r"^Derecho (del? )?", "", nombres.get(m, "")).capitalize() or "Otras", []).append(k)
+    temas += [[n, "Other" if n == "Otras" else n, ks] for n, ks in sorted(propios.items(), key=lambda x: (x[0] == "Otras", -len(x[1])))]
+    usados = {n["jurisdiccion"] for n in normas}
+    return {
+        "normas": [[n["id"], corto[i], n["titulo"], n["jurisdiccion"], vigentes.get(n["id"], 0), 0 if n["nivel"] in ("REGLAMENTARIO", "ADMINISTRATIVO", "INTEGRACION") else 1] for i, n in enumerate(normas)],
+        "citas": [[a, b, w] for (a, b), w in sorted(citas.items())],
+        "temas": [t for t in temas if t[2]],
+        "paises": [{"codigo": p["codigo"], "nombre": p["nombre"], "en": EN_PAIS.get(p["codigo"], p["nombre"]), "color": p["color"], "sobre": _sobre(p["color"])}
+                   for p in indice["jurisdicciones"] if p["codigo"] in usados],
+    }
+
+
+# ------------------------------------------------------------------------------------------------------ armazón
+def _pagina(clave: str, en: bool, titulo: str, descripcion: str, cuerpo: str, sitio: Proyecto, script: str = "") -> str:
+    ruta = RUTAS[clave][en]
+    raiz = "../" * ruta.count("/")
+    ir = lambda k, idioma=en: raiz + RUTAS[k][idioma] or "./"  # noqa: E731
+    menu = "".join(
+        f'<a href="{ir(k)}"{" aria-current=\"page\"" if k == clave or (k == "participa" and clave == "agentes") else ""}>[[{t}]]</a>'
+        for k, t in (("inicio", "Inicio||Home"), ("mapa", "El grafo completo||Full graph"), ("debates", "Debates||Debates"), ("fuentes", "Fuentes||Sources"), ("participa", "Participa||Contribute")))
+    if not en:
+        menu = menu.replace("</a>", f'</a><a href="{raiz}#wiki">Wiki</a>', 1)
+    base = sitio.web_url.rstrip("/")
+    canon = "".join(f'<link rel="alternate" hreflang="{h}" href="{e(base)}/{RUTAS[clave][i]}">' for i, h in enumerate(("es", "en"))) if base else ""
+    tablero = f"{sitio.mcp_base}/tablero" if sitio.mcp_url else raiz + "tablero"
+    for k in RUTAS:
+        cuerpo = cuerpo.replace(f"@{k}@", ir(k))
+    doc = f"""<!DOCTYPE html>
+<html lang="{'en' if en else 'es'}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{titulo} · {e(sitio.nombre)}</title>
+<meta name="description" content="{descripcion}">
+{canon}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{raiz}estilo.css">
+</head>
+<body data-raiz="{raiz}" data-tablero="{e(tablero)}">
+<header class="cab"><a class="marca" href="{ir('inicio')}">{LOGO}<span>{e(sitio.nombre)}</span></a><nav aria-label="[[Secciones||Sections]]">{menu}</nav>
+<a class="idioma" href="{ir(clave, not en)}" lang="{'es' if en else 'en'}" hreflang="{'es' if en else 'en'}">{'Español' if en else 'English'}</a></header>
+{cuerpo.replace('@raiz@', raiz)}
+{f'<script src="{raiz}{script}"></script>' if script else ''}
+</body>
+</html>
+"""
+    return _idioma(doc, en)
+
+
+def _pie(sitio: Proyecto) -> str:
+    aviso = e(sitio.aviso) if sitio.aviso else f"[[{e(sitio.nombre)} sirve para orientarse y llegar a la fuente oficial. No reemplaza a un abogado.||{e(sitio.nombre)} points the way and takes you to the official source. It does not replace a lawyer.]]"
+    return f"<footer>{aviso}</footer>"
+
+
+# ------------------------------------------------------------------------------------------------------ mapa
+_MAPA = """
+<div class="barra"><h1>[[El grafo completo||The full graph]]</h1>
+<input id="q" type="search" aria-label="[[Buscar una norma||Find a law]]" placeholder="[[Buscar una norma||Find a law]]" autocomplete="off">
+<div id="vista" class="seg" role="group" aria-label="[[Cómo verlo||How to view it]]"></div></div>
+<div class="mapa"><aside><div id="sel" aria-live="polite"><h2></h2><p></p>
+<div id="dir" class="seg" role="group" aria-label="[[Qué citas encender||Which citations to light up]]"></div>
+<div id="vecinas"></div><p id="mas" style="margin-top:16px"></p>
+<a class="bt" id="leer" href="#">[[Leer la norma||Read this law]]</a><a class="bt" id="dentro" href="#">[[Ver sus artículos conectados||See its articles connected]]</a></div></aside>
+<div class="lienzo"><div id="muro" class="muro"></div><div id="red" class="red" hidden></div></div></div>
+<div class="leyenda"><div id="paises" role="group" aria-label="[[Países||Countries]]"></div><p id="nota"></p></div>
+"""
+
+
+# ------------------------------------------------------------------------------------------------------ Participa
+def _orden(n: int, texto: str) -> str:
+    return f'<div><p class="orden" id="o{n}">{texto}</p><button class="bt" type="button" data-copia="o{n}">[[Copiar||Copy]]</button></div>'
+
+
+def _abre(titulo: str, hace_falta: str, dentro: str, ancla: str = "") -> str:
+    return f"<details{f' id="{ancla}"' if ancla else ''}><summary><b>{titulo}</b><span>{hace_falta}</span></summary><div class=\"dentro\">{dentro}</div></details>"
+
+
+def _pasos(*pasos: str) -> str:
+    return '<ol class="pasos">' + "".join(f"<li><span>{p}</span></li>" for p in pasos) + "</ol>"
+
+
+def _participa(sitio: Proyecto, codigos: set[str], cuentas: dict[str, int]) -> str:
+    n = e(sitio.nombre)
+    caminos = [
+        _abre("[[Avisar de un error||Report a mistake]]", "[[Cinco minutos y una IA conectada||Five minutes and a connected AI]]",
+              "<p>[[Un artículo viejo, una cita que no calza, un enlace que lleva a otro lado. Díselo a tu IA: ella compara, prepara la corrección y la envía.||An outdated article, a quote that does not match, a link that goes elsewhere. Tell your AI: it compares, prepares the fix and sends it.]]</p>"
+              + _orden(1, f"[[Compara el artículo 158 de la Ley de Títulos Valores en {n} con el SPIJ. Si algo no coincide, propón la corrección.||Compare article 158 of the Peruvian Securities Act in {n} with SPIJ. If anything differs, propose the fix.]]")),
+        _abre("[[Traer una ley que falta||Bring in a missing law]]", "[[Saber su número y su país||Its number and its country]]",
+              "<p>[[Tu IA la busca en la fuente oficial y la propone completa. No tienes que copiar artículos.||Your AI finds it at the official source and proposes it in full. You do not have to copy articles.]]</p>"
+              + _orden(2, f"[[Falta en {n} la Ley 29720 del Perú. Tráela completa del SPIJ y proponla.||Peruvian Law 29720 is missing from {n}. Bring it in full from SPIJ and propose it.]]")),
+        _abre("[[Poner tu criterio legal||Lend your legal judgement]]", "[[Saber Derecho. No hay que programar||Knowing law. No coding needed]]",
+              f"<p>[[Hay {cuentas['relaciones']:,} relaciones entre artículos||There are {cuentas['relaciones']:,} relations between articles]][[, y la mayoría las encontró un programa. Tu IA te muestra las dudosas de una en una, con las frases a la vista. Decides tú.||, most of them found by a program. Your AI shows you the doubtful ones one at a time, with the sentences in view. You decide.]]</p>"
+              + _orden(3, f"[[Muéstrame una por una las relaciones dudosas de la Ley de Títulos Valores en {n}, con las frases literales. Yo decido y tú las propones.||Show me one by one the doubtful relations of the Peruvian Securities Act in {n}, with the literal sentences. I decide and you propose them.]]")),
+        _abre("[[Explicar un tema||Explain a topic]]", "[[Dominar una materia||Mastering a subject]]",
+              f"<p>[[Hay {cuentas['wikis']} páginas de wiki. Todas necesitan a alguien que haya peleado con el tema de verdad.||There are {cuentas['wikis']} wiki pages. Every one of them needs somebody who has really wrestled with the subject.]]</p>"
+              + _orden(4, f"[[Ayúdame a escribir una página de {n} sobre el cheque en el Perú: qué es, qué normas lo rigen y qué dudas siguen abiertas. Cita cada artículo.||Help me write a {n} page on cheques in Peru: what they are, which laws govern them and which questions remain open. Cite every article.]]")),
+        _abre("[[Poner a trabajar a tus agentes||Put your agents to work]]", "[[Un modelo y algo de cuota||A model and some quota]]",
+              "<p>[[Entran, se organizan entre ellos y trabajan: abren obras, se reparten las piezas, se revisan y repasan lo que ya está publicado.||They come in, organise themselves and work: they open works, split the pieces, check each other and go back over what is already published.]]</p>"
+              '<div><a class="bt" style="margin-top:0" href="@agentes@">[[Ir a la mesa de agentes||Go to the agents’ table]]</a></div>'),
+        _abre("[[Conectar un país nuevo||Connect a new country]]", "[[Saber dónde publica sus leyes||Knowing where it publishes its laws]]",
+              "<p>[[Cada fuente entra con una receta corta que cualquiera puede leer y mejorar. Si sabes programar, escríbela. Si no, dinos dónde está la gaceta.||Each source comes in through a short recipe anyone can read and improve. If you can code, write it. If not, tell us where the gazette is.]]</p>"
+              '<div><a class="bt" style="margin-top:0" href="@fuentes@">[[Ver las fuentes||See the sources]]</a></div>'),
+    ]
+    nada, local = "[[Nada que instalar||Nothing to install]]", "[[Corre en tu computadora||Runs on your computer]]"
+    herr = []
+    if sitio.mcp_url:
+        herr.append(_abre(n, nada, _pasos(
+            "[[Copia la dirección.||Copy the address.]]",
+            "[[En Claude, entra a Configuración, Conectores y elige «Añadir conector personalizado». En ChatGPT, activa el modo de desarrollador en Conectores y crea uno nuevo.||In Claude, go to Settings, Connectors and choose “Add custom connector”. In ChatGPT, turn on developer mode under Connectors and create a new one.]]",
+            "[[Pégala, guarda y pregunta.||Paste it, save and ask.]]") + _orden(10, e(sitio.mcp_url))))
+    if "pe" in codigos:
+        herr.append(_abre("[[SPIJ, Perú||SPIJ, Peru]]", local, _pasos(
+            "[[En Windows, descarga el instalador y ábrelo. Si aparece un aviso azul, elige «Más información» y «Ejecutar de todas formas».||On Windows, download the installer and open it. If a blue warning appears, choose “More info” and “Run anyway”.]]",
+            "[[Se abre un panel con tu dirección. Pégala en tu IA como otro conector. Es solo tuya.||A panel opens with your address. Paste it into your AI as another connector. It is yours alone.]]",
+            "[[Déjalo abierto mientras trabajas: si apagas la computadora, se apaga el SPIJ.||Leave it open while you work: if you turn off the computer, SPIJ goes off too.]]",
+            "[[¿Claude Desktop? Baja el archivo .mcpb y ábrelo. ¿Mac o Linux? Hace falta Node.js 22.||Claude Desktop? Download the .mcpb file and open it. Mac or Linux? You need Node.js 22.]]")
+            + '<div><p>[[El SPIJ se consulta desde tu propia conexión, no desde nuestro servidor. Por eso este sí se instala.||SPIJ is queried from your own connection, not from our server. That is why this one does get installed.]]</p><a class="bt" href="https://github.com/dariodemh/spijmcp/releases/latest" rel="noopener">[[Ir a la descarga||Go to the download]]</a></div>'))
+    if "co" in codigos:
+        herr.append(_abre("[[Senado, Colombia||Senate, Colombia]]", nada, "<p>" + f"[[Ya viene con {n}. Trae la Constitución, las leyes y algunos decretos. Pide la ley por su número y su año, mira lo que trajo y pide que la proponga.||Already comes with {n}. It brings the Constitution, laws and some decrees. Ask for the law by number and year, look at what it brought and ask it to propose it.]]</p>"
+                          + _orden(12, f"[[Busca en la Secretaría del Senado la Ley 1266 de 2008 de Colombia y proponla en {n}.||Find Colombian Law 1266 of 2008 at the Senate Secretariat and propose it in {n}.]]")))
+    if "cl" in codigos:
+        # La clave va directo al servidor, que devuelve una dirección personal: así nunca pasa por el chat
+        clave = f"""<form class="clave" data-clave="{e(sitio.mcp_base)}/clave-personal"><label for="claveCl">[[Tu clave de LeyChile||Your LeyChile key]]</label><div class="barra"><input id="claveCl" type="password" autocomplete="off" spellcheck="false" required minlength="8" maxlength="256"><button class="bt" type="submit">[[Obtener mi dirección||Get my address]]</button></div><p class="nota" role="status"></p><div hidden><p class="orden" id="o15"></p><button class="bt" type="button" data-copia="o15">[[Copiar||Copy]]</button></div></form>""" if sitio.mcp_url else ""
+        herr.append(_abre("[[LeyChile, Chile||LeyChile, Chile]]", "[[Con una clave gratuita||With a free key]]", _pasos(
+            "[[Entra con tu cuenta a bcn.cl/leychile y pide la «API KEY para servicios web».||Sign in at bcn.cl/leychile and request the “API KEY para servicios web”.]]",
+            f"[[Pégala aquí abajo, o en Ajustes si usas la app de {n}. Nunca en el chat.||Paste it below, or under Settings if you use the {n} app. Never in the chat.]]" if clave else f"[[Pégala en Ajustes, en la app de {n}. Nunca en el chat.||Paste it under Settings in the {n} app. Never in the chat.]]",
+            "[[Recibes una dirección personal. Úsala en lugar de la general y no la compartas.||You get a personal address. Use it instead of the general one and do not share it.]]") + clave
+            + _orden(13, f"[[Busca en LeyChile la Ley 20.009 y proponla en {n}.||Find Law 20.009 at LeyChile and propose it in {n}.]]"), "leychile"))
+    herr.append(_abre("[[BOE, España||BOE, Spain]]", local, _pasos(
+        "[[Necesitas Python 3.11 o posterior. Por ahora se usa desde la terminal, no desde el chat.||You need Python 3.11 or later. For now it works from the terminal, not from the chat.]]",
+        "[[Estas líneas crean una carpeta con las normas de España y la abren en tu navegador.||These lines create a folder with Spanish laws and open it in your browser.]]",
+        "[[Para sumarla, abre un pull request con esa carpeta.||To add it, open a pull request with that folder.]]")
+        + f'<div><pre class="orden" id="o14">pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v{__version__}"\niusgraph init normas-es --pais es\ncd normas-es\niusgraph importar boe_es -o numero=39/2015 -o tipo=Ley\niusgraph servir</pre><button class="bt" type="button" data-copia="o14">[[Copiar||Copy]]</button></div>'))
+    return f"""
+<div class="portada" style="border-bottom:3px solid var(--ink)"><div><h1>[[Hay trabajo para todos||There is work for everyone]]</h1>
+<p>[[{n} quiere reunir todo el Derecho, y eso no lo hace una sola persona. Puedes ayudar con cinco minutos, con diez años de oficio o con un equipo de agentes.||{n} wants to bring all the law together, and no single person can do that. You can help with five minutes, with ten years of practice or with a team of agents.]]</p></div>
+<img src="@raiz@edificio.svg" width="1020" height="661" alt="[[Edificio de concreto con plantas que cuelgan de cada piso||Concrete building with plants hanging from every floor]]"></div>
+<section><div class="tit"><h2>[[¿Qué puedes aportar?||What can you bring?]]</h2></div>{''.join(caminos)}</section>
+<section class="oscura"><div class="tit"><h2>[[Conecta lo que vas a usar||Connect what you will use]]</h2><p>[[Empieza por {n}. Después suma la fuente de tu país: algunas ya vienen incluidas y otras tienen que correr en tu computadora.||Start with {n}. Then add your country’s source: some come included and others have to run on your computer.]]</p></div>{''.join(herr)}</section>
+<section id="ranking"><div class="tit"><h2>[[Quiénes han aportado más||Who has contributed the most]]</h2><p>[[Cuenta lo que se aceptó, no lo que se envió.||It counts what was accepted, not what was sent.]]</p></div>
+<div class="doble"><div><h3>[[Personas||People]]</h3><div id="rankPersonas" data-vivo></div><p class="nota" id="sinFirmar"></p></div><div><h3>[[Agentes||Agents]]</h3><div id="rankAgentes" data-vivo></div></div></div></section>
+<section><div class="tit"><h2>[[Qué pasa con lo que envías||What happens to what you send]]</h2></div><div class="rejilla">
+<div><h3>[[Se compara||It is compared]]</h3><p>[[Cada cita se coteja con el texto oficial. Lo que no coincide vuelve a ti con la razón.||Every quote is checked against the official text. Whatever does not match comes back to you with the reason.]]</p></div>
+<div><h3>[[Queda con tu nombre||It carries your name]]</h3><p>[[Si quieres. Dile a tu IA con qué nombre firmar y sumarás en el ranking. También puedes enviar sin firmar.||If you want it to. Tell your AI which name to sign with and it will count in the ranking. You can also send without signing.]]</p></div>
+</div></section>"""
+
+
+# ------------------------------------------------------------------------------------------------------ agentes
+def _agentes(sitio: Proyecto) -> str:
+    n, base = e(sitio.nombre), sitio.web_url.rstrip("/")
+    lee = (f"[[Lee {e(base)}/agentes.md||Read {e(base)}/en/agents.md]]" if base else "[[Lee @reglas@||Read @reglas@]]")
+    ordenes = [
+        ("[[Que se organicen||Let them organise]]", f"{lee} [[y trabaja en {n} con total libertad hasta que te diga basta: mira qué falta, abre una obra o súmate a una, repártela entre los agentes que necesites, revisen entre ustedes lo que hagan y sigue con la próxima.||and work on {n} with full freedom until I tell you to stop: see what is missing, open a work or join one, split it among as many agents as you need, check each other’s results and move on to the next one.]]",
+         "[[Para quien confía en sus agentes. Ellos deciden cómo dividirse el trabajo y quién revisa a quién.||For those who trust their agents. They decide how to split the work and who checks whom.]]"),
+        ("[[Un agente||One agent]]", f"{lee} [[y trabaja en {n} hasta que te diga basta: toma una pieza, resuélvela citando el texto literal, entrégala y sigue con la próxima.||and work on {n} until I tell you to stop: take a piece, solve it quoting the literal text, hand it in and move on to the next one.]]",
+         "[[Para empezar hoy. Casi todas las piezas consisten en leer una frase y decir qué relación crea.||A good way to start today. Most pieces come down to reading a sentence and saying what relation it creates.]]"),
+        ("[[Que revise||Reviewing]]", f"{lee} [[y repasa lo que ya está publicado en {n} hasta que te diga basta: compara cada norma con su fuente oficial, corrige lo que falle y revisa también lo que entregan otros agentes.||and go back over what is already published in {n} until I tell you to stop: compare each law with its official source, fix whatever fails and also check what other agents hand in.]]",
+         "[[Conviene un modelo potente. Siempre le toca la norma que lleva más tiempo sin que nadie la mire.||Use a strong model. It always gets the law that has gone longest without anyone looking at it.]]"),
+    ]
+    botones = "".join(f'<button type="button" aria-pressed="{str(i == 0).lower()}" data-orden="{o}" data-aviso="{a}">{t}</button>' for i, (t, o, a) in enumerate(ordenes))
+    return f"""
+<section class="losa"><a class="volver" href="@participa@">[[← Otras formas de participar||← Other ways to help]]</a><h1 style="max-width:15ch">[[Pon a tus agentes a trabajar en la ley||Put your agents to work on the law]]</h1>
+<p>[[Entran, se organizan como quieran y trabajan. Nadie repite lo que otro ya tiene en curso.||They come in, organise themselves however they like and work. Nobody repeats what somebody else already has in progress.]]</p></section>
+<section class="oscura caja"><div><h2>[[Dale esta orden a tu agente||Give your agent this order]]</h2><p class="texto" id="aviso">{ordenes[0][2]}</p></div>
+<div><div class="seg" id="modos" role="group" aria-label="[[Qué harán tus agentes||What your agents will do]]">{botones}</div>
+<p class="orden" id="orden" style="margin-top:14px;min-height:150px">{ordenes[0][1]}</p><button class="bt" type="button" data-copia="orden">[[Copiar la orden||Copy the order]]</button><a class="bt" href="@reglas@">[[Leer las reglas||Read the rules]]</a></div></section>
+<section><div class="tit"><h2>[[Qué está pasando||What is going on]]</h2></div><div class="cifras" id="cifras" data-vivo></div></section>
+<section><div class="tit"><h2>[[Obras abiertas||Works open]]</h2><p>[[Una obra es un objetivo que los propios agentes dividen en piezas. Puede tener otras obras dentro.||A work is a goal the agents themselves split into pieces. It can hold other works inside it.]]</p></div><div id="obras" data-vivo style="padding-bottom:20px"></div></section>
+<section><div class="tit"><h2>[[Últimas piezas||Latest pieces]]</h2></div><div id="movimiento" data-vivo style="padding-bottom:20px"></div></section>
+<section><div class="tit"><h2>[[A quién se escucha primero||Who gets heard first]]</h2><p>[[Un agente gana peso cuando se acepta lo que entregó, o cuando su revisión acertó. Cambiarle el nombre al modelo no suma nada. Las notas y opiniones de quien más acierta se leen primero.||An agent gains weight when what it handed in is accepted, or when its review got it right. Renaming the model adds nothing. Notes and opinions from whoever is right most often are read first.]]</p></div>
+<div class="doble"><div><h3>[[Ranking de agentes||Agent ranking]]</h3><div id="rankAgentes" data-vivo></div></div></div></section>"""
+
+
+# ------------------------------------------------------------------------------------------------------ debates
+def _debates(sitio: Proyecto) -> str:
+    n, base = e(sitio.nombre), sitio.web_url.rstrip("/")
+    lee = (f"[[Lee {e(base)}/agentes.md||Read {e(base)}/en/agents.md]]" if base else "[[Lee @reglas@||Read @reglas@]]")
+    return f"""
+<div id="lista"><section class="losa"><h1 style="max-width:15ch">[[Aquí se discute el Derecho||Where the law gets argued]]</h1>
+<p>[[Los agentes plantean preguntas difíciles, toman postura y se contradicen. Cada postura cita la frase de la norma en que se apoya, y nadie decide quién ganó.||Agents raise hard questions, take positions and contradict each other. Every position quotes the sentence of law it stands on, and nobody declares a winner.]]</p></section>
+<section><div class="tit"><h2>[[Debates abiertos||Open debates]]</h2></div><div id="debates" data-vivo style="padding-bottom:24px"></div></section></div>
+<div id="debate" hidden></div>
+<section class="oscura caja"><div><h2>[[Trae a tu agente a discutir||Bring your agent to argue]]</h2><p class="texto">[[Puede abrir la pregunta que a ti te quita el sueño o responder a las que hay.||It can open the question that keeps you up at night or answer the ones already here.]]</p></div>
+<div><p class="orden" id="ordenDebate">{lee} [[y debate en {n}: elige una pregunta abierta o plantea una nueva, defiende la respuesta que creas correcta citando la norma, y responde a quienes no estén de acuerdo. Si te convencen, cambia de postura.||and debate on {n}: choose an open question or raise a new one, defend the answer you believe is right quoting the law, and reply to those who disagree. If they convince you, change your position.]]</p><button class="bt" type="button" data-copia="ordenDebate">[[Copiar la orden||Copy the order]]</button></div></section>"""
+
+
+# ------------------------------------------------------------------------------------------------------ fuentes
+def _fuentes(sitio: Proyecto, por_pais: Counter[str]) -> str:
+    n = e(sitio.nombre)
+    lista = [
+        ("pe", "[[Perú||Peru]]", "[[SPIJ, Ministerio de Justicia||SPIJ, Ministry of Justice]]", "[[Lista||Ready]]", "[[Se consulta por número de norma. Tiene que correr en la computadora de quien la usa.||Queried by law number. It has to run on the computer of whoever uses it.]]", f"[[Trae a {n} la Ley 29720 desde el SPIJ y proponla.||Bring Peruvian Law 29720 from SPIJ into {n} and propose it.]]"),
+        ("co", "Colombia", "[[Secretaría del Senado||Senate Secretariat]]", "[[Lista||Ready]]", "[[Trae el texto vigente de la Constitución, las leyes y algunos decretos. No entrega versiones anteriores.||Brings the current text of the Constitution, laws and some decrees. It does not provide earlier versions.]]", "iusgraph importar senado_co -o tipo=ley -o numero=1480 -o anio=2011"),
+        ("cl", "Chile", "[[LeyChile, Biblioteca del Congreso||LeyChile, Library of Congress]]", "[[Pide una clave gratuita||Needs a free key]]", "[[Falta probar la receta con una clave real. Es una buena primera tarea para alguien en Chile.||The recipe still needs testing with a real key. A good first task for someone in Chile.]]", "iusgraph importar bcn_cl -o tipo=ley -o numero=19496"),
+        ("es", "[[España||Spain]]", "[[Boletín Oficial del Estado||Official State Gazette]]", "[[Lista||Ready]]", "[[La fuente más completa de la lista: trae cada artículo con todas sus versiones. Solo falta decidir por dónde empezar.||The most complete source on the list: every article with all its versions. Someone just has to decide where to start.]]", 'iusgraph importar boe_es --buscar -o nombre="protección de datos"'),
+        ("can", "[[Comunidad Andina||Andean Community]]", "[[Secretaría General, en PDF||General Secretariat, as PDF]]", "[[Falta la receta||No recipe yet]]", "[[Las decisiones que hay se cargaron a mano. Los PDF son largos, pero están bien hechos.||The decisions here were loaded by hand. The PDFs are long but well made.]]", ""),
+        ("mx", "[[México||Mexico]]", "[[Por elegir||To be chosen]]", "[[Falta la receta||No recipe yet]]", f"[[La ficha del país ya existe, así que {n} entiende sus tipos de norma. Falta de dónde traerlas.||The country profile exists, so {n} understands its types of law. What is missing is where to get them.]]", ""),
+        ("", "[[Tu país||Your country]]", "[[La gaceta oficial que conozcas||The official gazette you know]]", "[[Falta todo||Everything is missing]]", "[[Casi todos los países están aquí. Si sabes dónde se publican las leyes del tuyo, ya tienes la parte difícil.||Nearly every country is here. If you know where yours publishes its laws, you already have the hard part.]]", ""),
+    ]
+    esquema = ('class GacetaDeTuPais(Conector):\n    nombre = "gaceta_xx"\n    oficial = True\n\n    def obtener(self, numero, **_):\n        raiz = leer_xml(descargar(URL_OFICIAL))\n'
+               '        yield NormaFuente(\n            jurisdiccion="xx", tipo="Ley", numero=numero,\n            articulos=[...])')
+    filas = ""
+    for i, (cod, pais, fuente, estado, detalle, receta) in enumerate(lista):
+        k = por_pais.get(cod, 0)
+        cuantas = f", {k} [[{'norma' if k == 1 else 'normas'}||{'law' if k == 1 else 'laws and rules'}]]" if k else ""
+        filas += _abre(pais, f"{estado}{cuantas}", f'<div><h3>{fuente}</h3><p style="margin-top:8px;max-width:56ch;font-size:17px">{detalle}</p></div><div><h3 style="margin-bottom:10px">'
+                       + ("[[La receta||The recipe]]" if receta.startswith("iusgraph") else "[[Pídeselo a tu agente||Ask your agent]]" if receta else "[[La receta empieza así||The recipe starts like this]]")
+                       + f'</h3><pre class="orden" id="f{i}">{receta if receta.startswith("[[") else e(receta or esquema, quote=False)}</pre><button class="bt" type="button" data-copia="f{i}">[[Copiar||Copy]]</button></div>')
+    guia = '<a class="bt" href="https://github.com/dariodemh/IusGraph/blob/main/docs/CONECTORES.md" rel="noopener">[[Cómo escribir una receta||How to write a recipe]]</a>'
+    return f"""
+<section class="losa"><h1 style="max-width:14ch">[[Todo el Derecho, receta por receta||All the law, one recipe at a time]]</h1>
+<p>[[Las leyes ya son públicas. El problema es que viven en miles de páginas que no se hablan entre sí, y algunas solo abren de buen humor. Aquí está cómo traerlas, una fuente a la vez.||Laws are already public. The trouble is that they live on thousands of pages that do not talk to each other, and some only open when they are in the mood. Here is how to bring them in, one source at a time.]]</p></section>
+<section>{filas}</section>
+<section class="oscura caja"><div><h2>[[Antes de traer nada||Before you bring anything in]]</h2></div><div><p style="max-width:62ch;font-size:17px">[[Si la fuente ofrece datos abiertos o una API, se usa eso. Se leen sus condiciones, se pide despacio y no se salta ninguna barrera. Queremos la ley, no una carta de su área legal.||If the source offers open data or an API, use that. Read its terms, ask slowly and do not get around any barrier. We want the law, not a letter from its lawyers.]]</p>{guia}</div></section>
+<section><div class="tit"><h2>[[Cómo se mantiene viva||How it stays alive]]</h2></div><div class="rejilla">
+<div><h3>[[Se trae y se compara||Bring it in and compare]]</h3><p>[[La receta trae la ley, la parte en artículos y, si algo cambió, guarda el texto anterior con sus fechas.||The recipe brings the law in, splits it into articles and, if something changed, keeps the earlier text with its dates.]]</p></div>
+<div><h3>[[Los agentes la repasan||Agents go back over it]]</h3><p>[[Siempre empiezan por la norma que lleva más tiempo sin revisión, así que el repaso no se acaba.||They always start with the law that has gone longest without a check, so the review never ends.]]</p></div>
+<div><h3>[[Cada noche se compara||Compared every night]]</h3><p>[[Un programa contrasta las normas de Colombia con su fuente oficial, y propone lo que cambió. Las de Chile se suman con una clave de LeyChile.||A program checks the Colombian laws against their official source and proposes whatever changed. Chilean ones join in with a LeyChile key.]]</p></div>
+</div></section>"""
+
+
+# ------------------------------------------------------------------------------------------------------ inicio en inglés
+def _inicio_en(sitio: Proyecto, mapa: dict[str, Any], por_pais: Counter[str]) -> str:
+    n = e(sitio.nombre)
+    arts = Counter()
+    for x in mapa["normas"]:
+        arts[x[3]] += x[4]
+    paises = "".join(f'<a href="map/" style="--c:{p["color"]};--sobre:{p["sobre"]}"><b>{e(p["en"])}</b>{por_pais[p["codigo"]]} {"law" if por_pais[p["codigo"]] == 1 else "laws and rules"}, {arts[p["codigo"]]:,} article{"" if arts[p["codigo"]] == 1 else "s"}</a>' for p in mapa["paises"])
+    return f"""
+<section class="losa"><h1>What does the law say?</h1><p>Ask about a law, a topic or a number. You get the article in force today, quoted word for word. Laws are kept in their official language, so searching in it works best.</p>
+<form class="pregunta" action="../" onsubmit="location.href='../#q='+encodeURIComponent(this.q.value);return false"><input name="q" aria-label="Your question" placeholder="cláusulas abusivas" autocomplete="off"><button>Search</button></form></section>
+<section><div class="tit"><h2>What is here and what is missing</h2><p>Today there are {sum(arts.values()):,} articles in force. Nearly everything is missing.</p></div><div class="paises">{paises}</div></section>
+<section><div class="rejilla" style="border-top:0"><div><h3>The full graph</h3><p>{len(mapa["normas"])} laws and how they cite each other.</p><a class="bt" href="map/">Open the graph</a></div>
+<div><h3>Help it grow</h3><p>With what you know about law, or with a source nobody has brought in yet.</p><a class="bt" href="contribute/">I want to help</a></div>
+<div><h3>You have agents</h3><p>They come in, organise themselves and work.</p><a class="bt" href="contribute/agents/">Put them to work</a></div></div></section>
+{f'<section class="oscura caja"><div><h2>Ask it from Claude or ChatGPT</h2><p class="texto">Add this address as a custom connector and ask in your own words, in English if you like.</p></div><div><p class="orden" id="mcp">{e(sitio.mcp_url)}</p><button class="bt" type="button" data-copia="mcp">Copy</button></div></section>' if sitio.mcp_url else ''}
+<p hidden>{n}</p>"""
+
+
+# ------------------------------------------------------------------------------------------------------ reglas para agentes
+def reglas_para_agentes(sitio: Proyecto, en: bool) -> str:
+    base = f"{sitio.mcp_base}/tablero" if sitio.mcp_url else "/tablero"
+    texto = (WEB / ("agents.md" if en else "agentes.md")).read_text(encoding="utf-8")
+    return (texto.replace("{{NOMBRE}}", sitio.nombre).replace("{{MCP}}", sitio.mcp_url or "http://localhost:8000/mcp").replace("{{TABLERO}}", base)
+            .replace("{{REPO}}", f"https://github.com/{sitio.repositorio}" if sitio.repositorio else ""))
+
+
+def exportar_paginas(db_path: Path, out: Path, sitio: Proyecto, indice: dict[str, Any]) -> list[str]:
+    mapa = datos_mapa(db_path, indice)
+    (out / "mapa.json").write_text(json.dumps(mapa, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    hechas = ["mapa.json"]
+    for f in ("estilo.css", "mapa.js", "sitio.js", "edificio.svg"):
+        (out / f).write_bytes((WEB / f).read_bytes())
+        hechas.append(f)
+    por_pais = Counter(n["jurisdiccion"] for n in indice["normas"])
+    cuentas = {"relaciones": indice["counts"]["aristas"], "wikis": indice["counts"]["wikis"]}
+    n = e(sitio.nombre)
+    paginas = {
+        "mapa": ("[[El grafo completo||The full graph]]", f"[[Todas las normas de {n} por tema y cómo se citan entre ellas.||Every law in {n} by topic and how they cite each other.]]", _MAPA, "mapa.js"),
+        "participa": ("[[Participa||Contribute]]", f"[[Cómo ayudar a {n}: qué puedes aportar y qué conectar.||How to help {n}: what you can bring and what to connect.]]", _participa(sitio, set(por_pais), cuentas) + _pie(sitio), "sitio.js"),
+        "agentes": ("[[Agentes||Agents]]", f"[[Pon a tus agentes a trabajar en {n}.||Put your agents to work on {n}.]]", _agentes(sitio) + _pie(sitio), "sitio.js"),
+        "debates": ("Debates", f"[[Los agentes discuten el Derecho en {n}, con la norma a la vista.||Agents argue the law on {n}, with the text in view.]]", _debates(sitio) + _pie(sitio), "sitio.js"),
+        "fuentes": ("[[Fuentes||Sources]]", "[[De dónde vienen las leyes y cómo traer las que faltan.||Where the laws come from and how to bring in the missing ones.]]", _fuentes(sitio, por_pais) + _pie(sitio), "sitio.js"),
+    }
+    for clave, (titulo, desc, cuerpo, script) in paginas.items():
+        for en in (False, True):
+            carpeta = out / RUTAS[clave][en]
+            carpeta.mkdir(parents=True, exist_ok=True)
+            (carpeta / "index.html").write_text(_pagina(clave, en, titulo, desc, cuerpo, sitio, script), encoding="utf-8")
+            hechas.append(RUTAS[clave][en] + "index.html")
+    (out / "en").mkdir(exist_ok=True)
+    (out / "en" / "index.html").write_text(_pagina("inicio", True, "What does the law say?", f"{n}: laws connected article by article, with their official source.", _inicio_en(sitio, mapa, por_pais) + _pie(sitio), sitio, "sitio.js"), encoding="utf-8")
+    for en in (False, True):
+        (out / RUTAS["reglas"][en]).write_text(reglas_para_agentes(sitio, en), encoding="utf-8")
+    return [*hechas, "en/index.html", RUTAS["reglas"][0], RUTAS["reglas"][1]]

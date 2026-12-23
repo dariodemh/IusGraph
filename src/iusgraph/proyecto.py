@@ -98,6 +98,18 @@ def cargar(desde: Path) -> Proyecto:
     return _actual
 
 
+def temas(desde: Path) -> list[dict[str, Any]]:
+    """Temas del mapa completo (`temas.yaml`, junto a `iusgraph.yaml`). Sin ese archivo el mapa agrupa por materia."""
+    f = buscar_archivo(desde)
+    if not f or not (f.parent / "temas.yaml").is_file():
+        return []
+    try:
+        datos = yaml.safe_load((f.parent / "temas.yaml").read_text(encoding="utf-8")) or []
+        return [{"nombre": str(t["nombre"]), "en": str(t.get("en") or t["nombre"]), "normas": {str(k): str(v) for k, v in (t.get("normas") or {}).items()}} for t in datos]
+    except (yaml.YAMLError, KeyError, TypeError, AttributeError) as e:
+        raise ProyectoInvalido(f"temas.yaml: cada tema lleva `nombre` y `normas` ({e}).") from e
+
+
 def cargar_db(conn: sqlite3.Connection) -> Proyecto:
     """Proyecto con el que se compiló la base (las anteriores a la 1.0 son del grafo público)."""
     global _actual

@@ -28,6 +28,7 @@ from typing import Any
 from .antinomias import candidatas
 from .jurisdicciones import todas as todas_jurisdicciones
 from .models import nivel_normativo
+from .paginas import exportar_paginas
 from .proyecto import OFICIAL, Proyecto, desde_datos
 from .wiki import MOTIVOS_SUGERENCIA, extraer_enlaces_wiki, extraer_subcapitulos
 
@@ -265,7 +266,7 @@ def build_index_snapshot(db_path: Path) -> dict[str, Any]:
         "partitioned": True,
         "sitio": _sitio(meta).publico(),
         "jurisdicciones": _paises(meta),
-        "meta": {k: x for k, x in meta.items() if k not in ("jurisdicciones_json", "proyecto_json")},
+        "meta": {k: x for k, x in meta.items() if k not in ("jurisdicciones_json", "proyecto_json", "temas_json")},
         "counts": {
             "materias": len(materias),
             "normas": len(normas),
@@ -484,6 +485,9 @@ def build_web_snapshot(db_path: Path, max_article_chars: int = 2200) -> dict[str
     }
 
 
+_ENLACES = ('<nav class="masPag" aria-label="Más páginas"><a href="mapa/">El grafo completo</a><a href="debates/">Debates</a><a href="fuentes/">Fuentes</a>'
+            '<a href="participa/">Participa</a><a href="en/" lang="en" hreflang="en">English</a></nav>')
+
 _VIEWER_HTML = r"""<!DOCTYPE html>
 <html lang="es" data-theme="concreto">
 <head>
@@ -515,6 +519,9 @@ header{display:flex;align-items:stretch;background:var(--slab);color:var(--onsla
 .modeSw button:last-child{border-right:0}
 .modeSw button:hover{opacity:1;background:rgba(255,255,255,.08)}
 .modeSw button.on{background:var(--panel);color:var(--ink);opacity:1}
+.masPag{display:flex}.masPag a{display:flex;align-items:center;padding:0 16px;font:800 13px var(--sans);letter-spacing:.02em;color:var(--onslab);text-decoration:none;white-space:nowrap;border-right:1px solid rgba(255,255,255,.16)}
+.masPag a:hover{background:rgba(255,255,255,.12)}
+@media(max-width:760px){header:has(.masPag){flex-wrap:wrap;height:auto}header:has(.masPag) .brand,header:has(.masPag) .modeSw{min-height:56px}.masPag{order:5;flex:1 1 100%;overflow-x:auto;border-top:1px solid rgba(255,255,255,.16)}.masPag a{min-height:46px;flex:1 0 auto;justify-content:center;padding:0 12px}}
 /* Lo que no cabe pasa a una segunda línea, que no se ve: nada queda cortado a la mitad */
 .counts{display:flex;flex-wrap:wrap;align-content:flex-start;gap:0 22px;flex:1;height:64px;padding:0 22px;font:500 14px/64px var(--sans);white-space:nowrap;overflow:hidden}
 .counts b{font:800 20px/1 var(--sans);font-stretch:110%;margin-right:5px}
@@ -738,6 +745,7 @@ body.home .ctl,body.home main{display:none}
 <header>
   <div class="brand"><svg width="24" height="24" viewBox="0 0 16 16" aria-hidden="true"><rect x="0" y="1" width="16" height="3"/><rect x="2" y="5" width="12" height="3"/><rect x="4.5" y="9" width="7" height="2.5"/><rect x="7" y="12" width="2" height="4"/></svg><span id="marca">__NOMBRE__</span></div>
   <div class="modeSw" id="modeSw" role="tablist" aria-label="Modo de trabajo"><button data-mode="inicio" class="on" role="tab">Buscar</button><button data-mode="wiki" role="tab">Wiki</button><button data-mode="grafo" role="tab">Mapa</button></div>
+  __ENLACES__
   <div class="counts" id="counts"></div>
   <button id="theme"></button>
 </header>
@@ -1775,6 +1783,7 @@ Promise.all([fetchIndex(),document.fonts.ready]).then(([d])=>{
   counts();syncToolToggles();
   const rawHash=location.hash.slice(1),hs=new URLSearchParams(rawHash);
   const va=(t,id)=>{if(hs.get('mapa')==='1')setMode('grafo');else setMode('wiki',{leer:true});selectTab(TABDE[t]||'normas');open(t,id,true,true)};
+  if(hs.get('q'))ultimaQ=hs.get('q');
   if(rawHash==='wiki'||hs.get('mode')==='wiki')setMode('wiki');
   else if(hs.has('mapa')&&!hs.get('mapa')||hs.has('red')||hs.get('mode')==='grafo')setMode('grafo');
   else if(W.has(hs.get('w')))va('w',hs.get('w'));
@@ -1792,12 +1801,14 @@ Promise.all([fetchIndex(),document.fonts.ready]).then(([d])=>{
 """
 
 
-def html_del_visor(sitio: Proyecto = OFICIAL) -> str:
-    """La página con el nombre del sitio y los países incluidos (los de la base llegan en `index.json`)."""
+def html_del_visor(sitio: Proyecto = OFICIAL, con_paginas: bool = False) -> str:
+    """La página con el nombre del sitio y los países incluidos (los de la base llegan en `index.json`).
+
+    `con_paginas`: el sitio trae además el mapa completo, Participa y las fuentes; sin ellas, los enlaces no aparecen."""
     paises = json.dumps([j.publica() for j in todas_jurisdicciones()], ensure_ascii=False).replace("</", "<\\/")
     datos = json.dumps(sitio.publico(), ensure_ascii=False).replace("</", "<\\/")
     return (_VIEWER_HTML.replace("__NOMBRE__", html.escape(sitio.nombre)).replace("__DESCRIPCION__", html.escape(sitio.descripcion))
-            .replace("__PAISES__", paises).replace("__SITIO__", datos))
+            .replace("__PAISES__", paises).replace("__SITIO__", datos).replace("__ENLACES__", _ENLACES if con_paginas else ""))
 
 
 VIEWER_HTML = html_del_visor()
@@ -1821,7 +1832,9 @@ def export_static_web(db_path: Path, out_dir: Path, cname: str | None = None) ->
         old.unlink()
 
     index_data = build_index_snapshot(db_path)
-    (out_dir / "index.html").write_text(html_del_visor(desde_datos(index_data["sitio"])), encoding="utf-8")
+    sitio = desde_datos(index_data["sitio"])
+    (out_dir / "index.html").write_text(html_del_visor(sitio, con_paginas=True), encoding="utf-8")
+    paginas = exportar_paginas(db_path, out_dir, sitio, index_data)
     for j in index_data["jurisprudencia"]:
         (jur_dir / f"{j['slug']}.json").write_text(json.dumps(build_jur_bundle(db_path, j["slug"]), ensure_ascii=False), encoding="utf-8")
     (out_dir / "index.json").write_text(json.dumps(index_data, ensure_ascii=False), encoding="utf-8")
@@ -1851,7 +1864,7 @@ def export_static_web(db_path: Path, out_dir: Path, cname: str | None = None) ->
         "normas_exported": len(norma_files),
         "wikis_exported": len(wiki_files),
         "jurisprudencia_exported": len(index_data["jurisprudencia"]),
-        "files": ["index.html", "index.json", "buscar.json"] + (["CNAME"] if cname else []),
+        "files": ["index.html", "index.json", "buscar.json", *paginas] + (["CNAME"] if cname else []),
         "counts": index_data["counts"],
     }
 
