@@ -290,7 +290,7 @@ import hashlib
 
 VERSIONES: dict[str, dict[str, list[tuple[str, date, date | None, str]]]] = {}  # norma_id -> slug -> [(id, desde, hasta, estado)]
 ULTIMAS: dict[str, dict[str, tuple[str, str, str]]] = {}  # norma_id -> slug -> (id última versión, título, texto normalizado)
-_TEXTO_SEGUN_RE = re.compile(r"\(\s*Texto\s+seg[úu]n[^()]*(?:\([^()]*\)[^()]*)*\)", re.IGNORECASE | re.DOTALL)
+_TEXTO_SEGUN_RE = re.compile(r"(?:\(|^)\s*Texto\s+seg[úu]n[^()]*(?:\([^()]*\)[^()]*)*\)", re.IGNORECASE | re.DOTALL | re.MULTILINE)
 _FUENTE_TUO_RE = re.compile(
     r"art[íi]culo\s+(\d+(?:\s*-\s*[A-Z])?(?:\s+bis)?)\s+d(?:el\s+Decreto\s+Legislativo|e\s+la\s+Ley)\s+N[º°o.]*\s*(\d+)",
     re.IGNORECASE,

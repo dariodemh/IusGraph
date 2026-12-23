@@ -1053,7 +1053,7 @@ def consolidar(
     texto = _ARTICULO_PARTIDO_RE.sub(r"\1 \2", texto)
     texto = _ARTICULO_SIN_GUION_RE.sub(r"\1-\2", texto)
     texto = re.sub(r"\([ \t]*(\*+)[ \t]*\)", r"(\1)", texto)
-    texto = _corregir_rotulos(texto)
+    texto = _corregir_rotulos(texto.replace("CONOCRDANCIAS", "CONCORDANCIAS"))
     texto = re.sub(r"(?m)^[ \t]*\(\*+\)[ \t]*NOTA[ \t]+SPIJ[ \t]*[.:\-].*$", "", texto)  # aclaración de los editores, no de la ley
     texto = re.sub(r"[ \t]*\(\*+\)[ \t]*NOTA[ \t]+SPIJ[ \t]*", " ", texto)
     lineas = [re.sub(r"[ \t]+", " ", ln.replace(" ", " ")).strip() for ln in texto.splitlines()]
@@ -1166,13 +1166,18 @@ def consolidar(
         omitir = False
         abierto: int | None = None  # modificación cuyo texto quedó interrumpido por la nota de otra posterior
         i = 0
+        parentesis = 0  # abiertos en la lista de concordancias que se omite
         while i < len(cuerpo):
             ln = cuerpo[i]
             st = ln.strip()
             nm = NOTA_RE.match(st)
             if not nm:
                 if re.match(r"^CONCORDANCIAS?\b", st, re.IGNORECASE):
-                    omitir = True
+                    omitir, parentesis = True, st.count("(") - st.count(")")
+                elif omitir and st and parentesis > 0 and any(")" in x for x in cuerpo[i:i + 4]) and not _LISTA_RE.match(st):
+                    parentesis += st.count("(") - st.count(")")  # «(Ley que incorpora… de Seguros y / Administradoras de Pensiones)»
+                elif omitir and st and (_ENTRADA_CONCORDANCIA_RE.search(st) or _ABREV_NORMA_RE.match(st)):
+                    parentesis = st.count("(") - st.count(")")
                 elif omitir and st and not (_ENTRADA_CONCORDANCIA_RE.search(st) or _ABREV_NORMA_RE.match(st)):
                     omitir = False  # terminó la lista de concordancias: el texto normativo continúa
                 if not omitir and abierto is not None:

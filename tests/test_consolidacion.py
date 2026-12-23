@@ -743,3 +743,19 @@ def test_formulas_de_entrada_en_vigencia(nota, desde):
 """
     v = _idx(t, "1984-11-14")["1"].versiones
     assert str(v[-1].desde) == desde and "Texto nuevo" in v[-1].texto
+
+
+def test_concordancia_en_dos_renglones_no_entra_en_el_texto():
+    """Regresión Ley 27693 art. 3: la cola de una concordancia cerraba el artículo vigente."""
+    t = """
+ Artículo 3.- Funciones
+ La unidad solicita informes.
+ CONCORDANCIAS: D.S. N° 018-2006-JUS, Art. 25
+ Ley Nº 29038 (Ley que incorpora la Unidad a la Superintendencia de Banca, Seguros y [H1]
+ Administradoras Privadas de Fondos de Pensiones)
+ La unidad supervisa a los sujetos obligados.
+ CONOCRDANCIAS: R. SBS Nº 10440-2008, Art. 58 (Excepción del certificado)
+"""
+    v = _idx(t, "2002-04-13")["3"].versiones[-1].texto
+    assert "Administradoras" not in v and "10440" not in v
+    assert "solicita informes" in v and "supervisa a los sujetos" in v
