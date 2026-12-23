@@ -64,7 +64,7 @@ AUDIT_DATE = date.today().isoformat()
 #   marcador_cuerpo (inicio del cuerpo principal), marcador_fin (fin del texto articulado, p. ej. el primer ANEXO), cerrar_en (fecha de derogación de la norma: cierra versiones),
 #   tuo_de (norma base que el TUO sistematiza), tuo_previo (folder del TUO anterior, para CONTINUA_EN).
 FULL_PE_NORMS: list[dict] = [
-    dict(folder="pe-const-1993", norma_id="pe/const/1993", spij="H682678", vig="1993-12-31", materias=["materia/constitucional", "materia/constitucional/regimen-economico"]),
+    dict(folder="pe-const-1993", norma_id="pe/const/1993", spij="H682678", vig="1993-12-31", materias=["materia/constitucional", "materia/constitucional/regimen-economico"], marcador_fin=r"^DECLARACI[OÓ]N\s*$"),
     dict(folder="pe-ley-27444", norma_id="pe/ley/27444", spij="H805476", vig="2001-10-11", materias=["materia/administrativo", "materia/administrativo/procedimiento-sancionador"]),
     dict(folder="pe-ds-006-2026-jus", norma_id="pe/ds/006-2026-jus", spij="H1437910", vig="2026-05-01", materias=["materia/administrativo", "materia/administrativo/procedimiento-sancionador"], tuo_de="pe/ley/27444"),
     dict(folder="pe-dl-861", norma_id="pe/dl/861", spij="H772545", vig="1996-12-09", materias=["materia/mercado-valores", "materia/mercado-valores/transparencia", "materia/administrativo/procedimiento-sancionador"]),

@@ -69,6 +69,12 @@ _ESTILOS_WORD_RE = re.compile(
 _ARTICULO_PARTIDO_RE = re.compile(r"(?m)^([ \t]*[\"“«]?[ \t]*Art[íi]culo)[ \t]*\n[ \t]*(\d+(?:-?[A-Z])?[ \t]*[.°º])")
 # «Artículo 196A.-»: el mismo rótulo que «Artículo 196-A.-»
 _ARTICULO_SIN_GUION_RE = re.compile(r"(?m)^([ \t]*[\"“«]?[ \t]*Art[íi]culo[ \t]+\d+)([A-Z])(?=[ \t]*\.)")
+# Lo que sigue a la última disposición y no es suyo: avisos del editor, promulgación y los demás artículos de la resolución aprobatoria
+_COLA_RE = re.compile(
+    r"\d*\s*En la presente edici[óo]n de Normas Legales\b|Comun[íi][cq]\w+\s+(?:a la|al)\s+se[ñn]or|En Lima, a los\b|"
+    r"Art[íi]culo\s+(?:Segundo|Tercero|Cuarto|Quinto|Sexto|S[ée]p?timo|Octavo|Noveno|D[ée]cimo)\s*\.\s*-",
+    re.IGNORECASE,
+)
 # La nota que acaba en la fecha de publicación está completa aunque le falte el punto
 _NOTA_ACABADA_RE = re.compile(r"(?:\.|publicad[oa]\s+el\s+\d{1,2}\s+(?:de\s+)?[a-záéíóú]+\s+(?:de\s+|del\s+)?\d{4})\s*$", re.IGNORECASE)
 
@@ -1111,6 +1117,8 @@ def consolidar(
         primera_cuerpo = next((x.strip() for x in cuerpo if x.strip()), "")
         if titulo_h and primera_cuerpo[:1].islower() and not _LISTA_RE.match(primera_cuerpo):
             titulo_h, primeras = "", [m.group("rest").strip()]
+        if (cola := next((k for k, x in enumerate(cuerpo) if _COLA_RE.match(x.strip())), None)) is not None:
+            cuerpo = cuerpo[:cola]
         cuerpo, sumilla_sig = _separar_sumilla_siguiente(list(cuerpo))
         titulo = titulo_h or sumilla_pendiente
         sumilla_pendiente = sumilla_sig

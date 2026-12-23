@@ -759,3 +759,18 @@ def test_concordancia_en_dos_renglones_no_entra_en_el_texto():
     v = _idx(t, "2002-04-13")["3"].versiones[-1].texto
     assert "Administradoras" not in v and "10440" not in v
     assert "solicita informes" in v and "supervisa a los sujetos" in v
+
+
+@pytest.mark.parametrize("cola", [
+    "Artículo Segundo.- Aprobar el formato de declaración jurada.",
+    "Comuníquese al señor Presidente de la República para su promulgación.",
+    "1 En la presente edición de Normas Legales del diario oficial “El Peruano”, dice: “34.6”.",
+])
+def test_la_ultima_disposicion_no_arrastra_lo_que_sigue(cola):
+    t = f"""
+ Artículo 8.- Vigencia
+ La norma rige desde el día siguiente.
+ {cola}
+ Otro texto que no es del artículo.
+"""
+    assert _idx(t, "2024-08-02")["8"].versiones[-1].texto == "La norma rige desde el día siguiente."
