@@ -288,6 +288,10 @@ def _info_nota(cuerpo: str) -> dict[str, Any]:
         return info
     if not m or re.match(r"^(?:Mediante|Posteriormente|El\s+Art[íi]culo|Este\s+art[íi]culo)\b", cuerpo, re.IGNORECASE):
         return info
+    if re.match(r"^De\s+conformidad\s+con\b", cuerpo, re.IGNORECASE) and not info["sigue_texto"] and not re.search(
+        r"\bse\s+(?:modifica|sustituye|deroga|incorpora)n?\b", cuerpo, re.IGNORECASE
+    ):
+        return info  # regla de aplicación o excepción temporal: el texto del artículo no cambia
     alcance = _sin_tildes(m.group("alcance")).lower().strip()
     accion = _sin_tildes(m.group("accion")).lower()
     info["estructura"] = bool(_ESTRUCTURA_RE.match(alcance)) or alcance.startswith("denominacion")  # la del capítulo
@@ -1420,6 +1424,9 @@ def consolidar(
                 while k > 0 and lines[k - 1].strip() and not lines[k - 1].startswith("\x00EVT"):
                     # Si lines[k] ya abre cita o tiene rótulo propio, o la línea previa cierra otra cita, no absorberla
                     if lines[k].strip()[:1] in "\"“«" or _rotulo_norm(lines[k]) or _CIERRE_COMILLA_RE.search(lines[k - 1]):
+                        break
+                    # Oración terminada y mayúscula: es el párrafo anterior, que no cambió, aunque no los separe un renglón en blanco
+                    if re.search(r"[.:;]$", lines[k - 1].strip()) and lines[k].strip()[:1].isupper():
                         break
                     k -= 1
                 return (k, j)

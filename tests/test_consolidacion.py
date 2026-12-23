@@ -774,3 +774,28 @@ def test_la_ultima_disposicion_no_arrastra_lo_que_sigue(cola):
  Otro texto que no es del artículo.
 """
     assert _idx(t, "2024-08-02")["8"].versiones[-1].texto == "La norma rige desde el día siguiente."
+
+
+def test_modificar_un_parrafo_no_borra_los_anteriores():
+    """Regresión CC arts. 85, 92, 182 y 186: sin renglones en blanco se perdían los párrafos que no cambiaron."""
+    t = """
+ Artículo 186.- Plazo judicial
+ Si no hubiese plazo para la ejecución del cargo, éste debe cumplirse en el que el juez señale.
+ El procedimiento es el de menor cuantía. (*)
+ (*) Último párrafo modificado por la Primera Disposición Modificatoria del Decreto Legislativo Nº 768, publicado el 04 marzo 1992, cuyo texto es el siguiente:
+ " La demanda se tramita como proceso sumarísimo. "
+"""
+    v = _idx(t, "1984-11-14")["186"].versiones[-1].texto
+    assert "éste debe cumplirse" in v and "sumarísimo" in v and "menor cuantía" not in v
+
+
+def test_excepcion_temporal_no_cambia_el_articulo():
+    """Regresión Ley 26702 art. 258: una excepción temporal borraba el último párrafo."""
+    t = """
+ Artículo 258.- Prohibición
+ La empresa fiduciaria no puede contratar en beneficio propio.
+ Son nulas las operaciones que contravengan esta prohibición. (*)
+ (*) De conformidad con el Numeral 10.2 del Artículo 10 del Decreto de Urgencia N° 076-2020, publicado el 30 junio 2020, lo señalado implica una excepción temporal. Posteriormente, la vigencia del citado Decreto fue modificado por el Artículo 2 del Decreto de Urgencia N° 135-2020, publicado el 10 diciembre 2020.
+"""
+    v = _idx(t, "1996-12-10")["258"].versiones
+    assert len(v) == 1 and "Son nulas" in v[0].texto
