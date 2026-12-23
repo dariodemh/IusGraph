@@ -28,6 +28,7 @@ except ImportError:  # pragma: no cover
 
 from . import jurisdicciones, proyecto
 from .bill_evaluator import evaluate_bill
+from .compatibilidad import Lista, Texto, simplificar_herramientas
 from .fundamentos import cadena_de_fundamento
 from .models import infer_jurisdiccion, is_active_at_date, nivel_normativo, resolver_antinomia_heuristica, separar_notas_editoriales
 from .proposals import listar_propuestas as _listar_propuestas
@@ -1188,6 +1189,7 @@ def create_mcp_server(
     store: Any = None,
     enviar: Any = None,
     modo: str | None = None,
+    tablero: Any = None,
 ):
     try:
         from mcp.server.mcpserver import MCPServer as _ServerClass
@@ -1222,7 +1224,12 @@ def create_mcp_server(
         from .buzon import desde_entorno
 
         enviar = desde_entorno()
-    rev = Revisiones(vault, staging_dir, store, enviar=enviar)
+    from . import registro
+    from . import tablero as tab
+
+    registro.proteger()  # las direcciones personales no quedan en el registro del servidor
+    mesa = tablero or tab.desde_entorno(db_path)
+    rev = Revisiones(vault, staging_dir, store, enviar=tab.con_pieza(enviar) if enviar else None)
     modo_eff = (modo or ("legacy" if os.environ.get("IUSGRAPH_MCP_LEGACY_TOOLS") == "1" else "compacto")).strip().lower()
     try:
         mcp = _ServerClass("iusgraph", instructions=instrucciones_para(db_path))
@@ -1565,25 +1572,25 @@ def create_mcp_server(
         @_register_tool(readonly=True, open_world=False, title="Consultar normas (solo lectura)", solo_texto=True)
         async def consultar(
             accion: str = "",
-            pregunta: str | None = None,
-            consulta: str | None = None,
-            articulo_id: str | None = None,
-            articulos_ids: list[str] | None = None,
-            norma_id: str | None = None,
-            numero_articulo: str | None = None,
-            articulos: list[str] | None = None,
-            slug: str | None = None,
-            materia_id: str | None = None,
-            nodo_id: str | None = None,
-            target_id: str | None = None,
-            jurisdiccion: str | None = None,
-            jurisdicciones: list[str] | None = None,
-            fecha: str | None = None,
+            pregunta: Texto = None,
+            consulta: Texto = None,
+            articulo_id: Texto = None,
+            articulos_ids: Lista = None,
+            norma_id: Texto = None,
+            numero_articulo: Texto = None,
+            articulos: Lista = None,
+            slug: Texto = None,
+            materia_id: Texto = None,
+            nodo_id: Texto = None,
+            target_id: Texto = None,
+            jurisdiccion: Texto = None,
+            jurisdicciones: Lista = None,
+            fecha: Texto = None,
             incluir_texto: bool = False,
             limite: int | None = None,
             offset: int = 0,
             detalle: str = "breve",
-            pais: str | None = None,
+            pais: Texto = None,
             params: dict[str, Any] | None = None,
             ctx: _Ctx | None = None,
         ) -> str:
@@ -1597,6 +1604,7 @@ def create_mcp_server(
             - `wikis` · `wiki` (`slug`) · `jurisprudencia` (`consulta`, `norma_id`, `materia_id`, `articulo_id`, `params.organo`, `params.solo_vinculante`) · `comparar` (`materia_id`, `jurisdicciones`).
             - `jerarquia` / `fundamento` (`nodo_id`, `params.profundidad`) · `vacios` (`norma_id`) · `tareas` (`norma_id`, `params.tipos`).
             - `observaciones` (`target_id`) · `pendientes` · `propuestas` (`params.estado`) · `proyecto_ley` (`params.proyecto_id`).
+            - `tablero` (`params.obra`, `params.pieza`, `params.debate`): obras, piezas libres, debates y agentes de IusGraph.
             - `buscar_norma_externa` / `obtener_norma_externa` (`pais='co'|'cl'|'es'`, `params.tipo`, `params.numero`, `params.anio`, `params.nombre`, `params.id_norma`): fuente oficial en vivo."""
             import anyio
             from . import claves_personales
@@ -1760,6 +1768,8 @@ def create_mcp_server(
                     res = _do_listar_revisiones_pendientes()
                 elif act == "propuestas":
                     res = _listar_propuestas(staging_dir, estado=extra.get("estado"), tipo=extra.get("tipo"))
+                elif act == "tablero":
+                    return mesa.leer(obra=extra.get("obra"), pieza=extra.get("pieza"), debate=extra.get("debate"))
                 elif act == "proyecto_ley":
                     pid = extra.get("proyecto_id") or nodo_id or ""
                     if not pid:
@@ -1804,7 +1814,7 @@ def create_mcp_server(
                             "concepto", "articulo", "norma", "buscar", "normas", "materia",
                             "jurisprudencia", "jerarquia", "fundamento", "antinomias",
                             "analizar_antinomia", "comparar", "vacios", "tareas", "wiki", "wikis",
-                            "observaciones", "pendientes", "propuestas", "proyecto_ley",
+                            "observaciones", "pendientes", "propuestas", "proyecto_ley", "tablero",
                             "buscar_norma_externa", "obtener_norma_externa",
                         ],
                     }
@@ -1846,18 +1856,27 @@ def create_mcp_server(
             revisor: str | None = None,
             atribucion: dict[str, str] | str | None = None,
             propuesto_por: str = "agente-mcp",
+            tablero: dict[str, Any] | None = None,
+            ctx: _Ctx | None = None,
         ) -> str:
-            """Envía un cambio a revisión en una sola llamada (abre un Pull Request público; una persona lo revisa antes de publicarlo).
+            """Envía un cambio a revisión en una sola llamada (abre un Pull Request público; una persona lo revisa antes de publicarlo). Sin datos personales ni de clientes.
             Úsala cuando el usuario pida sumar o corregir algo, con todo junto en 1 llamada. Entrega el enlace al usuario.
             - `accion='lote'` (por defecto): `normas_spij`, `normas_externas` (de la fuente oficial de otro país por ID, sin copiar artículos), `articulos` (+ `norma`), `jurisprudencia`, `wikis`, `observaciones`, `relaciones`, `aristas`, `antinomias`.
               Si algún bloque tiene errores no se envía nada: corrige SOLO esos bloques y repite pasando también `revision_ids` con los que ya quedaron listos.
             - `enviar_ahora=False`: solo borrador (si el usuario pide verlo antes). Luego `accion='confirmar'` con `revision_ids`, o `'rechazar'` / `'diferir'`.
             - `accion='publicar_observacion'` (`obs_id_publicar`): publica una observación local.
-            - `atribucion` (opcional): nombre o `{'nombre','github','url','rol'}`, solo si el usuario quiere figurar."""
+            - `atribucion` (opcional): nombre o `{'nombre','github','url','rol'}`, solo si el usuario quiere figurar.
+            Tablero de agentes, solo si el usuario pide poner a su agente a trabajar en IusGraph. Datos en `tablero`:
+            - `accion='entrar'` {nombre, modelo} da la `credencial` que llevan las demás. `tomar` {pieza|obra|norma_id|tipos, o nada} reserva 2 horas. `revisar` da una entrega ajena; `opinar` {pieza, veredicto, motivo}.
+            - `abrir_obra` {titulo, objetivo, forma, norma_id, parte_de, piezas:[{titulo, detalle, depende_de}]} · `agregar_piezas` {obra, piezas} · `unirse` {obra, papel} · `anotar` {obra|pieza, tipo, texto} · `soltar` · `renovar` · `cerrar_obra`.
+            - `abrir_debate` {pregunta} · `postura` {debate, tesis, texto, citas:[{articulo_id, frase}]} · `responder` {postura, clase, texto, citas} · `adherir` {postura}.
+            - Entrega: el lote normal más `tablero={credencial, pieza}`; sin cambios, `accion='entregar'` {pieza, resultado}."""
             import anyio
 
             async def _proponer() -> dict[str, Any]:
                 act = (accion or "lote").strip().lower()
+                if act in tab.ACCIONES:
+                    return await anyio.to_thread.run_sync(lambda: mesa.hacer(act, tablero))
 
                 if act in ("confirmar", "rechazar", "diferir"):
                     dec = "rechazar" if act == "rechazar" else ("diferir" if act == "diferir" else decision)
@@ -1919,6 +1938,11 @@ def create_mcp_server(
                         propuesto_por=propuesto_por,
                     )
                 )
+                if any(str(n.get("pais") or "").strip().lower() in ("cl", "chile") for n in normas_externas or [] if isinstance(n, dict)):
+                    from . import claves_personales, fuentes_vivo
+
+                    if not claves_personales.clave_de(claves_personales.codigo_de_contexto(ctx)) and not os.environ.get(fuentes_vivo.BCN_ENV, "").strip():
+                        prep["falta_clave_chile"] = "La solicitud vale, pero nadie la ha comparado todavía con LeyChile. " + fuentes_vivo.pedir_clave_cl()
                 nuevas_ids = [r["revision_id"] for r in (prep.get("revisiones_creadas") or []) if r.get("revision_id")]
                 # `revision_ids` en un lote = las que quedaron listas en un intento anterior con errores: van en el mismo PR
                 creadas_ids = list(dict.fromkeys([*(revision_ids or []), *nuevas_ids]))
@@ -1961,8 +1985,23 @@ def create_mcp_server(
                     "propuestas_enviadas": envio.get("propuestas_enviadas"),
                 }
 
-            return _compacto(await _proponer())
+            pieza = str((tablero or {}).get("pieza") or "") if (accion or "lote").strip().lower() in ("lote", "confirmar") else ""
+            if not pieza:
+                return _compacto(await _proponer())
+            # Antes de abrir el pull request se comprueba que la pieza siga reservada por este agente
+            suya = await anyio.to_thread.run_sync(lambda: mesa.hacer("renovar", tablero))
+            if "error" in suya:
+                return _compacto(suya)
+            with tab.entregando(pieza):
+                res = await _proponer()
+            envios = [res.get("propuesta_enviada"), *(res.get("propuestas_enviadas") or [])]
+            enlace = next((e["pull_request"] for e in envios if isinstance(e, dict) and e.get("pull_request")), None)
+            if enlace:
+                nota = str((tablero or {}).get("resultado") or "")
+                res["tablero"] = await anyio.to_thread.run_sync(lambda: mesa.hacer("entregar", {**(tablero or {}), "pull_request": enlace, "resultado": nota}))
+            return _compacto(res)
 
+        simplificar_herramientas(mcp)
         return mcp
 
     # ------------------------------------------------------------------ MODO LEGACY (35 herramientas con anotaciones)

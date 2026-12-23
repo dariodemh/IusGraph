@@ -94,6 +94,8 @@ def registrar_web(servidor: object, web: Path) -> None:
     async def archivo(request: Request) -> Response:
         rel = request.path_params.get("ruta") or "index.html"
         f = (base / rel).resolve()
+        if f.is_dir():
+            f = f / "index.html"
         if not f.is_relative_to(base) or not f.is_file():
             return Response("No encontrado", status_code=404, media_type="text/plain; charset=utf-8")
         tipo = mimetypes.guess_type(f.name)[0] or "application/octet-stream"
@@ -133,12 +135,16 @@ def servir(raiz: Path, host: str = "127.0.0.1", port: int = 8000, vigilar: float
         if not (trabajo / "iusgraph.db").exists():
             return 1
         _aviso("Se muestra la última versión sin errores.")
-    servidor = create_mcp_server(trabajo / "iusgraph.db", proposals_dir=raiz / "proposals", vault_dir=raiz / "vault")
+    from .tablero import Tablero, registrar_rutas
+
+    tablero = Tablero(trabajo / "tablero.db", db_corpus=trabajo / "iusgraph.db")
+    servidor = create_mcp_server(trabajo / "iusgraph.db", proposals_dir=raiz / "proposals", vault_dir=raiz / "vault", tablero=tablero)
+    registrar_rutas(servidor, tablero)
     registrar_web(servidor, trabajo / "web")
     if vigilar > 0:
         threading.Thread(target=_vigilar, args=(raiz, trabajo, vigilar, previa), daemon=True).start()
     visible = "localhost" if host in ("0.0.0.0", "127.0.0.1", "::") else host
     _aviso(f"Visor:       http://{visible}:{port}")
     _aviso(f"Para tu IA:  http://{visible}:{port}/mcp")
-    servidor.run(transport="streamable-http", host=host, port=port, stateless_http=True)
+    servidor.run(transport="streamable-http", host=host, port=port, stateless_http=True, json_response=True)
     return 0

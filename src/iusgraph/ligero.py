@@ -37,6 +37,36 @@ def pagina(res: dict[str, Any], clave: str, limite: int, offset: int = 0) -> Non
         res.setdefault("siguiente_offset", {})[clave] = offset + limite
 
 
+def cortar_por_peso(res: dict[str, Any], clave: str, offset: int = 0, maximo: int = 24_000) -> None:
+    """Una respuesta enorme traba a varios asistentes: la página termina antes si ya pesa mucho."""
+    suma, lista = 0, res.get(clave) or []
+    for i, x in enumerate(lista):
+        suma += len(str(x))
+        if suma > maximo and i:
+            res[clave] = lista[:i]
+            res.setdefault("siguiente_offset", {})[clave] = max(0, offset) + i
+            return
+
+
+def _definiciones(res: dict[str, Any], maximo: int = 12) -> None:
+    """Cada término una sola vez en toda la respuesta, con su definición más reciente."""
+    ultima: dict[str, dict[str, Any]] = {}
+    for r in res["resultados"]:
+        for d in r.get("definiciones_usadas") or []:
+            k = str(d.get("termino")).lower()
+            if k not in ultima or str(d.get("definido_en")).split("@")[-1] > str(ultima[k].get("definido_en")).split("@")[-1]:
+                ultima[k] = d
+    quedan = {k for k, _ in sorted(ultima.items(), key=lambda x: -int(x[1].get("usos") or 0))[:maximo]}
+    for r in res["resultados"]:
+        propias = []
+        for d in r.get("definiciones_usadas") or []:
+            k = str(d.get("termino")).lower()
+            if k in quedan:
+                quedan.discard(k)
+                propias.append(ultima[k])
+        r["definiciones_usadas"] = propias
+
+
 def arista(e: dict[str, Any]) -> dict[str, Any]:
     out = {k: e.get(k) for k in _COLUMNAS_ARISTA}
     out["ancla_texto"] = recorte(e.get("ancla_texto"), 180)
@@ -103,6 +133,7 @@ def _subgrafo(res: dict[str, Any], limite: int, offset: int, puntual: bool) -> d
             for a in res.get("articulos") or []
         ]
         pagina(out, "articulos", limite, offset)
+        cortar_por_peso(out, "articulos", offset)
         out["definiciones"] = sorted({str(d.get("termino")) for d in res.get("definiciones") or [] if d.get("termino")})
         pagina(out, "definiciones", 40)
         out["estructura"] = [e.get("rotulo") for e in res.get("estructura") or []]
@@ -134,6 +165,7 @@ def _concepto(res: dict[str, Any]) -> dict[str, Any]:
             r2[clave] = nuevos
         resultados.append(r2)
     out["resultados"] = resultados
+    _definiciones(out)
     out["jurisprudencia_relacionada"] = [{**j, "ratio_decidendi_resumen": recorte(j.get("ratio_decidendi_resumen"), 400)} for j in res.get("jurisprudencia_relacionada") or []]
     out["antinomias"] = [antinomia(a, 700) for a in res.get("antinomias") or []]
     out["vacios"] = _vacios(res.get("vacios"), 4)
@@ -181,6 +213,8 @@ def aligerar(accion: str, res: Any, *, limite: int | None = None, offset: int = 
         }
         out["aristas_comparadas"] = [{**arista(e), "justificacion": recorte(e.get("justificacion"), 260)} for e in res.get("aristas_comparadas") or []]
         pagina(out, "aristas_comparadas", 25, offset)
+    elif accion == "tareas":
+        pagina(out, "tareas", min(n, 10) if not limite else n, offset)
     elif accion == "vacios":
         out = _vacios(res, n, offset)
     else:

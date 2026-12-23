@@ -83,3 +83,24 @@ def test_servidor_global_sin_sesion_acepta_un_id_vencido(tmp_path, monkeypatch):
     with TestClient(server.streamable_http_app(stateless_http=True), base_url="http://127.0.0.1:8000") as client:
         _, res = _rpc(client, "/mcp", "tools/list", {}, "sesion-de-antes-del-redespliegue", 1)
         assert "error" not in res and res["result"]["tools"], res
+
+
+def test_sin_clave_se_le_explica_como_obtenerla(tmp_path, monkeypatch):
+    """Quien pide una norma chilena sin clave recibe los pasos y un enlace, nunca la petición de escribirla en el chat."""
+    monkeypatch.setenv("IUSGRAPH_HOME", str(tmp_path))
+    monkeypatch.delenv("IUSGRAPH_BCN_API_KEY", raising=False)
+    compile_vault(ROOT / "vault", tmp_path)
+    servidor = create_mcp_server(tmp_path / "iusgraph.db", proposals_dir=tmp_path / "p", vault_dir=tmp_path / "v")
+    con = claves_personales.registrar("clave-bcn-123456")
+    with TestClient(servidor.streamable_http_app(stateless_http=True, json_response=True), base_url="http://127.0.0.1:8000") as c:
+        def llama(url, nombre, args):
+            r = _rpc(c, url, "tools/call", {"name": nombre, "arguments": args}, None, 1)[1]["result"]
+            assert not r.get("isError"), r
+            return json.loads(r["content"][0]["text"])
+
+        r = llama("/mcp", "consultar", {"accion": "buscar_norma_externa", "pais": "cl", "params": {"numero": "20009", "tipo": "ley"}})
+        assert r["falta_clave"] and "/participa/#leychile" in r["pide_al_usuario"] and "No la escriba en este chat" in r["pide_al_usuario"]
+        norma = {"pais": "cl", "norma_id": "cl/ley/20009", "titulo": "Ley 20.009", "tipo_dispositivo": "ley", "tipo": "ley", "numero": "20009", "materias": []}
+        borrador = {"normas_externas": [norma], "enviar_ahora": False}
+        assert "#leychile" in llama("/mcp", "proponer", borrador)["falta_clave_chile"]
+        assert "falta_clave_chile" not in llama(f"/mcp?u={con}", "proponer", borrador)

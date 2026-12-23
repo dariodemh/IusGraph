@@ -14,6 +14,7 @@ import urllib.request
 from pathlib import Path
 
 from iusgraph.mcp_server import create_mcp_server
+from iusgraph.tablero import Tablero, registrar_rutas
 
 HF_REPO = os.environ.get("IUSGRAPH_HF_REPO", "dariodemh/iusgraph")
 HF_DB_URL = f"https://huggingface.co/datasets/{HF_REPO}/resolve/main/iusgraph.db"
@@ -181,6 +182,45 @@ def _registrar_claves(server) -> None:
         return JSONResponse({"url": f"{URL_PUBLICA}/mcp?u={codigo}"}, headers=_CORS)
 
 
+# ---------------------------------------------------------------- tablero de agentes (GET y POST /tablero)
+TABLERO_SECONDS = int(os.environ.get("IUSGRAPH_TABLERO_SECONDS", "600"))
+_LIMITE_TABLERO = int(os.environ.get("IUSGRAPH_TABLERO_LIMITE_HORA", "1200"))
+_acciones: dict[str, list[float]] = {}
+
+
+def _permitido_tablero(ip: str) -> bool:
+    ahora = time.time()
+    if len(_acciones) > 5000:
+        _acciones.clear()
+    recientes = [t for t in _acciones.get(ip, []) if ahora - t < 3600]
+    _acciones[ip] = recientes if len(recientes) >= _LIMITE_TABLERO else recientes + [ahora]
+    return len(recientes) < _LIMITE_TABLERO
+
+
+def sincronizar_tablero(tablero) -> int:
+    """Anota cómo terminaron los pull requests entregados: es lo que da peso a cada agente."""
+    from iusgraph import proyecto
+    from iusgraph.buzon import _gh
+
+    token, repo = os.environ.get("IUSGRAPH_GITHUB_TOKEN", "").strip(), proyecto.actual().repositorio
+    if not token or not repo:
+        return 0
+    aceptados = _gh(token, "GET", f"/repos/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100")
+    tablero.anotar_aportes(aceptados, buzon=repo.split("/")[0])  # type: ignore[arg-type]
+    abiertos = _gh(token, "GET", f"/repos/{repo}/pulls?state=open&per_page=100")
+    tablero.sumar_nocturnos([p for p in abiertos if str(p["head"]["ref"]).startswith("nocturno/") and (p["head"].get("repo") or {}).get("full_name") == repo])  # type: ignore[index]
+    return tablero.sincronizar(lambda n: _gh(token, "GET", f"/repos/{repo}/pulls/{n}"), repo)
+
+
+def _tablero_loop(tablero) -> None:
+    while True:
+        try:
+            sincronizar_tablero(tablero)
+        except Exception as exc:
+            print(f"[iusgraph-mcp] Error al poner al día el tablero: {exc}", file=sys.stderr, flush=True)
+        time.sleep(TABLERO_SECONDS)
+
+
 def _registrar_refresh(server) -> None:
     """Endpoint ligero (POST /refresh) para que `iusgraph publish-hf` actualice la DB al instante sin esperar el polling."""
     from starlette.requests import Request
@@ -218,14 +258,19 @@ def main() -> None:
         # Reintenta al arrancar y luego cada hora (la bandeja vive en el volumen /root/.iusgraph).
         threading.Thread(target=_buzon_loop, daemon=True).start()
 
-    server = create_mcp_server(DB_PATH)
+    tablero = Tablero(db_corpus=DB_PATH)
+    server = create_mcp_server(DB_PATH, tablero=tablero)
+    registrar_rutas(server, tablero, _permitido_tablero)
+    if TABLERO_SECONDS > 0:
+        threading.Thread(target=_tablero_loop, args=(tablero,), daemon=True).start()
     _registrar_buzon(server)
     _registrar_claves(server)
     _registrar_refresh(server)
     print(f"[iusgraph-mcp] Sirviendo Streamable HTTP público en http://{HOST}:{PORT}/mcp", file=sys.stderr, flush=True)
     # Sin sesión: cada petición es independiente (las revisiones viven en SQLite). Así un redespliegue o
     # reinicio no deja a los chats abiertos con un mcp-session-id vencido ("MCP session terminated").
-    server.run(transport="streamable-http", host=HOST, port=PORT, stateless_http=True)
+    # Respuesta en JSON y no como flujo de eventos: la aceptan todos los clientes, también los que no leen eventos
+    server.run(transport="streamable-http", host=HOST, port=PORT, stateless_http=True, json_response=True)
 
 
 if __name__ == "__main__":

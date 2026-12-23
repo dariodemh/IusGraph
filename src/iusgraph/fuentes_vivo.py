@@ -117,7 +117,7 @@ def _fecha_actualizacion(html: str) -> str | None:
 def _titulo(html: str) -> str | None:
     import html as _h
     # El Senado usa el mismo <title> para todas las leyes: el nombre real va centrado al inicio del texto
-    centrados = [re.sub(r"\s+", " ", _h.unescape(re.sub(r"<[^>]+>", " ", p))).strip()
+    centrados = [re.sub(r"\s*\[\s*\d+\s*\]$", "", re.sub(r"\s+", " ", _h.unescape(re.sub(r"<[^>]+>", " ", p))).strip())  # sin la nota al pie
                  for p in re.findall(r"<p[^>]*class=\"centrado\"[^>]*>(.*?)</p>", html, re.IGNORECASE | re.DOTALL)[:12]]
     for i, c in enumerate(centrados):
         if re.match(r"(LEY|DECRETO|ACTO LEGISLATIVO)\b.*\d+ DE \d{4}$", c, re.IGNORECASE):
@@ -292,11 +292,21 @@ def _bcn_key() -> str:
     return _CLAVE_BCN.get().strip() or os.environ.get(BCN_ENV, "").strip()
 
 
+def pedir_clave_cl() -> str:
+    """Lo que la IA le dice a quien pide una norma chilena y todavía no tiene clave."""
+    from .proyecto import actual
+
+    s = actual()
+    final = (f"Péguela en {s.web_url.rstrip('/')}/participa/#leychile (o en Ajustes, si usa la app). Recibirá una dirección personal: póngala en su IA en lugar "
+             "de la dirección general." if s.web_url and s.mcp_url else f"Péguela en Ajustes, si usa la app, o en la variable {BCN_ENV} de su servidor.")
+    return ("Para traer normas de Chile, la Biblioteca del Congreso pide una clave gratuita y personal. 1) Entre con su cuenta a "
+            f"{_INFO_CLAVE['como_obtenerla']} y pida la «API KEY para servicios web». 2) {final} No la escriba en este chat.")
+
+
 def _sin_clave_cl() -> dict[str, Any]:
-    return {"disponible": False, "fuente": "BCN LeyChile (Chile)",
-            "motivo": (f"La BCN exige una API-KEY personal para su servicio web y no hay ninguna configurada "
-                       f"(app de escritorio: Ajustes → API-KEY de BCN LeyChile; en cualquier cliente: parámetro bcn_api_key con la "
-                       "clave personal del usuario, p. ej. la que dejó en sus preferencias o en las instrucciones del proyecto)."),
+    return {"disponible": False, "falta_clave": True, "pide_al_usuario": pedir_clave_cl(), "fuente": "BCN LeyChile (Chile)",
+            "motivo": ("La BCN exige una API-KEY personal para su servicio web y no hay ninguna configurada "
+                       "para este usuario. Explícale `pide_al_usuario` con tus palabras y no le pidas que escriba la clave en el chat."),
             **_INFO_CLAVE}
 
 
