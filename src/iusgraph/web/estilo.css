@@ -136,10 +136,24 @@ footer{padding:26px var(--p);border-bottom:0;font-size:15px}
 .leyenda [aria-pressed=false]{text-decoration:line-through}
 .leyenda [aria-pressed=false] i{background:none}
 .leyenda p{padding:8px 14px;font-size:15px}
-/* inicio en inglés */
+/* inicio */
+.portada.inicio{border-bottom:3px solid var(--ink)}
+.portada .pregunta{max-width:560px}
+.choque{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:3px;background:var(--ink);border-block:3px solid var(--ink)}
+.choque>div{padding:26px var(--p) 24px;background:var(--panel)}
+.choque>div+div{padding-left:clamp(18px,3vw,46px)}
+.choque p{max-width:46ch;margin:14px 0;font-size:19px;line-height:1.42}
+.choque a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.tras{display:flex;flex-wrap:wrap;align-items:center;gap:6px 40px;padding:20px var(--p) 30px}
+.tras p{flex:1 1 380px;max-width:58ch;font-size:17px}
+.tras .bt{margin:0}
+.fila.ancha{align-items:baseline;padding-block:22px;border-top:3px solid var(--ink)}
+.fila.ancha h3{flex:1 1 300px;font-size:clamp(21px,2.1vw,27px)}
+.fila.ancha p{flex:2 1 420px;max-width:66ch;font-size:17px}
+.prosa p{max-width:64ch;margin-bottom:12px;font-size:17px}
 .pregunta{display:flex;flex-wrap:wrap;gap:0;max-width:760px;margin-top:28px;border:3px solid var(--ink)}
-.pregunta input{flex:1 1 240px;min-width:0;height:62px;padding:0 18px;border:0;background:#F2EFE6;font-size:18px}
-.pregunta button{min-height:62px;padding:0 26px;border:0;background:var(--ink);color:var(--onslab);font-size:17px;font-weight:800}
+.pregunta input{flex:999 1 190px;min-width:0;height:62px;padding:0 18px;border:0;background:#F2EFE6;font-size:18px}
+.pregunta button{flex:1 0 auto;min-height:62px;padding:0 26px;border:0;background:var(--ink);color:var(--onslab);font-size:17px;font-weight:800}
 .paises{display:flex;flex-wrap:wrap}
 .paises a{flex:1 1 180px;padding:46px 22px 20px;background:var(--c);color:var(--sobre);font-weight:600;text-decoration:none}
 .paises b{display:block;font-size:24px;line-height:1.1;font-weight:900}

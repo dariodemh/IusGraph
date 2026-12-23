@@ -5,6 +5,9 @@ Arquitectura ligera (GitHub ligero + Hugging Face pesado):
 - `normas/<slug>.json`: articulado completo y aristas intra-norma de UNA norma, cargado bajo demanda.
 - `jur/<slug>.json`: texto completo de UNA resolución o sentencia, cargado bajo demanda.
 - `wiki/<slug>.json`: página completa de UNA wiki jurídica viva, cargada bajo demanda.
+- `en/`: lo mismo traducido, para el buscador en inglés (`textos.json`, `wiki/` y `jur/`).
+
+En el sitio el visor vive en `buscar/` y `en/search/`; en la app y en `iusgraph ui` es la página principal.
 """
 
 from __future__ import annotations
@@ -12,6 +15,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import shutil
 import socketserver
 import sqlite3
 import ssl
@@ -28,8 +32,9 @@ from typing import Any
 from .antinomias import candidatas
 from .jurisdicciones import todas as todas_jurisdicciones
 from .models import nivel_normativo
-from .paginas import exportar_paginas
+from .paginas import EN_PAIS, RUTAS, exportar_paginas
 from .proyecto import OFICIAL, Proyecto, desde_datos
+from .traducciones import de_base, textos, traducir_jur, traducir_wiki
 from .wiki import MOTIVOS_SUGERENCIA, extraer_enlaces_wiki, extraer_subcapitulos
 
 DEFAULT_REMOTE_WEB_BASE = f"https://huggingface.co/datasets/{OFICIAL.dataset}/resolve/main/web"
@@ -485,15 +490,12 @@ def build_web_snapshot(db_path: Path, max_article_chars: int = 2200) -> dict[str
     }
 
 
-_ENLACES = ('<nav class="masPag" aria-label="Más páginas"><a href="mapa/">El grafo completo</a><a href="debates/">Debates</a><a href="fuentes/">Fuentes</a>'
-            '<a href="participa/">Participa</a><a href="en/" lang="en" hreflang="en">English</a></nav>')
-
 _VIEWER_HTML = r"""<!DOCTYPE html>
-<html lang="es" data-theme="concreto">
+<html lang="‹es¦en›" data-theme="concreto">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>__NOMBRE__ — ¿Qué dice la ley?</title>
+<title>__NOMBRE__ — ‹¿Qué dice la ley?¦What does the law say?›</title>
 <meta name="description" content="__DESCRIPCION__">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
@@ -512,7 +514,7 @@ button,input{font:inherit;color:inherit;background:none;border:0;outline:0}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
 header{display:flex;align-items:stretch;background:var(--slab);color:var(--onslab)}
-.brand svg{fill:currentColor;flex:none}
+.brand{color:inherit;text-decoration:none}.brand svg{fill:currentColor;flex:none}
 .brand{display:flex;align-items:center;gap:12px;padding:0 22px;font:900 26px/1 var(--sans);font-stretch:125%;letter-spacing:-.02em;border-right:3px solid var(--bg)}
 .modeSw{display:flex;align-items:stretch;border-right:3px solid var(--bg)}
 .modeSw button{padding:0 18px;font:800 13px var(--sans);letter-spacing:.02em;color:var(--onslab);opacity:.72;border-right:1px solid rgba(255,255,255,.16);transition:background .12s}
@@ -688,6 +690,7 @@ details.tec>summary{padding:14px 24px;font:700 13px var(--sans);cursor:pointer;c
 details.tec>summary:hover{background:var(--act)}
 .lead{font:500 16px/1.5 var(--sans);padding:16px 24px;border-bottom:1px solid var(--line)}
 .lead b{font-weight:800}
+.lead a{color:inherit;text-underline-offset:3px}
 /* Portada: una pregunta escrita en grande y los temas como losas cuyo largo es su número de normas */
 #home{display:none;grid-row:2/-1;overflow:auto;background:var(--bg)}
 body.home #home{display:block}
@@ -743,43 +746,43 @@ body.home .ctl,body.home main{display:none}
 </head>
 <body>
 <header>
-  <div class="brand"><svg width="24" height="24" viewBox="0 0 16 16" aria-hidden="true"><rect x="0" y="1" width="16" height="3"/><rect x="2" y="5" width="12" height="3"/><rect x="4.5" y="9" width="7" height="2.5"/><rect x="7" y="12" width="2" height="4"/></svg><span id="marca">__NOMBRE__</span></div>
-  <div class="modeSw" id="modeSw" role="tablist" aria-label="Modo de trabajo"><button data-mode="inicio" class="on" role="tab">Buscar</button><button data-mode="wiki" role="tab">Wiki</button><button data-mode="grafo" role="tab">Mapa</button></div>
+  __ABRE_MARCA__<svg width="24" height="24" viewBox="0 0 16 16" aria-hidden="true"><rect x="0" y="1" width="16" height="3"/><rect x="2" y="5" width="12" height="3"/><rect x="4.5" y="9" width="7" height="2.5"/><rect x="7" y="12" width="2" height="4"/></svg><span id="marca">__NOMBRE__</span>__CIERRA_MARCA__
+  <div class="modeSw" id="modeSw" role="tablist" aria-label="‹Modo de trabajo¦View›"><button data-mode="inicio" class="on" role="tab">‹Buscar¦Search›</button><button data-mode="wiki" role="tab">Wiki</button><button data-mode="grafo" role="tab">‹Mapa¦Map›</button></div>
   __ENLACES__
   <div class="counts" id="counts"></div>
   <button id="theme"></button>
 </header>
 <div class="ctl">
-  <input id="q" placeholder="Filtra por nombre, tema o número (tecla /)" aria-label="Filtrar" autocomplete="off">
+  <input id="q" placeholder="‹Filtra por nombre, tema o número (tecla /)¦Filter by name, topic or number (press /)›" aria-label="‹Filtrar¦Filter›" autocomplete="off">
   <div class="seg" id="seg"></div>
-  <label title="Muestra solo lo que regía en esa fecha">Vigente al <input type="date" id="date"></label>
-  <button id="clear">Limpiar</button>
+  <label title="‹Muestra solo lo que regía en esa fecha¦Shows only what was in force on that date›">‹Vigente al¦In force on› <input type="date" id="date"></label>
+  <button id="clear">‹Limpiar¦Clear›</button>
 </div>
 <div id="home"></div>
 <main id="main">
-  <aside><div class="tabs" id="tabs"><button data-tab="normas" class="on">Normas<span class="tc" id="tc-normas"></span></button><button data-tab="articulos">Artículos<span class="tc" id="tc-articulos"></span></button><button data-tab="antinomias" title="Antinomias: normas que se contradicen">Conflictos<span class="tc" id="tc-antinomias"></span></button><button data-tab="fallos" title="Jurisprudencia: cómo aplicaron las normas los tribunales y las autoridades">Fallos<span class="tc" id="tc-fallos"></span></button><button data-tab="wiki">Wiki<span class="tc" id="tc-wiki"></span></button></div><div id="list"></div></aside>
+  <aside><div class="tabs" id="tabs"><button data-tab="normas" class="on">‹Normas¦Laws›<span class="tc" id="tc-normas"></span></button><button data-tab="articulos">‹Artículos¦Articles›<span class="tc" id="tc-articulos"></span></button><button data-tab="antinomias" title="‹Antinomias: normas que se contradicen¦Laws that contradict each other›">‹Conflictos¦Conflicts›<span class="tc" id="tc-antinomias"></span></button><button data-tab="fallos" title="‹Jurisprudencia: cómo aplicaron las normas los tribunales y las autoridades¦Case law: how courts and authorities applied the laws›">‹Fallos¦Rulings›<span class="tc" id="tc-fallos"></span></button><button data-tab="wiki">Wiki<span class="tc" id="tc-wiki"></span></button></div><div id="list"></div></aside>
   <section id="stage">
     <div id="cy"></div>
-    <div id="emptyBoard"><div class="box"><h4>¿Qué mapa quieres ver?</h4><p>Elige un tema o una página de la wiki y verás solo sus normas, ordenadas de la Constitución hacia abajo. También puedes tocar cualquier norma de la lista.</p><div class="quick" id="boardQuick"></div></div></div>
+    <div id="emptyBoard"><div class="box"><h4>‹¿Qué mapa quieres ver?¦Which map do you want to see?›</h4><p>‹Elige un tema o una página de la wiki y verás solo sus normas, ordenadas de la Constitución hacia abajo. También puedes tocar cualquier norma de la lista.¦Choose a topic or a wiki page and you will see only its laws, ordered from the Constitution down. You can also pick any law from the list.›</p><div class="quick" id="boardQuick"></div></div></div>
     <div class="stageTop">
     <div id="scopeBar">
-      <button id="btnBackMap">← Otro mapa</button>
-      <button id="btnScopeAll" title="Mostrar solo artículos conectados o todos">Solo conectados</button>
+      <button id="btnBackMap">‹← Otro mapa¦← Another map›</button>
+      <button id="btnScopeAll" title="‹Mostrar solo artículos conectados o todos¦Show only connected articles or all of them›">‹Solo conectados¦Connected only›</button>
       <span class="st" id="scopeTitle"></span>
     </div>
     <div class="tools">
-      <button data-a="citas" title="Muestra también cuando una norma solo menciona a otra">Ver citas</button>
-      <button data-a="fit">Ver todo</button>
-      <button data-a="in" aria-label="Acercar">+</button>
-      <button data-a="out" aria-label="Alejar">−</button>
-      <button data-a="mas" aria-haspopup="true" aria-expanded="false">Más</button>
+      <button data-a="citas" title="‹Muestra también cuando una norma solo menciona a otra¦Also shows when a law merely mentions another›">‹Ver citas¦Show citations›</button>
+      <button data-a="fit">‹Ver todo¦Fit›</button>
+      <button data-a="in" aria-label="‹Acercar¦Zoom in›">+</button>
+      <button data-a="out" aria-label="‹Alejar¦Zoom out›">−</button>
+      <button data-a="mas" aria-haspopup="true" aria-expanded="false">‹Más¦More›</button>
       <div class="mas" id="masOpc">
-        <button data-a="niv" class="on" title="Cada norma en el piso de su nivel">Ordenar por jerarquía</button>
-        <button data-a="cose" title="Agrupa por relaciones">Ordenar como red</button>
-        <button data-a="conn" title="Oculta normas sin relaciones visibles">Ocultar normas sueltas</button>
-        <button data-a="fund" title="Solo de dónde nace cada norma, reglamentos y TUO">Solo de dónde nace cada norma</button>
-        <button data-a="board" title="Arma un mapa a mano con + Pizarra">Pizarra en blanco</button>
-        <button data-a="todo">Todas las normas a la vez</button>
+        <button data-a="niv" class="on" title="‹Cada norma en el piso de su nivel¦Each law on the floor of its rank›">‹Ordenar por jerarquía¦Arrange by rank›</button>
+        <button data-a="cose" title="‹Agrupa por relaciones¦Groups by relations›">‹Ordenar como red¦Arrange as a network›</button>
+        <button data-a="conn" title="‹Oculta normas sin relaciones visibles¦Hides laws with no visible relations›">‹Ocultar normas sueltas¦Hide unconnected laws›</button>
+        <button data-a="fund" title="‹Solo de dónde nace cada norma, reglamentos y TUO¦Only the legal basis of each law, regulations and consolidated texts›">‹Solo de dónde nace cada norma¦Legal basis only›</button>
+        <button data-a="board" title="‹Arma un mapa a mano con + Pizarra¦Build a map by hand with + Board›">‹Pizarra en blanco¦Blank board›</button>
+        <button data-a="todo">‹Todas las normas a la vez¦Every law at once›</button>
       </div>
     </div>
     </div>
@@ -792,9 +795,13 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nz=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+// En inglés, `en/textos.json` pone encima de index.json los nombres, títulos y resúmenes traducidos; la ley queda en su idioma
+const RAIZ='__RAIZ__',DOCS='‹¦en/›',NOMTRAD=__NOMTRAD__;
+let TX=null,GLOS=[];
 // Países y datos del sitio: los trae index.json; estos son los de respaldo
 let PAISES=__PAISES__,SITIO=__SITIO__,NOMJ={},JRE,IDRE;
 function ponerPaises(l){
+  l=l.map(p=>NOMTRAD[p.codigo]?{...p,nombre:NOMTRAD[p.codigo]}:p);
   PAISES=l;NOMJ=Object.fromEntries(l.map(p=>[p.codigo,p.nombre]));
   const alt=l.map(p=>p.codigo).sort((a,b)=>b.length-a.length).join('|')||'-';
   JRE=new RegExp('^('+alt+')[-_:./]','i');
@@ -808,10 +815,10 @@ const jk=j=>{j=String(j||'').toLowerCase();return NOMJ[j]?j:''};
 const jcol=j=>jk(j)?`var(--j-${jk(j)})`:'var(--sec)';
 const corto=j=>NOMJ[j].length<=10?NOMJ[j]:j.toUpperCase();
 const conNormas=()=>PAISES.map(p=>p.codigo).filter(j=>D.normas.some(n=>n.jurisdiccion===j));
-const enLista=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' y '+l[l.length-1];
+const enLista=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' ‹y¦and› '+l[l.length-1];
 function pintarPaises(){
   const js=conNormas();
-  $('#seg').innerHTML='<button data-j="todas" class="on">Todas</button>'+js.map(j=>`<button data-j="${j}" title="${esc(NOMJ[j])}">${esc(corto(j))}</button>`).join('');
+  $('#seg').innerHTML='<button data-j="todas" class="on">‹Todas¦All›</button>'+js.map(j=>`<button data-j="${j}" title="${esc(NOMJ[j])}">${esc(corto(j))}</button>`).join('');
   $('#seg').style.display=js.length>1?'':'none';
   $('#leyenda').innerHTML=js.length>1?js.map(j=>`<span><i style="background:var(--j-${j})"></i>${esc(corto(j))}</span>`).join(''):'';
 }
@@ -825,9 +832,9 @@ let D,cy;
 const HIST=[];
 const S0=()=>({mode:'inicio',tab:'normas',j:'todas',q:'',date:'',sel:null,scope:null,scopeAll:false,board:new Set(),boardLabel:'',foco:null,citas:false,onlyConn:false,onlyFund:false,wide:false,solo:true});
 let S=S0();
-const MESES=['ene','feb','mar','abr','may','jun','jul','ago','set','oct','nov','dic'];
+const MESES=‹['ene','feb','mar','abr','may','jun','jul','ago','set','oct','nov','dic']¦['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']›;
 const fecha=d=>{const m=String(d||'').match(/^(\d{4})-(\d\d)-(\d\d)/);return m?`${+m[3]} ${MESES[+m[2]-1]} ${m[1]}`:''};
-const RELWIKI={relacionada:'Relacionada',subtema:'Subtema',marco_general:'Marco general',contrasta_con:'Contrasta con',complementa:'Complementa'};
+const RELWIKI={relacionada:'‹Relacionada¦Related›',subtema:'‹Subtema¦Subtopic›',marco_general:'‹Marco general¦General framework›',contrasta_con:'‹Contrasta con¦Contrasts with›',complementa:'‹Complementa¦Complements›'};
 const AB={decreto:'DEC',ley:'LEY',resolucion:'RES',legislativo:'LEG',supremo:'SUP',circular:'CIRC',codigo:'COD',constitucion:'CONST',const:'CONST',reglamento:'REG',acuerdo:'ACU',externa:'EXT',organica:'ORG',estatutaria:'EST',ds:'DS',dl:'DL',dley:'DLEY',ncg:'NCG',res:'RES',sbs:'SBS',smv:'SMV',conasev:'CONASEV',mou:'MOU',de:'',del:'',la:'',el:'',y:''};
 function short(id,j){
   const m=String(id).match(JRE),J=(jk(j)||(m?m[1]:'')).toUpperCase();
@@ -835,37 +842,37 @@ function short(id,j){
   return(J+' · '+[a.slice(0,2).join(' '),n.join('-')].filter(Boolean).join(' ')).slice(0,30);
 }
 const TIPOS={
- REMITE_A:['remite a','La disposición de origen envía expresamente a la de destino para completar su regulación.'],
- APLICA_SUPLETORIAMENTE:['se aplica supletoriamente a','La disposición de origen rige en todo lo que la de destino no regula expresamente.'],
- EXCEPCIONA:['establece una excepción a','La disposición de origen excluye ciertos supuestos de la regla de destino.'],
- DESARROLLA:['desarrolla','La disposición de origen concreta o detalla lo que establece la de destino.'],
- SE_FUNDAMENTA_EN:['se dicta al amparo de','De dónde nace la norma de origen: invoca en su encabezado a la de destino como fundamento.'],
- REGLAMENTA:['reglamenta','Norma reglamentaria que desarrolla la ley de destino por mandato o habilitación de esta.'],
- MODIFICA:['modifica','La norma de origen cambió el texto de la de destino.'],
- DEROGA_EXPRESAMENTE:['deroga expresamente','La norma de origen dejó sin efecto, de forma expresa, a la de destino.'],
- DEROGA_TACITAMENTE:['deroga tácitamente','La norma de origen es incompatible con la de destino o regula íntegramente su materia.'],
- SISTEMATIZA_TUO:['sistematiza (TUO)','Texto Único Ordenado: compila en un solo texto la ley de destino con sus modificaciones.'],
- CONTINUA_EN:['continúa en','La norma de origen fue reemplazada íntegramente; esta disposición sigue regulada en la de destino.'],
- RENUMERADO_COMO:['fue renumerado como','La misma disposición cambió de número en un nuevo texto ordenado.'],
- EQUIVALENTE_FUNCIONAL:['equivale funcionalmente a','Cumple la misma función en otra jurisdicción.'],
- ARMONIZA_CON:['armoniza con','Ambas normas adoptan reglas compatibles por un compromiso de integración.'],
- IMPLEMENTA_ACUERDO:['implementa','La norma ejecuta un acuerdo o compromiso internacional o regional.'],
- INCORPORA:['incorpora','La norma de origen añadió la disposición de destino.'],
- DECLARA_INCONSTITUCIONAL:['declara inconstitucional','Sentencia que expulsa la disposición de destino del ordenamiento.'],
- INTERPRETA:['interpreta','Fija el sentido en que debe entenderse la disposición de destino.'],
- FIJA_PRECEDENTE:['fija precedente sobre','La sentencia establece una regla vinculante sobre la disposición de destino.'],
- DEFINE_TERMINO:['define un término de','La disposición de origen define un término que emplea la de destino.'],
- MODULA_APLICACION:['modula la aplicación de','Condiciona cuándo o cómo se aplica la disposición de destino (vigencia, suspensión, régimen transitorio).'],
- DELIMITA_AMBITO:['delimita el ámbito de','Precisa a quiénes o a qué supuestos se aplica la disposición de destino.'],
- ENCARGA_REGLAMENTACION:['encarga reglamentar','Ordena dictar normas reglamentarias sobre la materia de destino.'],
- CITA:['cita','Menciona la disposición de destino sin establecer una relación normativa más fuerte.'],
- REITERA:['reitera','Repite el criterio de la de destino.'],
- APARTA_PRECEDENTE:['se aparta de','Se aparta del criterio fijado en la de destino.'],
- CONDICIONA_INTERPRETACION:['condiciona la interpretación de','Declara que la disposición de destino solo es válida entendida en cierto sentido.'],
- INAPLICA_CONTROL_DIFUSO:['inaplica (control difuso)','Un juez dejó de aplicar la disposición de destino en un caso concreto.'],
- ANTINOMIA:['antinomia con','Conflicto normativo entre ambas disposiciones.']};
+ REMITE_A:['‹remite a¦refers to›','‹La disposición de origen envía expresamente a la de destino para completar su regulación.¦The source provision expressly sends the reader to the target to complete its rules.›'],
+ APLICA_SUPLETORIAMENTE:['‹se aplica supletoriamente a¦fills the gaps in›','‹La disposición de origen rige en todo lo que la de destino no regula expresamente.¦The source provision governs whatever the target does not expressly regulate.›'],
+ EXCEPCIONA:['‹establece una excepción a¦sets an exception to›','‹La disposición de origen excluye ciertos supuestos de la regla de destino.¦The source provision takes certain cases out of the target rule.›'],
+ DESARROLLA:['‹desarrolla¦develops›','‹La disposición de origen concreta o detalla lo que establece la de destino.¦The source provision spells out in detail what the target establishes.›'],
+ SE_FUNDAMENTA_EN:['‹se dicta al amparo de¦is issued under›','‹De dónde nace la norma de origen: invoca en su encabezado a la de destino como fundamento.¦Where the source law gets its authority: its preamble cites the target as its legal basis.›'],
+ REGLAMENTA:['‹reglamenta¦implements›','‹Norma reglamentaria que desarrolla la ley de destino por mandato o habilitación de esta.¦A regulation that develops the target law because that law orders or allows it.›'],
+ MODIFICA:['‹modifica¦amends›','‹La norma de origen cambió el texto de la de destino.¦The source law changed the text of the target.›'],
+ DEROGA_EXPRESAMENTE:['‹deroga expresamente¦expressly repeals›','‹La norma de origen dejó sin efecto, de forma expresa, a la de destino.¦The source law expressly ended the effect of the target.›'],
+ DEROGA_TACITAMENTE:['‹deroga tácitamente¦impliedly repeals›','‹La norma de origen es incompatible con la de destino o regula íntegramente su materia.¦The source law is incompatible with the target or regulates its whole subject.›'],
+ SISTEMATIZA_TUO:['‹sistematiza (TUO)¦consolidates›','‹Texto Único Ordenado: compila en un solo texto la ley de destino con sus modificaciones.¦Consolidated text (TUO): gathers the target law and its amendments in one document.›'],
+ CONTINUA_EN:['‹continúa en¦continues in›','‹La norma de origen fue reemplazada íntegramente; esta disposición sigue regulada en la de destino.¦The source law was replaced in full; this provision is now found in the target.›'],
+ RENUMERADO_COMO:['‹fue renumerado como¦was renumbered as›','‹La misma disposición cambió de número en un nuevo texto ordenado.¦The same provision got a new number in a new consolidated text.›'],
+ EQUIVALENTE_FUNCIONAL:['‹equivale funcionalmente a¦plays the same role as›','‹Cumple la misma función en otra jurisdicción.¦It does the same job in another jurisdiction.›'],
+ ARMONIZA_CON:['‹armoniza con¦is harmonised with›','‹Ambas normas adoptan reglas compatibles por un compromiso de integración.¦Both laws adopt compatible rules because of an integration commitment.›'],
+ IMPLEMENTA_ACUERDO:['‹implementa¦carries out›','‹La norma ejecuta un acuerdo o compromiso internacional o regional.¦The law carries out an international or regional agreement.›'],
+ INCORPORA:['‹incorpora¦adds›','‹La norma de origen añadió la disposición de destino.¦The source law added the target provision.›'],
+ DECLARA_INCONSTITUCIONAL:['‹declara inconstitucional¦declares unconstitutional›','‹Sentencia que expulsa la disposición de destino del ordenamiento.¦A judgment that strikes the target provision from the legal system.›'],
+ INTERPRETA:['‹interpreta¦interprets›','‹Fija el sentido en que debe entenderse la disposición de destino.¦Sets how the target provision must be understood.›'],
+ FIJA_PRECEDENTE:['‹fija precedente sobre¦sets a precedent on›','‹La sentencia establece una regla vinculante sobre la disposición de destino.¦The judgment lays down a binding rule on the target provision.›'],
+ DEFINE_TERMINO:['‹define un término de¦defines a term used in›','‹La disposición de origen define un término que emplea la de destino.¦The source provision defines a term the target uses.›'],
+ MODULA_APLICACION:['‹modula la aplicación de¦conditions the application of›','‹Condiciona cuándo o cómo se aplica la disposición de destino (vigencia, suspensión, régimen transitorio).¦Sets when or how the target provision applies (entry into force, suspension, transitional rules).›'],
+ DELIMITA_AMBITO:['‹delimita el ámbito de¦sets the scope of›','‹Precisa a quiénes o a qué supuestos se aplica la disposición de destino.¦Says to whom or to which cases the target provision applies.›'],
+ ENCARGA_REGLAMENTACION:['‹encarga reglamentar¦orders regulations on›','‹Ordena dictar normas reglamentarias sobre la materia de destino.¦Orders regulations to be issued on the target subject.›'],
+ CITA:['‹cita¦mentions›','‹Menciona la disposición de destino sin establecer una relación normativa más fuerte.¦Mentions the target provision without creating a stronger legal relation.›'],
+ REITERA:['‹reitera¦repeats›','‹Repite el criterio de la de destino.¦Repeats the criterion of the target.›'],
+ APARTA_PRECEDENTE:['‹se aparta de¦departs from›','‹Se aparta del criterio fijado en la de destino.¦Departs from the criterion set in the target.›'],
+ CONDICIONA_INTERPRETACION:['‹condiciona la interpretación de¦limits the interpretation of›','‹Declara que la disposición de destino solo es válida entendida en cierto sentido.¦Declares the target provision valid only if understood in a certain way.›'],
+ INAPLICA_CONTROL_DIFUSO:['‹inaplica (control difuso)¦sets aside (judicial review)›','‹Un juez dejó de aplicar la disposición de destino en un caso concreto.¦A judge declined to apply the target provision in a specific case.›'],
+ ANTINOMIA:['‹antinomia con¦conflicts with›','‹Conflicto normativo entre ambas disposiciones.¦The two provisions contradict each other.›']};
 const verbo=t=>(TIPOS[String(t||'').toUpperCase()]||[String(t||'').toLowerCase().replace(/_/g,' ')])[0];
-const CONF={verificado_humano:'Verificada por una persona',parser:'Detectada automáticamente desde el texto oficial (sin revisión humana)',llm:'Propuesta por un agente de IA (pendiente de revisión humana)'};
+const CONF={verificado_humano:'‹Verificada por una persona¦Checked by a person›',parser:'‹Detectada automáticamente desde el texto oficial (sin revisión humana)¦Detected automatically from the official text (no human review)›',llm:'‹Propuesta por un agente de IA (pendiente de revisión humana)¦Proposed by an AI agent (awaiting human review)›'};
 const an=x=>{x=String(x??'');return/^\d|^[IVXLCDM]+\b|^[ÚU]nico/.test(x)?'art. '+x:x};
 const AN=x=>{const t=an(x);return t[0].toUpperCase()+t.slice(1)};
 const nm=id=>{const n=N.get(id);return n?(n.nombre_corto||n.titulo||id):id};
@@ -878,7 +885,7 @@ function inlineMd(s){
   // Enlaces entre wikis: [[wiki/slug|Etiqueta]] o [[wiki/slug]]
   h=h.replace(/\[\[wiki\/([a-z0-9\-]+)(?:\|([^\]]+))?\]\]/g,(_,slug,label)=>{
     const w=W.get(slug), txt=label||(w?w.titulo:slug.replace(/-/g,' '));
-    return w?`<span class="wlk" data-t="w" data-id="${slug}">${txt}</span>`:`<span class="wlk miss" title="Página wiki aún no creada">${txt}</span>`;
+    return w?`<span class="wlk" data-t="w" data-id="${slug}">${txt}</span>`:`<span class="wlk miss" title="‹Página wiki aún no creada¦This wiki page does not exist yet›">${txt}</span>`;
   });
   // Wikilinks internos del vault hacia normas/artículos -> mostrar solo la etiqueta limpia
   h=h.replace(/\[\[[^\]|]+\|([^\]]+)\]\]/g,'$1').replace(/\[\[([^\]]+)\]\]/g,'$1');
@@ -911,8 +918,8 @@ function md(raw,opts={}){
       const rows=[];
       while(i<lines.length&&lines[i].trim().startsWith('|')){rows.push(splitRow(lines[i]));i++}
       const tbl='<div class="tblwrap"><table class="mdt"><thead><tr>'+head.map(c=>`<th>${inlineMd(c)}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${inlineMd(c)}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>';
-      if(opts.foldEvol&&/evoluci[oó]n/i.test(curH2)&&rows.length>8){
-        out+=`<details class="fold"><summary>Ver cronología completa (${rows.length} hitos)</summary>${tbl}</details>`;
+      if(opts.foldEvol&&/‹evoluci[oó]n¦how the law has changed›/i.test(curH2)&&rows.length>8){
+        out+=`<details class="fold"><summary>‹Ver cronología completa¦See the full timeline› (${rows.length} ‹hitos¦entries›)</summary>${tbl}</details>`;
       }else out+=tbl;
       continue;
     }
@@ -937,7 +944,7 @@ function md(raw,opts={}){
       const ql=[];
       while(i<lines.length&&lines[i].trim().startsWith('>')){ql.push(lines[i].replace(/^\s*>\s?/,''));i++}
       const t=cid.includes('/art/')?'a':'n';
-      out+=`<div class="citaBox"><div class="ch"><span>Cita oficial verificada</span><span class="idlk" data-t="${t}" data-id="${esc(cid)}">${esc(cid)}</span></div><div>${ql.map(inlineMd).join('<br>')}</div></div>`;
+      out+=`<div class="citaBox"><div class="ch"><span>‹Cita oficial verificada¦Checked against the official text›</span><span class="idlk" data-t="${t}" data-id="${esc(cid)}">${esc(cid)}</span></div><div>${ql.map(inlineMd).join('<br>')}</div></div>`;
       continue;
     }
     if(ln.trim().startsWith('>')){
@@ -966,7 +973,7 @@ async function loadNorma(nid){
   if(!nid||!N.has(nid))return null;
   if(LOADED.has(nid)||!D.partitioned)return{articulos:ART.get(nid)||[],aristas_intra:INTRA.get(nid)||[]};
   if(LOADING.has(nid))return LOADING.get(nid);
-  const p=fetch('./normas/'+slugOf(nid)+'.json').then(r=>{
+  const p=fetch(RAIZ+'normas/'+slugOf(nid)+'.json').then(r=>{
     if(!r.ok)throw new Error('HTTP '+r.status);
     return r.json();
   }).then(b=>{
@@ -985,7 +992,7 @@ async function loadNorma(nid){
 async function loadWiki(slug){
   if(WFULL.has(slug))return WFULL.get(slug);
   if(WLOADING.has(slug))return WLOADING.get(slug);
-  const p=fetch('./wiki/'+encodeURIComponent(slug)+'.json').then(r=>{
+  const p=fetch(RAIZ+DOCS+'wiki/'+encodeURIComponent(slug)+'.json').then(r=>{
     if(!r.ok)throw new Error('HTTP '+r.status);
     return r.json();
   }).then(w=>{WFULL.set(slug,w);WLOADING.delete(slug);return w}).catch(err=>{WLOADING.delete(slug);throw err});
@@ -1020,7 +1027,7 @@ const syncToolToggles=()=>{
   document.querySelector('.tools button[data-a="fund"]')?.classList.toggle('on',S.onlyFund);
 };
 const run=l=>{cy.nodes('.slab').addClass('hide');const vis=enMapa().union(aristasEnMapa());if(vis.nonempty())vis.layout(l).run();setLayoutBtn('cose')};
-const NIVELES=[['SUPRANACIONAL','Derecho comunitario'],['CONSTITUCIONAL','Constitución'],['LEGAL','Rango de ley (incluye TUO)'],['REGLAMENTARIO','Reglamentos'],['ADMINISTRATIVO','Resoluciones de reguladores'],['INTEGRACION','Acuerdos de integración']];
+const NIVELES=[['SUPRANACIONAL','‹Derecho comunitario¦Community law›'],['CONSTITUCIONAL','‹Constitución¦Constitution›'],['LEGAL','‹Rango de ley (incluye TUO)¦Statutes (including consolidated texts)›'],['REGLAMENTARIO','‹Reglamentos¦Regulations›'],['ADMINISTRATIVO','‹Resoluciones de reguladores¦Decisions of regulators›'],['INTEGRACION','‹Acuerdos de integración¦Integration agreements›']];
 function niveles(){
   if(S.scope){gridArticulos();return}
   const vis=enMapa(),piso=new Map(),DX=205,DY=104,COL=Math.max(2,Math.min(vis.length>60?12:7,Math.floor((cy.width()-24)/(vis.length>60?70:DX*.82))));
@@ -1065,7 +1072,7 @@ function buildMacroElements(){
   const grp=new Map();
   D.aristas.forEach(e=>{const s=normOf(e.origen_id),t=normOf(e.destino_id);if(!(N.has(s)&&N.has(t)&&s!==t))return;const k=s+'|'+t+'|'+e.tipo;(grp.get(k)||grp.set(k,{s,t,tipo:e.tipo,ids:[]}).get(k)).ids.push(e.id)});
   grp.forEach((g,k)=>{const n=g.ids.length;if(n>1)G.set('g:'+k,g);const T=String(g.tipo||'').toUpperCase();els.push({data:{id:n>1?'g:'+k:'e:'+g.ids[0],source:g.s,target:g.t,tipo:T,verbo:verbo(g.tipo)+(n>1?' ×'+n:''),ref:n>1?'g:'+k:g.ids[0],n},classes:DERIVA.includes(T)?'deriva':'',style:n>1&&!DERIVA.includes(T)?{width:Math.min(1.3+Math.log2(n),5)}:{}})});
-  D.antinomias.forEach(a=>{const s=normOf(a.norma_a_id),t=normOf(a.norma_b_id);if(N.has(s)&&N.has(t)&&s!==t)els.push({data:{id:'x:'+a.id,source:s,target:t,tipo:'ANTINOMIA',verbo:'antinomia',ref:a.id},classes:'anti'})});
+  D.antinomias.forEach(a=>{const s=normOf(a.norma_a_id),t=normOf(a.norma_b_id);if(N.has(s)&&N.has(t)&&s!==t)els.push({data:{id:'x:'+a.id,source:s,target:t,tipo:'ANTINOMIA',verbo:'‹antinomia¦conflict›',ref:a.id},classes:'anti'})});
   NIVELES.forEach(([k,t])=>els.push({data:{id:'slab:'+k,label:t,w:100},classes:'slab hide',selectable:false,grabbable:false}));
   return els;
 }
@@ -1095,19 +1102,19 @@ function updateScopeBar(){
   if(S.foco){
     sb.classList.add('show');$('#btnScopeAll').style.display='none';eb.classList.remove('show');
     const k=enMapa().length-1;
-    $('#scopeTitle').textContent=nl(N.get(S.foco))+' · '+(k===1?'1 norma vinculada':k+' normas vinculadas');
+    $('#scopeTitle').textContent=nl(N.get(S.foco))+' · '+(k===1?'‹1 norma vinculada¦1 related law›':k+' ‹normas vinculadas¦related laws›');
     return;
   }
   if(S.board===null){
     sb.classList.add('show');$('#btnScopeAll').style.display='none';eb.classList.remove('show');
-    $('#scopeTitle').textContent='Todas · '+enMapa().length+' normas';
+    $('#scopeTitle').textContent='‹Todas¦All› · '+enMapa().length+' ‹normas¦laws›';
     return;
   }
   const empty=S.board.size===0;
   eb.classList.toggle('show',empty);
   if(!empty){
     sb.classList.add('show');$('#btnScopeAll').style.display='none';
-    $('#scopeTitle').textContent=(S.boardLabel||'Tu pizarra')+' · '+S.board.size+(S.board.size===1?' norma':' normas');
+    $('#scopeTitle').textContent=(S.boardLabel||'‹Tu pizarra¦Your board›')+' · '+S.board.size+(S.board.size===1?' ‹norma¦law›':' ‹normas¦laws›');
     return;
   }
   const bq=$('#boardQuick');
@@ -1124,8 +1131,8 @@ async function enterNormaGraph(nid){
   const n=N.get(nid);if(!n)return;
   S.foco=null;syncToolToggles();
   $('#scopeBar').classList.add('show');$('#btnScopeAll').style.display='';$('#emptyBoard').classList.remove('show');
-  $('#scopeTitle').textContent='Cargando grafo de '+nm(nid)+'…';
-  try{await loadNorma(nid)}catch(err){$('#scopeTitle').textContent='Error cargando '+nm(nid);return}
+  $('#scopeTitle').textContent='‹Cargando grafo de¦Loading the graph of› '+nm(nid)+'…';
+  try{await loadNorma(nid)}catch(err){$('#scopeTitle').textContent='‹Error cargando¦Could not load› '+nm(nid);return}
   S.scope=nid;
   setWide(false);
   renderNormaGraph(nid);
@@ -1162,9 +1169,9 @@ function renderNormaGraph(nid){
     els.push({data:{id:'e:'+e.id,source:s===nid?artLocal:otro,target:s===nid?otro:artLocal,tipo:T,verbo:verbo(T),ref:e.id},classes:DERIVA.includes(T)?'deriva':''});
   });
   $('#scopeBar').classList.add('show');$('#btnScopeAll').style.display='';
-  $('#btnScopeAll').textContent=S.scopeAll?'Solo los conectados':'Ver todos';
+  $('#btnScopeAll').textContent=S.scopeAll?'‹Solo los conectados¦Connected only›':'‹Ver todos¦Show all›';
   $('#btnScopeAll').style.display=!S.scopeAll&&showArts.length===chosen.length?'none':'';
-  $('#scopeTitle').textContent=`${nm(nid)} · ${showArts.length===chosen.length?chosen.length:showArts.length+' de '+chosen.length} artículos`;
+  $('#scopeTitle').textContent=`${nm(nid)} · ${showArts.length===chosen.length?chosen.length:showArts.length+' ‹de¦of› '+chosen.length} ‹artículos¦articles›`;
   mountCy(els);
   intra.length>0?run(COSE_ART):gridArticulos();
 }
@@ -1184,7 +1191,7 @@ function verVecinas(nid){
 }
 function verMapa(fn){if(S.mode!=='grafo')setMode('grafo',{keepSel:true,sinDibujar:true});if(!cy)initGraph();fn()}
 function mapaTema(id){const t=tema(id);if(t)verMapa(()=>{S.sel=null;enterBoard(t.normas.map(n=>n.id),t.nombre);showTema(t);history.replaceState(null,'','#t='+encodeURIComponent(id)+'&mapa=1')})}
-function enterBoard(normaIds,label='Tu pizarra'){
+function enterBoard(normaIds,label='‹Tu pizarra¦Your board›'){
   if(S.scope){S.scope=null;S.scopeAll=false;initGraph()}
   S.foco=null;
   S.board=new Set((normaIds||[]).filter(id=>N.has(id)));
@@ -1241,61 +1248,69 @@ function temas(){
   return TEMAS=[...m].map(([id,normas])=>({id,normas,nombre:(MAT.get(id)||id.replace('materia/','')).replace(/^Derecho del? /,'').replace(/^Derecho /,'').replace(/^./,c=>c.toUpperCase())})).sort((a,b)=>b.normas.length-a.normas.length);
 }
 const tema=id=>temas().find(t=>t.id===id);
-const HUECAS=new Set('que como cual cuales cuando donde quien para por con sin una uno unos unas los las del desde hasta entre sobre segun esta este esto estos estas puede puedo pueden debe debo deben tiene tener tengo hay ser son fue mas muy todo toda dice ley leyes norma normas articulo articulos art quiero necesito hacer saber mis sus'.split(' '));
+const HUECAS=new Set('‹que como cual cuales cuando donde quien para por con sin una uno unos unas los las del desde hasta entre sobre segun esta este esto estos estas puede puedo pueden debe debo deben tiene tener tengo hay ser son fue mas muy todo toda dice ley leyes norma normas articulo articulos art quiero necesito hacer saber mis sus¦what which who whom when where why how can could may must should the and for with without from into about over under between this that these those are was were does did has have had been being not say says said law laws legal rule rules article articles want need know get make your their his her its any all there it is›'.split(' '));
 const raiz=w=>/\d/.test(w)?w:w.slice(0,6);
 function tokens(q){const t=nz(q).split(/[^a-z0-9ñ]+/).filter(w=>w.length>2||/\d/.test(w));const u=t.filter(w=>!HUECAS.has(w));return[...new Set((u.length?u:t).map(raiz))]}
+// Lo que se escribe en inglés, dicho como lo dice la ley en español; «a/b» son dos formas de decir lo mismo
+const tiene=(x,t)=>t.split('/').some(p=>x.includes(' '+p));
+function enLaLey(q){
+  let x=' '+nz(q).replace(/[^a-z0-9ñ]+/g,' ')+' ';const r=[];
+  GLOS.forEach(([en,es])=>{if(x.includes(' '+en)){r.push(es);x=x.replace(new RegExp(' '+en+'[a-z]*','g'),' ')}});
+  return r.length?[...new Set((r.join(' ')+' '+(x.match(/\S*\d\S*/g)||[]).join(' ')).split(' ').filter(Boolean).map(w=>w.split('/').map(raiz).join('/')))]:null;
+}
+const tokensArts=q=>enLaLey(q)||tokens(q);
 // Cuántas palabras de la pregunta empiezan alguna palabra del texto
-function puntos(txt,ts){const x=' '+nz(txt).replace(/[^a-z0-9ñ]+/g,' ');let p=0;ts.forEach(t=>{if(x.includes(' '+t))p++});return p}
+function puntos(txt,ts){const x=' '+nz(txt).replace(/[^a-z0-9ñ]+/g,' ');let p=0;ts.forEach(t=>{if(tiene(x,t))p++});return p}
 function cargarIndice(){
-  return IDXP||(IDXP=fetch('./buscar.json').then(r=>r.ok?r.json():null).then(d=>{
+  return IDXP||(IDXP=fetch(RAIZ+'buscar.json').then(r=>r.ok?r.json():null).then(d=>{
     IDX=[];Object.entries(d?.normas||{}).forEach(([nid,arts])=>{if(N.has(nid))arts.forEach(a=>IDX.push({id:nid+'/art/'+a[0],nid,num:a[1],t:a[2],z:' '+nz(a[2]).replace(/[^a-z0-9ñ]+/g,' ')}))});
   }).catch(()=>{IDX=[]}));
 }
 function buscarArts(ts,max){
   if(!IDX||!ts.length)return[];
   const min=Math.max(1,Math.ceil(ts.length*.6)),out=[];
-  IDX.forEach(a=>{let p=0;ts.forEach(t=>{if(a.z.includes(' '+t))p++});if(p>=min)out.push([p-a.z.length/400+(N.get(a.nid).jurisdiccion===SITIO.pais_principal?.1:0),a])});
+  IDX.forEach(a=>{let p=0;ts.forEach(t=>{if(tiene(a.z,t))p++});if(p>=min)out.push([p-a.z.length/400+(N.get(a.nid).jurisdiccion===SITIO.pais_principal?.1:0),a])});
   return out.sort((x,y)=>y[0]-x[0]).slice(0,max).map(x=>x[1]);
 }
 function buscarTodo(q){
   const ts=tokens(q);if(!ts.length)return null;
-  const min=Math.max(1,Math.ceil(ts.length*.6));
-  const orden=(l,f)=>l.map(x=>[puntos(f(x),ts),x]).filter(x=>x[0]>=min).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  const formas=[ts,enLaLey(q)].filter(Boolean),pasa=(txt,l)=>{const p=puntos(txt,l);return p>=Math.max(1,Math.ceil(l.length*.6))?p/l.length:0};
+  const orden=(l,f)=>l.map(x=>[Math.max(...formas.map(w=>pasa(f(x),w))),x]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
   return{ts,
     wikis:orden(D.wikis||[],w=>[w.titulo,(w.alias||[]).join(' '),(w.subcapitulos||[]).map(c=>c.titulo).join(' '),w.pregunta||''].join(' ')).slice(0,4),
     normas:orden(D.normas,n=>[n.titulo,n.nombre_corto,n.id.replace(/\//g,' '),(n.materias||[]).map(m=>MAT.get(m)).join(' ')].join(' ')).slice(0,8),
     conflictos:orden(D.antinomias,x=>x.titulo).slice(0,4),
     fallos:orden(D.jur,textoJur).slice(0,5),
-    arts:buscarArts(ts,14)};
+    arts:buscarArts(tokensArts(q),14)};
 }
 function showResultados(q){
   const r=buscarTodo(q),el=$('#homeBody');
   if(!r){showHomeBody();return}
   const g=(t,h)=>h?`<h2>${t}</h2>${h}`:'';
-  const h=g('Explicado en la wiki',r.wikis.map(w=>row('w',w.slug,'',sinPais(w.titulo),(w.subcapitulos||[]).slice(0,3).map(c=>c.titulo).join(' · '))).join(''))
-    +g('Conflictos entre normas',r.conflictos.map(x=>row('x',x.id,N.get(normOf(x.norma_a_id))?.jurisdiccion,x.titulo,'Antinomia '+String(x.estado||'').replace(/_/g,' '))).join(''))
-    +g('Normas',r.normas.map(n=>row('n',n.id,n.jurisdiccion,n.nombre_corto||n.titulo,n.nombre_corto?n.titulo:(NIVTXT[n.nivel]||''))).join(''))
-    +g('Cómo lo han resuelto',r.fallos.map(rowJur).join(''))
-    +g('Artículos',r.arts.map(a=>row('a',a.id,N.get(a.nid).jurisdiccion,a.t,nm(a.nid)+' · '+an(a.num))).join(''));
-  el.innerHTML=`<div class="res">${h||(IDX?`<h2>Nada con «${esc(q)}»</h2><p style="max-width:60ch">Prueba con menos palabras o con el número de la norma. Si falta una norma, puedes proponerla desde Claude o ChatGPT con IusGraph conectado.</p>`:'<h2>Buscando…</h2>')}</div>`;
+  const h=g('‹Explicado en la wiki¦Explained in the wiki›',r.wikis.map(w=>row('w',w.slug,'',sinPais(w.titulo),(w.subcapitulos||[]).slice(0,3).map(c=>c.titulo).join(' · '))).join(''))
+    +g('‹Conflictos entre normas¦Conflicts between laws›',r.conflictos.map(x=>row('x',x.id,N.get(normOf(x.norma_a_id))?.jurisdiccion,x.titulo,'‹Antinomia¦Conflict› · '+est(x.estado))).join(''))
+    +g('‹Normas¦Laws›',r.normas.map(n=>row('n',n.id,n.jurisdiccion,n.nombre_corto||n.titulo,n.nombre_corto?n.titulo:(NIVTXT[n.nivel]||''))).join(''))
+    +g('‹Cómo lo han resuelto¦How it has been decided›',r.fallos.map(rowJur).join(''))
+    +g('‹Artículos¦Articles›',r.arts.map(a=>row('a',a.id,N.get(a.nid).jurisdiccion,a.t,nm(a.nid)+' · '+an(a.num))).join(''));
+  el.innerHTML=`<div class="res">${h||(IDX?`<h2>‹Nada con¦Nothing for› «${esc(q)}»</h2><p style="max-width:60ch">‹Prueba con menos palabras o con el número de la norma. Si falta una norma, puedes proponerla desde Claude o ChatGPT con IusGraph conectado.¦Try fewer words, the number of the law, or the Spanish term. If a law is missing, you can propose it from Claude or ChatGPT with IusGraph connected.›</p>`:'<h2>‹Buscando…¦Searching…›</h2>')}</div>`;
 }
 function showHomeBody(){
   const T=temas(),max=T[0]?.normas.length||1;
   const preg=(D.wikis||[]).slice().sort((a,b)=>Boolean(b.pregunta)-Boolean(a.pregunta)||(a.orden||99)-(b.orden||99)).slice(0,7);
   const c=D.counts;
-  $('#homeBody').innerHTML=`<div class="hcols"><section><h2>${preg.length?'Empieza por una pregunta':'Empieza por una norma'}</h2>${preg.length?'':D.normas.slice().sort((a,b)=>(b.articulos_vigentes||0)-(a.articulos_vigentes||0)).slice(0,6).map(n=>`<button class="hp" data-t="n" data-id="${esc(n.id)}">${esc(nm(n.id))}<small>${esc(NOMJ[n.jurisdiccion]||'')}</small></button>`).join('')||'<p>Todavía no hay normas cargadas.</p>'}${preg.map(w=>`<button class="hp" data-t="w" data-id="${esc(w.slug)}">${esc(w.pregunta||sinPais(w.titulo))}<small>${esc(sinPais(w.titulo))}${w.fecha_corte?' · al '+fecha(w.fecha_corte):''}</small></button>`).join('')}</section>
-  <section><h2>O por un tema</h2>${T.slice(0,12).map(t=>`<button class="viga" data-t="m" data-id="${esc(t.id)}" aria-label="${esc(t.nombre)}, ${t.normas.length} normas"><i style="width:${Math.max(3,Math.round(t.normas.length/max*46))}%"></i><span>${esc(t.nombre)}</span><em>${t.normas.length}</em></button>`).join('')}</section></div>
-  <div class="hcols"${D.antinomias.length||SITIO.mcp_url?'':' hidden'}><section><h2>Normas que se contradicen</h2>${D.antinomias.map(x=>`<button class="hx" data-t="x" data-id="${esc(x.id)}">${esc(x.titulo)}<small>${x.estado==='resuelta'?'Resuelta':'En debate'}</small></button>`).join('')||'<p>Todavía no hay ninguna registrada.</p>'}</section>
-  ${SITIO.mcp_url?`<section><h2>Pregúntale desde Claude o ChatGPT</h2><p>Añade esta dirección como conector (MCP) y pregunta con tus palabras. Responde citando el artículo vigente y también puede proponer normas o correcciones.</p><div class="copia"><code>${esc(SITIO.mcp_url)}</code><button id="copiaMcp">Copiar</button></div>
-  <p>En Claude: Ajustes → Conectores → Añadir conector personalizado.</p></section>`:'<section></section>'}</div>
-  ${D.jur.length?`<div class="hcols"><section style="grid-column:1/-1"><h2>Cómo lo han resuelto</h2>${D.jur.slice(0,4).map(j=>`<button class="hp" data-t="j" data-id="${esc(j.id)}">${esc(tituloJur(j))}<small>${esc(j.organo||'')} · ${fecha(j.fecha)}${j.vinculante?' · Precedente obligatorio':''}</small></button>`).join('')}<p style="margin-top:14px"><button class="lk" data-tab-ir="fallos">Ver las ${D.jur.length} resoluciones y sentencias</button></p></section></div>`:''}
-  <div class="hfoot">${fmt(c.normas??D.normas.length)} ${(c.normas??D.normas.length)===1?'norma':'normas'} y ${fmt(c.articulos??0)} versiones de artículos de ${esc(enLista(conNormas().map(j=>NOMJ[j])))}.${DATOS_AL?' Datos al '+DATOS_AL+'.':''} ${esc(SITIO.aviso||SITIO.nombre+' es un proyecto abierto: sirve para orientarte y llegar a la fuente oficial, no reemplaza a un abogado.')}</div>`;
-  if($('#copiaMcp'))$('#copiaMcp').onclick=e=>navigator.clipboard?.writeText(SITIO.mcp_url).then(()=>{e.target.textContent='Copiado';setTimeout(()=>e.target.textContent='Copiar',1500)}).catch(()=>{});
+  $('#homeBody').innerHTML=`<div class="hcols"><section><h2>${preg.length?'‹Empieza por una pregunta¦Start with a question›':'‹Empieza por una norma¦Start with a law›'}</h2>${preg.length?'':D.normas.slice().sort((a,b)=>(b.articulos_vigentes||0)-(a.articulos_vigentes||0)).slice(0,6).map(n=>`<button class="hp" data-t="n" data-id="${esc(n.id)}">${esc(nm(n.id))}<small>${esc(NOMJ[n.jurisdiccion]||'')}</small></button>`).join('')||'<p>‹Todavía no hay normas cargadas.¦No laws loaded yet.›</p>'}${preg.map(w=>`<button class="hp" data-t="w" data-id="${esc(w.slug)}">${esc(w.pregunta||sinPais(w.titulo))}<small>${esc(sinPais(w.titulo))}${w.fecha_corte?' · ‹al¦as of› '+fecha(w.fecha_corte):''}</small></button>`).join('')}</section>
+  <section><h2>‹O por un tema¦Or with a topic›</h2>${T.slice(0,12).map(t=>`<button class="viga" data-t="m" data-id="${esc(t.id)}" aria-label="${esc(t.nombre)}, ${t.normas.length} ‹normas¦laws›"><i style="width:${Math.max(3,Math.round(t.normas.length/max*46))}%"></i><span>${esc(t.nombre)}</span><em>${t.normas.length}</em></button>`).join('')}</section></div>
+  <div class="hcols"${D.antinomias.length||SITIO.mcp_url?'':' hidden'}><section><h2>‹Normas que se contradicen¦Laws that contradict each other›</h2>${D.antinomias.map(x=>`<button class="hx" data-t="x" data-id="${esc(x.id)}">${esc(x.titulo)}<small>${x.estado==='resuelta'?'‹Resuelta¦Settled›':'‹En debate¦Still debated›'}</small></button>`).join('')||'<p>‹Todavía no hay ninguna registrada.¦None recorded yet.›</p>'}</section>
+  ${SITIO.mcp_url?`<section><h2>‹Pregúntale desde Claude o ChatGPT¦Ask it from Claude or ChatGPT›</h2><p>‹Añade esta dirección como conector (MCP) y pregunta con tus palabras. Responde citando el artículo vigente y también puede proponer normas o correcciones.¦Add this address as a connector (MCP) and ask in your own words, in English if you like. It answers quoting the article in force, and it can also propose laws or corrections.›</p><div class="copia"><code>${esc(SITIO.mcp_url)}</code><button id="copiaMcp">‹Copiar¦Copy›</button></div>
+  <p>‹En Claude: Ajustes → Conectores → Añadir conector personalizado.¦In Claude: Settings → Connectors → Add custom connector.›</p></section>`:'<section></section>'}</div>
+  ${D.jur.length?`<div class="hcols"><section style="grid-column:1/-1"><h2>‹Cómo lo han resuelto¦How it has been decided›</h2>${D.jur.slice(0,4).map(j=>`<button class="hp" data-t="j" data-id="${esc(j.id)}">${esc(tituloJur(j))}<small>${esc(organo(j))} · ${fecha(j.fecha)}${j.vinculante?' · ‹Precedente obligatorio¦Binding precedent›':''}</small></button>`).join('')}<p style="margin-top:14px"><button class="lk" data-tab-ir="fallos">‹Ver las¦See all› ${D.jur.length} ‹resoluciones y sentencias¦decisions and judgments›</button></p></section></div>`:''}
+  <div class="hfoot">${fmt(c.normas??D.normas.length)} ${(c.normas??D.normas.length)===1?'‹norma¦law›':'‹normas¦laws›'} ‹y¦and› ${fmt(c.articulos??0)} ‹versiones de artículos de¦article versions from› ${esc(enLista(conNormas().map(j=>NOMJ[j])))}.${DATOS_AL?' ‹Datos al¦Data as of› '+DATOS_AL+'.':''} ${esc(SITIO.aviso||SITIO.nombre+' ‹es un proyecto abierto: sirve para orientarte y llegar a la fuente oficial, no reemplaza a un abogado.¦is an open project: it helps you find your way to the official source and does not replace a lawyer.›')}</div>`;
+  if($('#copiaMcp'))$('#copiaMcp').onclick=e=>navigator.clipboard?.writeText(SITIO.mcp_url).then(()=>{e.target.textContent='‹Copiado¦Copied›';setTimeout(()=>e.target.textContent='‹Copiar¦Copy›',1500)}).catch(()=>{});
 }
 let DATOS_AL='',ultimaQ='';
 function showHome(){
   const h=$('#home');
-  h.innerHTML=`<div class="hq"><label for="hq">¿Qué dice la ley sobre</label><input id="hq" autocomplete="off" spellcheck="false" placeholder="cláusulas abusivas?"></div><div id="homeBody"></div>`;
+  h.innerHTML=`<div class="hq"><label for="hq">‹¿Qué dice la ley sobre¦What does the law say about›</label><input id="hq" autocomplete="off" spellcheck="false" placeholder="‹cláusulas abusivas?¦unfair terms?›"></div><div id="homeBody"></div>`;
   const i=$('#hq');i.value=ultimaQ;
   let tm;
   i.onfocus=()=>cargarIndice();
@@ -1310,11 +1325,11 @@ function showTema(t){
   const xs=D.antinomias.filter(x=>ids.has(normOf(x.norma_a_id))||ids.has(normOf(x.norma_b_id)));
   const niv=NIVELES.map(x=>x[0]);
   const porJ=Object.keys(NOMJ).map(j=>[j,t.normas.filter(n=>jk(n.jurisdiccion)===j&&(S.j==='todas'||S.j===j)).sort((a,b)=>niv.indexOf(a.nivel)-niv.indexOf(b.nivel))]).filter(x=>x[1].length);
-  $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml('t='+encodeURIComponent(t.id))}<div class="ih" style="border-top:10px solid var(--ink)"><div class="kick">Tema</div><h2>${esc(t.nombre)}</h2></div>
-  ${S.solo?`<div class="ctaRow"><button class="cta" id="btnTemaMapa"><span>Ver el mapa de este tema</span></button></div>`:''}
-  ${wk.length?`<h3><span>Explicado en la wiki</span><span>${wk.length}</span></h3>${wk.map(w=>`<div class="mini" data-t="w" data-id="${esc(w.slug)}"><span>WIKI</span><span>${esc(sinPais(w.titulo))}</span></div>`).join('')}`:''}
-  ${xs.length?`<h3><span>Normas que se contradicen</span><span>${xs.length}</span></h3>${xs.map(x=>`<div class="mini" data-t="x" data-id="${esc(x.id)}"><span style="color:var(--anti)">${x.estado==='resuelta'?'resuelta':'en debate'}</span><span>${esc(x.titulo)}</span></div>`).join('')}`:''}
-  ${jurHtml(D.jur.filter(j=>(S.j==='todas'||j.id.split('/')[0]===S.j)&&(j.materias||[]).some(m=>m===t.id||m.startsWith(t.id+'/'))),'Cómo lo han resuelto')}
+  $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml('t='+encodeURIComponent(t.id))}<div class="ih" style="border-top:10px solid var(--ink)"><div class="kick">‹Tema¦Topic›</div><h2>${esc(t.nombre)}</h2></div>
+  ${S.solo?`<div class="ctaRow"><button class="cta" id="btnTemaMapa"><span>‹Ver el mapa de este tema¦See the map of this topic›</span></button></div>`:''}
+  ${wk.length?`<h3><span>‹Explicado en la wiki¦Explained in the wiki›</span><span>${wk.length}</span></h3>${wk.map(w=>`<div class="mini" data-t="w" data-id="${esc(w.slug)}"><span>WIKI</span><span>${esc(sinPais(w.titulo))}</span></div>`).join('')}`:''}
+  ${xs.length?`<h3><span>‹Normas que se contradicen¦Laws that contradict each other›</span><span>${xs.length}</span></h3>${xs.map(x=>`<div class="mini" data-t="x" data-id="${esc(x.id)}"><span style="color:var(--anti)">${x.estado==='resuelta'?'‹resuelta¦settled›':'‹en debate¦debated›'}</span><span>${esc(x.titulo)}</span></div>`).join('')}`:''}
+  ${jurHtml(D.jur.filter(j=>(S.j==='todas'||j.id.split('/')[0]===S.j)&&(j.materias||[]).some(m=>m===t.id||m.startsWith(t.id+'/'))),'‹Cómo lo han resuelto¦How it has been decided›')}
   ${porJ.map(([j,l])=>`<h3><span>${NOMJ[j]}</span><span>${l.length}</span></h3>${l.map(n=>row('n',n.id,j,n.nombre_corto||n.titulo,NIVTXT[n.nivel]||'')).join('')}`).join('')}</div>`;
   bindNavBar('t='+encodeURIComponent(t.id));
   if($('#btnTemaMapa'))$('#btnTemaMapa').onclick=()=>mapaTema(t.id);
@@ -1339,19 +1354,19 @@ function showWikiHome(){
   const list=filteredWikis();
   const cards=list.map(w=>{
     const caps=w.subcapitulos||[];
-    const st=w.estado_calculado==='requiere_revision'?'Requiere revisión':'Sin cambios desde el '+fecha(w.fecha_corte);
+    const st=w.estado_calculado==='requiere_revision'?'‹Requiere revisión¦Needs review›':'‹Sin cambios desde el¦No changes since› '+fecha(w.fecha_corte);
     const jurs=(w.jurisdicciones||[]).map(x=>x.toUpperCase()).join(' · ');
     const mats=(w.materias||[]).slice(0,2).map(m=>MAT.get(m)||m.replace(/^materia\//,'')).join(' · ');
-    const capHtml=caps.length?`<ol class="whc">${caps.slice(0,3).map(c=>`<li>${esc(c.titulo)}</li>`).join('')}${caps.length>3?`<li style="color:var(--sec)">y ${caps.length-3} capítulo(s) más…</li>`:''}</ol>`:'';
-    return`<div class="wHomeCard" data-t="w" data-id="${esc(w.slug)}"><div class="whm">${esc(jurs)}${mats?' · '+esc(mats):''}</div><div class="wht">${esc(w.titulo)}</div>${capHtml}<div class="whf"><span>${esc(st)}</span><span>${(w.dependencias_normas||[]).length} normas · ${(w.wikis_relacionadas||[]).length} enlaces</span></div></div>`;
+    const capHtml=caps.length?`<ol class="whc">${caps.slice(0,3).map(c=>`<li>${esc(c.titulo)}</li>`).join('')}${caps.length>3?`<li style="color:var(--sec)">‹y¦and› ${caps.length-3} ‹capítulo(s) más…¦more chapters…›</li>`:''}</ol>`:'';
+    return`<div class="wHomeCard" data-t="w" data-id="${esc(w.slug)}"><div class="whm">${esc(jurs)}${mats?' · '+esc(mats):''}</div><div class="wht">${esc(w.titulo)}</div>${capHtml}<div class="whf"><span>${esc(st)}</span><span>${(w.dependencias_normas||[]).length} ‹normas¦laws› · ${(w.wikis_relacionadas||[]).length} ‹enlaces¦links›</span></div></div>`;
   }).join('');
   const colMap=new Map();
   (D.wikis||[]).forEach(w=>(w.colaboradores||[]).forEach(c=>{const k=(c.github||c.nombre||'').toLowerCase();if(k&&!colMap.has(k))colMap.set(k,c)}));
   const cols=Array.from(colMap.values());
-  const colHtml=cols.length?`<h3><span>Colaboradores de la Wiki</span><span>${cols.length}</span></h3><div class="hint" style="padding-top:10px">${cols.map(fmtColab).filter(Boolean).join(' · ')}</div>`:'';
-  $('#ins').innerHTML=`<div class="doc-shell"><div class="ih" style="border-top:10px solid var(--ink)"><h2>Wiki jurídica</h2></div>
-  <div class="hint" style="padding-top:16px">Cada página explica una institución completa: qué es, qué exige la ley hoy, cómo ha cambiado y dónde hay dudas. Todo enlaza al artículo que lo dice.</div>
-  ${cards?`<div class="wiki-cards">${cards}</div>`:'<div class="more">Ninguna página wiki coincide con el filtro actual.</div>'}${colHtml}</div>`;
+  const colHtml=cols.length?`<h3><span>‹Colaboradores de la Wiki¦Wiki contributors›</span><span>${cols.length}</span></h3><div class="hint" style="padding-top:10px">${cols.map(fmtColab).filter(Boolean).join(' · ')}</div>`:'';
+  $('#ins').innerHTML=`<div class="doc-shell"><div class="ih" style="border-top:10px solid var(--ink)"><h2>‹Wiki jurídica¦Legal wiki›</h2></div>
+  <div class="hint" style="padding-top:16px">‹Cada página explica una institución completa: qué es, qué exige la ley hoy, cómo ha cambiado y dónde hay dudas. Todo enlaza al artículo que lo dice.¦Each page explains one legal institution in full: what it is, what the law requires today, how it has changed and where there are doubts. Everything links to the article that says it.›</div>
+  ${cards?`<div class="wiki-cards">${cards}</div>`:'<div class="more">‹Ninguna página wiki coincide con el filtro actual.¦No wiki page matches the current filter.›</div>'}${colHtml}</div>`;
 }
 function applyGraph(){
   if(!cy)return;
@@ -1406,17 +1421,17 @@ function updateTabCounts(){
 function renderList(){
   updateTabCounts();
   let h='',k=0,c=0;
-  if(S.tab==='normas')D.normas.forEach(n=>{if(pass(n,n.jurisdiccion,n.id+' '+n.titulo+' '+n.tipo_dispositivo)){const tag='';h+=row('n',n.id,n.jurisdiccion,n.nombre_corto||n.titulo,(NIVTXT[n.nivel]||'')+' · '+(n.articulos_count||0)+' arts'+tag)}});
+  if(S.tab==='normas')D.normas.forEach(n=>{if(pass(n,n.jurisdiccion,n.id+' '+n.titulo+' '+n.tipo_dispositivo)){const tag='';h+=row('n',n.id,n.jurisdiccion,n.nombre_corto||n.titulo,(NIVTXT[n.nivel]||'')+' · '+(n.articulos_count||0)+' ‹arts¦arts›'+tag)}});
   else if(S.tab==='articulos'){
-    const ts=tokens(S.q);
+    const ts=tokensArts(S.q);
     if(D.partitioned&&ts.length){
-      if(!IDX){h='<div class="more">Buscando…</div>';cargarIndice().then(()=>{if(S.tab==='articulos')renderList()})}
+      if(!IDX){h='<div class="more">‹Buscando…¦Searching…›</div>';cargarIndice().then(()=>{if(S.tab==='articulos')renderList()})}
       else buscarArts(ts,400).filter(a=>S.j==='todas'||jk(N.get(a.nid).jurisdiccion)===S.j).slice(0,150).forEach(a=>{h+=row('a',a.id,N.get(a.nid).jurisdiccion,a.t,nm(a.nid)+' · '+an(a.num))});
     }else if(D.partitioned&&!D.articulos.length){
-      h='<div class="more">Escribe arriba para buscar entre todos los artículos, o abre una norma para ver los suyos.</div>';
+      h='<div class="more">‹Escribe arriba para buscar entre todos los artículos, o abre una norma para ver los suyos.¦Type above to search every article, or open a law to see its own.›</div>';
     }else{
       D.articulos.forEach(a=>{if(pass(a,a.jurisdiccion,a.id+' '+a.numero_articulo+' '+a.titulo_articulo+' '+a.norma_id)){c++;if(k++<400)h+=row('a',a.id,a.jurisdiccion,(a.titulo_articulo||AN(a.numero_articulo)),nm(a.norma_id)+' · '+an(a.numero_articulo))}});
-      if(D.partitioned)h='<div class="more">Artículos de las normas que has abierto. Escribe arriba para buscar entre todos.</div>'+h;
+      if(D.partitioned)h='<div class="more">‹Artículos de las normas que has abierto. Escribe arriba para buscar entre todos.¦Articles of the laws you have opened. Type above to search all of them.›</div>'+h;
     }
   }
   else if(S.tab==='wiki'){
@@ -1425,21 +1440,21 @@ function renderList(){
       const subTxt=(w.subcapitulos||[]).map(x=>x.titulo).join(' ');
       const qOk=!S.q||nz(w.titulo+' '+w.slug+' '+(w.alias||[]).join(' ')+' '+subTxt).includes(S.q);
       if(jurOk&&qOk){
-        const st=w.estado_calculado==='requiere_revision'?'requiere revisión':'al '+fecha(w.fecha_corte);
+        const st=w.estado_calculado==='requiere_revision'?'‹requiere revisión¦needs review›':'‹al¦as of› '+fecha(w.fecha_corte);
         const caps=(w.subcapitulos||[]).length;
-        h+=row('w',w.slug,'',w.titulo,`${st}${caps?' · '+caps+' cap.':''} · ${w.dependencias_normas.length} normas`);
+        h+=row('w',w.slug,'',w.titulo,`${st}${caps?' · '+caps+' ‹cap.¦ch.›':''} · ${w.dependencias_normas.length} ‹normas¦laws›`);
       }
     });
-    if(!h)h='<div class="more">Sin páginas wiki para este filtro.</div>';
+    if(!h)h='<div class="more">‹Sin páginas wiki para este filtro.¦No wiki pages for this filter.›</div>';
   }
-  else if(S.tab==='fallos'){h=fallosFiltrados().map(rowJur).join('')||`<div class="more">${D.jur.length?'Ninguna resolución coincide con el filtro.':'Todavía no hay resoluciones ni sentencias cargadas.'}</div>`}
-  else D.antinomias.forEach(a=>{const j=N.get(normOf(a.norma_a_id))?.jurisdiccion;if((S.j==='todas'||[a.norma_a_id,a.norma_b_id].some(i=>jk(N.get(normOf(i))?.jurisdiccion)===S.j))&&(!S.q||nz(a.id+' '+a.titulo).includes(S.q)))h+=row('x',a.id,j,a.titulo,a.estado==='resuelta'?'resuelta':'en debate')});
+  else if(S.tab==='fallos'){h=fallosFiltrados().map(rowJur).join('')||`<div class="more">${D.jur.length?'‹Ninguna resolución coincide con el filtro.¦No decision matches the filter.›':'‹Todavía no hay resoluciones ni sentencias cargadas.¦No decisions or judgments loaded yet.›'}</div>`}
+  else D.antinomias.forEach(a=>{const j=N.get(normOf(a.norma_a_id))?.jurisdiccion;if((S.j==='todas'||[a.norma_a_id,a.norma_b_id].some(i=>jk(N.get(normOf(i))?.jurisdiccion)===S.j))&&(!S.q||nz(a.id+' '+a.titulo).includes(S.q)))h+=row('x',a.id,j,a.titulo,a.estado==='resuelta'?'‹resuelta¦settled›':'‹en debate¦debated›')});
   if(S.tab==='antinomias'){
     const ps=(D.posibles||[]).filter(p=>E.has(p.arista_id)&&(S.j==='todas'||jk(p.norma_a_id.split('/')[0])===S.j)&&(!S.q||nz(p.norma_a+' '+p.norma_b).includes(S.q)));
-    if(ps.length)h+=`<div class="more"><b>Posibles, sin revisar.</b> Un artículo exceptúa o modula a otro de otra norma. Nadie ha confirmado que se contradigan.</div>`+ps.map(p=>row('e',p.arista_id,p.norma_a_id.split('/')[0],lbl(p.norma_a_id)+' ↔ '+lbl(p.norma_b_id),p.relacion==='EXCEPCIONA'?'posible · exceptúa':'posible · modula')).join('');
+    if(ps.length)h+=`<div class="more"><b>‹Posibles, sin revisar.¦Possible, not reviewed.›</b> ‹Un artículo exceptúa o modula a otro de otra norma. Nadie ha confirmado que se contradigan.¦An article sets an exception to, or conditions, an article of another law. Nobody has confirmed that they contradict each other.›</div>`+ps.map(p=>row('e',p.arista_id,p.norma_a_id.split('/')[0],lbl(p.norma_a_id)+' ↔ '+lbl(p.norma_b_id),p.relacion==='EXCEPCIONA'?'‹posible · exceptúa¦possible · exception›':'‹posible · modula¦possible · condition›')).join('');
   }
-  if(c>400)h+=`<div class="more">${fmt(c-400)} más. Escribe en el buscador para acotar.</div>`;
-  $('#list').innerHTML=h||'<div class="more">Nada coincide con la búsqueda o los filtros.</div>';
+  if(c>400)h+=`<div class="more">${fmt(c-400)} ‹más. Escribe en el buscador para acotar.¦more. Type in the search box to narrow it down.›</div>`;
+  $('#list').innerHTML=h||'<div class="more">‹Nada coincide con la búsqueda o los filtros.¦Nothing matches the search or the filters.›</div>';
 }
 const kv=rows=>'<table class="kv">'+rows.filter(r=>r[1]!==''&&r[1]!=null).map(r=>`<tr><th>${r[0]}</th><td>${r[2]?r[1]:esc(r[1])}</td></tr>`).join('')+'</table>';
 const lk=(t,id,txt)=>`<span class="lk" data-t="${t}" data-id="${esc(id)}">${esc(txt)}</span>`;
@@ -1449,35 +1464,37 @@ function summary(){
   if(S.solo){showWikiHome();return}
   const g={};conNormas().forEach(j=>g[j]={n:0,a:0,v:0});
   D.normas.forEach(n=>{const j=jk(n.jurisdiccion);if(g[j]){g[j].n++;g[j].a+=(n.articulos_count||0);if(/vigente/i.test(n.estado||''))g[j].v++}});
-  $('#ins').innerHTML=`<div class="doc-shell"><div class="ih"><h2>${fmt(D.normas.length)} normas de ${Object.values(g).filter(x=>x.n).length} ordenamientos</h2></div>
-  <div class="hint" style="padding-top:16px">Toca una norma, en la lista o en el mapa, para ver con cuáles se conecta y qué dice. Cuanto más arriba está en el mapa, más rango tiene.</div>
-  <table class="kv"><tr><th></th><td style="color:var(--sec)">Normas · artículos · vigentes</td></tr>${Object.entries(g).filter(([,x])=>x.n).map(([j,x])=>`<tr><th class="j"><span class="jc" style="background:var(--j-${j});display:inline-block;width:40px;margin-right:8px">${j.toUpperCase()}</span>${NOMJ[j]}</th><td>${fmt(x.n)} · ${fmt(x.a)} · ${fmt(x.v)}</td></tr>`).join('')}</table>
-  ${(D.wikis||[]).length?`<h3><span>Explicado en la wiki</span><span>${D.wikis.length}</span></h3>${D.wikis.map(w=>`<div class="mini" data-t="w" data-id="${esc(w.slug)}"><span>WIKI</span><span>${esc(w.titulo)}</span></div>`).join('')}`:''}
-  ${D.antinomias.length?`<h3><span>Normas que se contradicen</span><span>${D.antinomias.length}</span></h3>${D.antinomias.map(a=>`<div class="mini" data-t="x" data-id="${esc(a.id)}"><span style="color:var(--anti)">${a.estado==='resuelta'?'resuelta':'en debate'}</span><span>${esc(a.titulo)}</span></div>`).join('')}`:''}</div>`;
+  $('#ins').innerHTML=`<div class="doc-shell"><div class="ih"><h2>${fmt(D.normas.length)} ‹normas de¦laws from› ${Object.values(g).filter(x=>x.n).length} ‹ordenamientos¦legal systems›</h2></div>
+  <div class="hint" style="padding-top:16px">‹Toca una norma, en la lista o en el mapa, para ver con cuáles se conecta y qué dice. Cuanto más arriba está en el mapa, más rango tiene.¦Pick a law, in the list or on the map, to see which ones it connects to and what it says. The higher it sits on the map, the higher its rank.›</div>
+  <table class="kv"><tr><th></th><td style="color:var(--sec)">‹Normas · artículos · vigentes¦Laws · articles · in force›</td></tr>${Object.entries(g).filter(([,x])=>x.n).map(([j,x])=>`<tr><th class="j"><span class="jc" style="background:var(--j-${j});display:inline-block;width:40px;margin-right:8px">${j.toUpperCase()}</span>${NOMJ[j]}</th><td>${fmt(x.n)} · ${fmt(x.a)} · ${fmt(x.v)}</td></tr>`).join('')}</table>
+  ${(D.wikis||[]).length?`<h3><span>‹Explicado en la wiki¦Explained in the wiki›</span><span>${D.wikis.length}</span></h3>${D.wikis.map(w=>`<div class="mini" data-t="w" data-id="${esc(w.slug)}"><span>WIKI</span><span>${esc(w.titulo)}</span></div>`).join('')}`:''}
+  ${D.antinomias.length?`<h3><span>‹Normas que se contradicen¦Laws that contradict each other›</span><span>${D.antinomias.length}</span></h3>${D.antinomias.map(a=>`<div class="mini" data-t="x" data-id="${esc(a.id)}"><span style="color:var(--anti)">${a.estado==='resuelta'?'‹resuelta¦settled›':'‹en debate¦debated›'}</span><span>${esc(a.titulo)}</span></div>`).join('')}`:''}</div>`;
 }
 function artRows(nid,q){
-  if(D.partitioned&&!LOADED.has(nid))return'<div class="more">Cargando articulado de esta norma…</div>';
-  return(ART.get(nid)||[]).filter(a=>!q||nz(a.numero_articulo+' '+a.titulo_articulo+' '+a.contenido_md).includes(q)).slice(0,300).map(a=>`<div class="mini" data-t="a" data-id="${esc(a.id)}"><span>${esc(/^\d/.test(a.numero_articulo)?'Art. '+a.numero_articulo:String(a.numero_articulo).replace(/ Disposición Complementaria /,' D.C. ').replace(/ Disposición /,' D. '))}</span><span>${esc(a.titulo_articulo||'')}</span></div>`).join('')||'<div class="more">Ningún artículo coincide.</div>';
+  if(D.partitioned&&!LOADED.has(nid))return'<div class="more">‹Cargando articulado de esta norma…¦Loading the articles of this law…›</div>';
+  return(ART.get(nid)||[]).filter(a=>!q||nz(a.numero_articulo+' '+a.titulo_articulo+' '+a.contenido_md).includes(q)).slice(0,300).map(a=>`<div class="mini" data-t="a" data-id="${esc(a.id)}"><span>${esc(/^\d/.test(a.numero_articulo)?'Art. '+a.numero_articulo:String(a.numero_articulo).replace(/ Disposición Complementaria /,' D.C. ').replace(/ Disposición /,' D. '))}</span><span>${esc(a.titulo_articulo||'')}</span></div>`).join('')||'<div class="more">‹Ningún artículo coincide.¦No article matches.›</div>';
 }
+const EST={vigente:'‹vigente¦in force›',modificado:'‹modificado¦amended›',sustituido:'‹sustituido¦replaced›',derogado:'‹derogado¦repealed›',en_debate:'‹en debate¦debated›',resuelta:'‹resuelta¦settled›','parcial-parcial':'‹parcial-parcial¦partial-partial›'};
+const est=x=>{x=String(x||'').toLowerCase();return EST[x]||x.replace(/_/g,' ')};
 const DERIVA=['SE_FUNDAMENTA_EN','REGLAMENTA','SISTEMATIZA_TUO'];
-const tipoTxt=(t,j)=>{const x=PAISES.find(p=>p.codigo===j)?.tipos?.[t]||String(t||'').toLowerCase().replace(/_/g,' ');return x&&x[0].toLowerCase()+x.slice(1)};
-const VIA={competencia_constitucional:'competencia atribuida por la Constitución',delegacion_facultades:'delegación de facultades (ley autoritativa)',potestad_reglamentaria:'potestad reglamentaria',atribucion_legal:'atribución conferida por ley',autorizacion_tuo:'autorización para aprobar el TUO',complementa_norma_comunitaria:'complementa una norma comunitaria andina',desarrolla_mandato:'desarrolla un mandato superior'};
-const NIVTXT={SUPRANACIONAL:'Supranacional',CONSTITUCIONAL:'Constitucional',LEGAL:'Rango de ley',REGLAMENTARIO:'Reglamentario',ADMINISTRATIVO:'Administrativo / regulador',INTEGRACION:'Acuerdo de integración'};
+const tipoTxt=(t,j)=>{const x=TX?.tipos[t]||PAISES.find(p=>p.codigo===j)?.tipos?.[t]||String(t||'').toLowerCase().replace(/_/g,' ');return x&&x[0].toLowerCase()+x.slice(1)};
+const VIA={competencia_constitucional:'‹competencia atribuida por la Constitución¦power granted by the Constitution›',delegacion_facultades:'‹delegación de facultades (ley autoritativa)¦delegated legislative powers (enabling act)›',potestad_reglamentaria:'‹potestad reglamentaria¦regulatory power›',atribucion_legal:'‹atribución conferida por ley¦power granted by statute›',autorizacion_tuo:'‹autorización para aprobar el TUO¦authorisation to approve the consolidated text›',complementa_norma_comunitaria:'‹complementa una norma comunitaria andina¦complements an Andean Community rule›',desarrolla_mandato:'‹desarrolla un mandato superior¦develops a mandate from a higher law›'};
+const NIVTXT={SUPRANACIONAL:'‹Supranacional¦Supranational›',CONSTITUCIONAL:'‹Constitucional¦Constitutional›',LEGAL:'‹Rango de ley¦Statute›',REGLAMENTARIO:'‹Reglamentario¦Regulation›',ADMINISTRATIVO:'‹Administrativo / regulador¦Administrative / regulator›',INTEGRACION:'‹Acuerdo de integración¦Integration agreement›'};
 function nace(n){
   const up=D.aristas.filter(e=>DERIVA.includes(String(e.tipo).toUpperCase())&&normOf(e.origen_id)===n.id&&normOf(e.destino_id)!==n.id);
   const down=D.aristas.filter(e=>DERIVA.includes(String(e.tipo).toUpperCase())&&normOf(e.destino_id)===n.id&&normOf(e.origen_id)!==n.id);
   const it=(e,otro)=>`<div class="nace" data-t="e" data-id="${esc(e.id)}"><span class="v">${esc(verbo(e.tipo))}${e.via&&VIA[e.via]?' · '+esc(VIA[e.via]):''}</span>${esc(lbl(otro))}${e.ancla_texto?`<q>«${esc(e.ancla_texto)}»</q>`:''}</div>`;
-  const ext=(n.fundamentos_externos||[]).map(f=>`<div class="nace ext"><span class="v">Fundamento que aún no está en IusGraph</span>${esc(f.norma||'')}${f.cita?`<q>«${esc(f.cita)}»</q>`:''}</div>`).join('');
+  const ext=(n.fundamentos_externos||[]).map(f=>`<div class="nace ext"><span class="v">‹Fundamento que aún no está en IusGraph¦Legal basis not yet in IusGraph›</span>${esc(f.norma||'')}${f.cita?`<q>«${esc(f.cita)}»</q>`:''}</div>`).join('');
   let h='';
-  if(up.length||ext)h+=`<h3><span>De dónde nace</span><span>${up.length+(n.fundamentos_externos||[]).length}</span></h3>${up.map(e=>it(e,e.destino_id)).join('')}${ext}`;
-  else if(!['CONSTITUCIONAL','SUPRANACIONAL'].includes(n.nivel))h+=`<h3><span>De dónde nace</span><span>—</span></h3><div class="hint">Su texto no invoca un fundamento concreto.</div>`;
-  if(down.length)h+=`<h3><span>Normas que nacen de ella</span><span>${down.length}</span></h3>${down.map(e=>`<div class="nace" data-t="e" data-id="${esc(e.id)}"><span class="v">${esc(verbo(e.tipo))} ${esc(normOf(e.destino_id)===e.destino_id?'esta norma':an(A.get(e.destino_id)?.numero_articulo||String(e.destino_id).split('/art/')[1]?.split('@')[0]||''))}${e.via&&VIA[e.via]?' · '+esc(VIA[e.via]):''}</span>${esc(lbl(e.origen_id))}</div>`).join('')}`;
+  if(up.length||ext)h+=`<h3><span>‹De dónde nace¦Legal basis›</span><span>${up.length+(n.fundamentos_externos||[]).length}</span></h3>${up.map(e=>it(e,e.destino_id)).join('')}${ext}`;
+  else if(!['CONSTITUCIONAL','SUPRANACIONAL'].includes(n.nivel))h+=`<h3><span>‹De dónde nace¦Legal basis›</span><span>—</span></h3><div class="hint">‹Su texto no invoca un fundamento concreto.¦Its text does not cite a specific legal basis.›</div>`;
+  if(down.length)h+=`<h3><span>‹Normas que nacen de ella¦Laws based on it›</span><span>${down.length}</span></h3>${down.map(e=>`<div class="nace" data-t="e" data-id="${esc(e.id)}"><span class="v">${esc(verbo(e.tipo))} ${esc(normOf(e.destino_id)===e.destino_id?'‹esta norma¦this law›':an(A.get(e.destino_id)?.numero_articulo||String(e.destino_id).split('/art/')[1]?.split('@')[0]||''))}${e.via&&VIA[e.via]?' · '+esc(VIA[e.via]):''}</span>${esc(lbl(e.origen_id))}</div>`).join('')}`;
   return h;
 }
 function navBarHtml(hashParam){
   const prev=HIST.length?HIST[HIST.length-1]:null;
-  const backBtn=prev?`<button id="btnHistBack">← ${esc(prev.label.length>32?prev.label.slice(0,31)+'…':prev.label)}</button>`:(S.solo?`<button id="btnWikiHomeTop">← ${S.tab==='wiki'&&!ultimaQ?'Todas las páginas':(ultimaQ?'Resultados':'Inicio')}</button>`:'<span></span>');
-  const copyBtn=hashParam?`<button id="btnCopyLink" title="Copiar enlace directo">Copiar enlace</button>`:'';
+  const backBtn=prev?`<button id="btnHistBack">← ${esc(prev.label.length>32?prev.label.slice(0,31)+'…':prev.label)}</button>`:(S.solo?`<button id="btnWikiHomeTop">← ${S.tab==='wiki'&&!ultimaQ?'‹Todas las páginas¦All pages›':(ultimaQ?'‹Resultados¦Results›':'‹Inicio¦Search›')}</button>`:'<span></span>');
+  const copyBtn=hashParam?`<button id="btnCopyLink" title="‹Copiar enlace directo¦Copy a direct link›">‹Copiar enlace¦Copy link›</button>`:'';
   return (prev||S.solo||hashParam)?`<div class="navBar">${backBtn}${copyBtn}</div>`:'';
 }
 function bindNavBar(hashParam){
@@ -1488,7 +1505,7 @@ function bindNavBar(hashParam){
   const cb=$('#btnCopyLink');
   if(cb&&hashParam)cb.onclick=()=>{
     const url=location.origin+location.pathname+'#'+hashParam;
-    navigator.clipboard?.writeText(url).then(()=>{cb.textContent='Copiado';setTimeout(()=>{cb.textContent='Copiar enlace'},1400)}).catch(()=>{location.hash=hashParam});
+    navigator.clipboard?.writeText(url).then(()=>{cb.textContent='‹Copiado¦Copied›';setTimeout(()=>{cb.textContent='‹Copiar enlace¦Copy link›'},1400)}).catch(()=>{location.hash=hashParam});
   };
 }
 function setModeLimpio(m){S.sel=null;HIST.length=0;setMode(m)}
@@ -1502,25 +1519,25 @@ function showNorma(n){
   const mod=n.ultima_norma_modificatoria_id?esc(n.fecha_ultima_modificacion||'')+' · '+(N.has(n.ultima_norma_modificatoria_id)?lk('n',n.ultima_norma_modificatoria_id,short(n.ultima_norma_modificatoria_id)):esc(n.ultima_norma_modificatoria_id)):esc(n.fecha_ultima_modificacion||'');
   const rel=[];
   D.aristas.forEach(e=>{const s=normOf(e.origen_id),t=normOf(e.destino_id);if(s===n.id&&t!==n.id)rel.push(['e',e.id,verbo(e.tipo)+' →',t,e]);else if(t===n.id&&s!==n.id)rel.push(['e',e.id,'← '+verbo(e.tipo),s,e])});
-  D.antinomias.forEach(a=>{const sa=normOf(a.norma_a_id),sb=normOf(a.norma_b_id);if(sa===n.id||sb===n.id)rel.push(['x',a.id,'antinomia',sa===n.id?sb:sa])});
+  D.antinomias.forEach(a=>{const sa=normOf(a.norma_a_id),sb=normOf(a.norma_b_id);if(sa===n.id||sb===n.id)rel.push(['x',a.id,'‹antinomia¦conflict›',sa===n.id?sb:sa])});
   const totalArts=LOADED.has(n.id)?(ART.get(n.id)||[]).length:(n.articulos_count||0);
   const intraN=LOADED.has(n.id)?(INTRA.get(n.id)||[]).length:(n.intra_count||0);
   const inBoard=S.board!==null&&S.board.has(n.id);
   const wList=wikisDeNorma(n.id);
   const btnGraph=S.scope===n.id
-    ?`<button class="cta sec" id="btnScopeToggle"><span>← Volver al mapa</span></button>`
-    :`${S.solo?'<button class="cta" id="btnVecinas"><span>Ver con qué normas se conecta</span></button>':''}<button class="cta sec" id="btnScopeToggle"><span>Mapa de sus artículos</span></button>`;
-  const btnBoard=S.solo?'':`<button class="cta sec" id="btnBoardNorma" style="width:auto;white-space:nowrap">${inBoard?'− Pizarra':'+ Pizarra'}</button>`;
+    ?`<button class="cta sec" id="btnScopeToggle"><span>‹← Volver al mapa¦← Back to the map›</span></button>`
+    :`${S.solo?'<button class="cta" id="btnVecinas"><span>‹Ver con qué normas se conecta¦See which laws it connects to›</span></button>':''}<button class="cta sec" id="btnScopeToggle"><span>‹Mapa de sus artículos¦Map of its articles›</span></button>`;
+  const btnBoard=S.solo?'':`<button class="cta sec" id="btnBoardNorma" style="width:auto;white-space:nowrap">${inBoard?'‹− Pizarra¦− Board›':'‹+ Pizarra¦+ Board›'}</button>`;
   const hp='n='+encodeURIComponent(n.id);
   $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml(hp)}<div class="ih" style="border-top:10px solid ${jcol(n.jurisdiccion)}"><div class="kick">${esc(NIVTXT[n.nivel]||'')}${n.tipo_dispositivo&&n.nivel!=='CONSTITUCIONAL'?' · '+esc(tipoTxt(n.tipo_dispositivo,n.jurisdiccion)):''}</div><h2>${esc(n.titulo)}</h2></div>
   <div class="ctaRow">${btnGraph}${btnBoard}</div>
-<div class="lead"><b>${esc(NOMJ[jk(n.jurisdiccion)]||'')}</b> · ${/vigente|modificado/i.test(n.estado||'')&&!n.vigente_hasta?'Vigente desde el '+(fecha(n.vigente_desde)||'—'):esc(String(n.estado||'').toLowerCase())+(n.vigente_hasta?' el '+fecha(n.vigente_hasta):'')}${src&&/^<a/.test(src)?' · '+src.replace(/>[^<]*<\/a>$/,'>Texto oficial</a>'):''}</div>
-  ${wList.length?`<h3><span>En las wikis</span><span>${wList.length}</span></h3>${wList.map(w=>`<div class="mini" data-t="w" data-id="${esc(w.slug)}"><span>WIKI</span><span>${esc(w.titulo)}</span></div>`).join('')}`:''}
-  ${resumen(n)?`<h3><span>De qué trata</span></h3><div class="sum">${md(resumen(n))}</div>`:''}
+<div class="lead"><b>${esc(NOMJ[jk(n.jurisdiccion)]||'')}</b> · ${/vigente|modificado/i.test(n.estado||'')&&!n.vigente_hasta?'‹Vigente desde el¦In force since› '+(fecha(n.vigente_desde)||'—'):esc(est(n.estado))+(n.vigente_hasta?' ‹el¦on› '+fecha(n.vigente_hasta):'')}${src&&/^<a/.test(src)?' · '+src.replace(/>[^<]*<\/a>$/,'>‹Texto oficial¦Official text›</a>'):''}</div>
+  ${wList.length?`<h3><span>‹En las wikis¦In the wiki›</span><span>${wList.length}</span></h3>${wList.map(w=>`<div class="mini" data-t="w" data-id="${esc(w.slug)}"><span>WIKI</span><span>${esc(w.titulo)}</span></div>`).join('')}`:''}
+  ${resumen(n)?`<h3><span>‹De qué trata¦What it is about (in Spanish)›</span></h3><div class="sum">${md(resumen(n))}</div>`:''}
   ${nace(n)}
-  ${jurHtml(D.jur.filter(j=>(j.normas||[]).includes(n.id)),'Cómo la han aplicado')}
-  <h3><span>Artículos y versiones</span><span>${fmt(totalArts)}</span></h3><input id="aq" placeholder="Filtrar por número o palabra" autocomplete="off"><div id="al">${artRows(n.id,'')}</div>
-  <h3><span>Todas sus relaciones</span><span>${rel.length}</span></h3>${rel.slice(0,300).map(r=>`<div class="mini rl" data-t="${r[0]}" data-id="${esc(r[1])}"><span style="${r[0]==='x'?'color:var(--anti)':''}">${esc(r[2])}</span><span>${esc(r[4]?lbl(r[2].startsWith('←')?r[4].origen_id:r[4].destino_id):nm(r[3]))}</span></div>`).join('')||'<div class="more">—</div>'}<details class="tec"><summary>Datos técnicos y fuente</summary>${kv([['Estado',String(n.estado||'').toLowerCase()],['Vigencia',per(n)],['Rango',n.tuo_de?'El de la norma que ordena':''],['Última modificación',mod,1],['Fuente',src,1],['SPIJ',n.id_spij],['SUIN',n.id_suin],['Revisada contra la fuente',n.fecha_auditoria_fuente],['Materias',(n.materias||[]).map(m=>MAT.get(m)||m.replace(/^materia\//,'')).join(' · ')],['Identificador',`<code>${esc(n.id)}</code>`,1]])}</details></div>`;
+  ${jurHtml(D.jur.filter(j=>(j.normas||[]).includes(n.id)),'‹Cómo la han aplicado¦How it has been applied›')}
+  <h3><span>‹Artículos y versiones¦Articles and versions›</span><span>${fmt(totalArts)}</span></h3><input id="aq" placeholder="‹Filtrar por número o palabra¦Filter by number or word›" autocomplete="off"><div id="al">${artRows(n.id,'')}</div>
+  <h3><span>‹Todas sus relaciones¦All its relations›</span><span>${rel.length}</span></h3>${rel.slice(0,300).map(r=>`<div class="mini rl" data-t="${r[0]}" data-id="${esc(r[1])}"><span style="${r[0]==='x'?'color:var(--anti)':''}">${esc(r[2])}</span><span>${esc(r[4]?lbl(r[2].startsWith('←')?r[4].origen_id:r[4].destino_id):nm(r[3]))}</span></div>`).join('')||'<div class="more">—</div>'}<details class="tec"><summary>‹Datos técnicos y fuente¦Technical data and source›</summary>${kv([['‹Estado¦Status›',est(n.estado)],['‹Vigencia¦In force›',per(n)],['‹Rango¦Rank›',n.tuo_de?'‹El de la norma que ordena¦That of the law it consolidates›':''],['‹Última modificación¦Last amended›',mod,1],['‹Fuente¦Source›',src,1],['SPIJ',n.id_spij],['SUIN',n.id_suin],['‹Revisada contra la fuente¦Checked against the source›',n.fecha_auditoria_fuente],['‹Materias¦Topics›',(n.materias||[]).map(m=>MAT.get(m)||m.replace(/^materia\//,'')).join(' · ')],['Identificador',`<code>${esc(n.id)}</code>`,1]])}</details></div>`;
   bindNavBar(hp);
   $('#btnScopeToggle').onclick=()=>verMapa(()=>{S.scope===n.id?volverMapa():enterNormaGraph(n.id)});
   if($('#btnVecinas'))$('#btnVecinas').onclick=()=>verMapa(()=>open('n',n.id,false,true));
@@ -1529,84 +1546,87 @@ function showNorma(n){
   if(D.partitioned&&!LOADED.has(n.id)){
     loadNorma(n.id).then(()=>{
       if(S.sel&&S.sel.t==='n'&&S.sel.id===n.id){$('#al').innerHTML=artRows(n.id,nz($('#aq')?.value||''));renderList()}
-    }).catch(()=>{$('#al')&&($('#al').innerHTML='<div class="more">No se pudo descargar el paquete de esta norma.</div>')});
+    }).catch(()=>{$('#al')&&($('#al').innerHTML='<div class="more">‹No se pudo descargar el paquete de esta norma.¦This law could not be downloaded.›</div>')});
   }
 }
 // ---------------------------------------------------------------- jurisprudencia
-const FUERZA={precedente_observancia_obligatoria:'Precedente de observancia obligatoria',precedente_vinculante:'Precedente vinculante',doctrina_jurisprudencial:'Doctrina jurisprudencial',criterio_relevante:'Criterio relevante, no obligatorio'};
-const CONT={texto_identico:'El artículo dice hoy lo mismo.',cambio_menor:'El artículo tuvo después un cambio menor.',cambio_sustancial:'El artículo cambió bastante después: verifica si el criterio todavía sirve.',derogado:'El artículo ya no está vigente.',version_interpretada_no_ingestada:'Interpretó una versión anterior del artículo que no está cargada: compara con el texto actual.'};
+const FUERZA={precedente_observancia_obligatoria:'‹Precedente de observancia obligatoria¦Mandatory precedent›',precedente_vinculante:'‹Precedente vinculante¦Binding precedent›',doctrina_jurisprudencial:'‹Doctrina jurisprudencial¦Settled case law›',criterio_relevante:'‹Criterio relevante, no obligatorio¦Relevant criterion, not binding›'};
+const CONT={texto_identico:'‹El artículo dice hoy lo mismo.¦The article says the same today.›',cambio_menor:'‹El artículo tuvo después un cambio menor.¦The article had a minor change afterwards.›',cambio_sustancial:'‹El artículo cambió bastante después: verifica si el criterio todavía sirve.¦The article changed a good deal afterwards: check whether the criterion still holds.›',derogado:'‹El artículo ya no está vigente.¦The article is no longer in force.›',version_interpretada_no_ingestada:'‹Interpretó una versión anterior del artículo que no está cargada: compara con el texto actual.¦It interpreted an earlier version of the article that is not loaded: compare it with the current text.›'};
 // El tema va entre paréntesis en el título; si ahí solo hay una fecha, se usa lo que decidió
-const tituloJur=j=>{const m=String(j.titulo||'').match(/\((.+)\)\s*$/);if(m&&!/^\d{1,2} de \w+ de \d{4}$/.test(m[1]))return m[1];
+const tituloJur=j=>{const m=String(j.titulo||'').match(/\((.+)\)\s*$/);if(m&&!/^(\d{1,2} (de )?\w+ (de )?|\w+ \d{1,2}, )\d{4}$/.test(m[1]))return m[1];
   const r=String(j.ratio||'').replace(/\s+/g,' ').split(/(?<=[a-záéíóú]{3})(?<!\b(?:arts?|incs?|n[uú]ms?|exp|res|párr|lit|disp))\. /i)[0];return r?(r.length>110?r.slice(0,r.lastIndexOf(' ',109))+'…':r):(j.titulo||j.id)};
+const organo=j=>TX?.organos[j.organo]||j.organo||'';
+// Aviso cuando la traducción falta o el original cambió después
+const avisoTrad=x=>x.traduccion?`<div class="alertBox" style="border-color:var(--ink)">${x.traduccion==='falta'?'‹Esta página todavía no está traducida.¦Not translated yet: what follows is in Spanish.›':'‹El original cambió después de esta traducción.¦The Spanish original has changed since this translation was made.›'}</div>`:'';
 const numJur=j=>j.resolucion?'Res. '+j.resolucion:(j.expediente?'Exp. '+j.expediente:'');
 const textoJur=j=>[j.titulo,j.organo,j.expediente,j.resolucion,j.ratio,(j.materias||[]).map(m=>MAT.get(m)).join(' '),(j.normas||[]).map(nm).join(' ')].join(' ');
 const fallosFiltrados=()=>D.jur.filter(j=>(S.j==='todas'||j.id.split('/')[0]===S.j)&&(!S.date||!j.fecha||j.fecha<=S.date)&&(!S.q||nz(textoJur(j)).includes(S.q)));
-const rowJur=j=>row('j',j.id,j.id.split('/')[0],tituloJur(j),[numJur(j),fecha(j.fecha),j.vinculante?'precedente obligatorio':''].filter(Boolean).join(' · '));
+const rowJur=j=>row('j',j.id,j.id.split('/')[0],tituloJur(j),[numJur(j),fecha(j.fecha),j.vinculante?'‹precedente obligatorio¦binding precedent›':''].filter(Boolean).join(' · '));
 // Linaje de un artículo: la misma disposición aunque haya cambiado de versión
 const linDe=id=>String(id).replace('/art/','/prov/').split('@')[0];
 const jurDeArt=a=>D.jur.filter(j=>(j.citas||[]).some(c=>c.articulo_id===a.id||c.version_actual_id===a.id||c.linaje_id===(a.linaje_id||linDe(a.id))));
-const jurHtml=(l,t)=>l.length?`<h3><span>${t}</span><span>${l.length}</span></h3>${l.slice(0,60).map(j=>`<div class="fallo" data-t="j" data-id="${esc(j.id)}"><span class="v">${esc(numJur(j))} · ${esc(fecha(j.fecha))}${j.vinculante?' · <b>Obligatorio</b>':''}</span>${esc(tituloJur(j))}</div>`).join('')}`:'';
+const jurHtml=(l,t)=>l.length?`<h3><span>${t}</span><span>${l.length}</span></h3>${l.slice(0,60).map(j=>`<div class="fallo" data-t="j" data-id="${esc(j.id)}"><span class="v">${esc(numJur(j))} · ${esc(fecha(j.fecha))}${j.vinculante?' · <b>‹Obligatorio¦Binding›</b>':''}</span>${esc(tituloJur(j))}</div>`).join('')}`:'';
 const JTXT=new Map();
 function showJur(j){
   setWide(false);
   const cod=j.id.split('/')[0],hp='j='+encodeURIComponent(j.id);
-  const url=/^https?:\/\//.test(j.url||'')?`<a href="${esc(j.url)}" target="_blank" rel="noopener">Texto oficial</a>`:'';
-  const citas=(j.citas||[]).map(c=>`<div class="fallo" data-t="a" data-id="${esc(c.articulo_id||String(c.linaje_id).replace('/prov/','/art/')+'@')}"><span class="v">${esc(nm(normOf(String(c.linaje_id).split('/prov/')[0])))}${c.numeracion_citada?' · citado como '+esc(an(c.numeracion_citada)):''}</span>${esc(AN(String(c.linaje_id).split('/prov/')[1]||''))}${CONT[c.continuidad]?`<q>${CONT[c.continuidad]}</q>`:''}</div>`).join('');
+  const url=/^https?:\/\//.test(j.url||'')?`<a href="${esc(j.url)}" target="_blank" rel="noopener">‹Texto oficial¦Official text›</a>`:'';
+  const citas=(j.citas||[]).map(c=>`<div class="fallo" data-t="a" data-id="${esc(c.articulo_id||String(c.linaje_id).replace('/prov/','/art/')+'@')}"><span class="v">${esc(nm(normOf(String(c.linaje_id).split('/prov/')[0])))}${c.numeracion_citada?' · ‹citado como¦cited as› '+esc(an(c.numeracion_citada)):''}</span>${esc(AN(String(c.linaje_id).split('/prov/')[1]||''))}${CONT[c.continuidad]?`<q>${CONT[c.continuidad]}</q>`:''}</div>`).join('');
   const conCita=new Set((j.citas||[]).map(c=>String(c.linaje_id).split('/prov/')[0]));
   const otras=(j.normas||[]).filter(n=>!conCita.has(n)&&N.has(n));
-  $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml(hp)}<div class="ih" style="border-top:10px solid ${jcol(cod)}"><div class="kick">${esc(j.organo||'')}</div><h2>${esc(tituloJur(j))}</h2></div>
+  $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml(hp)}<div class="ih" style="border-top:10px solid ${jcol(cod)}"><div class="kick">${esc(organo(j))}</div><h2>${esc(tituloJur(j))}</h2></div>
   <div class="lead">${[numJur(j),fecha(j.fecha),FUERZA[j.fuerza]||'',url].filter(Boolean).map(x=>x===url?x:esc(x)).join(' · ')}</div>
-  ${j.estado_doctrina&&j.estado_doctrina!=='vigente'?`<div class="alertBox"><b>Este criterio ya no se sigue</b> (${esc(j.estado_doctrina)}).</div>`:''}
-  ${j.ratio?`<h3><span>Qué decidió</span></h3><div class="sum">${md(j.ratio)}</div>`:''}
-  ${citas?`<h3><span>Artículos que aplicó</span><span>${j.citas.length}</span></h3>${citas}`:''}
-  ${otras.length?`<h3><span>${citas?'Otras normas':'Normas que aplicó'}</span><span>${otras.length}</span></h3>${otras.map(n=>`<div class="mini" data-t="n" data-id="${esc(n)}"><span>NORMA</span><span>${esc(nm(n))}</span></div>`).join('')}`:''}
-  <h3><span>Resumen del caso</span></h3><div class="prose" id="jtxt">${JTXT.has(j.id)?md(JTXT.get(j.id)):'Cargando…'}</div>
-  <details class="tec"><summary>Datos técnicos y fuente</summary>${kv([['Expediente',j.expediente],['Resolución',j.resolucion],['Publicada',fecha(j.fecha_publicacion)],['Fuente',j.fuente],['Materias',(j.materias||[]).map(m=>MAT.get(m)||m).join(' · ')],['Identificador',`<code>${esc(j.id)}</code>`,1]])}</details></div>`;
+  ${j.estado_doctrina&&j.estado_doctrina!=='vigente'?`<div class="alertBox"><b>‹Este criterio ya no se sigue¦This criterion is no longer followed›</b> (${esc(est(j.estado_doctrina))}).</div>`:''}
+  ${j.ratio?`<h3><span>‹Qué decidió¦What it decided›</span></h3><div class="sum">${md(j.ratio)}</div>`:''}
+  ${citas?`<h3><span>‹Artículos que aplicó¦Articles it applied›</span><span>${j.citas.length}</span></h3>${citas}`:''}
+  ${otras.length?`<h3><span>${citas?'‹Otras normas¦Other laws›':'‹Normas que aplicó¦Laws it applied›'}</span><span>${otras.length}</span></h3>${otras.map(n=>`<div class="mini" data-t="n" data-id="${esc(n)}"><span>‹NORMA¦LAW›</span><span>${esc(nm(n))}</span></div>`).join('')}`:''}
+  <h3><span>‹Resumen del caso¦Summary of the case›</span></h3><div class="prose" id="jtxt">${JTXT.has(j.id)?md(JTXT.get(j.id)):'‹Cargando…¦Loading…›'}</div>
+  <details class="tec"><summary>‹Datos técnicos y fuente¦Technical data and source›</summary>${kv([['‹Expediente¦Case file›',j.expediente],['‹Resolución¦Decision›',j.resolucion],['‹Publicada¦Published›',fecha(j.fecha_publicacion)],['‹Fuente¦Source›',j.fuente],['‹Materias¦Topics›',(j.materias||[]).map(m=>MAT.get(m)||m).join(' · ')],['‹Identificador¦Identifier›',`<code>${esc(j.id)}</code>`,1]])}</details></div>`;
   bindNavBar(hp);
-  if(!JTXT.has(j.id))fetch('./jur/'+encodeURIComponent(j.slug)+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(b=>{JTXT.set(j.id,b.contenido_md||'');if(S.sel?.id===j.id&&$('#jtxt'))$('#jtxt').innerHTML=md(b.contenido_md)}).catch(()=>{if($('#jtxt'))$('#jtxt').textContent='No se pudo cargar el resumen. El enlace al texto oficial está arriba.'});
+  if(!JTXT.has(j.id))fetch(RAIZ+DOCS+'jur/'+encodeURIComponent(j.slug)+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(b=>{JTXT.set(j.id,b.contenido_md||'');j.traduccion=b.traduccion;if(S.sel?.id===j.id&&b.traduccion&&$('#jtxt'))$('#jtxt').insertAdjacentHTML('beforebegin',avisoTrad(b));if(S.sel?.id===j.id&&$('#jtxt'))$('#jtxt').innerHTML=md(b.contenido_md)}).catch(()=>{if($('#jtxt'))$('#jtxt').textContent='‹No se pudo cargar el resumen. El enlace al texto oficial está arriba.¦The summary could not be loaded. The link to the official text is above.›'});
 }
 function showArt(a){
   setWide(false);
   const intra=(INTRA.get(a.norma_id)||[]).filter(e=>e.origen_id===a.id||e.destino_id===a.id);
   $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml('')}<button class="back" data-t="n" data-id="${esc(a.norma_id)}">← ${esc(nm(a.norma_id))}</button><div class="ih" style="border-top:10px solid ${jcol(a.jurisdiccion)}"><div class="kick">${esc(AN(a.numero_articulo))}</div><h2>${esc(a.titulo_articulo||AN(a.numero_articulo))}</h2></div>
-  ${kv([['Estado',String(a.estado||'').toLowerCase()],['Esta versión rige',per(a)],['Identificador',`<code>${esc(a.id)}</code>`,1]])}<div class="prose">${md(a.contenido_md)}</div>
-  ${jurHtml(jurDeArt(a),'Cómo lo han aplicado')}
-  ${intra.length?`<h3><span>Relaciones internas</span><span>${intra.length}</span></h3>${intra.slice(0,80).map(e=>{const out=e.origen_id===a.id;return`<div class="mini rl" data-t="e" data-id="${esc(e.id)}"><span style="${e.tipo==='EXCEPCIONA'?'color:var(--anti)':''}">${esc(out?verbo(e.tipo)+' →':'← '+verbo(e.tipo))}</span><span>${esc(lbl(out?e.destino_id:e.origen_id))}</span></div>`}).join('')}`:''}</div>`;
+  ${kv([['‹Estado¦Status›',est(a.estado)],['‹Esta versión rige¦This version in force›',per(a)],['‹Identificador¦Identifier›',`<code>${esc(a.id)}</code>`,1]])}<div class="prose">${md(a.contenido_md)}</div>
+  ${jurHtml(jurDeArt(a),'‹Cómo lo han aplicado¦How it has been applied›')}
+  ${intra.length?`<h3><span>‹Relaciones internas¦Relations inside this law›</span><span>${intra.length}</span></h3>${intra.slice(0,80).map(e=>{const out=e.origen_id===a.id;return`<div class="mini rl" data-t="e" data-id="${esc(e.id)}"><span style="${e.tipo==='EXCEPCIONA'?'color:var(--anti)':''}">${esc(out?verbo(e.tipo)+' →':'← '+verbo(e.tipo))}</span><span>${esc(lbl(out?e.destino_id:e.origen_id))}</span></div>`}).join('')}`:''}</div>`;
   bindNavBar('');
 }
 async function showWiki(meta){
   if(!meta)return;
   const hp='w='+encodeURIComponent(meta.slug)+(S.solo?'&solo=1':'');
-  $('#ins').innerHTML=`<div class="doc-shell">${navBarHtml(hp)}<div class="ih" style="border-top:10px solid var(--ink)"><div class="kick">Wiki jurídica · cargando…</div><h2>${esc(meta.titulo)}</h2></div><div class="more">Cargando página wiki…</div></div>`;
+  $('#ins').innerHTML=`<div class="doc-shell">${navBarHtml(hp)}<div class="ih" style="border-top:10px solid var(--ink)"><div class="kick">‹Wiki jurídica · cargando…¦Legal wiki · loading…›</div><h2>${esc(meta.titulo)}</h2></div><div class="more">‹Cargando página wiki…¦Loading the wiki page…›</div></div>`;
   bindNavBar(hp);
   let w;
-  try{w=await loadWiki(meta.slug)}catch(err){$('#ins').innerHTML=`<div class="doc-shell">${navBarHtml('')}<div class="ih" style="border-top:10px solid var(--anti)"><h2>No se pudo cargar la wiki</h2></div><div class="more">${esc(String(err.message||err))}</div></div>`;bindNavBar('');return}
+  try{w=await loadWiki(meta.slug)}catch(err){$('#ins').innerHTML=`<div class="doc-shell">${navBarHtml('')}<div class="ih" style="border-top:10px solid var(--anti)"><h2>‹No se pudo cargar la wiki¦The wiki page could not be loaded›</h2></div><div class="more">${esc(String(err.message||err))}</div></div>`;bindNavBar('');return}
   if(!S.sel||S.sel.t!=='w'||S.sel.id!==meta.slug)return;
-  const st=w.estado_calculado==='requiere_revision'?'Requiere revisión':'Sin cambios en lo que cita';
-  const alertasHtml=(w.alertas||[]).length?`<div class="alertBox"><b>Algo cambió desde que se escribió esta página (${w.alertas.length}):</b><ul>${w.alertas.map(a=>`<li><code>${esc(a.target_id)}</code> — ${esc(a.detalle||a.motivo)}</li>`).join('')}</ul></div>`:'';
+  const st=w.estado_calculado==='requiere_revision'?'‹Requiere revisión¦Needs review›':'‹Sin cambios en lo que cita¦No changes in what it cites›';
+  const alertasHtml=(w.alertas||[]).length?`<div class="alertBox"><b>‹Algo cambió desde que se escribió esta página¦Something changed since this page was written› (${w.alertas.length}):</b><ul>${w.alertas.map(a=>`<li><code>${esc(a.target_id)}</code> — ${esc(TX?lbl(a.target_id):a.detalle||a.motivo)}</li>`).join('')}</ul></div>`:'';
   const sug=w.sugerencias||[];
-  const sugHtml=sug.length?`<details class="sugBox"><summary>${sug.length===1?'1 norma o sentencia del tema no está citada aquí':sug.length+' normas o sentencias del tema no están citadas aquí'}</summary>${sug.slice(0,40).map(a=>`<div class="mini"${N.has(a.target_id)?` data-t="n" data-id="${esc(a.target_id)}"`:''}><span>${esc(a.detalle)}</span></div>`).join('')}</details>`:'';
+  const sugHtml=sug.length?`<details class="sugBox"><summary>${sug.length===1?'‹1 norma o sentencia del tema no está citada aquí¦1 law or judgment on this topic is not cited here›':sug.length+' ‹normas o sentencias del tema no están citadas aquí¦laws or judgments on this topic are not cited here›'}</summary>${sug.slice(0,40).map(a=>`<div class="mini"${N.has(a.target_id)?` data-t="n" data-id="${esc(a.target_id)}"`:''}><span>${esc(TX?lbl(a.target_id):a.detalle)}</span></div>`).join('')}</details>`:'';
   const parsed=md(w.contenido_md,{withToc:true,foldEvol:true});
   const tocItems=parsed.toc.map(x=>`<li><a data-jump="${x.id}">${esc(x.title)}</a></li>`).join('');
-  const tocHtml=parsed.toc.length>2?`<div class="toc toc-inline"><div class="tt">Contenido</div><ol>${tocItems}</ol></div>`:'';
+  const tocHtml=parsed.toc.length>2?`<div class="toc toc-inline"><div class="tt">‹Contenido¦Contents›</div><ol>${tocItems}</ol></div>`:'';
   const relW=w.wikis_relacionadas||[];
   const backW=w.enlazada_desde||[];
-  const renderWCard=x=>`<div class="wcard${x.existe===false?' miss':''}"${x.existe===false?'':` data-t="w" data-id="${esc(x.slug)}"`}><div class="wr">${esc(RELWIKI[x.relacion]||x.relacion||'Relacionada')}</div><div class="wt">${esc(x.titulo)}</div>${x.nota?`<div class="wn">${esc(x.nota)}</div>`:''}</div>`;
-  const redWikiHtml=(relW.length?`<h3><span>Wikis relacionadas</span><span>${relW.length}</span></h3>${relW.map(renderWCard).join('')}`:'')
-    +(backW.length?`<h3><span>Enlazada desde</span><span>${backW.length}</span></h3>${backW.map(renderWCard).join('')}`:'');
+  const renderWCard=x=>`<div class="wcard${x.existe===false?' miss':''}"${x.existe===false?'':` data-t="w" data-id="${esc(x.slug)}"`}><div class="wr">${esc(RELWIKI[x.relacion]||x.relacion||'‹Relacionada¦Related›')}</div><div class="wt">${esc(x.titulo)}</div>${x.nota?`<div class="wn">${esc(x.nota)}</div>`:''}</div>`;
+  const redWikiHtml=(relW.length?`<h3><span>‹Wikis relacionadas¦Related pages›</span><span>${relW.length}</span></h3>${relW.map(renderWCard).join('')}`:'')
+    +(backW.length?`<h3><span>‹Enlazada desde¦Linked from›</span><span>${backW.length}</span></h3>${backW.map(renderWCard).join('')}`:'');
   const hasRail=parsed.toc.length>2||relW.length>0||backW.length>0;
-  const railHtml=hasRail?`<aside class="wiki-rail">${parsed.toc.length>2?`<div class="rt">Contenido</div><ol>${tocItems}</ol>`:''}${relW.length?`<div class="rt">Wikis relacionadas (${relW.length})</div>${relW.map(renderWCard).join('')}`:''}${backW.length?`<div class="rt">Enlazada desde (${backW.length})</div>${backW.map(renderWCard).join('')}`:''}</aside>`:'';
+  const railHtml=hasRail?`<aside class="wiki-rail">${parsed.toc.length>2?`<div class="rt">‹Contenido¦Contents›</div><ol>${tocItems}</ol>`:''}${relW.length?`<div class="rt">‹Wikis relacionadas¦Related pages› (${relW.length})</div>${relW.map(renderWCard).join('')}`:''}${backW.length?`<div class="rt">‹Enlazada desde¦Linked from› (${backW.length})</div>${backW.map(renderWCard).join('')}`:''}</aside>`:'';
   const secBtns=S.solo
-    ?`<button class="cta sec" id="btnWikiHome" style="width:auto;white-space:nowrap">Todas las wikis</button>`
-    :`<button class="cta sec" id="btnWikiSolo" style="width:auto;white-space:nowrap" title="Leer sin el mapa">Leer sin mapa</button><button class="cta sec" id="btnWikiWide" style="width:auto;white-space:nowrap">${S.wide?'Vista normal':'Ampliar'}</button>`;
+    ?`<button class="cta sec" id="btnWikiHome" style="width:auto;white-space:nowrap">‹Todas las wikis¦All pages›</button>`
+    :`<button class="cta sec" id="btnWikiSolo" style="width:auto;white-space:nowrap" title="‹Leer sin el mapa¦Read without the map›">‹Leer sin mapa¦Read without map›</button><button class="cta sec" id="btnWikiWide" style="width:auto;white-space:nowrap">${S.wide?'‹Vista normal¦Normal view›':'‹Ampliar¦Widen›'}</button>`;
   const colsHtml=(w.colaboradores||[]).map(fmtColab).filter(Boolean).join(' · ');
-  $('#ins').innerHTML=`<div class="doc-shell">${navBarHtml(hp)}<div class="ih" style="border-top:10px solid ${w.estado_calculado==='requiere_revision'?'var(--anti)':'var(--ink)'}"><div class="kick">Wiki · ${esc(st)} · escrita al ${esc(fecha(w.fecha_corte)||'—')}</div><h2>${esc(w.titulo)}</h2></div>
+  $('#ins').innerHTML=`<div class="doc-shell">${navBarHtml(hp)}<div class="ih" style="border-top:10px solid ${w.estado_calculado==='requiere_revision'?'var(--anti)':'var(--ink)'}"><div class="kick">Wiki · ${esc(st)} · ‹escrita al¦written as of› ${esc(fecha(w.fecha_corte)||'—')}</div><h2>${esc(w.titulo)}</h2></div>
   <div class="ctaRow">
-    <button class="cta" id="btnWikiGraph"><span>Ver el mapa de sus ${(w.dependencias_normas||[]).length} normas</span></button>
+    <button class="cta" id="btnWikiGraph"><span>‹Ver el mapa de sus¦See the map of its› ${(w.dependencias_normas||[]).length} ‹normas¦laws›</span></button>
     ${secBtns}
   </div>
-  ${alertasHtml}${sugHtml}
-  ${kv([['Jurisdicciones',(w.jurisdicciones||[]).map(x=>x.toUpperCase()).join(' · ')],['Materias',(w.materias||[]).map(m=>MAT.get(m)||m.replace(/^materia\//,'')).join(' · ')],['Colaboradores',colsHtml,1],['Normas citadas',(w.dependencias_normas||[]).map(id=>lk('n',id,nm(id))).join(' · '),1]])}
+  ${avisoTrad(w)}${alertasHtml}${sugHtml}
+  ${kv([['‹Jurisdicciones¦Jurisdictions›',(w.jurisdicciones||[]).map(x=>x.toUpperCase()).join(' · ')],['‹Materias¦Topics›',(w.materias||[]).map(m=>MAT.get(m)||m.replace(/^materia\//,'')).join(' · ')],['‹Colaboradores¦Contributors›',colsHtml,1],['‹Normas citadas¦Laws cited›',(w.dependencias_normas||[]).map(id=>lk('n',id,nm(id))).join(' · '),1]])}
   <div class="wiki-grid${hasRail?' has-rail':''}">
     <div class="wiki-main">
       ${tocHtml}
@@ -1619,48 +1639,48 @@ async function showWiki(meta){
   $('#btnWikiGraph').onclick=()=>{
     verMapa(()=>{enterBoard(w.dependencias_normas||[],sinPais(w.titulo));open('w',w.slug,false,true)});
   };
-  if($('#btnWikiWide'))$('#btnWikiWide').onclick=()=>{setWide(!S.wide);$('#btnWikiWide').textContent=S.wide?'Vista normal':'Ampliar'};
+  if($('#btnWikiWide'))$('#btnWikiWide').onclick=()=>{setWide(!S.wide);$('#btnWikiWide').textContent=S.wide?'‹Vista normal¦Normal view›':'‹Ampliar¦Widen›'};
   if($('#btnWikiSolo'))$('#btnWikiSolo').onclick=()=>setMode('wiki');
   if($('#btnWikiHome'))$('#btnWikiHome').onclick=()=>{S.sel=null;history.replaceState(null,'','#wiki');renderList();showWikiHome()};
   document.querySelectorAll('a[data-jump]').forEach(a=>{a.onclick=()=>{const el=document.getElementById(a.dataset.jump);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}});
 }
-const CRIT={lex_superior:'La norma de mayor rango prevalece (lex superior)',lex_specialis:'La norma especial prevalece sobre la general (lex specialis)',lex_posterior:'La norma más reciente prevalece (lex posterior)',competencia:'Decide a qué autoridad le toca regular (competencia)'};
+const CRIT={lex_superior:'‹La norma de mayor rango prevalece (lex superior)¦The higher-ranking law prevails (lex superior)›',lex_specialis:'‹La norma especial prevalece sobre la general (lex specialis)¦The special law prevails over the general one (lex specialis)›',lex_posterior:'‹La norma más reciente prevalece (lex posterior)¦The more recent law prevails (lex posterior)›',competencia:'‹Decide a qué autoridad le toca regular (competencia)¦It depends on which authority has the power to regulate›',ponderacion_principios:'‹Se pesan los principios en juego (ponderación)¦The principles at stake are weighed against each other›'};
 function showAnti(x){
   setWide(false);
   const wList=wikisDeAnti(x.id);
-  const side=id=>{const nid=normOf(id),n=N.get(nid),a=A.get(id);const art=a?`${AN(a.numero_articulo)} · ${per(a)}`:'';return`<div data-t="${a?'a':'n'}" data-id="${esc(a?id:nid)}" style="border-top:8px solid ${jcol(n?.jurisdiccion)}"><div class="kick">${esc(art)}</div><div class="t">${esc(n?(n.nombre_corto||n.titulo):id)}</div>${a?`<div class="t" style="opacity:.75">${esc(a.titulo_articulo||'')}</div>`:''}${x.prevalece_id===id?'<div class="p">Prevalece</div>':''}</div>`};
-  $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml('')}<div class="ih" style="border-top:10px solid var(--anti)"><div class="kick">Normas que se contradicen</div><h2>${esc(x.titulo)}</h2></div><div class="vs">${side(x.norma_a_id)}${side(x.norma_b_id)}</div>
-  ${kv([['Estado',x.estado==='resuelta'?'Resuelta':'En debate'],['Prevalece',x.prevalece_id?lk('n',x.prevalece_id,lbl(x.prevalece_id)):'Sin definir',1]])}
-  ${wList.length?`<h3><span>En las wikis</span><span>${wList.length}</span></h3>${wList.map(w=>`<div class="mini" data-t="w" data-id="${esc(w.slug)}"><span>WIKI</span><span>${esc(w.titulo)}</span></div>`).join('')}`:''}
-  <div class="hint" style="padding-top:14px">Una antinomia aparece cuando dos normas vigentes dan respuestas distintas al mismo caso. ${x.estado==='resuelta'?'Aquí hay una regla que indica cuál se aplica.':'Aquí todavía se discute cuál se aplica.'}</div>
-  <h3><span>Criterios de solución</span><span>${(x.criterios||[]).length}</span></h3><ul class="crit">${(x.criterios||[]).map(c=>`<li>${esc(typeof c==='string'?(CRIT[c]||c.replace(/_/g,' ')):JSON.stringify(c))}</li>`).join('')}</ul>
-  <h3><span>Análisis</span></h3><div class="prose">${md(x.analisis_md)}</div><details class="tec"><summary>Datos técnicos</summary>${kv([['Tipo',esc(String(x.tipo_antinomia||'').toLowerCase()),1],['Identificador',`<code>${esc(x.id)}</code>`,1]])}</details></div>`;
+  const side=id=>{const nid=normOf(id),n=N.get(nid),a=A.get(id);const art=a?`${AN(a.numero_articulo)} · ${per(a)}`:'';return`<div data-t="${a?'a':'n'}" data-id="${esc(a?id:nid)}" style="border-top:8px solid ${jcol(n?.jurisdiccion)}"><div class="kick">${esc(art)}</div><div class="t">${esc(n?(n.nombre_corto||n.titulo):id)}</div>${a?`<div class="t" style="opacity:.75">${esc(a.titulo_articulo||'')}</div>`:''}${x.prevalece_id===id?'<div class="p">‹Prevalece¦Prevails›</div>':''}</div>`};
+  $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml('')}<div class="ih" style="border-top:10px solid var(--anti)"><div class="kick">‹Normas que se contradicen¦Laws that contradict each other›</div><h2>${esc(x.titulo)}</h2></div><div class="vs">${side(x.norma_a_id)}${side(x.norma_b_id)}</div>
+  ${kv([['‹Estado¦Status›',x.estado==='resuelta'?'‹Resuelta¦Settled›':'‹En debate¦Still debated›'],['‹Prevalece¦Prevails›',x.prevalece_id?lk('n',x.prevalece_id,lbl(x.prevalece_id)):'‹Sin definir¦Not settled›',1]])}
+  ${wList.length?`<h3><span>‹En las wikis¦In the wiki›</span><span>${wList.length}</span></h3>${wList.map(w=>`<div class="mini" data-t="w" data-id="${esc(w.slug)}"><span>WIKI</span><span>${esc(w.titulo)}</span></div>`).join('')}`:''}
+  <div class="hint" style="padding-top:14px">‹Una antinomia aparece cuando dos normas vigentes dan respuestas distintas al mismo caso.¦A conflict appears when two laws in force give different answers to the same case.› ${x.estado==='resuelta'?'‹Aquí hay una regla que indica cuál se aplica.¦Here a rule says which one applies.›':'‹Aquí todavía se discute cuál se aplica.¦Here it is still debated which one applies.›'}</div>
+  <h3><span>‹Criterios de solución¦Ways to settle it›</span><span>${(x.criterios||[]).length}</span></h3><ul class="crit">${(x.criterios||[]).map(c=>`<li>${esc(typeof c==='string'?(CRIT[c]||c.replace(/_/g,' ')):JSON.stringify(c))}</li>`).join('')}</ul>
+  ${avisoTrad(x)}<h3><span>‹Análisis¦Analysis›</span></h3><div class="prose">${md(x.analisis_md)}</div><details class="tec"><summary>‹Datos técnicos¦Technical data›</summary>${kv([['‹Tipo¦Type›',esc(est(x.tipo_antinomia)),1],['‹Identificador¦Identifier›',`<code>${esc(x.id)}</code>`,1]])}</details></div>`;
   bindNavBar('');
 }
 function showEdge(e){
   setWide(false);
   const T=TIPOS[String(e.tipo||'').toUpperCase()]||[verbo(e.tipo),''];
   const fin=id=>{const a=A.get(id),n=N.get(normOf(id));const t=a||String(id).includes('/art/')?'a':'n',ref=t==='a'?id:normOf(id);
-    const sub=a?[a.titulo_articulo,'vigente '+per(a)+(a.estado&&!/vigente/i.test(a.estado)?' · '+a.estado:'')].filter(Boolean).join(' · '):(n?n.titulo:'');
+    const sub=a?[a.titulo_articulo,'‹vigente¦in force› '+per(a)+(a.estado&&!/vigente/i.test(a.estado)?' · '+est(a.estado):'')].filter(Boolean).join(' · '):(n?n.titulo:'');
     return`<div class="end" data-t="${t}" data-id="${esc(ref)}" style="color:${jcol(n?.jurisdiccion)}">${esc(lbl(id))}</div><div class="sub">${esc(sub)}</div>`};
   const anclaEn=e.ancla_en==='destino'?e.destino_id:e.origen_id;
-  const cita=e.ancla_texto?`<h3><span>Dónde lo dice</span></h3><div class="quote"><span class="src">Texto de ${esc(lbl(anclaEn))}</span>«${esc(e.ancla_texto)}»</div>`
-    :(e.ancla_en==='ninguna'?`<h3><span>Dónde lo dice</span></h3><div class="hint">Relación implícita: no hay una remisión expresa en el texto; se sustenta en la explicación de abajo.</div>`:'');
-  $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml('')}${e.vigencia_historica?'<div class="ih"><div class="kick" style="margin:0">Relación histórica: describe una versión que ya no rige.</div></div>':''}
+  const cita=e.ancla_texto?`<h3><span>‹Dónde lo dice¦Where it says so›</span></h3><div class="quote"><span class="src">‹Texto de¦Text of› ${esc(lbl(anclaEn))}</span>«${esc(e.ancla_texto)}»</div>`
+    :(e.ancla_en==='ninguna'?`<h3><span>‹Dónde lo dice¦Where it says so›</span></h3><div class="hint">‹Relación implícita: no hay una remisión expresa en el texto; se sustenta en la explicación de abajo.¦Implied relation: the text has no express reference; it rests on the explanation below.›</div>`:'');
+  $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml('')}${e.vigencia_historica?'<div class="ih"><div class="kick" style="margin:0">‹Relación histórica: describe una versión que ya no rige.¦Historical relation: it describes a version no longer in force.›</div></div>':''}
   <div class="rel">${fin(e.origen_id)}<div class="verb">${esc(T[0])} ↓</div>${fin(e.destino_id)}</div>
-  ${T[1]?`<h3><span>Qué significa «${esc(T[0])}»</span></h3><div class="hint">${esc(T[1])}</div>`:''}
+  ${T[1]?`<h3><span>‹Qué significa¦What this means:› «${esc(T[0])}»</span></h3><div class="hint">${esc(T[1])}</div>`:''}
   ${cita}
-  ${e.justificacion?`<h3><span>Explicación</span></h3><div class="sum">${md(e.justificacion)}</div>`:''}
-  ${kv([['Quién la estableció',CONF[e.nivel_confianza]||e.nivel_confianza],['Vía',e.via&&VIA[e.via]?VIA[e.via]:''],['Identificador',`<code>${esc(e.id)}</code>`,1]])}</div>`;
+  ${e.justificacion?`<h3><span>‹Explicación¦Explanation (in Spanish)›</span></h3><div class="sum">${md(e.justificacion)}</div>`:''}
+  ${kv([['‹Quién la estableció¦Who established it›',CONF[e.nivel_confianza]||e.nivel_confianza],['‹Vía¦By way of›',e.via&&VIA[e.via]?VIA[e.via]:''],['‹Identificador¦Identifier›',`<code>${esc(e.id)}</code>`,1]])}</div>`;
   bindNavBar('');
 }
 function showGrupo(g){
   setWide(false);
   const T=TIPOS[String(g.tipo||'').toUpperCase()]||[verbo(g.tipo),''];
-  $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml('')}<div class="ih"><div class="kick" style="margin:0">${g.ids.length} relaciones del mismo tipo entre estas dos normas</div></div>
+  $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml('')}<div class="ih"><div class="kick" style="margin:0">${g.ids.length} ‹relaciones del mismo tipo entre estas dos normas¦relations of the same kind between these two laws›</div></div>
   <div class="rel"><div class="end" data-t="n" data-id="${esc(g.s)}" style="color:${jcol(N.get(g.s)?.jurisdiccion)}">${esc(nm(g.s))}</div><div class="verb">${esc(T[0])} ↓</div><div class="end" data-t="n" data-id="${esc(g.t)}" style="color:${jcol(N.get(g.t)?.jurisdiccion)}">${esc(nm(g.t))}</div></div>
-  ${T[1]?`<h3><span>Qué significa «${esc(T[0])}»</span></h3><div class="hint">${esc(T[1])}</div>`:''}
-  <h3><span>Artículo por artículo</span><span>${g.ids.length}</span></h3>${[...g.ids].map(i=>{const e=E.get(i);
+  ${T[1]?`<h3><span>‹Qué significa¦What this means:› «${esc(T[0])}»</span></h3><div class="hint">${esc(T[1])}</div>`:''}
+  <h3><span>‹Artículo por artículo¦Article by article›</span><span>${g.ids.length}</span></h3>${[...g.ids].map(i=>{const e=E.get(i);
     return`<div class="mini rl" data-t="e" data-id="${esc(i)}"><span>${esc(lbl(e.origen_id))} →</span><span>${esc(lbl(e.destino_id))}</span></div>`}).join('')}</div>`;
   bindNavBar('');
 }
@@ -1669,10 +1689,10 @@ function histLabel(sel){
   if(sel.t==='w')return W.get(sel.id)?.titulo||sel.id;
   if(sel.t==='n')return nm(sel.id);
   if(sel.t==='a')return lbl(sel.id);
-  if(sel.t==='x')return X.get(sel.id)?.titulo||'Antinomia';
-  if(sel.t==='j')return J.has(sel.id)?tituloJur(J.get(sel.id)):'Resolución';
-  if(sel.t==='m')return tema(sel.id)?.nombre||'Tema';
-  return 'Relación';
+  if(sel.t==='x')return X.get(sel.id)?.titulo||'‹Antinomia¦Conflict›';
+  if(sel.t==='j')return J.has(sel.id)?tituloJur(J.get(sel.id)):'‹Resolución¦Decision›';
+  if(sel.t==='m')return tema(sel.id)?.nombre||'‹Tema¦Topic›';
+  return '‹Relación¦Relation›';
 }
 const TABDE={w:'wiki',x:'antinomias',j:'fallos'};
 async function open(t,id,center,skipHist){
@@ -1707,8 +1727,8 @@ async function open(t,id,center,skipHist){
   $('#ins').scrollTop=0;renderList();
 }
 function apply(){renderList();if(S.mode==='inicio')return;if(!S.solo)applyGraph();else if(!S.sel)showWikiHome();else if(S.sel.t==='m')showTema(tema(S.sel.id))}
-function counts(){const c=D.counts||{},n=(k,v,s,p)=>v?`<span${k?' class="x"':''}><b>${fmt(v)}</b>${v===1?s:p}</span>`:'';$('#counts').innerHTML=n(0,c.normas??D.normas.length,'norma','normas')+n(0,c.aristas??D.aristas.length,'relación','relaciones')+(DATOS_AL?`<span>Datos al ${DATOS_AL}</span>`:'')}
-function theme(t){document.documentElement.dataset.theme=t;$('#theme').textContent=t==='noche'?'Día':'Noche';localStorage.setItem('lx-theme',t);if(cy)cy.style(style())}
+function counts(){const c=D.counts||{},n=(k,v,s,p)=>v?`<span${k?' class="x"':''}><b>${fmt(v)}</b>${v===1?s:p}</span>`:'';$('#counts').innerHTML=n(0,c.normas??D.normas.length,'‹norma¦law›','‹normas¦laws›')+n(0,c.aristas??D.aristas.length,'‹relación¦relation›','‹relaciones¦relations›')+(DATOS_AL?`<span>‹Datos al¦Data as of› ${DATOS_AL}</span>`:'')}
+function theme(t){document.documentElement.dataset.theme=t;$('#theme').textContent=t==='noche'?'‹Día¦Day›':'‹Noche¦Night›';localStorage.setItem('lx-theme',t);if(cy)cy.style(style())}
 theme(localStorage.getItem('lx-theme')==='noche'?'noche':'concreto');
 $('#theme').onclick=()=>theme(document.documentElement.dataset.theme==='noche'?'concreto':'noche');
 $('#q').oninput=e=>{S.q=nz(e.target.value.trim());apply()};
@@ -1760,18 +1780,28 @@ document.querySelector('.tools').onclick=e=>{
   else if(a==='niv')niveles();
   else if(a==='citas'){S.citas=!S.citas;syncToolToggles();if(!S.scope){applyGraph();relayout()}}
   else if(a==='todo'){if(S.scope){S.scope=null;initGraph()}S.foco=null;S.sel=null;S.board=null;reset();apply();relayout();summary()}
-  else if(a==='board'){const n=S.sel&&S.sel.t==='n'?[S.sel.id]:[];S.foco=null;enterBoard(n,'Tu pizarra')}
+  else if(a==='board'){const n=S.sel&&S.sel.t==='n'?[S.sel.id]:[];S.foco=null;enterBoard(n,'‹Tu pizarra¦Your board›')}
   else if(a==='conn'){S.onlyConn=!S.onlyConn;syncToolToggles();applyGraph();relayout()}
   else if(a==='fund'){S.onlyFund=!S.onlyFund;syncToolToggles();applyGraph();relayout()}
   else cy.zoom({level:cy.zoom()*(a==='in'?1.25:.8),renderedPosition:{x:cy.width()/2,y:cy.height()/2}});
 };
-const fetchIndex=()=>fetch('./index.json').then(r=>r.ok?r.json():fetch('./graph_data.json').then(r2=>{if(!r2.ok)throw new Error(r2.status);return r2.json()}));
-Promise.all([fetchIndex(),document.fonts.ready]).then(([d])=>{
+const fetchIndex=()=>fetch(RAIZ+'index.json').then(r=>r.ok?r.json():fetch(RAIZ+'graph_data.json').then(r2=>{if(!r2.ok)throw new Error(r2.status);return r2.json()}));
+const fetchTextos=()=>DOCS?fetch(RAIZ+DOCS+'textos.json').then(r=>r.ok?r.json():null).catch(()=>null):null;
+function traducir(d,x){
+  TX=x;GLOS=Object.entries(x.busqueda).sort((a,b)=>b[0].length-a[0].length);
+  d.materias.forEach(m=>m.nombre=x.materias[m.id]||m.nombre);
+  (d.wikis||[]).forEach(w=>{const t=x.wikis[w.slug];if(t)Object.assign(w,t,{alias:[...(w.alias||[]),w.titulo,w.pregunta||'']})});
+  (d.antinomias||[]).forEach(a=>Object.assign(a,x.antinomias[a.id]));
+  (d.jurisprudencia||[]).forEach(j=>{const t=x.jur[j.slug];if(t){j.titulo=t.titulo||j.titulo;j.ratio=t.ratio||j.ratio}});
+}
+const enlIdioma=$('#idioma');if(enlIdioma){const h=enlIdioma.getAttribute('href');enlIdioma.onclick=()=>{enlIdioma.href=h+location.hash}}
+Promise.all([fetchIndex(),fetchTextos(),document.fonts.ready]).then(([d,x])=>{
+  if(x)traducir(d,x);
   DATOS_AL=fecha(d.meta?.compiled_at_utc);
   D={partitioned:Boolean(d.partitioned),counts:d.counts||{},normas:d.normas||[],articulos:d.articulos||[],aristas:d.aristas||[],antinomias:d.antinomias||[],posibles:d.posibles_conflictos||[],wikis:d.wikis||[],jur:d.jurisprudencia||[]};
   if(d.sitio)SITIO=d.sitio;
   if(d.jurisdicciones?.length)ponerPaises(d.jurisdicciones);
-  document.title=SITIO.nombre+' — ¿Qué dice la ley?';$('#marca').textContent=SITIO.nombre;
+  document.title=SITIO.nombre+' — ‹¿Qué dice la ley?¦What does the law say?›';$('#marca').textContent=SITIO.nombre;
   if(!SITIO.pais_principal){const k={};D.normas.forEach(n=>k[n.jurisdiccion]=(k[n.jurisdiccion]||0)+1);SITIO.pais_principal=Object.keys(k).sort((a,b)=>k[b]-k[a])[0]||''}
   D.jur.forEach(j=>J.set(j.id,j));pintarPaises();document.querySelector('[data-tab="fallos"]').style.display=D.jur.length?'':'none';
   (d.materias||[]).forEach(x=>MAT.set(x.id,x.nombre));
@@ -1794,21 +1824,36 @@ Promise.all([fetchIndex(),document.fonts.ready]).then(([d])=>{
   else if(J.has(hs.get('j')))va('j',hs.get('j'));
   else if(tema(hs.get('t')))hs.get('mapa')==='1'?mapaTema(hs.get('t')):va('m',hs.get('t'));
   else setMode(modoPendiente||'inicio');
-}).catch(err=>{document.body.classList.add('home');$('#home').innerHTML=`<div class="ih" style="border-top:10px solid var(--anti)"><h2>No se pudieron cargar los datos</h2></div><div class="hint" style="padding-top:16px">${esc(String(err.message||err))}</div>`});
+}).catch(err=>{document.body.classList.add('home');$('#home').innerHTML=`<div class="ih" style="border-top:10px solid var(--anti)"><h2>‹No se pudieron cargar los datos¦The data could not be loaded›</h2></div><div class="hint" style="padding-top:16px">${esc(String(err.message||err))}</div>`});
 </script>
 </body>
 </html>
 """
 
 
-def html_del_visor(sitio: Proyecto = OFICIAL, con_paginas: bool = False) -> str:
+def _enlaces(clave: str, en: bool) -> str:
+    raiz = "../" * RUTAS[clave][en].count("/")
+    otros = "".join(f'<a href="{raiz}{RUTAS[k][en]}">{(a, b)[en]}</a>' for k, a, b in (
+        ("inicio", "Inicio", "Home"), ("mapa", "El grafo completo", "Full graph"), ("debates", "Debates", "Debates"), ("fuentes", "Fuentes", "Sources"), ("participa", "Participa", "Contribute")))
+    return (f'<nav class="masPag" aria-label="{("Más páginas", "More pages")[en]}">{otros}<a id="idioma" href="{raiz}{RUTAS[clave][not en]}" lang="{("en", "es")[en]}" '
+            f'hreflang="{("en", "es")[en]}">{("English", "Español")[en]}</a></nav>')
+
+
+def html_del_visor(sitio: Proyecto = OFICIAL, con_paginas: bool = False, en: bool = False) -> str:
     """La página con el nombre del sitio y los países incluidos (los de la base llegan en `index.json`).
 
-    `con_paginas`: el sitio trae además el mapa completo, Participa y las fuentes; sin ellas, los enlaces no aparecen."""
+    `con_paginas`: es el buscador de un sitio con inicio, mapa completo, Participa y fuentes; sin ellas, los enlaces no
+    aparecen. Cada texto se escribe una vez como `‹español¦inglés›`."""
     paises = json.dumps([j.publica() for j in todas_jurisdicciones()], ensure_ascii=False).replace("</", "<\\/")
     datos = json.dumps(sitio.publico(), ensure_ascii=False).replace("</", "<\\/")
-    return (_VIEWER_HTML.replace("__NOMBRE__", html.escape(sitio.nombre)).replace("__DESCRIPCION__", html.escape(sitio.descripcion))
-            .replace("__PAISES__", paises).replace("__SITIO__", datos).replace("__ENLACES__", _ENLACES if con_paginas else ""))
+    raiz = "../" * RUTAS["buscar"][en].count("/") if con_paginas else "./"
+    descripcion = f"{sitio.nombre}: laws connected article by article, with their official source." if en else sitio.descripcion
+    pagina = re.sub("‹([^‹›¦]*)¦([^‹›¦]*)›", lambda m: m.group(2 if en else 1), _VIEWER_HTML)
+    return (pagina.replace("__ABRE_MARCA__", f'<a class="brand" href="{raiz}{RUTAS["inicio"][en]}">' if con_paginas else '<div class="brand">')
+            .replace("__CIERRA_MARCA__", "</a>" if con_paginas else "</div>").replace("__RAIZ__", raiz)
+            .replace("__NOMTRAD__", json.dumps(EN_PAIS if en else {}, ensure_ascii=False))
+            .replace("__NOMBRE__", html.escape(sitio.nombre)).replace("__DESCRIPCION__", html.escape(descripcion))
+            .replace("__PAISES__", paises).replace("__SITIO__", datos).replace("__ENLACES__", _enlaces("buscar", en) if con_paginas else ""))
 
 
 VIEWER_HTML = html_del_visor()
@@ -1833,10 +1878,25 @@ def export_static_web(db_path: Path, out_dir: Path, cname: str | None = None) ->
 
     index_data = build_index_snapshot(db_path)
     sitio = desde_datos(index_data["sitio"])
-    (out_dir / "index.html").write_text(html_del_visor(sitio, con_paginas=True), encoding="utf-8")
+    for en in (False, True):
+        (out_dir / RUTAS["buscar"][en]).mkdir(parents=True, exist_ok=True)
+        (out_dir / RUTAS["buscar"][en] / "index.html").write_text(html_del_visor(sitio, con_paginas=True, en=en), encoding="utf-8")
     paginas = exportar_paginas(db_path, out_dir, sitio, index_data)
+    conn = sqlite3.connect(db_path)
+    trad = de_base(conn)
+    conn.close()
+    wikis_en = []
+    for sub in ("wiki", "jur"):
+        shutil.rmtree(out_dir / "en" / sub, ignore_errors=True)
+        (out_dir / "en" / sub).mkdir(parents=True)
+
+    def escribe(rel: str, x: Any) -> None:
+        (out_dir / rel).write_text(json.dumps(x, ensure_ascii=False), encoding="utf-8")
+
     for j in index_data["jurisprudencia"]:
-        (jur_dir / f"{j['slug']}.json").write_text(json.dumps(build_jur_bundle(db_path, j["slug"]), ensure_ascii=False), encoding="utf-8")
+        b = build_jur_bundle(db_path, j["slug"])
+        escribe(f"jur/{j['slug']}.json", b)
+        escribe(f"en/jur/{j['slug']}.json", traducir_jur(b, j, trad))
     (out_dir / "index.json").write_text(json.dumps(index_data, ensure_ascii=False), encoding="utf-8")
 
     (out_dir / "buscar.json").write_text(json.dumps(build_search_index(db_path), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -1853,8 +1913,11 @@ def export_static_web(db_path: Path, out_dir: Path, cname: str | None = None) ->
         wb = build_wiki_bundle(db_path, w["slug"])
         if wb:
             rel = f"wiki/{w['slug']}.json"
-            (out_dir / rel).write_text(json.dumps(wb, ensure_ascii=False), encoding="utf-8")
+            escribe(rel, wb)
             wiki_files.append(rel)
+            wikis_en.append(traducir_wiki(wb, trad))
+            escribe("en/" + rel, wikis_en[-1])
+    escribe("en/textos.json", textos(index_data, wikis_en, trad))
 
     if cname:
         (out_dir / "CNAME").write_text(cname.strip() + "\n", encoding="utf-8")

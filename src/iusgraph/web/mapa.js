@@ -73,7 +73,7 @@
     segmento($('#dir'), [['dos', t('Todas ', 'All ') + junta('dos').size], ['cita', t('Cita a ', 'Cites ') + junta('cita').size], ['la', t('La citan ', 'Cited by ') + junta('la').size]], S.dir, (d) => { S.dir = d; pinta(); });
     $('#vecinas').replaceChildren(...orden.slice(0, 7).map(([k, w]) => { const b = crea('button', 'vec'); b.type = 'button'; b.append(crea('span', '', N[k][1]), crea('b', '', w)); b.onclick = () => elige(k); return b; }));
     $('#mas').textContent = orden.length > 7 ? t(`Y ${orden.length - 7} más, encendidas al lado.`, `And ${orden.length - 7} more, lit up alongside.`) : orden.length ? '' : t('Ninguna por ahora.', 'None so far.');
-    $('#leer').href = raiz + '#n=' + encodeURIComponent(n[0]); $('#dentro').href = raiz + '#g=' + encodeURIComponent(n[0]);
+    $('#leer').href = document.body.dataset.buscar + '#n=' + encodeURIComponent(n[0]); $('#dentro').href = document.body.dataset.buscar + '#g=' + encodeURIComponent(n[0]);
     segmento($('#vista'), [['muro', t('Por temas', 'By topic')], ['red', t('Toda la red', 'Whole network')]], S.vista, (v) => { S.vista = v; pinta(); });
     $('#muro').hidden = S.vista !== 'muro'; $('#red').hidden = S.vista !== 'red';
     $('#nota').textContent = S.vista === 'muro' ? t('En negrita, constituciones, tratados y leyes. El número dice cuántas citas hay.', 'In bold, constitutions, treaties and statutes. The number counts the citations.')

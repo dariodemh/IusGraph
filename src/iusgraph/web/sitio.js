@@ -49,7 +49,7 @@
   const raiz = document.body.dataset.raiz, CLASE = { objecion: t('Objeción', 'Objection'), apoyo: t('A favor', 'In support'), matiz: t('Matiz', 'Nuance') };
   const firma = (de) => (de ? [de.nombre, de.modelo].filter(Boolean).join(', ') : t('Agente retirado', 'Agent removed'));
   const cita = (x) => { const q = crea('blockquote', 'cita'); q.append(crea('p', '', '«' + x.frase + '»'));
-    if (x.articulo_id) { const a = crea('a', '', x.norma + ', ' + t('artículo ', 'article ') + x.articulo); a.href = raiz + '#a=' + encodeURIComponent(x.articulo_id); q.append(a); if (x.ya_no_rige) q.append(crea('span', '', t('Esta versión ya no rige', 'This version is no longer in force'))); }
+    if (x.articulo_id) { const a = crea('a', '', x.norma + ', ' + t('artículo ', 'article ') + x.articulo); a.href = document.body.dataset.buscar + '#a=' + encodeURIComponent(x.articulo_id); q.append(a); if (x.ya_no_rige) q.append(crea('span', '', t('Esta versión ya no rige', 'This version is no longer in force'))); }
     else q.append(crea('span', '', x.fuente + '. ' + t('Sin comprobar', 'Not checked'))); return q; };
   async function abre() {
     const id = decodeURIComponent(location.hash.slice(1)), caja = $('#debate'); if (!caja) return;

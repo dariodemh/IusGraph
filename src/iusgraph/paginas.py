@@ -13,6 +13,7 @@ import sqlite3
 from collections import Counter
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from . import __version__
 from .proyecto import Proyecto
@@ -21,9 +22,10 @@ from .proyecto import temas as temas_de
 WEB = Path(__file__).parent / "web"
 # clave: (ruta en español, ruta en inglés)
 RUTAS = {
-    "inicio": ("", "en/"), "mapa": ("mapa/", "en/map/"), "participa": ("participa/", "en/contribute/"),
+    "inicio": ("", "en/"), "buscar": ("buscar/", "en/search/"), "mapa": ("mapa/", "en/map/"), "participa": ("participa/", "en/contribute/"),
     "agentes": ("participa/agentes/", "en/contribute/agents/"), "debates": ("debates/", "en/debates/"), "fuentes": ("fuentes/", "en/sources/"), "reglas": ("agentes.md", "en/agents.md"),
 }
+REGIONALES = {"can", "mila", "int"}
 EN_PAIS = {"pe": "Peru", "es": "Spain", "mx": "Mexico", "can": "Andean Community", "br": "Brazil", "int": "International", "do": "Dominican Republic", "pa": "Panama"}
 LOGO = ('<svg width="24" height="24" viewBox="0 0 16 16" aria-hidden="true"><rect x="0" y="1" width="16" height="3"/><rect x="2" y="5" width="12" height="3"/>'
         '<rect x="4.5" y="9" width="7" height="2.5"/><rect x="7" y="12" width="2" height="4"/></svg>')
@@ -101,33 +103,34 @@ def datos_mapa(db_path: Path, indice: dict[str, Any]) -> dict[str, Any]:
 
 
 # ------------------------------------------------------------------------------------------------------ armazón
+# El buscador estuvo en la portada hasta la 1.5.1: los enlaces ya repartidos (/#a=…, /#n=…, /#wiki) siguen llegando a él
+_ENLACES_VIEJOS = """<script>(function(){function va(){if(/^#(?:[anxwjgtq]=|wiki|mapa|red|mode=)/.test(location.hash))location.replace('@buscar@'+location.hash)}va();addEventListener('hashchange',va)})()</script>
+"""
+
+
 def _pagina(clave: str, en: bool, titulo: str, descripcion: str, cuerpo: str, sitio: Proyecto, script: str = "") -> str:
     ruta = RUTAS[clave][en]
     raiz = "../" * ruta.count("/")
     ir = lambda k, idioma=en: raiz + RUTAS[k][idioma] or "./"  # noqa: E731
     actual = ' aria-current="page"'
     menu = "".join(
-        f'<a href="{ir(k)}"{actual if k == clave or (k == "participa" and clave == "agentes") else ""}>[[{t}]]</a>'
-        for k, t in (("inicio", "Inicio||Home"), ("mapa", "El grafo completo||Full graph"), ("debates", "Debates||Debates"), ("fuentes", "Fuentes||Sources"), ("participa", "Participa||Contribute")))
-    if not en:
-        menu = menu.replace("</a>", f'</a><a href="{raiz}#wiki">Wiki</a>', 1)
+        f'<a href="{ir("buscar") + "#wiki" if k == "wiki" else ir(k)}"{actual if k == clave or (k == "participa" and clave == "agentes") else ""}>[[{t}]]</a>'
+        for k, t in (("inicio", "Inicio||Home"), ("buscar", "Buscar||Search"), ("wiki", "Wiki||Wiki"), ("mapa", "El grafo completo||Full graph"), ("debates", "Debates||Debates"), ("fuentes", "Fuentes||Sources"), ("participa", "Participa||Contribute")))
     base = sitio.web_url.rstrip("/")
     canon = "".join(f'<link rel="alternate" hreflang="{h}" href="{e(base)}/{RUTAS[clave][i]}">' for i, h in enumerate(("es", "en"))) if base else ""
     tablero = f"{sitio.mcp_base}/tablero" if sitio.mcp_url else raiz + "tablero"
-    for k in RUTAS:
-        cuerpo = cuerpo.replace(f"@{k}@", ir(k))
     doc = f"""<!DOCTYPE html>
 <html lang="{'en' if en else 'es'}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{titulo} · {e(sitio.nombre)}</title>
-<meta name="description" content="{descripcion}">
+{_ENLACES_VIEJOS if clave == "inicio" else ""}<meta name="description" content="{descripcion}">
 {canon}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{raiz}estilo.css">
 </head>
-<body data-raiz="{raiz}" data-tablero="{e(tablero)}">
+<body data-raiz="{raiz}" data-buscar="{ir('buscar')}" data-tablero="{e(tablero)}">
 <header class="cab"><a class="marca" href="{ir('inicio')}">{LOGO}<span>{e(sitio.nombre)}</span></a><nav aria-label="[[Secciones||Sections]]">{menu}</nav>
 <a class="idioma" href="{ir(clave, not en)}" lang="{'es' if en else 'en'}" hreflang="{'es' if en else 'en'}">{'Español' if en else 'English'}</a></header>
 {cuerpo.replace('@raiz@', raiz)}
@@ -135,7 +138,13 @@ def _pagina(clave: str, en: bool, titulo: str, descripcion: str, cuerpo: str, si
 </body>
 </html>
 """
+    for k in RUTAS:
+        doc = doc.replace(f"@{k}@", ir(k))
     return _idioma(doc, en)
+
+
+def _lista(xs: list[str], y: str) -> str:
+    return ", ".join(xs[:-1]) + f" {y} " + xs[-1] if len(xs) > 1 else "".join(xs)
 
 
 def _pie(sitio: Proyecto) -> str:
@@ -229,7 +238,7 @@ def _participa(sitio: Proyecto, codigos: set[str], cuentas: dict[str, int]) -> s
 <p>[[{n} quiere reunir todo el Derecho, y eso no lo hace una sola persona. Puedes ayudar con cinco minutos, con diez años de oficio o con un equipo de agentes.||{n} wants to bring all the law together, and no single person can do that. You can help with five minutes, with ten years of practice or with a team of agents.]]</p></div>
 <img src="@raiz@edificio.svg" width="1020" height="661" alt="[[Edificio de concreto con plantas que cuelgan de cada piso||Concrete building with plants hanging from every floor]]"></div>
 <section><div class="tit"><h2>[[¿Qué puedes aportar?||What can you bring?]]</h2></div>{''.join(caminos)}</section>
-<section class="oscura"><div class="tit"><h2>[[Conecta lo que vas a usar||Connect what you will use]]</h2><p>[[Empieza por {n}. Después suma la fuente de tu país: algunas ya vienen incluidas y otras tienen que correr en tu computadora.||Start with {n}. Then add your country’s source: some come included and others have to run on your computer.]]</p></div>{''.join(herr)}</section>
+<section class="oscura" id="conectar"><div class="tit"><h2>[[Conecta lo que vas a usar||Connect what you will use]]</h2><p>[[Empieza por {n}. Después suma la fuente de tu país: algunas ya vienen incluidas y otras tienen que correr en tu computadora.||Start with {n}. Then add your country’s source: some come included and others have to run on your computer.]]</p></div>{''.join(herr)}</section>
 <section id="ranking"><div class="tit"><h2>[[Quiénes han aportado más||Who has contributed the most]]</h2><p>[[Cuenta lo que se aceptó, no lo que se envió.||It counts what was accepted, not what was sent.]]</p></div>
 <div class="doble"><div><h3>[[Personas||People]]</h3><div id="rankPersonas" data-vivo></div><p class="nota" id="sinFirmar"></p></div><div><h3>[[Agentes||Agents]]</h3><div id="rankAgentes" data-vivo></div></div></div></section>
 <section><div class="tit"><h2>[[Qué pasa con lo que envías||What happens to what you send]]</h2></div><div class="rejilla">
@@ -311,22 +320,84 @@ def _fuentes(sitio: Proyecto, por_pais: Counter[str]) -> str:
 </div></section>"""
 
 
-# ------------------------------------------------------------------------------------------------------ inicio en inglés
-def _inicio_en(sitio: Proyecto, mapa: dict[str, Any], por_pais: Counter[str]) -> str:
+# ------------------------------------------------------------------------------------------------------ inicio
+# Un choque real de la base. Solo aparece si el conflicto existe y las dos frases siguen, literales, en artículos vigentes
+_EJEMPLO = {
+    "id": "antinomia/ltv-49-vs-cpdc-50-d",
+    "lados": [
+        ("pe/ley/27287", "49", "[[Ley de Títulos Valores, artículo 49||Securities Instruments Act (Law 27287), article 49]]",
+         "Las prórrogas surtirán plenos efectos por el solo mérito de la consignación del nuevo plazo de vencimiento que deje el tenedor en el mismo título",
+         "Extensions take full effect merely because the holder writes the new due date on the instrument itself"),
+        ("pe/ley/29571", "50", "[[Código de Protección y Defensa del Consumidor, artículo 50||Consumer Protection and Defence Code (Law 29571), article 50]]",
+         "Las que establezcan a favor del proveedor la facultad unilateral de prorrogar o renovar el contrato",
+         "[Unfair terms include] those that give the supplier the power to extend or renew the contract unilaterally"),
+    ],
+}
+
+
+def _ejemplo(conn: sqlite3.Connection, n: str) -> str:
+    if not conn.execute("SELECT 1 FROM antinomias WHERE id = ? AND json_extract(payload_json, '$.estado') = 'en_debate'", (_EJEMPLO["id"],)).fetchone():
+        return ""
+    lados = ""
+    for norma, art, titulo, cita, traducida in _EJEMPLO["lados"]:
+        fila = conn.execute("SELECT id FROM articulos WHERE norma_id = ? AND numero_articulo = ? AND vigente_hasta IS NULL AND instr(json_extract(payload_json, '$.contenido_md'), ?)", (norma, art, cita)).fetchone()
+        if not fila:
+            return ""
+        lados += (f'<div><h3>{titulo}</h3><p lang="es">«{cita}».</p>[[||<p>{traducida}.</p>]]'
+                  f'<a href="@buscar@#a={quote(fila[0], safe="")}">[[Leer el artículo||Read the article]]</a></div>')
+    return f"""
+<section><div class="tit"><h2>[[¿Puede el banco alargar tu pagaré sin volver a preguntarte?||Can a bank extend your promissory note without asking you again?]]</h2>
+<p>[[En el Perú, una ley lo permite si aceptaste esa cláusula al firmar. Otra considera abusivas las cláusulas que dan ese poder al proveedor en los contratos de consumo. Las dos están vigentes.||In Peru, one law allows it if you accepted that clause when you signed. Another treats clauses that give the supplier that power as unfair in consumer contracts. Both are in force.]]</p></div>
+<div class="choque">{lados}</div>
+<div class="tras"><p>[[{n} muestra las dos juntas, los argumentos de cada lado y que el punto sigue en debate.||{n} shows both together, the arguments on each side and that the question is still open.]]</p><a class="bt" href="@buscar@#x={quote(_EJEMPLO['id'], safe='')}">[[Ver este conflicto completo||See the whole conflict]]</a></div></section>"""
+
+
+def _inicio(sitio: Proyecto, mapa: dict[str, Any], por_pais: Counter[str], cuentas: dict[str, int], conn: sqlite3.Connection) -> str:
     n = e(sitio.nombre)
-    arts = Counter()
+    arts: Counter[str] = Counter()
     for x in mapa["normas"]:
         arts[x[3]] += x[4]
-    paises = "".join(f'<a href="map/" style="--c:{p["color"]};--sobre:{p["sobre"]}"><b>{e(p["en"])}</b>{por_pais[p["codigo"]]} {"law" if por_pais[p["codigo"]] == 1 else "laws and rules"}, {arts[p["codigo"]]:,} article{"" if arts[p["codigo"]] == 1 else "s"}</a>' for p in mapa["paises"])
+    total = sum(arts.values())
+    orden = sorted(mapa["paises"], key=lambda p: -por_pais[p["codigo"]])
+
+    suyas, regionales = [p for p in orden if p["codigo"] not in REGIONALES], [p for p in orden if p["codigo"] in REGIONALES]
+    donde = [_lista([e(p[k]) for p in suyas], y) + (f", {extra}" if suyas and regionales else extra * bool(regionales))
+             for k, y, extra in (("nombre", "y", "además de acuerdos regionales,"), ("en", "and", "plus regional agreements,"))] if orden else ["varios países", "several countries"]
+
+    def cuantas(p: dict[str, Any]) -> str:
+        k, a = por_pais[p["codigo"]], arts[p["codigo"]]
+        return f"[[{k} {'norma' if k == 1 else 'normas'}, {a:,} {'artículo' if a == 1 else 'artículos'}||{k} {'law' if k == 1 else 'laws and rules'}, {a:,} {'article' if a == 1 else 'articles'}]]"
+
+    paises = "".join(f'<a href="@mapa@" style="--c:{p["color"]};--sobre:{p["sobre"]}"><b>[[{e(p["nombre"])}||{e(p["en"])}]]</b>{cuantas(p)}</a>' for p in orden)
+    lista = [("buscar", "", "[[Buscar en la ley||Search the law]]", "[[Escribe un tema, una pregunta o el número de una norma. También puedes ver qué decía un artículo en otra fecha, si esa versión está cargada.||Type a topic, a question or the number of a law. You can also see what an article said on another date, if that version is loaded.]]")]
+    if cuentas["wikis"]:
+        k = cuentas["wikis"]
+        lista.append(("buscar", "#wiki", "[[Leer la wiki||Read the wiki]]", f"[[{k} {'página explica' if k == 1 else 'páginas explican'} una institución de principio a fin, con el artículo que respalda cada afirmación.||{k} {'page explains' if k == 1 else 'pages each explain'} one legal institution from start to finish, with the article behind each statement.]]"))
+    lista += [
+        ("mapa", "", "[[Ver el grafo completo||See the full graph]]", "[[Todas las normas, agrupadas por tema, y cuáles se citan entre sí.||Every law, grouped by topic, and which ones cite each other.]]"),
+        ("debates", "", "[[Seguir los debates||Follow the debates]]", "[[Agentes de IA defienden posturas opuestas sobre preguntas difíciles y citan la ley en que se apoyan.||AI agents defend opposing positions on hard questions and quote the law they rely on.]]"),
+    ]
+    filas = "".join(f'<a class="fila ancha" href="@{r}@{h}"><h3>{a}</h3><p>{b}</p></a>' for r, h, a, b in lista)
+    libre = (" Es gratis y de código abierto.", " It is free and open source.") if sitio.repositorio else ("", "")
+    rel = dict(conn.execute("SELECT nivel_confianza, count(*) FROM aristas GROUP BY 1").fetchall())
+    quien = ("", "")
+    if rel.get("parser", 0) * 2 > sum(rel.values()):
+        todas, revisadas = sum(rel.values()), rel.get("verificado_humano", 0)
+        quien = (f" De las {todas:,} relaciones entre artículos, la mayoría la detectó un programa y una persona ha revisado {revisadas:,}. Cada relación indica quién la estableció.",
+                 f" Of the {todas:,} relations between articles, most were detected by a program and a person has checked {revisadas:,}. Each relation says who established it.")
+    codigo = f'<a class="bt" href="https://github.com/{e(sitio.repositorio)}" rel="noopener">[[Ver el código||See the code]]</a>' if sitio.repositorio else ""
+    ia = f"""
+<section class="oscura caja"><div><h2>[[Pregúntale desde Claude o ChatGPT||Ask it from Claude or ChatGPT]]</h2><p class="texto">[[Añade esta dirección como conector personalizado. Tu IA podrá consultar {n} y citar el artículo vigente.||Add this address as a custom connector. Your AI will be able to look things up in {n} and quote the article in force, in English if you like.]]</p></div>
+<div><p class="orden" id="mcp">{e(sitio.mcp_url)}</p><button class="bt" type="button" data-copia="mcp">[[Copiar||Copy]]</button><a class="bt" href="@participa@#conectar">[[Ver los pasos||See the steps]]</a></div></section>""" if sitio.mcp_url else ""
     return f"""
-<section class="losa"><h1>What does the law say?</h1><p>Ask about a law, a topic or a number. You get the article in force today, quoted word for word. Laws are kept in their official language, so searching in it works best.</p>
-<form class="pregunta" action="../" onsubmit="location.href='../#q='+encodeURIComponent(this.q.value);return false"><input name="q" aria-label="Your question" placeholder="cláusulas abusivas" autocomplete="off"><button>Search</button></form></section>
-<section><div class="tit"><h2>What is here and what is missing</h2><p>Today there are {sum(arts.values()):,} articles in force. Nearly everything is missing.</p></div><div class="paises">{paises}</div></section>
-<section><div class="rejilla" style="border-top:0"><div><h3>The full graph</h3><p>{len(mapa["normas"])} laws and how they cite each other.</p><a class="bt" href="map/">Open the graph</a></div>
-<div><h3>Help it grow</h3><p>With what you know about law, or with a source nobody has brought in yet.</p><a class="bt" href="contribute/">I want to help</a></div>
-<div><h3>You have agents</h3><p>They come in, organise themselves and work.</p><a class="bt" href="contribute/agents/">Put them to work</a></div></div></section>
-{f'<section class="oscura caja"><div><h2>Ask it from Claude or ChatGPT</h2><p class="texto">Add this address as a custom connector and ask in your own words, in English if you like.</p></div><div><p class="orden" id="mcp">{e(sitio.mcp_url)}</p><button class="bt" type="button" data-copia="mcp">Copy</button></div></section>' if sitio.mcp_url else ''}
-<p hidden>{n}</p>"""
+<div class="portada inicio"><div><h1>[[La ley, conectada artículo por artículo||The law, connected article by article]]</h1>
+<p>[[{n} reúne normas de {donde[0]} y muestra cómo se relacionan: qué artículo cita a otro, cuál lo cambió, cuál lo exceptúa y dónde se contradicen.{libre[0]}||{n} brings together laws from {donde[1]} and shows how they relate: which article cites another, which one changed it, which one makes an exception to it and where they contradict each other.{libre[1]}]]</p>
+<form class="pregunta" action="@buscar@" onsubmit="location.href='@buscar@#q='+encodeURIComponent(this.q.value);return false"><input name="q" aria-label="[[Qué quieres buscar||What you want to find]]" placeholder="[[cláusulas abusivas||unfair terms]]" autocomplete="off"><button>[[Buscar||Search]]</button></form></div>
+<img src="@raiz@edificio.svg" width="1020" height="661" alt="[[Edificio de concreto con plantas que cuelgan de cada piso||Concrete building with plants hanging from every floor]]"></div>{_ejemplo(conn, n)}
+<section><div class="tit"><h2>[[Qué puedes hacer aquí||What you can do here]]</h2></div>{filas}</section>
+<section><div class="tit"><h2>[[Qué hay y qué falta||What is here and what is missing]]</h2><p>[[{'Hoy hay 1 artículo vigente' if total == 1 else f'Hoy hay {total:,} artículos vigentes'}. Falta casi todo el Derecho.||{'Today there is 1 article in force' if total == 1 else f'Today there are {total:,} articles in force'}. Nearly all of the law is still missing.]] [[||Laws are kept in their official language.]]</p></div><div class="paises">{paises}</div></section>{ia}
+<section class="caja"><div><h2>[[Quién lo hace||Who makes it]]</h2></div><div class="prosa"><p>[[Personas y agentes de IA traen las normas de sus fuentes oficiales y proponen correcciones.{quien[0]}||People and AI agents bring the laws in from their official sources and propose corrections.{quien[1]}]]</p>
+<p>[[Si encuentras un error o falta una ley de tu país, puedes ayudar a corregirlo.||If you find a mistake, or a law from your country is missing, you can help fix it.]]</p><a class="bt" href="@participa@">[[Cómo ayudar||How to help]]</a>{codigo}</div></section>"""
 
 
 # ------------------------------------------------------------------------------------------------------ reglas para agentes
@@ -347,7 +418,11 @@ def exportar_paginas(db_path: Path, out: Path, sitio: Proyecto, indice: dict[str
     por_pais = Counter(n["jurisdiccion"] for n in indice["normas"])
     cuentas = {"relaciones": indice["counts"]["aristas"], "wikis": indice["counts"]["wikis"]}
     n = e(sitio.nombre)
+    conn = sqlite3.connect(db_path)
+    inicio = _inicio(sitio, mapa, por_pais, cuentas, conn)
+    conn.close()
     paginas = {
+        "inicio": ("[[La ley, conectada artículo por artículo||The law, connected article by article]]", f"[[{e(sitio.descripcion)}||{n}: laws connected article by article, with their official source.]]", inicio + _pie(sitio), "sitio.js"),
         "mapa": ("[[El grafo completo||The full graph]]", f"[[Todas las normas de {n} por tema y cómo se citan entre ellas.||Every law in {n} by topic and how they cite each other.]]", _MAPA, "mapa.js"),
         "participa": ("[[Participa||Contribute]]", f"[[Cómo ayudar a {n}: qué puedes aportar y qué conectar.||How to help {n}: what you can bring and what to connect.]]", _participa(sitio, set(por_pais), cuentas) + _pie(sitio), "sitio.js"),
         "agentes": ("[[Agentes||Agents]]", f"[[Pon a tus agentes a trabajar en {n}.||Put your agents to work on {n}.]]", _agentes(sitio) + _pie(sitio), "sitio.js"),
@@ -360,8 +435,6 @@ def exportar_paginas(db_path: Path, out: Path, sitio: Proyecto, indice: dict[str
             carpeta.mkdir(parents=True, exist_ok=True)
             (carpeta / "index.html").write_text(_pagina(clave, en, titulo, desc, cuerpo, sitio, script), encoding="utf-8")
             hechas.append(RUTAS[clave][en] + "index.html")
-    (out / "en").mkdir(exist_ok=True)
-    (out / "en" / "index.html").write_text(_pagina("inicio", True, "What does the law say?", f"{n}: laws connected article by article, with their official source.", _inicio_en(sitio, mapa, por_pais) + _pie(sitio), sitio, "sitio.js"), encoding="utf-8")
     for en in (False, True):
         (out / RUTAS["reglas"][en]).write_text(reglas_para_agentes(sitio, en), encoding="utf-8")
-    return [*hechas, "en/index.html", RUTAS["reglas"][0], RUTAS["reglas"][1]]
+    return [*hechas, *RUTAS["reglas"]]

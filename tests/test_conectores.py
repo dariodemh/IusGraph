@@ -208,7 +208,7 @@ def test_proyecto_y_paises_viajan_en_la_base(mx: Path):
     i = build_index_snapshot(mx / "dist/iusgraph.db")
     assert i["sitio"]["nombre"] == "Normas de Bolivia" and i["sitio"]["mcp_url"] == "" and [j["codigo"] for j in i["jurisdicciones"]] == ["bo"]
     export_static_web(mx / "dist/iusgraph.db", mx / "web")
-    assert "<title>Normas de Bolivia" in (mx / "web/index.html").read_text(encoding="utf-8")
+    assert "<title>Normas de Bolivia" in (mx / "web/buscar/index.html").read_text(encoding="utf-8")
     from iusgraph.mcp_server import cargar_contexto
 
     cargar_contexto(mx / "dist/iusgraph.db")

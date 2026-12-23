@@ -1,0 +1,7 @@
+<!-- origen: 7dea4ea45acfe3cb -->
+titulo: Resolution No. 2114-2025/SPC-INDECOPI (Consumer finance promissory notes, limitation and duty to inform — Caja Arequipa)
+ratio: A financial institution's failure to respond to a consumer's request for information about their loans must be charged and analyzed as a specific infraction of the duty to inform (arts. 1.1 lit. b and 2 of the Consumer Protection and Defense Code (CPDC)) and not as a generic infraction of the duty of suitability (art. 19); likewise, challenges concerning the improper filling in of promissory notes and the issuance of illegible summary sheets are subject to the limitation period of the power to impose penalties.
+---
+# Resolution No. 2114-2025/SPC-INDECOPI (Consumer finance promissory notes, limitation and duty to inform — Caja Arequipa)
+
+Upholds the inadmissibility on limitation grounds regarding the alleged improper filling in of promissory notes and issuance of illegible summary sheets, and declares partial nullity —deciding the point itself by way of integration, with a fine of **4.34 UIT** (Tax Units)— specifying that the failure to respond to a financial consumer's request for information is classified under arts. 1.1 lit. b) and 2 of the CPDC and not under the general duty of suitability of art. 19 (Case No. `416-2023-CPC-INDECOPI-AQP`, 7 July 2025). INDECOPI is the National Institute for the Defense of Competition and the Protection of Intellectual Property.

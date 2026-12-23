@@ -1,0 +1,178 @@
+# Textos cortos del sitio en inglés. Las páginas largas están en wiki/, antinomias/ y jurisprudencia/.
+materias:
+  materia/libre-competencia/barreras-burocraticas: Bureaucratic barriers
+  materia/competencia-desleal: Unfair competition
+  materia/libre-competencia/conductas-anticompetitivas: Anticompetitive conduct
+  materia/consumidor/financiero: Financial consumer protection
+  materia/libre-competencia/control-concentraciones: Merger control
+  materia/fintech/criptoactivos: Crypto-assets and virtual assets
+  materia/fintech/crowdfunding: Crowdfunding
+  materia/penal/delitos-ambientales: Environmental crimes
+  materia/administrativo: Administrative law
+  materia/civil: Civil law
+  materia/concursal: Insolvency and restructuring
+  materia/constitucional: Constitutional law
+  materia/financiero: Banking and finance
+  materia/minero: Mining law
+  materia/penal: Criminal law
+  materia/societario: Company law and corporate governance
+  materia/fintech: Fintech and financial innovation
+  materia/minero/formalizacion: Mining formalisation (REINFO)
+  materia/mercado-valores/integracion-mila: Regional securities market integration (MILA / nuam)
+  materia/libre-competencia: Competition law
+  materia/mercado-valores: Securities market
+  materia/financiero/lavado-activos: Anti-money-laundering and counter-terrorist financing (PLAFT / UIF)
+  materia/administrativo/procedimiento-sancionador: Administrative penalty procedure
+  materia/propiedad-intelectual/propiedad-industrial: Industrial property
+  materia/propiedad-intelectual: Intellectual property
+  materia/consumidor: Consumer protection
+  materia/datos-personales: Personal data protection and hábeas data
+  materia/constitucional/regimen-economico: Constitutional economic regime
+  materia/financiero/secreto-bancario: Bank secrecy
+  materia/financiero/sistema-financiero: Regulation and supervision of the financial system (SBS)
+  materia/financiero/sistemas-de-pago: Payment systems
+  materia/financiero/titulos-valores: Negotiable instruments and credit security
+  materia/transformacion-digital: Digital transformation and artificial intelligence
+  materia/mercado-valores/transparencia: Transparency and material disclosures
+preguntas:
+  proteccion-consumidor-financiero-pe: What can a bank not put in my contract?
+  pagare-pe: What does a promissory note need to be valid?
+  crowdfunding-pe: Who can open a crowdfunding platform?
+  coopac-pe: How do you form a savings and credit cooperative?
+  entidades-financieras-pe: What do I need to set up a finance company?
+  fondos-de-inversion-pe: How does an investment fund work?
+# Notas de los enlaces entre páginas de la wiki: texto en español y su traducción
+notas:
+  "Las COOPAC integran el ámbito de supervisión SBS de la Ley 26702; si captan del público se someten al licenciamiento estándar.": "COOPACs fall under SBS supervision through Law 26702; if they take funds from the public they go through standard licensing."
+  "Reglas de transparencia e información en operaciones crediticias.": "Transparency and information rules for credit transactions."
+  "Las COOPAC solo socios siguen el régimen de la 24.ª DF de la Ley 26702 (aprobación previa de estatuto y Registro COOPAC), distinto del licenciamiento societario.": "Members-only COOPACs follow the 24th Final Provision of Law 26702 (prior approval of the bylaws and COOPAC Registry), which differs from company licensing."
+  "Deberes de información y transparencia en entidades cooperativas.": "Information and transparency duties of cooperatives."
+  "A diferencia de las Empresas de Créditos (SBS), la SAPFPF no presta con balance propio ni asume riesgo crediticio.": "Unlike credit companies (SBS), a SAPFPF does not lend from its own balance sheet or take credit risk."
+  "A diferencia de SAFI, SAF y gestoras privadas, la SAPFPF opera como marketplace directo sin patrimonio autónomo colectivo.": "Unlike SAFIs, SAFs and private managers, a SAPFPF runs a direct marketplace with no separate collective fund."
+  "Las SAPFPF operan bajo la SMV como marketplace sin captar depósitos ni prestar con balance propio.": "SAPFPFs operate under the SMV as a marketplace, without taking deposits or lending from their own balance sheet."
+  "A diferencia de los fondos (patrimonio autónomo con gestión discrecional), la SAPFPF es un marketplace donde el inversionista elige cada proyecto.": "Unlike funds (a separate pool of assets under discretionary management), a SAPFPF is a marketplace where the investor chooses each project."
+  "Régimen de transparencia, conducta de mercado y cláusulas abusivas aplicable a las entidades financieras supervisadas.": "Rules on transparency, market conduct and unfair terms that apply to supervised financial institutions."
+  "Las sociedades administradoras no intermedian en balance propio ni captan depósitos del público.": "Management companies do not intermediate on their own balance sheet or take deposits from the public."
+  "Las entidades supervisadas por la SBS aplican reglas especiales al recibir pagarés incompletos (Circular G-0090-2001).": "Institutions supervised by the SBS apply special rules when they receive incomplete promissory notes (Circular G-0090-2001)."
+  "Entidades supervisadas por la SBS obligadas al cumplimiento del Reglamento de Gestión de Conducta de Mercado.": "Institutions supervised by the SBS that must comply with the Market Conduct Management Regulation."
+  "Cuando el pagaré se emite en créditos de consumo financiero, se integra con la Ley 28587, el CPDC y la Res. SBS 3274-2017.": "When a promissory note is issued for consumer credit, it is read together with Law 28587, the Consumer Code and SBS Resolution 3274-2017."
+  "Aplicación concreta de transparencia, títulos incompletos y cláusulas abusivas al pagaré.": "How transparency, incomplete instruments and unfair terms apply to promissory notes."
+organos:
+  "Tribunal Constitucional": "Constitutional Court (Peru)"
+  "Sala Especializada en Defensa de la Competencia (INDECOPI)": "Competition Chamber, INDECOPI (Peru)"
+  "Sala Especializada en Eliminación de Barreras Burocráticas del INDECOPI": "Bureaucratic Barriers Chamber, INDECOPI (Peru)"
+  "Sala Especializada en Protección al Consumidor (INDECOPI)": "Consumer Protection Chamber, INDECOPI (Peru)"
+  "Sala Especializada en Propiedad Intelectual (INDECOPI)": "Intellectual Property Chamber, INDECOPI (Peru)"
+tipos:
+  CONSTITUCION: constitution
+  LEY: law
+  LEY_ORGANICA: organic law
+  LEY_ESTATUTARIA: statutory law
+  LEY_MARCO: framework law
+  DECRETO_LEY: decree-law
+  DECRETO_LEGISLATIVO: legislative decree
+  DECRETO_CON_FUERZA_DE_LEY: decree with force of law
+  DECRETO_SUPREMO: supreme decree
+  DECRETO_URGENCIA: emergency decree
+  DECRETO_UNICO: consolidated decree
+  DECRETO_REGLAMENTARIO: regulatory decree
+  DECISION_CAN: Andean decision
+  RESOLUCION: resolution
+  RESOLUCION_SBS: SBS resolution
+  RESOLUCION_SMV: SMV resolution
+  RESOLUCION_SUNARP: SUNARP resolution
+  CIRCULAR: circular
+  NORMA_CARACTER_GENERAL: general rule
+  CONVENIO_INTEGRACION: integration agreement
+  MEMORANDO_ENTENDIMIENTO: memorandum of understanding
+# Para buscar en inglés dentro de leyes escritas en español. A la izquierda, el comienzo de lo que se escribe; a la derecha, cómo lo dice la ley («a/b» son dos formas de decir lo mismo).
+busqueda:
+  unfair term: clausulas abusivas
+  abusive clause: clausulas abusivas
+  unfair competition: competencia desleal
+  standard term: clausulas generales contratacion
+  promissory note: pagare
+  bill of exchange: letra cambio
+  negotiable instrument: titulos valores
+  securities market: mercado valores
+  securit: valores
+  cheque: cheque
+  bank secrecy: secreto bancario
+  bank: banco
+  loan: prestamo/credito
+  credit bureau: central riesgos
+  interest rate: tasa interes
+  interest: intereses
+  personal data: datos personales
+  data protection: proteccion datos personales
+  privacy: intimidad
+  consent: consentimiento
+  consumer: consumidor
+  supplier: proveedor
+  advertising: publicidad
+  warrant: garantia
+  guarantee: garantia
+  mortgage: hipoteca
+  pledge: garantia mobiliaria
+  lease: arrendamiento
+  sale: compraventa
+  donat: donacion
+  gift: donacion
+  inherit: herencia
+  will: testamento
+  succession: sucesion
+  marriage: matrimonio
+  divorce: divorcio
+  adoption: adopcion
+  child support: alimentos
+  propert: propiedad
+  possession: posesion
+  easement: servidumbre
+  adverse possession: prescripcion adquisitiva
+  limitation period: prescripcion
+  contract: contrato
+  breach: incumplimiento
+  damages: danos/perjuicios
+  liability: responsabilidad
+  void: nulidad
+  company: sociedad
+  shareholder: accionistas
+  share capital: capital social
+  board of director: directorio
+  merger: fusion
+  insolvency: concursal/insolvencia
+  bankrupt: quiebra/insolvencia
+  creditor: acreedores
+  debtor: deudor
+  trademark: marca
+  patent: patente
+  copyright: derecho autor
+  trade secret: secreto empresarial
+  geographical indication: indicaciones geograficas
+  mining: miner
+  concession: concesion
+  environment: ambiental
+  crime: delito
+  penalt: sancion
+  fine: multa
+  money laundering: lavado activos
+  terroris: terrorismo
+  crypto: criptoactivos/virtuales
+  crowdfunding: financiamiento participativo
+  investment fund: fondos inversion
+  mutual fund: fondos mutuos
+  cooperative: cooperativa
+  electronic signature: firma electronica
+  digital signature: firma digital
+  artificial intelligence: inteligencia artificial
+  administrative silence: silencio administrativo
+  administrative act: acto administrativo
+  appeal: apelacion
+  due process: debido proceso
+  freedom of expression: libertad expresion
+  equality: igualdad
+  freedom: libertad
+  bureaucratic barrier: barreras burocraticas
+  cartel: practicas colusorias
+  dominant position: posicion dominio
+  monopol: monopolio
