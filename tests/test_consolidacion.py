@@ -2,6 +2,8 @@
 
 from datetime import date
 
+import pytest
+
 from iusgraph.consolidacion import consolidar
 from iusgraph.fuentes_externas import segmentar_senado_co, segmentar_texto_plano
 
@@ -507,3 +509,237 @@ def test_numerales_decimales_sin_punto_final_no_se_borran_entre_si():
     assert "11.2 Las tasas compensatorias se expresan en forma efectiva anual." in v
 
 
+
+
+def test_rotulos_mal_escritos_no_esconden_articulos():
+    """Regresión: DL 822 arts. 30 y 196-A, DS 002-2019-JUS arts. 19 y 36, DL 1400 art. 51 quedaban dentro del anterior."""
+    t = """
+ Artículo 28.- Primero
+ Texto del veintiocho.
+ A rtículo 29.- Segundo
+ Texto del veintinueve.
+ Articulo30.- Tercero
+ Texto del treinta.
+ Artlículo 31.- Cuarto
+ Texto del treinta y uno.
+ Artículo
+ 32.- Quinto
+ Texto del treinta y dos.
+ 33. Venta extrajudicial del bien
+ 33.1 Producido el incumplimiento se puede vender.
+ Artículo 34.- Sexto
+ Texto del treinta y cuatro.
+ Artículo 34 B.- Séptimo
+ Texto del treinta y cuatro B.
+"""
+    a = _idx(t, "2020-01-01")
+    assert sorted(a) == ["28", "29", "30", "31", "32", "33", "34", "34-b"]
+    assert a["32"].versiones[0].texto == "Texto del treinta y dos."
+    assert a["33"].titulo == "Venta extrajudicial del bien"
+
+
+def test_articulo_propio_tras_cita_ajena_sin_cierre():
+    """Regresión DL 807 arts. 22 y 23: una cita de otra ley sin comilla de cierre se tragaba los artículos siguientes."""
+    t = """
+ Artículo 1.- Modifíquese el Artículo 51 del Decreto Legislativo N° 716 en los términos siguientes:
+ "Artículo 51.- El Indecopi se encuentra legitimado para promover procesos judiciales.
+ Artículo 2.- Las disposiciones de este Título rigen los procedimientos.
+ Artículo 3.- El procedimiento se inicia a pedido de parte o de oficio.
+"""
+    a = _idx(t, "1996-04-19")
+    assert sorted(a) == ["1", "2", "3"]
+    assert "51" not in a
+
+
+def test_titulo_incorporado_rige_desde_su_incorporacion():
+    """Regresión DL 822 arts. 208 a 218: figuraban vigentes desde 1996 y los agregó una norma de 2026."""
+    nota = "(*) Título II incorporado por el Artículo 4 del Decreto Legislativo Nº 1724 [H1430940], publicado el 07 febrero 2026."
+    t = f"""
+ Artículo 1.- Objeto
+ Texto original.
+ “TÍTULO II
+ EXIMENTES DE RESPONSABILIDAD
+ {nota}
+ Artículo 2.- Condiciones
+ Texto agregado.
+ Artículo 3.- Autoridad
+ Texto agregado también.”
+ {nota}
+"""
+    a = _idx(t, "1996-05-24")
+    assert str(a["1"].versiones[0].desde) == "1996-05-24"
+    assert [str(a[s].versiones[0].desde) for s in ("2", "3")] == ["2026-02-08", "2026-02-08"]
+
+
+def test_inciso_modificado_reemplaza_y_no_se_suma():
+    """Regresión Res. SBS 789-2018 y Constitución art. 2: el inciso viejo y el nuevo quedaban juntos."""
+    t = """
+ Artículo 2.- Derechos
+ Toda persona tiene derecho:
+ 1. A la vida.
+ 2. A solicitar información con el costo que suponga el pedido. (*)
+ (*) Inciso modificado por el Artículo 1 de la Ley Nº 31878 [H1], publicada el 23 septiembre 2023, cuyo texto es el siguiente:
+ “2. A solicitar información sin expresión de causa”.
+ 3. A la libertad de conciencia.
+"""
+    a = _idx(t, "1993-12-31")["2"]
+    assert [v.texto.count("A solicitar información") for v in a.versiones] == [1, 1]
+    assert "sin expresión de causa" in a.versiones[-1].texto and "costo" not in a.versiones[-1].texto
+    assert not a.versiones[-1].texto.rstrip().endswith("”")
+
+
+def test_modificacion_sin_texto_no_borra_nada():
+    """Regresión DL 1372 art. 3: «Literal c) modificado» sin transcripción borraba los literales siguientes."""
+    t = """
+ Artículo 3.- Definiciones
+ a) Uno: definición primera.
+ b) Dos: definición segunda. (*)
+ (*) Literal b) modificado por el Artículo 2 del Decreto de Urgencia N° 025-2019 [H1], publicado el 12 diciembre 2019.
+ c) Tres: definición tercera.
+"""
+    v = _idx(t, "2018-08-03")["3"].versiones[-1].texto
+    assert "definición tercera" in v and "definición segunda" in v
+
+
+def test_fe_de_erratas_no_es_una_version():
+    """Regresión Ley 30424 art. 12: el recorte de la fe de erratas figuraba como texto vigente."""
+    t = """
+ Artículo 1.- Atenuantes
+ Son circunstancias atenuantes la colaboración y la reparación del daño.
+ Dado en la Casa de Gobierno, en Lima, a los veintiún días del mes de abril del año dos mil dieciséis.
+ FE DE ERRATAS
+ DEBE DECIR:
+ “Artículo 1.- Atenuantes
+ (...) la colaboración (...)”
+"""
+    a = _idx(t, "2018-01-01")["1"]
+    assert len(a.versiones) == 1 and "reparación del daño" in a.versiones[0].texto
+
+
+def test_encabezado_modificado_conserva_los_incisos_en_ambas_versiones():
+    """Regresión Constitución art. 91: la versión de 2005 quedaba solo con el encabezado."""
+    t = """
+ Artículo 91.- No pueden ser elegidos miembros del Parlamento Nacional: (*)
+ (*) Encabezado modificado por el Artículo 1 de la Ley Nº 31988 [H1], publicada el 20 marzo 2024, cuyo texto es el siguiente:
+ "Artículo 91. No pueden ser elegidos miembros del Congreso de la República:"
+ 1. Los ministros y viceministros de Estado.
+ 2. Los demás casos que la Constitución prevé.
+"""
+    a = _idx(t, "2005-10-05")["91"]
+    assert len(a.versiones) == 2
+    assert all("Los demás casos" in v.texto for v in a.versiones)
+    assert "Parlamento" in a.versiones[0].texto and "Congreso" in a.versiones[1].texto
+
+
+def test_articulo_con_letra_no_se_traga_ni_se_mezcla():
+    """Regresión Res. SBS 6523-2013: el art. 5-A incorporado quedaba dentro del 5."""
+    t = """
+ Artículo 5.- Contenido
+ El contrato contiene la información mínima.
+ "Artículo 5-A.- Orden de imputación
+ El orden de imputación considera lo siguiente." (*)
+ (*) Artículo incorporado por el Artículo 1 de la Resolución SBS N° 5570-2019 [H1], publicada el 28 noviembre 2019.
+ Artículo 6.- Otro
+ Texto del seis.
+"""
+    a = _idx(t, "2014-04-01")
+    assert sorted(a) == ["5", "5-a", "6"]
+    assert "imputación" not in a["5"].versiones[-1].texto
+    assert str(a["5-a"].versiones[0].desde) == "2019-11-29"
+
+
+def test_incisos_con_punto_y_guion():
+    """Regresión Código Civil art. 885: con rótulos «4.-» solo quedaban dos incisos vigentes."""
+    t = """
+ Artículo 885.- Son inmuebles:
+ 1.- El suelo, el subsuelo y el sobresuelo.
+ 2.- El mar, los lagos y los ríos.
+ 4.- Las naves y aeronaves. (*)
+ (*) Inciso 4 modificado por el Artículo 1 del Decreto Legislativo Nº 1400 [H1], publicado el 10 setiembre 2018, cuyo texto es el siguiente:
+ "4.- Las concesiones para explotar servicios públicos."
+ 5.- Los derechos sobre inmuebles inscribibles en el registro.
+"""
+    v = _idx(t, "1984-11-14")["885"].versiones
+    assert len(v) == 2 and all("El suelo" in x.texto and "Los derechos sobre inmuebles" in x.texto for x in v)
+    assert "naves" not in v[1].texto and "concesiones" in v[1].texto
+
+
+def test_articulo_derogado_y_vuelto_a_crear():
+    """Regresión Código Civil art. 2031: derogado en 1995 y reincorporado en 1996; figuraba vigente en el intervalo."""
+    t = """
+ Artículo 2031.- Las resoluciones deben estar ejecutoriadas. (*)
+ (*) Artículo derogado por la Séptima Disposición Final de la Ley Nº 26497 [H1], publicada el 12 julio 1995.
+ "Artículo 2031.- Las resoluciones judiciales deberán estar ejecutoriadas." (*)
+ (*) Artículo incorporado por el Artículo 1 de la Ley Nº 26589 [H2], publicada el 18 abril 1996.
+ Artículo 2032.- Otro texto.
+"""
+    v = _idx(t, "1984-11-14")["2031"].versiones
+    assert [(x.estado, str(x.desde)) for x in v] == [("DEROGADO", "1984-11-14"), ("VIGENTE", "1996-04-19")]
+    assert str(v[0].hasta) == "1995-07-12"
+
+
+def test_estilos_de_word_no_cortan_el_articulo():
+    """Regresión Ley 27693 art. 3: el ruido de Word ocultaba el literal incorporado y lo que venía después."""
+    t = """
+ Artículo 3.- Funciones
+ Son funciones de la unidad:
+ a) Las listas del Consejo.
+ Normal
+ 0
+ 21
+ false
+ false
+ ES-PE
+ X-NONE
+ /* Style Definitions */
+ table.MsoNormalTable
+ {mso-style-name:"Tabla normal";
+ mso-style-parent:"";
+ mso-bidi-font-family:"Times New Roman";}
+ "b) El registro nacional de organizaciones." (*)
+ (*) Literal incorporado por el Artículo 1 del Decreto Legislativo Nº 1746 [H1], publicado el 21 noviembre 2026.
+ El juez puede autorizar el acceso a los fondos.
+"""
+    v = _idx(t, "2002-04-13")["3"].versiones
+    assert len(v) == 2 and all("El juez puede" in x.texto and "mso" not in x.texto for x in v)
+    assert "registro nacional" not in v[0].texto and "registro nacional" in v[1].texto
+
+
+def test_nota_sin_punto_final_no_absorbe_el_parrafo_siguiente():
+    """Regresión Res. SMV 029-2014 art. 141: el párrafo tras la nota desaparecía y se perdía el literal p)."""
+    t = """
+ Artículo 141.- Hechos de importancia
+ Califican como hechos de importancia:
+ o) El acuerdo de liquidación.
+ "p) Los hechos señalados en la disposición complementaria." (*)
+ (*) Literal p) incorporado por el Artículo 6 de la Resolución SMV Nº 011-2026-SMV/01, publicada el 17 agosto 2026
+ Los hechos señalados deben ser informados al Registro.
+ La Sociedad podrá adoptar medidas adicionales.
+"""
+    v = _idx(t, "2015-01-01")["141"].versiones
+    assert len(v) == 2 and all("deben ser informados" in x.texto for x in v)
+    assert "p) Los hechos" in v[1].texto and "p) Los hechos" not in v[0].texto
+
+
+@pytest.mark.parametrize(
+    ("nota", "desde"),
+    [
+        ("de la Ley N° 27102, publicada el 06-05-99", "1999-05-07"),
+        ("del Decreto Legislativo N° 1061, publicado el 28 junio 2008, disposición que rigió a partir del 1 de enero de 2009", "2009-01-01"),
+        ("del Decreto Legislativo N° 1531, publicado el 19 marzo 2022, vigente el 01 de enero de 2023", "2023-01-01"),
+        ("de la Ley N° 29946, publicada el 27 noviembre 2012, vigente a partir de los ciento ochenta (180) días desde su publicación", "2013-05-27"),
+        ("de la Ley N° 28677, publicada el 01 marzo 2006, vigente a los noventa días de la publicación de la citada Ley", "2006-05-31"),
+        ("de la Circular N° 0005-2025-BCRP, publicada el 13 marzo 2025. La citada circular entra en vigor desde el día de su publicación", "2025-03-13"),
+        ("de la Ley Nº 27287, publicada el 19 junio 2000. La citada Ley entró en vigencia a partir de los 120 (ciento veinte) días siguientes desde su publicación", "2000-10-17"),
+    ],
+)
+def test_formulas_de_entrada_en_vigencia(nota, desde):
+    t = f"""
+ Artículo 1.- Objeto
+ Texto anterior del artículo. (*)
+ (*) Artículo modificado por el Artículo 1 {nota}, cuyo texto es el siguiente:
+ "Artículo 1.- Objeto
+ Texto nuevo del artículo."
+"""
+    v = _idx(t, "1984-11-14")["1"].versiones
+    assert str(v[-1].desde) == desde and "Texto nuevo" in v[-1].texto

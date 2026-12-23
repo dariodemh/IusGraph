@@ -14,7 +14,7 @@ from iusgraph.compiler import compile_vault
 from iusgraph.observaciones import LocalStore
 from iusgraph.revisiones import Revisiones
 from iusgraph.traducciones import rehacer_tablas_en
-from iusgraph.validator import parrafos_mezclados
+from iusgraph.validator import articulo_tragado, parrafos_mezclados
 from iusgraph.wiki import _split_frontmatter, articulos_afirmados, render_seccion, revisar_citas
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -109,3 +109,13 @@ def test_parrafos_mezclados():
     assert not parrafos_mezclados({**art, "vigente_hasta": "2020-01-01"})
     assert not parrafos_mezclados({**art, "notas_fuente": []})
     assert not parrafos_mezclados({**art, "contenido_md": nuevo})
+
+
+def test_parrafo_repetido_y_articulo_tragado():
+    largo = "Es lícito, sin autorización del autor ni pago de remuneración adicional, la transmisión de una obra en los casos previstos."
+    base = {"numero_articulo": "47", "vigente_hasta": None, "consolidacion": "spij-automatica"}
+    assert parrafos_mezclados({**base, "contenido_md": f"Artículo 47\n\n{largo}\n\n{largo}"})
+    assert not parrafos_mezclados({**base, "contenido_md": f"Artículo 47\n\n1. Uno:\n\n{largo}\n\n2. Dos:\n\n{largo}"})
+    assert articulo_tragado({**base, "contenido_md": "Artículo 47\n\nTexto.\n\nA rtículo 48.- Otro"}) == "48"
+    assert articulo_tragado({**base, "contenido_md": "Artículo 47\n\nTexto.\n\nArtículo 47 B.- Otro"}) == "47-B"
+    assert articulo_tragado({**base, "contenido_md": "Artículo 47\n\nSegún el artículo 48.- nada."}) is None

@@ -1,4 +1,4 @@
-<!-- origen: 59db39c69435d29e -->
+<!-- origen: 37921af8314398f2 -->
 # Financial consumer protection (Peru)
 
 ## Summary
@@ -21,7 +21,7 @@ Its pillars cover the heightened duty of transparency on rates and fees, prior a
 
 ## Credit bureau, no-debt certificate and securities instruments
 
-- **Correcting credit records and unrecognised charges:** When a debtor in arrears pays and is up to date, the institution must give them a certificate within seven business days of their request and report the payment to the SBS within the same period (`pe/ley/28587/art/13@2025-05-11`). If an investigation confirms that a charge was not the customer's, the institution must inform the customer and the SBS within seven business days of its conclusion, so that the credit bureau record is corrected (`pe/ley/28587/art/14@2025-05-11`).
+- **Correcting credit records and unrecognised charges:** When a debtor in arrears pays and is up to date, the institution must give them a certificate within seven business days of their request and report the payment to the SBS within the same period (`pe/ley/28587/art/13@2025-08-09`). If an investigation confirms that a charge was not the customer's, the institution must inform the customer and the SBS within seven business days of its conclusion, so that the credit bureau record is corrected (`pe/ley/28587/art/14@2025-08-09`).
 - **No-debt certificate and release of security:** When the customer pays off all their obligations, the institution must hand over or make available, free of charge and within seven business days, the document proving it (`pe/res-sbs/3274-2017/art/41-a@2021-12-16`, with an amendment in force from 28/06/2027). If there was a vehicle or mortgage security interest, it must include the unilateral declaration releasing it.
 - **Interaction with securities instruments:** For the specific treatment of incomplete promissory notes, SBS Circular Nº G-0090-2001 and unilateral extension, see [[wiki/pagare-pe|Promissory note (Peru)]].
 
@@ -29,8 +29,8 @@ Its pillars cover the heightened duty of transparency on rates and fees, prior a
 
 ### Law Supplementing the Consumer Protection Law on Financial Services (Ley Complementaria a la Ley de Protección al Consumidor en Materia de Servicios Financieros, Law Nº 28587) (`pe/ley/28587`)
 - [[normas/pe-ley-28587/art-11-2021-03-19|Art. 11 — Unfair terms]] · `pe/ley/28587/art/11@2021-03-19` · in force since 2021-03-19
-- [[normas/pe-ley-28587/full-art-13--2025-05-11|Art. 13 — Correcting the customer's or user's credit information at the credit bureau]] · `pe/ley/28587/art/13@2025-05-11` · in force since 2025-05-11
-- [[normas/pe-ley-28587/full-art-14--2025-05-11|Art. 14 — Correcting credit bureau information on unrecognised charges]] · `pe/ley/28587/art/14@2025-05-11` · in force since 2025-05-11
+- [[normas/pe-ley-28587/full-art-13--2025-08-09|Art. 13 — Correcting the customer's or user's credit information at the credit bureau]] · `pe/ley/28587/art/13@2025-08-09` · in force since 2025-08-09
+- [[normas/pe-ley-28587/full-art-14--2025-08-09|Art. 14 — Correcting credit bureau information on unrecognised charges]] · `pe/ley/28587/art/14@2025-08-09` · in force since 2025-08-09
 - [[normas/pe-ley-28587/art-001|Art. 1 — Purpose of the Law]] · `pe/ley/28587/art/1@2005-07-22` · in force since 2005-07-22
 - [[normas/pe-ley-28587/full-art-2-a--2025-04-11|Art. 2-A — Reports when credit is refused]] · `pe/ley/28587/art/2-a@2025-04-11` · in force since 2025-04-11
 - [[normas/pe-ley-28587/art-002-2012|Art. 2 — Transparency of information]] · `pe/ley/28587/art/2@2012-06-25` · in force since 2012-06-25
@@ -47,7 +47,7 @@ Its pillars cover the heightened duty of transparency on rates and fees, prior a
 
 ### Market Conduct Management Regulation for the Financial System (Reglamento de Gestión de Conducta de Mercado del Sistema Financiero, SBS Resolution Nº 3274-2017) (`pe/res-sbs/3274-2017`)
 - [[normas/pe-res-sbs-3274-2017/art-11-2021-12-16|Art. 11 — Calculation of rates]] · `pe/res-sbs/3274-2017/art/11@2021-12-16` · in force since 2021-12-16
-- [[normas/pe-res-sbs-3274-2017/art-1-2020-09-24|Art. 1 — Scope]] · `pe/res-sbs/3274-2017/art/1@2020-09-24` · in force since 2020-09-24
+- [[normas/pe-res-sbs-3274-2017/art-1-2020-10-24|Art. 1 — Scope]] · `pe/res-sbs/3274-2017/art/1@2020-10-24` · in force since 2020-10-24
 - [[normas/pe-res-sbs-3274-2017/art-41-a-2021-12-16|Art. 41-A — No-debt certificate and release of security]] · `pe/res-sbs/3274-2017/art/41-a@2021-12-16` · in force since 2021-12-16
 - [[normas/pe-res-sbs-3274-2017/art-50-2021-12-16|Art. 50 — Standard terms requiring prior administrative approval]] · `pe/res-sbs/3274-2017/art/50@2021-12-16` · in force since 2021-12-16
 - [[normas/pe-res-sbs-3274-2017/art-53-2021-12-16|Art. 53 — Criteria for identifying unfair terms on interest rates, fees and expenses]] · `pe/res-sbs/3274-2017/art/53@2021-12-16` · in force since 2021-12-16
@@ -70,13 +70,13 @@ Its pillars cover the heightened duty of transparency on rates and fees, prior a
 | 2012-06-25 | Version of art. 2 (IN FORCE) | `pe/ley/28587/art/2@2012-06-25` |
 | 2012-06-25 | Version of art. 5 (IN FORCE) | `pe/ley/28587/art/5@2012-06-25` |
 | 2012-06-25 | Version of art. 6 (REPLACED), in force until 2021-03-18 | `pe/ley/28587/art/6@2012-06-25` |
-| 2017-11-01 | Version of art. 1 (REPLACED), in force until 2020-09-23 | `pe/res-sbs/3274-2017/art/1@2017-11-01` |
+| 2017-11-01 | Version of art. 1 (REPLACED), in force until 2020-10-23 | `pe/res-sbs/3274-2017/art/1@2017-11-01` |
 | 2017-11-01 | Version of art. 11 (REPLACED), in force until 2021-12-15 | `pe/res-sbs/3274-2017/art/11@2017-11-01` |
 | 2017-11-01 | Version of art. 50 (REPLACED), in force until 2018-10-15 | `pe/res-sbs/3274-2017/art/50@2017-11-01` |
 | 2017-11-01 | Version of art. 53 (REPLACED), in force until 2021-12-15 | `pe/res-sbs/3274-2017/art/53@2017-11-01` |
 | 2018-10-16 | Version of art. 50 (REPLACED), in force until 2021-12-15 | `pe/res-sbs/3274-2017/art/50@2018-10-16` |
 | 2020-08-30 | Version of art. 1 (REPLACED), in force until 2022-11-05 | `pe/ley/29571/art/1@2020-08-30` |
-| 2020-09-24 | Version of art. 1 (IN FORCE) | `pe/res-sbs/3274-2017/art/1@2020-09-24` |
+| 2020-10-24 | Version of art. 1 (IN FORCE) | `pe/res-sbs/3274-2017/art/1@2020-10-24` |
 | 2021-03-19 | Version of art. 11 (IN FORCE) | `pe/ley/28587/art/11@2021-03-19` |
 | 2021-03-19 | Version of art. 6 (IN FORCE) | `pe/ley/28587/art/6@2021-03-19` |
 | 2021-12-16 | Version of art. 11 (IN FORCE) | `pe/res-sbs/3274-2017/art/11@2021-12-16` |
@@ -85,8 +85,8 @@ Its pillars cover the heightened duty of transparency on rates and fees, prior a
 | 2021-12-16 | Version of art. 53 (IN FORCE) | `pe/res-sbs/3274-2017/art/53@2021-12-16` |
 | 2022-11-06 | Version of art. 1 (IN FORCE) | `pe/ley/29571/art/1@2022-11-06` |
 | 2025-04-11 | Version of art. 2-A (IN FORCE) | `pe/ley/28587/art/2-a@2025-04-11` |
-| 2025-05-11 | Version of art. 13 (IN FORCE) | `pe/ley/28587/art/13@2025-05-11` |
-| 2025-05-11 | Version of art. 14 (IN FORCE) | `pe/ley/28587/art/14@2025-05-11` |
+| 2025-08-09 | Version of art. 13 (IN FORCE) | `pe/ley/28587/art/13@2025-08-09` |
+| 2025-08-09 | Version of art. 14 (IN FORCE) | `pe/ley/28587/art/14@2025-08-09` |
 | 2027-06-28 | Version of art. 41-A (takes effect on this date) | `pe/res-sbs/3274-2017/art/41-a@2027-06-28` |
 
 ## Case law

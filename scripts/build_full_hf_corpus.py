@@ -75,9 +75,9 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-ley-26887", norma_id="pe/ley/26887", spij="H777285", vig="1998-01-01", materias=["materia/societario"]),
     dict(folder="pe-ley-29733", norma_id="pe/ley/29733", spij="H1034642", vig="2011-07-04", materias=["materia/datos-personales"]),
     dict(folder="pe-ds-016-2024-jus", norma_id="pe/ds/016-2024-jus", spij="H1390746", vig="2025-03-30", materias=["materia/datos-personales"]),
-    dict(folder="pe-res-sbs-789-2018", norma_id="pe/res-sbs/789-2018", spij="H1201862", vig="2018-03-04", materias=["materia/financiero/lavado-activos"]),
+    dict(folder="pe-res-sbs-789-2018", norma_id="pe/res-sbs/789-2018", spij="H1201862", vig="2018-03-04", materias=["materia/financiero/lavado-activos"], marcador_fin=r"^Artículo 2\s*\.\s*- Los sujetos obligados en el marco de la norma aprobada"),
     # --- v0.3.1: Código Civil, libre competencia y competencia desleal
-    dict(folder="pe-dl-295", norma_id="pe/dl/295", spij="H682684", vig="1984-11-14", materias=["materia/civil"], marcador_cuerpo=r"^T[IÍ]TULO PRELIMINAR\s*$"),
+    dict(folder="pe-dl-295", norma_id="pe/dl/295", spij="H682684", vig="1984-11-14", materias=["materia/civil"], marcador_cuerpo=r"^T[IÍ]TULO PRELIMINAR\s*$", marcador_fin=r"^Art\.$"),
     dict(folder="pe-dl-1034", norma_id="pe/dl/1034", spij="H967427", vig="2008-07-25", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"]),
     dict(folder="pe-ds-030-2019-pcm", norma_id="pe/ds/030-2019-pcm", spij="H1228943", vig="2019-02-20", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"], cerrar_en="2024-10-12", tuo_de="pe/dl/1034"),
     dict(folder="pe-ds-111-2024-pcm", norma_id="pe/ds/111-2024-pcm", spij="H1388506", vig="2024-10-13", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"], tuo_de="pe/dl/1034", tuo_previo="pe-ds-030-2019-pcm"),
@@ -127,10 +127,10 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-circular-bcrp-0028-2026-bcrp", norma_id="pe/circular-bcrp/0028-2026-bcrp", spij="H1456814", vig="2026-11-07", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"]),
     dict(folder="pe-circular-bcrp-0009-2024-bcrp", norma_id="pe/circular-bcrp/0009-2024-bcrp", spij="H1372843", vig="2024-03-27", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"]),
     dict(folder="pe-res-sbs-01747-2026", norma_id="pe/res-sbs/01747-2026", spij="H1444747", vig="2026-12-30", materias=["materia/fintech", "materia/financiero/sistema-financiero", "materia/financiero/sistemas-de-pago"]),
-    dict(folder="pe-res-sbs-504-2021", norma_id="pe/res-sbs/504-2021", spij="H1277430", vig="2021-07-01", materias=["materia/fintech", "materia/financiero/sistema-financiero", "materia/financiero/sistemas-de-pago", "materia/datos-personales"]),
+    dict(folder="pe-res-sbs-504-2021", norma_id="pe/res-sbs/504-2021", spij="H1277430", vig="2021-07-01", materias=["materia/fintech", "materia/financiero/sistema-financiero", "materia/financiero/sistemas-de-pago", "materia/datos-personales"], marcador_fin=r"^Artículo Segundo\.- Modificar el Reglamento de Auditoría Interna"),
     # --- v0.4.4: Cooperativas (COOPAC), autorización SBS/SMV y fondos de inversión (solicitudes PRs #75-#76)
     dict(folder="pe-ds-001-2026-produce", norma_id="pe/ds/001-2026-produce", spij="H1429143", vig="2026-01-25", materias=["materia/financiero/sistema-financiero"]),
-    dict(folder="pe-res-sbs-211-2021", norma_id="pe/res-sbs/211-2021", spij="H1275511", vig="2021-02-01", materias=["materia/financiero/sistema-financiero"]),
+    dict(folder="pe-res-sbs-211-2021", norma_id="pe/res-sbs/211-2021", spij="H1275511", vig="2021-02-01", materias=["materia/financiero/sistema-financiero"], marcador_fin=r"^Artículo Segundo\.- Sustituir los artículos 6"),
     dict(folder="pe-res-sbs-0480-2019", norma_id="pe/res-sbs/0480-2019", spij="H1228100", vig="2019-02-08", materias=["materia/financiero/sistema-financiero"], marcador_fin=r"^ANEXO 1$"),
     dict(folder="pe-res-sbs-4977-2018", norma_id="pe/res-sbs/4977-2018", spij="H1223849", vig="2019-01-01", materias=["materia/financiero/sistema-financiero"]),
     dict(folder="pe-res-smv-029-2014-smv-01", norma_id="pe/res-smv/029-2014-smv-01", spij="H1117744", vig="2015-01-01", materias=["materia/mercado-valores", "materia/financiero/sistema-financiero"], marcador_fin=r"^ANEXO A$"),
@@ -163,6 +163,17 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-ds-007-2022-jus", norma_id="pe/ds/007-2022-jus", spij="H1327260", vig="2022-10-07", materias=["materia/administrativo", "materia/constitucional"]),
     dict(folder="pe-ley-32587", norma_id="pe/ley/32587", spij="H1438510", vig="2026-05-09", materias=["materia/libre-competencia/barreras-burocraticas", "materia/libre-competencia", "materia/administrativo", "materia/competencia-desleal"]),
 ]
+
+# Erratas del SPIJ que cambian el sentido del articulado. Cada una se busca literal; si la fuente la corrige, la carga avisa
+CORRECCIONES_FUENTE: dict[str, list[tuple[str, str]]] = {
+    "H773064": [  # Ley 26702, art. 140: dice «Artículo modificado», pero solo transcribe el primer párrafo
+        ("(*) Artículo modificado por el Artículo 3 del Decreto Legislativo N° 1313", "(*) Primer párrafo modificado por el Artículo 3 del Decreto Legislativo N° 1313"),
+    ],
+    "H811096": [  # Reglamento del Registro de Sociedades: el SPIJ numera dos veces el 138 y se salta el 139
+        ("Articulo 138.- Retroactividad", "Articulo 139.- Retroactividad"),
+    ],
+}
+
 
 EXT_DIR = ROOT / "corpus_full" / "_ext_cache"
 # Normas no peruanas (fuente oficial descargada a _ext_cache/; ver docs de cada norma.md)
@@ -697,6 +708,10 @@ async def main() -> None:
         print(f"Procesando {cfg['norma_id']} ({cfg['spij']})...", flush=True)
         raw_text = await fetch_spij_full_text(cfg["spij"])
         extra = {"marcador_fin": cfg["marcador_fin"]} if cfg.get("marcador_fin") else {}
+        for viejo, nuevo in CORRECCIONES_FUENTE.get(cfg["spij"], []):
+            if raw_text.count(viejo) != 1:
+                raise SystemExit(f"{cfg['norma_id']}: la corrección ya no encaja en la fuente; revísala: {viejo[:80]}")
+            raw_text = raw_text.replace(viejo, nuevo)
         arts = consolidar(raw_text, date.fromisoformat(cfg["vig"]), cfg.get("marcador_cuerpo"), **extra)
         n, fuentes = escribir_norma_consolidada(cfg, arts, auditoria)
         tuo_fuentes[cfg["folder"]] = fuentes

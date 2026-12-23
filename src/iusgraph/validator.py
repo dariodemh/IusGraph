@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -30,20 +31,6 @@ from .models import (
 )
 from .parser import load_vault
 
-# Artículos que ya estaban así cuando se agregó la comprobación. Se quitan de aquí al corregirlos; no se agregan otros
-MEZCLADOS_PENDIENTES: frozenset[str] = frozenset({
-    "pe/const/1993/art/2@2026-07-28",
-    "pe/ley/26702/art/16@2022-03-20",
-    "pe/ley/27693/art/9-a@2019-01-01",
-    "pe/ley/29571/art/66@2024-05-19",
-    "pe/res-sbs/6523-2013/art/5@2024-06-29",
-    "pe/res-sbs/789-2018/art/37@2023-07-14",
-    "pe/res-sbs/789-2018/art/38@2023-07-14",
-    "pe/res-sbs/789-2018/art/39@2023-07-14",
-    "pe/res-sbs/789-2018/art/3@2026-12-08",
-    "pe/res-sbs/789-2018/art/41@2023-07-14",
-})
-
 
 def _check_duplicates_and_ids(
     records: list[dict[str, Any]],
@@ -71,13 +58,35 @@ def _check_duplicates_and_ids(
 def parrafos_mezclados(art: dict[str, Any]) -> bool:
     """¿El texto vigente trae juntos un párrafo y el que lo reemplazó?
 
-    Ocurre cuando la fuente no cierra las comillas de la modificación y no se sabe dónde termina el texto nuevo.
+    Ocurre cuando la fuente no cierra las comillas de la modificación y no se sabe dónde termina el texto nuevo,
+    o cuando transcribe otra vez el párrafo entero.
     """
-    if art.get("vigente_hasta") or "sin cierre de comillas" not in str(art.get("notas_fuente") or ""):
+    if art.get("vigente_hasta"):
         return False
     texto, _ = separar_notas_editoriales(art.get("contenido_md") or "")
-    inicios = [normalizar_texto(p)[:45].lower() for p in texto.split("\n") if len(p.strip()) > 25]
+    parrafos = [normalizar_texto(p).lower() for p in texto.split("\n") if p.strip()]
+    if any(a == b and len(a) >= 80 for a, b in zip(parrafos, parrafos[1:])):
+        return True
+    if "sin cierre de comillas" not in str(art.get("notas_fuente") or ""):
+        return False
+    inicios = [p[:45] for p in parrafos if len(p) > 25]
     return len(inicios) != len(set(inicios))
+
+
+_ROTULO_ART_RE = re.compile(r"^\s*[\"“«]?\s*A\s?rt\S{0,2}[íi]culo\s*(\d+)(?:\s*-?\s*([A-Z]))?\s*[°º]?\s*\.\s*[-–—]", re.IGNORECASE)
+
+
+def articulo_tragado(art: dict[str, Any]) -> str | None:
+    """Número del artículo siguiente de la misma norma que quedó metido dentro del texto de este, si lo hay."""
+    propio = re.match(r"(\d+)", str(art.get("numero_articulo") or ""))
+    if not propio or art.get("consolidacion") != "spij-automatica":
+        return None
+    lineas = [x for x in (art.get("contenido_md") or "").split("\n") if x.strip()]
+    for ln in lineas[1:]:
+        m = _ROTULO_ART_RE.match(ln)
+        if m and (int(m.group(1)) == int(propio.group(1)) + 1 or (m.group(2) and m.group(1) == propio.group(1))):
+            return m.group(1) + (f"-{m.group(2)}" if m.group(2) else "")
+    return None
 
 
 def _safe_parse_date(value: Any, context: str, field_name: str, errors: list[str]):
@@ -186,7 +195,9 @@ def validate_vault_data(data: VaultData, *, completo: bool = False) -> list[str]
     # 3. Artículos
     for a in data.articulos:
         aid = a.get("id")
-        if aid not in MEZCLADOS_PENDIENTES and parrafos_mezclados(a):
+        if dentro := articulo_tragado(a):
+            errors.append(f"Artículo {aid}: lleva dentro el artículo {dentro} de la misma norma; sepáralos.")
+        if parrafos_mezclados(a):
             errors.append(f"Artículo {aid}: su texto vigente repite párrafos (el anterior y el que lo reemplazó); compáralo con la fuente oficial.")
         if a.get("norma_id") not in norma_ids:
             errors.append(f"Artículo {aid}: norma_id inexistente '{a.get('norma_id')}'.")
