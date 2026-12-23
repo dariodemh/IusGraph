@@ -596,8 +596,9 @@ def wiki_preparar(
     wikis_relacionadas: list[Any] | None = None,
     alias_consulta: list[str] | None = None,
     colaborador: Any = None,
+    citas: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    from .wiki import _split_frontmatter
+    from .wiki import _split_frontmatter, articulos_afirmados, revisar_citas
 
     slug = slugify(slug)
     if not CANONICAL_ID_PATTERNS["wiki"].match(f"wiki/{slug}"):
@@ -673,6 +674,7 @@ def wiki_preparar(
         existente=existente,
         hashes_dependencias=hashes,
         colaboradores=colaborador,
+        citas=citas,
         meta_extra={"fecha_corte": esq["fecha_corte"], "jurisdicciones": jurisdicciones_eff, "materias": materias_eff,
                     "alias_consulta": alias_eff},
     )
@@ -693,9 +695,18 @@ def wiki_preparar(
             existente=existente,
             hashes_dependencias=hashes,
             colaboradores=colaborador,
+            citas=citas,
             meta_extra={"fecha_corte": esq["fecha_corte"], "jurisdicciones": jurisdicciones_eff, "materias": materias_eff,
                         "alias_consulta": alias_eff},
         )
+
+    # Se comprueba la página entera, tal como quedaría. Una base parcial puede no traer lo que ya se citaba; lo nuevo sí tiene que estar
+    meta_final, cuerpo_final = _split_frontmatter(pagina["contenido"])
+    antes = set(articulos_afirmados(_split_frontmatter(existente)[1])) if existente else set()
+    errores = revisar_citas(cuerpo_final, meta_final.get("citas"), lambda i: (_articulo(db_path, i) or {}).get("contenido_md"))
+    errores += [f"cita un artículo inexistente '{i}'." for i in articulos_afirmados(cuerpo_final) if i not in antes and not _articulo(db_path, i)]
+    if errores:
+        return {"aceptada": False, "errores": errores}
 
     puntos = []
     if not existente:

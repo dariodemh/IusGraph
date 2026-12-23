@@ -442,6 +442,7 @@ def build_wiki_bundle(db_path: Path, slug: str) -> dict[str, Any] | None:
         "alertas": [a for a in alertas if a["motivo"] not in MOTIVOS_SUGERENCIA],
         "sugerencias": [a for a in alertas if a["motivo"] in MOTIVOS_SUGERENCIA],
         "contenido_md": cuerpo,
+        "citas": p.get("citas") or [],
     }
 
 
@@ -685,6 +686,11 @@ main.wide .prose{padding:22px 30px 48px}
 .sugBox summary{padding:10px 14px;font-weight:700;cursor:pointer}
 .sugBox .mini{padding:7px 14px;grid-template-columns:1fr}
 .sugBox .mini span:last-child{white-space:normal}
+.citasW{margin:28px 24px 0;border-top:3px solid var(--ink)}
+.citasW summary{padding:12px 0;font:700 14px/1.4 var(--sans);cursor:pointer}
+.citasW>div{padding:10px 0 4px;border-top:1px solid var(--ink);font-size:13px}
+.citasW blockquote{margin:6px 0 10px;padding-left:12px;border-left:4px solid var(--ink);line-height:1.5}
+.citasW p{margin:0 0 10px;font-size:13px}
 details.tec{border-top:3px solid var(--ink)}
 details.tec>summary{padding:14px 24px;font:700 13px var(--sans);cursor:pointer;color:var(--sec)}
 details.tec>summary:hover{background:var(--act)}
@@ -873,7 +879,8 @@ const TIPOS={
  ANTINOMIA:['‹antinomia con¦conflicts with›','‹Conflicto normativo entre ambas disposiciones.¦The two provisions contradict each other.›']};
 const verbo=t=>(TIPOS[String(t||'').toUpperCase()]||[String(t||'').toLowerCase().replace(/_/g,' ')])[0];
 const CONF={verificado_humano:'‹Verificada por una persona¦Checked by a person›',parser:'‹Detectada automáticamente desde el texto oficial (sin revisión humana)¦Detected automatically from the official text (no human review)›',llm:'‹Propuesta por un agente de IA (pendiente de revisión humana)¦Proposed by an AI agent (awaiting human review)›'};
-const an=x=>{x=String(x??'');return/^\d|^[IVXLCDM]+\b|^[ÚU]nico/.test(x)?'art. '+x:x};
+const DISP={df:'‹disposición final¦final provision›',dcf:'‹disposición complementaria final¦complementary final provision›',dt:'‹disposición transitoria¦transitional provision›',dct:'‹disposición complementaria transitoria¦complementary transitional provision›',dft:'‹disposición final y transitoria¦final and transitional provision›',dcm:'‹disposición complementaria modificatoria¦complementary amending provision›',dcd:'‹disposición complementaria derogatoria¦complementary repealing provision›'};
+const an=x=>{x=String(x??'');if(x==='unico')return'‹artículo único¦sole article›';const d=x.match(/^([a-z]+)-(\d+|u)$/);if(d&&DISP[d[1]])return DISP[d[1]]+(d[2]==='u'?'':' '+d[2]);return/^\d|^[IVXLCDM]+\b|^[ÚU]nico/.test(x)?'art. '+x:x};
 const AN=x=>{const t=an(x);return t[0].toUpperCase()+t.slice(1)};
 const nm=id=>{const n=N.get(id);return n?(n.nombre_corto||n.titulo||id):id};
 const lbl=id=>{const a=A.get(id);if(a)return `${nm(a.norma_id)}, ${an(a.numero_articulo)}`;if(N.has(id))return nm(id);const m=String(id||'').match(/^(.*)\/art\/([^@]+)@/);return m?`${nm(m[1])}, ${an(m[2])}`:String(id||'')};
@@ -1619,6 +1626,8 @@ async function showWiki(meta){
   const secBtns=S.solo
     ?`<button class="cta sec" id="btnWikiHome" style="width:auto;white-space:nowrap">‹Todas las wikis¦All pages›</button>`
     :`<button class="cta sec" id="btnWikiSolo" style="width:auto;white-space:nowrap" title="‹Leer sin el mapa¦Read without the map›">‹Leer sin mapa¦Read without map›</button><button class="cta sec" id="btnWikiWide" style="width:auto;white-space:nowrap">${S.wide?'‹Vista normal¦Normal view›':'‹Ampliar¦Widen›'}</button>`;
+  const porArt=new Map();(w.citas||[]).forEach(c=>porArt.set(c.articulo_id,[...(porArt.get(c.articulo_id)||[]),c.frase]));
+  const citasHtml=porArt.size?`<details class="citasW"><summary>‹Las frases de la ley en que se apoya esta página¦The passages of the law this page relies on› (${(w.citas||[]).length})</summary>${TX?'<p>Laws are shown in their official language.</p>':''}${[...porArt].map(([id,fs])=>`<div><b>${lk('a',id,lbl(id))}</b>${fs.map(f=>`<blockquote lang="es">${esc(f)}</blockquote>`).join('')}</div>`).join('')}</details>`:'';
   const colsHtml=(w.colaboradores||[]).map(fmtColab).filter(Boolean).join(' · ');
   $('#ins').innerHTML=`<div class="doc-shell">${navBarHtml(hp)}<div class="ih" style="border-top:10px solid ${w.estado_calculado==='requiere_revision'?'var(--anti)':'var(--ink)'}"><div class="kick">Wiki · ${esc(st)} · ‹escrita al¦written as of› ${esc(fecha(w.fecha_corte)||'—')}</div><h2>${esc(w.titulo)}</h2></div>
   <div class="ctaRow">
@@ -1631,6 +1640,7 @@ async function showWiki(meta){
     <div class="wiki-main">
       ${tocHtml}
       <div class="prose">${parsed.html}</div>
+      ${citasHtml}
       ${redWikiHtml?`<div class="red-inline">${redWikiHtml}</div>`:''}
     </div>
     ${railHtml}

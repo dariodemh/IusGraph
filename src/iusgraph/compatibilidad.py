@@ -40,7 +40,7 @@ CAMPOS: dict[str, dict[str, Any]] = {
         "jurisprudencia_id organo expediente fecha_resolucion ratio_decidendi_resumen contenido_md fuente_oficial organo_codigo tipo_pronunciamiento fuerza_vinculante efecto id_fuente",
         "materias articulos_vinculados", es_precedente_vinculante=_B, doctrina_jurisprudencial=_B),
     "proponer.wikis": _obj("slug titulo consulta fecha_corte", "materias articulos_ids jurisdicciones wikis_relacionadas alias_consulta",
-                           sintesis=_obj("contenido_md"), subcapitulos={"type": "array", "items": _SECCION}),
+                           sintesis=_obj("contenido_md"), subcapitulos={"type": "array", "items": _SECCION}, citas={"type": "array", "items": _obj("articulo_id frase")}),
     "proponer.observaciones": _obj("target_id tipo texto_usuario visibilidad fragmento ambito_desde ambito_hasta resumen_llm", "fuentes etiquetas"),
     "proponer.relaciones": {"type": "object", "properties": {k: {"type": "array", "items": _RELACION} for k in ("candidatas", "reclasificaciones", "supresiones")}},
     "proponer.aristas": _RELACION,

@@ -1,25 +1,25 @@
-<!-- origen: 47e14d0cbcca8f97 -->
+<!-- origen: 26edde228ffb20ba -->
 # Savings and Credit Cooperatives — COOPAC (Peru)
 
 ## Summary
 
-**Savings and Credit Cooperatives (Cooperativas de Ahorro y Crédito, COOPAC)** are non-profit legal entities that take in funds and grant loans under a mutual scheme. They have been supervised by the banking regulator, the **Superintendency of Banking, Insurance and Private Pension Fund Administrators (SBS)**, since the reform of the **Twenty-Fourth Final Provision of Law Nº 26702** (`pe/ley/26702/art/df-24@2019-01-01`) and the **General Regulation of COOPAC (SBS Resolution Nº 0480-2019)**.
+**Savings and Credit Cooperatives (Cooperativas de Ahorro y Crédito, COOPAC)** take in savings and grant loans in the form of a cooperative. Those that operate only with their members are overseen by the Deputy Superintendency for Cooperatives of the banking regulator, the **Superintendency of Banking, Insurance and Private Pension Fund Administrators (SBS)**, under the **Twenty-Fourth Final Provision of Law Nº 26702** (`pe/ley/26702/art/df-24@2019-01-01`) and the **General Regulation of COOPAC (SBS Resolution Nº 0480-2019)**.
 
-The legal system draws a strict distinction between the **ordinary COOPAC (not authorized to take funds from the public)**, which operates only with its members, has no fixed legal minimum capital and becomes eligible to operate through prior approval of its bylaws and registration in the National COOPAC Registry, and the **COOPAC authorized to take funds from the public** (`pe/ley/26702/art/289@1996-12-10`), which must be formed as a cooperative company with shares and go through the standard licensing of [[wiki/entidades-financieras-pe|Financial system entities (Peru)]].
+The law distinguishes between the **ordinary COOPAC (not authorized to take funds from the public)**, which operates only with its members and needs the SBS to approve its bylaws and to be registered in the National COOPAC Registry, and the **COOPAC authorized to take funds from the public** (`pe/ley/26702/art/289@1996-12-10`), which must take the form of a cooperative company with shares, is governed by Law Nº 26702 and comes under the direct supervision of the SBS. The latter applies for authorization like the other [[wiki/entidades-financieras-pe|Financial system entities (Peru)]].
 
 ## COOPAC not authorized to take funds from the public (members only)
 
 - **Regulatory framework:** It is governed by the Twenty-Fourth Final Provision of Law Nº 26702 (`pe/ley/26702/art/df-24@2019-01-01`), the new consolidated text (Texto Único Ordenado, TUO) of the General Cooperatives Act (Ley General de Cooperativas) (Supreme Decree Nº 001-2026-PRODUCE, in force since 25/01/2026), the General COOPAC Regulation (`pe/res-sbs/0480-2019/art/1@2019-02-08` et seq.) and the Regulation of the COOPAC Registry (SBS Res. Nº 4977-2018).
-- **Nature and capital:** A non-profit users' cooperative that takes deposits and grants loans only to its members. It has no fixed legal minimum capital (its capital is variable and unlimited), but when applying for registration it must prove solvency, technological support and sufficient resources.
-- **Tiered scheme by levels:** Every new COOPAC starts at **Level 1** (assets up to 600 UIT, Peru's tax unit, Unidad Impositiva Tributaria), with increasing prudential requirements at Levels 2 and 3. It is an entity subject to anti-money-laundering and counter-terrorist-financing (PLAFT) obligations (Level 1 supervised by UIF-Perú, the Financial Intelligence Unit; Levels 2 and 3 by the SBS).
+- **Nature and capital:** A users' cooperative that operates only with its members and, like every cooperative, is formed without a profit-making purpose (art. 3 of the consolidated General Cooperatives Act). It needs no minimum capital unless the law or its bylaws require one; its capital is variable and unlimited (art. 5, num. 2.5, of the same text). To be registered it must prove solvency and adequate technological and operating conditions (SBS Res. Nº 4977-2018, art. 3, num. 3.7).
+- **Tiered scheme by levels:** The level depends on total assets: **Level 1**, up to 600 UIT (Peru's tax unit, Unidad Impositiva Tributaria); **Level 2**, up to 65,000 UIT; **Level 3**, above that figure (`pe/ley/26702/art/df-24@2019-01-01`, num. 2.8). A new COOPAC may only carry out Level 1 operations (SBS Res. Nº 4977-2018, art. 3, num. 3.4). It has anti-money-laundering and counter-terrorist-financing obligations: UIF-Perú, the Financial Intelligence Unit, supervises Level 1 and the SBS supervises Levels 2 and 3 (num. 7.2).
 
 ## Mandatory sequence for formation and the National COOPAC Registry
 
-1. **Founding General Assembly:** Resolution to form the cooperative, draft bylaws, initial subscription and election of the governing and oversight bodies (Board of Directors, Supervisory Board, Electoral Committee, Education Committee and general manager — `pe/res-sbs/0480-2019/art/5@2019-02-08`), who must be free of the impediments in article 20 of Law Nº 26702 (`pe/ley/26702/art/20@2008-06-28`) and of any family-relationship incompatibilities.
+1. **Founding General Assembly:** Resolution to form the cooperative, draft bylaws, initial subscription and election of its bodies. Direction, administration and oversight are the responsibility of the Assembly, the Board of Directors and the Supervisory Board (`pe/res-sbs/0480-2019/art/5@2019-02-08`). Neither the members of the boards and committees nor the manager may have the impediments in article 20 of Law Nº 26702 (`pe/ley/26702/art/20@2008-06-28`), and those who hold office may not be related to each other up to the fourth degree by blood or the second by marriage (`pe/ley/26702/art/df-24@2019-01-01`, num. 1).
 2. **Prior approval by the SBS of the legality of the bylaws (`pe/res-sbs/0480-2019/art/4@2020-04-16`):** An essential requirement before registration with the public registry, SUNARP (period of 30 business days, positive administrative silence: no answer counts as approval).
 3. **Public deed, SUNARP and RUC:** Execution of a public deed, registration in SUNARP's Book of Cooperatives and obtaining a taxpayer registry number (RUC).
-4. **Registration in the National COOPAC Registry (`pe/res-sbs/0480-2019/art/3@2019-02-08`, `pe/ley/26702/art/df-24@2019-01-01`):** Within **20 business days** of being registered with SUNARP. Operating or taking deposits before obtaining the registration is prohibited (on pain of immediate closure with the Public Prosecutor's Office and a criminal complaint). It involves a complete file, *on-site* verification and a decision within **30 business days**.
-5. **Cooperative Deposit Insurance Fund (Fondo de Seguro de Depósitos Cooperativo, FSDC):** Application to join within **30 calendar days** from the SBS registry entry; coverage starts after 24 months of contributions.
+4. **Registration in the National COOPAC Registry (`pe/res-sbs/0480-2019/art/3@2019-02-08`):** It is mandatory and must be applied for within **20 business days** of being registered with SUNARP (`pe/ley/26702/art/df-24@2019-01-01`, num. 9.2). Without it, deposits may not be taken: the SBS must order the immediate closure of the offices, with the support of the Public Prosecutor's Office, and file the appropriate criminal complaint (num. 10). The SBS checks the information at the main office and gives notice of the outcome within **30 business days** of that check or of the observations being resolved (SBS Res. Nº 4977-2018, art. 7).
+5. **Cooperative Deposit Insurance Fund (Fondo de Seguro de Depósitos Cooperativo, FSDC):** Membership must be applied for within **30 calendar days** of registration in the COOPAC Registry (`pe/res-sbs/0480-2019/art/3@2019-02-08`, num. 3.4). Deposits are covered after at least 24 months of contributions (`pe/ley/26702/art/df-24@2019-01-01`, num. 8.2).
 
 ## COOPAC authorized to take funds from the public
 
@@ -32,7 +32,7 @@ If a cooperative intends to take deposits from third parties who are not members
 ## Laws in force
 
 ### Financial System and Insurance System Act and Organic Act of the Superintendency of Banking and Insurance (Ley General del Sistema Financiero y del Sistema de Seguros y Orgánica de la Superintendencia de Banca y Seguros) (`pe/ley/26702`)
-- [[normas/pe-ley-26702/full-art-20--1996-12-10|Art. 20 — Impediments to being an organizer]] · `pe/ley/26702/art/20@2008-06-28` · in force since 1996-12-10
+- [[normas/pe-ley-26702/full-art-20--2008-06-28|Art. 20 — Impediments to being an organizer]] · `pe/ley/26702/art/20@2008-06-28` · in force since 2008-06-28
 - [[normas/pe-ley-26702/full-art-289--1996-12-10|Art. 289 — Savings and credit cooperatives authorized to take funds from the public]] · `pe/ley/26702/art/289@1996-12-10` · in force since 1996-12-10
 - [[normas/pe-ley-26702/full-art-df-24--2019-01-01|Art. Twenty-Fourth Final Provision — Twenty-Fourth Final Provision]] · `pe/ley/26702/art/df-24@2019-01-01` · in force since 2019-01-01
 
@@ -46,9 +46,10 @@ If a cooperative intends to take deposits from third parties who are not members
 
 | Date | Milestone | ID |
 |---|---|---|
-| 1996-12-10 | Version of art. 20 (IN FORCE) | `pe/ley/26702/art/20@2008-06-28` |
+| 1996-12-10 | Version of art. 20 (SUPERSEDED), in force until 2008-06-27 | `pe/ley/26702/art/20@1996-12-10` |
 | 1996-12-10 | Version of art. 289 (IN FORCE) | `pe/ley/26702/art/289@1996-12-10` |
 | 1996-12-10 | Version of art. Twenty-Fourth Final Provision (SUPERSEDED), in force until 2018-12-31 | `pe/ley/26702/art/df-24@1996-12-10` |
+| 2008-06-28 | Version of art. 20 (IN FORCE) | `pe/ley/26702/art/20@2008-06-28` |
 | 2019-01-01 | Version of art. Twenty-Fourth Final Provision (IN FORCE) | `pe/ley/26702/art/df-24@2019-01-01` |
 | 2019-02-08 | Version of art. 1 (IN FORCE) | `pe/res-sbs/0480-2019/art/1@2019-02-08` |
 | 2019-02-08 | Version of art. 3 (IN FORCE) | `pe/res-sbs/0480-2019/art/3@2019-02-08` |

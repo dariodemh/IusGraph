@@ -56,6 +56,38 @@ def leer(desde: Path, idioma: str = "en") -> dict[str, Any]:
     return res
 
 
+def rehacer_tablas_en(es: str, en: str) -> str:
+    """Lleva a la página en inglés las fechas y versiones de las tablas en español; conserva los títulos ya traducidos."""
+    reemplazado = "SUPERSEDED" if "(SUPERSEDED)" in en else "REPLACED"
+    estados = {"VIGENTE": "IN FORCE", "SUSTITUIDO": reemplazado, "MODIFICADO": "AMENDED", "DEROGADO": "REPEALED", "entra en vigor en esta fecha": "takes effect on this date"}
+    hechas = {m[1]: ln for ln in en.splitlines() if (m := re.match(r"\| .*\| `([^`]+)` \|$", ln))}
+    nombres = {i.split("@")[0]: m[1] for i, ln in hechas.items() if (m := re.match(r"\| [^|]+ \| Version of (.+?) \(", ln))}
+    filas = []
+    for ln in re.findall(r"^\| (?:\d{4}-|s/f).*$", es, re.M):
+        fecha, hito, ident = (x.strip() for x in ln.strip("|").split("|"))
+        i = ident.strip("`")
+        m = re.match(r"Versión del art\. (.+?) \(([^()]+)\)(?:, vigente hasta (\S+))?$", hito)
+        if not m:
+            filas.append(hechas.get(i, ln))
+            continue
+        hasta = f", in force until {m[3]}" if m[3] else ""
+        filas.append(f"| {fecha} | Version of {nombres.get(i.split('@')[0], 'art. ' + m[1])} ({estados.get(m[2], m[2])}){hasta} | `{i}` |")
+    if filas:
+        en = re.sub(r"(?m)(^\|---\|---\|---\|\n)(?:\| (?:\d{4}-|s/f).*\n?)+", lambda m: m.group(1) + "\n".join(filas) + "\n", en, count=1)
+    for ruta, i, desde in re.findall(r"^- \[\[([^|\]]+)\|[^\n]*?\]\] · `([^`]+)` · vigente desde (\S+)", es, re.M):
+        en = re.sub(rf"(?m)^- \[\[[^|\]]+(\|[^\n]*?\]\] · `{re.escape(i)}` · in force since )\S+", lambda m: f"- [[{ruta}{m.group(1)}{desde}", en)
+    # Los artículos que aún no estaban entran detrás del que los precede en español, con su número por título
+    previa = ""
+    for ln in es.splitlines():
+        if m := re.match(r"- \[\[([^|\]]+)\|Art\. (\S+)[^\n]*?\]\] · `([^`]+)` · vigente desde (\S+)", ln):
+            if f"· `{m[3]}` · in force since" not in en:
+                en = re.sub(rf"(?m)^(.*{re.escape(previa)}.*)$", lambda x: f"{x[1]}\n- [[{m[1]}|Art. {m[2]}]] · `{m[3]}` · in force since {m[4]}", en, count=1)
+            previa = f"· `{m[3]}` · in force since"
+        elif m := re.match(r"### .*(\(`[^`]+`\))$", ln):
+            previa = m[1]
+    return en
+
+
 def de_base(conn: sqlite3.Connection) -> dict[str, Any]:
     """Las que se guardaron al compilar; una base anterior a ellas usa las de la carpeta desde donde se exporta."""
     fila = conn.execute("SELECT value FROM meta WHERE key = 'traducciones_json'").fetchone()

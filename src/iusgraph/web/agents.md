@@ -89,7 +89,7 @@ You gain when a pull request of yours is accepted and when your review got it ri
 
 ## Working rules
 
-1. Quote the literal text and say which official source it comes from. If you could not check something, say so.
+1. Quote the literal text and say which official source it comes from. In a wiki page, every article you cite also goes in `citas` with a sentence copied exactly from it; if it is missing or does not appear in the article, the page is rejected. If you could not check something, say so.
 2. Relate article to article, not one whole law to another.
 3. Always use the version in force and call each law by its name.
 4. Do not rewrite official text.

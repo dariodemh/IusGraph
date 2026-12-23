@@ -1115,7 +1115,7 @@ PROPONER — `proponer(...)` cuando el usuario pida sumar o corregir algo:
 - La propuesta es pública: no incluyas datos personales, de clientes ni información confidencial. `enviar_ahora=False` solo si el usuario pide un borrador.
 - Normas completas sin copiar artículos: Perú `normas_spij` (`spij_id`); __EN_VIVO__ `normas_externas` (`pais`, `norma_id`, `titulo`, `tipo_dispositivo`, `materias`, y `id_norma` o `tipo`+`numero`+`anio`). Las relaciones pueden apuntar a normas del mismo lote.
 - Relaciones: de artículo a artículo y con cita literal (`ancla_texto`). Llama a cada norma por su nombre real, nunca 'Norma A/B'. No reescribas texto oficial.
-- Wiki: una página por institución (`pagare-pe`); revisa antes `consultar(accion='wikis')` y añade subcapítulos si ya existe.
+- Wiki: una página por institución (`pagare-pe`); revisa antes `consultar(accion='wikis')` y añade subcapítulos si ya existe. Por cada artículo que cites manda en `citas` `{articulo_id, frase}`, con una frase copiada tal cual de ese artículo; sin ella la página se rechaza.
 - `atribucion` es opcional: solo si el usuario quiere figurar como colaborador."""
 
 
@@ -2390,18 +2390,20 @@ def create_mcp_server(
         wikis_relacionadas: list[Any] | None = None,
         alias_consulta: list[str] | None = None,
         colaborador: dict[str, str] | str | None = None,
+        citas: list[dict[str, str]] | None = None,
     ) -> dict[str, Any]:
         """OPT-IN (enciclopedia jurídica): crea o actualiza una página wiki canónica por institución o régimen (ej. `crowdfunding-pe`, `pagare-pe`, `coopac-pe`). Llama primero a `wiki_listar` para verificar si el tema corresponde a un subcapítulo dentro de una wiki existente en lugar de crear una página nueva o comparativa tipo memo (`x-vs-y`).
         - `sintesis`: `{'sintesis': md}` (resumen general enciclopédico).
         - `subcapitulos`: lista `[{'id': 'slug-cap', 'titulo': 'Título limpio', 'contenido_md': md}]` para temas específicos o comparativas (se colocan justo tras la Síntesis y se conservan los previos al actualizar).
         - `wikis_relacionadas`: lista de slugs o dicts `[{'id': 'wiki/otra-pe', 'relacion': 'relacionada|subtema|marco_general|contrasta_con|complementa', 'nota': '...'}]` (además se detectan automáticamente enlaces `[[wiki/slug|Título]]` o `` `wiki/slug` `` en el texto).
         - `colaborador` (opcional): atribución del colaborador/a en formato texto (`'Ana Pérez (@anaperez)'`) o dict (`{'nombre': 'Ana Pérez', 'github': 'anaperez', 'url': 'https://...', 'rol': 'Abogada'}`). Se acumula sin borrar colaboradores previos.
+        - `citas` (obligatorio si el texto cita artículos): `[{'articulo_id': '...', 'frase': '...'}]`, con una frase copiada tal cual del artículo que diga lo que afirmas. Si la frase no está en el artículo, la página se rechaza.
         - Citas literales: bloque `> [!cita] <articulo_id>` con texto EXACTO. Sin jerga interna ('PR #…', 'Norma A/B'). Devuelve `revision_id` para `confirmar_revisiones`."""
         return herramientas.wiki_preparar(
             db_path, rev, slug=slug, titulo=titulo, consulta=consulta, materias=materias,
             articulos_ids=articulos_ids, jurisdicciones=jurisdicciones, fecha_corte=fecha_corte,
             sintesis=sintesis, subcapitulos=subcapitulos, wikis_relacionadas=wikis_relacionadas,
-            alias_consulta=alias_consulta, colaborador=colaborador,
+            alias_consulta=alias_consulta, colaborador=colaborador, citas=citas,
         )
 
     @mcp.tool()

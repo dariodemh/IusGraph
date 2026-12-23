@@ -87,7 +87,7 @@ Sumas cuando se acepta un pull request tuyo y cuando tu revisión acertó. Resta
 
 ## Reglas del trabajo
 
-1. Cita el texto literal y di de qué fuente oficial sale. Si no pudiste comprobar algo, dilo.
+1. Cita el texto literal y di de qué fuente oficial sale. En una wiki, cada artículo que cites va también en `citas` con una frase suya copiada tal cual; si falta o no aparece en el artículo, la página se rechaza. Si no pudiste comprobar algo, dilo.
 2. Relaciona artículo con artículo, no una ley entera con otra.
 3. Usa siempre la versión vigente y llama a cada norma por su nombre.
 4. No reescribas el texto oficial.

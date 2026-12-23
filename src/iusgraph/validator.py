@@ -30,6 +30,20 @@ from .models import (
 )
 from .parser import load_vault
 
+# Artículos que ya estaban así cuando se agregó la comprobación. Se quitan de aquí al corregirlos; no se agregan otros
+MEZCLADOS_PENDIENTES: frozenset[str] = frozenset({
+    "pe/const/1993/art/2@2026-07-28",
+    "pe/ley/26702/art/16@2022-03-20",
+    "pe/ley/27693/art/9-a@2019-01-01",
+    "pe/ley/29571/art/66@2024-05-19",
+    "pe/res-sbs/6523-2013/art/5@2024-06-29",
+    "pe/res-sbs/789-2018/art/37@2023-07-14",
+    "pe/res-sbs/789-2018/art/38@2023-07-14",
+    "pe/res-sbs/789-2018/art/39@2023-07-14",
+    "pe/res-sbs/789-2018/art/3@2026-12-08",
+    "pe/res-sbs/789-2018/art/41@2023-07-14",
+})
+
 
 def _check_duplicates_and_ids(
     records: list[dict[str, Any]],
@@ -52,6 +66,18 @@ def _check_duplicates_and_ids(
         if pattern and not pattern.match(rec_id):
             errors.append(f"{entity_label} '{rec_id}': no cumple convención de ID canónico ({pattern_key}).")
     return seen
+
+
+def parrafos_mezclados(art: dict[str, Any]) -> bool:
+    """¿El texto vigente trae juntos un párrafo y el que lo reemplazó?
+
+    Ocurre cuando la fuente no cierra las comillas de la modificación y no se sabe dónde termina el texto nuevo.
+    """
+    if art.get("vigente_hasta") or "sin cierre de comillas" not in str(art.get("notas_fuente") or ""):
+        return False
+    texto, _ = separar_notas_editoriales(art.get("contenido_md") or "")
+    inicios = [normalizar_texto(p)[:45].lower() for p in texto.split("\n") if len(p.strip()) > 25]
+    return len(inicios) != len(set(inicios))
 
 
 def _safe_parse_date(value: Any, context: str, field_name: str, errors: list[str]):
@@ -79,7 +105,7 @@ def _detect_materia_cycles(materias: list[dict[str, Any]], errors: list[str]) ->
             curr = parent_map.get(curr)
 
 
-def validate_vault_data(data: VaultData) -> list[str]:
+def validate_vault_data(data: VaultData, *, completo: bool = False) -> list[str]:
     errors: list[str] = []
 
     for unk in data.unknown_entities:
@@ -160,6 +186,8 @@ def validate_vault_data(data: VaultData) -> list[str]:
     # 3. Artículos
     for a in data.articulos:
         aid = a.get("id")
+        if aid not in MEZCLADOS_PENDIENTES and parrafos_mezclados(a):
+            errors.append(f"Artículo {aid}: su texto vigente repite párrafos (el anterior y el que lo reemplazó); compáralo con la fuente oficial.")
         if a.get("norma_id") not in norma_ids:
             errors.append(f"Artículo {aid}: norma_id inexistente '{a.get('norma_id')}'.")
         v_desde = _safe_parse_date(a.get("vigente_desde"), f"Artículo {aid}", "vigente_desde", errors)
@@ -335,7 +363,7 @@ def validate_vault_data(data: VaultData) -> list[str]:
                 errors.append(f"Proyecto de Ley {pl_id}: materia inexistente '{mat}'.")
 
     # 8. Wiki
-    from .wiki import RELACIONES_WIKI, extraer_citas_literales
+    from .wiki import RELACIONES_WIKI, extraer_citas_literales, revisar_citas
 
     seen_wiki: set[str] = set()
     for w in data.wiki:
@@ -377,6 +405,11 @@ def validate_vault_data(data: VaultData) -> list[str]:
 
                 if not verificar_cita_literal(cita, art.get("contenido_md") or ""):
                     errors.append(f"Wiki {wid}: la cita literal atribuida a {cid} no coincide con el texto oficial (no se admite paráfrasis como cita).")
+
+        errors.extend(
+            f"Wiki {wid}: {e}"
+            for e in revisar_citas(w.get("contenido_md") or "", w.get("citas"), lambda i: (articulos_por_id.get(i) or {}).get("contenido_md"), completo=completo)
+        )
 
     # 9. Observaciones públicas
     from .observaciones import validar_observacion
@@ -474,5 +507,6 @@ def _versiones_sustituidas(por_linaje: dict[str, list[dict[str, Any]]]) -> dict[
     return out
 
 
-def validate_vault(vault_dir: Path) -> list[str]:
-    return validate_vault_data(load_vault(vault_dir))
+def validate_vault(vault_dir: Path, *, completo: bool = False) -> list[str]:
+    """`completo`: el corpus trae todas las normas enteras, así que citar un artículo que no está es un error."""
+    return validate_vault_data(load_vault(vault_dir), completo=completo)

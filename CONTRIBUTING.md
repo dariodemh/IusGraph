@@ -91,6 +91,8 @@ Es **opt-in**: solo se crea o actualiza si el usuario lo pide o acepta la oferta
 - Las secciones gestionadas (`<!-- iusgraph:section … -->`) se regeneran; si un humano las editó, la versión nueva se deja como propuesta en lugar de sobrescribir.
 - **`notas-libres` no se sobrescribe nunca**; escribe ahí tu criterio.
 - Las citas literales usan `> [!cita] <id_articulo>` y deben ser subcadena exacta del texto oficial; una paráfrasis como cita hace fallar `iusgraph validate`.
+- Cada artículo citado en lo redactado lleva en `citas` del frontmatter una frase suya, copiada tal cual (`- articulo_id: …` / `frase: …`), que diga lo que la página afirma. Sin ella, `iusgraph validate` falla. El programa comprueba que la frase esté en la ley; que la explicación la entienda bien lo comprueba quien revisa.
+- Las tablas de marco normativo y evolución salen de la base: `iusgraph wiki tablas --aplicar` las pone al día, y `publish-hf` no publica si están atrasadas.
 - `iusgraph wiki check` lista las páginas cuyas normas citadas cambiaron; `--marcar` escribe `estado: requiere_revision`.
 
 ## 8. Flujo humano por Pull Request

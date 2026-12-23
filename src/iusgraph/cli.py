@@ -24,6 +24,23 @@ from .validator import validate_vault
 from .viewer import export_static_web, serve_local_viewer
 
 
+def _tablas_de_wiki(vault: Path, db: Path) -> list[tuple[Path, str]]:
+    """Páginas cuyas tablas de vigencia y evolución no coinciden con la base, y cómo quedarían (español y traducciones)."""
+    from .traducciones import rehacer_tablas_en
+    from .wiki import rehacer_tablas
+
+    atrasadas = []
+    for f in sorted((vault / "wiki").glob("*.md")):
+        antes = f.read_text(encoding="utf-8")
+        despues = rehacer_tablas(antes, db)
+        if antes != despues:
+            atrasadas.append((f, despues))
+        g = vault.parent / "traducciones" / "en" / "wiki" / f.name
+        if g.is_file() and (en := g.read_text(encoding="utf-8")) != (nueva := rehacer_tablas_en(despues, en)):
+            atrasadas.append((g, nueva))
+    return atrasadas
+
+
 def _publicar_hf(args: argparse.Namespace) -> int:
     import glob
     import subprocess
@@ -52,7 +69,7 @@ def _publicar_hf(args: argparse.Namespace) -> int:
               "promuévelas antes con `iusgraph apply-proposal`.")
     if args.dry_run:
         print("--dry-run: no se copió nada al corpus completo.")
-    errors = validate_vault(args.full)
+    errors = validate_vault(args.full, completo=True)
     if errors:
         for err in errors:
             print(f"[ERROR] {err}", file=sys.stderr)
@@ -66,6 +83,12 @@ def _publicar_hf(args: argparse.Namespace) -> int:
         print(f"[ERROR] Observaciones locales en {args.dist}: {n} en SQLite, archivos: {fugas}", file=sys.stderr)
         return 1
     print(f"Compilado: {counts.get('articulos')} artículos, {counts.get('normas')} normas, {counts.get('aristas')} aristas.")
+    atrasadas = _tablas_de_wiki(args.vault, db)
+    if atrasadas:
+        for ruta, _ in atrasadas:
+            print(f"[ERROR] Las tablas de {ruta.as_posix()} no coinciden con las fechas de la base.", file=sys.stderr)
+        print(f"Ponlas al día con `iusgraph wiki tablas --db {db.as_posix()} --aplicar` y vuelve a publicar.", file=sys.stderr)
+        return 1
     if args.dry_run:
         return 0
     cmd = [sys.executable, str(Path(__file__).resolve().parents[2] / "scripts" / "push_to_hf.py"),
@@ -360,6 +383,11 @@ def main(argv: list[str] | None = None) -> int:
     p_wcheck.add_argument("--vault", type=Path, default=Path("vault"))
     p_wcheck.add_argument("--marcar", action="store_true", help="Escribe estado: requiere_revision en el frontmatter de las páginas afectadas")
 
+    p_wtab = wsub.add_parser("tablas", help="Pone al día las tablas de vigencia y evolución con las fechas de la base (español y traducciones)")
+    p_wtab.add_argument("--db", type=Path, default=Path("dist/iusgraph.db"))
+    p_wtab.add_argument("--vault", type=Path, default=Path("vault"))
+    p_wtab.add_argument("--aplicar", action="store_true", help="Escribe los cambios; sin esto solo dice qué páginas cambiarían")
+
     p_obs = sub.add_parser("obs", help="Observaciones humanas (locales por defecto, en ~/.iusgraph)")
     osub = p_obs.add_subparsers(dest="obs_cmd", required=True)
     p_oadd = osub.add_parser("add", help="Registra una observación con tus palabras")
@@ -610,6 +638,13 @@ def main(argv: list[str] | None = None) -> int:
                 proposals_dir=args.proposals_dir,
             )
         print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "wiki" and args.wiki_cmd == "tablas":
+        for ruta, despues in _tablas_de_wiki(args.vault, args.db):
+            print(f"{'actualizada' if args.aplicar else 'cambiaría'}: {ruta.as_posix()}")
+            if args.aplicar:
+                ruta.write_text(despues, encoding="utf-8", newline="\n")
         return 0
 
     if args.command == "wiki":

@@ -41,18 +41,21 @@ dependencias:
 - pe/ley/26702/art/284@2008-12-01
 - pe/ley/26702/art/16@2022-03-20
 - pe/ley/26702/art/18@1996-12-10
-- pe/ley/26702/art/19@2013-01-18
-- pe/ley/26702/art/20@2008-06-28
 - pe/ley/26702/art/22@2008-06-28
+- pe/ley/26702/art/20@2008-06-28
+- pe/ley/26702/art/52@2008-06-28
+- pe/ley/26702/art/81@2008-06-28
+- pe/ley/26702/art/19@2013-01-18
 - pe/ley/26702/art/21@2022-03-20
 - pe/ley/26702/art/23@1996-12-10
 - pe/ley/26702/art/24@1996-12-10
 - pe/ley/26702/art/26@1996-12-10
 - pe/ley/26702/art/27@2022-03-20
+- pe/ley/26702/art/28@2022-03-20
 - pe/ley/26702/art/282@2022-03-20
 - pe/ley/26702/art/288@2022-03-20
 - pe/ley/26702/art/357@2022-03-20
-- pe/ley/26702/art/28@2022-03-20
+- pe/ley/26702/art/28-a@2022-03-20
 - pe/const/1993
 - pe/ley/26702
 - pe/ley/26702/art/13@1996-12-10
@@ -76,12 +79,16 @@ dependencias_hash:
   hash: sha256:0794f62a8cc95fc6dbcde39c805f08757225992cc92429338dcfe984eba3f325
 - target_id: pe/ley/26702/art/18@1996-12-10
   hash: sha256:b47f04ac190cb28ab195cbee8dfc131fa3e944f88c34598f6a660e50e35f7d4a
-- target_id: pe/ley/26702/art/19@2013-01-18
-  hash: sha256:d9f0de8e3ca126882a837ced0a0b24354a3c3a746c3dfd53db1e542939e022bd
-- target_id: pe/ley/26702/art/20@2008-06-28
-  hash: sha256:aaeffc672a2c3508d3a188d6a9851eb8ccbfe8c9540969ce8159f998c8c461bb
 - target_id: pe/ley/26702/art/22@2008-06-28
   hash: sha256:8181fcfde5aaa5e9e94db6beb23c9469664787822afe3d065f270853dcd5d9fc
+- target_id: pe/ley/26702/art/20@2008-06-28
+  hash: sha256:aaeffc672a2c3508d3a188d6a9851eb8ccbfe8c9540969ce8159f998c8c461bb
+- target_id: pe/ley/26702/art/52@2008-06-28
+  hash: sha256:566e3e66d5257f599e23ac4d066f13c18f0ad4d1367bfffab90c5dc865180422
+- target_id: pe/ley/26702/art/81@2008-06-28
+  hash: sha256:ac5de01c45dd7c82c8ed56f4bb3726c0c6cc4bdf9f3b65951e49185e39ee4d72
+- target_id: pe/ley/26702/art/19@2013-01-18
+  hash: sha256:d9f0de8e3ca126882a837ced0a0b24354a3c3a746c3dfd53db1e542939e022bd
 - target_id: pe/ley/26702/art/21@2022-03-20
   hash: sha256:29efb72b6cfb4acd1ae20718471555436686054976addd9b45517c84f7a6744b
 - target_id: pe/ley/26702/art/23@1996-12-10
@@ -92,53 +99,133 @@ dependencias_hash:
   hash: sha256:09ebc16107e5f134371d81302440b11ec9fca38d1648494081e052d04dbb381a
 - target_id: pe/ley/26702/art/27@2022-03-20
   hash: sha256:2f8656ec41be36929951d5af2fd3deaf67a437d62a807d990cce0c434062df4b
+- target_id: pe/ley/26702/art/28@2022-03-20
+  hash: sha256:539cbcef9474a585247646f52248c290a87b13dd90e769396cfcf3bea7e5dab9
 - target_id: pe/ley/26702/art/282@2022-03-20
   hash: sha256:d63cf68c572224c402b783f3c427d1f6ab0e56fa951696860bbbe1491c23c825
 - target_id: pe/ley/26702/art/288@2022-03-20
   hash: sha256:5a4bc1b44ec83f3b062a79d7d1b245a8d5f3cfcdae055c5c3aa44a3159ef2eb0
 - target_id: pe/ley/26702/art/357@2022-03-20
   hash: sha256:a172e72aaa37adb280180f3db85c04e66c713de05a9779ef31acd7cef10f5dbd
-- target_id: pe/ley/26702/art/28@2022-03-20
-  hash: sha256:539cbcef9474a585247646f52248c290a87b13dd90e769396cfcf3bea7e5dab9
+- target_id: pe/ley/26702/art/28-a@2022-03-20
+  hash: sha256:6022890223daad493ef2bb55245cc72fc673a805e00c6c4cf015d0fbf6c98551
 - target_id: pe/ley/26702/art/13@1996-12-10
   hash: sha256:ac0533f4de2cc5aa9926807902a4d288b2784b42fc34c400e8b8cf44d575497e
 - target_id: pe/ley/26702/art/1@1996-12-10
   hash: sha256:bcb4bc96733dde846073da545c38b5ed22a1d5cda95b53a8e32f8ada4b414efa
 - target_id: pe/ley/26702/art/361@2004-03-03
   hash: sha256:d3d8f73e180542f058e1eba6cf85e5398546fb81a0745debc42f965a7902779f
+citas:
+- articulo_id: pe/const/1993/art/87@2026-07-28
+  frase: El Estado fomenta y garantiza el ahorro. La ley establece las obligaciones
+    y los límites de las empresas que reciben ahorros del público
+- articulo_id: pe/ley/26702/art/345@1996-12-10
+  frase: La Superintendencia ejerce en el ámbito de sus atribuciones, el control y
+    la supervisión de las empresas conformantes del Sistema Financiero y Sistema de
+    Seguros
+- articulo_id: pe/ley/26702/art/11@2008-06-28
+  frase: Toda persona que opere bajo el marco de la presente ley requiere de autorización
+    previa de la Superintendencia
+- articulo_id: pe/ley/26702/art/12@1996-12-10
+  frase: Las empresas deben constituirse bajo la forma de sociedad anónima, salvo
+    aquéllas cuya naturaleza no lo permita.
+- articulo_id: pe/ley/26702/art/12@1996-12-10
+  frase: sus organizadores deben recabar previamente de la Superintendencia, las autorizaciones
+    de organización y funcionamiento
+- articulo_id: pe/ley/26702/art/284@2008-12-01
+  frase: Las empresas financieras pueden realizar las operaciones señaladas en los
+    numerales 1, 2, 3b, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20
+- articulo_id: pe/ley/26702/art/16@2022-03-20
+  frase: '2. Empresa Financiera: S/ 7 500 000,00'
+- articulo_id: pe/ley/26702/art/18@1996-12-10
+  frase: Las cifras señaladas en los artículos 16 y 17 son de valor constante y se
+    actualizan trimestralmente, en función al Indice de Precios al Por Mayor
+- articulo_id: pe/ley/26702/art/22@2008-06-28
+  frase: Los organizadores deben cumplir requisitos de idoneidad técnica y moral y
+    no estar incursos en los impedimentos establecidos en el artículo 20.
+- articulo_id: pe/ley/26702/art/20@2008-06-28
+  frase: 'No pueden ser organizadores de las empresas:'
+- articulo_id: pe/ley/26702/art/52@2008-06-28
+  frase: Los accionistas deben cumplir requisitos de idoneidad moral y solvencia económica.
+- articulo_id: pe/ley/26702/art/81@2008-06-28
+  frase: Los directores de las empresas de los sistemas financiero o de seguros deben
+    cumplir requisitos de idoneidad técnica y moral
+- articulo_id: pe/ley/26702/art/19@2013-01-18
+  frase: debe contar con la opinión previa del Banco Central
+- articulo_id: pe/ley/26702/art/21@2022-03-20
+  frase: a la orden de la Superintendencia por un monto equivalente al cinco por ciento
+    (5%) del capital mínimo u otro instrumento financiero por dicho monto
+- articulo_id: pe/ley/26702/art/23@1996-12-10
+  frase: El certificado de autorización de organización caduca a los dos (2) años
+    de otorgado.
+- articulo_id: pe/ley/26702/art/24@1996-12-10
+  frase: 'el importe del capital social inicial sólo podrá ser utilizado durante la
+    etapa de organización, para:'
+- articulo_id: pe/ley/26702/art/26@1996-12-10
+  frase: Cuando los organizadores comuniquen por escrito que han cumplido con los
+    requisitos exigidos para el funcionamiento de la empresa, la Superintendencia
+    procederá a las comprobaciones que corresponda.
+- articulo_id: pe/ley/26702/art/27@2022-03-20
+  frase: la Superintendencia expide la correspondiente resolución autoritativa y otorga
+    un certificado de autorización de funcionamiento.
+- articulo_id: pe/ley/26702/art/27@2022-03-20
+  frase: dentro de un plazo que no debe exceder de treinta (30) días calendario, la
+    Superintendencia expide la correspondiente resolución autoritativa
+- articulo_id: pe/ley/26702/art/28@2022-03-20
+  frase: para las empresas del sistema financiero no autorizadas a captar depósitos
+    del público, la Superintendencia revoca el certificado de autorización de funcionamiento
+    de presentarse alguna de las causales señaladas en el artículo 28-A.
+- articulo_id: pe/ley/26702/art/28@2022-03-20
+  frase: no puede ser superior a un año desde el otorgamiento del certificado de autorización
+    de funcionamiento
+- articulo_id: pe/ley/26702/art/282@2022-03-20
+  frase: 'Empresa de Créditos: es aquella cuya especialidad consiste en otorgar financiamiento
+    en las diversas modalidades, con recursos de su propio capital y de otras fuentes
+    que no incluyan depósitos del público.'
+- articulo_id: pe/ley/26702/art/288@2022-03-20
+  frase: Las demás operaciones señaladas en el artículo 221, con excepción de la captación
+    de depósitos del público (incisos 1 y 2), también pueden ser realizadas por estas
+    empresas
+- articulo_id: pe/ley/26702/art/357@2022-03-20
+  frase: La Superintendencia aplica un enfoque de supervisión simplificado y proporcional
+    a los riesgos a las empresas del sistema financiero no autorizadas a captar depósitos
+    del público
+- articulo_id: pe/ley/26702/art/28-a@2022-03-20
+  frase: Pérdida o reducción de más del 50% (cincuenta por ciento) del patrimonio
+    efectivo en los últimos doce (12) meses.
 ---
 
 # Entidades del sistema financiero (Perú)
 
-<!-- iusgraph:section id="sintesis" managed="true" origen="llm" hash="sha256:16a12dd390f956f560a47b83" -->
+<!-- iusgraph:section id="sintesis" managed="true" origen="llm" hash="sha256:16b6c324a79cb62a76a3b866" -->
 ## Síntesis
 
 El sistema financiero peruano se estructura en torno al mandato constitucional de fomento del ahorro y supervisión prudencial del artículo 87 de la Constitución (`pe/const/1993/art/87@2026-07-28`) y la **Ley General del Sistema Financiero (Ley Nº 26702)**, bajo el control de la **Superintendencia de Banca, Seguros y AFP (SBS)** (`pe/ley/26702/art/345@1996-12-10`).
 
-El acceso al mercado de intermediación y crédito exige autorización previa en dos etapas —organización y funcionamiento— (`pe/ley/26702/art/11@2008-06-28`), diferenciándose entre entidades **captadoras de depósitos del público** (como bancos y **Empresas Financieras**) y entidades **no captadoras** (como la **Empresa de Créditos**, antigua EDPYME). Para el régimen cooperativo véase [[wiki/coopac-pe|Cooperativas de Ahorro y Crédito — COOPAC (Perú)]], y para financiamiento participativo sin balance propio véase [[wiki/crowdfunding-pe|Crowdfunding y financiamiento participativo (Perú)]].
+El acceso al mercado de intermediación y crédito exige autorización previa de la SBS (`pe/ley/26702/art/11@2008-06-28`), que se obtiene en dos etapas, organización y funcionamiento (`pe/ley/26702/art/12@1996-12-10`), y distingue entre entidades **captadoras de depósitos del público** (como bancos y **Empresas Financieras**) y entidades **no captadoras** (como la **Empresa de Créditos**, antigua EDPYME). Para el régimen cooperativo véase [[wiki/coopac-pe|Cooperativas de Ahorro y Crédito — COOPAC (Perú)]], y para financiamiento participativo sin balance propio véase [[wiki/crowdfunding-pe|Crowdfunding y financiamiento participativo (Perú)]].
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="empresa-financiera" titulo="Empresa Financiera" managed="true" origen="llm" hash="sha256:7f6d49276f62e9d63fe7a712" -->
+<!-- iusgraph:section id="empresa-financiera" titulo="Empresa Financiera" managed="true" origen="llm" hash="sha256:e46a267e9c75a11facc45ebd" -->
 ## Empresa Financiera
 
 Constituida necesariamente como **Sociedad Anónima** (`pe/ley/26702/art/12@1996-12-10`), está facultada para captar depósitos del público y ejecutar las operaciones múltiples del artículo 284 (`pe/ley/26702/art/284@2008-12-01`). Requiere un capital social mínimo en efectivo de **S/ 16,968,800** para el trimestre octubre–diciembre 2026 (base de S/ 7,500,000 en `pe/ley/26702/art/16@2022-03-20`, actualizada trimestralmente por IPM según `pe/ley/26702/art/18@1996-12-10` y Circular SBS Nº G-234-2026).
 
-- **Idoneidad y solvencia:** Organizadores, accionistas, beneficiarios finales, directores y principales funcionarios deben acreditar idoneidad moral, idoneidad técnica y solvencia económica, libres de impedimentos (`pe/ley/26702/art/19@2013-01-18`, `pe/ley/26702/art/20@2008-06-28`, `pe/ley/26702/art/22@2008-06-28`).
+- **Idoneidad:** Los organizadores deben cumplir requisitos de idoneidad técnica y moral (`pe/ley/26702/art/22@2008-06-28`) y no tener los impedimentos del artículo 20 (`pe/ley/26702/art/20@2008-06-28`). A los accionistas se les exige idoneidad moral y solvencia económica (`pe/ley/26702/art/52@2008-06-28`) y a los directores, idoneidad técnica y moral (`pe/ley/26702/art/81@2008-06-28`). La SBS autoriza la empresa con opinión previa del BCRP (`pe/ley/26702/art/19@2013-01-18`).
 - **Etapa 1 — Autorización de Organización (Res. SBS Nº 00211-2021, mod. Res. SBS Nº 02133-2026):**
-  1. Expediente con minuta, fichas de organizadores y beneficiarios finales, estudio de factibilidad, **garantía dineraria del 5% del capital mínimo (S/ 848,440)** (`pe/ley/26702/art/21@2022-03-20`) y sustento de origen de fondos.
-  2. Precalificación de hasta **15 días calendario**, avisos públicos en *El Peruano* y portal SBS, y evaluación integral con opinión previa del BCRP en hasta **120 días calendario** (Modalidad Estándar) o **70 días** (Modalidad Especial para conglomerados supervisados).
+  1. Expediente con minuta, fichas de organizadores y beneficiarios finales, estudio de factibilidad, **certificado de depósito en garantía por el 5% del capital mínimo (S/ 848,440)** u otro instrumento financiero por ese monto (`pe/ley/26702/art/21@2022-03-20`) y sustento de origen de fondos.
+  2. Precalificación de hasta **15 días**, avisos públicos en *El Peruano* y en el portal de la SBS, y evaluación integral en hasta **120 días** (Modalidad Estándar) o **70 días** (Modalidad Especial, por ejemplo para conglomerados supervisados). Dentro de ese plazo, el BCRP tiene hasta 30 días para opinar.
   3. Certificado de Organización (`pe/ley/26702/art/23@1996-12-10`): vigencia de 2 años, con uso del capital restringido conforme a `pe/ley/26702/art/24@1996-12-10`.
-- **Etapa 2 — Autorización de Funcionamiento (`pe/ley/26702/art/26@1996-12-10`, `pe/ley/26702/art/27@2022-03-20`):** Solicitud dentro de los 360 días calendario; evaluación integral y visita *in situ* en hasta **180 días calendario**.
+- **Etapa 2 — Autorización de Funcionamiento:** La solicitud se presenta dentro de los 360 días de otorgado el certificado de organización, y la SBS la evalúa en hasta **180 días** (Res. SBS Nº 00211-2021, arts. 21 y 22). Los organizadores comunican que cumplieron los requisitos y la SBS hace las comprobaciones (`pe/ley/26702/art/26@1996-12-10`); terminadas estas, expide la resolución y el certificado en un máximo de 30 días calendario (`pe/ley/26702/art/27@2022-03-20`). La empresa debe iniciar operaciones en un plazo que no puede pasar de un año (`pe/ley/26702/art/28@2022-03-20`).
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="empresa-de-creditos" titulo="Empresa de Créditos (ex-EDPYME)" managed="true" origen="llm" hash="sha256:e57e1850bf2a760a5a2ddf4b" -->
+<!-- iusgraph:section id="empresa-de-creditos" titulo="Empresa de Créditos (ex-EDPYME)" managed="true" origen="llm" hash="sha256:e48f9be0b99b0d8af705ab3d" -->
 ## Empresa de Créditos (ex-EDPYME)
 
 El **Decreto Legislativo Nº 1531** (vigente desde el 20/03/2022) transformó la EDPYME en **Empresa de Créditos**, definida en el numeral 6 del artículo 282 (`pe/ley/26702/art/282@2022-03-20`) como aquella especializada en otorgar financiamiento con su propio capital y fuentes que **no incluyan depósitos del público** (`pe/ley/26702/art/288@2022-03-20`).
 
 - **Capital mínimo y garantía:** Sociedad Anónima con capital mínimo en efectivo de **S/ 1,534,000** (Oct–Dic 2026, base S/ 678,000 actualizada por Circular SBS Nº G-234-2026) y depósito de garantía del 5% (**S/ 76,700**).
-- **Modalidad para Empresas No Captadoras (Res. SBS Nº 02133-2026):** Precalificación en **15 días**; evaluación integral de **Organización en máx. 90 días calendario** (incluyendo opinión BCRP); evaluación de **Funcionamiento en máx. 120 días calendario**, con estudio de factibilidad simplificado y alivio documental de grupo económico.
-- **Supervisión proporcional:** Enfoque simplificado proporcional al riesgo (`pe/ley/26702/art/357@2022-03-20`), modelos hasta 100% digitales, dispensa de autorización previa para oficinas y salida ordenada mediante revocatoria de licencia (`pe/ley/26702/art/28@2022-03-20`).
+- **Modalidad para Empresas No Captadoras (Res. SBS Nº 02133-2026):** Precalificación en **15 días**; evaluación integral de **Organización en máx. 90 días** (incluida la opinión del BCRP); evaluación de **Funcionamiento en máx. 120 días**. Se pide menos información sobre el grupo económico.
+- **Supervisión proporcional:** La SBS aplica un enfoque simplificado y proporcional a los riesgos a las empresas que no captan depósitos del público (`pe/ley/26702/art/357@2022-03-20`). Revoca su autorización (`pe/ley/26702/art/28@2022-03-20`) si su patrimonio efectivo baja de la mitad del mínimo exigido o si pierden más del 50% en doce meses (`pe/ley/26702/art/28-a@2022-03-20`).
 <!-- /iusgraph:section -->
 
 <!-- iusgraph:section id="licenciamiento-y-capital-minimo" titulo="Cuadro comparativo de constitución y capital mínimo (SBS)" managed="true" origen="llm" hash="sha256:b1e54804a6570654ba039020" -->
@@ -158,7 +245,7 @@ Comparativa vigente al trimestre octubre–diciembre 2026 (incluyendo el régime
 | **Seguro de depósitos** | FSD | No aplica | FSDC (solicitud en 30 d. desde registro) | FSD |
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:17347e9b5fb747ea4e9d40b3" -->
+<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:5d554e4ad790586c316a47e0" -->
 ## Marco normativo vigente
 
 ### Constitución Política del Perú de 1993 (`pe/const/1993`)
@@ -172,13 +259,14 @@ Comparativa vigente al trimestre octubre–diciembre 2026 (incluyendo el régime
 - [[normas/pe-ley-26702/full-art-18--1996-12-10|Art. 18 — Actualizacion de los limites]] · `pe/ley/26702/art/18@1996-12-10` · vigente desde 1996-12-10
 - [[normas/pe-ley-26702/full-art-19--2013-01-18|Art. 19 — Organizadores de empresas]] · `pe/ley/26702/art/19@2013-01-18` · vigente desde 2013-01-18
 - [[normas/pe-ley-26702/art-001|Art. 1 — Alcances de la Ley General del Sistema Financiero]] · `pe/ley/26702/art/1@1996-12-10` · vigente desde 1996-12-10
-- [[normas/pe-ley-26702/full-art-20--1996-12-10|Art. 20 — Impedimentos para ser organizador]] · `pe/ley/26702/art/20@2008-06-28` · vigente desde 1996-12-10
+- [[normas/pe-ley-26702/full-art-20--2008-06-28|Art. 20 — Impedimentos para ser organizador]] · `pe/ley/26702/art/20@2008-06-28` · vigente desde 2008-06-28
 - [[normas/pe-ley-26702/full-art-21--2022-03-20|Art. 21 — Solicitud de organizacion]] · `pe/ley/26702/art/21@2022-03-20` · vigente desde 2022-03-20
 - [[normas/pe-ley-26702/full-art-22--2008-06-28|Art. 22 — Requisitos para ser organizador]] · `pe/ley/26702/art/22@2008-06-28` · vigente desde 2008-06-28
 - [[normas/pe-ley-26702/full-art-23--1996-12-10|Art. 23 — Certificado de autorizacion de organizacion]] · `pe/ley/26702/art/23@1996-12-10` · vigente desde 1996-12-10
 - [[normas/pe-ley-26702/full-art-24--1996-12-10|Art. 24 — Utilizacion del capital]] · `pe/ley/26702/art/24@1996-12-10` · vigente desde 1996-12-10
 - [[normas/pe-ley-26702/full-art-26--1996-12-10|Art. 26 — Comprobaciones para la resolucion de funcionamiento]] · `pe/ley/26702/art/26@1996-12-10` · vigente desde 1996-12-10
-- [[normas/pe-ley-26702/full-art-27--2022-03-20|Art. 27 — Resolución de autorización de funcionamiento]] · `pe/ley/26702/art/27@2022-03-20` · vigente desde 2022-03-20
+- [[normas/pe-ley-26702/art-27-2022-03-20|Art. 27 — Resolución de autorización de funcionamiento]] · `pe/ley/26702/art/27@2022-03-20` · vigente desde 2022-03-20
+- [[normas/pe-ley-26702/full-art-28-a--2022-03-20|Art. 28-A — Causales de revocación del certificado de autorización de funcionamiento]] · `pe/ley/26702/art/28-a@2022-03-20` · vigente desde 2022-03-20
 - [[normas/pe-ley-26702/art-282-2022-03-20|Art. 282 — Definiciones]] · `pe/ley/26702/art/282@2022-03-20` · vigente desde 2022-03-20
 - [[normas/pe-ley-26702/full-art-284--2008-12-01|Art. 284 — Operaciones realizables por las empresas financieras]] · `pe/ley/26702/art/284@2008-12-01` · vigente desde 2008-12-01
 - [[normas/pe-ley-26702/full-art-288--2022-03-20|Art. 288 — Operaciones realizables por las empresas de créditos]] · `pe/ley/26702/art/288@2022-03-20` · vigente desde 2022-03-20
@@ -186,9 +274,11 @@ Comparativa vigente al trimestre octubre–diciembre 2026 (incluyendo el régime
 - [[normas/pe-ley-26702/art-345|Art. 345 — Objeto y autonomía de la Superintendencia de Banca y Seguros]] · `pe/ley/26702/art/345@1996-12-10` · vigente desde 1996-12-10
 - [[normas/pe-ley-26702/full-art-357--2022-03-20|Art. 357 — Inspecciones]] · `pe/ley/26702/art/357@2022-03-20` · vigente desde 2022-03-20
 - [[normas/pe-ley-26702/art-361|Art. 361 — Sanciones aplicables por la SBS y habilitación reglamentaria (modificado por Ley 28184)]] · `pe/ley/26702/art/361@2004-03-03` · vigente desde 2004-03-03
+- [[normas/pe-ley-26702/full-art-52--2008-06-28|Art. 52 — Requisitos para ser accionista]] · `pe/ley/26702/art/52@2008-06-28` · vigente desde 2008-06-28
+- [[normas/pe-ley-26702/full-art-81--2008-06-28|Art. 81 — Requisitos para ser director]] · `pe/ley/26702/art/81@2008-06-28` · vigente desde 2008-06-28
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:b58885539b708519e1ec536c" -->
+<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:adc23cf258aefb4a4f71f972" -->
 ## Evolución normativa
 
 | Fecha | Hito | ID |
@@ -198,11 +288,11 @@ Comparativa vigente al trimestre octubre–diciembre 2026 (incluyendo el régime
 | 1996-12-10 | Versión del art. 11 (SUSTITUIDO), vigente hasta 2008-06-27 | `pe/ley/26702/art/11@1996-12-10` |
 | 1996-12-10 | Versión del art. 12 (VIGENTE) | `pe/ley/26702/art/12@1996-12-10` |
 | 1996-12-10 | Versión del art. 13 (VIGENTE) | `pe/ley/26702/art/13@1996-12-10` |
-| 1996-12-10 | Versión del art. 16 (SUSTITUIDO), vigente hasta 2022-03-19 | `pe/ley/26702/art/16@1996-12-10` |
+| 1996-12-10 | Versión del art. 16 (SUSTITUIDO), vigente hasta 2007-01-27 | `pe/ley/26702/art/16@1996-12-10` |
 | 1996-12-10 | Versión del art. 18 (VIGENTE) | `pe/ley/26702/art/18@1996-12-10` |
 | 1996-12-10 | Versión del art. 19 (SUSTITUIDO), vigente hasta 2013-01-17 | `pe/ley/26702/art/19@1996-12-10` |
-| 1996-12-10 | Versión del art. 20 (VIGENTE) | `pe/ley/26702/art/20@2008-06-28` |
-| 1996-12-10 | Versión del art. 21 (SUSTITUIDO), vigente hasta 2022-03-19 | `pe/ley/26702/art/21@1996-12-10` |
+| 1996-12-10 | Versión del art. 20 (SUSTITUIDO), vigente hasta 2008-06-27 | `pe/ley/26702/art/20@1996-12-10` |
+| 1996-12-10 | Versión del art. 21 (SUSTITUIDO), vigente hasta 2008-06-27 | `pe/ley/26702/art/21@1996-12-10` |
 | 1996-12-10 | Versión del art. 22 (SUSTITUIDO), vigente hasta 2008-06-27 | `pe/ley/26702/art/22@1996-12-10` |
 | 1996-12-10 | Versión del art. 23 (VIGENTE) | `pe/ley/26702/art/23@1996-12-10` |
 | 1996-12-10 | Versión del art. 24 (VIGENTE) | `pe/ley/26702/art/24@1996-12-10` |
@@ -214,20 +304,31 @@ Comparativa vigente al trimestre octubre–diciembre 2026 (incluyendo el régime
 | 1996-12-10 | Versión del art. 288 (SUSTITUIDO), vigente hasta 2008-11-30 | `pe/ley/26702/art/288@1996-12-10` |
 | 1996-12-10 | Versión del art. 345 (VIGENTE) | `pe/ley/26702/art/345@1996-12-10` |
 | 1996-12-10 | Versión del art. 357 (SUSTITUIDO), vigente hasta 2022-03-19 | `pe/ley/26702/art/357@1996-12-10` |
+| 1996-12-10 | Versión del art. 52 (SUSTITUIDO), vigente hasta 2008-06-27 | `pe/ley/26702/art/52@1996-12-10` |
+| 1996-12-10 | Versión del art. 81 (SUSTITUIDO), vigente hasta 2008-06-27 | `pe/ley/26702/art/81@1996-12-10` |
 | 2004-03-02 | MODIFICA: La Ley Nº 28184 modificó el artículo 361 de la Ley Nº 26702 respecto al régimen de sanciones de la SBS. | `pe/ley/28184` |
 | 2004-03-03 | Versión del art. 361 (VIGENTE) | `pe/ley/26702/art/361@2004-03-03` |
 | 2005-04-06 | Versión del art. 87 (MODIFICADO), vigente hasta 2026-07-27 | `pe/const/1993/art/87@2005-04-06` |
+| 2007-01-28 | Versión del art. 16 (SUSTITUIDO), vigente hasta 2015-09-09 | `pe/ley/26702/art/16@2007-01-28` |
 | 2008-06-28 | Versión del art. 11 (VIGENTE) | `pe/ley/26702/art/11@2008-06-28` |
+| 2008-06-28 | Versión del art. 20 (VIGENTE) | `pe/ley/26702/art/20@2008-06-28` |
+| 2008-06-28 | Versión del art. 21 (SUSTITUIDO), vigente hasta 2013-01-17 | `pe/ley/26702/art/21@2008-06-28` |
 | 2008-06-28 | Versión del art. 22 (VIGENTE) | `pe/ley/26702/art/22@2008-06-28` |
+| 2008-06-28 | Versión del art. 52 (VIGENTE) | `pe/ley/26702/art/52@2008-06-28` |
+| 2008-06-28 | Versión del art. 81 (VIGENTE) | `pe/ley/26702/art/81@2008-06-28` |
 | 2008-12-01 | Versión del art. 27 (SUSTITUIDO), vigente hasta 2022-03-19 | `pe/ley/26702/art/27@2008-12-01` |
 | 2008-12-01 | Versión del art. 284 (VIGENTE) | `pe/ley/26702/art/284@2008-12-01` |
 | 2008-12-01 | Versión del art. 288 (SUSTITUIDO), vigente hasta 2022-03-19 | `pe/ley/26702/art/288@2008-12-01` |
 | 2013-01-18 | Versión del art. 19 (VIGENTE) | `pe/ley/26702/art/19@2013-01-18` |
+| 2013-01-18 | Versión del art. 21 (SUSTITUIDO), vigente hasta 2022-03-19 | `pe/ley/26702/art/21@2013-01-18` |
+| 2015-09-10 | Versión del art. 16 (SUSTITUIDO), vigente hasta 2017-07-13 | `pe/ley/26702/art/16@2015-09-10` |
+| 2017-07-14 | Versión del art. 16 (SUSTITUIDO), vigente hasta 2022-03-19 | `pe/ley/26702/art/16@2017-07-14` |
 | 2020-01-24 | Versión del art. 282 (SUSTITUIDO), vigente hasta 2022-03-19 | `pe/ley/26702/art/282@2020-01-24` |
 | 2022-03-20 | Versión del art. 16 (VIGENTE) | `pe/ley/26702/art/16@2022-03-20` |
 | 2022-03-20 | Versión del art. 21 (VIGENTE) | `pe/ley/26702/art/21@2022-03-20` |
 | 2022-03-20 | Versión del art. 27 (VIGENTE) | `pe/ley/26702/art/27@2022-03-20` |
 | 2022-03-20 | Versión del art. 28 (VIGENTE) | `pe/ley/26702/art/28@2022-03-20` |
+| 2022-03-20 | Versión del art. 28-A (VIGENTE) | `pe/ley/26702/art/28-a@2022-03-20` |
 | 2022-03-20 | Versión del art. 282 (VIGENTE) | `pe/ley/26702/art/282@2022-03-20` |
 | 2022-03-20 | Versión del art. 288 (VIGENTE) | `pe/ley/26702/art/288@2022-03-20` |
 | 2022-03-20 | Versión del art. 357 (VIGENTE) | `pe/ley/26702/art/357@2022-03-20` |

@@ -16,6 +16,7 @@ import hashlib
 import json
 import re
 import sqlite3
+from collections.abc import Callable
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -314,6 +315,56 @@ def verificar_cita_literal(cita: str, texto_oficial: str) -> bool:
     return bool(cita_n) and cita_n in normalizar_texto(normativo)
 
 
+# Una frase más corta («el pagaré») aparece en cualquier artículo y no respalda nada
+FRASE_MINIMA = 25
+
+
+def normalizar_citas(citas: Any) -> list[dict[str, str]]:
+    """`[{articulo_id, frase}]` sin repetir; si un artículo trae varias frases, todas se conservan."""
+    out: dict[tuple[str, str], dict[str, str]] = {}
+    for c in citas or []:
+        if isinstance(c, dict) and c.get("articulo_id") and str(c.get("frase") or "").strip():
+            c = {"articulo_id": str(c["articulo_id"]).strip(), "frase": " ".join(str(c["frase"]).split())}
+            out.setdefault((c["articulo_id"], c["frase"]), c)
+    return list(out.values())
+
+
+def articulos_afirmados(body: str) -> list[str]:
+    """Artículos que cita el texto redactado (no las tablas, que salen de la base, ni lo que escribe una persona)."""
+    ids: list[str] = []
+    for sec in parsear_secciones(body).values():
+        if sec["attrs"].get("origen") == "llm" and sec["attrs"].get("managed") != "false":
+            ids += [i for i in ID_CANONICO_RE.findall(sec["body"]) if "/art/" in i]
+    return list(dict.fromkeys(ids))
+
+
+def revisar_citas(body: str, citas: Any, texto_de: Callable[[str], str | None], *, completo: bool = False) -> list[str]:
+    """Cada artículo citado en lo redactado necesita una frase suya, literal. Devuelve lo que falla.
+
+    `texto_de` da el texto oficial de un artículo, o None si no está; el núcleo de `vault/` no los trae todos,
+    por eso solo el corpus `completo` puede decir que un artículo citado no existe.
+    """
+    frases: dict[str, list[str]] = {}
+    for c in normalizar_citas(citas):
+        frases.setdefault(c["articulo_id"], []).append(c["frase"])
+    for i, frase in extraer_citas_literales(body):
+        frases.setdefault(i, []).append(frase)
+    errores = []
+    for i in articulos_afirmados(body):
+        if completo and texto_de(i) is None:
+            errores.append(f"cita un artículo inexistente '{i}'.")
+        elif i not in frases:
+            errores.append(f"cita {i} sin una frase literal de ese artículo que respalde lo que dice (`citas`: [{{articulo_id, frase}}]).")
+    for i, lista in frases.items():
+        texto = texto_de(i)
+        for frase in lista:
+            if len(frase) < FRASE_MINIMA:
+                errores.append(f"la frase de {i} es demasiado corta para respaldar algo: «{frase}».")
+            elif texto is not None and not verificar_cita_literal(frase, texto):
+                errores.append(f"la frase atribuida a {i} no aparece en su texto oficial: «{frase[:80]}».")
+    return errores
+
+
 # --------------------------------------------------------------------------------------------------------------
 # Esqueleto determinista desde la base compilada
 # --------------------------------------------------------------------------------------------------------------
@@ -391,7 +442,8 @@ def construir_esqueleto(
         ph = ",".join("?" * len(linajes))
         try:
             for a in _rows(cur, f"SELECT payload_json FROM articulos WHERE linaje_id IN ({ph})", tuple(linajes)):
-                hito = f"Versión del art. {a.get('numero_articulo')} ({a.get('estado')})"
+                futura = str(a.get("vigente_desde") or "") > fecha_corte
+                hito = f"Versión del art. {a.get('numero_articulo')} ({'entra en vigor en esta fecha' if futura else a.get('estado')})"
                 if a.get("vigente_hasta"):
                     hito += f", vigente hasta {a['vigente_hasta']}"
                 eventos.append((str(a.get("vigente_desde")), hito, a["id"]))
@@ -456,6 +508,26 @@ def construir_esqueleto(
     }
 
 
+_TABLA = r'(<!-- iusgraph:section id="{sid}"[^\n]*-->\n)(.*?)(<!-- /iusgraph:section -->)'
+TABLAS = {"marco-normativo": "Marco normativo vigente", "evolucion": "Evolución normativa"}
+
+
+def rehacer_tablas(raw: str, db_path: Path, fecha_corte: str | None = None) -> str:
+    """Rehace el marco normativo y la evolución de una página con las fechas de la base; no toca lo redactado."""
+    marco = re.search(_TABLA.format(sid="marco-normativo"), raw, re.S)
+    ids = re.findall(r"^- .*?`([^`]+/art/[^`]+@[^`]+)`", marco.group(2), re.M) if marco else []
+    if not ids:
+        return raw
+    ids = list(dict.fromkeys(ids + articulos_afirmados(raw)))
+    hecho = construir_esqueleto(db_path, articulos_ids=ids, max_articulos=len(ids), fecha_corte=fecha_corte)
+    if set(hecho["articulos"]) != set(ids):
+        raise ValueError(f"La base no tiene: {', '.join(sorted(set(ids) - set(hecho['articulos'])))}")
+    for sid, titulo in TABLAS.items():
+        nueva = render_seccion(sid, f"## {titulo}\n\n{hecho['secciones'][sid]}", "true", "parser")
+        raw = re.sub(_TABLA.format(sid=sid), lambda _: nueva, raw, flags=re.S)
+    return raw
+
+
 # --------------------------------------------------------------------------------------------------------------
 # Writer con preservación
 # --------------------------------------------------------------------------------------------------------------
@@ -480,6 +552,7 @@ def componer_pagina(
     revision_id: str | None = None,
     hashes_dependencias: dict[str, str] | None = None,
     colaboradores: Any = None,
+    citas: Any = None,
 ) -> dict[str, Any]:
     """Devuelve {'contenido', 'conflictos', 'capturas_observaciones', 'dependencias', 'wikis_relacionadas'} sin escribir nada."""
     sintesis = sintesis or {}
@@ -610,6 +683,12 @@ def componer_pagina(
     meta["dependencias"] = deps
     hashes_dependencias = hashes_dependencias or {}
     meta["dependencias_hash"] = [{"target_id": d, "hash": hashes_dependencias[d]} for d in deps if d in hashes_dependencias]
+    # Las frases nuevas de un artículo reemplazan a las anteriores; las de artículos que ya no se citan se van
+    nuevas = normalizar_citas(citas)
+    con_nueva = {c["articulo_id"] for c in nuevas}
+    afirmados = articulos_afirmados(cuerpo_final)
+    respaldo = [c for c in normalizar_citas(meta_prev.get("citas")) if c["articulo_id"] not in con_nueva] + nuevas
+    meta["citas"] = sorted((c for c in respaldo if c["articulo_id"] in afirmados), key=lambda c: afirmados.index(c["articulo_id"]))
     fm = yaml.safe_dump(meta, sort_keys=False, allow_unicode=True).strip()
     return {
         "contenido": f"---\n{fm}\n---\n\n{cuerpo_final}",

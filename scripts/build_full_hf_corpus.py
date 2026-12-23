@@ -715,7 +715,7 @@ async def main() -> None:
     print(f"Auditoría de vigencia: {len(auditoria)} artículos curados difieren del texto vigente consolidado (ver corpus_full/auditoria_vigencia.json).")
 
     print(f"\nTotal artículos nuevos agregados: {total_added}", flush=True)
-    errors = validate_vault(CORPUS_DIR)
+    errors = validate_vault(CORPUS_DIR, completo=True)
     if errors:
         print(f"[ERROR] {len(errors)} errores de validación:", file=sys.stderr)
         for e in errors[:20]:

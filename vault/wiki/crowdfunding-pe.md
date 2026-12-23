@@ -53,6 +53,7 @@ dependencias:
 - pe/du/013-2020/art/28@2020-01-24
 - pe/du/013-2020/art/30@2020-01-24
 - pe/ley/29038
+- pe/ley/30050
 - pe/res-smv/045-2021-smv-02
 dependencias_hash:
 - target_id: pe/res-smv/045-2021-smv-02/art/3@2021-05-21
@@ -93,6 +94,80 @@ dependencias_hash:
   hash: sha256:d384f82fcd99d447abc8a97eb706f6c4240a7ec62e21cb5cc94279205b5b75f4
 - target_id: pe/du/013-2020/art/30@2020-01-24
   hash: sha256:0a85825f0dd9d6951f63b544d263dbb47a453eaad6db3d629d6ee712d70b08f3
+citas:
+- articulo_id: pe/res-smv/045-2021-smv-02/art/3@2021-05-21
+  frase: La actividad de FPF es aquella en la que, a través de una plataforma administrada
+    por una Sociedad Administradora, se pone en contacto a Receptores que solicitan
+    financiamiento
+- articulo_id: pe/res-smv/045-2021-smv-02/art/4@2021-05-21
+  frase: '4.2 No están bajo el alcance del presente Reglamento, sin perjuicio de la
+    normativa que les resulte aplicable, las personas jurídicas que a través de una
+    Plataforma pongan en contacto a:'
+- articulo_id: pe/res-smv/045-2021-smv-02/art/4@2021-05-21
+  frase: 'FPF de valores: Actividad de FPF mediante la cual los Receptores, personas
+    jurídicas, obtienen recursos por parte de los Inversionistas'
+- articulo_id: pe/res-smv/045-2021-smv-02/art/16@2021-05-21
+  frase: En el caso de que la persona jurídica solicite realizar la modalidad de FPF
+    de préstamos a que se refiere el numeral 4.1 del artículo 4 del presente Reglamento,
+    la SMV solicitará opinión previa a la SBS
+- articulo_id: pe/res-smv/045-2021-smv-02/art/16@2021-05-21
+  frase: El Superintendente del Mercado de Valores se pronunciará sobre la solicitud
+    de autorización de funcionamiento en un plazo de treinta (30) días
+- articulo_id: pe/du/013-2020/art/20@2020-01-24
+  frase: La administración de las plataformas solo puede llevarse a cabo por sociedades
+    anónimas constituidas en el Perú, debidamente autorizadas por la SMV
+- articulo_id: pe/du/013-2020/art/23@2020-01-24
+  frase: La Sociedad Administradora cuenta con un capital mínimo, íntegramente suscrito
+    y pagado en efectivo al momento de iniciar sus operaciones.
+- articulo_id: pe/res-smv/045-2021-smv-02/art/22@2021-05-21
+  frase: Desde el inicio de sus operaciones, la Sociedad Administradora debe contar
+    en todo momento con un capital social mínimo por un monto igual o superior al
+    importe actualizado de Trescientos Mil Soles (S/ 300,000.00)
+- articulo_id: pe/res-smv/045-2021-smv-02/art/7@2021-05-21
+  frase: La solicitud de autorización de organización debe ser presentada por los
+    organizadores, de manera directa o a través de su(s) representante(s)
+- articulo_id: pe/res-smv/045-2021-smv-02/art/9@2021-05-21
+  frase: El órgano competente de la SMV se pronunciará sobre la solicitud de autorización
+    de organización en un plazo de treinta (30) días
+- articulo_id: pe/res-smv/045-2021-smv-02/art/11@2021-05-21
+  frase: La autorización de organización caduca en el plazo de un (1) año, contado
+    desde la fecha de su notificación a los organizadores.
+- articulo_id: pe/res-smv/045-2021-smv-02/art/14@2021-05-21
+  frase: Dentro del plazo de vigencia de la autorización de organización, los organizadores,
+    de manera directa o a través de su(s) representante(s), deben solicitar al Superintendente
+    del Mercado de Valores la autorización de funcionamiento.
+- articulo_id: pe/res-smv/045-2021-smv-02/art/30@2021-05-21
+  frase: Las Sociedades Administradoras están obligadas a segregar las cuentas donde
+    se gestionen recursos propios de la Sociedad Administradora, de aquellas cuentas
+    en las que se canalicen los fondos de los Receptores e Inversionistas.
+- articulo_id: pe/res-smv/045-2021-smv-02/art/31@2025-11-15
+  frase: El Inversionista no institucional no deberá invertir más del veinte por ciento
+    (20%) del monto total de un Proyecto; así como no podrá invertir en los últimos
+    doce (12) meses, más del veinte por ciento (20%)
+- articulo_id: pe/res-smv/045-2021-smv-02/art/25@2025-11-15
+  frase: Brindar un entorno de difusión para la transferencia de derechos de crédito
+    originados por préstamos o valores previamente colocados, asociados con Proyectos
+    financiados previamente en la Plataforma
+- articulo_id: pe/res-smv/045-2021-smv-02/art/35@2025-11-15
+  frase: De manera excepcional, la Sociedad Administradora podrá participar como Inversionista
+    en Proyectos bajo la modalidad de préstamos o valores representativos de deuda
+    que se ofrezcan a través de la Plataforma bajo su administración
+- articulo_id: pe/res-smv/045-2021-smv-02/art/35@2025-11-15
+  frase: Conceder créditos o préstamos a los Receptores y/o Inversionistas.
+- articulo_id: pe/res-smv/045-2021-smv-02/art/35@2025-11-15
+  frase: siempre que su participación no supere el diez por ciento (10%) del monto
+    objetivo de financiamiento de un Proyecto
+- articulo_id: pe/res-smv/045-2021-smv-02/art/1@2025-11-15
+  frase: 'De manera excepcional, los proyectos empresariales pueden desarrollarse
+    fuera del territorio de la República del Perú, siempre que los receptores cumplan
+    con las siguientes condiciones al momento de solicitar el financiamiento:'
+- articulo_id: pe/ley/29038/art/3@2025-04-16
+  frase: 28. Las Sociedades Administradoras, conforme al Decreto de Urgencia que regula
+    el Financiamiento Participativo Financiero.
+- articulo_id: pe/ley/30050/art/2@2020-01-24
+  frase: que se realice en territorio nacional, empleando medios masivos de comunicación,
+    como diarios, revistas, radio, televisión, correo, reuniones, redes sociales,
+    servidores de Internet
 ---
 
 # Crowdfunding y financiamiento participativo (Perú)
@@ -105,10 +180,10 @@ En el Perú, el **crowdfunding** y el **crowdlending** financiero —denominados
 La SAPFPF actúa estrictamente como *marketplace* digital con segregación obligatoria de cuentas, conectando a receptores de financiamiento con una pluralidad de inversionistas, sin asumir riesgo crediticio propio —a diferencia de las [[wiki/entidades-financieras-pe|Entidades del sistema financiero (Perú)]]— ni gestionar discrecionalmente un patrimonio colectivo —a diferencia de los [[wiki/fondos-de-inversion-pe|Fondos de inversión y sociedades administradoras (Perú)]].
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="modalidades-y-exclusiones" titulo="Modalidades y exclusiones" managed="true" origen="llm" hash="sha256:548c96d30099bb169f4a1e9a" -->
+<!-- iusgraph:section id="modalidades-y-exclusiones" titulo="Modalidades y exclusiones" managed="true" origen="llm" hash="sha256:c17c56399fdd2de6c3696fe5" -->
 ## Modalidades y exclusiones
 
-Conforme a los artículos 3 y 4 del Reglamento (`pe/res-smv/045-2021-smv-02/art/3@2021-05-21`, `pe/res-smv/045-2021-smv-02/art/4@2021-05-21`), el régimen peruano reconoce dos modalidades reguladas y delimita expresamente las actividades fuera de su ámbito:
+El artículo 3 del Reglamento define la actividad: una plataforma pone en contacto a quienes solicitan financiamiento para un proyecto con inversionistas que buscan un retorno financiero (`pe/res-smv/045-2021-smv-02/art/3@2021-05-21`). El artículo 4 reconoce dos modalidades y señala qué queda fuera (`pe/res-smv/045-2021-smv-02/art/4@2021-05-21`):
 
 - **FPF de Valores:** Receptores personas jurídicas captan recursos emitiendo valores representativos de capital o de deuda.
 - **FPF de Préstamos (*crowdlending*):** Receptores (personas naturales o jurídicas) obtienen préstamos directos de una pluralidad de inversionistas. En la autorización de funcionamiento, **la SMV solicita opinión previa a la SBS** (`pe/res-smv/045-2021-smv-02/art/16@2021-05-21`, num. 16.2).
@@ -129,14 +204,14 @@ Conforme a los artículos 3 y 4 del Reglamento (`pe/res-smv/045-2021-smv-02/art/
    - Plazo: **30 días hábiles** (suspendido por observaciones y por la opinión previa de la SBS en préstamos; silencio negativo).
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="segregacion-limites-y-prohibiciones" titulo="Segregación de fondos, límites operativos y prohibiciones" managed="true" origen="llm" hash="sha256:81b341fbf86153f22eb3e1a0" -->
+<!-- iusgraph:section id="segregacion-limites-y-prohibiciones" titulo="Segregación de fondos, límites operativos y prohibiciones" managed="true" origen="llm" hash="sha256:6092dc1fbb5e045ebecdf0f9" -->
 ## Segregación de fondos, límites operativos y prohibiciones
 
 La reforma introducida por la Resolución SMV Nº 019-2025-SMV/01 (vigente desde el 15 de noviembre de 2025) actualizó los límites y servicios operativos de las SAPFPF:
 
 - **Cuentas segregadas (`pe/res-smv/045-2021-smv-02/art/30@2021-05-21`):** Prohibido mezclar fondos de clientes con cuentas propias. Deben canalizarse vía cuentas bancarias *escrow* intangibles, fideicomiso con fiduciario SBS fuera del grupo económico, o cuentas de dinero electrónico (Ley Nº 29985).
 - **Límites vigentes (`pe/res-smv/045-2021-smv-02/art/31@2025-11-15`):** Proyectos personales hasta **50 UIT** (plazo máximo 3 años); proyectos empresariales hasta **500 UIT**, ampliables hasta **1,000 UIT** si la metodología de clasificación incorpora variables específicas (garantías, valoración del proyecto). Tope por receptor en 12 meses: persona natural 100 UIT y persona jurídica 750 UIT, ampliables hasta **1,500 UIT** en proyectos empresariales calificados. Inversionista no institucional: máximo **20%** del proyecto y **20%** de sus ingresos anuales o patrimonio (el mayor) en los últimos 12 meses; inversionistas institucionales sin tope manteniendo pluralidad.
-- **Servicios adicionales y prohibiciones (`pe/res-smv/045-2021-smv-02/art/25@2025-11-15`, `pe/res-smv/045-2021-smv-02/art/35@2025-11-15`):** Puede prestar cobranza (transferencia en 1 día hábil) y habilitar un **entorno de difusión** para transferir derechos de crédito o valores ya financiados (art. 25.5, sin constituir mecanismo centralizado o calce multilateral). Está prohibido conceder créditos con fondos propios, garantizar retornos o dar recomendaciones de inversión (con excepción de la co-inversión subordinada de hasta 10% en deuda/préstamos prevista en el art. 35.6). Los proyectos en el exterior se admiten excepcionalmente bajo las condiciones de `pe/res-smv/045-2021-smv-02/art/1@2025-11-15`. La SAPFPF es sujeto obligado PLAFT conforme a `pe/ley/29038/art/3@2025-04-16` (num. 3.1.28).
+- **Servicios adicionales y prohibiciones (`pe/res-smv/045-2021-smv-02/art/25@2025-11-15`, `pe/res-smv/045-2021-smv-02/art/35@2025-11-15`):** Puede prestar cobranza (transferencia en 1 día hábil) y habilitar un **entorno de difusión** para transferir derechos de crédito o valores ya financiados (art. 25.5, sin constituir mecanismo centralizado o calce multilateral). Tiene prohibido conceder créditos a receptores o inversionistas, garantizar retornos, dar recomendaciones de inversión y participar en los proyectos de su plataforma. Por excepción, puede invertir en préstamos o deuda hasta el 10% del monto objetivo de un proyecto, si su cobro queda subordinado al de los demás inversionistas (art. 35.6). Los proyectos deben desarrollarse en el Perú; solo los empresariales pueden hacerlo fuera, de manera excepcional y si el receptor cumple las condiciones de `pe/res-smv/045-2021-smv-02/art/1@2025-11-15`. La SAPFPF es sujeto obligado PLAFT conforme a `pe/ley/29038/art/3@2025-04-16` (num. 3.1.28).
 <!-- /iusgraph:section -->
 
 <!-- iusgraph:section id="comparativa-otros-vehiculos" titulo="Comparativa con otros vehículos de financiamiento e inversión" managed="true" origen="llm" hash="sha256:2cfd797a9199877a4ac40a9b" -->
@@ -156,7 +231,7 @@ Al estructurar un modelo de financiamiento alternativo en el Perú, la SAPFPF se
 Véase el desarrollo detallado de los vehículos supervisados por la SBS en [[wiki/entidades-financieras-pe|Entidades del sistema financiero (Perú)]] y del régimen de oferta pública/privada y patrimonios autónomos en [[wiki/fondos-de-inversion-pe|Fondos de inversión y sociedades administradoras (Perú)]].
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:7f6ddadee75559d002344536" -->
+<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:7f440d5818b3dadd915d20f7" -->
 ## Marco normativo vigente
 
 ### Decreto de Urgencia que promueve el financiamiento de la MIPYME, emprendimientos y Startups (`pe/du/013-2020`)
@@ -167,6 +242,9 @@ Véase el desarrollo detallado de los vehículos supervisados por la SBS en [[wi
 
 ### Ley que incorpora la Unidad de Inteligencia Financiera del Perú (UIF-PERÚ) a la Superintendencia de Banca, Seguros y Administradoras Privadas de Fondos de Pensiones (Ley Nº 29038) (`pe/ley/29038`)
 - [[normas/pe-ley-29038/full-art-3--2025-04-16|Art. 3 — De los sujetos obligados a informar]] · `pe/ley/29038/art/3@2025-04-16` · vigente desde 2025-04-16
+
+### Ley de Promoción del Mercado de Valores (Ley Nº 30050) (`pe/ley/30050`)
+- [[normas/pe-ley-30050/full-art-2--2020-01-24|Art. 2 — Publicidad de activos y servicios financieros no supervisados]] · `pe/ley/30050/art/2@2020-01-24` · vigente desde 2020-01-24
 
 ### Reglamento de la Actividad de Financiamiento Participativo Financiero y sus Sociedades Administradoras (Resolución de Superintendente Nº 045-2021-SMV-02) (`pe/res-smv/045-2021-smv-02`)
 - [[normas/pe-res-smv-045-2021-smv-02/full-art-11--2021-05-21|Art. 11 — Vigencia de la autorización de organización]] · `pe/res-smv/045-2021-smv-02/art/11@2021-05-21` · vigente desde 2021-05-21
@@ -184,14 +262,17 @@ Véase el desarrollo detallado de los vehículos supervisados por la SBS en [[wi
 - [[normas/pe-res-smv-045-2021-smv-02/full-art-9--2021-05-21|Art. 9 — Duración del trámite]] · `pe/res-smv/045-2021-smv-02/art/9@2021-05-21` · vigente desde 2021-05-21
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:a1b78439d95030e79c4ae012" -->
+<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:3c1b51910aa93e08dba4a9d7" -->
 ## Evolución normativa
 
 | Fecha | Hito | ID |
 |---|---|---|
 | 2007-06-13 | Versión del art. 3 (SUSTITUIDO), vigente hasta 2012-12-01 | `pe/ley/29038/art/3@2007-06-13` |
 | 2012-12-02 | Versión del art. 3 (SUSTITUIDO), vigente hasta 2016-11-26 | `pe/ley/29038/art/3@2012-12-02` |
-| 2016-11-27 | Versión del art. 3 (SUSTITUIDO), vigente hasta 2020-01-23 | `pe/ley/29038/art/3@2016-11-27` |
+| 2013-06-27 | Versión del art. 2 (SUSTITUIDO), vigente hasta 2020-01-23 | `pe/ley/30050/art/2@2013-06-27` |
+| 2016-11-27 | Versión del art. 3 (SUSTITUIDO), vigente hasta 2018-08-02 | `pe/ley/29038/art/3@2016-11-27` |
+| 2018-08-03 | Versión del art. 3 (SUSTITUIDO), vigente hasta 2020-01-23 | `pe/ley/29038/art/3@2018-08-03` |
+| 2020-01-24 | Versión del art. 2 (VIGENTE) | `pe/ley/30050/art/2@2020-01-24` |
 | 2020-01-24 | Versión del art. 20 (VIGENTE) | `pe/du/013-2020/art/20@2020-01-24` |
 | 2020-01-24 | Versión del art. 23 (VIGENTE) | `pe/du/013-2020/art/23@2020-01-24` |
 | 2020-01-24 | Versión del art. 28 (VIGENTE) | `pe/du/013-2020/art/28@2020-01-24` |

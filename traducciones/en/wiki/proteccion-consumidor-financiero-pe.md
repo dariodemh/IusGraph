@@ -1,4 +1,4 @@
-<!-- origen: 9d00a48386c27001 -->
+<!-- origen: 59db39c69435d29e -->
 # Financial consumer protection (Peru)
 
 ## Summary
@@ -9,20 +9,20 @@ Its pillars cover the heightened duty of transparency on rates and fees, prior a
 
 ## Transparency of information, interest rates and fees
 
-- **Heightened duty to inform:** Financial institutions must disclose interest rates (TEA/TCEA/TREA), fees and expenses in a clear, timely and comparable way (`pe/ley/28587/art/2@2012-06-25`, `pe/ley/29571/art/2@2010-10-02`), and must give the reasons when credit is refused, in accordance with `pe/ley/28587/art/2-a@2025-04-11`.
-- **Unilateral changes:** Contractual changes to rates, fees or expenses require an express agreement and prior notice to the customer, giving the customer the right to terminate the contract without penalty (`pe/ley/28587/art/5@2012-06-25`).
-- **Rate limits and ban on capitalisation:** Under `pe/ley/28587/art/6@2021-03-19` and `pe/res-sbs/3274-2017/art/11@2021-12-16`, the maximum interest rate caps set by the Central Reserve Bank of Peru (BCRP) apply to consumer loans and loans to micro and small businesses, the capitalisation of interest is prohibited, and only fees or expenses that correspond to services actually provided and disclosed in advance may be charged.
+- **Duty to inform:** Before a contract is signed, institutions must give users the information they ask for about the product's benefits, risks and conditions (`pe/ley/28587/art/2@2012-06-25`). That information must be truthful, sufficient, easy to understand, appropriate, timely and accessible (`pe/ley/29571/art/2@2010-10-02`). Rates, fees and expenses must be clearly specified in the contract (`pe/ley/28587/art/6@2021-03-19`). If they refuse a loan, they must explain the reasons when the applicant asks, unless the refusal is due to the applicant's profile under the SBS's prudential rules (`pe/ley/28587/art/2-a@2025-04-11`).
+- **Unilateral changes:** Changes decided by the company bind users only 45 calendar days after they are announced, and must be properly communicated (`pe/ley/28587/art/5@2012-06-25`). Changes to rates, fees and expenses on loans and deposits also take 45 days to apply, unless they favour the user (`pe/ley/28587/art/6@2021-03-19`). A term allowing the company to change an ongoing contract to the customer's detriment is unfair, unless it responds to reasons stated in the contract and gives the customer the right to leave without penalty (`pe/res-sbs/3274-2017/art/53@2021-12-16`, para. 53.2, item 5).
+- **Rate limits and ban on capitalisation:** Companies set their interest rates freely within the limit established by the Central Reserve Bank of Peru (BCRP) (`pe/ley/28587/art/6@2021-03-19`, `pe/res-sbs/3274-2017/art/11@2021-12-16`). In the event of default or late payment, capitalising interest is prohibited, and the default rate is applied as a nominal annual rate that cannot be compounded. Fees and expenses must correspond to a service actually provided, with a real and demonstrable cost.
 
 ## Prior control by the SBS and ban on unfair terms
 
-- **Ex ante control (SBS):** Article 4 of Law Nº 28587 (`pe/ley/28587/art/4@2005-07-22`) and article 50 of SBS Res. Nº 3274-2017 (`pe/res-sbs/3274-2017/art/50@2021-12-16`) require prior administrative approval of standard terms in mass-market deposit and lending transactions.
-- **Unfair terms and ex post control (INDECOPI):** The CPDC (`pe/ley/29571/art/49@2010-10-02`, `pe/ley/29571/art/50@2010-10-02`), together with `pe/ley/28587/art/11@2021-03-19` and `pe/res-sbs/3274-2017/art/53@2021-12-16`, penalise with absolute ineffectiveness any terms that create an unjustified imbalance or restrict consumer rights.
+- **Ex ante control (SBS):** Article 4 of Law Nº 28587 (`pe/ley/28587/art/4@2005-07-22`) instructs the SBS to identify the terms that need prior administrative approval. Article 50 of SBS Res. Nº 3274-2017 (`pe/res-sbs/3274-2017/art/50@2021-12-16`) requires it for the standard terms of contracts for mortgage and consumer loans; savings, time, severance (CTS) and current account deposits; and electronic money. The SBS may extend that list.
+- **Unfair terms and ex post control (INDECOPI):** In adhesion contracts and in standard terms not approved by the administration, non-negotiated terms that, contrary to good faith, put consumers at a disadvantage or cancel their rights are unenforceable (`pe/ley/29571/art/49@2010-10-02`). Article 50 of the CPDC lists those that are absolutely ineffective (`pe/ley/29571/art/50@2010-10-02`). In the financial system, the SBS identifies and penalises unfair terms on rates, fees and expenses (`pe/ley/28587/art/11@2021-03-19`), which may not be included in contract forms (`pe/res-sbs/3274-2017/art/53@2021-12-16`).
 - **Tension over powers:** The coexistence of prior approval by the SBS and later oversight by INDECOPI creates the tension documented in `antinomia/clausulas-abusivas-sbs-ley-28587-vs-indecopi-ley-29571`.
 
 ## Credit bureau, no-debt certificate and securities instruments
 
-- **Correcting credit records and unrecognised charges:** The 2025 reforms to Law Nº 28587 (`pe/ley/28587/art/13@2025-05-11`, `pe/ley/28587/art/14@2025-05-11`) set strict deadlines for correcting the user's credit information at the credit bureau after debts are paid off or when there are complaints about unrecognised charges.
-- **No-debt certificate and release of security:** Article 41-A of SBS Res. Nº 3274-2017 (`pe/res-sbs/3274-2017/art/41-a@2021-12-16`) governs the handing over of the no-debt certificate and the release of security linked to the loan.
+- **Correcting credit records and unrecognised charges:** When a debtor in arrears pays and is up to date, the institution must give them a certificate within seven business days of their request and report the payment to the SBS within the same period (`pe/ley/28587/art/13@2025-05-11`). If an investigation confirms that a charge was not the customer's, the institution must inform the customer and the SBS within seven business days of its conclusion, so that the credit bureau record is corrected (`pe/ley/28587/art/14@2025-05-11`).
+- **No-debt certificate and release of security:** When the customer pays off all their obligations, the institution must hand over or make available, free of charge and within seven business days, the document proving it (`pe/res-sbs/3274-2017/art/41-a@2021-12-16`, with an amendment in force from 28/06/2027). If there was a vehicle or mortgage security interest, it must include the unilateral declaration releasing it.
 - **Interaction with securities instruments:** For the specific treatment of incomplete promissory notes, SBS Circular Nº G-0090-2001 and unilateral extension, see [[wiki/pagare-pe|Promissory note (Peru)]].
 
 ## Laws in force
@@ -87,7 +87,7 @@ Its pillars cover the heightened duty of transparency on rates and fees, prior a
 | 2025-04-11 | Version of art. 2-A (IN FORCE) | `pe/ley/28587/art/2-a@2025-04-11` |
 | 2025-05-11 | Version of art. 13 (IN FORCE) | `pe/ley/28587/art/13@2025-05-11` |
 | 2025-05-11 | Version of art. 14 (IN FORCE) | `pe/ley/28587/art/14@2025-05-11` |
-| 2027-06-28 | Version of art. 41-A (IN FORCE) | `pe/res-sbs/3274-2017/art/41-a@2027-06-28` |
+| 2027-06-28 | Version of art. 41-A (takes effect on this date) | `pe/res-sbs/3274-2017/art/41-a@2027-06-28` |
 
 ## Case law
 
