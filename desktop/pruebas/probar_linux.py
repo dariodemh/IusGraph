@@ -74,7 +74,9 @@ try:
         foto(boton)
     lee = lambda x: wd("POST", s + "/execute/sync", {"script": f"return document.getElementById('{x}').textContent", "args": []})  # noqa: E731
     if wd("POST", s + "/execute/sync", {"script": "return !!document.getElementById('btn-spij-activar')", "args": []}):  # desde la 1.5.1
-        clic("#btn-spij-activar")
+        # La segunda app de esta máquina ya lo encuentra instalado y lo enciende sola al abrir
+        if lee("spij-estado") == "Sin activar":
+            clic("#btn-spij-activar")
         esperar("el SPIJ se instala y se enciende", lambda: lee("spij-estado") == "Encendido", 180)
         foto("spij")
         clic("[data-view=participa]")
