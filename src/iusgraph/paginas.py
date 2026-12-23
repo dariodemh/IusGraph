@@ -105,8 +105,9 @@ def _pagina(clave: str, en: bool, titulo: str, descripcion: str, cuerpo: str, si
     ruta = RUTAS[clave][en]
     raiz = "../" * ruta.count("/")
     ir = lambda k, idioma=en: raiz + RUTAS[k][idioma] or "./"  # noqa: E731
+    actual = ' aria-current="page"'
     menu = "".join(
-        f'<a href="{ir(k)}"{" aria-current=\"page\"" if k == clave or (k == "participa" and clave == "agentes") else ""}>[[{t}]]</a>'
+        f'<a href="{ir(k)}"{actual if k == clave or (k == "participa" and clave == "agentes") else ""}>[[{t}]]</a>'
         for k, t in (("inicio", "Inicio||Home"), ("mapa", "El grafo completo||Full graph"), ("debates", "Debates||Debates"), ("fuentes", "Fuentes||Sources"), ("participa", "Participa||Contribute")))
     if not en:
         menu = menu.replace("</a>", f'</a><a href="{raiz}#wiki">Wiki</a>', 1)
@@ -162,7 +163,8 @@ def _orden(n: int, texto: str) -> str:
 
 
 def _abre(titulo: str, hace_falta: str, dentro: str, ancla: str = "") -> str:
-    return f"<details{f' id="{ancla}"' if ancla else ''}><summary><b>{titulo}</b><span>{hace_falta}</span></summary><div class=\"dentro\">{dentro}</div></details>"
+    marca = f' id="{ancla}"' if ancla else ""
+    return f"<details{marca}><summary><b>{titulo}</b><span>{hace_falta}</span></summary><div class=\"dentro\">{dentro}</div></details>"
 
 
 def _pasos(*pasos: str) -> str:
