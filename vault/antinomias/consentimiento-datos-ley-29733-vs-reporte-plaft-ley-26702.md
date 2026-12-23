@@ -4,7 +4,7 @@ id: antinomia/consentimiento-datos-ley-29733-vs-reporte-plaft-ley-26702
 titulo: Principio de consentimiento previo del titular para tratamiento de datos personales
   (Ley 29733 art. 5) vs. Deber legal de reporte de operaciones sospechosas a la UIF-Perú
   sin consentimiento (Ley 26702 art. 140)
-norma_a_id: pe/ley/29733/art/5@2011-07-04
+norma_a_id: pe/ley/29733/art/5@2013-05-08
 norma_b_id: pe/ley/26702/art/140@2017-01-01
 tipo_antinomia: parcial-parcial
 conflicto_deontico: prohibicion_tratamiento_sin_consentimiento_vs_deber_reporte_ros

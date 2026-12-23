@@ -34,7 +34,7 @@ aristas:
     conductas anticompetitivas para promover la eficiencia económica en beneficio de los consumidores.'
 - id: arista/eq-carteles-pe-co
   origen_id: pe/ds/111-2024-pcm/art/11@2024-10-13
-  destino_id: co/decreto/2153-1992/art/47@1992-12-31
+  destino_id: co/decreto/2153-1992/art/47@2000-07-12
   tipo: EQUIVALENTE_FUNCIONAL
   nivel_confianza: verificado_humano
   justificacion: 'Ambas disposiciones prohíben los acuerdos entre competidores que restringen la competencia (fijación
@@ -62,7 +62,7 @@ aristas:
     con efectos en más de un País Miembro, art. 5 de la Decisión).'
 - id: arista/eq-abuso-dominio-pe-co
   origen_id: pe/ds/111-2024-pcm/art/10@2024-10-13
-  destino_id: co/decreto/2153-1992/art/50@1992-12-31
+  destino_id: co/decreto/2153-1992/art/50@2000-07-12
   tipo: EQUIVALENTE_FUNCIONAL
   nivel_confianza: verificado_humano
   justificacion: 'Abuso de posición de dominio: art. 10 del TUO de la Ley de Represión de Conductas Anticompetitivas

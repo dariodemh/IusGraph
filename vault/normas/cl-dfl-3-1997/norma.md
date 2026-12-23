@@ -10,8 +10,8 @@ numero: '3'
 rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso Nacional de Chile
-fecha_publicacion: '2025-12-17'
-vigente_desde: '2025-12-17'
+fecha_publicacion: '1997-12-19'
+vigente_desde: '1997-12-19'
 vigente_hasta: null
 estado: VIGENTE
 fuente_oficial: https://www.leychile.cl/Navegar?idNorma=83135&idVersion=2025-12-17

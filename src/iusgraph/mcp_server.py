@@ -440,7 +440,7 @@ def slugs_candidatos(texto: str) -> list[str]:
             resto = palabras[2:]
         tipo = next((_TIPO_DISP[w] for w in resto if w in _TIPO_DISP), None)
         if not tipo:
-            sigla = next((w for w in resto if _re.fullmatch(r"dc[fdtm]|df|dt|dft", w)), None)
+            sigla = next((w for w in resto if _re.fullmatch(r"dc[fdtm]?|df|dt|dft", w)), None)
             tipo = sigla
         out.append(f"{tipo}-{n}" if tipo else f"d%-{n}")
     return list(dict.fromkeys(out))
@@ -638,14 +638,13 @@ def query_contexto_articulo(
         conn.close()
         return {"error": "Debes proporcionar 'articulo_id' o el par ('norma_id', 'numero_articulo')."}
 
-    # Versiones por LINAJE (no por número): enlaza renumeraciones de TUO (p. ej. 248 del TUO 2019 -> 230 del TUO 2026)
+    # Versiones por LINAJE (no por número) y por sucesión entre normas (p. ej. 248 del TUO 2019 -> 230 del TUO 2026)
+    from .linajes import historia_de
+
     lin_row = cur.execute("SELECT linaje_id FROM articulos WHERE id = ?", (art["id"],)).fetchone()
     if lin_row and lin_row[0]:
         art["linaje_id"] = lin_row[0]
-        versiones = [
-            json.loads(r[0])
-            for r in cur.execute("SELECT payload_json FROM articulos WHERE linaje_id = ? ORDER BY vigente_desde ASC", (lin_row[0],)).fetchall()
-        ] or versiones
+        versiones = historia_de(conn, art["id"]) or versiones
     resolved_id = art["id"]
     if not is_active_at_date(art.get("vigente_desde"), art.get("vigente_hasta"), fecha or date.today().isoformat()) or \
             str(art.get("estado", "")).upper() in {"DEROGADO", "SUSTITUIDO"}:
@@ -682,6 +681,7 @@ def query_contexto_articulo(
         "versiones_historicas": [
             {
                 "id": v["id"],
+                **({"norma_id": v.get("norma_id")} if v.get("norma_id") != art["norma_id"] else {}),
                 "numero_articulo": v.get("numero_articulo"),
                 "vigente_desde": v.get("vigente_desde"),
                 "vigente_hasta": v.get("vigente_hasta"),

@@ -9,8 +9,8 @@ numero: '20169'
 rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso Nacional de Chile
-fecha_publicacion: '2019-07-04'
-vigente_desde: '2019-07-04'
+fecha_publicacion: '2007-02-16'
+vigente_desde: '2007-02-16'
 vigente_hasta: null
 estado: VIGENTE
 fuente_oficial: https://www.leychile.cl/Navegar?idNorma=258377&idVersion=2019-07-04

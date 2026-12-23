@@ -68,7 +68,7 @@ aristas:
   alcance_declarado: inter_norma
 - id: arista/agente/276af04317
   origen_id: pe/res-sbs/3274-2017/art/50@2021-12-16
-  destino_id: pe/ley/28587/art/4@2005-07-22
+  destino_id: pe/ley/28587/art/4@2005-08-20
   tipo: REGLAMENTA
   subtipo: null
   fuerza: null

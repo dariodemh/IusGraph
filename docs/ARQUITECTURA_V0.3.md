@@ -36,7 +36,7 @@ Los cuatro pilares descansan sobre seis decisiones. Si alguna se rechaza, hay qu
 
 | # | Decisión | Por qué | Pilares |
 |---|----------|---------|---------|
-| D1 | **Introducir `linaje_id`**: identificador estable de una *disposición* a través de modificaciones y renumeraciones de TUO. `articulo@fecha` sigue siendo la versión. | Hoy `pe/ley/27444/art/248@2019-01-25` y `art/230@2026-05-01` son la misma disposición (principios sancionadores), pero el grafo no lo sabe. Sin linaje no hay continuidad interpretativa de la jurisprudencia ni detección fiable de wikis desactualizadas. | 1, 2, 3, 4 |
+| D1 | **Introducir `linaje_id`**: identificador estable de una *disposición* a través de modificaciones y renumeraciones de TUO. `articulo@fecha` sigue siendo la versión. | Hoy `pe/ds/004-2019-jus/art/248@2019-01-25` y `art/230@2026-05-01` son la misma disposición (principios sancionadores), pero el grafo no lo sabe. Sin linaje no hay continuidad interpretativa de la jurisprudencia ni detección fiable de wikis desactualizadas. | 1, 2, 3, 4 |
 | D2 | **Las aristas intra-norma que detecta el parser se derivan al compilar; no se persisten en `vault/`.** Solo se persisten las aristas LLM o verificadas y las supresiones humanas. | Las aristas deterministas se pueden reproducir desde el texto oficial. Persistirlas inflaría el vault y generaría conflictos de merge. | 2, 4 |
 | D3 | **El servidor MCP no invoca LLMs.** Construye esqueletos deterministas (marco normativo, cronología, jurisprudencia, antinomias). La prosa sintética la escribe el cliente MCP y entra etiquetada `nivel_confianza: llm`. | Mantiene la frontera parser/LLM dentro del protocolo: lo que viene del servidor es reproducible. | 1, 3 |
 | D4 | **El texto oficial entra solo por conectores del servidor**, que reciben un identificador (`id_fuente`) y no texto pegado por el cliente. Si se acepta texto del cliente como respaldo, queda con `requiere_cotejo: true` y no puede promoverse a `verificado_humano` sin cotejo. | Si el LLM cliente transporta el texto, puede alterarlo sin que nadie lo note. | 1, 3 |
@@ -63,7 +63,7 @@ Los cuatro pilares descansan sobre seis decisiones. Si alguna se rechaza, hay qu
 ```yaml
 ---
 entity_type: articulo
-id: pe/ley/27444/art/230@2026-05-01
+id: pe/ds/006-2026-jus/art/230@2026-05-01
 norma_id: pe/ley/27444
 linaje_id: pe/ley/27444/prov/230            # NUEVO (D1): número de la PRIMERA redacción
 numero_articulo: "230"                       # numeración vigente en esta versión
@@ -166,8 +166,8 @@ alcance: intra_norma
 norma_id: pe/ley/27444
 aristas:
   - id: arista/intra/7c2e91a4
-    origen_id: pe/ley/27444/art/230@2026-05-01
-    destino_id: pe/ley/27444/art/229@2026-05-01
+    origen_id: pe/ds/006-2026-jus/art/230@2026-05-01
+    destino_id: pe/ds/006-2026-jus/art/229@2026-05-01
     tipo: EXCEPCIONA
     ancla_en: destino
     ancla_texto: "Los procedimientos especiales no pueden imponer condiciones menos favorables a los administrados"
@@ -278,7 +278,7 @@ CREATE VIRTUAL TABLE wiki_fts USING fts5(id UNINDEXED, titulo, alias, contenido_
 ---
 entity_type: observacion
 id: obs/01JF8Q7Z3K9W2M4T6V8X0YB1CD        # ULID: ordenable, sin colisiones entre máquinas
-target_id: pe/ley/27444/art/230@2026-05-01
+target_id: pe/ds/006-2026-jus/art/230@2026-05-01
 target_tipo: articulo                      # norma | articulo | arista | jurisprudencia | wiki | antinomia | estructura
 linaje_id: pe/ley/27444/prov/230           # ancla estable; la observación sigue al linaje
 target_fragmento: "num. 4"                 # opcional
@@ -455,9 +455,9 @@ Salida (fragmento):
 
 ```json
 {
-  "articulo": { "id": "pe/ley/27444/art/229@2026-05-01", "…": "…" },
+  "articulo": { "id": "pe/ds/006-2026-jus/art/229@2026-05-01", "…": "…" },
   "contexto_expandido": [
-    { "id": "pe/ley/27444/art/230@2026-05-01", "motivo": "REMITE_A integradora desde 229.2",
+    { "id": "pe/ds/006-2026-jus/art/230@2026-05-01", "motivo": "REMITE_A integradora desde 229.2",
       "ruta": ["229 → 230"], "prioridad": "P5", "nivel_confianza": "parser", "incluye_texto": true },
     { "id": "pe/ley/27444/art/I@2026-05-01", "motivo": "define 'entidad' (usado 3 veces)",
       "prioridad": "P3", "fragmento": "num. 1", "incluye_texto": "solo_fragmento" }

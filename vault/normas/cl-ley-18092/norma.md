@@ -10,8 +10,8 @@ numero: '18092'
 rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso Nacional de Chile
-fecha_publicacion: '2014-01-09'
-vigente_desde: '2014-01-09'
+fecha_publicacion: '1982-01-14'
+vigente_desde: '1982-01-14'
 vigente_hasta: null
 estado: VIGENTE
 fuente_oficial: https://www.leychile.cl/Navegar?idNorma=29517&idVersion=2014-01-09

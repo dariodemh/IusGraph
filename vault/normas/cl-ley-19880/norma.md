@@ -10,8 +10,8 @@ numero: '19880'
 rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso Nacional de Chile
-fecha_publicacion: '2026-10-17'
-vigente_desde: '2026-10-17'
+fecha_publicacion: '2003-05-29'
+vigente_desde: '2003-05-29'
 vigente_hasta: null
 estado: VIGENTE
 fuente_oficial: https://www.leychile.cl/Navegar?idNorma=210676&idVersion=2026-10-17

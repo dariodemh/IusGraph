@@ -60,9 +60,9 @@ Este repositorio en Hugging Face Hub actúa como almacenamiento escalable del or
 
 | Métrica | Cantidad |
 |---|---:|
-| Normas (`normas`) | 134 |
-| Versiones de artículos y disposiciones complementarias (`articulos`) | 14.511 |
-| Relaciones jurídicas trazables (`aristas`) | 8.592 |
+| Normas (`normas`) | 135 |
+| Versiones de artículos y disposiciones complementarias (`articulos`) | 14.853 |
+| Relaciones jurídicas trazables (`aristas`) | 8.799 |
 | Materias (`materias`) | 34 |
 | Jurisdicciones | 5 (`pe`: 87, `co`: 26, `cl`: 17, `can`: 2, `mila`: 2) |
 

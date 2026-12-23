@@ -89,7 +89,7 @@ def test_compile_parquet_fts5_and_evaluate_bill(tmp_path: Path):
         "numero_pl": "0001/2026-CR",
         "titulo": "Proyecto de prueba sobre potestad sancionadora",
         "rango_propuesto": 2,
-        "articulos_objetivo": ["pe/ley/27444/art/230@2026-05-01"],
+        "articulos_objetivo": ["pe/ds/006-2026-jus/art/230@2026-05-01"],
         "derogacion_expresa_incluida": False,
         "vacatio_legis_dias": 0,
     }
@@ -129,7 +129,7 @@ def test_bitemporal_article_lookup_and_fts5_search(tmp_path: Path):
     assert "Administradoras Privadas de Fondos de Pensiones" in ctx_2026_ene["articulo"]["contenido_md"]
 
     ctx_2026_ago = query_contexto_articulo(db_path, norma_id="pe/const/1993", numero_articulo="87", fecha="2026-08-01")
-    assert ctx_2026_ago["articulo"]["id"] == "pe/const/1993/art/87@2026-07-28"
+    assert ctx_2026_ago["articulo"]["id"] == "pe/const/1993/art/87@2026-07-27"
     assert "El Senado lo ratifica" in ctx_2026_ago["articulo"]["contenido_md"]
 
     # Bitemporalidad de TUOs de la LPAG: DS 004-2019-JUS en 2025 vs DS 006-2026-JUS en 2026-12
@@ -146,7 +146,7 @@ def test_bitemporal_article_lookup_and_fts5_search(tmp_path: Path):
     # Búsqueda FTS5 sin tildes (unicode61 remove_diacritics 2)
     fts_res = query_buscar_texto(db_path, "hechos de importancia", tipo="articulos")
     ids = [a["id"] for a in fts_res["resultados"]["articulos"]]
-    assert "pe/dl/861/art/30@2023-02-11" in ids
+    assert "pe/ds/020-2023-ef/art/30@2023-02-11" in ids
 
     fts_bancario = query_buscar_texto(db_path, "secreto bancario", tipo="articulos")
     ids_banc = {a["id"] for a in fts_bancario["resultados"]["articulos"]}
@@ -164,7 +164,7 @@ def test_mcp_queries_hierarchy_antinomies_and_server(tmp_path: Path):
     assert any(a["id"] == "pe/ley/26702/art/140@1996-12-10" for a in mat_fin["articulos"])
 
     # Trazar jerarquía desde artículo de la LMV hasta la Constitución
-    jer = query_trazar_jerarquia(db_path, "pe/dl/861/art/30@2023-02-11")
+    jer = query_trazar_jerarquia(db_path, "pe/ds/020-2023-ef/art/30@2023-02-11")
     node_ids = [n["id"] for n in jer["piramide_ordenada"]]
     assert "pe/const/1993/art/61@1993-12-31" in node_ids
     assert "pe/ds/020-2023-ef" in node_ids
@@ -178,7 +178,7 @@ def test_mcp_queries_hierarchy_antinomies_and_server(tmp_path: Path):
     ant_art = query_analizar_antinomia(
         db_path,
         "pe/ley/26702/art/361@2004-03-03",
-        "pe/ley/27444/art/229@2026-05-01",
+        "pe/ds/006-2026-jus/art/229@2026-05-01",
     )
     assert len(ant_art["antinomias_registradas"]) == 1
     assert ant_art["antinomias_registradas"][0]["id"] == "antinomia/tipificacion-reglamentaria-sbs-vs-lpag"
@@ -309,7 +309,7 @@ def test_agent_proposals_staging_validation_and_apply(tmp_path: Path):
         db_path,
         proposals_dir,
         arista_id="arista/propuesta-lmv-ley964-demo",
-        origen_id="pe/dl/861/art/1@2023-02-11",
+        origen_id="pe/ds/020-2023-ef/art/1@2023-02-11",
         destino_id="co/ley/964-2005/art/1@2005-07-08",
         tipo="EQUIVALENTE_FUNCIONAL",
         justificacion="Ambas normas fijan protección del inversionista y transparencia como fines del mercado de valores.",
@@ -339,8 +339,8 @@ def test_agent_proposals_staging_validation_and_apply(tmp_path: Path):
         proposals_dir,
         antinomia_id="antinomia/propuesta-demo-sanciones",
         titulo="Conflicto de prueba sobre graduación",
-        norma_a_id="pe/ley/27444/art/230@2026-05-01",
-        norma_b_id="pe/dl/861/art/344@2023-02-11",
+        norma_a_id="pe/ds/006-2026-jus/art/230@2026-05-01",
+        norma_b_id="pe/ds/020-2023-ef/art/344@2023-02-11",
         tipo_antinomia="parcial-parcial",
         criterios_aplicables=["lex_specialis"],
         materias=["materia/administrativo/procedimiento-sancionador"],

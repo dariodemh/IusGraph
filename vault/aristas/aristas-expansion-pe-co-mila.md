@@ -35,7 +35,7 @@ aristas:
     Nº 26702), con excepción de su inciso 2 (ser director, asesor, funcionario o empleado de una empresa supervisada).
 - id: arista/lgs-252-remite-lmv-13
   origen_id: pe/ley/26887/art/252@2000-07-11
-  destino_id: pe/dl/861/art/13@2023-02-11
+  destino_id: pe/ds/020-2023-ef/art/13@2023-02-11
   tipo: REMITE_A
   nivel_confianza: verificado_humano
   fuerza: integradora

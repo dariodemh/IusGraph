@@ -17,7 +17,7 @@ Article 3 of the Regulation defines the activity: a platform puts those seeking 
 
 ## Incorporating and licensing a SAPFPF before the SMV
 
-1. **Corporate and capital requirements (`pe/du/013-2020/art/20@2020-01-24`, `pe/du/013-2020/art/23@2020-01-24`, `pe/res-smv/045-2021-smv-02/art/22@2021-05-21`):**
+1. **Corporate and capital requirements (`pe/du/013-2020/art/20@2020-04-22`, `pe/du/013-2020/art/23@2020-04-22`, `pe/res-smv/045-2021-smv-02/art/22@2021-05-21`):**
    - A corporation (Sociedad Anónima) incorporated in Peru with an exclusive corporate purpose and the reserved name *«Sociedad Administradora de Plataforma de Financiamiento Participativo Financiero»* (Company that Runs a Financial Participatory Financing Platform) (entities supervised by the SMV, or subsidiaries of companies under art. 16 of Law Nº 26702, may also operate with a specific authorization).
    - **Minimum capital:** A base of **S/ 300,000.00** (January 2021 base index), fully subscribed and paid in cash at the start of operations, adjustable every year according to changes in the Wholesale Price Index (IPM) (with a deadline of 31 January to prove a capital increase, where one is due). Net worth must at all times be equal to or greater than the minimum capital.
 2. **Stage 1: Authorization to Organize (`pe/res-smv/045-2021-smv-02/art/7@2021-05-21`, `pe/res-smv/045-2021-smv-02/art/9@2021-05-21`, `pe/res-smv/045-2021-smv-02/art/11@2021-05-21`):**
@@ -45,7 +45,7 @@ When structuring an alternative financing model in Peru, the SAPFPF differs from
 | **Legal basis** | D.U. 013-2020 and SMV Res. 045-2021 | Law 26702 (Legislative Decree 1531) and SBS Res. 211-2021 | Legislative Decree 862 (art. 12), consolidated Securities Market Act (art. 5), Supreme Decree 008-2025-JUS | Legislative Decree 862 and SMV Res. 029-2014 | Consolidated Securities Market Act (Supreme Decree 020-2023-EF) |
 | **Funding structure** | Direct *marketplace* between investors and recipients | Own balance sheet (**no** deposits from the public) | Closed-end segregated fund (private offering) | Closed-end segregated fund (public/private offering) | Open-end segregated fund (public offering) |
 | **Credit risk** | No (the investor bears the risk individually) | **Yes** (risk on the balance sheet and SBS provisions) | No (at the participants' account and risk) | No (at the participants' account and risk) | No (at the participants' account and risk) |
-| **Retail advertising** | **Yes** (within SMV limits) | For loans, yes | **Prohibited** (`pe/ley/30050/art/2@2020-01-24`) | **Yes** (for publicly offered funds) | **Yes** (mass-market investment) |
+| **Retail advertising** | **Yes** (within SMV limits) | For loans, yes | **Prohibited** (`pe/ley/30050/art/2@2020-04-22`) | **Yes** (for publicly offered funds) | **Yes** (mass-market investment) |
 | **Minimum capital** | **S/ 300,000** Jan. 2021 base (IPM) | **S/ 1,534,000** *(Oct–Dec 2026)* | No legal minimum | **S/ 750,000** base + % AUM SMV | **S/ 750,000** base + % AUM SMV |
 
 See the detailed discussion of SBS-supervised vehicles in [[wiki/entidades-financieras-pe|Financial system entities (Peru)]], and of the public/private offering regime and segregated funds in [[wiki/fondos-de-inversion-pe|Investment funds and fund management companies (Peru)]].
@@ -53,10 +53,10 @@ See the detailed discussion of SBS-supervised vehicles in [[wiki/entidades-finan
 ## Laws in force
 
 ### Emergency Decree promoting the financing of MSMEs, entrepreneurial ventures and Startups (Decreto de Urgencia que promueve el financiamiento de la MIPYME, emprendimientos y Startups) (`pe/du/013-2020`)
-- [[normas/pe-du-013-2020/full-art-20--2020-01-24|Art. 20 — Authorized Entities]] · `pe/du/013-2020/art/20@2020-01-24` · in force since 2020-01-24
-- [[normas/pe-du-013-2020/full-art-23--2020-01-24|Art. 23 — Minimum Capital, Net Worth and Financial Requirements]] · `pe/du/013-2020/art/23@2020-01-24` · in force since 2020-01-24
-- [[normas/pe-du-013-2020/full-art-28--2020-01-24|Art. 28 — Conditions]] · `pe/du/013-2020/art/28@2020-01-24` · in force since 2020-01-24
-- [[normas/pe-du-013-2020/full-art-30--2020-01-24|Art. 30 — Information on Financial Participatory Financing Projects on the Platforms]] · `pe/du/013-2020/art/30@2020-01-24` · in force since 2020-01-24
+- [[normas/pe-du-013-2020/full-art-20--2020-04-22|Art. 20 — Authorized Entities]] · `pe/du/013-2020/art/20@2020-04-22` · in force since 2020-04-22
+- [[normas/pe-du-013-2020/full-art-23--2020-04-22|Art. 23 — Minimum Capital, Net Worth and Financial Requirements]] · `pe/du/013-2020/art/23@2020-04-22` · in force since 2020-04-22
+- [[normas/pe-du-013-2020/full-art-28--2020-04-22|Art. 28 — Conditions]] · `pe/du/013-2020/art/28@2020-04-22` · in force since 2020-04-22
+- [[normas/pe-du-013-2020/full-art-30--2020-04-22|Art. 30 — Information on Financial Participatory Financing Projects on the Platforms]] · `pe/du/013-2020/art/30@2020-04-22` · in force since 2020-04-22
 
 ### Act incorporating the Financial Intelligence Unit of Peru (UIF-PERÚ) into the Superintendency of Banking, Insurance and Private Pension Fund Administrators (Law Nº 29038) (`pe/ley/29038`)
 - [[normas/pe-ley-29038/full-art-3--2025-04-16|Art. 3 — Entities required to report]] · `pe/ley/29038/art/3@2025-04-16` · in force since 2025-04-16
@@ -82,15 +82,15 @@ See the detailed discussion of SBS-supervised vehicles in [[wiki/entidades-finan
 |---|---|---|
 | 2007-06-13 | Version of art. 3 (SUPERSEDED), in force until 2012-12-01 | `pe/ley/29038/art/3@2007-06-13` |
 | 2012-12-02 | Version of art. 3 (SUPERSEDED), in force until 2016-11-26 | `pe/ley/29038/art/3@2012-12-02` |
-| 2013-06-27 | Version of art. 2 (SUPERSEDED), in force until 2020-01-23 | `pe/ley/30050/art/2@2013-06-27` |
+| 2013-06-27 | Version of art. 2 (SUPERSEDED), in force until 2020-04-21 | `pe/ley/30050/art/2@2013-06-27` |
 | 2016-11-27 | Version of art. 3 (SUPERSEDED), in force until 2018-08-02 | `pe/ley/29038/art/3@2016-11-27` |
-| 2018-08-03 | Version of art. 3 (SUPERSEDED), in force until 2020-01-23 | `pe/ley/29038/art/3@2018-08-03` |
-| 2020-01-24 | Version of art. 2 (IN FORCE) | `pe/ley/30050/art/2@2020-01-24` |
-| 2020-01-24 | Version of art. 20 (IN FORCE) | `pe/du/013-2020/art/20@2020-01-24` |
-| 2020-01-24 | Version of art. 23 (IN FORCE) | `pe/du/013-2020/art/23@2020-01-24` |
-| 2020-01-24 | Version of art. 28 (IN FORCE) | `pe/du/013-2020/art/28@2020-01-24` |
-| 2020-01-24 | Version of art. 3 (SUPERSEDED), in force until 2025-04-15 | `pe/ley/29038/art/3@2020-01-24` |
-| 2020-01-24 | Version of art. 30 (IN FORCE) | `pe/du/013-2020/art/30@2020-01-24` |
+| 2018-08-03 | Version of art. 3 (SUPERSEDED), in force until 2020-04-21 | `pe/ley/29038/art/3@2018-08-03` |
+| 2020-04-22 | Version of art. 2 (IN FORCE) | `pe/ley/30050/art/2@2020-04-22` |
+| 2020-04-22 | Version of art. 20 (IN FORCE) | `pe/du/013-2020/art/20@2020-04-22` |
+| 2020-04-22 | Version of art. 23 (IN FORCE) | `pe/du/013-2020/art/23@2020-04-22` |
+| 2020-04-22 | Version of art. 28 (IN FORCE) | `pe/du/013-2020/art/28@2020-04-22` |
+| 2020-04-22 | Version of art. 3 (SUPERSEDED), in force until 2025-04-15 | `pe/ley/29038/art/3@2020-04-22` |
+| 2020-04-22 | Version of art. 30 (IN FORCE) | `pe/du/013-2020/art/30@2020-04-22` |
 | 2021-05-21 | Version of art. 1 (SUPERSEDED), in force until 2025-11-14 | `pe/res-smv/045-2021-smv-02/art/1@2021-05-21` |
 | 2021-05-21 | Version of art. 11 (IN FORCE) | `pe/res-smv/045-2021-smv-02/art/11@2021-05-21` |
 | 2021-05-21 | Version of art. 14 (IN FORCE) | `pe/res-smv/045-2021-smv-02/art/14@2021-05-21` |

@@ -10,7 +10,7 @@ rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso de la República
 fecha_publicacion: '2002-01-23'
-vigente_desde: '2002-01-24'
+vigente_desde: '2002-03-24'
 vigente_hasta: null
 estado: VIGENTE
 id_spij: H820168

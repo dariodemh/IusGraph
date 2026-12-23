@@ -11,7 +11,7 @@ rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Presidencia del Consejo de Ministros / INDECOPI
 fecha_publicacion: '2008-06-25'
-vigente_desde: '2008-06-26'
+vigente_desde: '2008-08-24'
 vigente_hasta: null
 estado: VIGENTE
 id_spij: H967426

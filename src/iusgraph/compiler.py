@@ -307,6 +307,23 @@ def derivar_tablas(data: Any) -> dict[str, list[dict[str, Any]]]:
                 continue
             jur_citas.append({"jur_id": j["id"], "articulo_version_id": vid, "linaje_id": lin,
                               "efecto": j.get("efecto"), "numeracion_citada": None, "nivel_confianza": "verificado_humano"})
+    # Lo que se dijo de un artículo de la ley alcanza al artículo del TUO que lo ordena, y sigue si ese TUO fue reemplazado
+    herederos: dict[str, set[str]] = {}
+    for a in aristas:
+        o, d = art_por_id.get(a.get("origen_id")), art_por_id.get(a.get("destino_id"))
+        if o and d and a.get("tipo") in ("SISTEMATIZA_TUO", "CONTINUA_EN"):
+            de, a_ = (d, o) if a["tipo"] == "SISTEMATIZA_TUO" else (o, d)
+            if de["linaje_id"] != a_["linaje_id"]:
+                herederos.setdefault(de["linaje_id"], set()).add(a_["linaje_id"])
+    for c in list(jur_citas):
+        vistos_lin, cola = {c["linaje_id"]}, [c["linaje_id"]]
+        while cola:
+            for lin in sorted(herederos.get(cola.pop() or "", ())):
+                if lin not in vistos_lin:
+                    vistos_lin.add(lin)
+                    cola.append(lin)
+                    if not any(x["jur_id"] == c["jur_id"] and x["linaje_id"] == lin for x in jur_citas):
+                        jur_citas.append({**c, "linaje_id": lin, "nivel_confianza": "parser"})
     jur_continuidad: list[dict[str, Any]] = []
     for c in jur_citas:
         versiones = por_linaje.get(c["linaje_id"] or "", [])

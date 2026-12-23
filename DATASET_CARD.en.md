@@ -14,9 +14,9 @@ This Hugging Face Hub repository serves as scalable storage for the full legal c
 
 | Metric | Count |
 |---|---:|
-| Statutes (`normas`) | 134 |
-| Article & complementary provision versions (`articulos`) | 14,511 |
-| Traceable legal edges (`aristas`) | 8,592 |
+| Statutes (`normas`) | 135 |
+| Article & complementary provision versions (`articulos`) | 14,853 |
+| Traceable legal edges (`aristas`) | 8,799 |
 | Legal domains (`materias`) | 34 |
 | Jurisdictions | 5 (`pe`: 87, `co`: 26, `cl`: 17, `can`: 2, `mila`: 2) |
 

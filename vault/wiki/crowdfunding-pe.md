@@ -35,8 +35,8 @@ dependencias:
 - pe/res-smv/045-2021-smv-02/art/3@2021-05-21
 - pe/res-smv/045-2021-smv-02/art/4@2021-05-21
 - pe/res-smv/045-2021-smv-02/art/16@2021-05-21
-- pe/du/013-2020/art/20@2020-01-24
-- pe/du/013-2020/art/23@2020-01-24
+- pe/du/013-2020/art/20@2020-04-22
+- pe/du/013-2020/art/23@2020-04-22
 - pe/res-smv/045-2021-smv-02/art/22@2021-05-21
 - pe/res-smv/045-2021-smv-02/art/7@2021-05-21
 - pe/res-smv/045-2021-smv-02/art/9@2021-05-21
@@ -48,10 +48,10 @@ dependencias:
 - pe/res-smv/045-2021-smv-02/art/35@2025-11-15
 - pe/res-smv/045-2021-smv-02/art/1@2025-11-15
 - pe/ley/29038/art/3@2025-04-16
-- pe/ley/30050/art/2@2020-01-24
+- pe/ley/30050/art/2@2020-04-22
 - pe/du/013-2020
-- pe/du/013-2020/art/28@2020-01-24
-- pe/du/013-2020/art/30@2020-01-24
+- pe/du/013-2020/art/28@2020-04-22
+- pe/du/013-2020/art/30@2020-04-22
 - pe/ley/29038
 - pe/ley/30050
 - pe/res-smv/045-2021-smv-02
@@ -62,9 +62,9 @@ dependencias_hash:
   hash: sha256:aeb757f50e46ef0aea44f950382f3925b4079df814d22efe58d64bd5c6898b10
 - target_id: pe/res-smv/045-2021-smv-02/art/16@2021-05-21
   hash: sha256:7350c6428131f179645ff1160f35706b12badc0d2b2f0208d878eaccc715953e
-- target_id: pe/du/013-2020/art/20@2020-01-24
+- target_id: pe/du/013-2020/art/20@2020-04-22
   hash: sha256:13b3a6f1dc5a3e58c0aa48106bed89f339d516748a40b364089aa0734fbb71d9
-- target_id: pe/du/013-2020/art/23@2020-01-24
+- target_id: pe/du/013-2020/art/23@2020-04-22
   hash: sha256:685b5fe04da4313d840f624893ee1b399cd06af5b6b1157c0980e94d7a52125a
 - target_id: pe/res-smv/045-2021-smv-02/art/22@2021-05-21
   hash: sha256:d54d0e013605b5ce0c078ae77a5c2274c2f02ea1fda1e5b3132ea845225ee809
@@ -88,11 +88,11 @@ dependencias_hash:
   hash: sha256:0c791e6408f2c44c55b59271c0dfbb88345f9c7ec2c99e67fb0e3c16cc5b38fa
 - target_id: pe/ley/29038/art/3@2025-04-16
   hash: sha256:7b22609d63afa8f6260505350a6b0512be2b1c8b5c7fca86d0f5d02c221006a1
-- target_id: pe/ley/30050/art/2@2020-01-24
+- target_id: pe/ley/30050/art/2@2020-04-22
   hash: sha256:05d6f778c4afc944360bc46d78bdadc7d27d93587c24934024b6471a9b57fa6b
-- target_id: pe/du/013-2020/art/28@2020-01-24
+- target_id: pe/du/013-2020/art/28@2020-04-22
   hash: sha256:d384f82fcd99d447abc8a97eb706f6c4240a7ec62e21cb5cc94279205b5b75f4
-- target_id: pe/du/013-2020/art/30@2020-01-24
+- target_id: pe/du/013-2020/art/30@2020-04-22
   hash: sha256:0a85825f0dd9d6951f63b544d263dbb47a453eaad6db3d629d6ee712d70b08f3
 citas:
 - articulo_id: pe/res-smv/045-2021-smv-02/art/3@2021-05-21
@@ -113,10 +113,10 @@ citas:
 - articulo_id: pe/res-smv/045-2021-smv-02/art/16@2021-05-21
   frase: El Superintendente del Mercado de Valores se pronunciará sobre la solicitud
     de autorización de funcionamiento en un plazo de treinta (30) días
-- articulo_id: pe/du/013-2020/art/20@2020-01-24
+- articulo_id: pe/du/013-2020/art/20@2020-04-22
   frase: La administración de las plataformas solo puede llevarse a cabo por sociedades
     anónimas constituidas en el Perú, debidamente autorizadas por la SMV
-- articulo_id: pe/du/013-2020/art/23@2020-01-24
+- articulo_id: pe/du/013-2020/art/23@2020-04-22
   frase: La Sociedad Administradora cuenta con un capital mínimo, íntegramente suscrito
     y pagado en efectivo al momento de iniciar sus operaciones.
 - articulo_id: pe/res-smv/045-2021-smv-02/art/22@2021-05-21
@@ -164,7 +164,7 @@ citas:
 - articulo_id: pe/ley/29038/art/3@2025-04-16
   frase: 28. Las Sociedades Administradoras, conforme al Decreto de Urgencia que regula
     el Financiamiento Participativo Financiero.
-- articulo_id: pe/ley/30050/art/2@2020-01-24
+- articulo_id: pe/ley/30050/art/2@2020-04-22
   frase: que se realice en territorio nacional, empleando medios masivos de comunicación,
     como diarios, revistas, radio, televisión, correo, reuniones, redes sociales,
     servidores de Internet
@@ -193,7 +193,7 @@ El artículo 3 del Reglamento define la actividad: una plataforma pone en contac
 <!-- iusgraph:section id="constitucion-y-licenciamiento-sapfpf" titulo="Constitución y licenciamiento de una SAPFPF ante la SMV" managed="true" origen="llm" hash="sha256:a948fb6cf2dbfd72f0a23b73" -->
 ## Constitución y licenciamiento de una SAPFPF ante la SMV
 
-1. **Requisitos societarios y de capital (`pe/du/013-2020/art/20@2020-01-24`, `pe/du/013-2020/art/23@2020-01-24`, `pe/res-smv/045-2021-smv-02/art/22@2021-05-21`):**
+1. **Requisitos societarios y de capital (`pe/du/013-2020/art/20@2020-04-22`, `pe/du/013-2020/art/23@2020-04-22`, `pe/res-smv/045-2021-smv-02/art/22@2021-05-21`):**
    - Sociedad Anónima constituida en el Perú con objeto exclusivo y denominación reservada *«Sociedad Administradora de Plataforma de Financiamiento Participativo Financiero»* (también pueden operar con autorización específica entidades supervisadas por la SMV o subsidiarias de empresas del art. 16 de la Ley Nº 26702).
    - **Capital mínimo:** Base de **S/ 300,000.00** (índice base enero 2021), íntegramente suscrito y pagado en efectivo al inicio de operaciones, actualizable anualmente según variación del IPM (con plazo hasta el 31 de enero para acreditar aumento de corresponder). El patrimonio neto debe mantenerse siempre igual o superior al capital mínimo.
 2. **Etapa 1 — Autorización de Organización (`pe/res-smv/045-2021-smv-02/art/7@2021-05-21`, `pe/res-smv/045-2021-smv-02/art/9@2021-05-21`, `pe/res-smv/045-2021-smv-02/art/11@2021-05-21`):**
@@ -225,26 +225,26 @@ Al estructurar un modelo de financiamiento alternativo en el Perú, la SAPFPF se
 | **Base legal** | D.U. 013-2020 y Res. SMV 045-2021 | Ley 26702 (D.L. 1531) y Res. SBS 211-2021 | D.L. 862 (art. 12), TUO LMV (art. 5), D.S. 008-2025-JUS | D.L. 862 y Res. SMV 029-2014 | TUO LMV (D.S. 020-2023-EF) |
 | **Estructura de fondeo** | *Marketplace* directo entre inversionistas y receptores | Balance propio (**sin** depósitos del público) | Patrimonio autónomo cerrado (oferta privada) | Patrimonio autónomo cerrado (oferta pública/privada) | Patrimonio autónomo abierto (oferta pública) |
 | **Riesgo crediticio** | No (riesgo individual del inversionista) | **Sí** (riesgo en balance y provisiones SBS) | No (cuenta y riesgo de partícipes) | No (cuenta y riesgo de partícipes) | No (cuenta y riesgo de partícipes) |
-| **Publicidad retail** | **Sí** (dentro de límites SMV) | Para créditos sí | **Prohibida** (`pe/ley/30050/art/2@2020-01-24`) | **Sí** (en fondos de oferta pública) | **Sí** (inversión masiva) |
+| **Publicidad retail** | **Sí** (dentro de límites SMV) | Para créditos sí | **Prohibida** (`pe/ley/30050/art/2@2020-04-22`) | **Sí** (en fondos de oferta pública) | **Sí** (inversión masiva) |
 | **Capital mínimo** | **S/ 300,000** base ene. 2021 (IPM) | **S/ 1,534,000** *(Oct–Dic 2026)* | Sin mínimo legal | **S/ 750,000** base + % AUM SMV | **S/ 750,000** base + % AUM SMV |
 
 Véase el desarrollo detallado de los vehículos supervisados por la SBS en [[wiki/entidades-financieras-pe|Entidades del sistema financiero (Perú)]] y del régimen de oferta pública/privada y patrimonios autónomos en [[wiki/fondos-de-inversion-pe|Fondos de inversión y sociedades administradoras (Perú)]].
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:7f440d5818b3dadd915d20f7" -->
+<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:1f4c81e235a1a837b8d2c20c" -->
 ## Marco normativo vigente
 
 ### Decreto de Urgencia que promueve el financiamiento de la MIPYME, emprendimientos y Startups (`pe/du/013-2020`)
-- [[normas/pe-du-013-2020/full-art-20--2020-01-24|Art. 20 — Entidades Autorizadas]] · `pe/du/013-2020/art/20@2020-01-24` · vigente desde 2020-01-24
-- [[normas/pe-du-013-2020/full-art-23--2020-01-24|Art. 23 — Capital Mínimo, Patrimonio Neto y Requisitos Financieros]] · `pe/du/013-2020/art/23@2020-01-24` · vigente desde 2020-01-24
-- [[normas/pe-du-013-2020/full-art-28--2020-01-24|Art. 28 — Condiciones]] · `pe/du/013-2020/art/28@2020-01-24` · vigente desde 2020-01-24
-- [[normas/pe-du-013-2020/full-art-30--2020-01-24|Art. 30 — Información sobre los Proyectos de Financiamiento Participativo Financiero en las Plataformas]] · `pe/du/013-2020/art/30@2020-01-24` · vigente desde 2020-01-24
+- [[normas/pe-du-013-2020/full-art-20--2020-04-22|Art. 20 — Entidades Autorizadas]] · `pe/du/013-2020/art/20@2020-04-22` · vigente desde 2020-04-22
+- [[normas/pe-du-013-2020/full-art-23--2020-04-22|Art. 23 — Capital Mínimo, Patrimonio Neto y Requisitos Financieros]] · `pe/du/013-2020/art/23@2020-04-22` · vigente desde 2020-04-22
+- [[normas/pe-du-013-2020/full-art-28--2020-04-22|Art. 28 — Condiciones]] · `pe/du/013-2020/art/28@2020-04-22` · vigente desde 2020-04-22
+- [[normas/pe-du-013-2020/full-art-30--2020-04-22|Art. 30 — Información sobre los Proyectos de Financiamiento Participativo Financiero en las Plataformas]] · `pe/du/013-2020/art/30@2020-04-22` · vigente desde 2020-04-22
 
 ### Ley que incorpora la Unidad de Inteligencia Financiera del Perú (UIF-PERÚ) a la Superintendencia de Banca, Seguros y Administradoras Privadas de Fondos de Pensiones (Ley Nº 29038) (`pe/ley/29038`)
 - [[normas/pe-ley-29038/full-art-3--2025-04-16|Art. 3 — De los sujetos obligados a informar]] · `pe/ley/29038/art/3@2025-04-16` · vigente desde 2025-04-16
 
 ### Ley de Promoción del Mercado de Valores (Ley Nº 30050) (`pe/ley/30050`)
-- [[normas/pe-ley-30050/full-art-2--2020-01-24|Art. 2 — Publicidad de activos y servicios financieros no supervisados]] · `pe/ley/30050/art/2@2020-01-24` · vigente desde 2020-01-24
+- [[normas/pe-ley-30050/full-art-2--2020-04-22|Art. 2 — Publicidad de activos y servicios financieros no supervisados]] · `pe/ley/30050/art/2@2020-04-22` · vigente desde 2020-04-22
 
 ### Reglamento de la Actividad de Financiamiento Participativo Financiero y sus Sociedades Administradoras (Resolución de Superintendente Nº 045-2021-SMV-02) (`pe/res-smv/045-2021-smv-02`)
 - [[normas/pe-res-smv-045-2021-smv-02/full-art-11--2021-05-21|Art. 11 — Vigencia de la autorización de organización]] · `pe/res-smv/045-2021-smv-02/art/11@2021-05-21` · vigente desde 2021-05-21
@@ -262,22 +262,22 @@ Véase el desarrollo detallado de los vehículos supervisados por la SBS en [[wi
 - [[normas/pe-res-smv-045-2021-smv-02/full-art-9--2021-05-21|Art. 9 — Duración del trámite]] · `pe/res-smv/045-2021-smv-02/art/9@2021-05-21` · vigente desde 2021-05-21
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:3c1b51910aa93e08dba4a9d7" -->
+<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:717eca11985310a590fd2dc4" -->
 ## Evolución normativa
 
 | Fecha | Hito | ID |
 |---|---|---|
 | 2007-06-13 | Versión del art. 3 (SUSTITUIDO), vigente hasta 2012-12-01 | `pe/ley/29038/art/3@2007-06-13` |
 | 2012-12-02 | Versión del art. 3 (SUSTITUIDO), vigente hasta 2016-11-26 | `pe/ley/29038/art/3@2012-12-02` |
-| 2013-06-27 | Versión del art. 2 (SUSTITUIDO), vigente hasta 2020-01-23 | `pe/ley/30050/art/2@2013-06-27` |
+| 2013-06-27 | Versión del art. 2 (SUSTITUIDO), vigente hasta 2020-04-21 | `pe/ley/30050/art/2@2013-06-27` |
 | 2016-11-27 | Versión del art. 3 (SUSTITUIDO), vigente hasta 2018-08-02 | `pe/ley/29038/art/3@2016-11-27` |
-| 2018-08-03 | Versión del art. 3 (SUSTITUIDO), vigente hasta 2020-01-23 | `pe/ley/29038/art/3@2018-08-03` |
-| 2020-01-24 | Versión del art. 2 (VIGENTE) | `pe/ley/30050/art/2@2020-01-24` |
-| 2020-01-24 | Versión del art. 20 (VIGENTE) | `pe/du/013-2020/art/20@2020-01-24` |
-| 2020-01-24 | Versión del art. 23 (VIGENTE) | `pe/du/013-2020/art/23@2020-01-24` |
-| 2020-01-24 | Versión del art. 28 (VIGENTE) | `pe/du/013-2020/art/28@2020-01-24` |
-| 2020-01-24 | Versión del art. 3 (SUSTITUIDO), vigente hasta 2025-04-15 | `pe/ley/29038/art/3@2020-01-24` |
-| 2020-01-24 | Versión del art. 30 (VIGENTE) | `pe/du/013-2020/art/30@2020-01-24` |
+| 2018-08-03 | Versión del art. 3 (SUSTITUIDO), vigente hasta 2020-04-21 | `pe/ley/29038/art/3@2018-08-03` |
+| 2020-04-22 | Versión del art. 2 (VIGENTE) | `pe/ley/30050/art/2@2020-04-22` |
+| 2020-04-22 | Versión del art. 20 (VIGENTE) | `pe/du/013-2020/art/20@2020-04-22` |
+| 2020-04-22 | Versión del art. 23 (VIGENTE) | `pe/du/013-2020/art/23@2020-04-22` |
+| 2020-04-22 | Versión del art. 28 (VIGENTE) | `pe/du/013-2020/art/28@2020-04-22` |
+| 2020-04-22 | Versión del art. 3 (SUSTITUIDO), vigente hasta 2025-04-15 | `pe/ley/29038/art/3@2020-04-22` |
+| 2020-04-22 | Versión del art. 30 (VIGENTE) | `pe/du/013-2020/art/30@2020-04-22` |
 | 2021-05-21 | Versión del art. 1 (SUSTITUIDO), vigente hasta 2025-11-14 | `pe/res-smv/045-2021-smv-02/art/1@2021-05-21` |
 | 2021-05-21 | Versión del art. 11 (VIGENTE) | `pe/res-smv/045-2021-smv-02/art/11@2021-05-21` |
 | 2021-05-21 | Versión del art. 14 (VIGENTE) | `pe/res-smv/045-2021-smv-02/art/14@2021-05-21` |

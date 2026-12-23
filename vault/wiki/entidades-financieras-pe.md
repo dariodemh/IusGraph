@@ -34,7 +34,7 @@ wikis_relacionadas:
   nota: Régimen de transparencia, conducta de mercado y cláusulas abusivas aplicable
     a las entidades financieras supervisadas.
 dependencias:
-- pe/const/1993/art/87@2026-07-28
+- pe/const/1993/art/87@2026-07-27
 - pe/ley/26702/art/345@1996-12-10
 - pe/ley/26702/art/11@2008-06-28
 - pe/ley/26702/art/12@1996-12-10
@@ -65,7 +65,7 @@ dependencias:
 - antinomia/consentimiento-datos-ley-29733-vs-reporte-plaft-ley-26702
 - antinomia/secreto-bancario-const-vs-reporte-uif-ley-26702
 dependencias_hash:
-- target_id: pe/const/1993/art/87@2026-07-28
+- target_id: pe/const/1993/art/87@2026-07-27
   hash: sha256:f7519a6bd958d162f49632ea0d3ec950542d679e7c48aae822c317c1103d475f
 - target_id: pe/ley/26702/art/345@1996-12-10
   hash: sha256:6211456ca94d67d9a92864a02ba3897eec66b8128c7f242fcea30d53f399c05c
@@ -116,7 +116,7 @@ dependencias_hash:
 - target_id: pe/ley/26702/art/361@2004-03-03
   hash: sha256:d3d8f73e180542f058e1eba6cf85e5398546fb81a0745debc42f965a7902779f
 citas:
-- articulo_id: pe/const/1993/art/87@2026-07-28
+- articulo_id: pe/const/1993/art/87@2026-07-27
   frase: El Estado fomenta y garantiza el ahorro. La ley establece las obligaciones
     y los límites de las empresas que reciben ahorros del público
 - articulo_id: pe/ley/26702/art/345@1996-12-10
@@ -200,7 +200,7 @@ citas:
 <!-- iusgraph:section id="sintesis" managed="true" origen="llm" hash="sha256:16b6c324a79cb62a76a3b866" -->
 ## Síntesis
 
-El sistema financiero peruano se estructura en torno al mandato constitucional de fomento del ahorro y supervisión prudencial del artículo 87 de la Constitución (`pe/const/1993/art/87@2026-07-28`) y la **Ley General del Sistema Financiero (Ley Nº 26702)**, bajo el control de la **Superintendencia de Banca, Seguros y AFP (SBS)** (`pe/ley/26702/art/345@1996-12-10`).
+El sistema financiero peruano se estructura en torno al mandato constitucional de fomento del ahorro y supervisión prudencial del artículo 87 de la Constitución (`pe/const/1993/art/87@2026-07-27`) y la **Ley General del Sistema Financiero (Ley Nº 26702)**, bajo el control de la **Superintendencia de Banca, Seguros y AFP (SBS)** (`pe/ley/26702/art/345@1996-12-10`).
 
 El acceso al mercado de intermediación y crédito exige autorización previa de la SBS (`pe/ley/26702/art/11@2008-06-28`), que se obtiene en dos etapas, organización y funcionamiento (`pe/ley/26702/art/12@1996-12-10`), y distingue entre entidades **captadoras de depósitos del público** (como bancos y **Empresas Financieras**) y entidades **no captadoras** (como la **Empresa de Créditos**, antigua EDPYME). Para el régimen cooperativo véase [[wiki/coopac-pe|Cooperativas de Ahorro y Crédito — COOPAC (Perú)]], y para financiamiento participativo sin balance propio véase [[wiki/crowdfunding-pe|Crowdfunding y financiamiento participativo (Perú)]].
 <!-- /iusgraph:section -->
@@ -245,11 +245,11 @@ Comparativa vigente al trimestre octubre–diciembre 2026 (incluyendo el régime
 | **Seguro de depósitos** | FSD | No aplica | FSDC (solicitud en 30 d. desde registro) | FSD |
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:5d554e4ad790586c316a47e0" -->
+<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:58481570ae4b57fa020063dd" -->
 ## Marco normativo vigente
 
 ### Constitución Política del Perú de 1993 (`pe/const/1993`)
-- [[normas/pe-const-1993/art-087-2026|Art. 87 — Fomento del ahorro y Superintendencia de Banca, Seguros y AFP (reforma bicameral Ley 31988)]] · `pe/const/1993/art/87@2026-07-28` · vigente desde 2026-07-28
+- [[normas/pe-const-1993/art-087-2026|Art. 87 — Fomento del ahorro y Superintendencia de Banca, Seguros y AFP (reforma bicameral Ley 31988)]] · `pe/const/1993/art/87@2026-07-27` · vigente desde 2026-07-27
 
 ### Ley General del Sistema Financiero y del Sistema de Seguros y Orgánica de la Superintendencia de Banca y Seguros (`pe/ley/26702`)
 - [[normas/pe-ley-26702/art-011-2008|Art. 11 — Actividades que requieren autorización previa de la Superintendencia]] · `pe/ley/26702/art/11@2008-06-28` · vigente desde 2008-06-28
@@ -278,12 +278,12 @@ Comparativa vigente al trimestre octubre–diciembre 2026 (incluyendo el régime
 - [[normas/pe-ley-26702/full-art-81--2008-06-28|Art. 81 — Requisitos para ser director]] · `pe/ley/26702/art/81@2008-06-28` · vigente desde 2008-06-28
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:adc23cf258aefb4a4f71f972" -->
+<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:70a1b1c15a8381ff66eacbb0" -->
 ## Evolución normativa
 
 | Fecha | Hito | ID |
 |---|---|---|
-| 1993-12-31 | Versión del art. 87 (MODIFICADO), vigente hasta 2005-04-05 | `pe/const/1993/art/87@1993-12-31` |
+| 1993-12-31 | Versión del art. 87 (SUSTITUIDO), vigente hasta 2005-04-05 | `pe/const/1993/art/87@1993-12-31` |
 | 1996-12-10 | Versión del art. 1 (VIGENTE) | `pe/ley/26702/art/1@1996-12-10` |
 | 1996-12-10 | Versión del art. 11 (SUSTITUIDO), vigente hasta 2008-06-27 | `pe/ley/26702/art/11@1996-12-10` |
 | 1996-12-10 | Versión del art. 12 (VIGENTE) | `pe/ley/26702/art/12@1996-12-10` |
@@ -299,16 +299,18 @@ Comparativa vigente al trimestre octubre–diciembre 2026 (incluyendo el régime
 | 1996-12-10 | Versión del art. 26 (VIGENTE) | `pe/ley/26702/art/26@1996-12-10` |
 | 1996-12-10 | Versión del art. 27 (SUSTITUIDO), vigente hasta 2008-11-30 | `pe/ley/26702/art/27@1996-12-10` |
 | 1996-12-10 | Versión del art. 28 (SUSTITUIDO), vigente hasta 2022-03-19 | `pe/ley/26702/art/28@1996-12-10` |
-| 1996-12-10 | Versión del art. 282 (SUSTITUIDO), vigente hasta 2020-01-23 | `pe/ley/26702/art/282@1996-12-10` |
+| 1996-12-10 | Versión del art. 282 (SUSTITUIDO), vigente hasta 1999-05-06 | `pe/ley/26702/art/282@1996-12-10` |
 | 1996-12-10 | Versión del art. 284 (SUSTITUIDO), vigente hasta 2008-11-30 | `pe/ley/26702/art/284@1996-12-10` |
 | 1996-12-10 | Versión del art. 288 (SUSTITUIDO), vigente hasta 2008-11-30 | `pe/ley/26702/art/288@1996-12-10` |
 | 1996-12-10 | Versión del art. 345 (VIGENTE) | `pe/ley/26702/art/345@1996-12-10` |
 | 1996-12-10 | Versión del art. 357 (SUSTITUIDO), vigente hasta 2022-03-19 | `pe/ley/26702/art/357@1996-12-10` |
+| 1996-12-10 | Versión del art. 361 (SUSTITUIDO), vigente hasta 2004-03-02 | `pe/ley/26702/art/361@1996-12-10` |
 | 1996-12-10 | Versión del art. 52 (SUSTITUIDO), vigente hasta 2008-06-27 | `pe/ley/26702/art/52@1996-12-10` |
 | 1996-12-10 | Versión del art. 81 (SUSTITUIDO), vigente hasta 2008-06-27 | `pe/ley/26702/art/81@1996-12-10` |
+| 1999-05-07 | Versión del art. 282 (SUSTITUIDO), vigente hasta 2012-04-06 | `pe/ley/26702/art/282@1999-05-07` |
 | 2004-03-02 | MODIFICA: La Ley Nº 28184 modificó el artículo 361 de la Ley Nº 26702 respecto al régimen de sanciones de la SBS. | `pe/ley/28184` |
 | 2004-03-03 | Versión del art. 361 (VIGENTE) | `pe/ley/26702/art/361@2004-03-03` |
-| 2005-04-06 | Versión del art. 87 (MODIFICADO), vigente hasta 2026-07-27 | `pe/const/1993/art/87@2005-04-06` |
+| 2005-04-06 | Versión del art. 87 (SUSTITUIDO), vigente hasta 2026-07-26 | `pe/const/1993/art/87@2005-04-06` |
 | 2007-01-28 | Versión del art. 16 (SUSTITUIDO), vigente hasta 2015-09-09 | `pe/ley/26702/art/16@2007-01-28` |
 | 2008-06-28 | Versión del art. 11 (VIGENTE) | `pe/ley/26702/art/11@2008-06-28` |
 | 2008-06-28 | Versión del art. 20 (VIGENTE) | `pe/ley/26702/art/20@2008-06-28` |
@@ -319,11 +321,13 @@ Comparativa vigente al trimestre octubre–diciembre 2026 (incluyendo el régime
 | 2008-12-01 | Versión del art. 27 (SUSTITUIDO), vigente hasta 2022-03-19 | `pe/ley/26702/art/27@2008-12-01` |
 | 2008-12-01 | Versión del art. 284 (VIGENTE) | `pe/ley/26702/art/284@2008-12-01` |
 | 2008-12-01 | Versión del art. 288 (SUSTITUIDO), vigente hasta 2022-03-19 | `pe/ley/26702/art/288@2008-12-01` |
+| 2012-04-07 | Versión del art. 282 (SUSTITUIDO), vigente hasta 2015-03-12 | `pe/ley/26702/art/282@2012-04-07` |
 | 2013-01-18 | Versión del art. 19 (VIGENTE) | `pe/ley/26702/art/19@2013-01-18` |
 | 2013-01-18 | Versión del art. 21 (SUSTITUIDO), vigente hasta 2022-03-19 | `pe/ley/26702/art/21@2013-01-18` |
+| 2015-03-13 | Versión del art. 282 (SUSTITUIDO), vigente hasta 2020-04-21 | `pe/ley/26702/art/282@2015-03-13` |
 | 2015-09-10 | Versión del art. 16 (SUSTITUIDO), vigente hasta 2017-07-13 | `pe/ley/26702/art/16@2015-09-10` |
 | 2017-07-14 | Versión del art. 16 (SUSTITUIDO), vigente hasta 2022-03-19 | `pe/ley/26702/art/16@2017-07-14` |
-| 2020-01-24 | Versión del art. 282 (SUSTITUIDO), vigente hasta 2022-03-19 | `pe/ley/26702/art/282@2020-01-24` |
+| 2020-04-22 | Versión del art. 282 (SUSTITUIDO), vigente hasta 2022-03-19 | `pe/ley/26702/art/282@2020-04-22` |
 | 2022-03-20 | Versión del art. 16 (VIGENTE) | `pe/ley/26702/art/16@2022-03-20` |
 | 2022-03-20 | Versión del art. 21 (VIGENTE) | `pe/ley/26702/art/21@2022-03-20` |
 | 2022-03-20 | Versión del art. 27 (VIGENTE) | `pe/ley/26702/art/27@2022-03-20` |
@@ -332,7 +336,7 @@ Comparativa vigente al trimestre octubre–diciembre 2026 (incluyendo el régime
 | 2022-03-20 | Versión del art. 282 (VIGENTE) | `pe/ley/26702/art/282@2022-03-20` |
 | 2022-03-20 | Versión del art. 288 (VIGENTE) | `pe/ley/26702/art/288@2022-03-20` |
 | 2022-03-20 | Versión del art. 357 (VIGENTE) | `pe/ley/26702/art/357@2022-03-20` |
-| 2026-07-28 | Versión del art. 87 (VIGENTE) | `pe/const/1993/art/87@2026-07-28` |
+| 2026-07-27 | Versión del art. 87 (VIGENTE) | `pe/const/1993/art/87@2026-07-27` |
 <!-- /iusgraph:section -->
 
 <!-- iusgraph:section id="jurisprudencia" managed="true" origen="parser" hash="sha256:1048debb19457109786840b1" -->

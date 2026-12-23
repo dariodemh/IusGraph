@@ -179,7 +179,7 @@ def is_active_at_date(
 
 
 def articulo_slug_from_id(articulo_id: str) -> str:
-    """'pe/ley/27444/art/230@2026-05-01' -> '230'."""
+    """'pe/ds/006-2026-jus/art/230@2026-05-01' -> '230'."""
     return articulo_id.split("/art/", 1)[-1].split("@", 1)[0]
 
 

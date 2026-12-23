@@ -10,7 +10,7 @@ rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso de la República
 fecha_publicacion: '2010-12-07'
-vigente_desde: '2011-06-06'
+vigente_desde: '2011-06-05'
 vigente_hasta: null
 estado: VIGENTE
 id_spij: H1020961

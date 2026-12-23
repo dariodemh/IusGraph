@@ -140,6 +140,10 @@ def validate_vault_data(data: VaultData, *, completo: bool = False) -> list[str]
     linajes = set(por_linaje)
     all_legal_nodes = norma_ids | articulo_ids | jur_ids | linajes
     sustituidas = _versiones_sustituidas(por_linaje)
+    for a in data.aristas:  # la disposición de un TUO derogado continúa en el TUO que lo reemplazó
+        if a.get("tipo") in {"CONTINUA_EN", "RENUMERADO_COMO"} and a.get("origen_id") not in sustituidas and \
+                (articulos_por_id.get(a.get("origen_id")) or {}).get("vigente_hasta") and a.get("destino_id") in articulos_por_id:
+            sustituidas[a["origen_id"]] = sustituidas.get(a["destino_id"], a["destino_id"])
 
     # 1. Materias
     for m in data.materias:

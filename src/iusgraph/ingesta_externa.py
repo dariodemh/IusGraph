@@ -159,8 +159,13 @@ def escribir_norma(
 
     hoy = date.today().isoformat()
     version_a = _iso_o_none(n.version_a)
-    v_norma = _iso_o_none(n.vigente_desde) or _iso_o_none(n.fecha_publicacion) or version_a or hoy
-    f_pub = _iso_o_none(n.fecha_publicacion) or v_norma
+    # Chile: la publicación no puede ser posterior a la versión más antigua (en un TUO de otro país sí)
+    antigua = min((d for d in (_iso_o_none(a.vigente_desde) for a in n.articulos) if d), default=None)
+    f_pub = _iso_o_none(n.fecha_publicacion)
+    if j.codigo == "cl" and antigua and (not f_pub or f_pub > antigua):
+        f_pub = antigua
+    v_norma = _iso_o_none(n.vigente_desde) or f_pub or version_a or hoy
+    f_pub = f_pub or v_norma
     titulo = (n.titulo or nid).strip()
 
     folder = vault_dir / "normas" / slugify(nid)
@@ -248,6 +253,8 @@ def escribir_norma(
         }
         if a.notas:
             meta["notas_fuente"] = list(a.notas)
+            if any(str(x).startswith("Cotejar:") for x in a.notas):
+                meta["requiere_cotejo"] = True
         vistos.add(slug)
         previa = abiertas.get(slug)
         if previa:

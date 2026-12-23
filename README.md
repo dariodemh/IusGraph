@@ -20,7 +20,7 @@ IusGraph orienta y lleva a la fuente oficial; no reemplaza a un abogado.
 
 ### Cómo está hecho
 
-Una sola fuente de verdad, la **bóveda Markdown (`vault/`)**, auditable por personas, se compila a Parquet y a SQLite FTS5 (`iusgraph.db`: **134 normas**, **14.511 versiones de artículos**, **8.592 aristas** y **34 materias**). De ahí salen el visor web, la app de escritorio (Tauri v2) y el servidor MCP.
+Una sola fuente de verdad, la **bóveda Markdown (`vault/`)**, auditable por personas, se compila a Parquet y a SQLite FTS5 (`iusgraph.db`: **135 normas**, **14.853 versiones de artículos**, **8.799 aristas** y **34 materias**). De ahí salen el visor web, la app de escritorio (Tauri v2) y el servidor MCP.
 
 ## Licencias
 
@@ -57,7 +57,7 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 
 ## Corpus incluido
 
-**134 normas**, **14.511 versiones de artículos** (con disposiciones complementarias segmentadas), **8.592 aristas trazables**, **34 materias**, **18 resoluciones**, **5 antinomias** y **6 páginas wiki**.
+**135 normas**, **14.853 versiones de artículos** (con disposiciones complementarias segmentadas), **8.799 aristas trazables**, **34 materias**, **18 resoluciones**, **5 antinomias** y **6 páginas wiki**.
 
 | Jurisdicción | Normas | Fuente |
 |---|---:|---|

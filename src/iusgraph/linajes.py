@@ -32,25 +32,42 @@ def _versiones_linaje(conn: sqlite3.Connection, aid: str) -> list[dict[str, Any]
     return sorted(vs, key=lambda v: str(v.get("vigente_desde") or ""), reverse=True)
 
 
-def version_que_rige(conn: sqlite3.Connection, aid: str, fecha: str, _profundidad: int = 0) -> dict[str, Any] | None:
+def historia_de(conn: sqlite3.Connection, aid: str) -> list[dict[str, Any]]:
+    """Todas las versiones de la disposición, de la más antigua a la más reciente, crucen o no de norma (p. ej. el art. 248
+    del TUO de 2019 y el art. 230 del TUO de 2026)."""
+    vistos: dict[str, dict[str, Any]] = {}
+    pendientes = [aid]
+    while pendientes and len(vistos) < 200:
+        for v in _versiones_linaje(conn, pendientes.pop()):
+            if v["id"] not in vistos:
+                vistos[v["id"]] = v
+                pendientes += _vecinas(conn, [v["id"]], adelante=True) + _vecinas(conn, [v["id"]], adelante=False)
+    return sorted(vistos.values(), key=lambda v: (str(v.get("vigente_desde") or ""), v["id"]))
+
+
+def _vecinas(conn: sqlite3.Connection, ids: list[str], adelante: bool) -> list[str]:
+    """Disposiciones que continúan a estas (``adelante``) o a las que estas continúan."""
+    aqui, alla = ("origen_id", "destino_id") if adelante else ("destino_id", "origen_id")
+    ph, tipos = ",".join("?" * len(ids)), ",".join("?" * len(TIPOS_SUCESION))
+    return [r[0] for r in conn.execute(
+        f"SELECT {alla} FROM aristas WHERE {aqui} IN ({ph}) AND tipo IN ({tipos}) AND estado = 'activa'",
+        [*ids, *TIPOS_SUCESION],
+    )]
+
+
+def version_que_rige(conn: sqlite3.Connection, aid: str, fecha: str, _vistos: frozenset[str] = frozenset()) -> dict[str, Any] | None:
     """Versión que rige en ``fecha`` para la disposición ``aid``: primero en su linaje, luego en la norma que la
-    reemplazó (siguiendo ``CONTINUA_EN``/``RENUMERADO_COMO``). Devuelve ``None`` si no rige ninguna."""
+    reemplazó o en la que ella reemplazó (``CONTINUA_EN``/``RENUMERADO_COMO``). ``None`` si no rige ninguna."""
     versiones = _versiones_linaje(conn, aid)
     for v in versiones:
         # El estado describe el final de la versión: si tiene vigente_hasta, rigió dentro de su intervalo.
         if is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), fecha) and (
                 v.get("vigente_hasta") or str(v.get("estado", "")).upper() not in {"DEROGADO", "INCONSTITUCIONAL"}):
             return v
-    if _profundidad >= 5:
-        return None
     ids = [v["id"] for v in versiones] or [aid]
-    ph = ",".join("?" * len(ids))
-    tipos = ",".join("?" * len(TIPOS_SUCESION))
-    for (destino,) in conn.execute(
-        f"SELECT destino_id FROM aristas WHERE origen_id IN ({ph}) AND tipo IN ({tipos}) AND estado = 'activa'",
-        [*ids, *TIPOS_SUCESION],
-    ).fetchall():
-        v = version_que_rige(conn, destino, fecha, _profundidad + 1)
-        if v:
-            return v
+    vistos = _vistos | set(ids)
+    for adelante in (True, False):
+        for otra in _vecinas(conn, ids, adelante):
+            if otra not in vistos and (v := version_que_rige(conn, otra, fecha, vistos)):
+                return v
     return None

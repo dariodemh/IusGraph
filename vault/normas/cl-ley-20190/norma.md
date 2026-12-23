@@ -11,8 +11,8 @@ numero: '20190'
 rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso Nacional de Chile
-fecha_publicacion: '2019-05-24'
-vigente_desde: '2019-05-24'
+fecha_publicacion: '2007-06-05'
+vigente_desde: '2007-06-05'
 vigente_hasta: null
 estado: VIGENTE
 fuente_oficial: https://www.leychile.cl/Navegar?idNorma=261427&idVersion=2019-05-24

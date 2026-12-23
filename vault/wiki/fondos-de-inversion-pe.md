@@ -48,7 +48,7 @@ dependencias:
 - pe/ds/020-2023-ef/art/257@2023-02-11
 - pe/ds/020-2023-ef/art/4@2023-02-11
 - pe/ds/020-2023-ef/art/5@2023-02-11
-- pe/ley/30050/art/2@2020-01-24
+- pe/ley/30050/art/2@2020-04-22
 - pe/ley/29038/art/3@2025-04-16
 - pe/dl/862
 - pe/dl/862/art/22@2002-01-20
@@ -94,7 +94,7 @@ dependencias_hash:
   hash: sha256:6a8c623f8624e054a25cc58913d1b3a18cdae769f1f7938b6f3b7e4da6c4d8f5
 - target_id: pe/ds/020-2023-ef/art/5@2023-02-11
   hash: sha256:0c3d1e27a9f469d9c0d519b45aea33dcdf6c5bfa8e5e8814c6c6f0a78db52c4d
-- target_id: pe/ley/30050/art/2@2020-01-24
+- target_id: pe/ley/30050/art/2@2020-04-22
   hash: sha256:05d6f778c4afc944360bc46d78bdadc7d27d93587c24934024b6471a9b57fa6b
 - target_id: pe/ley/29038/art/3@2025-04-16
   hash: sha256:7b22609d63afa8f6260505350a6b0512be2b1c8b5c7fca86d0f5d02c221006a1
@@ -180,11 +180,11 @@ citas:
     (S/. 250 000,00).
 - articulo_id: pe/ds/020-2023-ef/art/5@2023-02-11
   frase: La oferta dirigida exclusivamente a inversionistas institucionales.
-- articulo_id: pe/ley/30050/art/2@2020-01-24
+- articulo_id: pe/ley/30050/art/2@2020-04-22
   frase: que se realice en territorio nacional, empleando medios masivos de comunicación,
     como diarios, revistas, radio, televisión, correo, reuniones, redes sociales,
     servidores de Internet
-- articulo_id: pe/ley/30050/art/2@2020-01-24
+- articulo_id: pe/ley/30050/art/2@2020-04-22
   frase: solo puede realizarse por sujetos autorizados o supervisados por la SMV o
     por la SBS
 - articulo_id: pe/ley/29038/art/3@2025-04-16
@@ -221,11 +221,11 @@ Todas ellas operan por cuenta y riesgo de los partícipes mediante gestión disc
 ## Frontera entre oferta pública y oferta privada: gestoras no supervisadas y PLAFT
 
 - **Criterio legal de oferta pública vs. privada:** Es **pública** la invitación, adecuadamente difundida, que se dirige al público en general o a determinados segmentos de este (`pe/ds/020-2023-ef/art/4@2023-02-11`). Es **privada** toda otra oferta y, en particular, la dirigida exclusivamente a inversionistas institucionales, la de valores con valor nominal o de colocación unitario desde **S/ 250,000** y las que establezca la SMV (`pe/ds/020-2023-ef/art/5@2023-02-11`).
-- **Publicidad masiva y advertencia obligatoria:** Las sociedades que solo gestionan fondos privados y no están bajo la competencia de la SMV deben informar a los destinatarios de la oferta que la SMV no las supervisa (`pe/dl/862/art/12@2017-12-25`). La publicidad por medios masivos para obtener dinero del público a cambio de un retorno financiero solo pueden hacerla sujetos autorizados o supervisados por la SMV o la SBS (`pe/ley/30050/art/2@2020-01-24`).
+- **Publicidad masiva y advertencia obligatoria:** Las sociedades que solo gestionan fondos privados y no están bajo la competencia de la SMV deben informar a los destinatarios de la oferta que la SMV no las supervisa (`pe/dl/862/art/12@2017-12-25`). La publicidad por medios masivos para obtener dinero del público a cambio de un retorno financiero solo pueden hacerla sujetos autorizados o supervisados por la SMV o la SBS (`pe/ley/30050/art/2@2020-04-22`).
 - **Supervisión PLAFT (UIF-Perú):** La Ley Nº 29038 incluye entre los sujetos obligados a informar a las sociedades administradoras de fondos mutuos y de fondos de inversión (`pe/ley/29038/art/3@2025-04-16`, num. 3.1, inciso 9). El D.S. Nº 008-2025-JUS, de mayo de 2025, agregó a las gestoras de fondos de oferta privada no supervisadas por la SMV y a las empresas de factoring no comprendidas en la Ley Nº 26702, y encargó su supervisión en esta materia a la UIF-Perú. Para el cuadro comparativo completo frente a plataformas digitales retail, véase [[wiki/crowdfunding-pe|Crowdfunding y financiamiento participativo (Perú)]].
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:f20bdd69889450713c8a798e" -->
+<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:1de6bb478272218f73d763a3" -->
 ## Marco normativo vigente
 
 ### Ley de Fondos de Inversión y sus Sociedades Administradoras (Decreto Legislativo Nº 862) (`pe/dl/862`)
@@ -254,14 +254,14 @@ Todas ellas operan por cuenta y riesgo de los partícipes mediante gestión disc
 
 ### Ley de Promoción del Mercado de Valores (Ley Nº 30050) (`pe/ley/30050`)
 - [[normas/pe-ley-30050/full-art-1--2013-06-27|Art. 1 — Mercado de inversionistas institucionales]] · `pe/ley/30050/art/1@2013-06-27` · vigente desde 2013-06-27
-- [[normas/pe-ley-30050/full-art-2--2020-01-24|Art. 2 — Publicidad de activos y servicios financieros no supervisados]] · `pe/ley/30050/art/2@2020-01-24` · vigente desde 2020-01-24
+- [[normas/pe-ley-30050/full-art-2--2020-04-22|Art. 2 — Publicidad de activos y servicios financieros no supervisados]] · `pe/ley/30050/art/2@2020-04-22` · vigente desde 2020-04-22
 
 ### Reglamento de Fondos de Inversión y sus Sociedades Administradoras (Resolución SMV Nº 029-2014-SMV-01) (`pe/res-smv/029-2014-smv-01`)
 - [[normas/pe-res-smv-029-2014-smv-01/full-art-1--2015-01-01|Art. 1 — Alcances]] · `pe/res-smv/029-2014-smv-01/art/1@2015-01-01` · vigente desde 2015-01-01
 - [[normas/pe-res-smv-029-2014-smv-01/full-art-2--2022-04-08|Art. 2 — Términos y Definiciones]] · `pe/res-smv/029-2014-smv-01/art/2@2022-04-08` · vigente desde 2022-04-08
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:dd85f9f5ce03403367470930" -->
+<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:398db99768f6aeb0ad6b8ba3" -->
 ## Evolución normativa
 
 | Fecha | Hito | ID |
@@ -286,7 +286,7 @@ Todas ellas operan por cuenta y riesgo de los partícipes mediante gestión disc
 | 2012-12-02 | Versión del art. 3 (SUSTITUIDO), vigente hasta 2016-11-26 | `pe/ley/29038/art/3@2012-12-02` |
 | 2013-06-26 | MODIFICA: El artículo 1 de la Ley Nº 30050 faculta a la SMV a exceptuar las ofertas públicas dirigidas a inversionistas institucionales del cumplimiento de obligaciones o condiciones previstas en el Decreto Legislativo Nº 862, Ley de Fondos de Inversión y sus Sociedades Administradoras. | `pe/ley/30050` |
 | 2013-06-27 | Versión del art. 1 (VIGENTE) | `pe/ley/30050/art/1@2013-06-27` |
-| 2013-06-27 | Versión del art. 2 (SUSTITUIDO), vigente hasta 2020-01-23 | `pe/ley/30050/art/2@2013-06-27` |
+| 2013-06-27 | Versión del art. 2 (SUSTITUIDO), vigente hasta 2020-04-21 | `pe/ley/30050/art/2@2013-06-27` |
 | 2015-01-01 | Versión del art. 1 (VIGENTE) | `pe/res-smv/029-2014-smv-01/art/1@2015-01-01` |
 | 2015-01-01 | Versión del art. 2 (SUSTITUIDO), vigente hasta 2016-12-31 | `pe/res-smv/029-2014-smv-01/art/2@2015-01-01` |
 | 2016-11-27 | Versión del art. 3 (SUSTITUIDO), vigente hasta 2018-08-02 | `pe/ley/29038/art/3@2016-11-27` |
@@ -295,9 +295,9 @@ Todas ellas operan por cuenta y riesgo de los partícipes mediante gestión disc
 | 2017-12-25 | Versión del art. 12 (VIGENTE) | `pe/dl/862/art/12@2017-12-25` |
 | 2017-12-25 | Versión del art. 13 (VIGENTE) | `pe/dl/862/art/13@2017-12-25` |
 | 2017-12-25 | Versión del art. 3 (VIGENTE) | `pe/dl/862/art/3@2017-12-25` |
-| 2018-08-03 | Versión del art. 3 (SUSTITUIDO), vigente hasta 2020-01-23 | `pe/ley/29038/art/3@2018-08-03` |
-| 2020-01-24 | Versión del art. 2 (VIGENTE) | `pe/ley/30050/art/2@2020-01-24` |
-| 2020-01-24 | Versión del art. 3 (SUSTITUIDO), vigente hasta 2025-04-15 | `pe/ley/29038/art/3@2020-01-24` |
+| 2018-08-03 | Versión del art. 3 (SUSTITUIDO), vigente hasta 2020-04-21 | `pe/ley/29038/art/3@2018-08-03` |
+| 2020-04-22 | Versión del art. 2 (VIGENTE) | `pe/ley/30050/art/2@2020-04-22` |
+| 2020-04-22 | Versión del art. 3 (SUSTITUIDO), vigente hasta 2025-04-15 | `pe/ley/29038/art/3@2020-04-22` |
 | 2020-11-05 | Versión del art. 2 (SUSTITUIDO), vigente hasta 2022-04-07 | `pe/res-smv/029-2014-smv-01/art/2@2020-11-05` |
 | 2022-04-08 | Versión del art. 2 (VIGENTE) | `pe/res-smv/029-2014-smv-01/art/2@2022-04-08` |
 | 2023-02-11 | Versión del art. 234 (VIGENTE) | `pe/ds/020-2023-ef/art/234@2023-02-11` |

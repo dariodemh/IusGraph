@@ -11,7 +11,7 @@ from iusgraph.observaciones import LocalStore
 from iusgraph.revisiones import Revisiones
 
 ROOT = Path(__file__).resolve().parents[1]
-ART = "pe/ley/27444/art/230@2026-05-01"
+ART = "pe/ds/006-2026-jus/art/230@2026-05-01"
 
 
 @pytest.fixture()

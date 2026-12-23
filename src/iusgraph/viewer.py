@@ -1857,7 +1857,7 @@ def html_del_visor(sitio: Proyecto = OFICIAL, con_paginas: bool = False, en: boo
     paises = json.dumps([j.publica() for j in todas_jurisdicciones()], ensure_ascii=False).replace("</", "<\\/")
     datos = json.dumps(sitio.publico(), ensure_ascii=False).replace("</", "<\\/")
     raiz = "../" * RUTAS["buscar"][en].count("/") if con_paginas else "./"
-    descripcion = f"{sitio.nombre}: laws connected article by article, with their official source." if en else sitio.descripcion
+    descripcion = f"{sitio.nombre} links laws to each other and to their official source." if en else sitio.descripcion
     pagina = re.sub("‹([^‹›¦]*)¦([^‹›¦]*)›", lambda m: m.group(2 if en else 1), _VIEWER_HTML)
     return (pagina.replace("__ABRE_MARCA__", f'<a class="brand" href="{raiz}{RUTAS["inicio"][en]}">' if con_paginas else '<div class="brand">')
             .replace("__CIERRA_MARCA__", "</a>" if con_paginas else "</div>").replace("__RAIZ__", raiz)

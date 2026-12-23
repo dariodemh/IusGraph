@@ -106,7 +106,7 @@ def test_jurisprudencia_preparar_valida_anacronismo_y_aplica(entorno_remoto):
         ratio_decidendi_resumen="Ratio de prueba.",
         contenido_md="# STC prueba",
         fuente_oficial="SPIJ",
-        citas_articulos=[{"articulo_version_id": "pe/ley/27444/art/230@2026-05-01", "linaje_id": "pe/ley/27444/prov/230"}],
+        citas_articulos=[{"articulo_version_id": "pe/ds/006-2026-jus/art/230@2026-05-01", "linaje_id": "pe/ds/006-2026-jus/prov/230"}],
     )
     assert not malo.get("aceptada", True) or "errores" in malo
 
@@ -121,7 +121,7 @@ def test_jurisprudencia_preparar_valida_anacronismo_y_aplica(entorno_remoto):
         contenido_md="# STC prueba válida",
         fuente_oficial="SPIJ",
         articulos_vinculados=["pe/const/1993"],
-        citas_articulos=[{"articulo_version_id": "pe/ley/27444/art/230@2026-05-01", "linaje_id": "pe/ley/27444/prov/230"}],
+        citas_articulos=[{"articulo_version_id": "pe/ds/006-2026-jus/art/230@2026-05-01", "linaje_id": "pe/ds/006-2026-jus/prov/230"}],
     )
     assert bueno.get("revision_id")
     res = entorno_remoto["rev"].confirmar(bueno["revision_id"], "aprobar", "sin_observaciones")

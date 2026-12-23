@@ -10,8 +10,8 @@ numero: '20720'
 rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso Nacional de Chile
-fecha_publicacion: '2023-12-30'
-vigente_desde: '2023-12-30'
+fecha_publicacion: '2014-01-09'
+vigente_desde: '2014-10-10'
 vigente_hasta: null
 estado: VIGENTE
 fuente_oficial: https://www.leychile.cl/Navegar?idNorma=1058072&idVersion=2023-12-30

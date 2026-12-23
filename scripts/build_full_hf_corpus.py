@@ -19,8 +19,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from iusgraph.compiler import compile_vault  # noqa: E402
-from iusgraph.consolidacion import consolidar  # noqa: E402
+from iusgraph.consolidacion import Version, consolidar  # noqa: E402
 from iusgraph.fuentes_externas import (  # noqa: E402
+    RIGEN_AL_PUBLICARSE_CO,
+    pestanas_senado_co,
     descargar_senado_co,
     descargar_url_oficial,
     segmentar_html_compilacion_co,
@@ -64,68 +66,133 @@ AUDIT_DATE = date.today().isoformat()
 #   marcador_cuerpo (inicio del cuerpo principal), marcador_fin (fin del texto articulado, p. ej. el primer ANEXO), cerrar_en (fecha de derogación de la norma: cierra versiones),
 #   tuo_de (norma base que el TUO sistematiza), tuo_previo (folder del TUO anterior, para CONTINUA_EN).
 FULL_PE_NORMS: list[dict] = [
-    dict(folder="pe-const-1993", norma_id="pe/const/1993", spij="H682678", vig="1993-12-31", materias=["materia/constitucional", "materia/constitucional/regimen-economico"], marcador_fin=r"^DECLARACI[OÓ]N\s*$"),
+    dict(folder="pe-const-1993", norma_id="pe/const/1993", spij="H682678", vig="1993-12-31", materias=["materia/constitucional", "materia/constitucional/regimen-economico"], marcador_fin=r"^DECLARACI[OÓ]N\s*$",
+         # El capítulo XIV (descentralización) es el de la Ley 27680; el texto de 1993 no consta en la fuente
+         vigencia_por_articulo={str(n): ("2002-03-08", "Capítulo XIV sustituido por la Ley N° 27680, publicada el 07-03-2002.", "Ley N° 27680") for n in range(188, 200)}),
     dict(folder="pe-ley-27444", norma_id="pe/ley/27444", spij="H805476", vig="2001-10-11", materias=["materia/administrativo", "materia/administrativo/procedimiento-sancionador"]),
     dict(folder="pe-ds-006-2026-jus", norma_id="pe/ds/006-2026-jus", spij="H1437910", vig="2026-05-01", materias=["materia/administrativo", "materia/administrativo/procedimiento-sancionador"], tuo_de="pe/ley/27444"),
-    dict(folder="pe-dl-861", norma_id="pe/dl/861", spij="H772545", vig="1996-12-09", materias=["materia/mercado-valores", "materia/mercado-valores/transparencia", "materia/administrativo/procedimiento-sancionador"]),
+    dict(folder="pe-dl-861", norma_id="pe/dl/861", spij="H772545", vig="1996-12-06", materias=["materia/mercado-valores", "materia/mercado-valores/transparencia", "materia/administrativo/procedimiento-sancionador"],
+         vigencia_por_articulo={"dt-5": ("1996-10-23", "Vigésima Disposición Final: la Quinta Disposición Transitoria rige desde el día siguiente de la publicación (22-10-1996).")}),
     dict(folder="pe-ds-020-2023-ef", norma_id="pe/ds/020-2023-ef", spij="H1340226", vig="2023-02-11", materias=["materia/mercado-valores", "materia/mercado-valores/transparencia"], tuo_de="pe/dl/861"),
     dict(folder="pe-ley-26702", norma_id="pe/ley/26702", spij="H773064", vig="1996-12-10", materias=["materia/financiero/sistema-financiero"]),
-    dict(folder="pe-ley-29571", norma_id="pe/ley/29571", spij="H682697", vig="2010-10-02", materias=["materia/consumidor"]),
-    dict(folder="pe-ley-28587", norma_id="pe/ley/28587", spij="H896572", vig="2005-07-22", materias=["materia/consumidor/financiero", "materia/financiero/sistema-financiero"]),
+    dict(folder="pe-ley-29571", norma_id="pe/ley/29571", spij="H682697", vig="2010-10-02", materias=["materia/consumidor"],
+         vigencia_por_articulo={
+             **{n: ("2011-03-31", "Cuarta DCF: los artículos 36 y 37 rigen a los 180 días calendario de la entrada en vigencia del Código (02-10-2010).") for n in ("36", "37")},
+             **{n: ("2010-12-01", "Cuarta DCF: el procedimiento sumarísimo rige a los 60 días calendario de la entrada en vigencia del Código (02-10-2010).") for n in ("124", "125", "126", "127")},
+             "dcf-5": ("2010-09-03", "La propia disposición: rige desde el día siguiente de la publicación del Código (02-09-2010)."),
+         }),
+    dict(folder="pe-ley-28587", norma_id="pe/ley/28587", spij="H896572", vig="2005-08-20", materias=["materia/consumidor/financiero", "materia/financiero/sistema-financiero"]),
     dict(folder="pe-ley-26887", norma_id="pe/ley/26887", spij="H777285", vig="1998-01-01", materias=["materia/societario"]),
-    dict(folder="pe-ley-29733", norma_id="pe/ley/29733", spij="H1034642", vig="2011-07-04", materias=["materia/datos-personales"]),
+    dict(folder="pe-ley-29733", norma_id="pe/ley/29733", spij="H1034642", vig="2013-05-08", materias=["materia/datos-personales"],
+         vigencia_por_articulo={
+             **{n: ("2011-07-04", "Duodécima DCF, numeral 1: rige desde el día siguiente de la publicación de la Ley (03-07-2011).")
+                for n in ("13", "14", "15", "16", "17", "dcf-1", "dcf-2", "dcf-3", "dcf-4", "dcf-9", "dcf-10")},
+             "32": ("2011-07-04", "Duodécima DCF: su primer párrafo rige desde el 04-07-2011; el resto, desde el 08-05-2013 (30 días hábiles después de publicado el reglamento, DS 003-2013-JUS)."),
+         }),
     dict(folder="pe-ds-016-2024-jus", norma_id="pe/ds/016-2024-jus", spij="H1390746", vig="2025-03-30", materias=["materia/datos-personales"]),
-    dict(folder="pe-res-sbs-789-2018", norma_id="pe/res-sbs/789-2018", spij="H1201862", vig="2018-03-04", materias=["materia/financiero/lavado-activos"], marcador_fin=r"^Artículo 2\s*\.\s*- Los sujetos obligados en el marco de la norma aprobada"),
+    dict(folder="pe-res-sbs-789-2018", norma_id="pe/res-sbs/789-2018", spij="H1201862", vig="2018-03-15", materias=["materia/financiero/lavado-activos"], marcador_fin=r"^Artículo 2\s*\.\s*- Los sujetos obligados en el marco de la norma aprobada"),
     # --- v0.3.1: Código Civil, libre competencia y competencia desleal
     dict(folder="pe-dl-295", norma_id="pe/dl/295", spij="H682684", vig="1984-11-14", materias=["materia/civil"], marcador_cuerpo=r"^T[IÍ]TULO PRELIMINAR\s*$", marcador_fin=r"^Art\.$"),
     dict(folder="pe-dl-1034", norma_id="pe/dl/1034", spij="H967427", vig="2008-07-25", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"]),
-    dict(folder="pe-ds-030-2019-pcm", norma_id="pe/ds/030-2019-pcm", spij="H1228943", vig="2019-02-20", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"], cerrar_en="2024-10-12", tuo_de="pe/dl/1034"),
-    dict(folder="pe-ds-111-2024-pcm", norma_id="pe/ds/111-2024-pcm", spij="H1388506", vig="2024-10-13", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"], tuo_de="pe/dl/1034", tuo_previo="pe-ds-030-2019-pcm"),
+    dict(folder="pe-ds-030-2019-pcm", norma_id="pe/ds/030-2019-pcm", spij="H1228943", vig="2019-02-20", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"], cerrar_en="2024-10-12", tuo_de="pe/dl/1034",
+         reformas_anunciadas=[
+             ("39", "2023-06-08", "Ley N° 31775", [
+                 ("diez (10) días hábiles contados desde su expedición.", "diez (10) días hábiles contados desde su expedición.\n\n"
+                  '39.4. El Instituto Nacional de Defensa de la Competencia y de la Protección de la Propiedad Intelectual (Indecopi) y el Organismo Supervisor de Inversión Privada en Telecomunicaciones (Osiptel) en el plazo máximo de 5 días hábiles contados a partir de la emisión de la resolución firme sobre la existencia de un acuerdo o práctica anticompetitiva sujeto a una prohibición absoluta establecida en el Decreto Legislativo 1034, Decreto Legislativo que aprueba la Ley de Represión de Conductas Anticompetitivas, o norma que lo sustituya, pone en conocimiento del Ministerio Público, bajo responsabilidad institucional, dicha resolución así como la calidad de la identidad del delator.'),
+             ], "El 39.4 es el párrafo 36.4 que la Ley 31775 (art. 2), publicada el 07-06-2023, incorporó al Decreto Legislativo 1034; el SPIJ lo anota en este TUO sin copiarlo."),
+         ]),
+    dict(folder="pe-ds-111-2024-pcm", norma_id="pe/ds/111-2024-pcm", spij="H1388506", vig="2024-10-13", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"], tuo_de="pe/dl/1034", tuo_previo="pe-ds-030-2019-pcm",
+         # El SPIJ avisa de estas reformas en el TUO, pero solo copia el texto nuevo en el Decreto Legislativo 1034
+         reformas_anunciadas=[
+             ("24", "2026-02-13", "Decreto Legislativo N° 1728", [
+                 ("a) El pago de la tasa por derecho de trámite ascendente a media (1/2) Unidad Impositiva Tributaria;", ""),
+                 ("b) La verosimilitud", "(a) La verosimilitud"), ("c) El peligro", "(b) El peligro"), ("d) La posibilidad", "(c) La posibilidad"),
+             ], "Texto del artículo 24 del Decreto Legislativo 1034 según el Decreto Legislativo 1728 (art. 3), publicado el 12-02-2026; el SPIJ lo anota en este TUO sin copiarlo."),
+             ("30", "2026-02-13", "Decreto Legislativo N° 1728", [
+                 (" Los costos de aquellos que sean ordenados por la autoridad podrán ser distribuidos entre el imputado y quien haya presentado la denuncia de parte, de ser el caso, al finalizar el procedimiento y dependiendo de su resultado.", ""),
+             ], "Texto del numeral 28.4 del Decreto Legislativo 1034, que aquí es el 30.4, según el Decreto Legislativo 1728 (art. 3), publicado el 12-02-2026; el SPIJ lo anota en este TUO sin copiarlo."),
+         ]),
     dict(folder="pe-dl-1044", norma_id="pe/dl/1044", spij="H967537", vig="2008-07-27", materias=["materia/competencia-desleal"]),
     dict(folder="pe-dl-1075", norma_id="pe/dl/1075", spij="H967717", vig="2009-02-01", materias=["materia/propiedad-intelectual", "materia/propiedad-intelectual/propiedad-industrial"]),
     # --- v0.3.3: piloto de agentes (encabezados y fundamentos verificados contra el SPIJ; ver corpus_full/_piloto_swarm)
     dict(folder="pe-ds-011-2011-pcm", norma_id="pe/ds/011-2011-pcm", spij="H1025769", vig="2011-02-20", materias=["materia/consumidor"]),
     dict(folder="pe-res-sbs-3274-2017", norma_id="pe/res-sbs/3274-2017", spij="H1187362", vig="2017-11-01", materias=["materia/consumidor/financiero", "materia/financiero/sistema-financiero"]),
-    dict(folder="pe-dl-1033", norma_id="pe/dl/1033", spij="H967426", vig="2008-06-26", materias=["materia/administrativo", "materia/libre-competencia", "materia/competencia-desleal", "materia/consumidor", "materia/propiedad-intelectual"]),
+    dict(folder="pe-dl-1033", norma_id="pe/dl/1033", spij="H967426", vig="2008-08-24", materias=["materia/administrativo", "materia/libre-competencia", "materia/competencia-desleal", "materia/consumidor", "materia/propiedad-intelectual"],
+         vigencia_por_articulo={n: ("2008-06-26", "Tercera Disposición Final: rige desde el día siguiente de la publicación (25-06-2008).") for n in ("dc-1", "dt-2", "dt-3")}),
     dict(folder="pe-ley-31112", norma_id="pe/ley/31112", spij="H1274329", vig="2021-06-14", materias=["materia/libre-competencia", "materia/libre-competencia/control-concentraciones"]),
     dict(folder="pe-ds-039-2021-pcm", norma_id="pe/ds/039-2021-pcm", spij="H1277995", vig="2021-06-14", materias=["materia/libre-competencia", "materia/libre-competencia/control-concentraciones"]),
     dict(folder="pe-ley-27693", norma_id="pe/ley/27693", spij="H824112", vig="2002-04-13", materias=["materia/financiero/lavado-activos"]),
-    dict(folder="pe-dl-1106", norma_id="pe/dl/1106", spij="H1053470", vig="2012-04-20", materias=["materia/financiero/lavado-activos"]),
+    dict(folder="pe-dl-1106", norma_id="pe/dl/1106", spij="H1053470", vig="2012-04-20", materias=["materia/financiero/lavado-activos"],
+         vigencia_por_articulo={"dcm-4": ("2012-06-18", "Disposición de vigencia: la Cuarta DCM rige a los 60 días naturales de la publicación (19-04-2012).")}),
     dict(folder="pe-ley-30424", norma_id="pe/ley/30424", spij="H1151488", vig="2018-01-01", materias=["materia/financiero/lavado-activos"]),
     dict(folder="pe-ds-002-2019-jus", norma_id="pe/ds/002-2019-jus", spij="H1225712", vig="2019-01-10", materias=["materia/financiero/lavado-activos"]),
     dict(folder="pe-dl-822", norma_id="pe/dl/822", spij="H770838", vig="1996-05-24", materias=["materia/propiedad-intelectual"]),
     # --- v0.4.1: Títulos Valores, Registro de Sociedades (SUNARP) y Sistema Concursal (Ley 27809)
     dict(folder="pe-ley-27287", norma_id="pe/ley/27287", spij="H792056", vig="2000-10-17", materias=["materia/financiero/titulos-valores", "materia/financiero/sistema-financiero", "materia/consumidor/financiero"]),
-    dict(folder="pe-res-sunarp-200-2001-sunarp-sn", norma_id="pe/res-sunarp/200-2001-sunarp-sn", spij="H811096", vig="2001-09-01", materias=["materia/societario"], marcador_cuerpo=r"^T[IÍ]TULO PRELIMINAR\s*$"),
+    dict(folder="pe-res-sunarp-200-2001-sunarp-sn", norma_id="pe/res-sunarp/200-2001-sunarp-sn", spij="H811096", vig="2001-09-01", materias=["materia/societario"], marcador_cuerpo=r"^T[IÍ]TULO PRELIMINAR\s*$",
+         vigencia_por_version={
+             (n, "272-2026"): ("2027-01-01", "Res. 00272-2026-SUNARP/SN, artículo 4: regirá cuando la SUNARP implemente las funcionalidades informáticas; aún no hay fecha y no será antes del 01-01-2027.", True)
+             for n in ("35", "35-a", "122")
+         }),
     dict(folder="pe-ley-27809", norma_id="pe/ley/27809", spij="H830198", vig="2002-10-07", materias=["materia/concursal", "materia/societario"], marcador_cuerpo=r"^T[IÍ]TULO PRELIMINAR\s*$"),
     # --- v0.4.2: Fintech/Pagos, Mercado de Valores, Títulos Valores/Garantías e INDECOPI
     dict(folder="pe-ley-29440", norma_id="pe/ley/29440", spij="H997896", vig="2009-11-20", materias=["materia/financiero/sistemas-de-pago", "materia/mercado-valores", "materia/fintech"]),
-    dict(folder="pe-circular-bcrp-0024-2022-bcrp", norma_id="pe/circular-bcrp/0024-2022-bcrp", spij="H1327503", vig="2022-10-08", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"]),
+    dict(folder="pe-circular-bcrp-0024-2022-bcrp", norma_id="pe/circular-bcrp/0024-2022-bcrp", spij="H1327503", vig="2022-10-08", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"],
+         reformas_anunciadas=[
+             ("2", "2026-09-13", "Circular N° 0017-2026-BCRP", [
+                 ("Identificador debidamente validado que permite vincular el número de Cuenta de Fondos de los Usuarios con el número de celular, el Documento Nacional de Identidad (DNI), el Registro Único de Contribuyentes (RUC), entre otros.",
+                  "Identificador debidamente validado que se vincula al número de Cuenta de Fondos de los Usuarios. Puede ser el número de celular, el Documento Nacional de Identidad (DNI), u otros identificadores aprobados por el Banco Central."),
+             ], "Definición de «Alias» del artículo 2 de la Circular 0017-2026-BCRP, que la sustituyó aquí (Sexta Disposición Final), vigente a los 60 días de su publicación, el 15-07-2026."),
+             *[(n, "2026-04-01", "Circular N° 0022-2025-BCRP", cambios, "Cambio de nombres dispuesto por la Quinta Disposición Final de la Circular 0022-2025-BCRP, vigente desde el 01-04-2026.") for n, cambios in (
+                 ("14", [("Subgerencia de Sistemas de Pagos e Infraestructuras Financieras", "Subgerencia de Estrategia y Desarrollo de los Pagos Digitales Minoristas"),
+                         ("Departamento de Análisis de Infraestructuras Financieras", "Departamento de Innovación y Promoción de Pagos Digitales")]),
+                 ("15", [("Subgerencia de Sistemas de Pagos e Infraestructuras Financieras", "Subgerencia de Estrategia y Desarrollo de los Pagos Digitales Minoristas")]),
+             )],
+         ]),
     dict(folder="pe-ley-29985", norma_id="pe/ley/29985", spij="H1071370", vig="2013-01-18", materias=["materia/fintech", "materia/financiero/sistemas-de-pago", "materia/financiero/sistema-financiero"]),
     dict(folder="pe-ds-090-2013-ef", norma_id="pe/ds/090-2013-ef", spij="H1078551", vig="2013-05-15", materias=["materia/fintech", "materia/financiero/sistemas-de-pago"]),
     dict(folder="pe-res-sbs-6283-2013", norma_id="pe/res-sbs/6283-2013", spij="H1088458", vig="2013-10-22", materias=["materia/fintech", "materia/financiero/sistemas-de-pago", "materia/financiero/sistema-financiero"]),
-    dict(folder="pe-du-013-2020", norma_id="pe/du/013-2020", spij="H1253513", vig="2020-01-24", materias=["materia/fintech", "materia/fintech/crowdfunding", "materia/mercado-valores", "materia/financiero/titulos-valores"]),
+    dict(folder="pe-du-013-2020", norma_id="pe/du/013-2020", spij="H1253513", vig="2020-01-24", materias=["materia/fintech", "materia/fintech/crowdfunding", "materia/mercado-valores", "materia/financiero/titulos-valores"],
+         vigencia_por_articulo={
+             **{str(n): ("2020-11-23", "Primera DCF: el Título I rige a los diez meses de la publicación (23-01-2020).") for n in range(4, 11)},
+             **{str(n): ("2020-04-22", "Primera DCF: el Título IV rige a los noventa días de la publicación (23-01-2020).") for n in range(15, 38)},
+             **{f"dcf-{n}": ("2020-11-23", "Primera DCF: rige con el Título I (factura y recibo por honorarios), del que depende.") for n in range(3, 10)},
+             **{f"dcf-{n}": ("2020-04-22", "Primera DCF: rige con el Título IV (financiamiento participativo), del que depende.") for n in range(10, 16)},
+             **{n: ("2020-04-22", "Primera DCF: rige con el Título IV (financiamiento participativo), del que depende.") for n in ("dct-1", "dcm-2", "dcm-3", "dcm-4")},
+             "dcm-1": ("2020-11-23", "Primera DCF: rige con el Título I (factura y recibo por honorarios), del que depende."),
+         }),
     dict(folder="pe-res-smv-045-2021-smv-02", norma_id="pe/res-smv/045-2021-smv-02", spij="H1282605", vig="2021-05-21", materias=["materia/fintech", "materia/fintech/crowdfunding", "materia/mercado-valores"], marcador_cuerpo=r"^TITULO I\s*$"),
     dict(folder="pe-res-sbs-2429-2021", norma_id="pe/res-sbs/2429-2021", spij="H1290117", vig="2022-02-01", materias=["materia/fintech", "materia/financiero/sistema-financiero"]),
-    dict(folder="pe-res-sbs-6523-2013", norma_id="pe/res-sbs/6523-2013", spij="H1089323", vig="2014-04-01", materias=["materia/financiero/sistemas-de-pago", "materia/consumidor/financiero", "materia/financiero/sistema-financiero"]),
+    dict(folder="pe-res-sbs-6523-2013", norma_id="pe/res-sbs/6523-2013", spij="H1089323", vig="2014-04-01", materias=["materia/financiero/sistemas-de-pago", "materia/consumidor/financiero", "materia/financiero/sistema-financiero"],
+         vigencia_por_version={
+             **{(n, "5570-2019"): ("2019-11-29", "Res. SBS 5570-2019, artículo décimo segundo: los cambios a los artículos 6, 9 y 14 rigen desde el día siguiente de su publicación (28-11-2019).", False) for n in ("6", "9", "14")},
+             **{(n, "5570-2019"): ("2021-07-01", "Res. SBS 5570-2019, artículo décimo segundo, según la Res. SBS 1536-2020: los cambios a los artículos 15 y 18 rigen desde el 1 de julio de 2021.", False) for n in ("15", "18")},
+         }),
     dict(folder="pe-dl-862", norma_id="pe/dl/862", spij="H772546", vig="1996-12-26", materias=["materia/mercado-valores"]),
-    dict(folder="pe-res-smv-005-2014-smv-01", norma_id="pe/res-smv/005-2014-smv-01", spij="H1098297", vig="2014-07-01", materias=["materia/mercado-valores", "materia/mercado-valores/transparencia"]),
-    dict(folder="pe-ley-30050", norma_id="pe/ley/30050", spij="H1081359", vig="2013-06-27", materias=["materia/mercado-valores", "materia/mercado-valores/transparencia"]),
-    dict(folder="pe-ley-29623", norma_id="pe/ley/29623", spij="H1020961", vig="2011-06-06", materias=["materia/financiero/titulos-valores", "materia/fintech"]),
-    dict(folder="pe-ds-208-2015-ef", norma_id="pe/ds/208-2015-ef", spij="H1133209", vig="2015-07-27", materias=["materia/financiero/titulos-valores", "materia/fintech"]),
+    dict(folder="pe-res-smv-005-2014-smv-01", norma_id="pe/res-smv/005-2014-smv-01", spij="H1098297", vig="2014-07-01", materias=["materia/mercado-valores", "materia/mercado-valores/transparencia"],
+         vigencia_por_articulo={"dct-2": ("2014-03-21", "Artículo 4 de la resolución: rige desde el día siguiente de su publicación (20-03-2014).")}),
+    dict(folder="pe-ley-30050", norma_id="pe/ley/30050", spij="H1081359", vig="2013-06-27", materias=["materia/mercado-valores", "materia/mercado-valores/transparencia"],
+         vigencia_por_articulo={
+             "13": ("2013-07-01", "Primera DCF: rige desde el primer día del mes siguiente a la publicación (26-06-2013)."),
+             **{n: ("2014-01-01", "Primera DCF: rige desde el 1 de enero de 2014.") for n in ("11", "12")},
+         }),
+    dict(folder="pe-ley-29623", norma_id="pe/ley/29623", spij="H1020961", vig="2011-06-05", materias=["materia/financiero/titulos-valores", "materia/fintech"]),
+    dict(folder="pe-ds-208-2015-ef", norma_id="pe/ds/208-2015-ef", spij="H1133209", vig="2015-07-27", materias=["materia/financiero/titulos-valores", "materia/fintech"], marcador_fin=r"^[“\"]?\s*ANEXO$"),
     dict(folder="pe-dl-1400", norma_id="pe/dl/1400", spij="H1215889", vig="2025-03-03", materias=["materia/financiero/titulos-valores", "materia/civil"]),
     dict(folder="pe-dl-1256", norma_id="pe/dl/1256", spij="H1169388", vig="2016-12-09", materias=["materia/libre-competencia/barreras-burocraticas", "materia/libre-competencia", "materia/administrativo"]),
     dict(folder="pe-dl-807", norma_id="pe/dl/807", spij="H770734", vig="1996-04-19", materias=["materia/administrativo", "materia/libre-competencia", "materia/consumidor", "materia/competencia-desleal", "materia/propiedad-intelectual"]),
     # --- v0.4.3: Criptoactivos/PSAV, UIF, Pasarelas de Pagos/Aceptación/Tarjetas/QR/SNP, BaaS y Ciberseguridad (Perú)
     dict(folder="pe-ds-006-2023-jus", norma_id="pe/ds/006-2023-jus", spij="H1355049", vig="2023-07-28", materias=["materia/fintech/criptoactivos", "materia/fintech", "materia/financiero/lavado-activos"]),
-    dict(folder="pe-res-sbs-02648-2024", norma_id="pe/res-sbs/02648-2024", spij="H1381946", vig="2024-08-02", materias=["materia/fintech/criptoactivos", "materia/fintech", "materia/financiero/lavado-activos"]),
+    dict(folder="pe-res-sbs-02648-2024", norma_id="pe/res-sbs/02648-2024", spij="H1381946", vig="2024-08-02", materias=["materia/fintech/criptoactivos", "materia/fintech", "materia/financiero/lavado-activos"],
+         vigencia_por_articulo={n: ("2029-01-01", "Capítulo VIII (Regla de Viaje): la Res. SBS 01917-2026 prorrogó su entrada en vigencia hasta el 1 de enero de 2029.") for n in ("24", "25")}),
     dict(folder="pe-ley-29038", norma_id="pe/ley/29038", spij="H944396", vig="2007-06-13", materias=["materia/financiero/lavado-activos", "materia/financiero/sistema-financiero"]),
     dict(folder="pe-ds-020-2017-jus", norma_id="pe/ds/020-2017-jus", spij="H1190832", vig="2017-10-07", materias=["materia/financiero/lavado-activos"]),
     dict(folder="pe-circular-bcrp-0026-2026-bcrp", norma_id="pe/circular-bcrp/0026-2026-bcrp", spij="H1453766", vig="2027-01-01", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"]),
     dict(folder="pe-circular-bcrp-0022-2025-bcrp", norma_id="pe/circular-bcrp/0022-2025-bcrp", spij="H1424013", vig="2026-04-01", materias=["materia/financiero/sistemas-de-pago", "materia/fintech", "materia/mercado-valores"]),
     dict(folder="pe-circular-bcrp-0027-2022-bcrp", norma_id="pe/circular-bcrp/0027-2022-bcrp", spij="H1330231", vig="2023-01-01", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"]),
     dict(folder="pe-circular-bcrp-0028-2026-bcrp", norma_id="pe/circular-bcrp/0028-2026-bcrp", spij="H1456814", vig="2026-11-07", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"]),
-    dict(folder="pe-circular-bcrp-0009-2024-bcrp", norma_id="pe/circular-bcrp/0009-2024-bcrp", spij="H1372843", vig="2024-03-27", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"]),
+    dict(folder="pe-circular-bcrp-0009-2024-bcrp", norma_id="pe/circular-bcrp/0009-2024-bcrp", spij="H1372843", vig="2024-03-27", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"],
+         vigencia_por_articulo={"9-a": ("2026-03-01", "El propio artículo: «entrará en vigor el 1 de marzo de 2026».", "Circular N° 0005-2025-BCRP")}),
     dict(folder="pe-res-sbs-01747-2026", norma_id="pe/res-sbs/01747-2026", spij="H1444747", vig="2026-12-30", materias=["materia/fintech", "materia/financiero/sistema-financiero", "materia/financiero/sistemas-de-pago"]),
     dict(folder="pe-res-sbs-504-2021", norma_id="pe/res-sbs/504-2021", spij="H1277430", vig="2021-07-01", materias=["materia/fintech", "materia/financiero/sistema-financiero", "materia/financiero/sistemas-de-pago", "materia/datos-personales"], marcador_fin=r"^Artículo Segundo\.- Modificar el Reglamento de Auditoría Interna"),
     # --- v0.4.4: Cooperativas (COOPAC), autorización SBS/SMV y fondos de inversión (solicitudes PRs #75-#76)
@@ -139,7 +206,7 @@ FULL_PE_NORMS: list[dict] = [
     # --- v0.4.5: Beneficiario Final, Delito de Terrorismo (LA/FT) y modificatorias citadas de LMV y Libre Competencia
     dict(folder="pe-dl-1372", norma_id="pe/dl/1372", spij="H1212958", vig="2018-08-03", materias=["materia/financiero/lavado-activos", "materia/societario"]),
     dict(folder="pe-dley-25475", norma_id="pe/dley/25475", spij="H754495", vig="1992-05-07", materias=["materia/financiero/lavado-activos"]),
-    dict(folder="pe-ley-27649", norma_id="pe/ley/27649", spij="H820168", vig="2002-01-24", materias=["materia/mercado-valores"]),
+    dict(folder="pe-ley-27649", norma_id="pe/ley/27649", spij="H820168", vig="2002-03-24", materias=["materia/mercado-valores"]),
     dict(folder="pe-dl-1061", norma_id="pe/dl/1061", spij="H967703", vig="2008-06-29", materias=["materia/mercado-valores"]),
     dict(folder="pe-dl-1205", norma_id="pe/dl/1205", spij="H1136860", vig="2015-09-24", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"]),
     # --- v0.9.2: Inteligencia Artificial, Transformación Digital, LOPE, Producción Legislativa y Barreras Burocráticas (PR #77)
@@ -167,10 +234,46 @@ FULL_PE_NORMS: list[dict] = [
 # Erratas del SPIJ que cambian el sentido del articulado. Cada una se busca literal; si la fuente la corrige, la carga avisa
 CORRECCIONES_FUENTE: dict[str, list[tuple[str, str]]] = {
     "H773064": [  # Ley 26702, art. 140: dice «Artículo modificado», pero solo transcribe el primer párrafo
+        # Ley 26702, art. 370: la derogación consta en dos notas que hay que leer juntas
+        ('en el párrafo anterior. (1)(2) \n (1) Este artículo será derogado por el numeral 9 de la Primera Disposición Derogatoria\xa0 de la Ley Nº 27584, [H817703] publicada el 07-12-2001, al entrar en vigencia la Ley en mención a los 30 días naturales siguientes a su publicación en el Diario Oficial, de conformidad con la Tercera Disposición Final de la misma. De conformidad con el Artículo 1 del Decreto de Urgencia Nº 136-2001 publicado el 21-12-2001, se amplía el plazo de entrada en vigencia en 180 días. \n (2) De conformidad con el Artículos 4 de la Ley N° 27684, [H822858] publicada el 16-03-2002, se deroga el Decreto de Urgencia N° 136-2001, y conforme al Artículo 5 de la citada Ley [H822858], se dispone la vigencia de la Ley 27584, a los 30 días posteriores a la publicación de la Ley 27684, consiguientemente queda derogado el presente Artículo.',
+         'en el párrafo anterior. (*)\n\n (*) Artículo derogado por el Numeral 9 de la Primera Disposición Derogatoria de la Ley Nº 27584, publicada el 07-12-2001, vigente a partir del 15 de abril de 2002, conforme al Artículo 5 de la Ley N° 27684, publicada el 16-03-2002, que dispuso la vigencia de la Ley 27584 a los 30 días de su publicación.'),
         ("(*) Artículo modificado por el Artículo 3 del Decreto Legislativo N° 1313", "(*) Primer párrafo modificado por el Artículo 3 del Decreto Legislativo N° 1313"),
+    ],
+    "H1212958": [  # DL 1372, art. 3: el propio SPIJ aclara al final que el DU 025-2019 incorporó párrafos al literal c)
+        ("(*) Literal c) modificado (*) NOTA SPIJ por el Artículo 5", "(*) Párrafo incorporado por el Artículo 5"),
+    ],
+    "H682678": [  # Constitución: la nota remite al texto del capítulo XIV, no cambia el art. 187
+        ("(1) Hacer Click para ver el CAPÍTULO XIV - Sustituido por la Ley N° 27680. [H822429]", ""),
+    ],
+    "H1088458": [  # Res. SBS 6283-2013, art. 17: a la nota «Segundo párrafo eliminado» le falta su llamada en el texto
+        ("valorizarse al valor razonable de acuerdo con las normas emitidas por la\nSuperintendencia. ” ",
+         "valorizarse al valor razonable de acuerdo con las normas emitidas por la\nSuperintendencia. ” (*)"),
+    ],
+    "H1187362": [  # Res. SBS 3274-2017, 3.2: la Res. SBS 01741-2026 tiene dos vigencias (el v) al día siguiente; el resto, a los 360 días)
+        ('raleza de los productos y servicios ofrecidos y contratados. (*) \n\n(*) Párrafo 3.2 modificado por el Numeral 1 del Artículo Primero de la Resolución SBS N° 01741-2026 [H1444482], publicada el 02 julio 2026. La citada resolución entra en vigencia a los trescientos sesenta días (360) de su publicación en el Diario Oficial El Peruano; con excepción de las modificaciones dispuestas en el numeral v) del párrafo 3.2 del artículo 3, el cual entra en vigencia [H1444482] a partir del día siguiente de su publicación, cuyo texto es el siguiente:',
+         'raleza de los productos y servicios ofrecidos y contratados. (*)\n\n(*) Párrafo 3.2 modificado por el Numeral 1 del Artículo Primero de la Resolución SBS N° 01741-2026 [H1444482], publicada el 02 julio 2026, cuyo texto es el siguiente:\n\n "3.2 Las prácticas de negocio que aplican las empresas a sus usuarios, respecto de la oferta de productos y servicios, deben involucrar: i) el diseño de estos considerando el respeto a los derechos reconocidos a los usuarios, lo establecido por el marco normativo vigente, y las políticas y procedimientos aprobados en materia de conducta de mercado, ii) mecanismos de comercialización que no induzcan a error respecto de las características de los productos y servicios, iii) el cumplimiento de las condiciones pactadas; iv) requerimientos a los usuarios, consistentes con la naturaleza de los productos y servicios ofrecidos y contratados; y v) que los canales puestos a disposición deban ser accesibles y de fácil uso para los usuarios, así como deben contar con una opción de contacto humano o atención personal, cuando corresponda, conforme a lo dispuesto por la Ley N° 31601." (*)\n\n(*) Párrafo 3.2 modificado por el Numeral 1 del Artículo Primero de la Resolución SBS N° 01741-2026 [H1444482], publicada el 02 julio 2026. La citada resolución entra en vigencia a los trescientos sesenta días (360) de su publicación en el Diario Oficial El Peruano, cuyo texto es el siguiente:'),
+    ],
+    "H1228100": [  # Res. SBS 0480-2019, arts. 44 a 48: «QUEDARÁ SIN EFECTO (Subcapítulo V…)»
+        ('(*) QUEDARÁ SIN EFECTO \n (Subcapítulo V - Gestión de Liquidez) por el Artículo Cuarto de la Resolución SBS Nº 02347-2026 [H1453051], \npublicada el 25 septiembre 2026, a partir [H1453051] del 31 de \ndiciembre de 2026.',
+         '(*) Subcapítulo V dejado sin efecto por el Artículo Cuarto de la Resolución SBS Nº 02347-2026 [H1453051], publicada el 25 septiembre 2026, vigente a partir del 31 de diciembre de 2026.'),
+    ],
+    "H777285": [  # Ley 26887: disposición añadida por la Ley 27146
+        ('(*) Adicionada por la Décima Disposición Final', '(*) Disposición adicionada por la Décima Disposición Final'),
     ],
     "H811096": [  # Reglamento del Registro de Sociedades: el SPIJ numera dos veces el 138 y se salta el 139
         ("Articulo 138.- Retroactividad", "Articulo 139.- Retroactividad"),
+    ],
+    "H1228943": [  # TUO de libre competencia de 2019, 18.4: lo incorporó el DL 1510; la Ley 31112 lo repite con el mismo texto
+        ('(*) De conformidad con la Primera Disposición Complementaria Modificatoria del Decreto Legislativo N° 1510 [H1259008] , publicado el 11 mayo 2020 , se dispone la incorporación d el numeral 18.4 al artículo 18 del Decreto Legislativo Nº 1034, Ley de Represión de Conductas Anticompetitivas, correspondiendo la incorporación al presente artículo. \n " 18.4 Mediante resolución debidamente motivada, la Secretaría Técnica puede, en ejercicio de una facultad discrecional, no iniciar ni instruir un procedimiento administrativo sancionador cuando determine, en función a los criterios previstos en el artículo 44 de la presente ley, que una conducta sujeta a la prohibición relativa no esté en capacidad de tener un efecto significativo sobre la competencia. En este supuesto, la Secretaría Técnica puede imponer, de oficio o a solicitud del investigado, la implementación de acciones que restablezcan o promuevan la competencia y aseguren el cumplimiento de la Ley. La Comisión aprueba los lineamientos para el ejercicio de esta facultad discrecional, a propuesta de la Secretaría Técnica ” . (*) \n (*) De conformidad con la Segunda Disposición Complementaria Modificatoria de la Ley N° 31112 [H1274329] , publicada el 07 enero 2021, se dispuso la incorporación del numeral 18.4 al artículo 18 del Decreto Legislativo 1034. La citada ley entra en vigencia [H1274329] a los quince (15) días calendario contados a partir de la adecuación normativa establecida en la novena disposición complementaria final. \n',
+         '(*) Numeral incorporado por la Primera Disposición Complementaria Modificatoria del Decreto Legislativo N° 1510, publicado el 11 mayo 2020. \n'),
+    ],
+    "H967427": [  # DL 1034, 18.4: la Ley 31112 lo repite con el mismo texto
+        ('\n " 18.4 Mediante resolución debidamente motivada, la Secretaría Técnica puede, en ejercicio de una facultad discrecional, no iniciar ni instruir un procedimiento administrativo sancionador cuando determine, en función a los criterios previstos en el artículo 44 de la presente ley, que una conducta sujeta a la prohibición relativa no esté en capacidad de tener un efecto significativo sobre la competencia. En este supuesto, la Secretaría Técnica puede imponer, de oficio o a solicitud del investigado, la implementación de acciones que restablezcan o promuevan la competencia y aseguren el cumplimiento de la Ley. La Comisión aprueba los lineamientos para el ejercicio de esta facultad discrecional, a propuesta de la Secretaría Técnica ” . \n',
+         '\n'),
+    ],
+    "H1327503": [  # Circular 0024-2022-BCRP: la nota del art. 15 viene partida en renglones
+        ('(*) De conformidad con la Quinta Disposición Final y Complementaria del Reglamento de Interoperabilidad de los Servicios de Pago provistos por los Proveedores, Acuerdos y Sistemas de Pagos aprobado por la Circular Nº 0022-2025-BCRP [H1424013], publicada el 06 diciembre 2025, se dispone modificar el presente artículo, reemplazando a la “Subgerencia de Sistemas de Pagos e Infraestructuras Financieras” por la \n “Subgerencia de Estrategia y Desarrollo de los Pagos Digitales \nMinoristas”. Asimismo, se debe reemplazar el “Departamento de Análisis \nde Infraestructuras Financieras” por el “Departamento de Innovación y \nPromoción de Pagos Digitales”. El citado Reglamento General entra en \nvigencia [H1424013] el 1 de abril del 2026.',
+         '(*) De conformidad con la Quinta Disposición Final y Complementaria del Reglamento de Interoperabilidad de los Servicios de Pago provistos por los Proveedores, Acuerdos y Sistemas de Pagos aprobado por la Circular Nº 0022-2025-BCRP [H1424013], publicada el 06 diciembre 2025, se dispone modificar el presente artículo, reemplazando a la “Subgerencia de Sistemas de Pagos e Infraestructuras Financieras” por la “Subgerencia de Estrategia y Desarrollo de los Pagos Digitales Minoristas”. Asimismo, se debe reemplazar el “Departamento de Análisis de Infraestructuras Financieras” por el “Departamento de Innovación y Promoción de Pagos Digitales”. El citado Reglamento General entra en vigencia [H1424013] el 1 de abril del 2026.'),
     ],
 }
 
@@ -290,7 +393,14 @@ import hashlib
 
 VERSIONES: dict[str, dict[str, list[tuple[str, date, date | None, str]]]] = {}  # norma_id -> slug -> [(id, desde, hasta, estado)]
 ULTIMAS: dict[str, dict[str, tuple[str, str, str]]] = {}  # norma_id -> slug -> (id última versión, título, texto normalizado)
-_TEXTO_SEGUN_RE = re.compile(r"(?:\(|^)\s*Texto\s+seg[úu]n[^()]*(?:\([^()]*\)[^()]*)*\)", re.IGNORECASE | re.DOTALL | re.MULTILINE)
+# El «b)» de «(Texto según el literal b) del artículo 132 …)» no cierra la nota
+_TEXTO_SEGUN_RE = re.compile(
+    r"(?:\(|^(?=Texto\s+seg[úu]n))[^\S\n]*(?:Texto\s+(?:seg[úu]n|incorporado|agregado|modificado|sustituido)|"
+    r"(?:Literal|Numeral|Inciso|P[áa]rrafo|Disposici[óo]n)\s+(?:[\w.\-]{1,6}\)?\s+)?(?:modificad|incorporad|agregad|sustituid)[oa]\s+(?:por|seg[úu]n))\b"
+    r"(?:(?:(?!\n\s*\n)[^()]|\([^()]*\)|(?<=[\s\"“][\w\-])\)(?=\s*(?:del?\b|[ye]\b|,))|(?<=[\s\"“][\w\-]{2})\)(?=\s*(?:del?\b|[ye]\b|,)))*\)[^\S\n]*\.?"
+    r"|[^()\n]*$)",  # la fuente a veces olvida cerrar el paréntesis
+    re.IGNORECASE | re.MULTILINE,
+)
 _FUENTE_TUO_RE = re.compile(
     r"art[íi]culo\s+(\d+(?:\s*-\s*[A-Z])?(?:\s+bis)?)\s+d(?:el\s+Decreto\s+Legislativo|e\s+la\s+Ley)\s+N[º°o.]*\s*(\d+)",
     re.IGNORECASE,
@@ -322,8 +432,8 @@ def _curados(norm_dir: Path) -> set[str]:
 
 # Vigencias diferidas que la nota del SPIJ no expresa como fecha (se marcan además para cotejo)
 VIGENCIAS_DIFERIDAS: dict[str, tuple[date, str]] = {
-    "Ley N° 31988": (date(2026, 7, 28), "Reforma bicameral: «entró en vigor a partir de las elecciones generales de 2026»; "
-                     "se registra desde la instalación del Congreso bicameral (28-07-2026)."),
+    "Ley N° 31988": (date(2026, 7, 27), "Reforma bicameral: «entró en vigor a partir de las elecciones generales de 2026»; "
+                     "se registra desde que el Congreso bicameral inició sus funciones (27-07-2026)."),
 }
 
 
@@ -396,6 +506,27 @@ def _escribir_articulo(norm_dir: Path, fm: dict, cuerpo: str, slug: str, desde: 
     (norm_dir / f"full-art-{slug}--{desde.isoformat()}.md").write_text(f"---\n{header}\n---\n\n{cuerpo}\n", encoding="utf-8")
 
 
+def _aplicar_reformas_anunciadas(reformas: list, arts: list) -> None:
+    """Reformas que el SPIJ anota sin copiar el texto nuevo (p. ej. en un TUO, cuando cambia la ley que recoge).
+
+    Cada una es (artículo, vigente desde, norma que reforma, [(texto anterior, texto nuevo)], de dónde sale el texto).
+    """
+    por_slug = {a.slug: a for a in arts}
+    for slug, desde, norma, cambios, nota in reformas:
+        art, inicio = por_slug[slug], date.fromisoformat(desde)
+        previa = art.versiones[-1]
+        if previa.desde >= inicio:
+            raise ValueError(f"{slug}: la reforma de {desde} ya consta en la fuente")
+        texto = previa.texto
+        for antes, despues in cambios:
+            if antes not in texto:
+                raise ValueError(f"{slug}: no está el texto que cambia: {antes[:80]}")
+            texto = texto.replace(antes, despues)
+        previa.hasta = inicio - timedelta(days=1)
+        previa.estado = "VIGENTE" if previa.hasta >= date.today() else "SUSTITUIDO"
+        art.versiones.append(Version(texto=texto, desde=inicio, origen=norma, nota_vigencia=nota))
+
+
 def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[int, dict[str, list[str]]]:
     norma_id, norm_dir = cfg["norma_id"], CORPUS_DIR / "normas" / cfg["folder"]
     vig = date.fromisoformat(cfg["vig"])
@@ -405,13 +536,19 @@ def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[
     fuentes: dict[str, list[str]] = {}
     n = 0
     vig_por_art = cfg.get("vigencia_por_articulo") or {}
+    _aplicar_reformas_anunciadas(cfg.get("reformas_anunciadas") or [], arts)
     for art in arts:
         override = vig_por_art.get(art.slug)
         vig_art = date.fromisoformat(override[0]) if override else vig
         vs_in = list(art.versiones)
-        if override and vs_in and vs_in[0].desde == vig:
+        if override and vs_in and (vs_in[0].desde == vig or vs_in[0].desde < vig_art) and (len(vs_in) == 1 or vs_in[1].desde > vig_art):
             vs_in[0].desde = vig_art
             vs_in[0].nota_vigencia = override[1]
+            vs_in[0].origen = vs_in[0].origen or (override[2] if len(override) > 2 else None)
+        for v in vs_in:  # la misma resolución reforma unos artículos en una fecha y otros en otra
+            for (slug, norma), (desde, nota, cotejo) in (cfg.get("vigencia_por_version") or {}).items():
+                if slug == art.slug and norma in (v.origen or ""):
+                    v.desde, v.nota_vigencia, v.requiere_cotejo = date.fromisoformat(desde), nota, cotejo
         versiones = _normalizar_versiones(vs_in, vig_art, cerrar)
         if not versiones:
             continue
@@ -453,6 +590,7 @@ def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[
         for i, v in enumerate(versiones):
             segun = [re.sub(r"\s+", " ", m.group(0)).strip() for m in _TEXTO_SEGUN_RE.finditer(v.texto)]
             texto = _TEXTO_SEGUN_RE.sub("", v.texto)
+            texto = re.sub(r"(?m)^[^\S\n]*\.[^\S\n]*$", "", texto)  # punto suelto que deja la nota retirada
             texto = re.sub(r"\n{3,}", "\n\n", texto).strip()
             if not texto:
                 continue
@@ -536,6 +674,8 @@ def aristas_tuo(cfg: dict, fuentes: dict[str, list[str]], fuentes_previo: dict[s
     tuo = cfg["norma_id"]
     for clave, ids in fuentes.items():
         base_norma, base_slug = clave.split("#")
+        if base_norma != cfg.get("tuo_de"):
+            continue  # «modificado por el artículo 1 del D. Leg. …»: esa es la ley modificatoria, no la que se ordena
         destino_versiones = VERSIONES.get(base_norma, {}).get(base_slug, [])
         for aid in ids:
             fecha = date.fromisoformat(aid.split("@")[1])
@@ -543,7 +683,7 @@ def aristas_tuo(cfg: dict, fuentes: dict[str, list[str]], fuentes_previo: dict[s
             dest = dest or (destino_versiones[-1] if destino_versiones else None)
             if dest:
                 out.append({"origen_id": aid, "destino_id": dest[0], "tipo": "SISTEMATIZA_TUO",
-                            "justificacion": f"El art. {aid.split('/art/')[1].split('@')[0]} del TUO ({tuo}) sistematiza el art. {base_slug} del Decreto Legislativo base, según la nota oficial «Texto según …» del propio TUO.",
+                            "justificacion": f"El art. {aid.split('/art/')[1].split('@')[0]} del TUO ({tuo}) sistematiza el art. {base_slug} de la norma base, según la nota oficial «Texto según …» del propio TUO.",
                             })
     if cfg.get("tuo_previo"):
         out += _continua_en(cfg)
@@ -579,6 +719,10 @@ def _continua_en(cfg: dict) -> list[dict]:
 
 def escribir_aristas_derivadas(aristas: list[dict]) -> None:
     vistos = set()
+    for md in (CORPUS_DIR / "aristas").glob("*.md"):  # lo que ya está en una arista curada no se repite
+        if md.name != "aristas-derivadas-tuo.md":
+            fm = yaml.safe_load(md.read_text(encoding="utf-8").split("---", 2)[1]) or {}
+            vistos |= {(a.get("origen_id"), a.get("destino_id"), a.get("tipo")) for a in fm.get("aristas") or [] if a.get("tipo") in ("SISTEMATIZA_TUO", "CONTINUA_EN")}
     lote = []
     for a in aristas:
         k = (a["origen_id"], a["destino_id"], a["tipo"])
@@ -614,6 +758,8 @@ def escribir_norma_externa(cfg: dict) -> int:
             [f.read_text(encoding="latin-1", errors="replace") for f in archivos],
             art_desde=cfg.get("art_desde"),
             art_hasta=cfg.get("art_hasta"),
+            pestanas=pestanas_senado_co(archivos),
+            rigen_al_publicarse=RIGEN_AL_PUBLICARSE_CO,
         )
     elif cfg["fuente"] == "compilacion_co":
         arts = segmentar_html_compilacion_co(
@@ -648,18 +794,24 @@ def escribir_norma_externa(cfg: dict) -> int:
                         new_fm = yaml.safe_dump(cfm, sort_keys=False, allow_unicode=True).strip()
                         md.write_text(f"---\n{new_fm}\n---{parts_md[2]}", encoding="utf-8")
             continue
-        if a["estado"] != "VIGENTE" or not a["texto"].strip():
+        # las fuentes colombianas entregan también los artículos derogados o inexequibles, con su estado
+        fuera = a["estado"] != "VIGENTE"
+        if (fuera and cfg["jur"] != "co") or (not fuera and not a["texto"].strip()):
             continue
+        hasta = a.get("vigente_hasta")
+        desde = a.get("vigente_desde") or date.fromisoformat(vig)
+        if hasta and hasta < desde:
+            desde = date.fromisoformat(vig)
         fm = {
             "entity_type": "articulo",
-            "id": f"{cfg['norma_id']}/art/{a['slug']}@{vig}",
+            "id": f"{cfg['norma_id']}/art/{a['slug']}@{desde.isoformat()}",
             "jurisdiccion": cfg["jur"],
             "norma_id": cfg["norma_id"],
             "numero_articulo": a["numero"],
             "titulo_articulo": a["titulo"] or f"Artículo {a['numero']}",
-            "vigente_desde": vig,
-            "vigente_hasta": None,
-            "estado": "VIGENTE",
+            "vigente_desde": desde.isoformat(),
+            "vigente_hasta": hasta.isoformat() if hasta else None,
+            "estado": a["estado"],
             "materias": cfg["materias"],
             "consolidacion": f"{cfg['fuente']}-automatica",
         }
@@ -667,15 +819,23 @@ def escribir_norma_externa(cfg: dict) -> int:
             fm["ruta_estructural"] = a["ruta_estructural"]
         if a.get("orden_documento") is not None:
             fm["orden_documento"] = a["orden_documento"]
-        if a.get("modificado"):
+        if a.get("introducida_por"):
+            fm["version_introducida_por"] = a["introducida_por"]
+        if fuera and not hasta:
+            fm["requiere_cotejo"] = True
+            fm["nota_vigencia"] = "Sin efecto según las notas de la fuente, que no dan la fecha desde la que dejó de regir."
+        elif a.get("modificado") and not a.get("introducida_por"):
             fm["requiere_cotejo"] = True
             fm["nota_vigencia"] = "Texto modificado según las notas de la fuente; la fecha de inicio de esta versión no se individualizó."
+        elif a.get("introducida_por") and not a.get("fecha_confirmada", True):
+            fm["requiere_cotejo"] = True
+            fm["nota_vigencia"] = f"Fecha de publicación de {a['introducida_por']} según las notas de la fuente, que no dicen desde cuándo rige."
         elif cfg.get("nota_vigencia"):
             fm["nota_vigencia"] = cfg["nota_vigencia"]
         if a.get("notas"):
-            fm["notas_fuente"] = [x[:400] for x in a["notas"][:15]]
+            fm["notas_fuente"] = [x[:400] if i else x[:900] for i, x in enumerate(a["notas"][:15])]
         heading = f"Artículo {a['numero']}.- {a['titulo']}".rstrip(" .-")
-        _escribir_articulo(norm_dir, fm, f"{heading}\n\n{a['texto']}", a["slug"], date.fromisoformat(vig))
+        _escribir_articulo(norm_dir, fm, f"{heading}\n\n{a['texto']}".rstrip(), a["slug"], desde)
         n += 1
     return n
 

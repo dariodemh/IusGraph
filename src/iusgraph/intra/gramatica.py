@@ -78,7 +78,9 @@ _SEP_RANGO_RE = re.compile(r"\b(?:al|a|hasta)\b", re.IGNORECASE)
 
 
 def regex_articulos(g: Gramatica) -> re.Pattern[str]:
-    item = rf"(?:{g.num}|{ROMANO}(?![a-záéíóúñ]))\s*[°º]?"
+    # «artículo 2o de la presente ley», «artículo 5o. de esta Ley»: el ordinal con letra (y su punto) es parte del número
+    ordinal = r"\s*[°º]?(?:(?<=\d)o(?!\w)(?:\.(?=\s*(?:[a-záéíóúñ,;)]|$)))?)?"
+    item = rf"(?:{g.num}|{ROMANO}(?![a-záéíóúñ])){ordinal}"
     return re.compile(
         rf"(?<![\w])(?i:{g.palabra_articulo})\s*(?i:N[°º.]\s*)?(?P<lista>{item}(?:{_SEP_LISTA}{item})*)(?![\w])"
     )

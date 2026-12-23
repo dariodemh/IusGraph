@@ -10,8 +10,8 @@ numero: '19983'
 rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso Nacional de Chile
-fecha_publicacion: '2020-04-03'
-vigente_desde: '2020-04-03'
+fecha_publicacion: '2004-12-15'
+vigente_desde: '2004-12-15'
 vigente_hasta: null
 estado: VIGENTE
 fuente_oficial: https://www.leychile.cl/Navegar?idNorma=233421&idVersion=2020-04-03

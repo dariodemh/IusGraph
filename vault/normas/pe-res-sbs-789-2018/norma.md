@@ -12,7 +12,7 @@ rango_jerarquico: 5
 ambito_competencial: NACIONAL
 sector: Superintendencia de Banca, Seguros y AFP (UIF-Perú)
 fecha_publicacion: '2018-03-03'
-vigente_desde: '2018-03-04'
+vigente_desde: '2018-03-15'
 vigente_hasta: null
 estado: VIGENTE
 id_spij: H1201862

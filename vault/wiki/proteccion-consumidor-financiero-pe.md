@@ -41,22 +41,22 @@ dependencias:
 - pe/ley/28587/art/5@2012-06-25
 - pe/res-sbs/3274-2017/art/53@2021-12-16
 - pe/res-sbs/3274-2017/art/11@2021-12-16
-- pe/ley/28587/art/4@2005-07-22
+- pe/ley/28587/art/4@2005-08-20
 - pe/res-sbs/3274-2017/art/50@2021-12-16
 - pe/ley/29571/art/49@2010-10-02
 - pe/ley/29571/art/50@2010-10-02
 - pe/ley/28587/art/11@2021-03-19
 - antinomia/clausulas-abusivas-sbs-ley-28587-vs-indecopi-ley-29571
-- pe/ley/28587/art/13@2025-08-09
-- pe/ley/28587/art/14@2025-08-09
+- pe/ley/28587/art/13@2025-08-08
+- pe/ley/28587/art/14@2025-08-08
 - pe/res-sbs/3274-2017/art/41-a@2021-12-16
 - pe/ley/28587
-- pe/ley/28587/art/1@2005-07-22
+- pe/ley/28587/art/1@2005-08-20
 - pe/ley/29571
 - pe/ley/29571/art/19@2010-10-02
 - pe/ley/29571/art/1@2022-11-06
 - pe/res-sbs/3274-2017
-- pe/res-sbs/3274-2017/art/1@2020-10-24
+- pe/res-sbs/3274-2017/art/1@2020-10-23
 - pe/jur/indecopi-spc/2114-2025-spc
 - antinomia/ltv-49-vs-cpdc-50-d
 dependencias_hash:
@@ -74,7 +74,7 @@ dependencias_hash:
   hash: sha256:0d8b71e5f98c11807d8b90499200691bf41a51f9ee1b41713c0bc98944244c0e
 - target_id: pe/res-sbs/3274-2017/art/11@2021-12-16
   hash: sha256:5b883acbdf0770e4b5fed73fe6638f0fd71afad74adaeff4a1fd03f976b5b2bc
-- target_id: pe/ley/28587/art/4@2005-07-22
+- target_id: pe/ley/28587/art/4@2005-08-20
   hash: sha256:06cac61ff750ac37c10ca49da07c0accbeb40496e090755d00515f7cfdcabd99
 - target_id: pe/res-sbs/3274-2017/art/50@2021-12-16
   hash: sha256:74eb41c149c8941eb93d8a4255fcbc02458ed860d652603b9c7fccce1b163c36
@@ -84,19 +84,19 @@ dependencias_hash:
   hash: sha256:e38ab2adb1b317f2ab1af2844a42a52b31c3c19d5de310b11f49f4c18e03ad4f
 - target_id: pe/ley/28587/art/11@2021-03-19
   hash: sha256:e5a75fbe27e932781c4808f923f56edec159c1876aec01f5fe159de53d9b110c
-- target_id: pe/ley/28587/art/13@2025-08-09
+- target_id: pe/ley/28587/art/13@2025-08-08
   hash: sha256:1823f10998a4fff8482735db3f9c8c0a1de4c869e973f5064cfd03fe0b424f1b
-- target_id: pe/ley/28587/art/14@2025-08-09
+- target_id: pe/ley/28587/art/14@2025-08-08
   hash: sha256:01a204ed2a141f9c844fc12a1ab3f085a1fe4daa940d585b4dab605b4b6b4dbb
 - target_id: pe/res-sbs/3274-2017/art/41-a@2021-12-16
   hash: sha256:7bc353678598bc63a1c435899e9f53ef56241e0cdf002595388697042a1f93d5
-- target_id: pe/ley/28587/art/1@2005-07-22
+- target_id: pe/ley/28587/art/1@2005-08-20
   hash: sha256:5969cfcd9384bd62503d87300e7c0804294c2375fa54a76bfe97fba06a443573
 - target_id: pe/ley/29571/art/19@2010-10-02
   hash: sha256:ce9d4bb29a39bb8d4aa1f7f503647eff7bfc04ce082ec6e541cf26f5da8b0e5e
 - target_id: pe/ley/29571/art/1@2022-11-06
   hash: sha256:2bee2857b251106e43d8294f6fe11dac201512889aff4ce63ffe85ef6fdb2461
-- target_id: pe/res-sbs/3274-2017/art/1@2020-10-24
+- target_id: pe/res-sbs/3274-2017/art/1@2020-10-23
   hash: sha256:173f2a892590d573717c269d944e12e57cc7af7473e6f8a9fb614a06c5cfe9e3
 citas:
 - articulo_id: pe/ley/28587/art/2@2012-06-25
@@ -149,7 +149,7 @@ citas:
     del Perú, en caso resulte aplicable
 - articulo_id: pe/res-sbs/3274-2017/art/11@2021-12-16
   frase: debe ser expresada y aplicada de manera nominal anual, no capitalizable
-- articulo_id: pe/ley/28587/art/4@2005-07-22
+- articulo_id: pe/ley/28587/art/4@2005-08-20
   frase: identificará en el universo de los contratos que las empresas sujetas a los
     alcances de la presente Ley celebran con los usuarios, aquellas estipulaciones
     que deban ser necesariamente sometidas a aprobación administrativa previa y obligatoria.
@@ -167,11 +167,11 @@ citas:
 - articulo_id: pe/ley/28587/art/11@2021-03-19
   frase: identificará y sancionará las cláusulas abusivas en materia de tasas de interés,
     comisiones o gastos
-- articulo_id: pe/ley/28587/art/13@2025-08-09
+- articulo_id: pe/ley/28587/art/13@2025-08-08
   frase: Cuando un deudor constituido en mora regulariza su situación a través del
     pago de la deuda pendiente, quedando al día en sus obligaciones, la entidad financiera,
     a solicitud del deudor y en un plazo de siete días hábiles
-- articulo_id: pe/ley/28587/art/14@2025-08-09
+- articulo_id: pe/ley/28587/art/14@2025-08-08
   frase: debe informar dicha comprobación tanto a la referida persona como a la Superintendencia
     de Banca, Seguros y Administradoras Privadas de Fondos de Pensiones (SBS) en el
     plazo de siete días hábiles
@@ -205,7 +205,7 @@ Sus pilares abarcan el deber reforzado de transparencia en tasas y comisiones, e
 <!-- iusgraph:section id="clausulas-generales-y-abusivas" titulo="Control previo SBS y prohibición de cláusulas abusivas" managed="true" origen="llm" hash="sha256:5370b11cfbdb23057577d4fc" -->
 ## Control previo SBS y prohibición de cláusulas abusivas
 
-- **Control ex ante (SBS):** El artículo 4 de la Ley Nº 28587 (`pe/ley/28587/art/4@2005-07-22`) encarga a la SBS identificar las cláusulas que necesitan aprobación administrativa previa. El artículo 50 de la Res. SBS Nº 3274-2017 (`pe/res-sbs/3274-2017/art/50@2021-12-16`) la exige para las cláusulas generales de los contratos de crédito hipotecario y de consumo; de depósitos de ahorro, a plazo, por compensación de tiempo de servicios y en cuenta corriente; y de dinero electrónico. La SBS puede ampliar esa lista.
+- **Control ex ante (SBS):** El artículo 4 de la Ley Nº 28587 (`pe/ley/28587/art/4@2005-08-20`) encarga a la SBS identificar las cláusulas que necesitan aprobación administrativa previa. El artículo 50 de la Res. SBS Nº 3274-2017 (`pe/res-sbs/3274-2017/art/50@2021-12-16`) la exige para las cláusulas generales de los contratos de crédito hipotecario y de consumo; de depósitos de ahorro, a plazo, por compensación de tiempo de servicios y en cuenta corriente; y de dinero electrónico. La SBS puede ampliar esa lista.
 - **Cláusulas abusivas y control ex post (INDECOPI):** En los contratos por adhesión y en las cláusulas generales no aprobadas administrativamente, son inexigibles las estipulaciones no negociadas que, en contra de la buena fe, ponen al consumidor en desventaja o anulan sus derechos (`pe/ley/29571/art/49@2010-10-02`). El artículo 50 del CPDC enumera las que tienen ineficacia absoluta (`pe/ley/29571/art/50@2010-10-02`). En el sistema financiero, la SBS identifica y sanciona las cláusulas abusivas sobre tasas, comisiones y gastos (`pe/ley/28587/art/11@2021-03-19`), que no pueden incorporarse en los formularios contractuales (`pe/res-sbs/3274-2017/art/53@2021-12-16`).
 - **Tensión competencial:** La coexistencia de la aprobación previa por la SBS y la fiscalización posterior por el INDECOPI genera la tensión documentada en `antinomia/clausulas-abusivas-sbs-ley-28587-vs-indecopi-ley-29571`.
 <!-- /iusgraph:section -->
@@ -213,22 +213,22 @@ Sus pilares abarcan el deber reforzado de transparencia en tasas y comisiones, e
 <!-- iusgraph:section id="central-riesgos-y-no-adeudo" titulo="Central de riesgos, documento de no adeudo y títulos valores" managed="true" origen="llm" hash="sha256:095f011448aa9f4d90917c3c" -->
 ## Central de riesgos, documento de no adeudo y títulos valores
 
-- **Regularización crediticia y consumos no reconocidos:** Cuando un deudor en mora paga y queda al día, la entidad debe darle una constancia en siete días hábiles desde que la solicita e informar del pago a la SBS en el mismo plazo (`pe/ley/28587/art/13@2025-08-09`). Si una investigación confirma que un consumo no fue del cliente, la entidad debe informarlo a este y a la SBS en siete días hábiles desde que concluye, para que se corrija la Central de Riesgos (`pe/ley/28587/art/14@2025-08-09`).
+- **Regularización crediticia y consumos no reconocidos:** Cuando un deudor en mora paga y queda al día, la entidad debe darle una constancia en siete días hábiles desde que la solicita e informar del pago a la SBS en el mismo plazo (`pe/ley/28587/art/13@2025-08-08`). Si una investigación confirma que un consumo no fue del cliente, la entidad debe informarlo a este y a la SBS en siete días hábiles desde que concluye, para que se corrija la Central de Riesgos (`pe/ley/28587/art/14@2025-08-08`).
 - **Documento de no adeudo y levantamiento de garantías:** Cuando el cliente cancela todas sus obligaciones, la entidad debe entregarle o poner a su disposición, sin costo y en un máximo de siete días hábiles, el documento que lo acredita (`pe/res-sbs/3274-2017/art/41-a@2021-12-16`, con una modificación que rige desde el 28/06/2027). Si había una garantía vehicular o hipotecaria, debe incluir la declaración unilateral que la libera.
 - **Interacción con títulos valores:** Para el tratamiento específico de pagarés incompletos, Circular SBS Nº G-0090-2001 y prórroga unilateral, véase [[wiki/pagare-pe|Pagaré (Perú)]].
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:fa70ce38141462fc0c3a28e3" -->
+<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:e53f56e9faa33187dcec2926" -->
 ## Marco normativo vigente
 
 ### Ley Complementaria a la Ley de Protección al Consumidor en Materia de Servicios Financieros (Ley Nº 28587) (`pe/ley/28587`)
 - [[normas/pe-ley-28587/art-11-2021-03-19|Art. 11 — Cláusulas abusivas]] · `pe/ley/28587/art/11@2021-03-19` · vigente desde 2021-03-19
-- [[normas/pe-ley-28587/full-art-13--2025-08-09|Art. 13 — Regularización de la información crediticia del cliente o usuario en la Central de Riesgos]] · `pe/ley/28587/art/13@2025-08-09` · vigente desde 2025-08-09
-- [[normas/pe-ley-28587/full-art-14--2025-08-09|Art. 14 — Corrección de la información sobre consumos no reconocidos en la Central de Riesgos]] · `pe/ley/28587/art/14@2025-08-09` · vigente desde 2025-08-09
-- [[normas/pe-ley-28587/art-001|Art. 1 — Objeto de la Ley]] · `pe/ley/28587/art/1@2005-07-22` · vigente desde 2005-07-22
+- [[normas/pe-ley-28587/full-art-13--2025-08-08|Art. 13 — Regularización de la información crediticia del cliente o usuario en la Central de Riesgos]] · `pe/ley/28587/art/13@2025-08-08` · vigente desde 2025-08-08
+- [[normas/pe-ley-28587/full-art-14--2025-08-08|Art. 14 — Corrección de la información sobre consumos no reconocidos en la Central de Riesgos]] · `pe/ley/28587/art/14@2025-08-08` · vigente desde 2025-08-08
+- [[normas/pe-ley-28587/art-001|Art. 1 — Objeto de la Ley]] · `pe/ley/28587/art/1@2005-08-20` · vigente desde 2005-08-20
 - [[normas/pe-ley-28587/full-art-2-a--2025-04-11|Art. 2-A — Informes en denegatoria de créditos]] · `pe/ley/28587/art/2-a@2025-04-11` · vigente desde 2025-04-11
 - [[normas/pe-ley-28587/art-002-2012|Art. 2 — Transparencia en la información]] · `pe/ley/28587/art/2@2012-06-25` · vigente desde 2012-06-25
-- [[normas/pe-ley-28587/art-004|Art. 4 — Cláusulas generales de contratación]] · `pe/ley/28587/art/4@2005-07-22` · vigente desde 2005-07-22
+- [[normas/pe-ley-28587/art-004|Art. 4 — Cláusulas generales de contratación]] · `pe/ley/28587/art/4@2005-08-20` · vigente desde 2005-08-20
 - [[normas/pe-ley-28587/full-art-5--2012-06-25|Art. 5 — Modificación de estipulaciones contractuales]] · `pe/ley/28587/art/5@2012-06-25` · vigente desde 2012-06-25
 - [[normas/pe-ley-28587/art-6-2021-03-19|Art. 6 — Cobro de intereses, comisiones y gastos]] · `pe/ley/28587/art/6@2021-03-19` · vigente desde 2021-03-19
 
@@ -241,23 +241,23 @@ Sus pilares abarcan el deber reforzado de transparencia en tasas y comisiones, e
 
 ### Reglamento de Gestión de Conducta de Mercado del Sistema Financiero (Resolución SBS Nº 3274-2017) (`pe/res-sbs/3274-2017`)
 - [[normas/pe-res-sbs-3274-2017/art-11-2021-12-16|Art. 11 — Cálculo de las tasas]] · `pe/res-sbs/3274-2017/art/11@2021-12-16` · vigente desde 2021-12-16
-- [[normas/pe-res-sbs-3274-2017/art-1-2020-10-24|Art. 1 — Alcance]] · `pe/res-sbs/3274-2017/art/1@2020-10-24` · vigente desde 2020-10-24
+- [[normas/pe-res-sbs-3274-2017/art-1-2020-10-23|Art. 1 — Alcance]] · `pe/res-sbs/3274-2017/art/1@2020-10-23` · vigente desde 2020-10-23
 - [[normas/pe-res-sbs-3274-2017/art-41-a-2021-12-16|Art. 41-A — Documento de no adeudo y levantamiento de garantía]] · `pe/res-sbs/3274-2017/art/41-a@2021-12-16` · vigente desde 2021-12-16
 - [[normas/pe-res-sbs-3274-2017/art-50-2021-12-16|Art. 50 — Cláusulas generales de contratación de aprobación administrativa previa]] · `pe/res-sbs/3274-2017/art/50@2021-12-16` · vigente desde 2021-12-16
 - [[normas/pe-res-sbs-3274-2017/art-53-2021-12-16|Art. 53 — Criterios para la determinación de cláusulas abusivas en materia de tasas de interés, comisiones y gastos]] · `pe/res-sbs/3274-2017/art/53@2021-12-16` · vigente desde 2021-12-16
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:18b69e8e8cf2bd92d89ae629" -->
+<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:ab8e7e8bea4be754070c9994" -->
 ## Evolución normativa
 
 | Fecha | Hito | ID |
 |---|---|---|
-| 2005-07-22 | Versión del art. 1 (VIGENTE) | `pe/ley/28587/art/1@2005-07-22` |
-| 2005-07-22 | Versión del art. 11 (SUSTITUIDO), vigente hasta 2021-03-18 | `pe/ley/28587/art/11@2005-07-22` |
-| 2005-07-22 | Versión del art. 2 (SUSTITUIDO), vigente hasta 2012-06-24 | `pe/ley/28587/art/2@2005-07-22` |
-| 2005-07-22 | Versión del art. 4 (VIGENTE) | `pe/ley/28587/art/4@2005-07-22` |
-| 2005-07-22 | Versión del art. 5 (SUSTITUIDO), vigente hasta 2012-06-24 | `pe/ley/28587/art/5@2005-07-22` |
-| 2005-07-22 | Versión del art. 6 (SUSTITUIDO), vigente hasta 2012-06-24 | `pe/ley/28587/art/6@2005-07-22` |
+| 2005-08-20 | Versión del art. 1 (VIGENTE) | `pe/ley/28587/art/1@2005-08-20` |
+| 2005-08-20 | Versión del art. 11 (SUSTITUIDO), vigente hasta 2021-03-18 | `pe/ley/28587/art/11@2005-08-20` |
+| 2005-08-20 | Versión del art. 2 (SUSTITUIDO), vigente hasta 2012-06-24 | `pe/ley/28587/art/2@2005-08-20` |
+| 2005-08-20 | Versión del art. 4 (VIGENTE) | `pe/ley/28587/art/4@2005-08-20` |
+| 2005-08-20 | Versión del art. 5 (SUSTITUIDO), vigente hasta 2012-06-24 | `pe/ley/28587/art/5@2005-08-20` |
+| 2005-08-20 | Versión del art. 6 (SUSTITUIDO), vigente hasta 2012-06-24 | `pe/ley/28587/art/6@2005-08-20` |
 | 2010-10-02 | Versión del art. 1 (SUSTITUIDO), vigente hasta 2020-08-29 | `pe/ley/29571/art/1@2010-10-02` |
 | 2010-10-02 | Versión del art. 19 (VIGENTE) | `pe/ley/29571/art/19@2010-10-02` |
 | 2010-10-02 | Versión del art. 2 (VIGENTE) | `pe/ley/29571/art/2@2010-10-02` |
@@ -266,24 +266,24 @@ Sus pilares abarcan el deber reforzado de transparencia en tasas y comisiones, e
 | 2012-06-25 | Versión del art. 2 (VIGENTE) | `pe/ley/28587/art/2@2012-06-25` |
 | 2012-06-25 | Versión del art. 5 (VIGENTE) | `pe/ley/28587/art/5@2012-06-25` |
 | 2012-06-25 | Versión del art. 6 (SUSTITUIDO), vigente hasta 2021-03-18 | `pe/ley/28587/art/6@2012-06-25` |
-| 2017-11-01 | Versión del art. 1 (SUSTITUIDO), vigente hasta 2020-10-23 | `pe/res-sbs/3274-2017/art/1@2017-11-01` |
+| 2017-11-01 | Versión del art. 1 (SUSTITUIDO), vigente hasta 2020-10-22 | `pe/res-sbs/3274-2017/art/1@2017-11-01` |
 | 2017-11-01 | Versión del art. 11 (SUSTITUIDO), vigente hasta 2021-12-15 | `pe/res-sbs/3274-2017/art/11@2017-11-01` |
 | 2017-11-01 | Versión del art. 50 (SUSTITUIDO), vigente hasta 2018-10-15 | `pe/res-sbs/3274-2017/art/50@2017-11-01` |
 | 2017-11-01 | Versión del art. 53 (SUSTITUIDO), vigente hasta 2021-12-15 | `pe/res-sbs/3274-2017/art/53@2017-11-01` |
 | 2018-10-16 | Versión del art. 50 (SUSTITUIDO), vigente hasta 2021-12-15 | `pe/res-sbs/3274-2017/art/50@2018-10-16` |
 | 2020-08-30 | Versión del art. 1 (SUSTITUIDO), vigente hasta 2022-11-05 | `pe/ley/29571/art/1@2020-08-30` |
-| 2020-10-24 | Versión del art. 1 (VIGENTE) | `pe/res-sbs/3274-2017/art/1@2020-10-24` |
+| 2020-10-23 | Versión del art. 1 (VIGENTE) | `pe/res-sbs/3274-2017/art/1@2020-10-23` |
 | 2021-03-19 | Versión del art. 11 (VIGENTE) | `pe/ley/28587/art/11@2021-03-19` |
 | 2021-03-19 | Versión del art. 6 (VIGENTE) | `pe/ley/28587/art/6@2021-03-19` |
 | 2021-12-16 | Versión del art. 11 (VIGENTE) | `pe/res-sbs/3274-2017/art/11@2021-12-16` |
-| 2021-12-16 | Versión del art. 41-A (VIGENTE), vigente hasta 2027-06-27 | `pe/res-sbs/3274-2017/art/41-a@2021-12-16` |
+| 2021-12-16 | Versión del art. 41-A (VIGENTE), vigente hasta 2027-06-26 | `pe/res-sbs/3274-2017/art/41-a@2021-12-16` |
 | 2021-12-16 | Versión del art. 50 (VIGENTE) | `pe/res-sbs/3274-2017/art/50@2021-12-16` |
 | 2021-12-16 | Versión del art. 53 (VIGENTE) | `pe/res-sbs/3274-2017/art/53@2021-12-16` |
 | 2022-11-06 | Versión del art. 1 (VIGENTE) | `pe/ley/29571/art/1@2022-11-06` |
 | 2025-04-11 | Versión del art. 2-A (VIGENTE) | `pe/ley/28587/art/2-a@2025-04-11` |
-| 2025-08-09 | Versión del art. 13 (VIGENTE) | `pe/ley/28587/art/13@2025-08-09` |
-| 2025-08-09 | Versión del art. 14 (VIGENTE) | `pe/ley/28587/art/14@2025-08-09` |
-| 2027-06-28 | Versión del art. 41-A (entra en vigor en esta fecha) | `pe/res-sbs/3274-2017/art/41-a@2027-06-28` |
+| 2025-08-08 | Versión del art. 13 (VIGENTE) | `pe/ley/28587/art/13@2025-08-08` |
+| 2025-08-08 | Versión del art. 14 (VIGENTE) | `pe/ley/28587/art/14@2025-08-08` |
+| 2027-06-27 | Versión del art. 41-A (entra en vigor en esta fecha) | `pe/res-sbs/3274-2017/art/41-a@2027-06-27` |
 <!-- /iusgraph:section -->
 
 <!-- iusgraph:section id="jurisprudencia" managed="true" origen="parser" hash="sha256:365295aa9d22deca5c1ba4a8" -->

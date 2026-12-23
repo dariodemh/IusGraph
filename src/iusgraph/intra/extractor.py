@@ -105,9 +105,13 @@ class IndiceArticulos:
             versiones.sort(key=lambda r: str(r.get("vigente_desde") or ""))
         self.normas = set(normas_ids) | set(self.por_norma)
 
-    def _orden(self, norma_id: str, fecha: str | None) -> list[str]:
+    def _orden(self, norma_id: str, fecha: str | None, hasta: str | None = None) -> list[str]:
+        """Artículos en el orden de la norma. Con `hasta`, suma los que solo se tienen en una redacción posterior
+        a `fecha`, menos los de letra (31-A), que se añadieron después."""
         slugs = self.por_norma.get(norma_id, {})
-        vivos = [s for s, vs in slugs.items() if any(is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), fecha) for v in vs)]
+        vivos = [s for s, vs in slugs.items()
+                 if any(is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), fecha) for v in vs)
+                 or hasta and s[-1].isdigit() and self.primera_durante(norma_id, s, fecha, hasta)]
 
         def key(s: str) -> tuple:
             od = next((v.get("orden_documento") for v in slugs[s] if v.get("orden_documento") is not None), None)
@@ -128,13 +132,17 @@ class IndiceArticulos:
         return activas[-1], None, []
 
     def primera_durante(self, norma_id: str, slug: str, desde: str | None, hasta: str | None) -> dict[str, Any] | None:
-        """Primera versión que rigió mientras regía quien la cita. Para fuentes que solo traen el texto actual: la sección 10
+        """Primera versión que empezó a regir mientras regía quien la cita. Para fuentes que solo traen el texto actual: la sección 10
         (de 2000) sigue remitiendo a la 4 aunque de esta solo se tenga la redacción de 2026."""
         return next((v for v in self.por_norma.get(norma_id, {}).get(slug, [])
                      if str(v.get("vigente_desde") or "") >= str(desde or "") and (not hasta or str(v.get("vigente_desde") or "") < hasta)), None)
 
-    def vecino(self, norma_id: str, slug: str, fecha: str | None, paso: int) -> str | None:
-        orden = self._orden(norma_id, fecha)
+    def vecino(self, norma_id: str, slug: str, fecha: str | None, paso: int, hasta: str | None = None) -> str | None:
+        inmediato = self._contiguo(slug, self._orden(norma_id, fecha), paso)
+        return inmediato or (self._contiguo(slug, self._orden(norma_id, fecha, hasta), paso) if hasta else None)
+
+    @staticmethod
+    def _contiguo(slug: str, orden: list[str], paso: int) -> str | None:
         if slug in orden:
             i = orden.index(slug) + paso
             if 0 <= i < len(orden):
@@ -435,7 +443,7 @@ def _lexer(
         if _dentro(m.start(), citados):
             continue
         paso = 1 if "siguiente" in m.group("dir").lower() else -1
-        vecino = idx.vecino(norma_origen, slug_origen, fecha, paso)
+        vecino = idx.vecino(norma_origen, slug_origen, fecha, paso, art.get("vigente_hasta") or "9999")
         refs.append(
             Ref(m.start(), m.end(), norma_origen, [vecino] if vecino else [], None, "R-DEIX",
                 None if vecino else "deixis_sin_vecino_ingestado")
@@ -607,7 +615,7 @@ def extraer_relaciones(
                 destinos.append((ref.estructura, ref.estructura))
             for slug in ref.slugs:
                 version, motivo, candidatos = idx.version(ref.norma_id, slug, fecha)
-                if version is None and lexico and motivo == "sin_version_en_fecha":
+                if version is None and motivo == "sin_version_en_fecha":
                     version = idx.primera_durante(ref.norma_id, slug, fecha, art.get("vigente_hasta"))
                 if version is None:
                     rid = "ref/" + _h(aid, str(ref.start), slug)

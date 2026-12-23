@@ -26,7 +26,7 @@ Issuing incomplete promissory notes —common as backing for credit lines and ba
 
 When the person who signs qualifies as a financial consumer, the promissory note no longer operates purely under negotiable instrument rules and becomes subject to the body of protective rules detailed in [[wiki/proteccion-consumidor-financiero-pe|Financial consumer protection (Peru)]]:
 
-- **Prior administrative control of contract terms:** Article 4 of Law Nº 28587 (`pe/ley/28587/art/4@2005-07-22`) instructs the SBS to identify the terms that need prior administrative approval. Article 50 of SBS Res. Nº 3274-2017 (`pe/res-sbs/3274-2017/art/50@2021-12-16`) requires it for the standard terms of contracts for mortgage and consumer loans; savings, time, severance (CTS) and current account deposits; and electronic money. The SBS may extend that list, which does not mention promissory notes.
+- **Prior administrative control of contract terms:** Article 4 of Law Nº 28587 (`pe/ley/28587/art/4@2005-08-20`) instructs the SBS to identify the terms that need prior administrative approval. Article 50 of SBS Res. Nº 3274-2017 (`pe/res-sbs/3274-2017/art/50@2021-12-16`) requires it for the standard terms of contracts for mortgage and consumer loans; savings, time, severance (CTS) and current account deposits; and electronic money. The SBS may extend that list, which does not mention promissory notes.
 - **Duty to inform and limitation period in consumer matters:** In Resolution Nº 2114-2025/SPC-INDECOPI (`pe/jur/indecopi-spc/2114-2025-spc`), the Specialised Consumer Protection Chamber of the National Institute for the Defence of Competition and the Protection of Intellectual Property (INDECOPI) specified that failing to give information about loans is charged as a specific breach of the duty to inform, and that challenges over the improper filling in of promissory notes are subject to the limitation period for imposing penalties.
 
 ## Unilateral extension and unfair terms
@@ -65,7 +65,7 @@ This conflict sets the special nature of negotiable instrument law (`lex special
 
 ### Law Supplementing the Consumer Protection Law on Financial Services (Ley Complementaria a la Ley de Protección al Consumidor en Materia de Servicios Financieros, Law Nº 28587) (`pe/ley/28587`)
 - [[normas/pe-ley-28587/art-11-2021-03-19|Art. 11 — Unfair terms]] · `pe/ley/28587/art/11@2021-03-19` · in force since 2021-03-19
-- [[normas/pe-ley-28587/art-004|Art. 4 — Standard terms]] · `pe/ley/28587/art/4@2005-07-22` · in force since 2005-07-22
+- [[normas/pe-ley-28587/art-004|Art. 4 — Standard terms]] · `pe/ley/28587/art/4@2005-08-20` · in force since 2005-08-20
 - [[normas/pe-ley-28587/art-6-2021-03-19|Art. 6 — Charging of interest, fees and expenses]] · `pe/ley/28587/art/6@2021-03-19` · in force since 2021-03-19
 
 ### Consumer Protection and Defence Code (Código de Protección y Defensa del Consumidor, Law Nº 29571) (`pe/ley/29571`)
@@ -81,6 +81,7 @@ This conflict sets the special nature of negotiable instrument law (`lex special
 | Date | Milestone | ID |
 |---|---|---|
 | 2000-10-17 | Version of art. 1 (IN FORCE) | `pe/ley/27287/art/1@2000-10-17` |
+| 2000-10-17 | Version of art. 10 (REPLACED), in force until 2009-04-22 | `pe/ley/27287/art/10@2000-10-17` |
 | 2000-10-17 | Version of art. 158 (IN FORCE) | `pe/ley/27287/art/158@2000-10-17` |
 | 2000-10-17 | Version of art. 159 (IN FORCE) | `pe/ley/27287/art/159@2000-10-17` |
 | 2000-10-17 | Version of art. 17 (IN FORCE) | `pe/ley/27287/art/17@2000-10-17` |
@@ -92,9 +93,9 @@ This conflict sets the special nature of negotiable instrument law (`lex special
 | 2000-10-17 | Version of art. 51 (IN FORCE) | `pe/ley/27287/art/51@2000-10-17` |
 | 2000-10-17 | Version of art. 55 (IN FORCE) | `pe/ley/27287/art/55@2000-10-17` |
 | 2001-01-19 | Version of the sole article (IN FORCE) | `pe/circular-sbs/g-0090-2001/art/unico@2001-01-19` |
-| 2005-07-22 | Version of art. 11 (REPLACED), in force until 2021-03-18 | `pe/ley/28587/art/11@2005-07-22` |
-| 2005-07-22 | Version of art. 4 (IN FORCE) | `pe/ley/28587/art/4@2005-07-22` |
-| 2005-07-22 | Version of art. 6 (REPLACED), in force until 2012-06-24 | `pe/ley/28587/art/6@2005-07-22` |
+| 2005-08-20 | Version of art. 11 (REPLACED), in force until 2021-03-18 | `pe/ley/28587/art/11@2005-08-20` |
+| 2005-08-20 | Version of art. 4 (IN FORCE) | `pe/ley/28587/art/4@2005-08-20` |
+| 2005-08-20 | Version of art. 6 (REPLACED), in force until 2012-06-24 | `pe/ley/28587/art/6@2005-08-20` |
 | 2009-04-23 | Version of art. 10 (IN FORCE) | `pe/ley/27287/art/10@2009-04-23` |
 | 2010-10-02 | Version of art. 50 (IN FORCE) | `pe/ley/29571/art/50@2010-10-02` |
 | 2012-06-25 | Version of art. 6 (REPLACED), in force until 2021-03-18 | `pe/ley/28587/art/6@2012-06-25` |
@@ -103,10 +104,10 @@ This conflict sets the special nature of negotiable instrument law (`lex special
 | 2018-10-16 | Version of art. 50 (REPLACED), in force until 2021-12-15 | `pe/res-sbs/3274-2017/art/50@2018-10-16` |
 | 2021-03-19 | Version of art. 11 (IN FORCE) | `pe/ley/28587/art/11@2021-03-19` |
 | 2021-03-19 | Version of art. 6 (IN FORCE) | `pe/ley/28587/art/6@2021-03-19` |
-| 2021-12-16 | Version of art. 41-A (IN FORCE), in force until 2027-06-27 | `pe/res-sbs/3274-2017/art/41-a@2021-12-16` |
+| 2021-12-16 | Version of art. 41-A (IN FORCE), in force until 2027-06-26 | `pe/res-sbs/3274-2017/art/41-a@2021-12-16` |
 | 2021-12-16 | Version of art. 50 (IN FORCE) | `pe/res-sbs/3274-2017/art/50@2021-12-16` |
 | 2021-12-16 | Version of art. 53 (IN FORCE) | `pe/res-sbs/3274-2017/art/53@2021-12-16` |
-| 2027-06-28 | Version of art. 41-A (takes effect on this date) | `pe/res-sbs/3274-2017/art/41-a@2027-06-28` |
+| 2027-06-27 | Version of art. 41-A (takes effect on this date) | `pe/res-sbs/3274-2017/art/41-a@2027-06-27` |
 
 ## Case law
 

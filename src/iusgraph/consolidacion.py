@@ -95,7 +95,7 @@ _FECHA_PRECISADA_RE = re.compile(
     re.IGNORECASE,
 )
 # «La citada resolución entra en vigencia a los trescientos sesenta días (360) de su publicación»,
-# «…a los treinta (30) días siguientes de su publicación»: plazo en días calendario; rige al día siguiente de vencido.
+# «…a los treinta (30) días siguientes de su publicación»: plazo en días calendario; rige el día N (publicación + N).
 # Los días hábiles no se computan aquí (dependen del calendario de feriados): quedan como fecha incierta.
 _PLAZO_VIG_RE = re.compile(
     r"(?:entr(?:a|ar[áa]|[óo])\s+en\s+(?:vigencia|vigor)|vigente)\s+(?:a(?:\s+partir\s+de)?\s+los|luego\s+de|en\s+un\s+plazo\s+de|(?P<dentro>dentro\s+de\s+los))\s+"
@@ -109,29 +109,85 @@ _NUM_LETRAS = {"quince": 15, "treinta": 30, "cuarenta y cinco": 45, "sesenta": 6
                "ciento ochenta": 180, "trescientos sesenta": 360, "tres": 3, "seis": 6}
 
 
-# Leyes con plazo cuya fecha exacta declara la propia fuente en otra nota («entró en vigencia a partir del 17-10-2000»)
-_VIGENCIA_DECLARADA = {"Ley Nº 27287": date(2000, 10, 17)}
+# Reformas cuya entrada en vigencia dependía de otro hecho (su reglamento, días hábiles, otra ley) y que la nota no
+# expresa como fecha. Clave: número de la ley que reforma; valor: (patrón que debe cumplir la nota, fecha, sustento).
+# Un sustento que empieza con «?» no fija el día con certeza: la versión queda además para cotejo.
+_VIGENCIA_DECLARADA: dict[str, list[tuple[str, date, str]]] = {
+    "27287": [("", date(2000, 10, 17), "la propia fuente: «entró en vigencia a partir del 17-10-2000»")],
+    "27649": [("", date(2002, 3, 24), "Decimosexta Disposición de la Ley 27649: a los 60 días calendario de su publicación, el 23-01-2002")],
+    "25940": [("", date(1993, 7, 28), "retoca las reformas al Código Civil que hizo el Código Procesal Civil, vigente desde el 28-07-1993")],
+    "010-93-JUS": [("", date(1993, 7, 28), "reformas hechas por el Código Procesal Civil, vigente desde el 28-07-1993 (Decreto Ley 25940, art. 7)")],
+    "26102": [("", date(1993, 6, 22), "a los 180 días de su promulgación, el 24-12-1992")],
+    "653": [("", date(1991, 8, 31), "a los treinta días de su publicación, el 01-08-1991")],
+    "757": [("", date(1991, 12, 13), "treinta días después de su publicación, el 13-11-1991")],
+    "1212": [(r"art[íi]culo\s+6\s+del\s+citado", date(2017, 6, 29), "su artículo 6 rige con la publicación del DS 071-2017-PCM, el 29-06-2017")],
+    "1352": [("", date(2018, 1, 1), "«entra en vigencia el 1 de enero del 2018»")],
+    "5570-2019": [("", date(2021, 1, 1), "Res. SBS 1278-2020, que cambió su cláusula: «entra en vigencia el 1 de enero de 2021»")],
+    "0272-2026-SUNARP/SN": [("", date(2027, 1, 1), "«entran en vigencia el 1 de enero de 2027»")],
+    "29091": [("reglamento", date(2008, 1, 19), "DS 004-2008-PCM, que aprobó su reglamento, publicado el 18-01-2008")],
+    "1203": [("Reglamento", date(2018, 3, 24), "DS 031-2018-PCM, que aprobó su reglamento, publicado el 23-03-2018")],
+    "29571": [("treinta", date(2010, 10, 2), "a los treinta días calendario de su publicación, el 02-09-2010")],
+    "30741": [("reglamento", date(2018, 9, 6), "DS 202-2018-EF, que aprobó su reglamento, publicado el 05-09-2018")],
+    "1353": [("Reglamento", date(2017, 9, 16), "DS 019-2017-JUS, que aprobó su reglamento, publicado el 15-09-2017; el ROF, el 22-06-2017")],
+    "1297": [("reglamento", date(2018, 2, 11), "DS 001-2018-MIMP, que aprobó su reglamento, publicado el 10-02-2018")],
+    "30224": [("doscientos\\s+setenta", date(2015, 4, 8), "concluidos los 270 días calendario de vigencia de la Ley 30224, que rige desde el 12-07-2014")],
+    "1511": [("reglamento", date(2020, 6, 8), "DS 102-2020-PCM, que aprobó su reglamento, publicado el 07-06-2020")],
+    "1400": [(r"SIGM|Disposici[óo]n\s+Complementaria\s+Modificatoria", date(2025, 3, 3), "Res. 00011-2025-SUNARP: «a partir del 3 de marzo de 2025, entran en vigencia»")],
+    "1397": [("reglamente", date(2021, 11, 16), "DS 170-2021-PCM, publicado el 16-11-2021; rige «con la publicación» de ese decreto")],
+    "31112": [("", date(2021, 6, 14), "15 días desde la Res. 060-2021-PRE-INDECOPI, publicada el 30-05-2021")],
+    "032-2021-PCM": [("31112", date(2021, 6, 14), "rige junto con la Ley 31112")],
+    "013-2019": [("", date(2021, 3, 1), "DL 1510, que lo prorrogó: «entra en vigencia el 1 de marzo de 2021»")],
+    "1510": [("", date(2020, 5, 12), "publicado el 11-05-2020, sin cláusula de vigencia (Constitución, art. 109)")],
+    "31763": [("h[áa]biles", date(2023, 8, 29), "60 días hábiles desde el 05-06-2023")],
+    "32006": [("h[áa]biles", date(2024, 6, 6), "30 días hábiles desde el 25-04-2024")],
+    "30201": [("h[áa]biles", date(2014, 8, 1), "45 días hábiles desde el 29-05-2014")],
+    "32327": [(r"art[íi]culo\s+1\s+de\s+la\s+Ley", date(2025, 8, 8), "90 días calendario desde el 11-05-2025")],
+    "259-2017-EF": [("al t[ée]rmino", date(2017, 12, 7), "al término de los 90 días que corrieron desde el 08-09-2017")],
+    "100-2016-EF": [("", date(2016, 4, 25), "al día siguiente de su publicación, el 24-04-2016")],
+    "465-2017": [("", date(2017, 4, 1), "«a partir del 1 de abril de 2017»")],
+    "2891-2018": [("", date(2018, 10, 1), "«a partir del 1 de octubre de 2018»")],
+    "013-2020": [
+        (r"por\s+la\s+Primera\s", date(2020, 11, 23), "Título I (factura): diez meses desde su publicación, el 23-01-2020"),
+        (r"por\s+la\s+(?:Segunda|Tercera)\s", date(2020, 4, 22), "Título IV (financiamiento participativo): noventa días desde su publicación, el 23-01-2020"),
+        (r"por\s+la\s+Cuarta\s", date(2020, 4, 22), "?rige según los Títulos I o IV del DU 013-2020: 22-04-2020 si es el IV, 23-11-2020 si es el I"),
+        (r"por\s+la\s+(?:Quinta|Sexta)\s", date(2020, 11, 23), "?rige según los Títulos I o IV del DU 013-2020: 22-04-2020 si es el IV, 23-11-2020 si es el I"),
+    ],
+}
+
+
+def _vigencia_declarada(cuerpo: str) -> tuple[date, str] | None:
+    nm = _NORMA_RE.search(cuerpo)  # la primera norma que nombra la nota es la que reforma
+    num = re.sub(r"^0+(?=\d{4,})", "", nm.group(2).upper()) if nm else ""
+    for patron, fecha, sustento in _VIGENCIA_DECLARADA.get(num, []):
+        if re.search(patron, cuerpo, re.IGNORECASE):
+            return fecha, sustento
+    return None
 
 
 def _vencimiento(plazo: re.Match, publicada: date) -> date | None:
-    """Primer día de vigencia de lo que rige «a los N días (o meses) de su publicación»."""
+    """Primer día de vigencia de lo que rige «a los N días (o meses) de su publicación»: publicación + N, como lo contaron
+    las fechas oficiales de la Ley 27287 (17-10-2000), la 27809 (07-10-2002), la 29571 (02-10-2010) y la 31112
+    (14-06-2021). «Luego de N días» rige al día siguiente."""
     n = next((int(g) for g in plazo.group("n1", "n2", "n3") if g), None) or _NUM_LETRAS.get(_sin_tildes(plazo.group("letras")).lower().strip())
     if not n:
         return None
+    vencido = 1 if re.search(r"\bluego\s+de\b", plazo.group(0), re.IGNORECASE) else 0
     if plazo.group("unidad").lower() != "meses":
-        return publicada + timedelta(days=n + 1)
+        return publicada + timedelta(days=n + vencido)
     m = publicada.month - 1 + n
     anio, mes = publicada.year + m // 12, m % 12 + 1
     ultimo = (date(anio + mes // 12, mes % 12 + 1, 1) - timedelta(days=1)).day
-    return date(anio, mes, min(publicada.day, ultimo)) + timedelta(days=1)
+    return date(anio, mes, min(publicada.day, ultimo)) + timedelta(days=vencido)
 
 
 _NORMA_RE = re.compile(
-    r"(Ley|Decreto Legislativo|Decreto Supremo|Decreto de Urgencia|Decreto Ley|Resoluci[óo]n[A-Za-z .]*)\s+N[º°o.]*\s*([\d\-A-Z/]+)",
+    r"(Ley|Decreto Legislativo|Decreto Supremo|Decreto de Urgencia|Decreto Ley|Resoluci[óo]n[A-ZÁÉÍÓÚÑ .]*)\s+N[º°o.]*\s*(\d[\d\-A-Z/]*)",
     re.IGNORECASE,
 )
 _ACCION_RE = re.compile(
-    r"^(?P<alcance>.+?)\s+(?P<accion>modificad[oa]s?|sustituid[oa]s?|derogad[oa]s?|incorporad[oa]s?|adicionad[oa]s?|agregad[oa]s?)\s+(?:por|seg[úu]n|mediante)\b",
+    r"^(?P<alcance>.+?)\s+(?P<accion>modificad[oa]s?|sustituid[oa]s?|derogad[oa]s?|incorporad[oa]s?|adicionad[oa]s?|agregad[oa]s?|"
+    r"a[ñn]adid[oa]s?|incluid[oa]s?|eliminad[oa]s?|suprimid[oa]s?|dejad[oa]s?\s+sin\s+efecto|declarad[oa]s?\s+inconstitucional(?:es)?)"
+    r"\s+(?:por|seg[úu]n|mediante)\b",
     re.IGNORECASE,
 )
 _RUIDO_RE = re.compile(
@@ -199,6 +255,7 @@ class Version:
     estado: str = "VIGENTE"
     origen: str | None = None  # norma que introdujo esta versión
     requiere_cotejo: bool = False
+    nota_vigencia: str | None = None  # de dónde sale la fecha cuando la nota de la fuente no la da
 
 
 @dataclass
@@ -246,20 +303,39 @@ _CONFORMIDAD_MODIFICA_RE = re.compile(
 _PARTE_RE = re.compile(r"\b(?:parrafo|literal|inciso|numeral|acapite|epigrafe|extremo)", re.IGNORECASE)
 
 
+# «la Cámara de⏎Diputados», «superen a⏎US$ 100»: el renglón se cortó a mitad de la frase
+_RENGLON_CORTADO_RE = re.compile(
+    r"(?<=[ ](?:de|la|el|al|en|su|un))\s*\n\s*(?=[A-ZÁÉÍÓÚÑ][\wáéíóúñ$])"
+    r"|(?<=[ ](?:del|los|las|con|por|que|sus|una))\s*\n\s*(?=[A-ZÁÉÍÓÚÑ][\wáéíóúñ$])"
+    r"|(?<=[ ]para)\s*\n\s*(?=[A-ZÁÉÍÓÚÑ][\wáéíóúñ$])"
+    r"|(?<=[ ]a)\s*\n\s*(?=[A-ZÁÉÍÓÚÑ][\wáéíóúñ$])"
+    r"|(?<=[a-záéíóúñ])[ \t]*\n\s*(?=\((?![ivx]+\))[a-záéíóúñ]{3,})"
+)
+
+
 def _info_nota(cuerpo: str) -> dict[str, Any]:
     """Clasifica una nota SPIJ."""
     cuerpo = re.sub(r"\s*\[H\d+\]\s*", " ", cuerpo).strip()  # «entra en vigencia [H1444482] a los…»
+    # Dígitos que la fuente separa: «publicada el 0 6 mayo 1999», «publicada el 26 junio 201 3»
+    cuerpo = re.sub(r"(publicad[oa]s?\s+el\s+)(\d)\s(\d)(?=\s+(?:de\s+)?[a-z]{4,})", r"\1\2\3", cuerpo, flags=re.IGNORECASE)
+    cuerpo = re.sub(r"(publicad[oa]s?\s+el\s+\d{1,2}\s+(?:de\s+)?[a-z]{4,}\s+(?:de\s+)?)(\d{3})\s(\d)\b", r"\1\2\3", cuerpo, flags=re.IGNORECASE)
+    cuerpo = re.sub(r"\s*\(\*+\)\s*RECTIFICAD[OA]\s+POR\s+FE\s+DE\s+ERRATAS\s*$", "", cuerpo)
+    cuerpo = re.sub(r"^(?:El|La)\s+(?:presente\s+)?((?:Art[íi]culo|Disposici[óo]n|T[íi]tulo|Cap[íi]tulo|P[áa]rrafo|In(?:ic|c)iso|Literal|Numeral)"
+                    r"(?:\s+\w{1,3}\))?)\s+qued[óo]\s+(?=derogad)", r"\1 ", cuerpo, flags=re.IGNORECASE)  # «El presente Artículo quedó derogado por…»
     m = _ACCION_RE.match(cuerpo)
     fecha_pub = _fecha(_FECHA_PUB_RE.search(cuerpo))
     fecha_vig = _fecha(_FECHA_PRECISADA_RE.search(cuerpo) or _FECHA_VIG_RE.search(cuerpo))
     plazo = _PLAZO_VIG_RE.search(cuerpo)
     if not fecha_vig and plazo and fecha_pub:
-        # el plazo corre desde el día siguiente a la publicación (art. 183 CC) y la norma rige al vencer:
-        # Ley 27809, publicada el 08/08/2002 «a los sesenta (60) días siguientes» → vigente desde el 08/10/2002.
-        fecha_vig = next((f for ley, f in _VIGENCIA_DECLARADA.items() if ley in cuerpo), None) or _vencimiento(plazo, fecha_pub)
+        # Ley 27809, publicada el 08/08/2002 «a los sesenta (60) días siguientes» → vigente desde el 07/10/2002.
+        fecha_vig = _vencimiento(plazo, fecha_pub)
+    if declarada := _vigencia_declarada(cuerpo):
+        fecha_vig = declarada[0]
     if not fecha_vig and re.search(r"entr[aóá]\w*\s+en\s+(?:vigencia|vigor)\s+(?:desde\s+)?el\s+(?:mismo\s+)?d[íi]a\s+de\s+su\s+publicaci[óo]n", cuerpo, re.IGNORECASE):
         fecha_vig = fecha_pub
     vig = fecha_vig or (fecha_pub + timedelta(days=1) if fecha_pub else None)
+    # Lo que dice el texto nuevo, o una segunda nota «(**)», no habla de la vigencia de esta reforma
+    propia = re.split(r"\(\*{2,}\)|texto\s+es\s+el\s+siguiente|\d{4}\s*\.\s*[“\"]", cuerpo, maxsplit=1, flags=re.IGNORECASE)[0]
     nm = _NORMA_RE.search(cuerpo)
     info: dict[str, Any] = {
         "tipo": "nota",
@@ -273,11 +349,17 @@ def _info_nota(cuerpo: str) -> dict[str, Any]:
         # "La citada ley entra en vigencia a los 15 días de la adecuación…": fecha no computable → cotejo
         "fecha_incierta": bool(re.search(
             r"entr(?:a|ó|ar[áa])\s+en\s+(?:vigencia|vigor)|rige\s+a\s+partir|se\s+aplica\s+a\s+partir|a\s+partir\s+de\s+las\s+elecciones",
-            cuerpo, re.IGNORECASE)) and not fecha_vig
+            propia, re.IGNORECASE)) and not fecha_vig
+            and not re.search(  # «entra en vigencia al día siguiente de su publicación»: es la regla general
+                r"entr\w+\s+en\s+(?:vigencia|vigor)\s+(?:a\s+partir\s+del|desde\s+el|al|el)\s+d[íi]a\s+siguiente\s+de\s+su\s+publicaci[óo]n(?!.*excepci)",
+                cuerpo, re.IGNORECASE)
             # «…a los 360 días de su publicación; con excepción de …, que entran en vigencia al día siguiente»: dos fechas
             or bool(plazo and plazo.group("dentro"))  # «dentro de los 120 días»: pudo regir antes
             or bool(plazo and re.search(r"con\s+excepci[óo]n", cuerpo[plazo.end():], re.IGNORECASE)),
+        "sustento": None,
     }
+    if declarada:
+        info["fecha_incierta"], info["sustento"] = declarada[1].startswith("?"), declarada[1].lstrip("?")
     if re.search(r"inconstitucional", cuerpo, re.IGNORECASE) and re.search(r"redacci[óo]n.*\bque\s+es\s+la\s+siguiente\s*:?\s*$", cuerpo, re.IGNORECASE):
         # El TC dejó sin efecto la reforma: vuelve el texto anterior, que la fuente transcribe a continuación
         info.update(tipo="modificacion", sigue_texto=True, restituye=True)
@@ -296,14 +378,17 @@ def _info_nota(cuerpo: str) -> dict[str, Any]:
     accion = _sin_tildes(m.group("accion")).lower()
     info["estructura"] = bool(_ESTRUCTURA_RE.match(alcance)) or alcance.startswith("denominacion")  # la del capítulo
     info["epigrafe"] = bool(re.match(r"^(?:epigrafe|sumilla|nombre|titulo\s+del\s+articulo)\b", alcance))
-    info["total"] = bool(re.match(r"^(articulo|disposicion)\b", alcance)) and "parrafo" not in alcance
+    info["total"] = bool(re.match(r"^(?:articulo|(?:(?:unica|primera|segunda|tercera|cuarta|quinta|sexta|setima|septima|octava|novena|decim\w+)\s+){0,2}disposicion)\b", alcance)) and "parrafo" not in alcance
     if re.search(r"quedando redactado el art[íi]culo\b", cuerpo, re.IGNORECASE):
         info["total"] = True  # se modificó un párrafo, pero la fuente transcribe el artículo entero
     info["alcance"] = alcance
     if accion.startswith(("modific", "sustitu")):
         info["tipo"] = "modificacion"
-    elif accion.startswith("derog"):
+    elif accion.startswith(("derog", "elimin", "suprim", "dejad", "declarad")):
         info["tipo"] = "derogacion"
+        info["inconstitucional"] = accion.startswith("declarad")  # deja de regir al día siguiente de publicado el fallo
+        if alcance.startswith("frase"):
+            info["tipo"] = "nota"  # la fuente no dice qué frases: el texto se conserva con su nota
     else:
         info["tipo"] = "incorporacion"
     return info
@@ -714,7 +799,7 @@ def _detectar_inicio_cuerpo(lineas: list[str]) -> int | None:
 # transcriben ("Artículo 52. Fuentes de financiamiento del INDECOPI") y hasta las firmas. Aquí se convierten en
 # unidades propias con un número sintético ("DCF-1" = Primera Disposición Complementaria Final).
 _SECCION_DISP_RE = re.compile(
-    r"^(?P<q>[\"“«]\s*)?(?P<unica>[ÚU]NICA\s+)?DISPOSICI[ÓO]N(?:ES)?\s+(?P<comp>COMPLEMENTARIAS?\s*,?\s+)?(?P<kind>[A-ZÁÉÍÓÚ ,]+?)\s*:?\s*(?:\(\*+\))?\s*$", re.IGNORECASE)
+    r"^(?P<q>[\"“«]\s*)?(?:[IVXL]{1,5}\.\s*)?(?P<unica>[ÚU]NICA\s+)?DISPOSICI[ÓO]N(?:ES)?\s+(?P<comp>COMPLEMENTARIAS?\s*,?\s+)?(?P<kind>[A-ZÁÉÍÓÚ ,]+?)\s*:?\s*(?:\(\*+\))?\s*$", re.IGNORECASE)
 _ORD_UNIDADES = {"primera": 1, "segunda": 2, "tercera": 3, "cuarta": 4, "quinta": 5, "sexta": 6, "septima": 7, "setima": 7,
                  "octava": 8, "novena": 9}
 _ORD_RE = re.compile(
@@ -776,8 +861,8 @@ def _sigla_seccion(m: re.Match) -> str | None:
         sig = "DM"
     elif "DEROGATORIA" in k:
         sig = "DD"
-    elif m.group("comp") and not k.strip("S "):
-        sig = "D"
+    elif re.fullmatch(r"COMPLEMENTARIAS?", k.strip()):
+        return "DC"
     else:
         return None
     return ("DC" + sig[1:]) if m.group("comp") else sig
@@ -789,7 +874,7 @@ _INTRO_MOD_RE = re.compile(
     r"reempl[áa]z(?:ase|anse|ese|ense)|se\s+(?:modifican?|sustituyen?|incorporan?|adicionan?|agregan?))\b",
     re.IGNORECASE,
 )
-_CIERRE_CITA_MOD_RE = re.compile(r"[\"”»]\s*[.;]?\s*(?:\(\*+\)|\(\d{1,2}\))*\s*$")
+_CIERRE_CITA_MOD_RE = re.compile(r"[\"”»]\s*[.;]?\s*(?:\(\*+\)|\(\d{1,2}\))*\s*(?:RECTIFICADO\s+POR\s+FE\s+DE\s+ERRATAS\s*)?$")
 _INCORP_DESPUES_RE = re.compile(
     r"^(?:\(\*+\)|\(\d{1,2}\))\s*(?:Art[íi]culo|Disposici[óo]n)\b.*\b(?:incorporad|adicionad|agregad)",
     re.IGNORECASE,
@@ -992,6 +1077,30 @@ def _articulos_de_estructura_incorporada(lineas: list[str]) -> dict[str, dict[st
     return out
 
 
+def _articulos_de_estructura_derogada(lineas: list[str]) -> dict[str, dict[str, Any]]:
+    """Artículos de un título o capítulo derogado entero: la nota va debajo de su encabezado."""
+    out: dict[str, dict[str, Any]] = {}
+    for i, ln in enumerate(lineas):
+        m = NOTA_RE.match(ln.strip())
+        if not m:
+            continue
+        info = _info_nota(_nota_cuerpo(m))
+        if not (info["estructura"] and info["tipo"] == "derogacion" and info["fecha"]):
+            continue
+        previas = [x.strip() for x in lineas[max(0, i - 8):i] if x.strip()][-3:]
+        cab = next((h for x in reversed(previas) if (h := _ESTRUCTURA_HDR_RE.match(x))), None)
+        if not cab:
+            continue
+        rango = _ESTRUCTURA_RANK[_sin_tildes(cab.group("nivel")).lower()]
+        for x in lineas[i + 1:]:
+            h = _ESTRUCTURA_HDR_RE.match(x.strip())
+            if (h and _ESTRUCTURA_RANK[_sin_tildes(h.group("nivel")).lower()] <= rango) or re.match(r"^DISPOSICI[ÓO]N", x.strip()):
+                break
+            if mh := HEADING_RE.match(x.strip()):
+                out[slug_numero(re.sub(r"\s*-\s*", "-", mh.group("num")).strip())] = info
+    return out
+
+
 def _articulos_de_estructura_reemplazada(lineas: list[str]) -> dict[str, dict[str, Any]]:
     """Artículos de una sección, título o capítulo sustituido en bloque: el texto nuevo viene tras la nota, entre comillas."""
     out: dict[str, dict[str, Any]] = {}
@@ -1047,6 +1156,11 @@ def _corregir_rotulos(texto: str) -> str:
     return re.sub(r"(?m)^[ \t]*(?P<n>\d+)\.[ \t]+(?P<t>[A-ZÁÉÍÓÚÑ][^.;:\n]{3,90}?)[ \t]*(?P<sig>\n\s*(?P=n)\.1\b)", _sin_rotulo, texto)
 
 
+# «CAPÍTULO VI» y su título al final de un artículo: encabezan lo que sigue
+_ROTULO_AL_FINAL_RE = re.compile(
+    r"\n\s*(?:(?:sub)?cap[íi]tulo|t[íi]tulo|secci[óo]n)[ ]+(?:[IVXLC]+|\d{1,2}|[úu]nico)[ ]*\.?[ ]*(?:\n\s*[^\n]{3,200}[^\n.;”\"])?\s*\Z", re.IGNORECASE)
+
+
 def consolidar(
     texto: str,
     vigencia_original: date,
@@ -1063,6 +1177,7 @@ def consolidar(
     texto = _ARTICULO_PARTIDO_RE.sub(r"\1 \2", texto)
     texto = _ARTICULO_SIN_GUION_RE.sub(r"\1-\2", texto)
     texto = re.sub(r"\([ \t]*(\*+)[ \t]*\)", r"(\1)", texto)
+    texto = re.sub(r"(?m)^([ \t]*[\"“]?[ \t]*\d{1,3}\.\d{1,2}\.?)[ \t]*\n(?=[ \t]*[A-ZÁÉÍÓÚÑ][^\n]{20,})", r"\1 ", texto)  # «"43.2» solo en su renglón
     texto = _corregir_rotulos(texto.replace("CONOCRDANCIAS", "CONCORDANCIAS"))
     texto = re.sub(r"(?m)^[ \t]*\(\*+\)[ \t]*NOTA[ \t]+SPIJ[ \t]*[.:\-].*$", "", texto)  # aclaración de los editores, no de la ley
     texto = re.sub(r"[ \t]*\(\*+\)[ \t]*NOTA[ \t]+SPIJ[ \t]*", " ", texto)
@@ -1077,13 +1192,21 @@ def consolidar(
                 r"^(?:Art[íi]culo|P[áa]rrafo|Numeral|In(?:ic|c)iso|Literal|Extremo|Ac[áa]pite|Ep[íi]grafe|Sumilla|"
                 r"(?:Primer|Segundo|Tercer|Cuarto|Quinto|[ÚU]ltimo)\w*\s+p[áa]rrafo|"
                 r"Disposici[óo]n|Cap[íi]tulo|T[íi]tulo)\b.*\b"
-                r"(?:modificad|derogad|incorporad|sustituid|suspendid|adicionad|agregad|conformidad)|^De conformidad con\b",
+                r"(?:modificad|derogad|incorporad|sustituid|suspendid|adicionad|agregad|a[ñn]adid|incluid|eliminad|suprimid|sin efecto|declarad|conformidad)|^De conformidad con\b",
                 lineas[j],
                 re.IGNORECASE,
             ):
                 lineas[k] = f"{lineas[k]} {lineas[j]}"
                 lineas[k + 1:j + 1] = [None] * (j - k)  # se quitan (no se dejan en blanco: la nota sigue en las líneas siguientes)
     lineas = [ln for ln in lineas if ln is not None]
+    # «"Texto añadido."» y debajo «(*) Párrafo incorporado por…», sin la llamada «(*)» al final del texto
+    for k in range(1, len(lineas)):
+        if re.match(r"^\(\*\)\s*(?:P[áa]rrafo|Numeral|In(?:ic|c)iso|Literal|Ac[áa]pite)\b[^.]{0,60}?\b(?:incorporad|adicionad|agregad|a[ñn]adid|incluid)", lineas[k], re.IGNORECASE):
+            j = k - 1
+            while j > 0 and not lineas[j]:
+                j -= 1
+            if re.search(r"[\"”]\s*\.?$", lineas[j]) and not NOTA_RE.match(lineas[j]):
+                lineas[j] += " (*)"
     lineas = _proteger_citas_modificatorias(lineas)
     lineas = _marcar_disposiciones(lineas)
     corte = None
@@ -1105,6 +1228,7 @@ def consolidar(
 
     incorporados_en = _articulos_de_estructura_incorporada(lineas)
     reemplazados_en = _articulos_de_estructura_reemplazada(lineas)
+    derogados_en = _articulos_de_estructura_derogada(lineas)
     for s, inf in reemplazados_en.items():
         incorporados_en.setdefault(s, inf)
     numerados = [slug_numero(re.sub(r"\s*-\s*", "-", mh.group("num")).strip()) for ln in lineas if (mh := HEADING_RE.match(ln.strip()))]
@@ -1361,6 +1485,7 @@ def consolidar(
 
         if (en_bloque := incorporados_en.get(base_slug)) and en_bloque.get("derogada") and desde == en_bloque["fecha"]:
             derog = derog or en_bloque["derogada"]
+        derog = derog or derogados_en.get(base_slug)
 
         version = Version(
             texto="", desde=desde, origen=origen,
@@ -1430,7 +1555,29 @@ def consolidar(
                         break
                     k -= 1
                 return (k, j)
+            # La fuente olvidó el «(*)»: «Tercer párrafo modificado», y lo que precede a la nota es justo el tercer párrafo
+            m_o = re.match(r"^(primer|segundo|tercer|cuarto|quinto|sexto)o?\s+parrafo$", str(ev.get("alcance") or ""))
+            if m_o and primera:
+                ini = [k for k in range(j + 1) if lines[k].strip() and not lines[k].startswith("\x00EVT") and (k == 0 or not lines[k - 1].strip())]
+                if len(ini) == ["primer", "segundo", "tercer", "cuarto", "quinto", "sexto"].index(m_o.group(1)) + 1:
+                    return (ini[-1], j)
             return None
+
+        def _cambiar_en_linea(lines: list[str], pos: int, ev: dict[str, Any]) -> bool:
+            """«Acápite iv) modificado»: el acápite está dentro de un párrafo corrido, «(iii) …; (iv) …; (v) …»."""
+            m_a = re.match(r"^(?:acapite|numeral|inciso|literal)\s+\(?([ivx]+)\)?$", str(ev.get("alcance") or ""))
+            nuevo = re.sub(r"\s+", " ", " ".join(x.strip() for x in ev.get("nuevo") or [] if x.strip() and not x.startswith("\x00EVT"))).strip(" \"“”")
+            if not m_a or not nuevo.lower().startswith(f"({m_a.group(1)})"):
+                return False
+            for k in range(pos - 1, -1, -1):
+                m_l = re.search(rf"(?<=[;:,.] )\({m_a.group(1)}\) .*?(?=\s*\([ivx]+\) |$)", lines[k])
+                if m_l and not lines[k].startswith("\x00EVT"):
+                    cola = m_l.group(0).rstrip()
+                    if cola[-1:] in ".;" and nuevo[-1:] in ".;":
+                        nuevo = nuevo[:-1] + cola[-1]
+                    lines[k] = lines[k][: m_l.start()] + nuevo + lines[k][m_l.end():]
+                    return True
+            return False
 
         def _apartar_incorporados(lines: list[str], idxs: list[int], rige: date | None) -> None:
             """Lo incorporado viene escrito encima de su nota: se guarda en el evento para que aparezca solo desde su fecha."""
@@ -1550,6 +1697,10 @@ def consolidar(
                             art.advertencias.append(f"Entrada en vigencia diferida no computable: {ev['texto'][:110]}")
                         notas.append(ev["texto"])
                         continue
+                    if ev["tipo"] == "modificacion" and _cambiar_en_linea(actuales, pos, ev):
+                        actuales[pos] = ""
+                        notas.append(ev["texto"])
+                        continue
                     if ev["tipo"] in ("modificacion", "derogacion"):
                         span = _ubicar_afectado(actuales, pos, ev)
                         siguiente_ln = next((x.strip() for x in actuales[pos + 1:] if x.strip() and not x.startswith("\x00EVT")), "")
@@ -1593,9 +1744,11 @@ def consolidar(
             art.notas.append(fin_mod["texto"])
         if derog and art.versiones:
             ult = art.versiones[-1]
-            ult.estado = "DEROGADO"
+            ult.estado = "INCONSTITUCIONAL" if derog.get("inconstitucional") else "DEROGADO"
             if derog["fecha"]:
                 ult.hasta = derog["fecha"] - timedelta(days=1)
+                if ult.hasta >= date.today():
+                    ult.estado = "VIGENTE"  # la derogación ya está publicada, pero todavía no rige
             else:
                 art.advertencias.append("Derogación sin fecha determinable.")
             art.notas.append(derog["texto"])
@@ -1620,8 +1773,14 @@ def consolidar(
                 v.requiere_cotejo = True
                 art.advertencias.append(f"El texto sustituto (versión {v.desde}) es mucho más breve que el anterior: posible sustitución parcial.")
         for v in art.versiones:
+            v.texto = _RENGLON_CORTADO_RE.sub(" ", v.texto)
+            v.texto = _ROTULO_AL_FINAL_RE.sub("", v.texto)
+            v.texto = re.sub(r"(?<![A-Z] )\bEI(?= \w)", "El", v.texto)  # errata de lectura de la fuente
             if re.search(r"texto es el siguiente", v.texto, re.IGNORECASE):
                 v.requiere_cotejo = True
+            num = re.sub(r"^0+(?=\d{4,})", "", (_NORMA_RE.search(v.origen or "") or [None, None, ""])[2].upper())
+            v.nota_vigencia = v.nota_vigencia or next(
+                (f"Rige desde esa fecha según: {s.lstrip('?')}." for _, f, s in _VIGENCIA_DECLARADA.get(num, []) if f == v.desde), None)
     return resultado
 
 

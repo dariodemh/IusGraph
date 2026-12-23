@@ -3,7 +3,7 @@
 
 ## Summary
 
-Peru's financial system is built around the constitutional mandate in article 87 of the Constitution to promote savings and exercise prudential supervision (`pe/const/1993/art/87@2026-07-28`) and the **Financial System Act (Ley General del Sistema Financiero, Ley Nº 26702)**, under the control of the **Superintendency of Banking, Insurance and Private Pension Fund Administrators (SBS)** (`pe/ley/26702/art/345@1996-12-10`).
+Peru's financial system is built around the constitutional mandate in article 87 of the Constitution to promote savings and exercise prudential supervision (`pe/const/1993/art/87@2026-07-27`) and the **Financial System Act (Ley General del Sistema Financiero, Ley Nº 26702)**, under the control of the **Superintendency of Banking, Insurance and Private Pension Fund Administrators (SBS)** (`pe/ley/26702/art/345@1996-12-10`).
 
 Entering the financial intermediation and credit market requires prior authorization from the SBS (`pe/ley/26702/art/11@2008-06-28`), obtained in two stages, organization and operation (`pe/ley/26702/art/12@1996-12-10`), with a distinction between institutions that **take deposits from the public** (such as banks and **finance companies**, Empresas Financieras) and institutions that **do not take deposits** (such as the **credit company**, Empresa de Créditos, formerly EDPYME). For the cooperative regime see [[wiki/coopac-pe|Savings and Credit Cooperatives — COOPAC (Peru)]], and for participatory financing without a balance sheet of its own see [[wiki/crowdfunding-pe|Crowdfunding and participatory financing (Peru)]].
 
@@ -44,7 +44,7 @@ Comparison in force for the October–December 2026 quarter (including the coope
 ## Laws in force
 
 ### 1993 Political Constitution of Peru (`pe/const/1993`)
-- [[normas/pe-const-1993/art-087-2026|Art. 87 — Promotion of savings and the Superintendency of Banking, Insurance and Private Pension Fund Administrators (bicameral reform, Law 31988)]] · `pe/const/1993/art/87@2026-07-28` · in force since 2026-07-28
+- [[normas/pe-const-1993/art-087-2026|Art. 87 — Promotion of savings and the Superintendency of Banking, Insurance and Private Pension Fund Administrators (bicameral reform, Law 31988)]] · `pe/const/1993/art/87@2026-07-27` · in force since 2026-07-27
 
 ### General Act of the Financial and Insurance Systems and Organic Act of the Superintendency of Banking and Insurance (`pe/ley/26702`)
 - [[normas/pe-ley-26702/art-011-2008|Art. 11 — Activities that require prior authorization from the Superintendency]] · `pe/ley/26702/art/11@2008-06-28` · in force since 2008-06-28
@@ -76,7 +76,7 @@ Comparison in force for the October–December 2026 quarter (including the coope
 
 | Date | Event | ID |
 |---|---|---|
-| 1993-12-31 | Version of art. 87 (AMENDED), in force until 2005-04-05 | `pe/const/1993/art/87@1993-12-31` |
+| 1993-12-31 | Version of art. 87 (REPLACED), in force until 2005-04-05 | `pe/const/1993/art/87@1993-12-31` |
 | 1996-12-10 | Version of art. 1 (IN FORCE) | `pe/ley/26702/art/1@1996-12-10` |
 | 1996-12-10 | Version of art. 11 (REPLACED), in force until 2008-06-27 | `pe/ley/26702/art/11@1996-12-10` |
 | 1996-12-10 | Version of art. 12 (IN FORCE) | `pe/ley/26702/art/12@1996-12-10` |
@@ -92,16 +92,18 @@ Comparison in force for the October–December 2026 quarter (including the coope
 | 1996-12-10 | Version of art. 26 (IN FORCE) | `pe/ley/26702/art/26@1996-12-10` |
 | 1996-12-10 | Version of art. 27 (REPLACED), in force until 2008-11-30 | `pe/ley/26702/art/27@1996-12-10` |
 | 1996-12-10 | Version of art. 28 (REPLACED), in force until 2022-03-19 | `pe/ley/26702/art/28@1996-12-10` |
-| 1996-12-10 | Version of art. 282 (REPLACED), in force until 2020-01-23 | `pe/ley/26702/art/282@1996-12-10` |
+| 1996-12-10 | Version of art. 282 (REPLACED), in force until 1999-05-06 | `pe/ley/26702/art/282@1996-12-10` |
 | 1996-12-10 | Version of art. 284 (REPLACED), in force until 2008-11-30 | `pe/ley/26702/art/284@1996-12-10` |
 | 1996-12-10 | Version of art. 288 (REPLACED), in force until 2008-11-30 | `pe/ley/26702/art/288@1996-12-10` |
 | 1996-12-10 | Version of art. 345 (IN FORCE) | `pe/ley/26702/art/345@1996-12-10` |
 | 1996-12-10 | Version of art. 357 (REPLACED), in force until 2022-03-19 | `pe/ley/26702/art/357@1996-12-10` |
+| 1996-12-10 | Version of art. 361 (REPLACED), in force until 2004-03-02 | `pe/ley/26702/art/361@1996-12-10` |
 | 1996-12-10 | Version of art. 52 (REPLACED), in force until 2008-06-27 | `pe/ley/26702/art/52@1996-12-10` |
 | 1996-12-10 | Version of art. 81 (REPLACED), in force until 2008-06-27 | `pe/ley/26702/art/81@1996-12-10` |
+| 1999-05-07 | Version of art. 282 (REPLACED), in force until 2012-04-06 | `pe/ley/26702/art/282@1999-05-07` |
 | 2004-03-02 | AMENDS: Law Nº 28184 amended article 361 of Law Nº 26702 regarding the SBS penalty regime. | `pe/ley/28184` |
 | 2004-03-03 | Version of art. 361 (IN FORCE) | `pe/ley/26702/art/361@2004-03-03` |
-| 2005-04-06 | Version of art. 87 (AMENDED), in force until 2026-07-27 | `pe/const/1993/art/87@2005-04-06` |
+| 2005-04-06 | Version of art. 87 (REPLACED), in force until 2026-07-26 | `pe/const/1993/art/87@2005-04-06` |
 | 2007-01-28 | Version of art. 16 (REPLACED), in force until 2015-09-09 | `pe/ley/26702/art/16@2007-01-28` |
 | 2008-06-28 | Version of art. 11 (IN FORCE) | `pe/ley/26702/art/11@2008-06-28` |
 | 2008-06-28 | Version of art. 20 (IN FORCE) | `pe/ley/26702/art/20@2008-06-28` |
@@ -112,11 +114,13 @@ Comparison in force for the October–December 2026 quarter (including the coope
 | 2008-12-01 | Version of art. 27 (REPLACED), in force until 2022-03-19 | `pe/ley/26702/art/27@2008-12-01` |
 | 2008-12-01 | Version of art. 284 (IN FORCE) | `pe/ley/26702/art/284@2008-12-01` |
 | 2008-12-01 | Version of art. 288 (REPLACED), in force until 2022-03-19 | `pe/ley/26702/art/288@2008-12-01` |
+| 2012-04-07 | Version of art. 282 (REPLACED), in force until 2015-03-12 | `pe/ley/26702/art/282@2012-04-07` |
 | 2013-01-18 | Version of art. 19 (IN FORCE) | `pe/ley/26702/art/19@2013-01-18` |
 | 2013-01-18 | Version of art. 21 (REPLACED), in force until 2022-03-19 | `pe/ley/26702/art/21@2013-01-18` |
+| 2015-03-13 | Version of art. 282 (REPLACED), in force until 2020-04-21 | `pe/ley/26702/art/282@2015-03-13` |
 | 2015-09-10 | Version of art. 16 (REPLACED), in force until 2017-07-13 | `pe/ley/26702/art/16@2015-09-10` |
 | 2017-07-14 | Version of art. 16 (REPLACED), in force until 2022-03-19 | `pe/ley/26702/art/16@2017-07-14` |
-| 2020-01-24 | Version of art. 282 (REPLACED), in force until 2022-03-19 | `pe/ley/26702/art/282@2020-01-24` |
+| 2020-04-22 | Version of art. 282 (REPLACED), in force until 2022-03-19 | `pe/ley/26702/art/282@2020-04-22` |
 | 2022-03-20 | Version of art. 16 (IN FORCE) | `pe/ley/26702/art/16@2022-03-20` |
 | 2022-03-20 | Version of art. 21 (IN FORCE) | `pe/ley/26702/art/21@2022-03-20` |
 | 2022-03-20 | Version of art. 27 (IN FORCE) | `pe/ley/26702/art/27@2022-03-20` |
@@ -125,7 +129,7 @@ Comparison in force for the October–December 2026 quarter (including the coope
 | 2022-03-20 | Version of art. 282 (IN FORCE) | `pe/ley/26702/art/282@2022-03-20` |
 | 2022-03-20 | Version of art. 288 (IN FORCE) | `pe/ley/26702/art/288@2022-03-20` |
 | 2022-03-20 | Version of art. 357 (IN FORCE) | `pe/ley/26702/art/357@2022-03-20` |
-| 2026-07-28 | Version of art. 87 (IN FORCE) | `pe/const/1993/art/87@2026-07-28` |
+| 2026-07-27 | Version of art. 87 (IN FORCE) | `pe/const/1993/art/87@2026-07-27` |
 
 ## Case law
 

@@ -74,6 +74,10 @@ def _publicar_hf(args: argparse.Namespace) -> int:
         for err in errors:
             print(f"[ERROR] {err}", file=sys.stderr)
         return 1
+    comprobador = Path(__file__).resolve().parents[2] / "scripts" / "comprobar_nucleo.py"
+    if (args.full.parent / "_spij_cache").exists() and comprobador.exists() and subprocess.call([sys.executable, str(comprobador)]):
+        print("[ERROR] Esas fichas del núcleo no coinciden con el texto oficial guardado. Corrígelas y vuelve a publicar.", file=sys.stderr)
+        return 1
     counts = compile_vault(args.full, args.dist)
     db = args.dist / "iusgraph.db"
     n = sqlite3.connect(db).execute("SELECT count(*) FROM observaciones WHERE visibilidad = 'local'").fetchone()[0]

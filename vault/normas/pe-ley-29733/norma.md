@@ -10,7 +10,7 @@ rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso de la República / MINJUSDH
 fecha_publicacion: '2011-07-03'
-vigente_desde: '2011-07-04'
+vigente_desde: '2013-05-08'
 vigente_hasta: null
 estado: VIGENTE
 id_spij: H1034642

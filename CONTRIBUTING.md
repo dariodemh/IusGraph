@@ -8,7 +8,7 @@ Prefijos de jurisdicción (`<jur>`): `pe`, `co`, `cl`, `mx`, `mila`, `can`, `int
 
 - **Materia:** `materia/<rama>/<subrama>` (ej. `materia/mercado-valores/integracion-mila`)
 - **Norma:** `<jur>/<tipo>/<numero>` (ej. `pe/ley/27444`, `co/ley/964-2005`, `mila/mou/2010-supervisores`)
-- **Artículo versionado:** `<jur>/<tipo>/<numero>/art/<articulo>@<YYYY-MM-DD>` (ej. `pe/const/1993/art/87@2026-07-28`, `co/decreto/2555-2010/art/5-2-4-1-5@2010-07-15`)
+- **Artículo versionado:** `<jur>/<tipo>/<numero>/art/<articulo>@<YYYY-MM-DD>` (ej. `pe/const/1993/art/87@2026-07-27`, `co/decreto/2555-2010/art/5-2-4-1-5@2010-07-15`)
 - **Linaje (disposición estable):** `<norma>/prov/<n>` (ej. `pe/ley/27444/prov/230`). Identifica la *misma disposición* a través de modificaciones y renumeraciones de TUO. Si no lo declaras, se asume `<norma>/prov/<numero del artículo>`; decláralo solo cuando la numeración cambió.
 - **Jurisprudencia:** `<jur>/jur/<organo>/<expediente>` (ej. `pe/jur/tc/02050-2002-aa-tc`)
 - **Antinomia:** `antinomia/<slug>`
@@ -93,6 +93,7 @@ Es **opt-in**: solo se crea o actualiza si el usuario lo pide o acepta la oferta
 - Las citas literales usan `> [!cita] <id_articulo>` y deben ser subcadena exacta del texto oficial; una paráfrasis como cita hace fallar `iusgraph validate`.
 - Cada artículo citado en lo redactado lleva en `citas` del frontmatter una frase suya, copiada tal cual (`- articulo_id: …` / `frase: …`), que diga lo que la página afirma. Sin ella, `iusgraph validate` falla. El programa comprueba que la frase esté en la ley; que la explicación la entienda bien lo comprueba quien revisa.
 - Las tablas de marco normativo y evolución salen de la base: `iusgraph wiki tablas --aplicar` las pone al día, y `publish-hf` no publica si están atrasadas.
+- Las fichas peruanas del núcleo se comparan con el texto oficial guardado del SPIJ: `python scripts/comprobar_nucleo.py` lista las que difieren en palabras, fechas, estado o lugar en la norma (`--ordenar` corrige el lugar), y `publish-hf` no publica si queda alguna.
 - `iusgraph wiki check` lista las páginas cuyas normas citadas cambiaron; `--marcar` escribe `estado: requiere_revision`.
 
 ## 8. Flujo humano por Pull Request

@@ -44,25 +44,26 @@ def entorno(tmp_path: Path, monkeypatch, _base_compilada):
 
 # ------------------------------------------------------------------ vigencia y linaje
 def test_versiones_por_linaje_y_jurisprudencia_anclada(entorno):
-    ctx = query_contexto_articulo(entorno["db"], articulo_id="pe/ley/27444/art/230@2026-05-01", store=entorno["store"])
+    ctx = query_contexto_articulo(entorno["db"], articulo_id="pe/ds/006-2026-jus/art/230@2026-05-01", store=entorno["store"])
     ids = [v["id"] for v in ctx["versiones_historicas"]]
-    assert ids == ["pe/ley/27444/art/248@2019-01-25", "pe/ley/27444/art/230@2026-05-01"]  # renumeración de TUO enlazada
+    assert ids == ["pe/ds/004-2019-jus/art/248@2019-01-25", "pe/ds/006-2026-jus/art/230@2026-05-01"]  # renumeración de TUO enlazada
     (stc,) = ctx["jurisprudencia"]
     assert stc["id"] == "pe/jur/tc/02050-2002-aa-tc"
-    assert stc["version_interpretada"] is None  # la versión original de 2001 no está ingestada: no se inventa
-    assert stc["continuidad_con_version_consultada"]["continuidad"] == "version_interpretada_no_ingestada"
+    # La sentencia interpretó la Ley 27444 en su texto de 2001 y llega al TUO vigente porque este ordena ese artículo
+    assert stc["version_interpretada"] == "pe/ley/27444/art/230@2001-10-11"
+    assert stc["continuidad_con_version_consultada"]["continuidad"] in {"texto_identico", "cambio_menor", "cambio_sustancial"}
 
 
 def test_consulta_con_fecha_sigue_el_linaje(entorno):
-    ctx = query_contexto_articulo(entorno["db"], articulo_id="pe/ley/27444/art/248@2019-01-25", fecha="2026-12-01", expandir="ninguno")
-    assert ctx["articulo"]["id"] == "pe/ley/27444/art/230@2026-05-01"
-    ctx = query_contexto_articulo(entorno["db"], articulo_id="pe/ley/27444/art/230@2026-05-01", fecha="2020-06-01", expandir="ninguno")
-    assert ctx["articulo"]["id"] == "pe/ley/27444/art/248@2019-01-25"
+    ctx = query_contexto_articulo(entorno["db"], articulo_id="pe/ds/004-2019-jus/art/248@2019-01-25", fecha="2026-12-01", expandir="ninguno")
+    assert ctx["articulo"]["id"] == "pe/ds/006-2026-jus/art/230@2026-05-01"
+    ctx = query_contexto_articulo(entorno["db"], articulo_id="pe/ds/006-2026-jus/art/230@2026-05-01", fecha="2020-06-01", expandir="ninguno")
+    assert ctx["articulo"]["id"] == "pe/ds/004-2019-jus/art/248@2019-01-25"
 
 
 def test_version_sustituida_advierte_cual_rige(entorno):
-    ctx = query_contexto_articulo(entorno["db"], articulo_id="pe/ley/27444/art/248@2019-01-25")
-    assert any("rige pe/ley/27444/art/230@2026-05-01" in a for a in ctx["completitud"]["advertencias"])
+    ctx = query_contexto_articulo(entorno["db"], articulo_id="pe/ds/004-2019-jus/art/248@2019-01-25")
+    assert any("rige pe/ds/006-2026-jus/art/230@2026-05-01" in a for a in ctx["completitud"]["advertencias"])
 
 
 def _vd(**kw):
@@ -111,7 +112,7 @@ def test_validador_detecta_anacronismo_jurisprudencial():
 
 # ------------------------------------------------------------------ HITL
 def test_confirmar_exige_respuesta_de_observaciones(entorno):
-    r = herramientas.observacion_preparar(entorno["db"], entorno["rev"], target_id="pe/ley/27444/art/230@2026-05-01",
+    r = herramientas.observacion_preparar(entorno["db"], entorno["rev"], target_id="pe/ds/006-2026-jus/art/230@2026-05-01",
                                           tipo="practica_regulatoria", texto_usuario="La SBS aplica 230.4 de forma amplia.")
     rid = r["revision_id"]
     assert "pregunta_observaciones" in r and r["cambios"][0]["registro"]["nivel_confianza"] == "observacion_humana"
@@ -120,8 +121,8 @@ def test_confirmar_exige_respuesta_de_observaciones(entorno):
     assert not entorno["rev"].confirmar(rid, "aprobar", "con_observaciones", [])["ok"]
     ok = entorno["rev"].confirmar(rid, "aprobar", "sin_observaciones")
     assert ok["ok"]
-    (obs,) = entorno["store"].listar(target_ids=["pe/ley/27444/art/230@2026-05-01"])
-    assert obs["linaje_id"] == "pe/ley/27444/prov/230" and obs["visibilidad"] == "local"
+    (obs,) = entorno["store"].listar(target_ids=["pe/ds/006-2026-jus/art/230@2026-05-01"])
+    assert obs["linaje_id"] == "pe/ds/006-2026-jus/prov/230" and obs["visibilidad"] == "local"
     assert entorno["store"].listar_revisiones()[0]["respuesta_observaciones"] == "sin_observaciones"
 
 
@@ -143,7 +144,7 @@ def test_observaciones_locales_nunca_llegan_a_dist(entorno):
 
 def test_diferido_nunca_escribe_en_vault(entorno):
     r = herramientas.wiki_preparar(entorno["db"], entorno["rev"], slug="tipicidad-sancionadora", consulta="tipicidad potestad sancionadora",
-                                   articulos_ids=["pe/ley/27444/art/230@2026-05-01"])
+                                   articulos_ids=["pe/ds/006-2026-jus/art/230@2026-05-01"])
     res = entorno["rev"].confirmar(r["revision_id"], "diferir", "diferido")
     assert res["ok"] and not (entorno["vault"] / "wiki" / "tipicidad-sancionadora.md").exists()
     assert any("proposals" in p for p in res["archivos_escritos"])
@@ -163,26 +164,26 @@ def test_wiki_opt_in_preserva_ediciones_y_detecta_cambios(entorno):
     assert oferta["requiere_confirmacion_usuario"]
 
     # Cita no literal -> rechazada; cita literal -> aceptada
-    malo = herramientas.wiki_preparar(db, rev, slug="tipicidad", sintesis={"sintesis": "> [!cita] pe/ley/27444/art/230@2026-05-01\n> Solo por reglamento cabe sancionar."})
+    malo = herramientas.wiki_preparar(db, rev, slug="tipicidad", sintesis={"sintesis": "> [!cita] pe/ds/006-2026-jus/art/230@2026-05-01\n> Solo por reglamento cabe sancionar."})
     assert not malo["aceptada"]
-    sintesis = ("La tipicidad exige norma con rango de ley.\n\n> [!cita] pe/ley/27444/art/230@2026-05-01\n"
+    sintesis = ("La tipicidad exige norma con rango de ley.\n\n> [!cita] pe/ds/006-2026-jus/art/230@2026-05-01\n"
                 "> Solo constituyen conductas sancionables administrativamente las infracciones previstas expresamente en normas con rango de ley")
     r = herramientas.wiki_preparar(db, rev, slug="tipicidad", titulo="Tipicidad sancionadora", consulta="tipicidad potestad sancionadora",
-                                   articulos_ids=["pe/ley/27444/art/230@2026-05-01", "pe/ley/26702/art/361@2004-03-03"], sintesis={"sintesis": sintesis})
+                                   articulos_ids=["pe/ds/006-2026-jus/art/230@2026-05-01", "pe/ley/26702/art/361@2004-03-03"], sintesis={"sintesis": sintesis})
     assert rev.confirmar(r["revision_id"], "aprobar", "sin_observaciones")["ok"]
     ruta = vault / "wiki" / "tipicidad.md"
     pagina = ruta.read_text(encoding="utf-8")
     import yaml
 
     deps = yaml.safe_load(pagina.split("---", 2)[1])["dependencias"]
-    assert "pe/ley/27444/art/230@2026-05-01" in deps and not any("@2019" in d for d in deps)  # solo versiones vigentes
+    assert "pe/ds/006-2026-jus/art/230@2026-05-01" in deps and not any("@2019" in d for d in deps)  # solo versiones vigentes
     assert validate_vault(vault) == []
 
     # Un humano edita una sección gestionada y escribe notas libres
     pagina = pagina.replace("## Notas del autor\n", "## Notas del autor\n\nMi nota que nunca debe perderse.\n")
     pagina = pagina.replace("## Antinomias y tensiones interpretativas\n", "## Antinomias y tensiones interpretativas\n\nEditado a mano.\n")
     ruta.write_text(pagina, encoding="utf-8")
-    r2 = herramientas.wiki_preparar(db, rev, slug="tipicidad", consulta="tipicidad", articulos_ids=["pe/ley/27444/art/230@2026-05-01"])
+    r2 = herramientas.wiki_preparar(db, rev, slug="tipicidad", consulta="tipicidad", articulos_ids=["pe/ds/006-2026-jus/art/230@2026-05-01"])
     assert any(p["ref"] == "antinomias" for p in r2["puntos_de_revision"])
     rev.confirmar(r2["revision_id"], "aprobar", "sin_observaciones")
     pagina2 = ruta.read_text(encoding="utf-8")
@@ -190,7 +191,7 @@ def test_wiki_opt_in_preserva_ediciones_y_detecta_cambios(entorno):
     assert "La tipicidad exige norma con rango de ley." in pagina2  # síntesis previa no se borra si no llega una nueva
 
     # Cambia el texto de un artículo citado -> la wiki queda requiere_revision al compilar
-    art = vault / "normas" / "pe-ley-27444" / "art-230-2026.md"
+    art = vault / "normas" / "pe-ds-006-2026-jus" / "art-230.md"
     art.write_text(art.read_text(encoding="utf-8").replace("1. Legalidad.-", "1. Legalidad (fe de erratas).-"), encoding="utf-8")
     compile_vault(vault, entorno["dist"])
     conn = sqlite3.connect(db)
@@ -223,7 +224,7 @@ def test_wiki_enciclopedica_subcapitulos_enlaces_y_criterio_mcp(entorno):
     # 3. Subcapítulos ordenados tras Síntesis + preservación incremental + enlaces entre wikis y backlinks
     r1 = herramientas.wiki_preparar(
         db, rev, slug="enciclopedia-uno", titulo="Institución Uno",
-        articulos_ids=["pe/ley/27444/art/230@2026-05-01"],
+        articulos_ids=["pe/ds/006-2026-jus/art/230@2026-05-01"],
         sintesis={"sintesis": "Resumen de [[wiki/pagare-pe|Pagaré (Perú)]]."},
         subcapitulos=[{"id": "cap-inicial", "titulo": "Capítulo inicial", "contenido_md": "Detalle del primer capítulo."}],
         wikis_relacionadas=[{"id": "wiki/pagare-pe", "relacion": "contrasta_con", "nota": "Comparación de régimen."}],
@@ -236,7 +237,7 @@ def test_wiki_enciclopedica_subcapitulos_enlaces_y_criterio_mcp(entorno):
     # Añadir un segundo subcapítulo preserva el primero
     r2 = herramientas.wiki_preparar(
         db, rev, slug="enciclopedia-uno",
-        articulos_ids=["pe/ley/27444/art/230@2026-05-01"],
+        articulos_ids=["pe/ds/006-2026-jus/art/230@2026-05-01"],
         subcapitulos=[{"id": "cap-segundo", "titulo": "Segundo capítulo", "contenido_md": "Contenido adicional."}],
     )
     assert rev.confirmar(r2["revision_id"], "aprobar", "sin_observaciones")["ok"]
@@ -254,7 +255,7 @@ def test_wiki_enciclopedica_subcapitulos_enlaces_y_criterio_mcp(entorno):
 # ------------------------------------------------------------------ el agente hace el trabajo fino
 def test_relaciones_del_agente_con_ancla_verificada(entorno):
     db, rev = entorno["db"], entorno["rev"]
-    o, d = "pe/ley/27444/art/229@2026-05-01", "pe/ley/27444/art/230@2026-05-01"
+    o, d = "pe/ds/006-2026-jus/art/229@2026-05-01", "pe/ds/006-2026-jus/art/230@2026-05-01"
     alucinada = herramientas.relaciones_preparar(db, rev, candidatas=[{"origen_id": o, "destino_id": d, "tipo": "EXCEPCIONA",
                                                                         "ancla_en": "origen", "ancla_texto": "salvo lo que diga la SBS", "justificacion": "x"}])
     assert not alucinada["aceptada"] and "anti-alucinación" in alucinada["errores"][0]
@@ -304,9 +305,9 @@ def test_fundamento_normativo_exige_cita_del_encabezado_rango_y_version_de_la_ep
     """De dónde nace una norma: cita literal del encabezado, en norma de rango igual o superior, versión de la época."""
     const = {"id": "pe/const/1993", "jurisdiccion": "pe", "tipo_dispositivo": "CONSTITUCION", "rango_jerarquico": 1, "_source_file": "c.md"}
     art104 = {"id": "pe/const/1993/art/104@1993-12-31", "norma_id": "pe/const/1993", "numero_articulo": "104",
-              "vigente_desde": "1993-12-31", "vigente_hasta": "2026-07-27", "estado": "SUSTITUIDO",
+              "vigente_desde": "1993-12-31", "vigente_hasta": "2026-07-26", "estado": "SUSTITUIDO",
               "contenido_md": "Artículo 104.- El Congreso puede delegar…", "_source_file": "104.md"}
-    art104_n = {**art104, "id": "pe/const/1993/art/104@2026-07-28", "vigente_desde": "2026-07-28", "vigente_hasta": None,
+    art104_n = {**art104, "id": "pe/const/1993/art/104@2026-07-27", "vigente_desde": "2026-07-27", "vigente_hasta": None,
                 "estado": "VIGENTE", "_source_file": "104b.md"}
     dl = {"id": "pe/dl/1034", "jurisdiccion": "pe", "tipo_dispositivo": "DECRETO_LEGISLATIVO", "rango_jerarquico": 2,
           "fecha_publicacion": "2008-06-25", "_source_file": "dl.md",

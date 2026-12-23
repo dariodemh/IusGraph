@@ -40,7 +40,7 @@ dependencias:
 - pe/ley/27287/art/19@2000-10-17
 - pe/ley/27287/art/10@2009-04-23
 - pe/circular-sbs/g-0090-2001/art/unico@2001-01-19
-- pe/ley/28587/art/4@2005-07-22
+- pe/ley/28587/art/4@2005-08-20
 - pe/res-sbs/3274-2017/art/50@2021-12-16
 - pe/jur/indecopi-spc/2114-2025-spc
 - antinomia/ltv-49-vs-cpdc-50-d
@@ -78,7 +78,7 @@ dependencias_hash:
   hash: sha256:12a29150875be925622d590b3ce22d72a3718b7db98f52a12bf2e61169282c4b
 - target_id: pe/circular-sbs/g-0090-2001/art/unico@2001-01-19
   hash: sha256:5e9be641b0a39883738670e5b4ed65678791eaf7c077d85c85dc83f6c27f5895
-- target_id: pe/ley/28587/art/4@2005-07-22
+- target_id: pe/ley/28587/art/4@2005-08-20
   hash: sha256:06cac61ff750ac37c10ca49da07c0accbeb40496e090755d00515f7cfdcabd99
 - target_id: pe/res-sbs/3274-2017/art/50@2021-12-16
   hash: sha256:74eb41c149c8941eb93d8a4255fcbc02458ed860d652603b9c7fccce1b163c36
@@ -147,7 +147,7 @@ citas:
 - articulo_id: pe/circular-sbs/g-0090-2001/art/unico@2001-01-19
   frase: La inclusión de cláusula que impida o limite su libre negociación; salvo
     que el cliente haya hecho renuncia expresa a la inclusión de dicha cláusula.
-- articulo_id: pe/ley/28587/art/4@2005-07-22
+- articulo_id: pe/ley/28587/art/4@2005-08-20
   frase: identificará en el universo de los contratos que las empresas sujetas a los
     alcances de la presente Ley celebran con los usuarios, aquellas estipulaciones
     que deban ser necesariamente sometidas a aprobación administrativa previa y obligatoria
@@ -191,7 +191,7 @@ citas:
   frase: Está prohibida la capitalización de intereses y el cobro de penalidad u otra
     comisión o gasto en caso de incumplimiento o atraso en el pago del crédito.
 - articulo_id: pe/ley/27287/art/17@2000-10-17
-  frase: EI tenedor de un título valor queda obligado a devolverlo a quien cumpla
+  frase: El tenedor de un título valor queda obligado a devolverlo a quien cumpla
     totalmente la prestación contenida en él.
 - articulo_id: pe/ley/27287/art/17@2000-10-17
   frase: la referida empresa deberá entregar al obligado la respectiva constancia
@@ -239,7 +239,7 @@ La emisión de pagarés incompletos —frecuente como respaldo de líneas de cr�
 
 Cuando el suscriptor califica como consumidor financiero, el pagaré deja de operar en un plano estrictamente cambiario y queda sujeto al bloque tuitivo detallado en [[wiki/proteccion-consumidor-financiero-pe|Protección al consumidor financiero (Perú)]]:
 
-- **Control administrativo previo de clausulado:** El artículo 4 de la Ley Nº 28587 (`pe/ley/28587/art/4@2005-07-22`) encarga a la SBS identificar las cláusulas que necesitan aprobación administrativa previa. El artículo 50 de la Res. SBS Nº 3274-2017 (`pe/res-sbs/3274-2017/art/50@2021-12-16`) la exige para las cláusulas generales de los contratos de crédito hipotecario y de consumo; de depósitos de ahorro, a plazo, por compensación de tiempo de servicios y en cuenta corriente; y de dinero electrónico. La SBS puede ampliar esa lista, que no menciona los pagarés.
+- **Control administrativo previo de clausulado:** El artículo 4 de la Ley Nº 28587 (`pe/ley/28587/art/4@2005-08-20`) encarga a la SBS identificar las cláusulas que necesitan aprobación administrativa previa. El artículo 50 de la Res. SBS Nº 3274-2017 (`pe/res-sbs/3274-2017/art/50@2021-12-16`) la exige para las cláusulas generales de los contratos de crédito hipotecario y de consumo; de depósitos de ahorro, a plazo, por compensación de tiempo de servicios y en cuenta corriente; y de dinero electrónico. La SBS puede ampliar esa lista, que no menciona los pagarés.
 - **Deber de información y prescripción en sede de consumo:** En la Resolución Nº 2114-2025/SPC-INDECOPI (`pe/jur/indecopi-spc/2114-2025-spc`), la Sala Especializada en Protección al Consumidor precisó que la omisión de información sobre créditos se imputa como infracción específica al deber de información y que los cuestionamientos por llenado indebido de pagarés están sujetos al plazo de prescripción sancionadora.
 <!-- /iusgraph:section -->
 
@@ -262,7 +262,7 @@ Esta antinomia enfrenta la especialidad cambiaria (`lex specialis`) con la espec
 - **Pago, devolución y no adeudo:** El tenedor debe devolver el título a quien cumpla totalmente la prestación (`pe/ley/27287/art/17@2000-10-17`). Las partes pueden acordar que se destruya, y una empresa del sistema financiero puede sustituirlo por microformas y entregar una constancia de pago total. Cuando el cliente cancela todas sus obligaciones, el artículo 41-A del Reglamento de Gestión de Conducta de Mercado (`pe/res-sbs/3274-2017/art/41-a@2021-12-16`, con una modificación que rige desde el 28/06/2027) obliga además a entregarle o poner a su disposición, sin costo y en un máximo de siete días hábiles, el documento que lo acredita. Si había una garantía vehicular o hipotecaria, debe incluirse la declaración unilateral que la libera.
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:79953d53d19bce72a734f703" -->
+<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:44563502690442c7fe9464c5" -->
 ## Marco normativo vigente
 
 ### Circular SBS Nº G-0090-2001 — Título valor emitido en forma incompleta (`pe/circular-sbs/g-0090-2001`)
@@ -284,7 +284,7 @@ Esta antinomia enfrenta la especialidad cambiaria (`lex specialis`) con la espec
 
 ### Ley Complementaria a la Ley de Protección al Consumidor en Materia de Servicios Financieros (Ley Nº 28587) (`pe/ley/28587`)
 - [[normas/pe-ley-28587/art-11-2021-03-19|Art. 11 — Cláusulas abusivas]] · `pe/ley/28587/art/11@2021-03-19` · vigente desde 2021-03-19
-- [[normas/pe-ley-28587/art-004|Art. 4 — Cláusulas generales de contratación]] · `pe/ley/28587/art/4@2005-07-22` · vigente desde 2005-07-22
+- [[normas/pe-ley-28587/art-004|Art. 4 — Cláusulas generales de contratación]] · `pe/ley/28587/art/4@2005-08-20` · vigente desde 2005-08-20
 - [[normas/pe-ley-28587/art-6-2021-03-19|Art. 6 — Cobro de intereses, comisiones y gastos]] · `pe/ley/28587/art/6@2021-03-19` · vigente desde 2021-03-19
 
 ### Código de Protección y Defensa del Consumidor (Ley Nº 29571) (`pe/ley/29571`)
@@ -296,12 +296,13 @@ Esta antinomia enfrenta la especialidad cambiaria (`lex specialis`) con la espec
 - [[normas/pe-res-sbs-3274-2017/art-53-2021-12-16|Art. 53 — Criterios para la determinación de cláusulas abusivas en materia de tasas de interés, comisiones y gastos]] · `pe/res-sbs/3274-2017/art/53@2021-12-16` · vigente desde 2021-12-16
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:18a765371015de7cde85777c" -->
+<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:2efc103277f8e2fcf9195be9" -->
 ## Evolución normativa
 
 | Fecha | Hito | ID |
 |---|---|---|
 | 2000-10-17 | Versión del art. 1 (VIGENTE) | `pe/ley/27287/art/1@2000-10-17` |
+| 2000-10-17 | Versión del art. 10 (SUSTITUIDO), vigente hasta 2009-04-22 | `pe/ley/27287/art/10@2000-10-17` |
 | 2000-10-17 | Versión del art. 158 (VIGENTE) | `pe/ley/27287/art/158@2000-10-17` |
 | 2000-10-17 | Versión del art. 159 (VIGENTE) | `pe/ley/27287/art/159@2000-10-17` |
 | 2000-10-17 | Versión del art. 17 (VIGENTE) | `pe/ley/27287/art/17@2000-10-17` |
@@ -313,9 +314,9 @@ Esta antinomia enfrenta la especialidad cambiaria (`lex specialis`) con la espec
 | 2000-10-17 | Versión del art. 51 (VIGENTE) | `pe/ley/27287/art/51@2000-10-17` |
 | 2000-10-17 | Versión del art. 55 (VIGENTE) | `pe/ley/27287/art/55@2000-10-17` |
 | 2001-01-19 | Versión del art. unico (VIGENTE) | `pe/circular-sbs/g-0090-2001/art/unico@2001-01-19` |
-| 2005-07-22 | Versión del art. 11 (SUSTITUIDO), vigente hasta 2021-03-18 | `pe/ley/28587/art/11@2005-07-22` |
-| 2005-07-22 | Versión del art. 4 (VIGENTE) | `pe/ley/28587/art/4@2005-07-22` |
-| 2005-07-22 | Versión del art. 6 (SUSTITUIDO), vigente hasta 2012-06-24 | `pe/ley/28587/art/6@2005-07-22` |
+| 2005-08-20 | Versión del art. 11 (SUSTITUIDO), vigente hasta 2021-03-18 | `pe/ley/28587/art/11@2005-08-20` |
+| 2005-08-20 | Versión del art. 4 (VIGENTE) | `pe/ley/28587/art/4@2005-08-20` |
+| 2005-08-20 | Versión del art. 6 (SUSTITUIDO), vigente hasta 2012-06-24 | `pe/ley/28587/art/6@2005-08-20` |
 | 2009-04-23 | Versión del art. 10 (VIGENTE) | `pe/ley/27287/art/10@2009-04-23` |
 | 2010-10-02 | Versión del art. 50 (VIGENTE) | `pe/ley/29571/art/50@2010-10-02` |
 | 2012-06-25 | Versión del art. 6 (SUSTITUIDO), vigente hasta 2021-03-18 | `pe/ley/28587/art/6@2012-06-25` |
@@ -324,10 +325,10 @@ Esta antinomia enfrenta la especialidad cambiaria (`lex specialis`) con la espec
 | 2018-10-16 | Versión del art. 50 (SUSTITUIDO), vigente hasta 2021-12-15 | `pe/res-sbs/3274-2017/art/50@2018-10-16` |
 | 2021-03-19 | Versión del art. 11 (VIGENTE) | `pe/ley/28587/art/11@2021-03-19` |
 | 2021-03-19 | Versión del art. 6 (VIGENTE) | `pe/ley/28587/art/6@2021-03-19` |
-| 2021-12-16 | Versión del art. 41-A (VIGENTE), vigente hasta 2027-06-27 | `pe/res-sbs/3274-2017/art/41-a@2021-12-16` |
+| 2021-12-16 | Versión del art. 41-A (VIGENTE), vigente hasta 2027-06-26 | `pe/res-sbs/3274-2017/art/41-a@2021-12-16` |
 | 2021-12-16 | Versión del art. 50 (VIGENTE) | `pe/res-sbs/3274-2017/art/50@2021-12-16` |
 | 2021-12-16 | Versión del art. 53 (VIGENTE) | `pe/res-sbs/3274-2017/art/53@2021-12-16` |
-| 2027-06-28 | Versión del art. 41-A (entra en vigor en esta fecha) | `pe/res-sbs/3274-2017/art/41-a@2027-06-28` |
+| 2027-06-27 | Versión del art. 41-A (entra en vigor en esta fecha) | `pe/res-sbs/3274-2017/art/41-a@2027-06-27` |
 <!-- /iusgraph:section -->
 
 <!-- iusgraph:section id="jurisprudencia" managed="true" origen="parser" hash="sha256:365295aa9d22deca5c1ba4a8" -->

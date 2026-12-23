@@ -109,11 +109,11 @@ def test_vigencia_diferida_en_dias_se_computa_y_la_version_anterior_sigue_rigien
 """
     a = _idx(t, "2021-12-16")["41-a"]
     assert [(v.desde, v.hasta, v.estado) for v in a.versiones] == [
-        (date(2021, 12, 16), date(2027, 6, 27), "VIGENTE"),
-        (date(2027, 6, 28), None, "VIGENTE"),
+        (date(2021, 12, 16), date(2027, 6, 26), "VIGENTE"),
+        (date(2027, 6, 27), None, "VIGENTE"),
     ]
     t30 = t.replace("a los trescientos sesenta días (360) de su publicación", "a los treinta (30) días siguientes de su publicación")
-    assert _idx(t30, "2021-12-16")["41-a"].versiones[-1].desde == date(2026, 8, 2)
+    assert _idx(t30, "2021-12-16")["41-a"].versiones[-1].desde == date(2026, 8, 1)
 
 
 def test_articulo_con_sufijo_sin_puntuacion_no_pisa_al_articulo_base():
@@ -438,7 +438,7 @@ def test_notas_numeradas_spij_modificacion_y_derogacion():
 """
     arts = _idx(t, "1996-12-09")
     assert arts["190"].versiones[-1].estado == "DEROGADO"
-    assert arts["190"].versiones[-1].hasta == date(2002, 1, 23)
+    assert arts["190"].versiones[-1].hasta == date(2002, 3, 23)
     assert "(2)" not in arts["190"].versiones[-1].texto
     assert arts["df-1"].versiones[-1].desde == date(2023, 10, 12)
     assert "Desarrollo Agrario y Riego" in arts["df-1"].versiones[-1].texto
@@ -645,7 +645,7 @@ def test_articulo_con_letra_no_se_traga_ni_se_mezcla():
     a = _idx(t, "2014-04-01")
     assert sorted(a) == ["5", "5-a", "6"]
     assert "imputación" not in a["5"].versiones[-1].texto
-    assert str(a["5-a"].versiones[0].desde) == "2019-11-29"
+    assert str(a["5-a"].versiones[0].desde) == "2021-01-01"
 
 
 def test_incisos_con_punto_y_guion():
@@ -727,8 +727,8 @@ def test_nota_sin_punto_final_no_absorbe_el_parrafo_siguiente():
         ("de la Ley N° 27102, publicada el 06-05-99", "1999-05-07"),
         ("del Decreto Legislativo N° 1061, publicado el 28 junio 2008, disposición que rigió a partir del 1 de enero de 2009", "2009-01-01"),
         ("del Decreto Legislativo N° 1531, publicado el 19 marzo 2022, vigente el 01 de enero de 2023", "2023-01-01"),
-        ("de la Ley N° 29946, publicada el 27 noviembre 2012, vigente a partir de los ciento ochenta (180) días desde su publicación", "2013-05-27"),
-        ("de la Ley N° 28677, publicada el 01 marzo 2006, vigente a los noventa días de la publicación de la citada Ley", "2006-05-31"),
+        ("de la Ley N° 29946, publicada el 27 noviembre 2012, vigente a partir de los ciento ochenta (180) días desde su publicación", "2013-05-26"),
+        ("de la Ley N° 28677, publicada el 01 marzo 2006, vigente a los noventa días de la publicación de la citada Ley", "2006-05-30"),
         ("de la Circular N° 0005-2025-BCRP, publicada el 13 marzo 2025. La citada circular entra en vigor desde el día de su publicación", "2025-03-13"),
         ("de la Ley Nº 27287, publicada el 19 junio 2000. La citada Ley entró en vigencia a partir de los 120 (ciento veinte) días siguientes desde su publicación", "2000-10-17"),
     ],
@@ -799,3 +799,215 @@ def test_excepcion_temporal_no_cambia_el_articulo():
 """
     v = _idx(t, "1996-12-10")["258"].versiones
     assert len(v) == 1 and "Son nulas" in v[0].texto
+
+
+@pytest.mark.parametrize("verbo", ["eliminado", "dejado sin efecto", "suprimido", "derogado"])
+def test_lo_eliminado_deja_de_regir(verbo):
+    """Regresión Res. SBS 504-2021 art. 17 y Res. SBS 4977-2018: «eliminado» y «dejado sin efecto» no se reconocían."""
+    t = f"""
+ Artículo 17.- Autenticación
+ 17.1 La empresa autentica a sus usuarios.
+ 17.2 La empresa cuenta con herramientas de monitoreo. (*)
+ (*) Párrafo 17.2 {verbo} por el Numeral 3 del Artículo Primero de la Resolución SBS N° 02840-2026, publicada el 30 noviembre 2026.
+ 17.3 La empresa informa a la Superintendencia.
+ Artículo 18.- Otro
+ Este artículo se elimina entero. (*)
+ (*) Artículo {verbo} por el Artículo 2 de la Resolución SBS N° 02840-2026, publicada el 30 noviembre 2026.
+"""
+    arts = _idx(t, "2021-07-01")
+    v = arts["17"].versiones
+    assert [str(x.desde) for x in v] == ["2021-07-01", "2026-12-01"]
+    assert "herramientas" in v[0].texto and "herramientas" not in v[1].texto and "17.3" in v[1].texto
+    assert arts["18"].versiones[-1].estado == "DEROGADO" and str(arts["18"].versiones[-1].hasta) == "2026-11-30"
+
+
+@pytest.mark.parametrize("verbo", ["añadido", "incluido", "incorporado"])
+def test_lo_anadido_no_figura_en_la_version_anterior(verbo):
+    """Regresión Ley 26702 art. 116: el numeral añadido en 2013 aparecía en el texto de 1996."""
+    t = f"""
+ Artículo 116.- Prelación
+ 1. Primera regla del orden.
+ “2. Segunda regla del orden.” (*)
+ (*) Numeral {verbo} por el Artículo 1 de la Ley N° 30052, publicada el 27 junio 2013.
+"""
+    v = _idx(t, "1996-12-10")["116"].versiones
+    assert [str(x.desde) for x in v] == ["1996-12-10", "2013-06-28"]
+    assert "Segunda regla" not in v[0].texto and "Segunda regla" in v[1].texto
+
+
+def test_articulo_declarado_inconstitucional():
+    """Regresión Decreto Ley 25475 art. 7: figuraba como vigente."""
+    t = """
+ Artículo 7.- Apología
+ Será reprimido quien haga la apología. (*)
+ (*) Artículo declarado inconstitucional por la Sentencia del Tribunal Constitucional Expediente N° 010-2002-AI-TC, publicado el 04-01-2003.
+"""
+    v = _idx(t, "1992-05-07")["7"].versiones[-1]
+    assert (v.estado, str(v.hasta)) == ("INCONSTITUCIONAL", "2003-01-04")
+
+
+@pytest.mark.parametrize(
+    ("nota", "desde", "cotejo"),
+    [
+        # el reglamento lo aprobó el DS 004-2008-PCM, publicado el 18-01-2008
+        ("de la Ley N° 29091, publicada el 26 septiembre 2007. La citada ley entrará en vigencia al día siguiente de la publicación del Decreto Supremo que aprueba su reglamento", "2008-01-19", False),
+        # los días hábiles no se pueden contar sin los feriados
+        ("de la Ley N° 32006, publicada el 24 abril 2024. La citada ley entra en vigencia a los treinta (30) días hábiles de su publicación", "2024-06-06", False),
+        # dígitos separados en la fuente
+        ("de la Ley N° 27102, publicada el 0 6 mayo 1999", "1999-05-07", False),
+        # la nota no dice a qué título del decreto sigue: el día queda para cotejo
+        ("la Sexta Disposición Complementaria Modificatoria del Decreto de Urgencia N° 013-2020, publicado el 23 enero 2020, el mismo que entrará en vigencia de forma progresiva", "2020-11-23", True),
+        # es la regla general, no una duda
+        ("de la Resolución SBS N° 1561-2020, publicada el 12 junio 2020. La citada resolución entra en vigencia al día siguiente de su publicación en el Diario Oficial El Peruano", "2020-06-13", False),
+    ],
+)
+def test_vigencia_que_depende_de_otro_hecho(nota, desde, cotejo):
+    por = "por" if nota.startswith("la ") else "por el Artículo 1"
+    t = f"""
+ Artículo 1.- Objeto
+ Texto anterior del artículo que se reforma. (*)
+ (*) Artículo modificado {por} {nota}, cuyo texto es el siguiente:
+ "Artículo 1.- Objeto
+ Texto nuevo del artículo que se reforma."
+"""
+    v = _idx(t, "1984-11-14")["1"].versiones[-1]
+    assert (str(v.desde), v.requiere_cotejo) == (desde, cotejo)
+
+
+def test_el_texto_nuevo_no_hace_dudar_de_la_fecha():
+    """Regresión Res. SBS 0480-2019: «entra en vigencia» dentro del texto sustituto se tomaba como vigencia de la reforma."""
+    from iusgraph.consolidacion import _info_nota
+
+    i = _info_nota('Segundo párrafo sustituido por el Artículo 2 de la Resolución SBS N° 00458-2025, publicada el 11 febrero 2025, cuyo texto es el '
+                   'siguiente: "Las Coopac que al 8 de febrero, fecha en la que entra en vigencia la Ley, cuenten con inscripción."')
+    assert str(i["fecha"]) == "2025-02-12" and not i["fecha_incierta"]
+
+
+def test_articulo_y_titulo_que_quedaron_derogados():
+    """Regresión DL 1106 arts. 12 a 17 y DL 1033 Título VI: «El presente Artículo quedó derogado por…» no se reconocía."""
+    t = """
+ TÍTULO V
+ DE LAS SALAS
+ Artículo 44.- Secretarías
+ Las secretarías apoyan a las salas.
+ TÍTULO VI
+ DE LOS ÓRGANOS DE LÍNEA (*)
+ (*) El presente Título quedó derogado por el inciso 4 de la Única Disposición Complementaria Derogatoria de la Ley N° 30224, publicada el 11 julio 2014, con vigencia luego de concluído el plazo de doscientos setenta dias calendario de la vigencia de citada Ley.
+ CAPÍTULO I
+ DEL SERVICIO
+ Artículo 45.- Del Servicio
+ El Servicio es el ente rector.
+ Artículo 46.- Del Jefe
+ El Jefe conduce el Servicio.
+ TÍTULO VII
+ DE LA ADMINISTRACIÓN
+ Artículo 47.- Gerencia
+ La Gerencia administra.
+
+ El Gerente rinde cuentas. (*)
+ (*) El presente Artículo quedó derogado por el Numeral 2 de la Única Disposición Complementaria Derogatoria de la Ley Nº 30077, publicada el 20 agosto 2013, el mismo que entró en vigencia el 1 de julio de 2014.
+ Artículo 48.- Recursos
+ Son recursos los que fija la ley.
+"""
+    arts = _idx(t, "2008-06-26")
+    fin = {s: (a.versiones[-1].estado, str(a.versiones[-1].hasta), len(a.versiones)) for s, a in arts.items()}
+    assert fin["45"] == fin["46"] == ("DEROGADO", "2015-04-07", 1)
+    assert fin["47"] == ("DEROGADO", "2014-06-30", 1)
+    assert fin["44"] == fin["48"] == ("VIGENTE", "None", 1)
+
+
+def test_parrafo_incorporado_sin_llamada_al_final():
+    """Regresión LMV art. 215 y DL 1256 art. 27: el texto añadido figuraba desde la norma original."""
+    t = """
+ Artículo 215.- Registro
+ Quien aparezca inscrito es titular legítimo.
+ "La información del registro prevalece."
+ (*) Párrafo incorporado por el Artículo 58 de la Ley Nº 27649, publicada el 23 enero 2002.
+ Lo dispuesto se aplica a los participantes.
+"""
+    v = _idx(t, "1996-12-09")["215"].versiones
+    assert [str(x.desde) for x in v] == ["1996-12-09", "2002-03-24"]
+    assert "prevalece" not in v[0].texto and "prevalece" in v[1].texto and all("participantes" in x.texto for x in v)
+
+
+def test_disposicion_incorporada_no_existe_antes():
+    """Regresión Res. SMV 045-2021: la «Única Disposición Complementaria Final» de 2025 figuraba desde 2021."""
+    t = """
+ Artículo 1.- Objeto
+ El objeto es regular.
+ "DISPOSICIONES COMPLEMENTARIAS FINALES
+ Única.- Representante
+ La sociedad puede actuar como representante de los obligacionistas." (*)
+ (*) Única Disposición Complementaria Final incorporada por el Artículo 1 de la Resolución SMV Nº 019-2025-SMV/01, publicada el 14 noviembre 2025.
+"""
+    v = _idx(t, "2021-05-21")["dcf-u"].versiones
+    assert [str(x.desde) for x in v] == ["2025-11-15"]
+
+
+def test_renglon_cortado_a_mitad_de_la_frase():
+    t = """
+ Artículo 134.- Disolución
+ El presidente está facultado para disolver la Cámara de
+ Diputados si ésta ha censurado a dos Consejos de
+ Ministros. Los casos son:
+ a) El primero de
+ B) y el segundo.
+"""
+    v = _idx(t, "1993-12-31")["134"].versiones[-1].texto
+    assert "la Cámara de Diputados si ésta ha censurado a dos Consejos de Ministros. Los casos son:" in v
+    assert "\nB) y" in v
+
+
+def test_disposiciones_complementarias_a_secas_no_se_pegan_al_ultimo_articulo():
+    t = """
+Artículo 1.- Objeto
+La presente ley crea la entidad y fija sus funciones.
+
+Artículo 2.- Régimen laboral
+Los trabajadores están sujetos al régimen de la actividad privada.
+
+VI. DISPOSICIONES COMPLEMENTARIAS
+
+PRIMERA.- Presupuesto
+La entidad se sujeta al régimen presupuestario de los reguladores.
+
+SEGUNDA.- Archivo
+Los expedientes concluidos se archivan a los cinco años.
+"""
+    arts = _idx(t, "2008-08-24")
+    assert "reguladores" not in arts["2"].versiones[-1].texto
+    assert "reguladores" in arts["dc-1"].versiones[-1].texto and "cinco años" in arts["dc-2"].versiones[-1].texto
+
+
+def test_fechas_leidas_en_la_clausula_de_la_norma_que_reforma():
+    from iusgraph.consolidacion import _vigencia_declarada
+
+    casos = {
+        "Artículo sustituido por el Artículo 14 de la Ley Nº 27649 , publicada el 23 enero 2002": "2002-03-24",
+        "Artículo modificado por el Artículo 1 de la Resolución de Superintendencia Nacional de los Registros Públicos "
+        "Nº 00272-2026-SUNARP/SN , publicado el 25 noviembre 2026": "2027-01-01",
+        "Artículo modificado por la Primera Disposición Modificatoria del Texto Único Ordenado del Código Procesal Civil, "
+        "aprobado por la Resolución Ministerial Nº 010-93-JUS , publicada el 22 abril 1993": "1993-07-28",
+        "Artículo derogado por la Única Disposición Complementaria Derogatoria del Decreto Legislativo N° 1212 , publicado "
+        "el 24 septiembre 2015 , a partir de la entrada en vigencia del artículo 6 del citado Decreto.": "2017-06-29",
+    }
+    for nota, fecha in casos.items():
+        assert str(_vigencia_declarada(nota)[0]) == fecha
+
+
+def test_reforma_que_la_fuente_anuncia_sin_copiar_el_texto():
+    import importlib.util
+    from pathlib import Path
+
+    ruta = Path(__file__).resolve().parent.parent / "scripts" / "build_full_hf_corpus.py"
+    espec = importlib.util.spec_from_file_location("build_full_hf_corpus", ruta)
+    modulo = importlib.util.module_from_spec(espec)
+    espec.loader.exec_module(modulo)
+    arts = consolidar("Artículo 1.- Pruebas\nLas pruebas las paga quien las ofrece. Los costos se reparten.\n", date(2024, 10, 13))
+    reforma = ("1", "2026-02-13", "Decreto Legislativo N° 1728", [(" Los costos se reparten.", "")], "Consta en la ley que el TUO recoge.")
+    modulo._aplicar_reformas_anunciadas([reforma], arts)
+    antes, despues = arts[0].versiones
+    assert antes.hasta == date(2026, 2, 12) and antes.estado == "SUSTITUIDO" and "Los costos" in antes.texto
+    assert despues.desde == date(2026, 2, 13) and despues.texto.endswith("quien las ofrece.")
+    with pytest.raises(ValueError):  # si la fuente ya trae la reforma, no se aplica dos veces
+        modulo._aplicar_reformas_anunciadas([reforma], arts)

@@ -41,7 +41,7 @@ aristas:
   ancla_en: ninguna
 - id: arista/agente/daeeec1158
   origen_id: cl/dl/211/art/3@2023-08-17
-  destino_id: co/decreto/2153-1992/art/47@1992-12-31
+  destino_id: co/decreto/2153-1992/art/47@2000-07-12
   tipo: EQUIVALENTE_FUNCIONAL
   nivel_confianza: llm
   justificacion: 'Equivalencia funcional directa Chile–Colombia en prohibición de
@@ -51,7 +51,7 @@ aristas:
   ancla_en: ninguna
 - id: arista/agente/8c7b81157a
   origen_id: cl/dl/211/art/3@2023-08-17
-  destino_id: co/decreto/2153-1992/art/50@1992-12-31
+  destino_id: co/decreto/2153-1992/art/50@2000-07-12
   tipo: EQUIVALENTE_FUNCIONAL
   nivel_confianza: llm
   justificacion: 'Equivalencia funcional directa Chile–Colombia en prohibición del
@@ -81,7 +81,7 @@ aristas:
   ancla_en: ninguna
 - id: arista/agente/94bf98c9b0
   origen_id: can/decision/608/art/7@2005-04-04
-  destino_id: co/decreto/2153-1992/art/47@1992-12-31
+  destino_id: co/decreto/2153-1992/art/47@2000-07-12
   tipo: EQUIVALENTE_FUNCIONAL
   nivel_confianza: llm
   justificacion: 'Equivalencia funcional Comunidad Andina–Colombia en prohibición
@@ -90,7 +90,7 @@ aristas:
   ancla_en: ninguna
 - id: arista/agente/9752e844c2
   origen_id: can/decision/608/art/8@2005-04-04
-  destino_id: co/decreto/2153-1992/art/50@1992-12-31
+  destino_id: co/decreto/2153-1992/art/50@2000-07-12
   tipo: EQUIVALENTE_FUNCIONAL
   nivel_confianza: llm
   justificacion: 'Equivalencia funcional Comunidad Andina–Colombia en abuso de posición

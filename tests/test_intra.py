@@ -212,3 +212,42 @@ def test_colombia_resuelve_eosf_con_subdivision_post_articulo():
     ]
     r = run(arts, normas=(D, E))
     assert any(a["origen_id"].startswith(D) and a["destino_id"] == f"{E}/art/325@1993-04-05" for a in r["aristas"])
+
+
+def test_remision_a_articulo_del_que_solo_se_tiene_la_redaccion_posterior():
+    # La Ley 964 (2005) remite al art. 53 del EOSF, del que la fuente solo trae el texto de 2013: la remisión sigue viva
+    r = run([
+        art("22", "Artículo 22.- Se aplicará lo previsto por el artículo 53.", desde="2005-07-08"),
+        art("53", "Artículo 53.- Procedimiento.", desde="2013-07-15"),
+    ])
+    assert edges(r) == {("22@2005-07-08", "53@2013-07-15", "REMITE_A")}
+    # si quien remite dejó de regir antes, no
+    r = run([
+        art("22", "Artículo 22.- Se aplicará lo previsto por el artículo 53.", desde="2005-07-08", hasta="2010-01-01"),
+        art("53", "Artículo 53.- Procedimiento.", desde="2013-07-15"),
+    ])
+    assert not r["aristas"] and r["no_resueltas"][0]["motivo"] == "sin_version_en_fecha"
+
+
+def test_ordinal_con_letra_en_la_remision():
+    C = "co/ley/1778-2016"
+    r = run([
+        art("2", "Artículo 2o. Responsabilidad administrativa.", "2016-02-02", C),
+        art("3", "Artículo 3o. Definiciones.", "2016-02-02", C),
+        art("4", "Artículo 4o. Lo previsto en el artículo 2o de la presente ley y en el artículo 3o. de esta Ley no depende de otro proceso.", "2016-02-02", C),
+        art("5", "Artículo 5o. Modifíquese el numeral 1 del artículo 2o. de la Ley 80 de 1993. Se aplican los artículos 2 o 3 de esta ley.", "2016-02-02", C),
+        art("6", "Artículo 6o. Se aplicará lo dispuesto en el artículo 3o. de la Ley 80 de 1993.", "2016-02-02", C),
+    ], normas=(C,))
+    e = {(o.split("@")[0], d.split("@")[0]) for o, d, _ in edges(r)}
+    assert {("4", "2"), ("4", "3"), ("5", "2"), ("5", "3")} <= e
+    assert not any(o == "6" for o, _ in e)  # el artículo 3 es de otra ley
+
+
+def test_articulo_anterior_que_solo_se_tiene_en_redaccion_posterior():
+    r = run([
+        art("30", "Artículo 30.- x", desde="2006-12-27"),
+        art("31", "Artículo 31.- Acuerdo.", desde="2010-12-29"),
+        art("31-a", "Artículo 31-A.- Añadido.", desde="2020-01-01"),
+        art("32", "Artículo 32.- Además de la mayoría exigida por el artículo anterior, se requiere otra.", desde="2006-12-27"),
+    ])
+    assert edges(r) == {("32@2006-12-27", "31@2010-12-29", "REMITE_A")}  # el 31-A se añadió después

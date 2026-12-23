@@ -1,0 +1,120 @@
+"""Compara las fichas peruanas del núcleo (``vault/``) con lo que hoy se lee del texto oficial guardado del SPIJ.
+
+Las fichas del núcleo tienen preferencia sobre las que genera el lector. Si el lector mejora, o el SPIJ cambia el texto,
+la ficha antigua seguiría publicándose. Este programa lista las que difieren en palabras, fechas, estado o lugar en la norma
+(del lugar depende qué es «el artículo anterior»).
+
+    python scripts/comprobar_nucleo.py [carpeta ...]      # p. ej. pe-ley-28587; sin argumentos, todas (medio minuto)
+    python scripts/comprobar_nucleo.py --ordenar          # además, escribe el orden_documento de la fuente en las fichas
+
+Necesita ``corpus_full/_spij_cache`` (no está en git). Termina con código 1 si alguna ficha difiere.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+import tempfile
+from collections import defaultdict
+from datetime import date
+from pathlib import Path
+
+import yaml
+
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(RAIZ / "src"), str(RAIZ / "scripts")]
+
+import build_full_hf_corpus as corpus  # noqa: E402
+from iusgraph.consolidacion import consolidar  # noqa: E402
+
+# Artículos en que la ficha dice más que la fuente: el SPIJ no transcribe o deja en otro orden la versión, y se cotejó aparte
+COTEJADAS = {
+    "pe/ley/26702/art/282": "el DL 1531 (2022) reforma el numeral 6 del texto de 2020; el SPIJ lo anota antes",
+}
+NORMAS_COTEJADAS = {
+    "pe/res-smv/039-2016-smv-01": "las disposiciones de las resoluciones que la reforman se cotejaron con su texto",
+}
+
+
+def _fichas(carpeta: Path) -> dict[str, dict[str, tuple[str, str, list[str]]]]:
+    out: dict[str, dict[str, tuple[str, str, list[str]]]] = defaultdict(dict)
+    for p in carpeta.glob("*.md"):
+        if p.name == "norma.md":
+            continue
+        _, cab, cuerpo = p.read_text(encoding="utf-8").split("---", 2)
+        fm = yaml.safe_load(cab)
+        articulo, desde = str(fm["id"]).split("@")
+        out[articulo][desde] = (str(fm.get("vigente_hasta")), fm["estado"], [w.lower() for w in re.findall(r"\w+", cuerpo)])
+    return out
+
+
+def _ordenes(carpeta: Path) -> dict[Path, tuple[str, int | None]]:
+    out = {}
+    for p in sorted(carpeta.glob("*.md")):
+        cab = p.read_text(encoding="utf-8").split("---", 2)[1]
+        articulo = re.search(r"(?m)^id: *['\"]?([^@'\"\s]+/art/[^@'\"\s]+)", cab)
+        orden = re.search(r"(?m)^orden_documento: *(\d+)", cab)
+        if articulo:
+            out[p] = (articulo[1], int(orden[1]) if orden else None)
+    return out
+
+
+def _poner_orden(p: Path, orden: int) -> None:
+    texto = p.read_bytes().decode("utf-8")
+    fin = "\r\n" if "\r\n" in texto else "\n"
+    if re.search(r"(?m)^orden_documento:", texto):
+        texto = re.sub(r"(?m)^orden_documento:[^\r\n]*", f"orden_documento: {orden}", texto, count=1)
+    else:
+        i = texto.index(f"{fin}---{fin}", 3)
+        texto = f"{texto[:i]}{fin}orden_documento: {orden}{texto[i:]}"
+    p.write_bytes(texto.encode("utf-8"))
+
+
+def diferencias(carpetas: set[str], ordenar: bool = False) -> list[str]:
+    avisos: list[str] = []
+    with tempfile.TemporaryDirectory() as tmp:
+        corpus.CORPUS_DIR = Path(tmp)
+        for cfg in corpus.FULL_PE_NORMS:
+            nucleo = RAIZ / "vault" / "normas" / cfg["folder"]
+            fuente = RAIZ / "corpus_full" / "_spij_cache" / f"{cfg.get('spij')}.txt"
+            if (carpetas and cfg["folder"] not in carpetas) or not nucleo.exists() or not fuente.exists():
+                continue
+            curadas = _fichas(nucleo)
+            if not curadas:
+                continue
+            texto = fuente.read_text(encoding="utf-8")
+            for antes, despues in corpus.CORRECCIONES_FUENTE.get(cfg["spij"], []):
+                texto = texto.replace(antes, despues)
+            extra = {"marcador_fin": cfg["marcador_fin"]} if cfg.get("marcador_fin") else {}
+            (Path(tmp) / "normas" / cfg["folder"]).mkdir(parents=True)
+            corpus.escribir_norma_consolidada(cfg, consolidar(texto, date.fromisoformat(cfg["vig"]), cfg.get("marcador_cuerpo"), **extra), [])
+            en_fuente = dict(_ordenes(Path(tmp) / "normas" / cfg["folder"]).values())
+            for p, (articulo, orden) in _ordenes(nucleo).items():
+                if en_fuente.get(articulo) not in (None, orden):
+                    if ordenar:
+                        _poner_orden(p, en_fuente[articulo])
+                    else:
+                        avisos.append(f"{articulo}: orden_documento {orden}; en la fuente {en_fuente[articulo]} (--ordenar lo corrige)")
+            if cfg["norma_id"] in NORMAS_COTEJADAS:
+                continue
+            leidas = _fichas(Path(tmp) / "normas" / cfg["folder"])
+            for articulo, versiones in curadas.items():
+                if articulo in COTEJADAS or articulo not in leidas:
+                    continue
+                if set(versiones) != set(leidas[articulo]):
+                    avisos.append(f"{articulo}: fechas {sorted(versiones)}; en la fuente {sorted(leidas[articulo])}")
+                    continue
+                for desde, (hasta, estado, palabras) in versiones.items():
+                    h, e, w = leidas[articulo][desde]
+                    if (hasta, estado) != (h, e):
+                        avisos.append(f"{articulo}@{desde}: {estado} hasta {hasta}; en la fuente {e} hasta {h}")
+                    if palabras != w:
+                        avisos.append(f"{articulo}@{desde}: el texto no coincide con la fuente")
+    return avisos
+
+
+if __name__ == "__main__":
+    argumentos = set(sys.argv[1:])
+    lista = diferencias(argumentos - {"--ordenar"}, "--ordenar" in argumentos)
+    print("\n".join(lista) or "Las fichas del núcleo coinciden con la fuente.")
+    raise SystemExit(1 if lista else 0)

@@ -4,7 +4,7 @@ id: antinomia/clausulas-abusivas-sbs-ley-28587-vs-indecopi-ley-29571
 titulo: Control ex ante de cláusulas generales de contratación financiera por la SBS
   (Ley 28587 art. 4) vs. Protección ex post contra cláusulas abusivas (Ley 29571 art.
   1 inc. 1.1 lit. c)
-norma_a_id: pe/ley/28587/art/4@2005-07-22
+norma_a_id: pe/ley/28587/art/4@2005-08-20
 norma_b_id: pe/ley/29571/art/1@2022-11-06
 tipo_antinomia: parcial-parcial
 conflicto_deontico: aprobacion_ex_ante_sbs_vs_control_ex_post_indecopi

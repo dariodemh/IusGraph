@@ -3,7 +3,7 @@ entity_type: aristas_lote
 aristas:
 - id: arista/eq-habeas-data-co-const-15-pe-ley-29733-art-1
   origen_id: co/const/1991/art/15@1991-07-07
-  destino_id: pe/ley/29733/art/1@2011-07-04
+  destino_id: pe/ley/29733/art/1@2013-05-08
   tipo: EQUIVALENTE_FUNCIONAL
   nivel_confianza: llm
   justificacion: El artículo 15 de la Constitución Política de Colombia consagra el
@@ -17,12 +17,10 @@ aristas:
   destino_id: co/decreto/2555-2010/art/2-15-6-1-1@2010-11-04
   tipo: ARMONIZA_CON
   nivel_confianza: llm
-  justificacion: Armoniza el régimen simplificado de reconocimiento y oferta pública
-    de valores extranjeros en Chile (NCG Nº 352 de 2013 de la SVS/CMF, art. 1) con
-    el marco reglamentario colombiano de integración de bolsas y enrutamiento intermediado
-    transfronterizo (Decreto 2555 de 2010, art. 2.15.6.1.1, adicionado por Decreto
-    4087 de 2010), cerrando el triángulo de armonización MILA Chile–Colombia–Perú
-    en el grafo.
+  justificacion: Armoniza el régimen chileno de reconocimiento y oferta de valores extranjeros (NCG Nº 352 de 2013,
+    art. 1) con el régimen colombiano de listado y negociación de valores extranjeros (Decreto 2555 de 2010, art. 2.15.6.1.1).
+  ancla_en: destino
+  ancla_texto: 'se regula el listado, negociación, registro, custodia, administración, compensación, liquidación y transferencia de valores extranjeros'
 - id: arista/inter/ley-28587-6-modula-ltv-51
   origen_id: pe/ley/28587/art/6@2021-03-19
   destino_id: pe/ley/27287/art/51@2000-10-17

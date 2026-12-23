@@ -9,8 +9,8 @@ numero: '18045'
 rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso Nacional de Chile
-fecha_publicacion: '2027-04-01'
-vigente_desde: '2027-04-01'
+fecha_publicacion: '1981-10-22'
+vigente_desde: '1981-10-22'
 vigente_hasta: null
 estado: VIGENTE
 fuente_oficial: https://www.leychile.cl/Navegar?idNorma=29472&idVersion=2027-04-01

@@ -10,8 +10,8 @@ numero: '19799'
 rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso Nacional de Chile
-fecha_publicacion: '2024-02-09'
-vigente_desde: '2024-02-09'
+fecha_publicacion: '2002-04-12'
+vigente_desde: '2002-04-12'
 vigente_hasta: null
 estado: VIGENTE
 fuente_oficial: https://www.leychile.cl/Navegar?idNorma=196640&idVersion=2024-02-09

@@ -117,7 +117,7 @@ El isotipo representa cuatro losas horizontales escalonadas que aluden a la prod
 - **Tres pestañas: `Buscar | Wiki | Mapa`.** La portada es la pregunta «¿Qué dice la ley sobre…?» escrita en grande; el campo es parte de la frase. Debajo, preguntas reales ligadas a una wiki y los temas como losas cuyo largo es su número de normas.
 - **Palabras de la gente:** «Conflictos» o «Normas que se contradicen» antes que «antinomia», «Perú» antes que «PE», «Vigente desde el 2 oct 2010» antes que una tabla de campos. El término técnico, el identificador y la constancia de auditoría van en **Datos técnicos**.
 - **El buscador responde junto:** wikis, conflictos, normas y títulos de artículos vigentes (`buscar.json`, que se descarga al escribir).
-- **El mapa nunca abre lleno.** Primero se elige un tema, una wiki o una norma; una norma muestra solo sus vecinas. Las simples citas están ocultas hasta pulsar *Ver citas*. Las 134 normas a la vez son una opción de *Más*, no el inicio.
+- **El mapa nunca abre lleno.** Primero se elige un tema, una wiki o una norma; una norma muestra solo sus vecinas. Las simples citas están ocultas hasta pulsar *Ver citas*. Las 135 normas a la vez son una opción de *Más*, no el inicio.
 - **Un mapa que no se lee no sirve:** hay un zoom mínimo; si no cabe, se recorre arrastrando. Las barras viven en un mismo contenedor y no se encima ninguna.
 - **Lo posible no es lo confirmado:** los posibles conflictos van aparte y rotulados «sin revisar».
 - **Sin callejones sin salida:** historial (`← Atrás`), un paso atrás en el mapa y enlaces directos (`#w=`, `#n=`, `#a=`, `#x=`, `#t=`, `#mapa`).

@@ -409,7 +409,215 @@ def _texto_bcn(t: str) -> str:
     return "\n\n".join(p for p in out if p)
 
 
-_HEAD_BCN = re.compile(r"^Art[íi]culo\s+([^.\-–—]{1,40}?)\s*[.\-–—]+\s*", re.IGNORECASE)
+# Encabezado que BCN repite al inicio del cuerpo: «Artículo 1° A las…», «Art. 11. …», «"Artículo 1º.- En…»
+_HEAD_BCN = re.compile(
+    r"^[\"“«]?\s*(?:Art[íi]culo|ART[ÍI]CULO|Art\.|ART\.)\s+"
+    r"((?:\d+|[úu]nico|primero|segundo|tercero|cuarto|quinto|sexto|s[eé]ptimo|octavo|noveno|d[eé]cimo(?:\s?(?:primero|segundo|tercero))?"
+    r"|und[eé]cimo|duod[eé]cimo)(?:\s*[°º])?(?:\s*(?:bis|ter|qu[aá]ter)\b)?(?:\s+[A-ZÑ](?=\s*[.\-–—]))?)"
+    r"(?:\s+transitorio)?\s*[°º]?\s*[.\-–—:]*\s*",
+    re.IGNORECASE,
+)
+
+
+def quitar_encabezado_repetido(texto: str, numero: str = "") -> str:
+    """Quita el «Artículo N.-» con que empieza el cuerpo, solo si es el del propio artículo."""
+    from .consolidacion import slug_numero
+
+    m = _HEAD_BCN.match(texto)
+    if not m:
+        return texto
+    base = lambda x: re.sub(r"-(?:transitorio|del-art.*|p\d+)$", "", slug_numero(re.sub(r"[°º]|\(.*?\)", "", x)))
+    if numero and base(numero) != base(m.group(1)):
+        return texto
+    return texto[m.end():]
+
+
+def es_texto_derogado(texto: str) -> bool:
+    """El artículo entero es «Derogado.» o «Suprimido.», lo diga o no el atributo del XML."""
+    return bool(re.fullmatch(r"\s*(?:Art[íi]culo\s+)?(?:Derogad|Suprimid)[oa]\s*\.?\s*", texto, re.IGNORECASE))
+
+
+# --- Notas al margen de BCN («Ley N° 19.496 Art. 10 D.O. 07.03.1997») intercaladas en el texto ----------------------
+_HAY_NOTAS = re.compile(r"D\.O\. ?\d{2}\.\d{2}\.\d{4}|D\.F\.L\.? ?\d{3}\b|\bART\. ?\d|\bD\.L\. \d\.\d{3}")
+_NOTA_FIRME = re.compile(
+    r"D\.O\. ?\d{2}\.\d{2}\.\d{3,4}"
+    r"|\b(?:Ley|LEY) N[°º] ?\d{2}\.\d{3}(?![\d.]|\s*,| de \d{4}| pas[óo])"
+    r"|\bLey N°(?= (?!\d))"
+    r"|\bD\.F\.L\.? ?\d{3}(?!\d)"
+    r"|\bD\.L\. \d\.\d{3}(?!\d)"
+    r"|\bERT\. \d{1,3}"  # errata de «ART.» en el propio margen
+    r"|\bART\.(?: ?\d{1,3}°?(?: (?:bis|ter)\b)?(?: [A-D](?=\s+[a-záéíóúñ]|\s*$|\s+RECT))?)?"
+    r"|\bArt\.(?: (?:\d{1,3}°?|único|noveno|Duodécimo)(?![\w]))?(?: transitorio)?(?: N[°º](?: ?\d{1,3}\)?(?![\d.]))?)?"
+    r"(?: letras?\b(?: [a-z]\)(?!\w))?)?"
+    r"|\bRECTIFICACION\b|\bTransit\b\.?|(?<=[a-záéíóú] )Inciso \d°"
+    # restos de «Art. 1 N° 44 letra b) numerales i y ii» cuando la columna los parte
+    r"|\bDuodécimo N° ?\d\)|\bN° ?\d{1,2}\)|\bN° ?\d{1,2} letra [a-z]\)(?= D\.O\.)"
+    r"|(?<![\w.])\d{1,2} N° ?\d{1,2} letra\b|\bnumerales [ivx]+(?:, [ivx]+)* y [ivx]+\b(?! del)"
+)
+_LINEA_MARGEN = 80  # la columna del texto mide unas 55 letras: la nota sigue como mucho una línea después
+
+
+def _continuacion(texto: str, desde: int, patron: str, ocupado: list[tuple[int, int]]) -> tuple[Any, bool]:
+    """Resto de una nota partida en la línea siguiente. Devuelve ``(coincidencia, dudosa)``."""
+    cercanos = [m for m in re.compile(patron).finditer(texto, desde, min(len(texto), desde + _LINEA_MARGEN + 30))
+                if m.start() - desde <= _LINEA_MARGEN]
+    hallados = [m for m in cercanos if not any(a < m.end() and m.start() < b for a, b in ocupado)]
+    if not hallados:
+        return None, not cercanos  # si ya se quitó como nota firme, no hay duda
+    ante_fecha = [m for m in hallados if texto[m.end():].lstrip().startswith("D.O.")]
+    if ante_fecha:
+        return ante_fecha[0], False
+    # un literal de la propia ley empieza párrafo o sigue a «.», «:» o «;»
+    sueltos = [m for m in hallados if not re.search(r"(?:^|[.:;]|\n)[ \t]*$", texto[:m.start()])] or hallados
+    return (sueltos[0], False) if len(sueltos) == 1 else (None, True)
+
+
+def _tramos_de_notas(texto: str) -> tuple[list[tuple[int, int]], bool]:
+    tramos = [m.span() for m in _NOTA_FIRME.finditer(texto)]
+    if "ART." in texto:  # DFL 3 de 1997: el margen escribe «N° 4 bis» y el articulado «Nº»
+        tramos += [m.span() for m in re.finditer(r"\bN° ?\d{1,2}(?: bis| ter)?(?![\d.°º\w])", texto)
+                   if not re.search(r"(?:[Ll]eye?s?|artículos?|Decreto) $", texto[:m.start()])
+                   and not any(a <= m.start() < b for a, b in tramos)]
+        tramos += [m.span() for m in re.finditer(r"\bLey \d{2}\.\d{3}(?= que\b)", texto)]
+    dudoso = False
+    if re.search(r"\bArt\. (?:\d+°?|único) N°", texto):
+        # «letra c)» suelta: es nota, salvo que la frase la cite («la letra c) del inciso», «se refiere la letra c)»)
+        tramos += [
+            m.span() for m in re.finditer(r"\bletra [a-z]\)(?!\s*(?:del?|anterior|precedente)\b|\s*[.,;:])", texto)
+            if not re.search(r"(?:refieren?|señalad\w+ en|indicad\w+ en|dispuesto en|establecid\w+ en|contemplad\w+ en) (?:la )?$", texto[:m.start()])
+            and not any(a < m.end() and m.start() < b for a, b in tramos)
+        ]
+    for a, b in sorted(tramos):
+        nota, fin = texto[a:b], b
+        pasos: list[tuple[str, bool]] = []  # (patrón, obligatorio)
+        letra = (r"(?<![\wáéíóú(])[a-z]\)(?!\w)", True)
+        if nota == "ART.":  # «ART. Décimo / Cuarto»
+            pasos = [(r"\b(?:Décimo|Cuarto)\b", False), (r"\b(?:Décimo|Cuarto)\b", False)]
+        elif re.fullmatch(r"Art\.", nota):
+            pasos = [(r"(?<![\w.°º])(?:Duodécimo N° ?\d\)|\d{1,2} N° ?\d{1,2} letra\b|\d{1,3}(?![\d.)])|único\b)", True)]
+        elif nota.endswith("Duodécimo N°"):  # «Art. Duodécimo N°» / «4) letra c)»
+            pasos = [(r"(?<![\w.])\d\)", True), (r"(?<!\w)letra [a-z]\)", True)]
+        elif nota.endswith(("N°", "Nº")) and nota.startswith("Art."):
+            pasos = [(r"(?<![\w.])\d{1,3}\)?(?![\d.°º\w])", True)]
+        elif nota.endswith("letra"):
+            pasos = [letra]
+        elif nota.endswith("letras"):  # «letras a), b) y c)» partido en dos líneas
+            pasos = [(r"(?<![\w(])[a-z]\)(?: y [a-z]\)|,)?", True)]
+            tramos += [m.span() for m in re.compile(r"(?<![\w(])[a-z]\) y [a-z]\)(?= D\.O\.)").finditer(texto, b, b + 3 * _LINEA_MARGEN)]
+        elif nota.endswith("Duodécimo"):
+            pasos = [(r"(?<!\w)N°", True), (r"(?<![\w.])\d\)", True), (r"(?<!\w)letra [a-z]\)", True)]
+        elif nota == "Ley N°":
+            n = re.compile(r"(\d{2}\.\d{3}) \1").search(texto, b, b + 200)
+            if n:
+                tramos.append((n.start() + len(n.group(1)) + 1, n.end()))
+            else:
+                n, d = _continuacion(texto, b, r"(?<![\w.])\d{2}\.\d{3}(?![\d])", tramos)
+                tramos += [n.span()] if n else []
+                dudoso |= d
+            continue
+        elif nota.startswith("Duodécimo"):
+            pasos = [(r"(?<!\w)letra [a-z]\)", False)]
+        elif nota.startswith("Art."):
+            pasos = [(r"(?<![\w])(?:transitorio )?N[°º] ?\d{1,3}(?![\d.])(?= D\.O\.)|(?<!\w)(?:letra )?[a-z]\)(?= D\.O\.)|(?<!\w)letra [a-z]\)(?= D\.O\.)", False)]
+        for patron, obligatorio in pasos:
+            m, d = _continuacion(texto, fin, patron, tramos)
+            if not obligatorio and m is None:
+                continue
+            if m is None:
+                dudoso |= d
+                break
+            tramos.append(m.span())
+            fin = m.end()
+            if m.group().startswith("Duodécimo"):
+                pasos.append((r"(?<!\w)letra [a-z]\)", True))
+            if m.group().endswith("letra"):
+                pasos.append(letra)
+        if re.search(r"letra [a-z]\)$", nota):  # «d) párrafo 2°.» cierra algunas notas
+            m = re.compile(r"párrafo \d°\.(?= D\.O\.)").search(texto, b, b + _LINEA_MARGEN + 30)
+            tramos += [m.span()] if m else []
+    return sorted(set(tramos)), dudoso
+
+
+def quitar_notas_margen(texto: str) -> tuple[str, list[str], bool]:
+    """Devuelve ``(texto sin notas, notas quitadas, dudoso)``; no toca textos sin rastro inequívoco de margen."""
+    if not _HAY_NOTAS.search(texto):
+        return texto, [], False
+    tramos, dudoso = _tramos_de_notas(texto)
+    quitadas = [texto[a:b] for a, b in tramos]
+    limpio, ult = [], 0
+    for a, b in tramos:
+        entre = texto[ult:a]
+        if ult and entre.strip() == "," and re.search(r"N°$|N° ?\d+$", texto[:ult]):  # «N° 7, N° 2)»: la coma es de la nota
+            entre = ""
+        limpio.append(entre)
+        ult = max(ult, b)
+        if texto[ult:].lstrip(" ")[:1] in (",", ".", ";", ":"):  # la nota caía antes de un signo: sin espacio suelto
+            limpio[-1] = limpio[-1].rstrip(" ")
+        else:
+            limpio.append(" ")
+    limpio.append(texto[ult:])
+    parrafos = [re.sub(r"[ \t]+", " ", p).strip() for p in "".join(limpio).split("\n\n")]
+    salida = "\n\n".join(p for p in parrafos if p)
+    dudoso |= bool(re.search(r"\bArt\.|\bART\.|D\.O\.|D\.F\.L|\bDFL N°|\bLey N°(?! ?\d{2}\.\d{3}\s*,)", salida))
+    # La copia de BCN a veces pierde el principio del párrafo que lleva la nota («Las multas impuestas» → «impuestas»)
+    dudoso |= bool(re.search(
+        r"(?:^|\n\n)[a-záéíóú]{2,}\b|[a-záéíóú]{3}\. [a-záéíóú]{2,}\b|\b\d\.- [a-záéíóú]{2,}\b|\bciso derogado\b|\bNone\b"
+        r"|(?<![\w(“\"])[bcdf-hj-np-tvxz] (?=[a-záéíóú])|(?<!artículo )\b\d+ bis (?=mediante)", salida))
+    return salida, quitadas, dudoso
+
+
+# --- Vigencia diferida --------------------------------------------------------------------------------------------
+_NOMBRES_MES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
+_NUM_MESES = {"tres": 3, "seis": 6, "nueve": 9, "doce": 12, "dieciocho": 18, "veinticuatro": 24}
+_ENTRA = re.compile(r"entrar[áa]n? en (?:vigencia|vigor)\s+(?:el )?(?:(\d{1,2})[°º]? de (\w+) de (\d{4})|(\w+) meses después de su publicación)", re.IGNORECASE)
+
+
+def _sumar_meses(iso: str, n: int) -> str:
+    """El día siguiente de cumplirse el plazo: la Ley 20.720, publicada el 09-01-2014, rige en LeyChile desde el 10-10-2014."""
+    from calendar import monthrange
+    from datetime import date, timedelta
+
+    d = date.fromisoformat(iso)
+    a, m = divmod(d.year * 12 + d.month - 1 + n, 12)
+    return (date(a, m + 1, min(d.day, monthrange(a, m + 1)[1])) + timedelta(days=1)).isoformat()
+
+
+def vigencia_diferida(articulos: list[dict[str, Any]], publicacion: str | None) -> None:
+    """Si el primer transitorio aplaza la ley, los artículos no quedan vigentes desde su ``fechaVersion``.
+
+    Solo corrige los que aún llevan la fecha de publicación. Con excepciones («salvo…») la fecha se calcula pero se
+    marca para cotejo; si no se puede saber a qué artículos alcanza, solo se marca.
+    """
+    primero = next((a for a in articulos if re.match(r"(?:primero|1)(?: \(.*\))? transitorio$", str(a.get("numero", "")), re.IGNORECASE)), None)
+    m = _ENTRA.search(str((primero or {}).get("texto") or ""))
+    if not m or not publicacion:
+        return
+    frase = primero["texto"][:m.end()]
+    if m.group(1):
+        mes = m.group(2).lower().replace("setiembre", "septiembre")
+        if mes not in _NOMBRES_MES:
+            return
+        fecha = f"{m.group(3)}-{_NOMBRES_MES.index(mes) + 1:02d}-{int(m.group(1)):02d}"
+    elif m.group(4).lower() in _NUM_MESES:
+        fecha = _sumar_meses(publicacion, _NUM_MESES[m.group(4).lower()])
+    else:
+        return
+    alcance = re.search(r"en los artículos ([\w, ]+?) permanentes", frase)
+    if alcance:
+        quienes = set(re.split(r",\s*|\s+y\s+", alcance.group(1).lower()))
+    elif re.search(r"\b(?:La presente ley|Esta ley) entrar", frase):
+        quienes = None
+    else:
+        quienes = set()
+    salvedad = bool(re.search(r"\bsalvo\b|sin perjuicio|excepci", primero["texto"], re.IGNORECASE))
+    for a in articulos:
+        numero = str(a.get("numero", "")).lower()
+        if "transitorio" in numero or a.get("version_desde") != publicacion:
+            continue
+        if quienes is None or numero in quienes:
+            a["version_desde"] = fecha
+        if salvedad or quienes == set():
+            a.setdefault("notas_vigencia", []).append(f"Cotejar: vigencia diferida según el artículo primero transitorio («{m.group(0)}»).")
 
 
 def obtener_norma_cl(id_norma: str | int | None = None, tipo: str | None = None, numero: str | int | None = None,
@@ -456,29 +664,36 @@ def obtener_norma_cl(id_norma: str | int | None = None, tipo: str | None = None,
         if not es_art(e) or any(es_art(d) for d in e.iter(f"{ns}EstructuraFuncional") if d is not e):
             continue  # solo hojas: 'Artículo único' de un DFL que contiene el articulado no cuenta
         texto = _texto_bcn(e.findtext(f"{ns}Texto") or "")
+        texto, _, dudoso = quitar_notas_margen(texto)
         m = _HEAD_BCN.match(texto)
         numero_art = (e.findtext(f"{ns}Metadatos/{ns}NombreParte") or "").strip() or (m.group(1) if m else "")
         numero_art = re.sub(r"[°º]", "", numero_art).strip()
-        if m:
-            texto = texto[m.end():]
+        texto = quitar_encabezado_repetido(texto, numero_art)
         if e.get("transitorio") == "transitorio" and "transit" not in numero_art.lower():
             numero_art = f"{numero_art} transitorio"
         slug = slug_numero(numero_art)
-        if quiere is not None and slug not in quiere:
-            continue
-        derogado = e.get("derogado") == "derogado"
+        derogado = e.get("derogado") == "derogado" or es_texto_derogado(texto)
         item = {
             "numero": numero_art,
             "estado": "DEROGADO" if derogado else "VIGENTE",
             "version_desde": e.get("fechaVersion"),
             "id_parte_bcn": e.get("idParte"),
             "articulo_id_sugerido": f"{norma_id}/art/{slug}",
+            "texto": texto,
         }
-        if incluir_texto:
-            item["texto"] = texto
+        if dudoso:
+            item["notas_vigencia"] = ["Cotejar: el texto trae notas al margen de BCN que no se pudieron separar con certeza."]
         salida.append(item)
     titulo = (root.findtext(f"{ns}Metadatos/{ns}TituloNorma") or "").strip()
     ident = root.find(f"{ns}Identificador")
+    publicacion = (ident.get("fechaPublicacion") or ident.findtext(f"{ns}FechaPublicacion")) if ident is not None else None
+    vigencia_diferida(salida, publicacion)
+    # El filtro va después: la fecha diferida la dice un transitorio que quizá no se pidió
+    if quiere is not None:
+        salida = [a for a in salida if a["articulo_id_sugerido"].rsplit("/", 1)[1] in quiere]
+    if not incluir_texto:
+        for a in salida:
+            del a["texto"]
     return {
         "fuente": "BCN LeyChile (Chile)",
         "fuente_oficial": f"https://www.leychile.cl/Navegar?idNorma={int(id_norma)}&idVersion={root.get('fechaVersion')}",
@@ -486,7 +701,7 @@ def obtener_norma_cl(id_norma: str | int | None = None, tipo: str | None = None,
         "norma_id_sugerido": norma_id,
         "tipo": tipo_desc, "numero": num, "titulo": titulo,
         "norma_derogada": root.get("derogado") == "derogado",
-        "fecha_publicacion": ident.get("fechaPublicacion") if ident is not None else None,
+        "fecha_publicacion": publicacion,
         "version_a": root.get("fechaVersion"),
         "total_articulos": len(salida),
         "articulos": salida,

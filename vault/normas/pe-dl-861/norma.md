@@ -9,7 +9,7 @@ rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Economía y Finanzas
 fecha_publicacion: '1996-10-22'
-vigente_desde: '1996-12-09'
+vigente_desde: '1996-12-06'
 vigente_hasta: null
 estado: VIGENTE
 id_spij: H772545

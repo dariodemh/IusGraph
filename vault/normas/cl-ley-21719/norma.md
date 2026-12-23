@@ -10,8 +10,8 @@ numero: '21719'
 rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso Nacional de Chile
-fecha_publicacion: '2026-02-05'
-vigente_desde: '2026-02-05'
+fecha_publicacion: '2024-12-13'
+vigente_desde: '2024-12-13'
 vigente_hasta: null
 estado: VIGENTE
 fuente_oficial: https://www.leychile.cl/Navegar?idNorma=1209272&idVersion=2026-02-05

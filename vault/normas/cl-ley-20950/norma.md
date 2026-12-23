@@ -10,8 +10,8 @@ numero: '20950'
 rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso Nacional de Chile
-fecha_publicacion: '2023-01-04'
-vigente_desde: '2023-01-04'
+fecha_publicacion: '2016-10-29'
+vigente_desde: '2016-10-29'
 vigente_hasta: null
 estado: VIGENTE
 fuente_oficial: https://www.leychile.cl/Navegar?idNorma=1096097&idVersion=2023-01-04

@@ -10,8 +10,8 @@ numero: '20393'
 rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso Nacional de Chile
-fecha_publicacion: '2023-08-17'
-vigente_desde: '2023-08-17'
+fecha_publicacion: '2009-12-02'
+vigente_desde: '2009-12-02'
 vigente_hasta: null
 estado: VIGENTE
 fuente_oficial: https://www.leychile.cl/Navegar?idNorma=1008668&idVersion=2023-08-17

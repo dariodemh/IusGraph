@@ -10,8 +10,8 @@ numero: '3'
 rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso Nacional de Chile
-fecha_publicacion: '2025-07-11'
-vigente_desde: '2025-07-11'
+fecha_publicacion: '2021-05-31'
+vigente_desde: '2021-05-31'
 vigente_hasta: null
 estado: VIGENTE
 fuente_oficial: https://www.leychile.cl/Navegar?idNorma=1160403&idVersion=2025-07-11

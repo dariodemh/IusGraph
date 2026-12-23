@@ -11,7 +11,7 @@ rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso de la República / SBS / INDECOPI
 fecha_publicacion: '2005-07-21'
-vigente_desde: '2005-07-22'
+vigente_desde: '2005-08-20'
 vigente_hasta: null
 estado: VIGENTE
 id_spij: H896572
