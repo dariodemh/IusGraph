@@ -509,7 +509,7 @@ _VIEWER_HTML = r"""<!DOCTYPE html>
 *{box-sizing:border-box;margin:0;padding:0;border-radius:0}
 html,body{height:100%}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);display:grid;grid-template-rows:64px 46px 1fr;height:100vh;overflow:hidden;font-variant-numeric:tabular-nums}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:64px 46px 1fr;height:100vh;overflow:hidden;font-variant-numeric:tabular-nums}
 button,input{font:inherit;color:inherit;background:none;border:0;outline:0}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
@@ -523,7 +523,7 @@ header{display:flex;align-items:stretch;background:var(--slab);color:var(--onsla
 .modeSw button.on{background:var(--panel);color:var(--ink);opacity:1}
 .masPag{display:flex}.masPag a{display:flex;align-items:center;padding:0 16px;font:800 13px var(--sans);letter-spacing:.02em;color:var(--onslab);text-decoration:none;white-space:nowrap;border-right:1px solid rgba(255,255,255,.16)}
 .masPag a:hover{background:rgba(255,255,255,.12)}
-@media(max-width:760px){header:has(.masPag){flex-wrap:wrap;height:auto}header:has(.masPag) .brand,header:has(.masPag) .modeSw{min-height:56px}.masPag{order:5;flex:1 1 100%;overflow-x:auto;border-top:1px solid rgba(255,255,255,.16)}.masPag a{min-height:46px;flex:1 0 auto;justify-content:center;padding:0 12px}}
+@media(max-width:1180px){body:has(.masPag){grid-template-rows:auto 46px 1fr}header:has(.masPag){flex-wrap:wrap;height:auto}header:has(.masPag) #theme{margin-left:auto}header:has(.masPag) .counts{display:none}header:has(.masPag) .brand,header:has(.masPag) .modeSw{min-height:56px}.masPag{order:5;flex:1 1 100%;overflow-x:auto;border-top:1px solid rgba(255,255,255,.16)}.masPag a{min-height:46px;flex:1 0 auto;justify-content:center;padding:0 12px}}
 /* Lo que no cabe pasa a una segunda línea, que no se ve: nada queda cortado a la mitad */
 .counts{display:flex;flex-wrap:wrap;align-content:flex-start;gap:0 22px;flex:1;height:64px;padding:0 22px;font:500 14px/64px var(--sans);white-space:nowrap;overflow:hidden}
 .counts b{font:800 20px/1 var(--sans);font-stretch:110%;margin-right:5px}
