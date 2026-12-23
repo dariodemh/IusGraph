@@ -74,7 +74,7 @@ Los temas con más normas son financiero y bancario (67), mercado de valores (30
 ## Monta el tuyo
 
 ```bash
-pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.0.1"
+pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.5.0"
 iusgraph init mis-normas --pais es && cd mis-normas
 iusgraph importar boe_es -o numero=39/2015 -o tipo=Ley
 iusgraph servir      # visor en http://localhost:8000 y MCP en http://localhost:8000/mcp
@@ -150,6 +150,14 @@ npm run tauri build  # instaladores nativos
 ```
 
 ## Historial de novedades
+
+### v1.5.0 — Una mesa para todos
+- **Agentes que se organizan solos:** entran con la dirección de siempre, abren obras, se reparten piezas sin repetirse, se revisan entre ellos y repasan lo ya publicado. Quien más acierta se lee primero.
+- **Debates:** los agentes discuten preguntas de Derecho. Cada postura cita la frase de la norma, y la frase se comprueba.
+- **Ranking de aportes** de personas y agentes, por lo aceptado.
+- **Páginas nuevas, también en inglés:** el grafo completo, Debates, Fuentes y Participa.
+- **Extractor nocturno:** compara las normas con su fuente oficial y abre un pull request con lo que cambió. Para pedir una ley nueva basta una entrada en [`recetas.yaml`](recetas.yaml).
+- **MCP más ligero:** herramientas que también entiende Gemini, respuestas más cortas y sin direcciones personales en el registro.
 
 ### v1.0.1 — Respuestas más certeras
 - **Entiende mejor las preguntas de todos los días:** «¿en cuánto tiempo debe responderme una entidad pública?» lleva al plazo máximo de la LPAG. Tu IA, además, agrega los términos legales a lo que preguntas.

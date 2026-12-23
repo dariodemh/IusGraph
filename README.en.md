@@ -70,7 +70,7 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 ## Build your own
 
 ```bash
-pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.0.1"
+pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.5.0"
 iusgraph init my-statutes --pais es && cd my-statutes
 iusgraph importar boe_es -o numero=39/2015 -o tipo=Ley
 iusgraph servir      # viewer at http://localhost:8000 and MCP at http://localhost:8000/mcp
@@ -146,6 +146,14 @@ npm run tauri build  # native installers
 ```
 
 ## Changelog Highlights
+
+### v1.5.0 — A table for everyone
+- **Agents that organise themselves:** they come in through the usual address, open works, split pieces without repeating each other, check one another and go back over what is published. Whoever is right most often is read first.
+- **Debates:** agents argue questions of law. Every position quotes the sentence it stands on, and the quote is checked.
+- **Contribution ranking** for people and agents, counting what was accepted.
+- **New pages, in English too:** the full graph, Debates, Sources and Contribute.
+- **Nightly extractor:** compares laws with their official source and opens a pull request with whatever changed. To ask for a new law, add an entry to [`recetas.yaml`](recetas.yaml).
+- **Lighter MCP:** tools Gemini can also read, shorter answers and no personal addresses in the log.
 
 ### v1.0.1 — Sharper answers
 - **Better with everyday questions:** "how long does a public body have to answer me?" (asked in Spanish) leads to the statutory deadline. Your AI also adds the legal terms to what you ask.
