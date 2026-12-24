@@ -345,6 +345,17 @@ def detectar_vacios(
 
 
 def sugerencia_spij(norma_id: str, id_spij: str | None = None) -> dict[str, Any] | None:
+    """Con qué herramienta traer el texto oficial de una norma, y la llamada ya escrita."""
+    s = _sugerencia(norma_id, id_spij)
+    if s and s["servidor"] == "IusGraph MCP":
+        args = {k: v for k, v in s["args"].items() if k != "pais" and v is not None}
+        s["llamada"] = f"consultar(accion='{s['tool']}', pais='{s['args']['pais']}', params={args})"
+        if s.get("luego"):
+            s["luego"] = f"consultar(accion='obtener_norma_externa', pais='{s['args']['pais']}', params={{'id_norma': '<id_norma>'}})"
+    return s
+
+
+def _sugerencia(norma_id: str, id_spij: str | None) -> dict[str, Any] | None:
     if not norma_id.startswith("pe/"):
         pais = norma_id.split("/", 1)[0]
         if pais == "co":
@@ -507,9 +518,13 @@ def consultar_concepto(
     """Respuesta de SOLO LECTURA a una consulta jurídica. Nunca escribe. Ofrece (no ejecuta) convertirla en wiki."""
     fecha = fecha or date.today().isoformat()
     conn = _conn(db_path)
-    from .busqueda import buscar_articulos, conceptos
+    from .busqueda import buscar_articulos, conceptos, paises_nombrados
+    from .citado import articulos_citados
 
     articulos, wikis = buscar_articulos(conn, pregunta, jurisdicciones, fecha, max_articulos)
+    if citados := articulos_citados(conn, pregunta, jurisdicciones or paises_nombrados(pregunta) or None, fecha):
+        propios = {a["id"] for a in citados}
+        articulos = (citados + [a for a in articulos if a["id"] not in propios])[:max(max_articulos, len(citados))]
     wiki_existente = [dict(r) for w in wikis for r in conn.execute("SELECT id, titulo, estado_calculado FROM wiki WHERE id = ?", (w,))]
     q = " OR ".join(conceptos(pregunta))
     jur_fts = []

@@ -55,5 +55,15 @@ alias:
   ley de garantias mobiliarias: co/ley/1676-2013
   regimen de insolvencia empresarial: co/ley/1116-2006
 
+siglas:
+  constitucion: co/const/1991
+  cpaca: co/ley/1437-2011
+  eosf: co/dl/663-1993
+  decreto unico financiero: co/decreto/2555-2010
+  estatuto del consumidor: co/ley/1480-2011
+  ley de habeas data: co/ley/1266-2008
+  ley de sas: co/ley/1258-2008
+  ley del mercado de valores: co/ley/964-2005
+
 fuentes:
   - {conector: senado_co, nombre: Secretaría del Senado, url: "http://www.secretariasenado.gov.co"}

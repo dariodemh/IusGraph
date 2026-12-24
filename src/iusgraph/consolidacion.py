@@ -194,6 +194,8 @@ _RUIDO_RE = re.compile(
     r"^(?:CONCORDANCIAS?\b|PROCESOS? CONSTITUCIONAL(?:ES)?\b|JURISPRUDENCIA\b|Enlace Web:|NOTA:|\(Incluye además)",
     re.IGNORECASE,
 )
+# El rótulo de la disposición que se incorpora en otra norma es texto de la ley («TRIGÉSIMA PRIMERA:»), no un encabezado de página
+_ROTULO_CITADO_RE = re.compile(r"^[\"“«]?\s*(?:(?:VIG|TRIG|CUADRAG|QUINCUAG|D)[ÉE]CIM[OA]|(?:VIG|TRIG|CUADRAG|QUINCUAG)[ÉE]SIM[OA]|PRIMER[OA]|SEGUND[OA]|TERCER[OA]|CUART[OA]|QUINT[OA]|SEXT[OA]|S[ÉE]TIM[OA]|S[ÉE]PTIM[OA]|OCTAV[OA]|NOVEN[OA]|UND[ÉE]CIM[OA]|DUOD[ÉE]CIM[OA])(?:\s+[A-ZÁÉÍÓÚ]+)?\s*[:.]", re.IGNORECASE)
 _ENTRADA_CONCORDANCIA_RE = re.compile(r"\[H\d+\]")
 _ABREV_NORMA_RE = re.compile(
     r"^(?:CIRCULAR\s+N|Circular\s+N|R\.|D\.\s?S\.|D\.\s?Leg|D\.\s?Ley|D\.\s?U\.|LEY\b|Ley N|Res\.|RESOLUCI|R\.M\.|R\.S\.|R\.J\.|DIRECTIVA|Directiva|"
@@ -706,7 +708,7 @@ def _limpiar(lineas: list[str]) -> str:
         if out and out[-1] and re.fullmatch(r"[A-ZÁÉÍÓÚÑ]{4,}[.,;]?", s) and re.search(r"\b(?:de|del|la|el|los|las|al|y|e|por|en|con|ante)$", out[-1]):
             out[-1] += " " + s  # «…el Consejo Directivo del / INDECOPI.»: renglón cortado, no un encabezado
             continue
-        if _RUIDO_RE.match(s) or (_es_mayusculas(s) and len(s) < 90 and not re.match(r"^[\"“«]?\s*(?:\d|[a-z]\)|[A-HJ-UWYZ]\.\s)|.*\bS/", s)):
+        if _RUIDO_RE.match(s) or (_es_mayusculas(s) and len(s) < 90 and not _ROTULO_CITADO_RE.match(s) and not re.match(r"^[\"“«]?\s*(?:\d|[a-z]\)|[A-HJ-UWYZ]\.\s)|.*\bS/", s)):
             continue
         s = MARCA_RE.sub("", s)
         s = re.sub(r"\(\*+\)", "", s)

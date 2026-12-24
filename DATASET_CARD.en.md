@@ -2,7 +2,7 @@
 
 [Español](README.md) | **English**
 
-Bitemporal **multi-jurisdiction** legal relational dataset and knowledge graph covering **Peru (SPIJ)**, **Colombia (SUIN-Juriscol / Secretaría del Senado)**, **Chile (CMF / BCN LeyChile)**, the **Andean Community (`can`, Official Gazette)**, and the **MILA** regional framework.
+Bitemporal **multi-jurisdiction** legal relational dataset and knowledge graph covering **Peru (SPIJ)**, **Colombia (SUIN-Juriscol / Secretaría del Senado)**, **Chile (CMF / BCN LeyChile)**, **Spain (BOE)**, the **Andean Community (`can`, Official Gazette)**, and the **MILA** regional framework.
 
 This Hugging Face Hub repository serves as scalable storage for the full legal corpus (**Apache Parquet** tables + precompiled **`iusgraph.db`** SQLite FTS5 database + full Markdown vault in **`vault/`**), keeping the GitHub repository ([`dariodemh/IusGraph`](https://github.com/dariodemh/IusGraph)) lightweight for the engine, schemas, desktop app, MCP server, and curated core.
 

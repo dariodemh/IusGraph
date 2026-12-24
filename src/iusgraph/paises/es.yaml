@@ -39,9 +39,31 @@ citas:
       Real decreto: rd
 
 alias:
+  constitucion: es/const/1978
+  constitucion espanola: es/const/1978
   codigo civil: es/codigo/civil
+  codigo de comercio: es/codigo/comercio
+  ley de sociedades de capital: es/rdleg/1-2010
+  ley cambiaria y del cheque: es/ley/19-1985
+  ley general para la defensa de los consumidores y usuarios: es/rdleg/1-2007
+  ley del procedimiento administrativo comun de las administraciones publicas: es/ley/39-2015
+  ley de regimen juridico del sector publico: es/ley/40-2015
   codigo penal: es/lo/10-1995
   estatuto de los trabajadores: es/rdleg/2-2015
+
+siglas:
+  lsc: es/rdleg/1-2010
+  lcch: es/ley/19-1985
+  lgdcu: es/rdleg/1-2007
+  lpac: es/ley/39-2015
+  lpacap: es/ley/39-2015
+  lrjsp: es/ley/40-2015
+  lopdgdd: es/lo/3-2018
+  lopd: es/lo/3-2018
+  ley de sociedades: es/rdleg/1-2010
+  ley cambiaria: es/ley/19-1985
+  ley de servicios de pago: es/rdl/19-2018
+  ley de los mercados de valores: es/ley/6-2023
 
 fuentes:
   - {conector: boe_es, nombre: BOE · Legislación consolidada, url: "https://www.boe.es"}

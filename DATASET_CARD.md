@@ -8,6 +8,7 @@ tags:
 - peru
 - colombia
 - chile
+- spain
 - andean-community
 - mila
 - knowledge-graph
@@ -48,7 +49,7 @@ configs:
 
 **Español** | [English](README.en.md)
 
-Dataset relacional y grafo de conocimiento jurídico bitemporal **multijurisdicción** que cubre **Perú (SPIJ)**, **Colombia (SUIN-Juriscol / Secretaría del Senado)**, **Chile (CMF / BCN LeyChile)**, **Comunidad Andina (`can`, Gaceta Oficial)** y el marco regional **MILA**.
+Dataset relacional y grafo de conocimiento jurídico bitemporal **multijurisdicción** que cubre **Perú (SPIJ)**, **Colombia (SUIN-Juriscol / Secretaría del Senado)**, **Chile (CMF / BCN LeyChile)**, **España (BOE)**, **Comunidad Andina (`can`, Gaceta Oficial)** y el marco regional **MILA**.
 
 Este repositorio en Hugging Face Hub actúa como almacenamiento escalable del ordenamiento completo (**Apache Parquet** + base precompilada **`iusgraph.db`** con SQLite FTS5 + bóveda Markdown completa en **`vault/`**), manteniendo el repositorio de GitHub ([`dariodemh/IusGraph`](https://github.com/dariodemh/IusGraph)) ligero para el motor, esquemas, app de escritorio, servidor MCP y núcleo curado.
 
@@ -62,7 +63,7 @@ Este repositorio en Hugging Face Hub actúa como almacenamiento escalable del or
 |---|---:|
 | Normas (`normas`) | 135 |
 | Versiones de artículos y disposiciones complementarias (`articulos`) | 20.516 |
-| Relaciones jurídicas trazables (`aristas`) | 12.086 |
+| Relaciones jurídicas trazables (`aristas`) | 12.094 |
 | Materias (`materias`) | 35 |
 | Jurisdicciones | 5 (`pe`: 87, `co`: 27, `cl`: 17, `can`: 2, `mila`: 2) |
 

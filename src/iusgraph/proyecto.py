@@ -44,7 +44,7 @@ class Proyecto:
 
 # El grafo público del proyecto: lo que abre el programa cuando no se le indica otro.
 OFICIAL = Proyecto(
-    descripcion="Normas de Perú, Colombia, Chile y la región, explicadas y conectadas: qué dice cada artículo hoy, de dónde sale y con qué choca.",
+    descripcion="Normas de Perú, Colombia, Chile, España y la región andina, explicadas y conectadas: qué dice cada artículo hoy, de dónde sale y con qué choca.",
     web_url="https://iusgraph.dariomorales.com",
     mcp_url="https://mcp.iusgraph.dariomorales.com/mcp",
     repositorio="dariodemh/IusGraph",

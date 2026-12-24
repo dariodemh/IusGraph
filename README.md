@@ -2,7 +2,7 @@
 
 **Español** | [English](README.en.md)
 
-**¿Qué dice la ley?** IusGraph reúne normas de Perú, Colombia, Chile, la Comunidad Andina y MILA, las explica y las conecta: qué dice cada artículo hoy, qué decía antes, de dónde nace y con qué otra norma choca. Siempre con el texto literal y su fuente.
+**¿Qué dice la ley?** IusGraph reúne normas de Perú, Colombia, Chile, España, la Comunidad Andina y MILA, las explica y las conecta: qué dice cada artículo hoy, qué decía antes, de dónde nace y con qué otra norma choca. Siempre con el texto literal y su fuente.
 
 | Quiero… | Uso |
 |---|---|
@@ -22,7 +22,7 @@ IusGraph orienta y lleva a la fuente oficial; no reemplaza a un abogado.
 
 ### Cómo está hecho
 
-Una sola fuente de verdad, la **bóveda Markdown (`vault/`)**, auditable por personas, se compila a Parquet y a SQLite FTS5 (`iusgraph.db`: **135 normas**, **20.516 versiones de artículos**, **12.086 aristas** y **35 materias**). De ahí salen el visor web, la app de escritorio (Tauri v2) y el servidor MCP.
+Una sola fuente de verdad, la **bóveda Markdown (`vault/`)**, auditable por personas, se compila a Parquet y a SQLite FTS5 (`iusgraph.db`: **135 normas**, **20.516 versiones de artículos**, **12.094 aristas** y **35 materias**). De ahí salen el visor web, la app de escritorio (Tauri v2) y el servidor MCP.
 
 ## Licencias
 
@@ -59,13 +59,14 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 
 ## Corpus incluido
 
-**135 normas**, **20.516 versiones de artículos** (con disposiciones complementarias segmentadas), **12.086 aristas trazables**, **35 materias**, **18 resoluciones**, **5 antinomias** y **6 páginas wiki**.
+**135 normas**, **20.516 versiones de artículos** (con disposiciones complementarias segmentadas), **12.094 aristas trazables**, **35 materias**, **18 resoluciones**, **5 antinomias** y **6 páginas wiki**.
 
 | Jurisdicción | Normas | Fuente |
 |---|---:|---|
 | Perú | 87 | SPIJ |
 | Colombia | 27 | SUIN-Juriscol / Secretaría del Senado |
 | Chile | 17 | BCN LeyChile / CMF |
+| España | 14 | [Agencia Estatal Boletín Oficial del Estado](https://www.boe.es) |
 | Comunidad Andina | 2 | Gaceta Oficial |
 | MILA | 2 | Acuerdos de supervisores y bolsas |
 

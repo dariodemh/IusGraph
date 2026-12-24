@@ -63,5 +63,27 @@ citas:
       Resolución legislativa: rleg
       Resolución de superintendencia: rsup
 
+# Cómo se llama a estas normas en la práctica. Solo sirve para buscar.
+siglas:
+  constitucion: pe/const/1993
+  lpag: pe/ley/27444
+  ley 27444: pe/ley/27444
+  lgs: pe/ley/26887
+  ley general de sociedades: pe/ley/26887
+  ley de bancos: pe/ley/26702
+  ley de banca y seguros: pe/ley/26702
+  ley general del sistema financiero: pe/ley/26702
+  lmv: pe/dl/861
+  ley del mercado de valores: pe/dl/861
+  ley de titulos valores: pe/ley/27287
+  codigo de consumo: pe/ley/29571
+  codigo del consumidor: pe/ley/29571
+  codigo de proteccion y defensa del consumidor: pe/ley/29571
+  codigo penal: pe/dl/635
+  lpdp: pe/ley/29733
+  ley de proteccion de datos: pe/ley/29733
+  ley concursal: pe/ley/27809
+  lrca: pe/dl/1034
+
 fuentes:
   - {conector: spij, nombre: SPIJ (MINJUS), url: "https://spij.minjus.gob.pe"}

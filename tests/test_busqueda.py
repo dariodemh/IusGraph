@@ -7,7 +7,8 @@ from pathlib import Path
 import pytest
 
 from iusgraph import jurisdicciones, proyecto
-from iusgraph.busqueda import _comienzo, _frases, _palabras, _precision, _raiz, conceptos, paises_nombrados
+from iusgraph.busqueda import _comienzo, _frases, _palabras, _precision, _raiz, conceptos, epigrafe, paises_nombrados
+from iusgraph.citado import nombres
 from iusgraph.compiler import compile_vault
 from iusgraph.consultas import consultar_concepto
 from iusgraph.crear import crear_proyecto
@@ -72,3 +73,34 @@ def test_raices_frases_y_preguntas_vacias(db: Path):
     assert _frases("el secreto bancario") == ['"secreto bancario"'] and _frases("tasa de interés") == ['"tasa de interes"']
     assert conceptos("¿qué dice la ley?") == [] and consultar_concepto(db, "¿?")["resultados"] == []
     assert consultar_concepto(db, 'comillas " OR ( * raras')["pregunta"]
+
+
+@pytest.mark.parametrize("pregunta, esperado", [
+    ("art. 2 de la Ley de Títulos Valores", ["pe/ley/1/art/2"]),
+    ("según la Ley 5, ¿qué dice el artículo 9?", ["pe/ley/5/art/9"]),
+    ("artículos 7 y 9 de la Ley del Procedimiento Administrativo", ["pe/ley/5/art/7", "pe/ley/5/art/9"]),
+    ("artículo 10 de la Ley de datos y artículo 5 de la Ley de barreras", ["pe/ley/6/art/10", "pe/ley/4/art/5"]),
+    ("artículo 9.2 de la Ley 5", ["pe/ley/5/art/9"]),
+])
+def test_el_articulo_citado_por_su_numero_sale_primero(db: Path, pregunta: str, esperado: list[str]):
+    ids = [r["articulo"]["id"].split("@")[0] for r in consultar_concepto(db, pregunta)["resultados"]]
+    assert ids[: len(esperado)] == esperado
+
+
+def test_nombres_de_una_norma_y_epigrafe_del_articulo_que_no_lo_trae():
+    assert "ley general de bancos" in nombres("DFL 3 (Chile) — Ley General de Bancos")
+    assert nombres("Constitución (Colombia)") == []  # una sola palabra no identifica una norma
+    assert epigrafe("Artículo 135", "Artículo 135\n\nNo podrán registrarse como marcas los signos que:\n\na) …") == "No podrán registrarse como marcas los signos que:"
+    assert epigrafe("Alcance", "Artículo 1.- Alcance\n\nTexto") == "Alcance"
+
+
+def test_las_preguntas_reales_apuntan_a_articulos_bien_escritos():
+    import yaml
+
+    from iusgraph.models import CANONICAL_ID_PATTERNS
+
+    casos = yaml.safe_load((Path(__file__).parent / "preguntas.yaml").read_text(encoding="utf-8"))
+    assert len(casos) >= 30
+    for c in casos:
+        for x in c["espera"]:
+            assert CANONICAL_ID_PATTERNS["articulo"].match(f"{x}@2020-01-01"), c

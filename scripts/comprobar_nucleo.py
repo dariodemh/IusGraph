@@ -1,4 +1,4 @@
-"""Compara las fichas del núcleo (``vault/``) con lo que hoy se lee de las copias guardadas de la fuente oficial (SPIJ, Colombia y Chile).
+"""Compara las fichas del núcleo (``vault/``) con lo que hoy se lee de las copias guardadas de la fuente oficial (SPIJ, Colombia, Chile y España).
 
 Las fichas del núcleo tienen preferencia sobre las que genera el lector. Si el lector mejora, o el SPIJ cambia el texto,
 la ficha antigua seguiría publicándose. Este programa lista las que difieren en palabras, fechas, estado o lugar en la norma
@@ -17,6 +17,7 @@ import re
 import sys
 import tempfile
 from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
 from datetime import date
 from pathlib import Path
 
@@ -27,7 +28,7 @@ sys.path[:0] = [str(RAIZ / "src"), str(RAIZ / "scripts")]
 
 import build_full_hf_corpus as corpus  # noqa: E402
 from iusgraph.consolidacion import consolidar  # noqa: E402
-from iusgraph.regenerar import cargar, copias_recientes, diferencias_nucleo  # noqa: E402
+from iusgraph.regenerar import ARCHIVOS, cargar, copias_recientes, diferencias_nucleo  # noqa: E402
 
 # Artículos en que la ficha dice más que la fuente: el SPIJ no transcribe o deja en otro orden la versión, y se cotejó aparte
 COTEJADAS = {
@@ -131,7 +132,7 @@ def diferencias(carpetas: set[str], ordenar: bool = False) -> list[str]:
                         avisos.append(f"{articulo}@{desde}: {estado} hasta {hasta}; en la fuente {e} hasta {h}")
                     if palabras != w:
                         avisos.append(f"{articulo}@{desde}: el texto no coincide con la fuente")
-    for archivo, pais in (("colombia", "co"), ("chile", "cl")):
+    for archivo, pais in ARCHIVOS.items():
         for nombre, cfg in cargar(RAIZ / "fuentes" / f"{archivo}.yaml").items():
             if not carpetas or nombre in carpetas:
                 difieren = diferencias_nucleo(nombre, cfg, copias_recientes(RAIZ / "corpus_full" / "_fuentes", pais), RAIZ / "vault")
@@ -146,6 +147,11 @@ if __name__ == "__main__":
     if not (RAIZ / "corpus_full").exists():
         raise SystemExit("Esta comprobación necesita las copias de las fuentes oficiales (corpus_full/), que no están en GitHub. "
                          "La corre quien mantiene el proyecto antes de publicar. Para tu aporte basta `iusgraph validate`.")
-    lista = diferencias(argumentos - {"--ordenar"}, "--ordenar" in argumentos)
+    pedidas, ordenar = argumentos - {"--ordenar"}, "--ordenar" in argumentos
+    # Una tarea por norma: son independientes entre sí
+    todas = pedidas or {d.name for d in (RAIZ / "vault" / "normas").iterdir() if (d / "norma.md").exists()}
+    with ProcessPoolExecutor(max_workers=8) as grupo:
+        tareas = [grupo.submit(diferencias, {c}, ordenar) for c in sorted(todas, key=lambda c: (c not in ("pe-ley-26702", "co-decreto-2555-2010", "pe-dl-295"), c))]
+        lista = sorted({x for t in tareas for x in t.result()})
     print("\n".join(lista) or "Las fichas del núcleo coinciden con la fuente.")
     raise SystemExit(1 if lista else 0)

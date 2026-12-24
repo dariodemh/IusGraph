@@ -1,6 +1,6 @@
-"""Reescribe las normas de Colombia y Chile a partir de copias guardadas de la fuente oficial, sin usar la red.
+"""Reescribe las normas de Colombia, Chile y España a partir de copias guardadas de la fuente oficial, sin usar la red.
 
-``fuentes/colombia.yaml`` y ``fuentes/chile.yaml`` dicen de dónde sale cada norma y desde cuándo rige, con la frase que lo prueba.
+``fuentes/<país>.yaml`` dice de dónde sale cada norma y, si la fuente no lo dice por sí sola, desde cuándo rige, con la frase que lo prueba.
 ``descargar`` guarda las páginas; ``regenerar`` las lee y escribe un archivo por artículo. Si la frase de vigencia
 ya no está en la fuente, la norma no se escribe: hay que volver a leerla.
 """
@@ -14,17 +14,22 @@ import unicodedata
 import time
 import urllib.error
 import urllib.request
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
 import yaml
 
 from .consolidacion import sin_cierre_suelto, slug_numero, tilde_ion
+from .conectores import boe
+from .conectores.base import iso, leer_xml, limpiar
 from .fuentes_externas import SENADO_BASE_URL, articulo_en, pestanas_senado_co, segmentar_senado_co
 
 _Dumper = getattr(yaml, "CSafeDumper", yaml.SafeDumper)  # el de C es unas diez veces más rápido
 _AGENTE = {"User-Agent": "Mozilla/5.0 (IusGraph; +https://github.com/dariodemh/IusGraph)"}
+
+
+ARCHIVOS = {"colombia": "co", "chile": "cl", "espana": "es"}  # fuentes/<archivo>.yaml → código del país
 
 
 def cargar(ruta: Path) -> dict[str, dict[str, Any]]:
@@ -34,15 +39,17 @@ def cargar(ruta: Path) -> dict[str, dict[str, Any]]:
 def direccion(cfg: dict[str, Any]) -> str:
     if "id_bcn" in cfg:
         return f"https://www.bcn.cl/leychile/navegar?idNorma={cfg['id_bcn']}"
+    if "id_boe" in cfg:
+        return f"https://www.boe.es/buscar/act.php?id={cfg['id_boe']}"
     p = cfg["paginas"]
     return p if p.startswith("http") else f"{SENADO_BASE_URL}{p}.html"
 
 
-def _bajar(url: str, destino: Path, pausa: float) -> bool:
+def _bajar(url: str, destino: Path, pausa: float, **cabeceras: str) -> bool:
     if destino.exists():
         return True
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=_AGENTE), timeout=60) as r:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=_AGENTE | cabeceras), timeout=60) as r:
             datos = r.read()
     except urllib.error.HTTPError as e:
         if e.code == 404:
@@ -69,6 +76,11 @@ def descargar(cfg: dict[str, Any], carpeta: Path, pausa: float = 1.0) -> list[Pa
             destino.unlink(missing_ok=True)
             raise ValueError(f"LeyChile no entregó la norma {cfg['id_bcn']}")
         return [destino]
+    if "id_boe" in cfg:
+        for parte in _PARTES_BOE:
+            if not _bajar(f"{boe.BASE}/id/{cfg['id_boe']}/{parte}", carpeta / f"{cfg['id_boe']}_{parte}.xml", pausa, Accept="application/xml"):
+                raise ValueError(f"el BOE no entregó {cfg['id_boe']}")
+        return [carpeta / f"{cfg['id_boe']}_{p}.xml" for p in _PARTES_BOE]
     url = direccion(cfg)
     base, ext = url.rsplit(".", 1)
     if not _bajar(url, carpeta / url.rsplit("/", 1)[1], pausa):
@@ -103,6 +115,8 @@ def leer(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
     """Artículos de la norma con la fecha desde la que rige cada uno y el motivo si quedó por cotejar."""
     if "id_bcn" in cfg:
         return leer_cl(cfg, carpeta)
+    if "id_boe" in cfg:
+        return leer_es(cfg, carpeta)
     paginas = copias(cfg, carpeta)
     if not paginas:
         raise ValueError(f"no hay copia guardada de {direccion(cfg)}")
@@ -157,6 +171,36 @@ def leer(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
         a["nota_vigencia"] = " ".join(dict.fromkeys(x for x in [duda, *notas] if x)) or None
     if propias:
         raise ValueError(f"no están los artículos con regla propia: {', '.join(propias)}")
+    return arts
+
+
+_PARTES_BOE = ("metadatos", "texto", "analisis")
+
+
+def metadatos_boe(cfg: dict[str, Any], carpeta: Path) -> dict[str, str | None]:
+    datos = leer_xml((carpeta / f"{cfg['id_boe']}_metadatos.xml").read_bytes()).find(".//metadatos")
+    if datos is None:
+        raise ValueError(f"la copia de {cfg['id_boe']} no trae sus datos")
+    return {x.tag: limpiar("".join(x.itertext())) or None for x in datos}
+
+
+def leer_es(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
+    """Todas las redacciones de cada artículo, con las fechas que anota el BOE."""
+    if not (carpeta / f"{cfg['id_boe']}_texto.xml").exists():
+        raise ValueError(f"no hay copia guardada de {cfg['id_boe']}")
+    m = metadatos_boe(cfg, carpeta)
+    texto, analisis = (leer_xml((carpeta / f"{cfg['id_boe']}_{p}.xml").read_bytes()) for p in ("texto", "analisis"))
+    if (cuerpo := texto.find(".//texto")) is None:
+        raise ValueError(f"la copia de {cfg['id_boe']} no trae el texto")
+    publicada, rige = iso(m.get("fecha_publicacion")), iso(m.get("fecha_vigencia"))
+    if not publicada or not rige:
+        raise ValueError(f"el BOE no dice desde cuándo rige {cfg['id_boe']}")
+    arts = boe.leer_consolidada(cuerpo, publicada, rige, analisis)
+    for a in arts:
+        a["desde"] = date.fromisoformat(a["desde"])
+        a["vigente_hasta"] = date.fromisoformat(a["vigente_hasta"]) if a["vigente_hasta"] else None
+        a["requiere_cotejo"] = bool(a["duda"])
+        a["nota_vigencia"] = " ".join(x for x in (a["duda"], a["nota"]) if x) or None
     return arts
 
 
@@ -291,6 +335,8 @@ def leer_cl(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
             if sufijo in bajo:
                 duda = motivo
         anotada = date.fromisoformat(fechas[i] if fechas else a["version_desde"]) if fechas or a["version_desde"] else cfg["publicada"]
+        if fechas and a["version_desde"] and date.fromisoformat(a["version_desde"]) <= cfg["publicada"] < anotada:
+            anotada = cfg["publicada"]  # la página cambia la fecha al agregar un artículo vecino; el XML dice que a este no lo tocó ninguna ley
         desde = base
         if anotada > cfg["publicada"] and "rige" not in regla:
             cambio = (cfg.get("reformas") or {}).get(anotada)
@@ -312,6 +358,8 @@ def leer_cl(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
         derogado = a["estado"] == "DEROGADO"
         if derogado:
             texto = texto or "Derogado."
+            if a.get("derogado_desde"):
+                desde, duda, notas = date.fromisoformat(a["derogado_desde"]), None, []
             notas.append(f"La fuente oficial muestra el artículo como derogado desde el {_dia(desde)}.")
         titulo, oficial = "", huella_texto(texto)
         if cfg.get("epigrafes") and not transitorio and not derogado:
@@ -360,12 +408,12 @@ def fichas(cfg: dict[str, Any], norma: dict[str, Any], arts: list[dict[str, Any]
             "jurisdiccion": norma["jurisdiccion"],
             "norma_id": norma["id"],
             "numero_articulo": a["numero"],
-            "titulo_articulo": a["titulo"] or f"Artículo {a['numero']}",
+            "titulo_articulo": a["titulo"] or (a["numero"] if re.match(r"Disposici|Anexo", a["numero"]) else f"Artículo {a['numero']}"),
             "vigente_desde": desde,
             "vigente_hasta": hasta.isoformat() if hasta else None,
             "estado": a["estado"],
             "materias": _materias(cfg, norma, a["numero"]),
-            "consolidacion": f"{'bcn' if 'id_bcn' in cfg else fuente}-automatica",
+            "consolidacion": f"{'bcn' if 'id_bcn' in cfg else 'boe' if 'id_boe' in cfg else fuente}-automatica",
         }
         for clave, valor in (
             ("ruta_estructural", a["ruta_estructural"]), ("orden_documento", a["orden_documento"]),
@@ -378,7 +426,7 @@ def fichas(cfg: dict[str, Any], norma: dict[str, Any], arts: list[dict[str, Any]
         unicos = [x for i, x in enumerate(parrafos) if not i or x != parrafos[i - 1] or len(x) < 40]
         if len(unicos) < len(parrafos):
             fm["notas_fuente"] = [*fm.get("notas_fuente", []), "La fuente repite un párrafo; aquí aparece una sola vez."]
-        rotulo = f"Artículo {a['numero']}.- {a['titulo']}".rstrip(" .-")
+        rotulo = f"{'' if re.match(r'Disposici|Anexo', a['numero']) else 'Artículo '}{a['numero']}.- {a['titulo']}".rstrip(" .-")
         out[f"full-art-{a['slug']}--{desde}.md"] = (fm, sin_cierre_suelto("\n\n".join([rotulo, *unicos]).rstrip()))
     return out
 
@@ -447,24 +495,45 @@ def _lecturas(fm: dict[str, Any], cuerpo: str) -> set[tuple[str, ...]]:
     return {todas, palabras(cuerpo.partition("\n")[2])} - {()}
 
 
+def _diferencias_aplazado(fm: dict[str, Any], cuerpo: str, leida: tuple[dict[str, Any], str] | None, aplazado: dict[str, Any], copia: Path) -> list[str]:
+    """Una reforma ya publicada que se aplica más tarde: la fuente solo muestra el texto nuevo y el de hoy está en otras copias oficiales."""
+    if str(fm["vigente_desde"]) == str(aplazado["desde"]):
+        return [] if leida and _lecturas(fm, cuerpo) & _lecturas(*leida) else [f"{fm['id']}: el texto no coincide con la fuente"]
+    if str(fm.get("vigente_hasta")) != str(date.fromisoformat(str(aplazado["desde"])) - timedelta(days=1)):
+        return [f"{fm['id']}: debe regir hasta el día anterior al {aplazado['desde']}"]
+
+    def junto(t: str) -> str:
+        return "".join(re.findall(r"\w+", html.unescape(t).lower()))
+
+    copias = [junto(re.sub(r"<[^>]+>", " ", c)) for c in ((copia / a).read_text(encoding="utf-8", errors="replace") for a in aplazado["copias"])]
+    return [f"{fm['id']}: no está en las copias guardadas: {p[:80]}" for p in re.split(r"\n\s*\n", cuerpo)[1:] if p.strip() and not any(junto(p) in c for c in copias)]
+
+
 def diferencias_nucleo(nombre: str, cfg: dict[str, Any], copia: Path, nucleo: Path) -> list[str]:
     """En qué difieren de la fuente las fichas del núcleo, que tienen preferencia sobre las generadas."""
     carpeta = nucleo / "normas" / nombre
     if not (carpeta / "norma.md").exists():
         return []
     norma, _ = _ficha(carpeta / "norma.md")
+    if "id_boe" in cfg:  # el BOE anota las fechas en los datos de la propia ley
+        m = metadatos_boe(cfg, copia)
+        cfg = {**cfg, "publicada": iso(m.get("fecha_publicacion")), "rige": iso(m.get("fecha_vigencia"))}
     avisos = [
-        f"{norma['id']}: {campo} {norma.get(campo)}; en fuentes/ {cfg[clave]}"
+        f"{norma['id']}: {campo} {norma.get(campo)}; en la fuente {cfg[clave]}"
         for campo, clave in (("fecha_publicacion", "publicada"), ("vigente_desde", "rige"))
         if str(norma.get(campo)) != str(cfg[clave])
     ]
     propios = [p for p in carpeta.glob("*.md") if p.name != "norma.md"]
     if not propios:
         return avisos
+    aplazado = cfg.get("aplazado") or {}
     leidas = {f[0]["id"].partition("@")[0]: f for f in fichas(cfg, norma, leer(cfg, copia)).values()}
     for p in propios:
         fm, cuerpo = _ficha(p)
         articulo, _, desde = str(fm["id"]).partition("@")
+        if str(fm["numero_articulo"]) in aplazado.get("articulos", []):
+            avisos += _diferencias_aplazado(fm, cuerpo, leidas.get(articulo), aplazado, copia)
+            continue
         if articulo not in leidas or fm.get("vigente_hasta") and fm["estado"] != leidas[articulo][0]["estado"]:
             continue  # versión anterior que la fuente ya no muestra
         g, texto = leidas[articulo]

@@ -25,7 +25,7 @@ from iusgraph.fuentes_externas import (  # noqa: E402
     segmentar_html_compilacion_co,
     segmentar_texto_plano,
 )
-from iusgraph.regenerar import cargar, copias_recientes, regenerar  # noqa: E402
+from iusgraph.regenerar import ARCHIVOS, cargar, copias_recientes, regenerar  # noqa: E402
 from iusgraph.models import normalizar_texto, separar_notas_editoriales  # noqa: E402
 from iusgraph.spij_ingest import ARTICULO_RE, slugify  # noqa: E402
 from iusgraph.validator import validate_vault  # noqa: E402
@@ -848,7 +848,7 @@ async def main() -> None:
         n = escribir_norma_externa(cfg)
         total_added += n
         print(f"  -> {n} artículos escritos.", flush=True)
-    for archivo, pais in (("colombia", "co"), ("chile", "cl")):
+    for archivo, pais in ARCHIVOS.items():
         for carpeta, cfg in cargar(ROOT / "fuentes" / f"{archivo}.yaml").items():
             r = regenerar(carpeta, cfg, copias_recientes(ROOT / "corpus_full" / "_fuentes", pais), CORPUS_DIR, ROOT / "vault")
             total_added += r["articulos"]

@@ -1,0 +1,39 @@
+# Preguntas reales con el artículo que las responde. Las usa scripts/medir_busqueda.py para saber si un cambio
+# mejora o empeora el buscador. Cada respuesta se comprobó leyendo el artículo.
+# Si una pregunta le salió mal a alguien, agrégala aquí con su respuesta correcta.
+- {pregunta: "art. 1996 del Código Civil peruano", espera: [pe/dl/295/art/1996]}
+- {pregunta: "Ley 19.496 artículo 16", espera: [cl/dfl/3-2021/art/16]}
+- {pregunta: "artículo 82 de la Ley de Títulos Valores del Perú", espera: [pe/ley/27287/art/82]}
+- {pregunta: "artículo IV de la LPAG", espera: [pe/ds/006-2026-jus/art/iv]}
+- {pregunta: "artículo 90 de la Ley 27444", espera: [pe/ley/27444/art/90]}
+- {pregunta: "artículo 1.1 del Código de Consumo", espera: [pe/ley/29571/art/1]}
+- {pregunta: "artículo 5.2.4.1.5 del Decreto 2555 de 2010", espera: [co/decreto/2555-2010/art/5-2-4-1-5]}
+- {pregunta: "artículo 183 de la Ley General de Sociedades", espera: [pe/ley/26887/art/183]}
+- {pregunta: "Primera Disposición Complementaria Final de la Ley 29985", espera: [pe/ley/29985/art/dcf-1]}
+- {pregunta: "artículo 24 del Código de Comercio de Colombia", espera: [co/decreto/410-1971/art/24]}
+- {pregunta: "¿cuándo prescribe un pagaré en Colombia?", espera: [co/decreto/410-1971/art/789]}
+- {pregunta: "¿qué es dinero electrónico?", espera: [pe/ley/29985/art/2]}
+- {pregunta: "derecho de retracto del consumidor en Chile", espera: [cl/dfl/3-2021/art/3-bis]}
+- {pregunta: "¿cuánto tiempo puede aparecer un dato negativo en las centrales de riesgo de Colombia?", espera: [co/ley/1266-2008/art/13]}
+- {pregunta: "¿pueden cobrarme comisión por pagar antes mi préstamo?", espera: [pe/ley/29571/art/86, pe/res-sbs/3274-2017/art/29]}
+- {pregunta: "responsabilidad de los administradores de una S.A.S. en Colombia", espera: [co/ley/1258-2008/art/27]}
+- {pregunta: "plazo para el recurso de reposición contra un acto administrativo en Colombia", espera: [co/ley/1437-2011/art/76]}
+- {pregunta: "¿en cuánto tiempo prescribe una deuda en Perú?", espera: [pe/dl/295/art/2001]}
+- {pregunta: "¿puedo donar todos mis bienes?", espera: [pe/dl/295/art/1629]}
+- {pregunta: "¿qué debe contener un pagaré?", espera: [pe/ley/27287/art/158]}
+- {pregunta: "secreto bancario", espera: [pe/ley/26702/art/140]}
+- {pregunta: "requisitos de validez del acto jurídico", espera: [pe/dl/295/art/140]}
+- {pregunta: "cláusulas abusivas en contratos de consumo", espera: [pe/ley/29571/art/49, pe/ley/29571/art/50]}
+- {pregunta: "cláusulas abusivas en Chile", espera: [cl/dfl/3-2021/art/16]}
+- {pregunta: "¿qué signos no se pueden registrar como marca?", espera: [can/decision/486/art/135, can/decision/486/art/136]}
+- {pregunta: "causales de nulidad del acto administrativo", espera: [pe/ds/006-2026-jus/art/10]}
+- {pregunta: "plazo para apelar una resolución administrativa en Perú", espera: [pe/ds/006-2026-jus/art/207]}
+- {pregunta: "consentimiento para tratar datos personales", espera: [pe/ley/29733/art/5, pe/ley/29733/art/13]}
+- {pregunta: "¿cuándo debe un banco avisar que cambia las comisiones?", espera: [pe/ley/28587/art/5]}
+- {pregunta: "actos de competencia desleal por confusión", espera: [pe/dl/1044/art/9]}
+- {pregunta: "obligación de tener libro de reclamaciones", espera: [pe/ley/29571/art/150]}
+- {pregunta: "factura con mérito ejecutivo en Chile", espera: [cl/ley/19983/art/5]}
+- {pregunta: "liquidación voluntaria de una empresa deudora en Chile", espera: [cl/ley/20720/art/115]}
+- {pregunta: "derecho de petición plazo para responder en Colombia", espera: [co/ley/1437-2011/art/14]}
+- {pregunta: "derecho de retracto en Colombia", espera: [co/ley/1480-2011/art/47]}
+- {pregunta: "garantía mobiliaria sobre bienes futuros en Colombia", espera: [co/ley/1676-2013/art/6]}

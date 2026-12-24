@@ -24,7 +24,7 @@ CODIGO_RE = re.compile(r"^[a-z]{2,8}(?:-[a-z0-9]{1,8})?$")
 PREFIJOS_RESERVADOS = {"materia", "wiki", "antinomia", "arista", "obs", "ref", "def"}
 FRANJAS = ("SUPRANACIONAL", "CONSTITUCIONAL", "LEGAL", "REGLAMENTARIO", "ADMINISTRATIVO", "INTEGRACION")
 _CAMPOS = {"codigo", "nombre", "gentilicio", "idioma", "orden", "color", "constitucion", "franja", "tipos_dispositivo",
-           "gramatica", "citas", "alias", "tuo_y_reglamentos", "fuentes", "notas", "jurisprudencia"}
+           "gramatica", "citas", "alias", "siglas", "miembros", "tuo_y_reglamentos", "fuentes", "notas", "jurisprudencia"}
 _COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
 
@@ -73,6 +73,7 @@ class Jurisdiccion:
     gramatica: dict[str, Any] = field(default_factory=dict)
     citas: tuple[ReglaCita, ...] = ()
     alias: dict[str, str] = field(default_factory=dict)
+    siglas: dict[str, str] = field(default_factory=dict)  # cómo la llama la gente («lpag»); solo sirve para buscar, no para leer citas
     tuo_y_reglamentos: bool = False
     fuentes: tuple[dict[str, Any], ...] = ()
     ficha: dict[str, Any] = field(default_factory=dict)
@@ -179,14 +180,15 @@ def desde_ficha(ficha: dict[str, Any], origen: str = "ficha") -> Jurisdiccion:
         if gram.get(k):
             _patron(str(gram[k]), f"{origen}: gramatica.{k}")
     alias = {re.sub(r"\s+", " ", sin_tildes(str(k)).lower()).strip(): str(v) for k, v in (ficha.get("alias") or {}).items()}
-    for a, nid in alias.items():
+    siglas = {re.sub(r"\s+", " ", sin_tildes(str(k)).lower()).strip(): str(v) for k, v in (ficha.get("siglas") or {}).items()}
+    for a, nid in {**alias, **siglas}.items():
         if not nid.startswith(f"{codigo}/"):
             raise PaisInvalido(f"{origen}: alias {a!r} debe apuntar a una norma de '{codigo}/…', no a {nid!r}.")
     return Jurisdiccion(
         codigo=codigo, nombre=nombre, gentilicio=str(ficha.get("gentilicio") or ""), idioma=str(ficha.get("idioma") or "es"),
         orden=int(ficha.get("orden") or 100), color=claro, color_oscuro=oscuro, constitucion=ficha.get("constitucion"),
         franja=franja, piramide=piramide, nombres_tipo=nombres, segmentos=segmentos, sinonimos=sinonimos, franjas_tipo=franjas,
-        gramatica=dict(gram), citas=tuple(reglas), alias=alias, tuo_y_reglamentos=bool(ficha.get("tuo_y_reglamentos")),
+        gramatica=dict(gram), citas=tuple(reglas), alias=alias, siglas=siglas, tuo_y_reglamentos=bool(ficha.get("tuo_y_reglamentos")),
         fuentes=tuple(dict(f) for f in ficha.get("fuentes") or []), ficha=dict(ficha),
     )
 

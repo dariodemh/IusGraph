@@ -274,7 +274,7 @@ def test_tareas_para_agente_incluye_auditoria_con_spij(entorno):
     t = consultas.tareas_para_agente(entorno["db"], tipos=["auditar_vigencia"], limite=50)
     assert t["total"] >= 1
     paso = t["tareas"][0]["pasos"][0]
-    assert paso["servidor"] in {"SPIJ MCP", "SUIN-Juriscol", "BCN LeyChile", "fuente oficial"}
+    assert paso["servidor"] in {"SPIJ MCP", "IusGraph MCP", "fuente oficial"}
 
 
 def test_servidor_mcp_expone_contrato_v03(entorno):

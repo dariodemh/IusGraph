@@ -53,5 +53,14 @@ alias:
   ley sobre sociedades anonimas: cl/ley/18046
   ley fintec: cl/ley/21521
 
+siglas:
+  lgb: cl/dfl/3-1997
+  ley del consumidor: cl/dfl/3-2021
+  ley de proteccion al consumidor: cl/dfl/3-2021
+  ley de proteccion de los derechos de los consumidores: cl/dfl/3-2021
+  ley 19496: cl/dfl/3-2021
+  ley de datos personales: cl/ley/21719
+  ley concursal: cl/ley/20720
+
 fuentes:
   - {conector: bcn_cl, nombre: BCN LeyChile, url: "https://www.bcn.cl/leychile"}

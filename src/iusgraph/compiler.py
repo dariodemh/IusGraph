@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from . import jurisdicciones, proyecto
+from .busqueda import epigrafe
 from .intra import PARSER_VERSION, extraer_relaciones
 from .models import (
     enlace_oficial,
@@ -152,7 +153,7 @@ CREATE INDEX idx_wikienlaces_origen ON wiki_enlaces(origen_wiki_id);
 CREATE INDEX idx_wikienlaces_destino ON wiki_enlaces(destino_wiki_id);
 
 CREATE VIRTUAL TABLE normas_fts USING fts5(id UNINDEXED, titulo, tipo_dispositivo, sector, contenido_md, tokenize = 'unicode61 remove_diacritics 2');
-CREATE VIRTUAL TABLE articulos_fts USING fts5(id UNINDEXED, norma_id UNINDEXED, numero_articulo, titulo_articulo, contenido_md, tokenize = 'unicode61 remove_diacritics 2');
+CREATE VIRTUAL TABLE articulos_fts USING fts5(id UNINDEXED, norma_id UNINDEXED, numero_articulo, titulo_articulo, contenido_md, rotulos, tokenize = 'unicode61 remove_diacritics 2');
 CREATE VIRTUAL TABLE jurisprudencia_fts USING fts5(id UNINDEXED, organo, expediente, ratio_decidendi, contenido_md, tokenize = 'unicode61 remove_diacritics 2');
 CREATE VIRTUAL TABLE wiki_fts USING fts5(id UNINDEXED, titulo, alias, contenido_md, tokenize = 'unicode61 remove_diacritics 2');
 """
@@ -456,7 +457,8 @@ def poblar_db(db_path: Path, tablas: dict[str, list[dict[str, Any]]], temas: lis
             a["id"], a.get("jurisdiccion") or infer_jurisdiccion(a["id"]), a.get("norma_id"), str(a.get("numero_articulo", "")), a.get("titulo_articulo"),
             a.get("vigente_desde"), a.get("vigente_hasta"), a.get("estado"), _j(_as_list(a.get("materias"))), a.get("contenido_md", ""), _payload(a),
             a.get("linaje_id") or linaje_de(a), a.get("hash_contenido") or hash_contenido(a.get("contenido_md") or "")))
-        cur.execute("INSERT INTO articulos_fts VALUES (?,?,?,?,?)", (a["id"], a.get("norma_id") or "", str(a.get("numero_articulo", "")), a.get("titulo_articulo") or "", a.get("contenido_md") or ""))
+        cur.execute("INSERT INTO articulos_fts VALUES (?,?,?,?,?,?)", (a["id"], a.get("norma_id") or "", str(a.get("numero_articulo", "")), epigrafe(a.get("titulo_articulo"), a.get("contenido_md")), a.get("contenido_md") or "",
+                                                                         " . ".join(str(n.get("rotulo") or "") for n in a.get("ruta_estructural") or [])))
     for ar in T["aristas"]:
         cur.execute("INSERT OR REPLACE INTO aristas VALUES (" + ",".join("?" * 19) + ")", (
             ar["id"], ar.get("origen_id"), ar.get("destino_id"), ar.get("tipo"), ar.get("nivel_confianza"), ar.get("justificacion"), _payload(ar),

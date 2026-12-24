@@ -1596,7 +1596,7 @@ def create_mcp_server(
         ) -> str:
             """Lee IusGraph (solo lectura). Para cualquier duda jurídica basta `pregunta` (lo que dijo el usuario más los términos legales que correspondan). Respuestas breves por defecto; `offset` para la página siguiente, `detalle='completo'` para todo.
             `accion`:
-            - `concepto` (`pregunta`, `jurisdicciones`, `fecha`): punto de partida y acción por defecto.
+            - `concepto` (`pregunta`, `jurisdicciones`, `fecha`): punto de partida y acción por defecto. Entiende citas: «art. 1996 del Código Civil», «Ley 19.496 artículo 16».
             - `articulo` (`articulo_id` sin @fecha, `articulos_ids` hasta 15, o `norma_id`+`numero_articulo`; `fecha`).
             - `norma` (`norma_id` ej. '115-2025-pcm'; `articulos=['31','dcf-1']`, `incluir_texto=True`; `params.incluir_historicas`).
             - `buscar` (`consulta`, `jurisdiccion`, `fecha`, `limite`) · `normas` (inventario; `jurisdiccion`) · `materia` (`materia_id`).

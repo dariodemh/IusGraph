@@ -30,6 +30,8 @@ Con eso, el Decreto Supremo 4000 de 2019 se identifica como `bo/ds/4000-2019`.
 | `tipos_dispositivo` | Qué normas existen y su rango. Obligatorio |
 | `citas` | Cómo se citan las normas en los textos |
 | `alias` | Nombres propios: `codigo civil: bo/dl/12760` |
+| `siglas` | Cómo la llama la gente: `lpag: pe/ley/27444`. Solo sirve para buscar |
+| `miembros` | En un sistema supranacional, los países donde sus normas también rigen: `[bo, co, ec, pe]` |
 | `gramatica` | Cómo se numeran los artículos, si difiere de lo habitual |
 | `fuentes` | De dónde salen los textos |
 | `franja` | Solo para sistemas supranacionales |

@@ -2,7 +2,7 @@
 
 [Español](README.md) | **English**
 
-**What does the law say?** IusGraph gathers statutes from Peru, Colombia, Chile, the Andean Community and MILA, explains them and connects them: what each article says today, what it said before, where it comes from and which other rule it clashes with. Always with the literal text and its source. The content is in Spanish.
+**What does the law say?** IusGraph gathers statutes from Peru, Colombia, Chile, Spain, the Andean Community and MILA, explains them and connects them: what each article says today, what it said before, where it comes from and which other rule it clashes with. Always with the literal text and its source. The content is in Spanish.
 
 | I want to… | Use |
 |---|---|
@@ -20,7 +20,7 @@ IusGraph helps you find your way to the official source; it does not replace a l
 
 ### How it is built
 
-A single source of truth, the human-auditable **Markdown vault (`vault/`)**, compiles to Parquet and SQLite FTS5 (`iusgraph.db`: **135 statutes**, **20,516 article versions**, **12,086 edges** and **35 legal domains**). The web viewer, the desktop app (Tauri v2) and the MCP server all come from it.
+A single source of truth, the human-auditable **Markdown vault (`vault/`)**, compiles to Parquet and SQLite FTS5 (`iusgraph.db`: **135 statutes**, **20,516 article versions**, **12,094 edges** and **35 legal domains**). The web viewer, the desktop app (Tauri v2) and the MCP server all come from it.
 
 ## Licenses
 
@@ -57,13 +57,14 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 
 ## Included Corpus
 
-**135 statutes**, **20,516 article versions** (with complementary provisions segmented), **12,086 traceable edges**, **35 legal domains**, **18 rulings**, **5 antinomies** and **6 wiki pages**.
+**135 statutes**, **20,516 article versions** (with complementary provisions segmented), **12,094 traceable edges**, **35 legal domains**, **18 rulings**, **5 antinomies** and **6 wiki pages**.
 
 | Jurisdiction | Statutes | Source |
 |---|---:|---|
 | Peru | 87 | SPIJ |
 | Colombia | 27 | SUIN-Juriscol / Secretaría del Senado |
 | Chile | 17 | BCN LeyChile / CMF |
+| Spain | 14 | [Agencia Estatal Boletín Oficial del Estado](https://www.boe.es) |
 | Andean Community | 2 | Official Gazette |
 | MILA | 2 | Supervisors' and exchanges' agreements |
 

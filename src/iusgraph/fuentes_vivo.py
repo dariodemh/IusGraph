@@ -691,6 +691,7 @@ def leer_xml_cl(raw: bytes) -> dict[str, Any]:
             "numero": numero_art,
             "estado": "DEROGADO" if derogado else "VIGENTE",
             "version_desde": e.get("fechaVersion"),
+            "derogado_desde": fecha if derogado and re.match(r"(?:19|20)\d\d-", fecha := (e.findtext(f"{ns}Metadatos/{ns}FechaDerogacion") or "").strip()) else None,
             "id_parte_bcn": e.get("idParte"),
             "articulo_id_sugerido": f"{norma_id}/art/{slug}",
             "ruta_estructural": ruta(e),

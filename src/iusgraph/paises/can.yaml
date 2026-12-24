@@ -2,6 +2,7 @@
 codigo: can
 nombre: Comunidad Andina
 orden: 21
+miembros: [bo, co, ec, pe]   # países donde sus normas también rigen
 color: {claro: "#1F7A45", oscuro: "#4FB879"}
 franja: SUPRANACIONAL
 
