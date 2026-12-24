@@ -158,6 +158,7 @@ FULL_PE_NORMS: list[dict] = [
              **{f"dcf-{n}": ("2020-04-22", "Primera DCF: rige con el Título IV (financiamiento participativo), del que depende.") for n in range(10, 16)},
              **{n: ("2020-04-22", "Primera DCF: rige con el Título IV (financiamiento participativo), del que depende.") for n in ("dct-1", "dcm-2", "dcm-3", "dcm-4")},
              "dcm-1": ("2020-11-23", "Primera DCF: rige con el Título I (factura y recibo por honorarios), del que depende."),
+             **{n: ("2020-11-23", "Primera DCF: entra en vigencia «condicionada a la vigencia de las disposiciones contenidas en los Títulos I y IV». Rige desde el 22-04-2020 si depende del Título IV, o desde el 23-11-2020 si depende del Título I.", None, True) for n in ("dcm-5", "dcm-6")},
          }),
     dict(folder="pe-res-smv-045-2021-smv-02", norma_id="pe/res-smv/045-2021-smv-02", spij="H1282605", vig="2021-05-21", materias=["materia/fintech", "materia/fintech/crowdfunding", "materia/mercado-valores"], marcador_cuerpo=r"^TITULO I\s*$"),
     dict(folder="pe-res-sbs-2429-2021", norma_id="pe/res-sbs/2429-2021", spij="H1290117", vig="2022-02-01", materias=["materia/fintech", "materia/financiero/sistema-financiero"]),
@@ -519,6 +520,7 @@ def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[
             vs_in[0].desde = vig_art
             vs_in[0].nota_vigencia = override[1]
             vs_in[0].origen = vs_in[0].origen or (override[2] if len(override) > 2 else None)
+            vs_in[0].requiere_cotejo = vs_in[0].requiere_cotejo or (len(override) > 3 and override[3])
         for v in vs_in:  # la misma resolución reforma unos artículos en una fecha y otros en otra
             for (slug, norma), (desde, nota, cotejo) in (cfg.get("vigencia_por_version") or {}).items():
                 if slug == art.slug and norma in (v.origen or ""):

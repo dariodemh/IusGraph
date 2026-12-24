@@ -107,7 +107,8 @@ def leer(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
     if not paginas:
         raise ValueError(f"no hay copia guardada de {direccion(cfg)}")
     texto = _texto(paginas)
-    reglas = [cfg, *(cfg.get("articulos") or {}).values()]
+    propias = {slug_numero(n.strip()): r for lista, r in (cfg.get("por_numero") or {}).items() for n in str(lista).split(",")}
+    reglas = [cfg, *(cfg.get("articulos") or {}).values(), *propias.values()]
     for r in reglas:
         if _solo_letras(r["cita"]) not in texto:
             raise ValueError(f"la frase de vigencia ya no está en la fuente: «{r['cita']}»")
@@ -149,8 +150,13 @@ def leer(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
         if a["reforma_futura"]:
             f = a["reforma_futura"]
             duda = f"La fuente ya muestra el texto de {f['origen']}, que rige desde el {f['fecha'].isoformat()}."
+        if regla := propias.pop(slug_numero(a["numero"]), None):
+            a["desde"], duda = regla.get("rige") or a["desde"], regla.get("duda") or duda
+            notas = [f"«{regla['cita']}»."] if regla.get("rige") else notas
         a["requiere_cotejo"] = bool(duda)
         a["nota_vigencia"] = " ".join(dict.fromkeys(x for x in [duda, *notas] if x)) or None
+    if propias:
+        raise ValueError(f"no están los artículos con regla propia: {', '.join(propias)}")
     return arts
 
 
@@ -297,7 +303,9 @@ def leer_cl(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
             else:
                 desde = max(anotada, base)
                 duda = duda or (cfg.get("dudas") or {}).get(anotada) or f"LeyChile anota una reforma publicada el {_dia(anotada)}; falta comprobar desde qué día rige."
-        propia = regla if regla.get("cita") else cfg if desde == cfg["rige"] and not transitorio else {}
+        if regla.get("nota") and desde == base:
+            notas.append(regla["nota"])
+        propia = regla if regla.get("cita") else cfg if desde == cfg["rige"] and not regla.get("nota") and (not transitorio or cfg.get("transitorios")) else {}
         if desde == base and propia.get("cita"):
             notas.append(f"«{propia['cita']}»." + (f" Fecha calculada: {propia['computo']}." if propia.get("computo") else ""))
         derogado = a["estado"] == "DEROGADO"

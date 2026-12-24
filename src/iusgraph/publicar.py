@@ -82,6 +82,19 @@ def sincronizar_nucleo(nucleo: Path, completo: Path, *, aplicar: bool = True) ->
     return res
 
 
+def linajes_de(origen: object) -> set[str]:
+    """Identificadores estables (`pe/ley/1/prov/5`) de un `articulos.parquet` local o abierto en Hugging Face."""
+    import pyarrow.parquet as pq
+
+    return {x for x in pq.read_table(origen, columns=["linaje_id"]).column(0).to_pylist() if x}
+
+
+def linajes_perdidos(local: set[str], publicado: set[str], retirados: set[str]) -> list[str]:
+    """Artículos publicados que ya no estarían con ese nombre. Un artículo que cambia de identificador rompe los enlaces
+    y las citas de los demás, y las cuentas no lo notan: sale uno y entra otro. Cada uno debe retirarse por su nombre."""
+    return sorted(publicado - local - retirados)
+
+
 def contar_filas(dataset: Path) -> dict[str, int]:
     import pyarrow.parquet as pq
 

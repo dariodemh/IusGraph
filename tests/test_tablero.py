@@ -334,6 +334,16 @@ def test_lo_nocturno_se_vuelve_pieza_y_se_retira_al_decidirse(tmp_path):
     assert t.leer()["libres"] == 0
 
 
+def test_un_aviso_del_sitio_se_vuelve_pieza(tmp_path):
+    t = Tablero(tmp_path / "t.db")
+    pr = {"html_url": "https://github.com/o/r/pull/9", "title": "Aviso: Ley 1, artículo 5"}
+    assert t.sumar_avisos([pr]) == 1 and t.sumar_avisos([pr]) == 0
+    t.sumar_nocturnos([])
+    assert t.leer()["libres"] == 1
+    t.sumar_avisos([])
+    assert t.leer()["libres"] == 0
+
+
 def test_un_texto_corto_no_se_informa_como_ausente(tmp_path):
     t = tablero.Tablero(tmp_path / "t.db")
     c = t.hacer("entrar", {"nombre": "quipu", "modelo": "Opus 5.6"})["credencial"]

@@ -13,6 +13,7 @@ import time
 import urllib.request
 from pathlib import Path
 
+from iusgraph.avisos import registrar_ruta
 from iusgraph.mcp_server import create_mcp_server
 from iusgraph.tablero import Tablero, registrar_rutas
 
@@ -151,6 +152,36 @@ def _registrar_buzon(server) -> None:
         return JSONResponse(res)
 
 
+# ---------------------------------------------------------------- avisos desde el sitio (POST /avisos)
+_LIMITE_AVISOS = int(os.environ.get("IUSGRAPH_AVISOS_LIMITE_HORA", "30"))
+_LIMITE_AVISOS_DIA = int(os.environ.get("IUSGRAPH_AVISOS_LIMITE_DIA", "200"))
+_avisos: dict[str, list[float]] = {}
+_avisos_enviados: list[float] = []
+
+
+def _permitido_aviso(ip: str) -> bool:
+    ahora = time.time()
+    if len(_avisos) > 5000:
+        _avisos.clear()
+    recientes = [t for t in _avisos.get(ip, []) if ahora - t < 3600]
+    _avisos[ip] = recientes if len(recientes) >= _LIMITE_AVISOS else recientes + [ahora]
+    return len(recientes) < _LIMITE_AVISOS
+
+
+def _enviar_aviso(archivos, titulo, cuerpo):
+    """Un tope diario entre todos: si alguien inunda el formulario, el repositorio no se llena de pull requests."""
+    from iusgraph.buzon import REPO_POR_DEFECTO, EnvioFallido, crear_pull_request
+
+    ahora = time.time()
+    _avisos_enviados[:] = [t for t in _avisos_enviados if ahora - t < 86400]
+    token = os.environ.get("IUSGRAPH_GITHUB_TOKEN", "").strip()
+    if not token or len(_avisos_enviados) >= _LIMITE_AVISOS_DIA:
+        raise EnvioFallido("El buzón no está disponible ahora.")
+    res = crear_pull_request(archivos, titulo, cuerpo, token=token, repo=os.environ.get("IUSGRAPH_GITHUB_REPO", "").strip() or REPO_POR_DEFECTO)
+    _avisos_enviados.append(ahora)
+    return res
+
+
 # ---------------------------------------------------------------- URL personal (POST /clave-personal)
 URL_PUBLICA = os.environ.get("IUSGRAPH_URL_PUBLICA", "https://mcp.iusgraph.dariomorales.com").rstrip("/")
 _registros: dict[str, list[float]] = {}
@@ -209,6 +240,7 @@ def sincronizar_tablero(tablero) -> int:
     tablero.anotar_aportes(aceptados, buzon=repo.split("/")[0])  # type: ignore[arg-type]
     abiertos = _gh(token, "GET", f"/repos/{repo}/pulls?state=open&per_page=100")
     tablero.sumar_nocturnos([p for p in abiertos if str(p["head"]["ref"]).startswith("nocturno/") and (p["head"].get("repo") or {}).get("full_name") == repo])  # type: ignore[index]
+    tablero.sumar_avisos([p for p in abiertos if str(p["head"]["ref"]).startswith("propuesta/") and str(p.get("title") or "").startswith("Aviso:") and (p["head"].get("repo") or {}).get("full_name") == repo])  # type: ignore[index]
     return tablero.sincronizar(lambda n: _gh(token, "GET", f"/repos/{repo}/pulls/{n}"), repo)
 
 
@@ -264,6 +296,7 @@ def main() -> None:
     if TABLERO_SECONDS > 0:
         threading.Thread(target=_tablero_loop, args=(tablero,), daemon=True).start()
     _registrar_buzon(server)
+    registrar_ruta(server, DB_PATH, _enviar_aviso, _permitido_aviso)
     _registrar_claves(server)
     _registrar_refresh(server)
     print(f"[iusgraph-mcp] Sirviendo Streamable HTTP público en http://{HOST}:{PORT}/mcp", file=sys.stderr, flush=True)

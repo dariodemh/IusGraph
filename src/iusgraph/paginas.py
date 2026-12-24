@@ -183,8 +183,9 @@ def _pasos(*pasos: str) -> str:
 def _participa(sitio: Proyecto, codigos: set[str], cuentas: dict[str, int]) -> str:
     n = e(sitio.nombre)
     caminos = [
-        _abre("[[Avisar de un error||Report a mistake]]", "[[Cinco minutos y una IA conectada||Five minutes and a connected AI]]",
-              "<p>[[Si ves un artículo desactualizado, una cita equivocada o un enlace que lleva a otro lado, díselo a tu IA. Ella compara, prepara la corrección y la envía.||If you see an outdated article, a wrong quote or a link that goes elsewhere, tell your AI. It compares, prepares the fix and sends it.]]</p>"
+        _abre("[[Avisar de un error||Report a mistake]]", "[[Tres minutos. Sin cuenta ni IA||Three minutes. No account, no AI]]",
+              "<p>[[Abre el artículo en el mapa y pulsa «Corregir este artículo», debajo del texto. Copia ahí la frase de la fuente oficial. Se compara al momento y te dice si falta algo.||Open the article on the map and press “Correct this article”, below the text. Copy the sentence from the official source there. It is compared at once and you are told if anything is missing.]]</p>"
+              + "<p>[[Si usas una IA conectada, también puedes pedírselo:||If you use a connected AI, you can also ask it:]]</p>"
               + _orden(1, f"[[Compara el artículo 158 de la Ley de Títulos Valores en {n} con el SPIJ. Si algo no coincide, propón la corrección.||Compare article 158 of the Peruvian Securities Act in {n} with SPIJ. If anything differs, propose the fix.]]")),
         _abre("[[Traer una ley que falta||Bring in a missing law]]", "[[Saber su número y su país||Its number and its country]]",
               "<p>[[Tu IA la busca en la fuente oficial y la propone completa. No tienes que copiar artículos.||Your AI finds it at the official source and proposes it in full. You do not have to copy articles.]]</p>"

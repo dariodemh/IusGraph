@@ -666,6 +666,13 @@ def leer_xml_cl(raw: bytes) -> dict[str, Any]:
                 out.insert(0, {"nivel": nivel, "id": slug_numero(m.group(2)), "rotulo": rotulo[:160] or f"{m.group(1).capitalize()} {m.group(2)}"})
         return out
 
+    def en_transitorias(e: Any) -> bool:
+        """LeyChile a veces marca «no transitorio» lo que ella misma agrupa bajo «Disposiciones transitorias» (Ley 21.521)."""
+        while (e := padre.get(e)) is not None:
+            if e.tag == f"{ns}EstructuraFuncional" and re.match(r"(?i)\W*(?:disposiciones|art[íi]culos)\s+transitori[oa]s", (e.findtext(f"{ns}Texto") or "").strip()):
+                return True
+        return False
+
     salida = []
     for e in root.iter(f"{ns}EstructuraFuncional"):
         if not es_art(e) or any(es_art(d) for d in e.iter(f"{ns}EstructuraFuncional") if d is not e):
@@ -676,7 +683,7 @@ def leer_xml_cl(raw: bytes) -> dict[str, Any]:
         numero_art = (e.findtext(f"{ns}Metadatos/{ns}NombreParte") or "").strip() or (m.group(1) if m else "")
         numero_art = re.sub(r"[°º]", "", numero_art).strip()
         texto = quitar_encabezado_repetido(texto, numero_art)
-        if e.get("transitorio") == "transitorio" and "transit" not in numero_art.lower():
+        if (e.get("transitorio") == "transitorio" or en_transitorias(e)) and "transit" not in numero_art.lower():
             numero_art = f"{numero_art} transitorio"
         slug = slug_numero(numero_art)
         derogado = e.get("derogado") == "derogado" or es_texto_derogado(texto)

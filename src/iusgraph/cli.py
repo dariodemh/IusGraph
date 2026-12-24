@@ -97,6 +97,8 @@ def _publicar_hf(args: argparse.Namespace) -> int:
            "--include-db", "--include-web", "--include-vault", str(args.full)]
     if args.permitir_reduccion:
         cmd.append("--permitir-reduccion")
+    if args.retirar:
+        cmd += ["--retirar", *args.retirar]
     rc = subprocess.call(cmd)
     if rc == 0:
         from .proposals import limpiar_propuestas_cerradas
@@ -293,6 +295,7 @@ def main(argv: list[str] | None = None) -> int:
     p_pub.add_argument("--dist", type=Path, default=Path("dist_full"))
     p_pub.add_argument("--dry-run", action="store_true", help="Solo muestra qué sincronizaría y compila; no sube")
     p_pub.add_argument("--permitir-reduccion", action="store_true")
+    p_pub.add_argument("--retirar", nargs="*", default=[], metavar="LINAJE", help="artículos que dejan de existir con ese identificador")
     p_pub.add_argument("--no-sync-local-db", dest="sync_local_db", action="store_false", help="No copia dist_full/iusgraph.db hacia dist/iusgraph.db")
     p_pub.add_argument("--refresh-url", default=None, help="URL del servidor MCP público para refrescar al instante tras publicar (por defecto, el de iusgraph.yaml; vacío para desactivar)")
 

@@ -451,6 +451,8 @@ def _procesar_articulo_co(
             notas.append(nota)
             posiciones.append((nota, len(re.sub(r"\W", "", antes))))
 
+    # «Nota Aclaratoria / Artículo corregido según Aclaración de la Secretaría General de la Asamblea Nacional Constituyente…»
+    bruto = re.sub(r"(?m)^[^\S\n]*Nota Aclaratoria[^\S\n]*(?:\n[^\S\n]*|\n.*(?:Asamblea Nacional Constituyente|Gaceta (?:Constitucional )?No\.).*)*$", "", bruto)
     # el punto o los dos puntos que quedan sueltos al quitar la nota que abría la línea
     texto = re.sub(r"(?m)^(?:[^\S\n]*" + _NOTA_CO.pattern + r")+[^\S\n]*[.:](?!\.)", "", bruto)
     for _ in range(3):

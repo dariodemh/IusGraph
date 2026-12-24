@@ -34,6 +34,10 @@ def main() -> None:
         action="store_true",
         help="Sube aunque el dataset local tenga menos artículos, normas o aristas que el publicado (p. ej. una depuración deliberada).",
     )
+    parser.add_argument(
+        "--retirar", nargs="*", default=[], metavar="LINAJE",
+        help="Artículos que dejan de existir con ese identificador (p. ej. pe/ley/1/prov/5), después de comprobar por qué.",
+    )
     args = parser.parse_args()
 
     if not args.dist_dir.exists() or not any(args.dist_dir.glob("*.parquet")):
@@ -45,7 +49,7 @@ def main() -> None:
 
     from huggingface_hub import HfApi
 
-    from iusgraph.publicar import comparar_conteos, contar_filas, contar_filas_hf
+    from iusgraph.publicar import comparar_conteos, contar_filas, contar_filas_hf, linajes_de, linajes_perdidos
 
     perdidas = comparar_conteos(contar_filas(args.dist_dir), contar_filas_hf(args.repo_id))
     if perdidas and not args.permitir_reduccion:
@@ -53,6 +57,20 @@ def main() -> None:
             "[ERROR] El dataset local es más chico que el publicado; no se sube nada:\n  - " + "\n  - ".join(perdidas)
             + "\n¿Compilaste el núcleo (vault/) en vez del corpus completo? Usa `iusgraph publish-hf`."
             "\nSi la reducción es deliberada, repite con --permitir-reduccion.",
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
+
+    from huggingface_hub import HfFileSystem
+
+    ruta, hf, publicados = f"datasets/{args.repo_id}/data/articulos.parquet", HfFileSystem(), set()
+    if hf.exists(ruta):  # la primera vez no hay nada publicado
+        with hf.open(ruta, "rb") as f:
+            publicados = linajes_de(f)
+    if fuera := linajes_perdidos(linajes_de(args.dist_dir / "articulos.parquet"), publicados, set(args.retirar)):
+        print(
+            f"[ERROR] {len(fuera)} artículos publicados ya no están con su identificador; no se sube nada:\n  - " + "\n  - ".join(fuera[:40])
+            + "\nSi cambiaron de nombre por error, corrige el lector. Si de verdad se retiran, repite con --retirar y sus identificadores.",
             file=sys.stderr,
         )
         raise SystemExit(1)

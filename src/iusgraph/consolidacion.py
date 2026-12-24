@@ -731,6 +731,15 @@ def _limpiar(lineas: list[str]) -> str:
     if out:  # «…del mercado de valores.” Capítulo II»
         out[-1] = re.sub(r"(?<=[.”\"»])\s*(?:Cap[íi]tulo|T[íi]tulo|Secci[óo]n|Subcap[íi]tulo)\s+[IVXLC]+$", "", out[-1])
         out[-1] = _quitar_cierre_suelto(out[-1])
+    # «Del procedimiento trilateral… / (Denominación modificada por el artículo 3 del…)»: el título de lo que sigue y su nota
+    while out and out[-1] == "":
+        out.pop()
+    if len(out) > 3 and re.fullmatch(r"\((?:Denominaci[óo]n|T[íi]tulo|Cap[íi]tulo|Subcap[íi]tulo|Secci[óo]n)\s+(?:modificad|incorporad|agregad|sustituid|según)[^\n]*\)\.?", out[-1], re.IGNORECASE):
+        out.pop()
+        while out and out[-1] == "":
+            out.pop()
+        if out and not re.search(r"[.;:)\]”\"]$", out[-1]) and not _LISTA_RE.match(out[-1]):
+            out.pop()
     while out and (out[-1] == "" or (
         len(out) > 1 and len(out[-1]) >= 20 and _es_mayusculas(out[-1]) and not re.search(r"[.;:]$|\d", out[-1])
     ) or (
@@ -1197,6 +1206,9 @@ def _corregir_rotulos(texto: str) -> str:
     texto = re.sub(r"(?m)^([ \t]*[\"“«]?[ \t]*Art[íi]culo)[ \t]*\n[ \t]*(\d+(?:-[A-Z])?[ \t]*\.[ \t]*-)", r"\1 \2", texto)  # «Artículo / 213.-»
     texto = re.sub(r"(?m)^([ \t]*[\"“«]?[ \t]*Art[íi]culo[ \t]+\d+)[ \t]?([A-Z])(?=[ \t]*\.[ \t]*-)", r"\1-\2", texto)  # «Artículo 196A.-», «Artículo 4 B.-»
     texto = re.sub(r"(?m)^([ \t]*Art[íi]culo[ \t]+\d+)[ \t]+(?=[A-Z]{2,6} de [a-záéíóúñ]+[ \t]*$)", r"\1.- ", texto)  # «Artículo 40 FPF de préstamos»
+    for m in re.finditer(r"(?m)^[ \t]*[\"“«]?[ \t]*Art[íi]culo[ \t]+(\d+)\.[ \t]*-[ \t]*([A-Z])\.[ \t]+(?=[A-ZÁÉÍÓÚÑ])", texto):  # «Artículo 36.- A. Procedimientos…», si sus numerales son 36-A.1
+        if re.search(rf"(?m)^[ \t\"“«]*{m[1]}-{m[2]}\.1\b", texto[m.end():m.end() + 1500]):
+            texto = texto[:m.start()] + re.sub(r"(\d+)\.[ \t]*-[ \t]*([A-Z])\.", r"\1-\2.-", m[0], count=1) + texto[m.end():]
     numeros = {int(x) for x in re.findall(r"(?m)^[ \t]*[\"“«]?[ \t]*Art[íi]culo[ \t]+(\d+)\b", texto)}
 
     def _sin_rotulo(m: re.Match) -> str:  # «51. Venta extrajudicial del bien / 51.1 …» tras el artículo 50

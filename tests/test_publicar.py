@@ -62,3 +62,12 @@ def test_bloquea_publicar_un_dataset_mas_chico():
     ]
     assert comparar_conteos({"articulos": 6890, "normas": 49, "aristas": 3197}, publicado) == []
     assert comparar_conteos({"articulos": 1}, {}) == []
+
+
+def test_un_articulo_no_cambia_de_identificador_sin_que_se_note():
+    from iusgraph.publicar import linajes_perdidos
+
+    publicado = {"cl/ley/21521/prov/1", "cl/ley/21521/prov/primero-transitorio"}
+    local = {"cl/ley/21521/prov/1", "cl/ley/21521/prov/primero"}
+    assert linajes_perdidos(local, publicado, set()) == ["cl/ley/21521/prov/primero-transitorio"]
+    assert linajes_perdidos(local, publicado, {"cl/ley/21521/prov/primero-transitorio"}) == []

@@ -693,6 +693,18 @@ main.wide .prose{padding:22px 30px 48px}
 .citasW blockquote{margin:6px 0 10px;padding-left:12px;border-left:4px solid var(--ink);line-height:1.5}
 .citasW p{margin:0 0 10px;font-size:13px}
 details.tec{border-top:3px solid var(--ink)}
+details.avi{border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);margin-top:26px}
+details.avi>summary{padding:14px 24px;font:800 15px var(--sans);cursor:pointer;background:var(--act)}
+details.avi form{padding:16px 24px 22px;display:grid;gap:14px;max-width:70ch}
+details.avi p{margin:0;font:400 14px/1.5 var(--sans)}
+details.avi label{display:grid;gap:5px;font:700 13px/1.4 var(--sans)}
+details.avi label small{font-weight:400;color:var(--sec)}
+details.avi select,details.avi textarea,details.avi input{font:400 15px/1.45 var(--sans);padding:9px 10px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);width:100%;box-sizing:border-box;border-radius:0}
+details.avi textarea{resize:vertical}
+details.avi .trampa{position:absolute;left:-9999px;width:1px;height:1px}
+details.avi button{justify-self:start;width:auto;border:0;cursor:pointer}
+details.avi ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font:400 14px/1.45 var(--sans)}
+details.avi li{padding-left:12px;border-left:6px solid var(--line)}details.avi li.falta{border-color:var(--anti)}details.avi li.bien{border-color:var(--ink)}
 details.tec>summary{padding:14px 24px;font:700 13px var(--sans);cursor:pointer;color:var(--sec)}
 details.tec>summary:hover{background:var(--act)}
 .lead{font:500 16px/1.5 var(--sans);padding:16px 24px;border-bottom:1px solid var(--line)}
@@ -1545,7 +1557,7 @@ function showNorma(n){
   ${nace(n)}
   ${jurHtml(D.jur.filter(j=>(j.normas||[]).includes(n.id)),'‹Cómo la han aplicado¦How it has been applied›')}
   <h3><span>‹Artículos y versiones¦Articles and versions›</span><span>${fmt(totalArts)}</span></h3><input id="aq" placeholder="‹Filtrar por número o palabra¦Filter by number or word›" autocomplete="off"><div id="al">${artRows(n.id,'')}</div>
-  <h3><span>‹Todas sus relaciones¦All its relations›</span><span>${rel.length}</span></h3>${rel.slice(0,300).map(r=>`<div class="mini rl" data-t="${r[0]}" data-id="${esc(r[1])}"><span style="${r[0]==='x'?'color:var(--anti)':''}">${esc(r[2])}</span><span>${esc(r[4]?lbl(r[2].startsWith('←')?r[4].origen_id:r[4].destino_id):nm(r[3]))}</span></div>`).join('')||'<div class="more">—</div>'}<details class="tec"><summary>‹Datos técnicos y fuente¦Technical data and source›</summary>${kv([['‹Estado¦Status›',est(n.estado)],['‹Vigencia¦In force›',per(n)],['‹Rango¦Rank›',n.tuo_de?'‹El de la norma que ordena¦That of the law it consolidates›':''],['‹Última modificación¦Last amended›',mod,1],['‹Fuente¦Source›',src,1],['SPIJ',n.id_spij],['SUIN',n.id_suin],['‹Revisada contra la fuente¦Checked against the source›',n.fecha_auditoria_fuente],['‹Materias¦Topics›',(n.materias||[]).map(m=>MAT.get(m)||m.replace(/^materia\//,'')).join(' · ')],['Identificador',`<code>${esc(n.id)}</code>`,1]])}</details></div>`;
+  <h3><span>‹Todas sus relaciones¦All its relations›</span><span>${rel.length}</span></h3>${rel.slice(0,300).map(r=>`<div class="mini rl" data-t="${r[0]}" data-id="${esc(r[1])}"><span style="${r[0]==='x'?'color:var(--anti)':''}">${esc(r[2])}</span><span>${esc(r[4]?lbl(r[2].startsWith('←')?r[4].origen_id:r[4].destino_id):nm(r[3]))}</span></div>`).join('')||'<div class="more">—</div>'}${avisoHtml(n.id,n.url_oficial,false)}<details class="tec"><summary>‹Datos técnicos y fuente¦Technical data and source›</summary>${kv([['‹Estado¦Status›',est(n.estado)],['‹Vigencia¦In force›',per(n)],['‹Rango¦Rank›',n.tuo_de?'‹El de la norma que ordena¦That of the law it consolidates›':''],['‹Última modificación¦Last amended›',mod,1],['‹Fuente¦Source›',src,1],['SPIJ',n.id_spij],['SUIN',n.id_suin],['‹Revisada contra la fuente¦Checked against the source›',n.fecha_auditoria_fuente],['‹Materias¦Topics›',(n.materias||[]).map(m=>MAT.get(m)||m.replace(/^materia\//,'')).join(' · ')],['Identificador',`<code>${esc(n.id)}</code>`,1]])}</details></div>`;
   bindNavBar(hp);
   $('#btnScopeToggle').onclick=()=>verMapa(()=>{S.scope===n.id?volverMapa():enterNormaGraph(n.id)});
   if($('#btnVecinas'))$('#btnVecinas').onclick=()=>verMapa(()=>open('n',n.id,false,true));
@@ -1593,11 +1605,43 @@ function showJur(j){
   bindNavBar(hp);
   if(!JTXT.has(j.id))fetch(RAIZ+DOCS+'jur/'+encodeURIComponent(j.slug)+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(b=>{JTXT.set(j.id,b.contenido_md||'');j.traduccion=b.traduccion;if(S.sel?.id===j.id&&b.traduccion&&$('#jtxt'))$('#jtxt').insertAdjacentHTML('beforebegin',avisoTrad(b));if(S.sel?.id===j.id&&$('#jtxt'))$('#jtxt').innerHTML=md(b.contenido_md)}).catch(()=>{if($('#jtxt'))$('#jtxt').textContent='‹No se pudo cargar el resumen. El enlace al texto oficial está arriba.¦The summary could not be loaded. The link to the official text is above.›'});
 }
+// Corregir sin cuenta ni IA: el servidor lo coteja al momento y responde qué falta
+const avisoHtml=(id,url,art)=>SITIO.mcp_url?`<details class="avi"><summary>${art?'‹Corregir este artículo¦Correct this article›':'‹Avisar de un error o de un artículo que falta¦Report a mistake or a missing article›'}</summary><form data-aviso="${esc(id)}">
+  <p>‹No necesitas cuenta. Copia de la fuente oficial la frase que demuestra el error y pégala aquí. Tu aviso será público.¦You do not need an account. Copy the sentence that proves the mistake from the official source and paste it here. Your report will be public.›</p>
+  <label>‹¿Qué está mal?¦What is wrong?›<select name="que">${art?'<option value="texto">‹El texto no coincide con la fuente¦The text does not match the source›</option>':''}<option value="falta">‹Falta un artículo o una parte¦An article or part of one is missing›</option><option value="vigencia">‹Ya no rige o cambió¦No longer in force, or changed›</option><option value="fecha">‹La fecha está mal¦The date is wrong›</option><option value="otro">‹Otra cosa¦Something else›</option></select></label>
+  ${art?`<label>‹Lo que dice aquí y está mal¦What it says here that is wrong› <small>‹Si falta algo, déjalo vacío.¦If something is missing, leave this empty.›</small><textarea name="dice_aqui" rows="2" maxlength="3000"></textarea></label>`:''}
+  <label>‹Lo que dice la fuente oficial¦What the official source says› <small>‹La oración completa, copiada tal cual.¦The whole sentence, copied exactly.›</small><textarea name="dice_fuente" rows="4" maxlength="6000"></textarea></label>
+  <label>‹Enlace a la fuente oficial¦Link to the official source›<input name="enlace" type="url" maxlength="500" value="${esc(url||'')}"></label>
+  <label>‹Algo más que debamos saber¦Anything else we should know› <small>‹Opcional¦Optional›</small><textarea name="explicacion" rows="2" maxlength="2000"></textarea></label>
+  <label>‹Tu nombre, si quieres firmar¦Your name, if you want to sign› <small>‹Opcional¦Optional›</small><input name="nombre" maxlength="80" autocomplete="name"></label>
+  <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button class="cta" type="submit">‹Enviar¦Send›</button><div role="status"></div></form></details>`:'';
+document.addEventListener('mousedown',e=>{ // si alguien marcó una frase antes de abrir el formulario, ya va escrita
+  const s=e.target.closest('details.avi>summary');if(!s)return;
+  const t=String(getSelection()||'').trim(),c=s.parentNode.querySelector('[name=dice_aqui]');if(c&&!c.value&&t.length>8)c.value=t});
+document.addEventListener('submit',async e=>{
+  const f=e.target.closest('form[data-aviso]');if(!f)return;e.preventDefault();
+  const b=f.querySelector('button'),r=f.querySelector('[role=status]'),d=Object.fromEntries(new FormData(f));d.objeto_id=f.dataset.aviso;
+  const di=t=>{r.innerHTML='<p></p>';r.firstChild.textContent=t};
+  b.disabled=true;di('‹Comparando con el texto guardado…¦Comparing with the stored text…›');
+  try{
+    const q=await fetch(SITIO.mcp_url.replace(/\/mcp\/?$/,'')+'/avisos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),x=await q.json();
+    if(q.status===429)di('‹Llegaron muchos avisos desde tu conexión. Vuelve a intentarlo en una hora.¦Many reports came from your connection. Try again in an hour.›');
+    else if(!q.ok||x.error)di('‹No se pudo enviar ahora. Lo que escribiste sigue aquí: vuelve a intentarlo en un rato.¦It could not be sent right now. What you wrote is still here: try again in a while.›');
+    else{
+      const en=document.documentElement.lang==='en',li=(x.puntos||[]).map(p=>`<li class="${esc(p.estado)}">${esc(en?p.en:p.es)}</li>`).join('');
+      const u=/^https:\/\/github\.com\/[\w.\/-]+$/.test(x.pull_request||'')?x.pull_request:'';
+      r.innerHTML=`<p><b>${x.enviado?'‹Recibido. Gracias.¦Received. Thank you.›':x.valido?'‹Todo en orden, pero no se pudo enviar.¦Everything checks out, but it could not be sent.›':'‹Todavía no se envió. Falta esto:¦Not sent yet. This is missing:›'}</b></p><ul>${li}</ul>${u?`<p><a href="${esc(u)}" target="_blank" rel="noopener">‹Sigue aquí cómo se resuelve¦Follow how it is resolved here›</a></p>`:''}`;
+      if(x.enviado){f.querySelectorAll('textarea').forEach(t=>t.value='');b.hidden=true}
+    }
+  }catch(_){di('‹No se pudo conectar. Lo que escribiste sigue aquí: vuelve a intentarlo en un rato.¦Could not connect. What you wrote is still here: try again in a while.›')}
+  b.disabled=false});
 function showArt(a){
   setWide(false);
   const intra=(INTRA.get(a.norma_id)||[]).filter(e=>e.origen_id===a.id||e.destino_id===a.id);
   $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml('')}<button class="back" data-t="n" data-id="${esc(a.norma_id)}">← ${esc(nm(a.norma_id))}</button><div class="ih" style="border-top:10px solid ${jcol(a.jurisdiccion)}"><div class="kick">${esc(AN(a.numero_articulo))}</div><h2>${esc(a.titulo_articulo||AN(a.numero_articulo))}</h2></div>
   ${kv([['‹Estado¦Status›',est(a.estado)],['‹Esta versión rige¦This version in force›',per(a)],['‹Identificador¦Identifier›',`<code>${esc(a.id)}</code>`,1]])}<div class="prose">${md(a.contenido_md)}</div>
+  ${avisoHtml(a.id,N.get(a.norma_id)?.url_oficial,true)}
   ${jurHtml(jurDeArt(a),'‹Cómo lo han aplicado¦How it has been applied›')}
   ${intra.length?`<h3><span>‹Relaciones internas¦Relations inside this law›</span><span>${intra.length}</span></h3>${intra.slice(0,80).map(e=>{const out=e.origen_id===a.id;return`<div class="mini rl" data-t="e" data-id="${esc(e.id)}"><span style="${e.tipo==='EXCEPCIONA'?'color:var(--anti)':''}">${esc(out?verbo(e.tipo)+' →':'← '+verbo(e.tipo))}</span><span>${esc(lbl(out?e.destino_id:e.origen_id))}</span></div>`}).join('')}`:''}</div>`;
   bindNavBar('');

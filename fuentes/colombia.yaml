@@ -1,6 +1,7 @@
 # De dónde sale el texto de cada norma colombiana y desde cuándo rige.
 # paginas: nombre de la página en el Senado, sin extensión, o dirección completa si es otra fuente oficial.
 # rige: primer día de vigencia. cita: frase literal de la propia norma que lo dice (se comprueba al regenerar).
+# por_numero: artículos con una regla propia, escritos como en la fuente; `duda` deja el artículo por cotejar y dice por qué.
 # computo: cómo se obtuvo la fecha si la norma fija un plazo. articulos: los que entraron en vigor en otra fecha.
 # Las normas que las modifican están en src/iusgraph/vigencias/co.yaml.
 co-const-1991:
@@ -28,7 +29,7 @@ co-decreto-410-1971:
   cita: Este Código empezará a regir el 1o. de enero de 1972, con excepción del artículo 821; del Capítulo V, Título XIII, Libro IV, y del Libro VI que regirán desde la fecha de su expedición
   articulos:
     # el Capítulo V del Título XIII (agencia comercial) son los artículos 1317 a 1331
-    "821,1317-1331,1910-2038": {rige: 1971-03-27, cita: que regirán desde la fecha de su expedición}
+    "821,1317-1331,1910-2032": {rige: 1971-03-27, cita: que regirán desde la fecha de su expedición}
   ausentes:
     2f: Es de la Ley 1 de 1980 (cheques fiscales), que la fuente intercala dentro del Código.
     "534-617": La fuente no muestra su texto. Dice «Se aplica la Decisión 486 de 14 de septiembre de 2000 del Acuerdo de Cartagena».
@@ -37,6 +38,8 @@ co-dl-663-1993:
   publicada: 1993-04-05
   rige: 1993-05-02
   cita: El presente Decreto rige a partir del 2o. de mayo de 1993
+  por_numero:
+    "235": {rige: 2004-01-01, cita: La presente disposición entrará en vigencia a partir del 1 de enero del 2004}
 co-decreto-2153-1992:
   paginas: decreto_2153_1992
   publicada: 1992-12-31
@@ -57,6 +60,10 @@ co-decreto-2555-2010:
   publicada: 2010-07-15
   rige: 2010-07-15
   cita: El presente decreto rige a partir de la fecha de su publicación
+  por_numero:
+    "2.31.4.1.1,2.31.4.1.2,2.31.4.1.3,2.31.4.1.4,2.31.4.1.5,2.31.4.2.2,2.31.4.3.2,2.31.4.4.1,2.31.4.4.7,2.31.4.4.8,2.31.4.5.1,2.31.5.1.2":
+      cita: a partir del 1 de enero del 2028
+      duda: "Este texto es el del Decreto 1272 de 2024. El artículo 2.31.4.6.3 manda cumplirlo, en todo o en parte, «a partir del 1 de enero del 2028». Hasta entonces hay que mirar la redacción anterior, que todavía no está aquí."
 co-ley-222-1995:
   materias:
     "89-225": [materia/concursal]

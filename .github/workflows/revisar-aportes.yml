@@ -1,0 +1,43 @@
+name: Revisar aportes
+
+# Compara cada aporte con la base publicada y deja un comentario: qué está bien, qué falta y cómo arreglarlo.
+# Corre siempre el código de la rama principal. Los archivos del aporte se leen como datos por la API; nunca se ejecutan.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths: ["proposals/**", "vault/**"]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Número del pull request
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: revisar-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: true
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -e .
+      - name: Base publicada
+        run: curl -fsSL --retry 3 -o iusgraph.db https://huggingface.co/datasets/dariodemh/iusgraph/resolve/main/iusgraph.db
+      - name: Revisar y comentar
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+        run: python -m iusgraph.revisar_aporte --pr "$PR" --db iusgraph.db --comentar
