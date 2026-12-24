@@ -17,6 +17,9 @@ def base(tmp_path):
     ruta = tmp_path / "x.db"
     c = sqlite3.connect(ruta)
     c.executescript("""CREATE TABLE normas(id, titulo, payload_json); CREATE TABLE materias(id);
+        CREATE TABLE aristas(id, origen_id, destino_id, tipo, estado, ancla_texto); CREATE TABLE antinomias(id, titulo, norma_a_id, norma_b_id);
+        INSERT INTO aristas VALUES ('r1', 'pe/ley/2/art/7@2005-01-01', 'pe/ley/1/art/5@2011-01-01', 'COMPLEMENTA', NULL, 'La notificación se hace en el domicilio');
+        INSERT INTO antinomias VALUES ('antinomia/x', 'Plazo y domicilio', 'pe/ley/1/art/5@2011-01-01', 'pe/ley/2/art/7@2005-01-01');
         CREATE TABLE articulos(id, norma_id, linaje_id, numero_articulo, contenido_md, vigente_desde, vigente_hasta, estado);
         INSERT INTO normas VALUES ('pe/ley/1', 'Ley uno', '{}'), ('pe/ley/2', 'Ley dos', '{}'); INSERT INTO materias VALUES ('materia/societario');""")
     c.execute("INSERT INTO articulos VALUES ('pe/ley/1/art/5@2011-01-01','pe/ley/1','pe/ley/1/prov/5','5',?,'2011-01-01',NULL,'VIGENTE')", (TEXTO,))
@@ -104,6 +107,16 @@ def test_relaciones(base):
     assert "cambie `ancla_en`" in _todo(rev(ancla_texto="se hace en el domicilio del interesado"))
     assert "normas enteras" in _todo(rev(destino_id="pe/ley/2"))
     assert "`pe/ley/2/art/7@2005-01-01`" in _todo(rev(destino_id="pe/ley/2/art/7@1999-01-01"))
+
+
+def test_relacion_o_conflicto_ya_publicado(base):
+    a = {"id": "r1", "origen_id": "pe/ley/2/art/7@2005-01-01", "destino_id": "pe/ley/1/art/5@2011-01-01", "tipo": "COMPLEMENTA"}
+    rev = lambda **k: _rev(base, {"tipo_propuesta": "arista", "entidad": {**a, **k}})
+    assert rev().recomendacion == rev(id="otro", ancla_texto="La notificación se hace en el domicilio").recomendacion == "repetido"
+    assert "ya está publicada con otra frase" in _todo(rev(ancla_texto="en el domicilio del interesado"))
+    assert "la reemplazaría" in _todo(rev(tipo="MODULA", ancla_texto="domicilio del interesado"))
+    c = {"norma_a_id": "pe/ley/2/art/7@2005-01-01", "norma_b_id": "pe/ley/1/art/5@2011-01-01"}
+    assert _rev(base, {"tipo_propuesta": "antinomia", "entidad": c}).recomendacion == "repetido"
 
 
 def test_lo_que_no_se_entiende_se_dice(base):

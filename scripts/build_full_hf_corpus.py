@@ -28,7 +28,7 @@ from iusgraph.fuentes_externas import (  # noqa: E402
 from iusgraph.regenerar import ARCHIVOS, cargar, copias_recientes, regenerar  # noqa: E402
 from iusgraph.models import normalizar_texto, separar_notas_editoriales  # noqa: E402
 from iusgraph.spij_ingest import ARTICULO_RE, slugify  # noqa: E402
-from iusgraph.validator import validate_vault  # noqa: E402
+from iusgraph.validator import dice_derogado, validate_vault  # noqa: E402
 
 
 def segmentar_todos_articulos_spij(texto_limpio: str) -> list[dict[str, str]]:
@@ -229,6 +229,93 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-ley-29158", norma_id="pe/ley/29158", spij="H955918", vig="2007-12-21", materias=["materia/administrativo", "materia/constitucional"]),
     dict(folder="pe-ds-007-2022-jus", norma_id="pe/ds/007-2022-jus", spij="H1327260", vig="2022-10-07", materias=["materia/administrativo", "materia/constitucional"]),
     dict(folder="pe-ley-32587", norma_id="pe/ley/32587", spij="H1438510", vig="2026-05-09", materias=["materia/libre-competencia/barreras-burocraticas", "materia/libre-competencia", "materia/administrativo", "materia/competencia-desleal"]),
+    # --- Normas que otras ya citan: municipalidades, INDECOPI, cooperativas (TUO anterior) y tributación municipal
+    dict(folder="pe-ley-27972", norma_id="pe/ley/27972", spij="H845702", vig="2003-05-28", materias=["materia/administrativo"]),
+    # DL 1033 (en vigor el 24-08-2008) derogó el Decreto Ley salvo los artículos 26 y 26BIS, que van como fichas en vault/
+    dict(folder="pe-dley-25868", norma_id="pe/dley/25868", spij="H756799", vig="1992-11-25", cerrar_en="2008-08-23",
+         materias=["materia/administrativo", "materia/libre-competencia", "materia/competencia-desleal", "materia/consumidor", "materia/propiedad-intelectual"]),
+    # D.S. 001-2026-PRODUCE derogó este TUO salvo el numeral 3 del artículo 12 y el artículo 73, que van como fichas en vault/
+    dict(folder="pe-ds-074-90-tr", norma_id="pe/ds/074-90-tr", spij="H749424", vig="1991-01-08", cerrar_en="2026-01-24",
+         materias=["materia/financiero/sistema-financiero", "materia/societario"], tuo_de="pe/dl/85",
+         vigencia_por_articulo={str(n): ("1991-01-08", "El decreto (publicado el 07-01-1991) no fija desde cuándo rige. Se registra el día siguiente; "
+                                "la Constitución de 1979, vigente entonces, preveía para las leyes el decimosexto día.", None, True) for n in range(1, 136)},
+         reformas_anunciadas=[
+             ("16", "2023-04-16", "Ley N° 31725", [
+                 ('Para ser socios de una organización cooperativa es necesario, según los casos y sin perjuicio de lo dispuesto en el artículo siguiente:\n\n1. Que las personas naturales tengan capacidad legal, salvo los casos de menores de edad que, por excepción, autorice el Reglamento;\n\n2. Que las personas jurídicas estén constituidas e inscritas con arreglo a Ley y sean autorizadas por su estatuto, o por su órgano competente, para integrar la organización cooperativa;\n\n3. Que en todo caso, reúnan los demás requisitos exigidos por el estatuto.',
+                  'Para ser socios de una organización cooperativa es necesario, según los casos y sin perjuicio de lo dispuesto en el artículo siguiente:\n\n1. Que las personas naturales tengan capacidad legal, salvo los casos de menores de edad que, por excepción, autorice el reglamento;\n\n2. Que las personas jurídicas estén constituidas e inscritas con arreglo a ley;\n\n3. Que, en todo caso, reúnan los demás requisitos exigidos por el estatuto.'),
+             ], 'Ley 31725, publicada el 15-04-2023, sin cláusula de vigencia: rige desde el día siguiente. Modifica el Decreto Legislativo 85 y el SPIJ anota que corresponde a este artículo del TUO, sin integrarla.'),
+             ("17", "2023-04-16", "Ley N° 31725", [
+                 ('Podrán ser socios de las cooperativas:\n\n1. Otras cooperativas, las comunidades campesinas o nativas, las entidades del Sector Público y otras personas jurídicas sin fines de lucro;\n\n2. Las pequeñas empresas, cualquiera fuere su naturaleza jurídica, siempre que reúnan los siguientes requisitos:\n\n2.1 Que no tengan más de 10 trabajadores dependientes a su servicio; y\n\n2.2 Que el valor contable de sus activos fijos no supere el equivalente de 10 remuneraciones mínimas vitales, anuales de Lima por cada uno de dichos trabajadores;\n\n3. Cuando se trate de cooperativas de usuarios los trabajadores de éstas no pueden ser socios de ellas; pero podrán hacer uso de todos los servicios de la cooperativa en igualdad de condiciones con los socios.',
+                  'Podrán ser socios de las cooperativas las personas naturales o personas jurídicas que reúnan los requisitos establecidos por el estatuto de la respectiva cooperativa. El ingreso es libre, supeditado a los requisitos o condiciones previstas en dicho estatuto, sin discriminación de ninguna naturaleza.\n\nEl número de socios persona jurídica no debe superar el tercio de socios persona natural, de la misma forma en los órganos de administración'),
+             ], 'Ley 31725, publicada el 15-04-2023, sin cláusula de vigencia: rige desde el día siguiente. Modifica el Decreto Legislativo 85 y el SPIJ anota que corresponde a este artículo del TUO, sin integrarla.'),
+             ("4", "2025-01-01", "Ley N° 32221", [
+                 ('Toda organización cooperativa adquirirá la calidad de persona jurídica, desde su inscripción en los Registros Públicos, sin necesidad de resolución administrativa previa de reconocimiento oficial y quedará obligada, en todo caso, al estricto cumplimiento de las disposiciones de la presente Ley.',
+                  '4.1. Toda cooperativa adquiere personería jurídica desde su inscripción en el Registro de Personas Jurídicas de la Superintendencia Nacional de los Registros Públicos (Sunarp) sin necesidad de resolución administrativa previa de reconocimiento oficial y la mantiene hasta que se inscribe su extinción.\n\n4.2. Las cooperativas y centrales cooperativas gozan de capacidad jurídica suficiente para establecer sucursales, agencias u otras dependencias en el exterior.\n\n4.3. En el caso de las Cooperativas de Ahorro y Crédito no autorizadas a captar recursos del público y sus centrales (COOPAC), deben solicitar la autorización previa de la Superintendencia de Banca, Seguros y Administradoras Privadas de Fondos de Pensiones (SBS) para la apertura, traslado y cierre definitivo de sucursales y oficinas fuera del departamento donde se encuentra ubicada su oficina principal. Así como también aprueba la legalidad del estatuto antes de su inscripción en el Registro de Personas Jurídicas.'),
+             ], 'Ley 32221, publicada el 31-12-2024, sin cláusula de vigencia: rige desde el día siguiente. Modifica el Decreto Legislativo 85; el SPIJ la anota en este TUO sin integrarla.'),
+             ("5", "2025-01-01", "Ley N° 32221", [
+                 ('2.5 Estar integrada por un número variable de socios y tener capital variable e ilimitado, no menores a los mínimos que, de acuerdo con su tipo o grado, le corresponda según el Reglamento.',
+                  '2.5. Estar integrada por un número variable de socios, sin necesidad de tener un capital mínimo, salvo que así lo exija la presente Ley, la ley especial o el estatuto de la cooperativa o central. El capital de la cooperativa, cuando no resulte exigible el capital mínimo y todo monto por encima de este, cuando resulte exigible, será variable e ilimitado.'),
+             ], 'Ley 32221, publicada el 31-12-2024, sin cláusula de vigencia: rige desde el día siguiente. Modifica el Decreto Legislativo 85; el SPIJ la anota en este TUO sin integrarla.'),
+             ("11", "2025-01-01", "Ley N° 32221", [
+                 ('1. La constitución de la organización cooperativa será acordada por la asamblea general de fundación, en la cual se aprobará su estatuto, se suscribirá su capital inicial, si se tratare de cooperativa primaria o de central cooperativa, y se elegirá a los miembros de sus órganos directivos;',
+                  '1.- La constitución de la organización cooperativa será acordada por la asamblea general de fundación, en la cual se aprobará su estatuto, se suscribirá su capital inicial de acuerdo con la Ley, la ley especial o el estatuto, y se elegirá a los miembros de sus órganos directivos;'),
+             ], 'Ley 32221, publicada el 31-12-2024, sin cláusula de vigencia: rige desde el día siguiente. Modifica el Decreto Legislativo 85; el SPIJ la anota en este TUO sin integrarla.'),
+             ("17", "2025-01-01", "Ley N° 32221", [
+                 ('Podrán ser socios de las cooperativas las personas naturales o personas jurídicas que reúnan los requisitos establecidos por el estatuto de la respectiva cooperativa. El ingreso es libre, supeditado a los requisitos o condiciones previstas en dicho estatuto, sin discriminación de ninguna naturaleza.\n\nEl número de socios persona jurídica no debe superar el tercio de socios persona natural, de la misma forma en los órganos de administración',
+                  '17.1. Podrán ser socios de las cooperativas las personas naturales o personas jurídicas que reúnan los requisitos establecidos por el estatuto de la respectiva cooperativa. El ingreso es libre, supeditado a los requisitos o condiciones previstas en dicho estatuto, sin discriminación de ninguna naturaleza.\n\n17.2. Cuando se trate de cooperativas de usuarios, los trabajadores de estas no pueden ser socios de ellas, pero podrán hacer uso de todos los servicios de la cooperativa en igualdad de condiciones con los socios. Estas operaciones califican como actos cooperativos.'),
+             ], 'Ley 32221, publicada el 31-12-2024, sin cláusula de vigencia: rige desde el día siguiente. Modifica el Decreto Legislativo 85; el SPIJ la anota en este TUO sin integrarla.'),
+             ("22", "2025-01-01", "Ley N° 32221", [
+                 ('La inscripción de un socio será cancelada en los casos de renuncia, de exclusión por las causales que señale el estatuto de la organización cooperativa, de fallecimiento, de disolución si fuere persona jurídica.',
+                  'La inscripción de un socio será cancelada en los casos de renuncia, de exclusión por las causales que señale el estatuto de la organización cooperativa, de fallecimiento, de disolución si fuere persona jurídica. El estatuto contemplará los mecanismos necesarios para garantizar el derecho de defensa y/o el debido proceso de los socios, debiendo implementarse disposiciones referidas a plazos, procedimientos, recursos impugnatorios, entre otros.'),
+             ], 'Ley 32221, publicada el 31-12-2024, sin cláusula de vigencia: rige desde el día siguiente. Modifica el Decreto Legislativo 85; el SPIJ la anota en este TUO sin integrarla.'),
+             ("26", "2025-01-01", "Ley N° 32221", [
+                 ('La asamblea o junta general es la autoridad suprema de la organización cooperativa. Sus acuerdos obligan a todos los socios presentes y ausentes, siempre que se hubieren tomado en conformidad con esta Ley y el estatuto.',
+                  '26.1. La asamblea o junta general es la autoridad suprema de la organización cooperativa. Sus acuerdos obligan a todos los socios presentes y ausentes, siempre que se hubieren tomado en conformidad con esta Ley y el estatuto.\n\n26.2. Tanto las asambleas como las juntas generales podrán realizarse de forma presencial, no presencial y semipresencial, mediante la utilización de medios electrónicos, tecnológicos, telemáticos u otros de similar naturaleza, que permitan y garanticen la participación, el ejercicio de los derechos de voz y/o voto de los socios y el correcto y normal desarrollo de estas, salvo que exista una prohibición legal o estatutaria para hacerlo.\n\n26.3. Es posible la utilización de medios electrónicos, tecnológicos, telemáticos u otros de similar naturaleza, para la convocatoria a la asamblea o junta general, en tanto estos medios permitan la obtención de la constancia de recepción por parte de los socios.\n\n26.4. Las actas de las sesiones no presenciales y semipresenciales de la asamblea o junta general deben ser firmadas por escrito o digitalmente por los socios.\n\nLas disposiciones establecidas en este artículo serán de aplicación para las sesiones de distintos tipos que realicen los órganos señalados en el presente capítulo.'),
+             ], 'Ley 32221, publicada el 31-12-2024, sin cláusula de vigencia: rige desde el día siguiente. Modifica el Decreto Legislativo 85; el SPIJ la anota en este TUO sin integrarla.'),
+             ("33", "2025-01-01", "Ley N° 32221", [
+                 ('7. Los miembros de los consejos y de los comités son respectiva y solidariamente responsables por las decisiones de estos órganos;',
+                  '7.- Los miembros de los consejos y de los comités son respectiva y solidariamente responsables por las decisiones de estos órganos. El plazo para que la cooperativa ejerza la acción de responsabilidad en contra de aquellos que pudieran ser responsables, caduca a los dos años de la configuración de alguno de los supuestos de responsabilidad establecidos por la ley; sin embargo, este plazo no se aplica a los supuestos de responsabilidad penal en los que incurran, siendo de aplicación a estos casos los plazos establecidos en las normas correspondientes.'),
+             ], 'Ley 32221, publicada el 31-12-2024, sin cláusula de vigencia: rige desde el día siguiente. Modifica el Decreto Legislativo 85; el SPIJ la anota en este TUO sin integrarla.'),
+             ("36", "2025-01-01", "Ley N° 32221", [
+                 ('9. El incumplimiento de la ley y las normas internas.',
+                  '9. El incumplimiento de la ley y las normas internas.\n\nEl plazo para el ejercicio por parte de la cooperativa de la acción de responsabilidad en contra del gerente caduca a los dos años de la configuración de alguno de los supuestos de responsabilidad establecidos por ley. El plazo antes señalado no aplica para los supuestos de responsabilidad penal en los que incurra el gerente, cuyo plazo se rige por su respectiva ley.'),
+             ], 'Ley 32221, publicada el 31-12-2024, sin cláusula de vigencia: rige desde el día siguiente. Modifica el Decreto Legislativo 85; el SPIJ la anota en este TUO sin integrarla.'),
+             ("42", "2025-01-01", "Ley N° 32221", [
+                 ('2.4 Finalmente, los excedentes para los socios, en proporción a las operaciones que hubieran efectuado con la cooperativa, si ésta fuere de usuarios, o a su participación en el trabajo común, cuando se trate de cooperativa de trabajadores.',
+                  '2.4. No menos del cinco por ciento para actividades exclusivas de Educación Cooperativa, cuya aplicación requiere la aprobación del plan anual de actividades del Comité de Educación y deberá ser informada anualmente en Asamblea General, bajo responsabilidad del Consejo de Administración y del Comité de Educación.\n\n2.5. Finalmente, los excedentes para los socios, en proporción a las operaciones que hubieren efectuado con la cooperativa, si esta fuere de usuarios, o a su participación en el trabajo común, cuando se trate de cooperativa de trabajadores.'),
+             ], 'Ley 32221, publicada el 31-12-2024, sin cláusula de vigencia: rige desde el día siguiente. Modifica el Decreto Legislativo 85; el SPIJ la anota en este TUO sin integrarla.'),
+             ("49", "2025-01-01", "Ley N° 32221", [
+                 ('La cooperativa podrá revalorizar sus activos, previa autorización del gobierno regional que corresponda, sin perjuicio de hacerlo en los casos que ordene la ley. La suma resultante de la revalorización incrementará la reserva cooperativa y el capital social, en las proporciones en que éstos integren el patrimonio neto de la cooperativa.',
+                  'La cooperativa podrá revalorizar sus activos, sin necesidad de autorización de ninguna autoridad administrativa. La suma resultante de la reevaluación incrementará la reserva cooperativa.'),
+             ], 'Ley 32221, publicada el 31-12-2024, sin cláusula de vigencia: rige desde el día siguiente. Modifica el Decreto Legislativo 85; el SPIJ la anota en este TUO sin integrarla.'),
+         ]),
+    # TUO de Tributación Municipal (DL 776). El SPIJ anota las reformas de 2025 y 2026 sin integrarlas y copia al final su texto
+    # («TEXTO MODIFICATORIO»), después de las concordancias: ahí se corta y el texto nuevo se toma de cada ley reformadora
+    dict(folder="pe-ds-156-2004-ef", norma_id="pe/ds/156-2004-ef", spij="H878702", vig="2004-11-16", materias=["materia/tributario", "materia/administrativo"], tuo_de="pe/dl/776",
+         marcador_fin=r"^CONCORDANCIAS AL DECRETO SUPREMO",
+         reformas_anunciadas=[
+             ("19", "2027-01-01", "Ley N° 32701", [
+                 ('Lo dispuesto en los párrafos precedentes es de aplicación a la persona adulta mayor no pensionista propietaria de un sólo predio, a nombre propio o de la sociedad conyugal, que esté destinado a vivienda de los mismos, y cuyos ingresos brutos no excedan de una UIT mensual.',
+                  'Lo dispuesto en los párrafos primero, segundo y tercero es de aplicación a la persona adulta mayor no pensionista y a la persona con discapacidad severa propietarias de un solo predio, a nombre propio o de la sociedad conyugal, que esté destinado a vivienda de las mismas, y cuyos ingresos brutos mensuales no excedan de una UIT. En el caso de la persona con discapacidad severa, esta debe contar con el certificado correspondiente emitido conforme a la normativa de la materia.'),
+             ], 'Ley 32701, publicada el 04-07-2026: entra en vigor el 1 de enero de 2027 y se extiende por un máximo de tres años. El SPIJ la anota en este TUO sin integrarla.'),
+             ("81", "2026-07-05", "Ley N° 32707", [
+                 ('Créase un Impuesto a las Embarcaciones de Recreo, de periodicidad anual, que grava al propietario o poseedor de las embarcaciones de recreo y similares, obligadas a registrarse en las capitanías de Puerto que se determine por Decreto Supremo.',
+                  'El impuesto a las embarcaciones náuticas es de periodicidad anual, y grava al propietario o poseedor de embarcaciones que tienen propulsión a motor o vela, incluidas las motos náuticas, y que no están exceptuadas de la inscripción de la matrícula, de acuerdo con lo establecido en el artículo 599 del Reglamento del Decreto Legislativo 1147, que regula el fortalecimiento de las Fuerzas Armadas en las competencias de la Autoridad Marítima Nacional - Dirección General de Capitanías y Guardacostas, aprobado por el Decreto Supremo 015-2014-DE.'),
+             ], 'Ley 32707, publicada el 04-07-2026, en vigor al día siguiente. El SPIJ la anota en este TUO sin integrarla.'),
+             ("82", "2026-07-05", "Ley N° 32707", [
+                 ('La tasa del Impuesto es de 5% sobre el valor original de adquisición, importación o ingreso al patrimonio, el que en ningún caso será menor a los valores referenciales que anualmente publica el Ministerio de Economía y Finanzas, el cual considerará un valor de ajuste por antigüedad.',
+                  'A partir del 1 de enero de 2027, el impuesto anual a las embarcaciones náuticas se aplica conforme a las siguientes disposiciones:\n\na) Tasa del impuesto: El impuesto grava al propietario o poseedor de embarcaciones náuticas inscritas en el Registro Nacional de Matrícula de Naves y Artefactos Navales, y es equivalente al 3% del valor original de adquisición, importación o incorporación al patrimonio.\n\nb) Determinación del valor: El valor se determina según el monto consignado en el comprobante de pago, la declaración aduanera o el contrato de compraventa, incluyendo impuestos y demás gravámenes aplicables. En ningún caso podrá ser inferior a los valores referenciales anuales publicados por el Ministerio de Economía y Finanzas.\n\nc) Ajuste por antigüedad: Para la determinación de la base imponible, se aplica una depreciación del 10% anual sobre el valor original, por cada año transcurrido desde la inscripción de la nave.\n\nd) Duración del impuesto: El impuesto es exigible únicamente por un período de seis años, contados desde la inscripción de la embarcación en el registro correspondiente. Transcurrido dicho plazo, la embarcación deja de estar sujeta al impuesto.\n\ne) Conversión de moneda: En caso de adquisiciones en moneda extranjera, el valor se convierte a moneda nacional aplicando el tipo de cambio promedio ponderado de venta publicado por la Superintendencia de Banca, Seguros y Administradoras Privadas de Fondos de Pensiones, correspondiente al último día del mes de adquisición.\n\nf) Remates y adjudicaciones: En los casos de adquisición por remate público o adjudicación en pago, se toma como base imponible el monto pagado o adjudicado, incluyendo los tributos correspondientes.'),
+             ], 'Ley 32707, publicada el 04-07-2026, en vigor al día siguiente; el propio artículo lo aplica a partir del 1 de enero de 2027.'),
+             ("85", "2026-07-05", "Ley N° 32707", [
+                 ('No están afectas al impuesto las embarcaciones de recreo de personas jurídicas, que no formen parte de su activo fijo.',
+                  'No están afectas al impuesto las embarcaciones náuticas a vela con una eslora menor a ocho metros ni las embarcaciones náuticas de propiedad de personas jurídicas, siempre que no formen parte de su activo fijo.'),
+             ], 'Ley 32707, publicada el 04-07-2026, en vigor al día siguiente. El SPIJ la anota en este TUO sin integrarla.'),
+             ("88", "2026-01-01", "Ley N° 32515", [
+                 ('Los índices de Distribución del Fondo serán determinados anualmente por el Ministerio de Economía y Finanzas mediante Resolución Ministerial.\n\nLos recursos mensuales que perciban las municipalidades por concepto del Fondo de Compensación Municipal no podrán ser inferiores al monto equivalente a ocho (8) Unidades Impositivas Tributarias (UIT) vigentes a la fecha de aprobación de la Ley de Presupuesto del Sector Público de cada año.',
+                  'Los índices de distribución del fondo serán determinados anualmente por el Ministerio de Economía y Finanzas mediante resolución ministerial. Los recursos mensuales que perciban las municipalidades por concepto del Fondo de Compensación Municipal no podrán ser inferiores al monto equivalente a quince unidades impositivas tributarias (15 UIT) vigentes a la fecha de aprobación de la ley de presupuesto del sector público de cada año.'),
+             ], 'Ley 32515 (Octava DCM), publicada el 04-12-2025, en vigor desde el 1 de enero de 2026. El SPIJ la anota en este TUO sin integrarla.'),
+         ],
+         vigencia_por_version={(n, "32707"): ("2026-07-05", "Ley 32707, publicada el 04-07-2026, en vigor al día siguiente. El impuesto es anual: por la Norma X del Título Preliminar del Código Tributario el cambio se aplicaría desde el 01-01-2027.", True) for n in ("81", "85")}),
 ]
 
 # Erratas del SPIJ que cambian el sentido del articulado. Cada una se busca literal; si la fuente la corrige, la carga avisa
@@ -260,6 +347,65 @@ CORRECCIONES_FUENTE: dict[str, list[tuple[str, str]]] = {
     "H1187362": [  # Res. SBS 3274-2017, 3.2: la Res. SBS 01741-2026 tiene dos vigencias (el v) al día siguiente; el resto, a los 360 días)
         ('raleza de los productos y servicios ofrecidos y contratados. (*) \n\n(*) Párrafo 3.2 modificado por el Numeral 1 del Artículo Primero de la Resolución SBS N° 01741-2026 [H1444482], publicada el 02 julio 2026. La citada resolución entra en vigencia a los trescientos sesenta días (360) de su publicación en el Diario Oficial El Peruano; con excepción de las modificaciones dispuestas en el numeral v) del párrafo 3.2 del artículo 3, el cual entra en vigencia [H1444482] a partir del día siguiente de su publicación, cuyo texto es el siguiente:',
          'raleza de los productos y servicios ofrecidos y contratados. (*)\n\n(*) Párrafo 3.2 modificado por el Numeral 1 del Artículo Primero de la Resolución SBS N° 01741-2026 [H1444482], publicada el 02 julio 2026, cuyo texto es el siguiente:\n\n "3.2 Las prácticas de negocio que aplican las empresas a sus usuarios, respecto de la oferta de productos y servicios, deben involucrar: i) el diseño de estos considerando el respeto a los derechos reconocidos a los usuarios, lo establecido por el marco normativo vigente, y las políticas y procedimientos aprobados en materia de conducta de mercado, ii) mecanismos de comercialización que no induzcan a error respecto de las características de los productos y servicios, iii) el cumplimiento de las condiciones pactadas; iv) requerimientos a los usuarios, consistentes con la naturaleza de los productos y servicios ofrecidos y contratados; y v) que los canales puestos a disposición deban ser accesibles y de fácil uso para los usuarios, así como deben contar con una opción de contacto humano o atención personal, cuando corresponda, conforme a lo dispuesto por la Ley N° 31601." (*)\n\n(*) Párrafo 3.2 modificado por el Numeral 1 del Artículo Primero de la Resolución SBS N° 01741-2026 [H1444482], publicada el 02 julio 2026. La citada resolución entra en vigencia a los trescientos sesenta días (360) de su publicación en el Diario Oficial El Peruano, cuyo texto es el siguiente:'),
+    ],
+    # TUO de Tributación Municipal: las llamadas «(n)» y sus notas cuentan cambios anteriores al TUO (hasta 2004), ya recogidos en
+    # su texto. El lector las toma por reformas sin texto y cierra el artículo, o no reconoce «(n) Artículo N.-». Se quita la llamada
+    # y la nota se conserva como nota informativa («Mediante nota n de la fuente:»).
+    "H878702": [
+        *[(f"({n}) {s}", s) for n, s in (
+            (1, 'c) Impuesto al'), (2, 'f) Impuesto a'), (3, 'Artículo 7.- L'), (4, 'Artículo 8.- E'),
+            (5, 'Artículo 9.- S'), (6, 'Artículo 11.-'), (7, 'b) Cuando se e'), (8, 'Artículo 17.-'),
+            (9, 'c) Los predios'), (10, 'Artículo 19.-'), (11, 'Los pensionist'), (12, 'Artículo 20.-'),
+            (13, 'Artículo 21.-'), (14, 'Artículo 24.-'), (15, 'Artículo 25.-'), (16, 'Artículo 26.-'),
+            (17, 'Artículo 29.-'), (18, 'Artículo 30.-'), (19, 'Artículo 30-A.'), (20, 'Artículo 32.-'),
+            (21, 'La actualizaci'), (22, 'g) Los vehícul'), (23, 'Artículo 41.-'), (24, 'Artículo 42.-'),
+            (25, 'Artículo 44.-'), (26, 'En caso que el'), (27, 'Artículo 50.-'), (28, 'Artículo 51.-'),
+            (29, 'Artículo 52.-'), (30, 'Artículo 53.-'), (31, 'Artículo 54.-'), (32, 'El Impuesto a'),
+            (33, 'Artículo 57.-'), (34, 'b) En caso de'), (35, 'Artículo 60.-'), (36, 'El incumplimie'),
+            (37, 'Artículo 66.-'), (38, 'Artículo 67.-'), (39, 'c) Tasas por l'), (40, 'e) Tasa de Tra'),
+            (41, 'f) Otras tasas'), (42, 'Artículo 69.-'), (43, 'Artículo 69-A.'), (44, 'Artículo 69-B.'),
+            (45, 'Artículo 70.-'), (46, 'Artículo 71.-'), (47, 'Artículo 73.-'), (48, 'Artículo 74.-'),
+            (49, 'La devolución'), (50, 'CAPÍTULO III'), (51, 'Artículo 81.-'), (52, 'Artículo 82.-'),
+            (53, 'Artículo 83.-'), (54, 'Artículo 86.-'), (55, 'Artículo 87.-'), (56, 'Artículo 88.-'),
+            (57, 'Artículo 89.-'),
+        )],
+        *[(f"({n}) {s}", f"(*) Mediante nota {n} de la fuente: {s}") for n, s in (
+            (1, 'Inciso sustituido'), (2, 'Inciso sustituido'), (3, 'Artículo sustituido'), (4, 'Artículo sustituido'),
+            (5, 'Artículo modificado'), (6, 'Artículo sustituido'), (7, 'Inciso modificado'), (8, 'Artículo modificado'),
+            (9, 'Inciso incluido'), (11, 'Párrafo sustituido'), (10, 'Artículo modificado'), (12, 'Artículo sustituido'),
+            (13, 'Artículo sustituido'), (14, 'Párrafo sustituido'), (15, 'Artículo modificado'), (16, 'Párrafo sustituido'),
+            (17, 'Artículo sustituido'), (18, 'Artículo modificado'), (19, 'Artículo incluido'), (20, 'Artículo sustituido'),
+            (21, 'Párrafo incluido'), (22, 'Inciso incluido'), (23, 'Artículo modificado'), (24, 'Artículo modificado'),
+            (25, 'Artículo sustituido'), (26, 'Párrafo sustituido'), (27, 'Artículo sustituido'), (28, 'Artículo sustituido'),
+            (29, 'Artículo sustituido'), (30, 'Artículo sustituido'), (32, 'Párrafo sustituido'), (31, 'Artículo modificado'),
+            (33, 'Artículo modificado'), (34, 'Inciso sustituido'), (35, 'Artículo sustituido'), (36, 'Párrafo sustituido'),
+            (37, 'Artículo modificado'), (38, 'Artículo modificado'), (39, 'Inciso modificado'), (40, 'Inciso modificado'),
+            (41, 'Inciso modificado'), (42, 'Artículo sustituido'), (43, 'Artículo sustituido'), (44, 'Artículo incluido'),
+            (45, 'Artículo sustituido'), (46, 'Artículo modificado'), (47, 'Artículo modificado'), (48, 'Artículo modificado'),
+            (49, 'Segundo y Tercer'), (50, 'Capítulo derogado'), (51, 'Artículo sustituido'), (52, 'Artículo sustituido'),
+            (53, 'Artículo sustituido'), (54, 'Artículo sustituido'), (55, 'Artículo sustituido'), (56, 'Artículo sustituido'),
+            (57, 'Artículo modificado'),
+        )],
+        # Reformas del DL 776 que la nota anuncia en el TUO: leídas como reformas borran texto; quedan como remisión y
+        # el texto nuevo entra por reformas_anunciadas, con su fecha
+        *[(f"{m} De conformidad con la {d}", f"{m} Ver: De conformidad con la {d}") for m, d in (
+            *[(m, f"Única Disposición Complementaria Modificatoria de la Ley Nº 32707 [H1444817], publicada el 04 julio 2026, se modifica el artículo {a}")
+              for m, a in (("(**)", 81), ("(*)", 82), ("(*)", 85))],
+            ("(*)", "Octava Disposición Complementaria Modificatoria de la Ley Nº 32515"),
+        )],
+        ("180 días c alendario", "180 días calendario"),  # art. 73: sin esto la derogación por la Ley 28976 se fecha mal
+        ("(**) De conformidad con el Artículo 1 de la Ley Nº 32701", "(**) Ver: De conformidad con el Artículo 1 de la Ley Nº 32701"),
+    ],
+    "H756799": [  # DL 25868: el 26 BIS viene entre comillas y en mayúsculas y el lector lo pega al 26
+        ('"Artículo 26 BIS.- La', 'Artículo 26 bis.- La'),
+        ('Artículo 26BIS.- La', 'Artículo 26 bis.- La'),
+        # las concordancias parten el texto que trajo la Ley 30056 y el literal d) pasaba por texto de 1996
+        ('CONCORDANCIAS:\xa0 \xa0 \xa0 R.N° 280-2013-INDECOPI-COD (Aprueban Reglamento de la Publicación de las resoluciones emitidas por los Órganos Resolutivos del Indecopi en el marco del supuesto previsto en [H1090382] \n\xa0 \xa0 \xa0\xa0 \xa0 \xa0\xa0 \xa0 \xa0 el inciso c) del artículo 26 BIS del Decreto Ley Nº 25868) [H1090382] \n \xa0 \xa0 \xa0 ', ''),
+        # art. 17: la derogación del primer párrafo consta en dos notas que hay que leer juntas (como en la Ley 26702, art. 370)
+        ('Corte Suprema de Justicia de la República. (1)(2)\n \n (1) Este párrafo será derogado por el numeral 6 de la Primera Disposición Derogatoria\xa0 de la Ley Nº 27584, [H817703] publicada el 07-12-2001. La Ley en mención entró en vigencia a los 30 días naturales siguientes a su publicación en el Diario Oficial. De conformidad con el Artículo 1 del Decreto de Urgencia Nº 136-2001 publicado el 21-12-2001, se amplía el plazo de entrada en vigencia en 180 días. \n (2) Posteriormente el Artículos 4 de la Ley N° 27684, [H822858] publicada el 16-03-2002,\xa0 deroga el Decreto de Urgencia N° 136-2001, y conforme al Artículo 5 de la citada Ley [H822858] , se dispone la vigencia de la Ley 27584, a los 30 días posteriores a la publicación de la Ley 27684, consiguientemente queda derogado el presente párrafo.',
+         'Corte Suprema de Justicia de la República. (*)\n\n (*) Primer párrafo derogado por el Numeral 6 de la Primera Disposición Derogatoria de la Ley Nº 27584, publicada el 07-12-2001, vigente a partir del 15 de abril de 2002, conforme al Artículo 5 de la Ley N° 27684, publicada el 16-03-2002, que dispuso la vigencia de la Ley 27584 a los 30 días de su publicación.'),
+        ('(2) Confronte este', '(*) Confronte este'),
+        ('anterior. " (1)(2)(3) (4)', 'anterior. "'),
     ],
     "H1228100": [  # Res. SBS 0480-2019, arts. 44 a 48: «QUEDARÁ SIN EFECTO (Subcapítulo V…)»
         ('(*) QUEDARÁ SIN EFECTO \n (Subcapítulo V - Gestión de Liquidez) por el Artículo Cuarto de la Resolución SBS Nº 02347-2026 [H1453051], \npublicada el 25 septiembre 2026, a partir [H1453051] del 31 de \ndiciembre de 2026.',
@@ -570,6 +716,8 @@ def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[
             texto = re.sub(r"\n{3,}", "\n\n", texto).strip()
             if not texto and any("derogad" in s.lower() for s in segun):  # el TUO solo dice que el artículo está derogado
                 texto, v.estado, v.hasta = segun[0], "DEROGADO", v.desde
+            elif v.hasta is None and dice_derogado({"estado": v.estado, "contenido_md": texto}):
+                v.estado, v.hasta = "DEROGADO", v.desde  # el texto ordenado ya nació con este artículo derogado
             if not texto:
                 continue
             titulo = v.titulo or art.titulo

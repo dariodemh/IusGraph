@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from typing import Any, Iterable
 
-from ..jurisdicciones import ReglaCita, normalizar_tipo, obtener
+from ..jurisdicciones import ReglaCita, normalizar_tipo, obtener, todas
 from ..jurisdicciones import sin_tildes as _sin_tildes
 from ..models import is_active_at_date, infer_jurisdiccion
 
@@ -24,6 +24,11 @@ def _usa_tuo(norma_id: str) -> bool:
     pais = obtener(norma_id.split("/", 1)[0])
     return bool(pais and pais.tuo_y_reglamentos)
 
+
+
+def _comunidades(jurisdiccion: str) -> list[str]:
+    """Las comunidades de las que el país es miembro: sus normas también rigen allí y sus leyes las citan."""
+    return [j.codigo for j in todas() if jurisdiccion in (j.ficha.get("miembros") or []) and j.codigo != jurisdiccion]
 
 
 def _norm(s: str) -> str:
@@ -111,7 +116,7 @@ class ResolutorNormas:
             m = regla.patron.match(t)
             if m:
                 return self.id_para(m.group("tipo"), m.group("num"), jurisdiccion, m.groupdict().get("anio"), regla)
-        return None
+        return next((x for j in _comunidades(jurisdiccion) if (x := self.por_cita(texto, j))), None)
 
     def id_para(self, tipo: str, num: str, jurisdiccion: str = "pe", anio: str | None = None,
                 regla: ReglaCita | None = None) -> str:
@@ -154,10 +159,11 @@ class ResolutorNormas:
     def por_alias(self, texto: str, jurisdiccion: str) -> str | None:
         """Nombre de uso corriente declarado en `alias:` de la ficha ("Estatuto del Consumidor")."""
         pais = obtener(jurisdiccion)
-        if not pais or not pais.alias:
+        if not pais:
             return None
         t = _norm(texto)
-        return next((nid for nombre, nid in pais.alias.items() if t.startswith(nombre)), None)
+        propio = next((nid for nombre, nid in pais.alias.items() if t.startswith(nombre)), None)
+        return propio or next((x for j in _comunidades(jurisdiccion) if (x := self.por_alias(texto, j))), None)
 
     def por_nombre(self, texto: str, jurisdiccion: str = "pe") -> str | None:
         """Nombre más largo del corpus (de la misma jurisdicción) con el que EMPIEZA el texto."""

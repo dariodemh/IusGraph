@@ -59,6 +59,19 @@ def test_anio_de_la_norma_que_introduce_la_version():
     assert anio_de_norma("Decreto Legislativo N° 1061") is None
     assert anio_de_norma("Decreto 2076 de 2017") == 2017
     assert anio_de_norma(None) is None
+    assert anio_de_norma("Directiva (UE) 2019/2034 del Parlamento Europeo y del Consejo") == 2019
+
+
+def test_articulo_que_solo_dice_derogado():
+    from iusgraph.validator import dice_derogado
+
+    dice = lambda t: dice_derogado({"estado": "VIGENTE", "contenido_md": t})
+    assert dice("Artículo 5 (Derogado)")
+    assert dice("(Derogado según el numeral 2 de la única disposición complementaria derogatoria del Decreto Legislativo Nº 1272)")
+    assert dice("Segunda Disposición Final\n\nDerogada por la Tercera Disposición Complementaria y Final de la Ley Nº 27153, publicada el 9 de julio de 1999.")
+    assert dice("Derogada por la Tercera Disposición Complementaria y Final de la Ley Nº 27153, publicada el 9 de julio de 1999.")
+    assert not dice("Primera Disposición Derogatoria\n\nDerogadas las normas que se opongan a esta ley.")
+    assert not dice("Artículo 5\n\nQueda derogado el artículo 3 de la Ley 100.")
 
 
 def test_la_tabla_colombiana_no_tiene_fechas_anteriores_a_la_norma():

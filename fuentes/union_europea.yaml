@@ -1,0 +1,78 @@
+# De dónde sale el texto de cada norma de la Unión Europea.
+# celex: número del acto original en EUR-Lex. El programa baja también cada versión consolidada, que dice qué acto cambió cada parte.
+# rige y cita: solo si el programa no reconoce en el acto desde cuándo rige. `cita` es la frase literal del acto, y el programa la comprueba.
+# Fuente: Oficina de Publicaciones de la Unión Europea (https://eur-lex.europa.eu). Reutilización permitida por la Decisión 2011/833/UE.
+ue-dir-2000-31:
+  celex: 32000L0031
+ue-dir-2002-58:
+  celex: 32002L0058
+ue-dir-2005-29:
+  celex: 32005L0029
+ue-dir-2009-65:
+  celex: 32009L0065
+ue-dir-2011-83:
+  celex: 32011L0083
+ue-dir-2013-11:
+  celex: 32013L0011
+ue-dir-2013-34:
+  celex: 32013L0034
+ue-dir-2014-65:
+  celex: 32014L0065
+ue-dir-2015-2366:
+  celex: 32015L2366
+ue-dir-2015-849:
+  celex: 32015L0849
+ue-dir-2019-1937:
+  celex: 32019L1937
+ue-dir-2019-790:
+  celex: 32019L0790
+ue-dir-2019-882:
+  celex: 32019L0882
+ue-dir-2023-2225:
+  celex: 32023L2225
+ue-dir-2024-2853:
+  celex: 32024L2853
+ue-dir-93-13:
+  celex: 31993L0013
+ue-reg-1-2003:
+  celex: 32003R0001
+ue-reg-1215-2012:
+  celex: 32012R1215
+ue-reg-139-2004:
+  celex: 32004R0139
+ue-reg-2016-679:
+  celex: 32016R0679
+ue-reg-2017-1001:
+  celex: 32017R1001
+ue-reg-2017-1129:
+  celex: 32017R1129
+ue-reg-2017-2402:
+  celex: 32017R2402
+ue-reg-2019-1150:
+  celex: 32019R1150
+ue-reg-2020-1503:
+  celex: 32020R1503
+ue-reg-2022-1925:
+  celex: 32022R1925
+ue-reg-2022-2065:
+  celex: 32022R2065
+ue-reg-2022-2554:
+  celex: 32022R2554
+ue-reg-2023-1114:
+  celex: 32023R1114
+ue-reg-2023-2854:
+  celex: 32023R2854
+ue-reg-2024-1028:
+  celex: 32024R1028
+ue-reg-2024-1624:
+  celex: 32024R1624
+ue-reg-2024-1689:
+  celex: 32024R1689
+ue-reg-593-2008:
+  celex: 32008R0593
+ue-reg-596-2014:
+  celex: 32014R0596
+ue-reg-648-2012:
+  celex: 32012R0648
+ue-reg-910-2014:
+  celex: 32014R0910

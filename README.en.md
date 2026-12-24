@@ -2,7 +2,7 @@
 
 [Español](README.md) | **English**
 
-**What does the law say?** IusGraph gathers statutes from Peru, Colombia, Chile, Spain, the Andean Community and MILA, explains them and connects them: what each article says today, what it said before, where it comes from and which other rule it clashes with. Always with the literal text and its source. The content is in Spanish.
+**What does the law say?** IusGraph gathers statutes from Peru, Colombia, Chile, Spain, the European Union, the Andean Community and MILA, explains them and connects them: what each article says today, what it said before, where it comes from and which other rule it clashes with. Always with the literal text and its source. The content is in Spanish.
 
 | I want to… | Use |
 |---|---|
@@ -20,7 +20,7 @@ IusGraph helps you find your way to the official source; it does not replace a l
 
 ### How it is built
 
-A single source of truth, the human-auditable **Markdown vault (`vault/`)**, compiles to Parquet and SQLite FTS5 (`iusgraph.db`: **135 statutes**, **20,516 article versions**, **12,094 edges** and **35 legal domains**). The web viewer, the desktop app (Tauri v2) and the MCP server all come from it.
+A single source of truth, the human-auditable **Markdown vault (`vault/`)**, compiles to Parquet and SQLite FTS5 (`iusgraph.db`: **150 statutes**, **29,721 article versions**, **17,080 edges** and **36 legal domains**). The web viewer, the desktop app (Tauri v2) and the MCP server all come from it.
 
 ## Licenses
 
@@ -57,14 +57,15 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 
 ## Included Corpus
 
-**135 statutes**, **20,516 article versions** (with complementary provisions segmented), **12,094 traceable edges**, **35 legal domains**, **18 rulings**, **5 antinomies** and **6 wiki pages**.
+**150 statutes**, **29,721 article versions** (with complementary provisions segmented), **17,080 traceable edges**, **36 legal domains**, **18 rulings**, **5 antinomies** and **6 wiki pages**.
 
 | Jurisdiction | Statutes | Source |
 |---|---:|---|
 | Peru | 87 | SPIJ |
 | Colombia | 27 | SUIN-Juriscol / Secretaría del Senado |
 | Chile | 17 | BCN LeyChile / CMF |
-| Spain | 14 | [Agencia Estatal Boletín Oficial del Estado](https://www.boe.es) |
+| Spain | 15 | [Agencia Estatal Boletín Oficial del Estado](https://www.boe.es) |
+| European Union | 37 | [EUR-Lex, Publications Office of the European Union](https://eur-lex.europa.eu) |
 | Andean Community | 2 | Official Gazette |
 | MILA | 2 | Supervisors' and exchanges' agreements |
 
@@ -173,8 +174,8 @@ npm run tauri build  # native installers
 
 ### v1.0.0 — For any country
 - **Your own IusGraph, no code:** `iusgraph init`, `importar` and `servir` take you from an empty folder to a site with search, a map and a connection for your AI. Also as a single Docker image.
-- **Countries as files:** hierarchy, citation style and colours live in a YAML file. Peru, Colombia, Chile, Mexico and Spain are included.
-- **Connectors to existing databases:** Spain's BOE with full history, Colombia's Senate, LeyChile, Akoma Ntoso, CSV, SQL and Hugging Face. `iusgraph actualizar` brings in changes and keeps earlier versions.
+- **Countries as files:** hierarchy, citation style and colours live in a YAML file. Peru, Colombia, Chile, Mexico, Spain and the European Union are included.
+- **Connectors to existing databases:** Spain's BOE and EUR-Lex with full history, Colombia's Senate, LeyChile, Akoma Ntoso, CSV, SQL and Hugging Face. `iusgraph actualizar` brings in changes and keeps earlier versions.
 - **Linux app** (`.deb` and AppImage), alongside Windows and macOS.
 - **Easier with your AI:** just ask; the same two tools and no new permissions. The app copies the address and opens Claude or ChatGPT.
 - **Understands everyday questions:** "crowdfunding" finds "financiamiento participativo", and the consolidated text in force is cited instead of the law it consolidates.

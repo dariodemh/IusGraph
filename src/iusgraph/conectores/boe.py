@@ -283,7 +283,12 @@ def leer_consolidada(texto: ET.Element, publicada: str, rige: str, analisis: ET.
         if salida and filas[0]["desde"] in comienzo:
             salida[0]["duda"] = _desde_el_archivo(filas[0]["desde"])
         for e in salida:
-            if e["slug"] in por_slug and por_slug[e["slug"]] != k:
+            previa = next((p for p in reversed(out) if p["slug"] == e["slug"]), None) if por_slug.get(e["slug"], k) != k else None
+            if previa and previa["desde"] < e["desde"]:  # una reforma dio ese número a un artículo nuevo y el BOE lo pone en otro bloque
+                if not previa["vigente_hasta"]:
+                    previa.update(vigente_hasta=_vispera(e["desde"]), estado="SUSTITUIDO" if e["desde"] <= hoy else "VIGENTE", cerrado_por=e["introducida_por"])
+                previa = None if previa["vigente_hasta"] < e["desde"] else previa
+            if previa:
                 raise FuenteNoDisponible(f"El BOE trae dos artículos con el mismo número: {e['numero']}.")
             por_slug[e["slug"]] = k
         out += salida

@@ -1,0 +1,59 @@
+# Unión Europea. Sus reglamentos se aplican directamente en cada Estado miembro y prevalecen sobre la ley nacional: por eso va en su propia franja.
+# El identificador lleva el número tal como se cita: Reglamento (UE) 2016/679 → ue/reg/2016-679; Reglamento (CE) n.º 1/2003 → ue/reg/1-2003.
+codigo: ue
+nombre: Unión Europea
+gentilicio: europea
+orden: 22
+miembros: [at, be, bg, cy, cz, de, dk, ee, es, fi, fr, gr, hr, hu, ie, it, lt, lu, lv, mt, nl, pl, pt, ro, se, si, sk]   # países donde sus normas también rigen
+color: {claro: "#1D4FB8", oscuro: "#7FA6F2"}
+franja: SUPRANACIONAL
+
+tipos_dispositivo:
+  TRATADO: {rango: 1, id: tratado, nombre: Tratado}
+  REGLAMENTO: {rango: 2, id: reg, nombre: Reglamento}
+  DIRECTIVA: {rango: 2, id: dir, nombre: Directiva}
+  DECISION: {rango: 2, id: dec, nombre: Decisión}
+  REGLAMENTO_DELEGADO: {rango: 3, id: reg-del, nombre: Reglamento delegado}
+  REGLAMENTO_EJECUCION: {rango: 3, id: reg-eje, nombre: Reglamento de ejecución}
+
+gramatica:
+  numero_articulo: '\d+(?:\s+(?:bis|ter|qu[aá]ter|quinquies|sexies|septies|octies|nonies|decies|undecies|duodecies|terdecies))?'
+  subdivisiones: 'apartados?|letras?|p[áa]rrafos?|incisos?|puntos?|n[úu]meros?'
+
+citas:
+  - patron: '^(?:la\s+|el\s+)?(?P<tipo>Reglamento\s+Delegado|Reglamento\s+de\s+Ejecuci[óo]n|Reglamento|Directiva|Decisi[óo]n)\s*(?:\((?:UE|CE|CEE|Euratom|UE,\s*Euratom)\)\s*)?(?:n\.?\s*[ºo°]\.?\s*)?(?P<num>\d+/\d+)(?:/(?:CE|UE|CEE))?\b'
+    tipos:
+      Reglamento: reg
+      Reglamento delegado: reg-del
+      Reglamento de ejecucion: reg-eje
+      Directiva: dir
+      Decision: dec
+
+alias:
+  tratado de funcionamiento de la union europea: ue/tratado/tfue
+  tratado de la union europea: ue/tratado/tue
+  carta de los derechos fundamentales de la union europea: ue/tratado/carta
+  reglamento general de proteccion de datos: ue/reg/2016-679
+  reglamento de servicios digitales: ue/reg/2022-2065
+  reglamento de mercados digitales: ue/reg/2022-1925
+  reglamento de inteligencia artificial: ue/reg/2024-1689
+
+siglas:
+  tfue: ue/tratado/tfue
+  tue: ue/tratado/tue
+  rgpd: ue/reg/2016-679
+  gdpr: ue/reg/2016-679
+  dsa: ue/reg/2022-2065
+  ley de servicios digitales: ue/reg/2022-2065
+  dma: ue/reg/2022-1925
+  ley de mercados digitales: ue/reg/2022-1925
+  mica: ue/reg/2023-1114
+  dora: ue/reg/2022-2554
+  psd2: ue/dir/2015-2366
+  ley de inteligencia artificial: ue/reg/2024-1689
+  ai act: ue/reg/2024-1689
+  roma i: ue/reg/593-2008
+  bruselas i bis: ue/reg/1215-2012
+
+fuentes:
+  - {nombre: Oficina de Publicaciones de la Unión Europea, url: "https://eur-lex.europa.eu"}

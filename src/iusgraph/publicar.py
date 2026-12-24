@@ -138,9 +138,9 @@ def poner_cifras(db: Path, raiz: Path) -> list[str]:
     num, cambiados = r"\d+(?:[.,]\d{3})*", []
     es, en = (lambda x: f"{x:,}".replace(",", ".")), (lambda x: f"{x:,}")
     rotulos = {"README.md": (es, {"normas": "normas", "articulos": "versiones de artículos", "aristas": "aristas", "materias": "materias", "jurisprudencia": "resoluciones", "antinomias": "antinomias", "wiki": "páginas wiki"},
-                             {"pe": "Perú", "co": "Colombia", "cl": "Chile", "can": "Comunidad Andina", "mila": "MILA", "es": "España"}),
+                             {"pe": "Perú", "co": "Colombia", "cl": "Chile", "can": "Comunidad Andina", "mila": "MILA", "es": "España", "ue": "Unión Europea"}),
                "README.en.md": (en, {"normas": "statutes", "articulos": "article versions", "aristas": "(?:traceable )?edges", "materias": "legal domains", "jurisprudencia": "rulings", "antinomias": "antinomies", "wiki": "wiki"},
-                                {"pe": "Peru", "co": "Colombia", "cl": "Chile", "can": "Andean Community", "mila": "MILA", "es": "Spain"})}
+                                {"pe": "Peru", "co": "Colombia", "cl": "Chile", "can": "Andean Community", "mila": "MILA", "es": "Spain", "ue": "European Union"})}
     for nombre, (f, tablas, paises) in rotulos.items():
         ruta = raiz / nombre
         if not ruta.exists():
@@ -153,12 +153,14 @@ def poner_cifras(db: Path, raiz: Path) -> list[str]:
         if s != antes:
             ruta.write_bytes(s.encode("utf-8"))
             cambiados.append(nombre)
-    ficha = raiz / "DATASET_CARD.md"
-    if ficha.exists():
+    for nombre, f in (("DATASET_CARD.md", es), ("DATASET_CARD.en.md", en)):
+        ficha = raiz / nombre
+        if not ficha.exists():
+            continue
         s = antes = ficha.read_bytes().decode("utf-8")
         for t in ("normas", "articulos", "aristas", "materias"):
-            s = re.sub(rf"(?m)^(\| [^|\n]*\(`{t}`\) \| ){num}", rf"\g<1>{es(n[t])}", s)
-        s = re.sub(r"(?m)^(\| Jurisdicciones \| )[^|]*(?=\|)", rf"\g<1>{len(por_pais)} ({', '.join(f'`{p}`: {k}' for p, k in por_pais.items())}) ", s)
+            s = re.sub(rf"(?m)^(\| [^|\n]*\(`{t}`\) \| ){num}", rf"\g<1>{f(n[t])}", s)
+        s = re.sub(r"(?m)^(\| (?:Jurisdicciones|Jurisdictions) \| )[^|]*(?=\|)", rf"\g<1>{len(por_pais)} ({', '.join(f'`{p}`: {k}' for p, k in por_pais.items())}) ", s)
         if s != antes:
             ficha.write_bytes(s.encode("utf-8"))
             cambiados.append(ficha.name)

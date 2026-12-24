@@ -23,7 +23,7 @@ iusgraph init mis-normas --pais es
 cd mis-normas
 ```
 
-Vienen incluidos Perú (`pe`), Colombia (`co`), Chile (`cl`), México (`mx`) y España (`es`). Para otro país agrega su nombre y se crea una ficha lista para ajustar ([cómo se llena](PAISES.md)):
+Vienen incluidos Perú (`pe`), Colombia (`co`), Chile (`cl`), México (`mx`), España (`es`) y la Unión Europea (`ue`). Para otro país agrega su nombre y se crea una ficha lista para ajustar ([cómo se llena](PAISES.md)):
 
 ```bash
 iusgraph init normas-bolivia --pais bo --nombre-pais "Bolivia"
@@ -84,5 +84,5 @@ Para recibir propuestas como Pull Requests, define en el servidor la variable `I
 | Guardar versiones, buscar, comparar, mapas, wikis, MCP | Cualquier país |
 | Jerarquía entre normas | La que digas en la ficha del país |
 | Detectar solo que un artículo remite a otro | Textos en español, portugués e inglés. En otros idiomas, las relaciones se agregan a mano |
-| Traer el historial completo de cada artículo | Donde la fuente lo publica: España (BOE), archivos Akoma Ntoso con fechas y tablas con vigencia |
+| Traer el historial completo de cada artículo | Donde la fuente lo publica: España (BOE), Unión Europea (EUR-Lex), archivos Akoma Ntoso con fechas y tablas con vigencia |
 | Interfaz | Español |

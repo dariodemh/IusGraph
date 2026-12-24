@@ -1,31 +1,46 @@
 # Sumar una ley o un país
 
-Esta receta se escribió al sumar España y se prueba con agentes que solo reciben esta página. Si te pierdes en un paso, el error es de la receta: abre un [issue](https://github.com/dariodemh/IusGraph/issues/new/choose).
+Esta receta se escribió al sumar España y la Unión Europea, y se prueba con agentes que solo reciben esta página. Si te pierdes en un paso, el error es de la receta: abre un [issue](https://github.com/dariodemh/IusGraph/issues/new/choose).
 
 ## Preparar la computadora
 
 Necesitas Git y Python 3.11 o posterior.
 
 ```bash
-git clone https://github.com/dariodemh/IusGraph && cd IusGraph
+git clone https://github.com/dariodemh/IusGraph && cd IusGraph      # si haces un fork, clona el tuyo
+git switch -c mi-ley                                                 # una rama por ley
 python -m venv .venv
 source .venv/bin/activate      # Windows, PowerShell: .\.venv\Scripts\Activate.ps1 · Git Bash: source .venv/Scripts/activate
-pip install -e ".[dev]"
+pip install -e ".[dev,mcp,hf]"
 ```
 
-## Sumar una ley española
+Para enviar el cambio necesitas una cuenta de GitHub. Con el botón **Fork** de la página del proyecto creas tu copia, subes ahí tu rama y abres el Pull Request contra `main`. Con [GitHub CLI](https://cli.github.com), `gh pr create` hace los tres pasos.
 
-1. Busca la ley en [boe.es](https://www.boe.es/buscar/legislacion.php) y abre el texto consolidado. Su dirección termina en un identificador: `…/act.php?id=BOE-A-2003-20977`.
-2. Elige sus materias. La lista está en [`vault/materias/`](../vault/materias/); cada archivo dice su `id`. Si falta una, copia un archivo de ahí y cambia `id` y `nombre`; va también en el Pull Request.
+## Sumar una ley de España o de la Unión Europea
+
+1. Busca el identificador de la norma.
+   - **España:** abre el texto consolidado en [boe.es](https://www.boe.es/buscar/legislacion.php). La dirección termina en el identificador: `…/act.php?id=BOE-A-2003-20977`.
+   - **Unión Europea:** abre la norma en [EUR-Lex](https://eur-lex.europa.eu/homepage.html?locale=es). El identificador es el número CELEX del acto original, que empieza por 3: `32016R0679`.
+2. Elige sus materias. La lista está en [`vault/materias/`](../vault/materias/); cada archivo dice su `id`. Si falta una:
+   - copia un archivo de esa carpeta y cambia todo su contenido: `id`, `nombre`, `padre_id`, palabras clave, el título y la descripción;
+   - agrega su nombre en inglés en [`traducciones/en/textos.yaml`](../traducciones/en/textos.yaml), junto a las demás materias.
 3. Corre un comando:
 
    ```bash
    python scripts/agregar_norma.py BOE-A-2003-20977 --materias materia/administrativo
+   python scripts/agregar_norma.py 32016R0679 --materias materia/datos-personales
    ```
 
-   Baja la ley, separa cada artículo con todas sus redacciones y fechas, y comprueba el resultado. Si algo no cuadra, se detiene y dice qué.
-4. Abre tres artículos de `corpus_full/vault/normas/<la-ley>/` y compáralos con la página del BOE: uno sin reformas, uno reformado y uno derogado. Mira el texto completo, `vigente_desde` y `estado`.
-5. Envía el Pull Request con dos cosas: `fuentes/espana.yaml` y `vault/normas/<la-ley>/norma.md`. Los artículos no van en el Pull Request: se vuelven a generar desde la fuente al publicar. Cuenta en la descripción qué tres artículos comparaste.
+   Baja la norma, separa cada artículo con todas sus redacciones y fechas, y comprueba el resultado. Si algo no cuadra, se detiene y dice qué.
+4. Abre tres artículos de `corpus_full/vault/normas/<la-ley>/` y compáralos con la página oficial: uno sin reformas, uno reformado y uno derogado. El programa sugiere cuáles. Mira el texto completo, `vigente_desde` y `estado`. Si la ley no tiene artículos derogados enteros, elige uno con un párrafo derogado.
+5. Si el programa dice que hay artículos **por cotejar**, la fuente no permite saber con certeza desde cuándo rigen. Se publican con ese aviso. Míralos en la página oficial y cuenta en el Pull Request lo que viste; si encuentras la frase que da la fecha, cópiala.
+6. Corre las pruebas con `pytest -q`.
+7. Envía el Pull Request con estos archivos:
+   - `fuentes/espana.yaml` o `fuentes/union_europea.yaml`;
+   - `vault/normas/<la-ley>/norma.md`;
+   - si creaste una materia, su archivo de `vault/materias/` y `traducciones/en/textos.yaml`.
+
+   Los artículos no van: se vuelven a generar desde la fuente al publicar. Cuenta en la descripción qué tres artículos comparaste.
 
 `--nombre "Ley General Tributaria (España)"` cambia el nombre que se muestra. `--id es/ley/58-2003` hace falta solo si el programa lo pide.
 
@@ -40,17 +55,17 @@ Sirve una fuente oficial que cumpla todo esto:
 - Publica el texto consolidado y permite reutilizarlo. Guarda el enlace a sus condiciones.
 - Dice cuándo empezó a regir cada redacción, o qué ley la cambió y en qué fecha.
 - Se puede leer con un programa: una API, XML o páginas ordenadas. Revisa su `robots.txt` y sus términos de uso.
-- Responde sin clave personal. Si la pide, los demás no podrán repetir tu trabajo.
+- Responde sin clave personal. Si la pide, los demás no podrán repetir tu trabajo. No la reemplaces por un servicio interno de la página: si el sitio exige clave, se respeta y se busca otra fuente oficial.
 
 Prueba con tres leyes antes de escribir código: una corta, un código largo y una con muchas reformas.
 
 ### 2. Escribe la ficha del país
 
-Copia [`es.yaml`](../src/iusgraph/paises/es.yaml) y sigue la [guía de la ficha](PAISES.md). Lo más importante es `tipos_dispositivo` (qué normas existen y su rango) y `citas` (cómo se citan entre sí).
+Copia [`es.yaml`](../src/iusgraph/paises/es.yaml), o [`ue.yaml`](../src/iusgraph/paises/ue.yaml) si es una comunidad de países, y sigue la [guía de la ficha](PAISES.md). Lo más importante es `tipos_dispositivo` (qué normas existen y su rango) y `citas` (cómo se citan entre sí).
 
 ### 3. Lee la fuente
 
-- El lector va en `src/iusgraph/conectores/`. El de España es [`boe.py`](../src/iusgraph/conectores/boe.py).
+- El lector va en `src/iusgraph/conectores/`. Hay dos de ejemplo: [`boe.py`](../src/iusgraph/conectores/boe.py), para una fuente que ya da la fecha de cada redacción, y [`eurlex.py`](../src/iusgraph/conectores/eurlex.py), para una que publica versiones enteras y hay que compararlas.
 - En [`regenerar.py`](../src/iusgraph/regenerar.py), agrega el país a `ARCHIVOS` y escribe su función `leer_…`. Devuelve una lista con un elemento por redacción: `slug`, `numero`, `titulo`, `texto`, `desde`, `vigente_hasta`, `estado`, `requiere_cotejo` y `nota_vigencia`.
 - Crea `fuentes/<pais>.yaml` con el identificador oficial de cada norma.
 

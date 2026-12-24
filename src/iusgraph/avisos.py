@@ -32,7 +32,7 @@ OFICIALES = {
     "ca": ("comunidadandina.org",),
     "mi": ("cmfchile.cl", "gob.pe", "gov.co", "gob.cl", "gob.mx"),
     "es": ("boe.es", "gob.es"),
-    "eu": ("europa.eu",),
+    "ue": ("europa.eu",),
     "us": ("gov",),
     "mx": ("gob.mx",),
     "it": ("normattiva.it", "gazzettaufficiale.it", "gov.it"),

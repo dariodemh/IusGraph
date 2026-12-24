@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -47,9 +48,10 @@ def parse_markdown_frontmatter(path: Path) -> tuple[dict[str, Any], str]:
 def load_vault(vault_dir: Path) -> VaultData:
     cargar_proyecto(vault_dir)
     data = VaultData()
-    for md_file in sorted(vault_dir.rglob("*.md")):
-        if any(part.startswith(".") for part in md_file.relative_to(vault_dir).parts):
-            continue
+    archivos = [f for f in sorted(vault_dir.rglob("*.md")) if not any(p.startswith(".") for p in f.relative_to(vault_dir).parts)]
+    with ThreadPoolExecutor(16) as grupo:  # en Windows el antivirus revisa cada archivo al abrirlo: de a uno son minutos
+        list(grupo.map(Path.read_bytes, archivos, chunksize=64))
+    for md_file in archivos:
         meta, body = parse_markdown_frontmatter(md_file)
         entity_type = meta.get("entity_type")
         if not entity_type:

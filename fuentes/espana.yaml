@@ -8,20 +8,32 @@ es-codigo-comercio:
   id_boe: BOE-A-1885-6627
 es-const-1978:
   id_boe: BOE-A-1978-31229
+es-ley-10-2014:
+  id_boe: BOE-A-2014-6726
 es-ley-19-1985:
   id_boe: BOE-A-1985-14880
 es-ley-29-1994:
   id_boe: BOE-A-1994-26003
+es-ley-3-1991:
+  id_boe: BOE-A-1991-628
+es-ley-31-1995:
+  id_boe: BOE-A-1995-24292
+es-ley-36-2011:
+  id_boe: BOE-A-2011-15936
 es-ley-39-2015:
   id_boe: BOE-A-2015-10565
 es-ley-40-2015:
   id_boe: BOE-A-2015-10566
 es-ley-5-2015:
   id_boe: BOE-A-2015-4607
+es-ley-58-2003:
+  id_boe: BOE-A-2003-23186
 es-ley-6-2023:
   id_boe: BOE-A-2023-7053
 es-lo-10-1995:
   id_boe: BOE-A-1995-25444
+es-lo-2-2012:
+  id_boe: BOE-A-2012-5730
 es-lo-3-2018:
   id_boe: BOE-A-2018-16673
 es-rdl-19-2018:

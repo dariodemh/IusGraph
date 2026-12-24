@@ -50,6 +50,15 @@ class Base:
         r = self.c.execute("SELECT id, contenido_md, vigente_desde, vigente_hasta, estado, linaje_id FROM articulos WHERE id = ?", (aid,)).fetchone()
         return dict(r) if r else None
 
+    def relacion(self, rid: str, o: str, d: str, tipo: str) -> dict[str, Any] | None:
+        r = (self.c.execute("SELECT * FROM aristas WHERE origen_id = ? AND destino_id = ? AND tipo = ? AND coalesce(estado, '') <> 'suprimida' ORDER BY id = ? DESC", (o, d, tipo, rid)).fetchone()
+             or self.c.execute("SELECT * FROM aristas WHERE id = ?", (rid,)).fetchone())
+        return dict(r) if r else None
+
+    def conflicto(self, a: str, b: str) -> dict[str, Any] | None:
+        r = self.c.execute("SELECT * FROM antinomias WHERE (norma_a_id = ? AND norma_b_id = ?) OR (norma_a_id = ? AND norma_b_id = ?)", (a, b, b, a)).fetchone()
+        return dict(r) if r else None
+
     def versiones(self, aid: str) -> list[dict[str, Any]]:
         return [dict(r) for r in self.c.execute("SELECT id, contenido_md, vigente_desde, vigente_hasta, estado, linaje_id FROM articulos WHERE linaje_id = ? ORDER BY vigente_desde DESC",
                                                  (aid.split("@")[0].replace("/art/", "/prov/"),))]
@@ -139,6 +148,13 @@ def _articulo(a: dict[str, Any], base: Base, di: Informe, fuente: str, hoy: date
 def _arista(a: dict[str, Any], base: Base, di: Informe, nuevos: dict[str, str]) -> None:
     o, d, tipo = str(a.get("origen_id") or ""), str(a.get("destino_id") or ""), a.get("tipo")
     nombre, ancla = f"{tipo}: `{o}` → `{d}`", str(a.get("ancla_texto") or "")
+    if ya := base.relacion(str(a.get("id") or ""), o, d, str(tipo)):
+        if (ya["origen_id"], ya["destino_id"], ya["tipo"]) != (o, d, tipo):
+            di("falta", f"El identificador `{a.get('id')}` ya lo usa otra relación publicada: {ya['tipo']}: `{ya['origen_id']}` → `{ya['destino_id']}`.", "Cambie el identificador; si no, la reemplazaría.")
+        elif not ancla or plano(ancla) == plano(ya["ancla_texto"] or ""):
+            return di("nota", f"{nombre} ya está publicada.", "No hace falta enviarla.")
+        else:
+            di("duda", f"{nombre} ya está publicada con otra frase: «{(ya['ancla_texto'] or 'sin frase')[:140]}».", "Quien revise verá cuál la demuestra mejor.")
     if "/art/" not in o or "/art/" not in d:
         di("falta", f"{nombre} une normas enteras.", "Señale el artículo de cada una: la relación se muestra entre artículos.")
     for x in (o, d):
@@ -208,6 +224,8 @@ def revisar_archivos(archivos: dict[str, str], base: Base, *, leer_fuente: Calla
             aristas.append(ent)
         elif tipo == "lote_aristas":
             aristas += [e for x in d.get("acciones") or [] for e in x.get("entradas") or []] + list(d.get("aristas") or [])
+        elif tipo == "antinomia" and (ya := base.conflicto(str(ent.get("norma_a_id")), str(ent.get("norma_b_id")))):
+            di("nota", f"Ese conflicto ya está publicado: «{ya['titulo']}».", "Si quiere corregirlo, envíe un aviso que diga qué parte está mal.")
         elif tipo == "antinomia":
             for lado in ("norma_a_id", "norma_b_id"):
                 x = str(ent.get(lado) or "")
@@ -302,7 +320,7 @@ def leer_pagina(url: str) -> str:
     """Texto de una página oficial. Solo sigue redirecciones hacia otra fuente oficial del mismo país."""
     import html
 
-    pais = next((p for p in ("pe", "co", "cl", "ca", "es", "eu", "mx", "it", "us") if es_oficial(url, p)), "")
+    pais = next((p for p in ("pe", "co", "cl", "ca", "es", "ue", "mx", "it", "us") if es_oficial(url, p)), "")
     if not pais:
         raise ValueError("no es una fuente oficial")
 

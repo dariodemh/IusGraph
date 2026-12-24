@@ -78,6 +78,8 @@ _ROTULO_ART_RE = re.compile(r"^\s*[\"“«]?\s*A\s?rt\S{0,2}[íi]culo\s*(\d+)(?:
 
 def anio_de_norma(nombre: Any) -> int | None:
     """Año de «Ley 1676 de 2013» o de «Resolución SBS N° 1234-2020»; ``None`` si el nombre no lo dice («Ley N° 31112»)."""
+    if m := re.search(r"\((?:UE|UE, Euratom)\)\s*((?:19|20)\d{2})/\d+", str(nombre or "")):  # la Unión Europea pone primero el año: 2019/2034
+        return int(m.group(1))
     m = re.search(r"(?:\b(?:de|del)\s+|\d[-/])((?:19|20)\d{2})(?![\d.])", str(nombre or ""))
     return int(m.group(1)) if m else None
 
@@ -120,7 +122,7 @@ def _detect_materia_cycles(materias: list[dict[str, Any]], errors: list[str]) ->
             curr = parent_map.get(curr)
 
 
-_SOLO_DEROGADO = re.compile(r"(?i)(?:.*\()?\s*(?:derogad|suprimid|anulad)[oa]s?\s*\)?\s*\.?")
+_SOLO_DEROGADO = re.compile(r"(?i)(?:.*\()?\s*(?:derogad|suprimid|anulad)[oa]s?(?:\s+(?:por|según|mediante)\s[^\n]{5,260}?)?\s*\)?\s*\.?")
 
 
 def dice_derogado(art: dict[str, Any]) -> bool:
@@ -128,7 +130,8 @@ def dice_derogado(art: dict[str, Any]) -> bool:
     if art.get("vigente_hasta") or str(art.get("estado") or "VIGENTE").upper() != "VIGENTE":
         return False
     lineas = [x.strip(" *_") for x in (art.get("contenido_md") or "").split("\n") if x.strip()]
-    return 0 < len(lineas) <= 2 and (len(lineas) == 2 or "(" in lineas[0]) and bool(_SOLO_DEROGADO.fullmatch(lineas[-1]))
+    sola = len(lineas) == 1 and ("(" in lineas[0] or re.match(r"(?i)derogad[oa] (?:por|según|mediante) .{0,120}\b(?:ley|decreto)\b", lineas[0]))
+    return (len(lineas) == 2 or bool(sola)) and bool(_SOLO_DEROGADO.fullmatch(lineas[-1]))
 
 
 def validate_vault_data(data: VaultData, *, completo: bool = False) -> list[str]:

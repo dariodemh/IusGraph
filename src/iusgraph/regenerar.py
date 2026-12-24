@@ -1,4 +1,4 @@
-"""Reescribe las normas de Colombia, Chile y España a partir de copias guardadas de la fuente oficial, sin usar la red.
+"""Reescribe las normas de Colombia, Chile, España y la Unión Europea a partir de copias guardadas de la fuente oficial, sin usar la red.
 
 ``fuentes/<país>.yaml`` dice de dónde sale cada norma y, si la fuente no lo dice por sí sola, desde cuándo rige, con la frase que lo prueba.
 ``descargar`` guarda las páginas; ``regenerar`` las lee y escribe un archivo por artículo. Si la frase de vigencia
@@ -21,7 +21,7 @@ from typing import Any
 import yaml
 
 from .consolidacion import sin_cierre_suelto, slug_numero, tilde_ion
-from .conectores import boe
+from .conectores import boe, eurlex
 from .conectores.base import iso, leer_xml, limpiar
 from .fuentes_externas import SENADO_BASE_URL, articulo_en, pestanas_senado_co, segmentar_senado_co
 
@@ -29,7 +29,7 @@ _Dumper = getattr(yaml, "CSafeDumper", yaml.SafeDumper)  # el de C es unas diez 
 _AGENTE = {"User-Agent": "Mozilla/5.0 (IusGraph; +https://github.com/dariodemh/IusGraph)"}
 
 
-ARCHIVOS = {"colombia": "co", "chile": "cl", "espana": "es"}  # fuentes/<archivo>.yaml → código del país
+ARCHIVOS = {"colombia": "co", "chile": "cl", "espana": "es", "union_europea": "ue"}  # fuentes/<archivo>.yaml → código del país
 
 
 def cargar(ruta: Path) -> dict[str, dict[str, Any]]:
@@ -41,6 +41,8 @@ def direccion(cfg: dict[str, Any]) -> str:
         return f"https://www.bcn.cl/leychile/navegar?idNorma={cfg['id_bcn']}"
     if "id_boe" in cfg:
         return f"https://www.boe.es/buscar/act.php?id={cfg['id_boe']}"
+    if "celex" in cfg:
+        return f"https://eur-lex.europa.eu/legal-content/ES/ALL/?uri=CELEX:{cfg['celex']}"
     p = cfg["paginas"]
     return p if p.startswith("http") else f"{SENADO_BASE_URL}{p}.html"
 
@@ -81,6 +83,8 @@ def descargar(cfg: dict[str, Any], carpeta: Path, pausa: float = 1.0) -> list[Pa
             if not _bajar(f"{boe.BASE}/id/{cfg['id_boe']}/{parte}", carpeta / f"{cfg['id_boe']}_{parte}.xml", pausa, Accept="application/xml"):
                 raise ValueError(f"el BOE no entregó {cfg['id_boe']}")
         return [carpeta / f"{cfg['id_boe']}_{p}.xml" for p in _PARTES_BOE]
+    if "celex" in cfg:
+        return [eurlex.bajar(cfg["celex"], carpeta, pausa)]
     url = direccion(cfg)
     base, ext = url.rsplit(".", 1)
     if not _bajar(url, carpeta / url.rsplit("/", 1)[1], pausa):
@@ -117,6 +121,8 @@ def leer(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
         return leer_cl(cfg, carpeta)
     if "id_boe" in cfg:
         return leer_es(cfg, carpeta)
+    if "celex" in cfg:
+        return _con_fechas(eurlex.leer(cfg["celex"], carpeta, cfg.get("rige"), cfg.get("cita")))
     paginas = copias(cfg, carpeta)
     if not paginas:
         raise ValueError(f"no hay copia guardada de {direccion(cfg)}")
@@ -128,6 +134,7 @@ def leer(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
             raise ValueError(f"la frase de vigencia ya no está en la fuente: «{r['cita']}»")
     arts = segmentar_senado_co([p.read_text(encoding="cp1252", errors="replace") for p in paginas], pestanas=pestanas_senado_co(paginas))
     leidos = {slug_numero(a["numero"]) for a in arts}
+    leidos |= {x.removeprefix("transitorio-") for x in leidos if re.fullmatch(r"transitorio-\d+-\d+", x)}  # anclado como «144-1»
     ausentes = [str(x) for x in (cfg.get("ausentes") or {})]
     faltan = sorted(n for n in anunciados(paginas) - leidos if n not in ausentes
                     and not (n.isdigit() and any(articulo_en(int(n), x) for x in ausentes if x[0].isdigit() and not x[-1].isalpha())))
@@ -182,6 +189,15 @@ def metadatos_boe(cfg: dict[str, Any], carpeta: Path) -> dict[str, str | None]:
     if datos is None:
         raise ValueError(f"la copia de {cfg['id_boe']} no trae sus datos")
     return {x.tag: limpiar("".join(x.itertext())) or None for x in datos}
+
+
+def _con_fechas(arts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    for a in arts:
+        a["desde"] = date.fromisoformat(a["desde"])
+        a["vigente_hasta"] = date.fromisoformat(a["vigente_hasta"]) if a["vigente_hasta"] else None
+        a["requiere_cotejo"] = bool(a["duda"])
+        a["nota_vigencia"] = " ".join(x for x in (a["duda"], a["nota"]) if x) or None
+    return arts
 
 
 def leer_es(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
@@ -418,7 +434,7 @@ def fichas(cfg: dict[str, Any], norma: dict[str, Any], arts: list[dict[str, Any]
             "vigente_hasta": hasta.isoformat() if hasta else None,
             "estado": a["estado"],
             "materias": _materias(cfg, norma, a["numero"]),
-            "consolidacion": f"{'bcn' if 'id_bcn' in cfg else 'boe' if 'id_boe' in cfg else fuente}-automatica",
+            "consolidacion": f"{'bcn' if 'id_bcn' in cfg else 'boe' if 'id_boe' in cfg else 'eurlex' if 'celex' in cfg else fuente}-automatica",
         }
         for clave, valor in (
             ("ruta_estructural", a["ruta_estructural"]), ("orden_documento", a["orden_documento"]),
@@ -523,6 +539,8 @@ def diferencias_nucleo(nombre: str, cfg: dict[str, Any], copia: Path, nucleo: Pa
     if "id_boe" in cfg:  # el BOE anota las fechas en los datos de la propia ley
         m = metadatos_boe(cfg, copia)
         cfg = {**cfg, "publicada": iso(m.get("fecha_publicacion")), "rige": iso(m.get("fecha_vigencia"))}
+    if "celex" in cfg:
+        cfg = {**cfg, "publicada": eurlex.datos(cfg["celex"], copia)["publicada"], "rige": min(a["desde"] for a in leer(cfg, copia)).isoformat()}
     avisos = [
         f"{norma['id']}: {campo} {norma.get(campo)}; en la fuente {cfg[clave]}"
         for campo, clave in (("fecha_publicacion", "publicada"), ("vigente_desde", "rige"))

@@ -2,7 +2,7 @@
 
 **Español** | [English](README.en.md)
 
-**¿Qué dice la ley?** IusGraph reúne normas de Perú, Colombia, Chile, España, la Comunidad Andina y MILA, las explica y las conecta: qué dice cada artículo hoy, qué decía antes, de dónde nace y con qué otra norma choca. Siempre con el texto literal y su fuente.
+**¿Qué dice la ley?** IusGraph reúne normas de Perú, Colombia, Chile, España, la Unión Europea, la Comunidad Andina y MILA, las explica y las conecta: qué dice cada artículo hoy, qué decía antes, de dónde nace y con qué otra norma choca. Siempre con el texto literal y su fuente.
 
 | Quiero… | Uso |
 |---|---|
@@ -22,7 +22,7 @@ IusGraph orienta y lleva a la fuente oficial; no reemplaza a un abogado.
 
 ### Cómo está hecho
 
-Una sola fuente de verdad, la **bóveda Markdown (`vault/`)**, auditable por personas, se compila a Parquet y a SQLite FTS5 (`iusgraph.db`: **135 normas**, **20.516 versiones de artículos**, **12.094 aristas** y **35 materias**). De ahí salen el visor web, la app de escritorio (Tauri v2) y el servidor MCP.
+Una sola fuente de verdad, la **bóveda Markdown (`vault/`)**, auditable por personas, se compila a Parquet y a SQLite FTS5 (`iusgraph.db`: **150 normas**, **29.721 versiones de artículos**, **17.080 aristas** y **36 materias**). De ahí salen el visor web, la app de escritorio (Tauri v2) y el servidor MCP.
 
 ## Licencias
 
@@ -59,14 +59,15 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 
 ## Corpus incluido
 
-**135 normas**, **20.516 versiones de artículos** (con disposiciones complementarias segmentadas), **12.094 aristas trazables**, **35 materias**, **18 resoluciones**, **5 antinomias** y **6 páginas wiki**.
+**150 normas**, **29.721 versiones de artículos** (con disposiciones complementarias segmentadas), **17.080 aristas trazables**, **36 materias**, **18 resoluciones**, **5 antinomias** y **6 páginas wiki**.
 
 | Jurisdicción | Normas | Fuente |
 |---|---:|---|
 | Perú | 87 | SPIJ |
 | Colombia | 27 | SUIN-Juriscol / Secretaría del Senado |
 | Chile | 17 | BCN LeyChile / CMF |
-| España | 14 | [Agencia Estatal Boletín Oficial del Estado](https://www.boe.es) |
+| España | 15 | [Agencia Estatal Boletín Oficial del Estado](https://www.boe.es) |
+| Unión Europea | 37 | [EUR-Lex, Oficina de Publicaciones de la Unión Europea](https://eur-lex.europa.eu) |
 | Comunidad Andina | 2 | Gaceta Oficial |
 | MILA | 2 | Acuerdos de supervisores y bolsas |
 
@@ -179,8 +180,8 @@ npm run tauri build  # instaladores nativos
 
 ### v1.0.0 — Para cualquier país
 - **Tu propio IusGraph sin programar:** `iusgraph init`, `importar` y `servir` llevan de una carpeta vacía a un sitio con buscador, mapa y conexión para tu IA. También en una sola imagen de Docker.
-- **Países como archivos:** jerarquía, forma de citar y colores van en una ficha YAML. Vienen Perú, Colombia, Chile, México y España.
-- **Conectores a bases que ya existen:** BOE con todo su historial, Senado de Colombia, LeyChile, Akoma Ntoso, CSV, SQL y Hugging Face. `iusgraph actualizar` trae los cambios y conserva las versiones anteriores.
+- **Países como archivos:** jerarquía, forma de citar y colores van en una ficha YAML. Vienen Perú, Colombia, Chile, México, España y la Unión Europea.
+- **Conectores a bases que ya existen:** BOE y EUR-Lex con todo su historial, Senado de Colombia, LeyChile, Akoma Ntoso, CSV, SQL y Hugging Face. `iusgraph actualizar` trae los cambios y conserva las versiones anteriores.
 - **App para Linux** (`.deb` y AppImage), además de Windows y macOS.
 - **Más fácil con tu IA:** basta con preguntar; las mismas dos herramientas y ningún permiso nuevo. La app copia la dirección y abre Claude o ChatGPT.
 - **Entiende preguntas comunes:** «crowdfunding» encuentra «financiamiento participativo», y se cita el TUO vigente en lugar de la norma que ordena.

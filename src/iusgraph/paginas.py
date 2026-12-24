@@ -25,8 +25,8 @@ RUTAS = {
     "inicio": ("", "en/"), "buscar": ("buscar/", "en/search/"), "mapa": ("mapa/", "en/map/"), "participa": ("participa/", "en/contribute/"),
     "agentes": ("participa/agentes/", "en/contribute/agents/"), "debates": ("debates/", "en/debates/"), "fuentes": ("fuentes/", "en/sources/"), "reglas": ("agentes.md", "en/agents.md"),
 }
-REGIONALES = {"can", "mila", "int"}
-EN_PAIS = {"pe": "Peru", "es": "Spain", "mx": "Mexico", "can": "Andean Community", "br": "Brazil", "int": "International", "do": "Dominican Republic", "pa": "Panama"}
+REGIONALES = {"can", "mila", "ue", "int"}
+EN_PAIS = {"pe": "Peru", "es": "Spain", "mx": "Mexico", "can": "Andean Community", "ue": "European Union", "br": "Brazil", "int": "International", "do": "Dominican Republic", "pa": "Panama"}
 LOGO = ('<svg width="24" height="24" viewBox="0 0 16 16" aria-hidden="true"><rect x="0" y="1" width="16" height="3"/><rect x="2" y="5" width="12" height="3"/>'
         '<rect x="4.5" y="9" width="7" height="2.5"/><rect x="7" y="12" width="2" height="4"/></svg>')
 e = html.escape

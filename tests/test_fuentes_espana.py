@@ -54,6 +54,15 @@ def test_lo_que_solo_dice_derogado_no_queda_en_vigor(copias: Path, cabeza: str, 
     assert [(a["estado"], a["vigente_hasta"]) for a in uno] == [("DEROGADO", date(2020, 2, 29))] and "Texto inicial." in uno[0]["texto"]
 
 
+def test_una_reforma_reutiliza_el_numero_en_otro_bloque(copias: Path):
+    f = copias / "BOE-A-2015-1_texto.xml"
+    otro = ('<bloque id="a1-2" tipo="precepto" titulo="Artículo 1"><version id_norma="BOE-A-2022-3" fecha_publicacion="20220103" fecha_vigencia="20220401">'
+            '<p class="articulo">Artículo 1. Cláusula general.</p><p class="parrafo">Artículo nuevo.</p></version></bloque>')
+    f.write_text(TEXTO.replace('<bloque id="df"', otro + '<bloque id="df"'), encoding="utf-8")
+    uno = [a for a in leer(CFG, copias) if a["slug"] == "1"]
+    assert [(a["desde"], a["vigente_hasta"], a["estado"]) for a in uno][1:] == [(date(2020, 3, 1), date(2022, 3, 31), "SUSTITUIDO"), (date(2022, 4, 1), None, "VIGENTE")]
+
+
 def test_escribe_los_articulos_y_no_repite_nada_la_segunda_vez(copias: Path, tmp_path: Path):
     _norma(tmp_path / "corpus")
     r = regenerar("es-ley-1-2015", CFG, copias, tmp_path / "corpus", tmp_path / "corpus")

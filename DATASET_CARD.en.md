@@ -2,7 +2,7 @@
 
 [Español](README.md) | **English**
 
-Bitemporal **multi-jurisdiction** legal relational dataset and knowledge graph covering **Peru (SPIJ)**, **Colombia (SUIN-Juriscol / Secretaría del Senado)**, **Chile (CMF / BCN LeyChile)**, **Spain (BOE)**, the **Andean Community (`can`, Official Gazette)**, and the **MILA** regional framework.
+Bitemporal **multi-jurisdiction** legal relational dataset and knowledge graph covering **Peru (SPIJ)**, **Colombia (SUIN-Juriscol / Secretaría del Senado)**, **Chile (CMF / BCN LeyChile)**, **Spain (BOE)**, the **European Union (EUR-Lex)**, the **Andean Community (`can`, Official Gazette)**, and the **MILA** regional framework.
 
 This Hugging Face Hub repository serves as scalable storage for the full legal corpus (**Apache Parquet** tables + precompiled **`iusgraph.db`** SQLite FTS5 database + full Markdown vault in **`vault/`**), keeping the GitHub repository ([`dariodemh/IusGraph`](https://github.com/dariodemh/IusGraph)) lightweight for the engine, schemas, desktop app, MCP server, and curated core.
 
@@ -25,13 +25,13 @@ This Hugging Face Hub repository serves as scalable storage for the full legal c
 Alongside the Parquet tables and `iusgraph.db`, this repository publishes the **full-corpus Markdown vault** under `vault/`: one file per article or complementary provision version, with bitemporal YAML frontmatter (`vigente_desde`, `vigente_hasta`, `estado`, `version_introducida_por`, `requiere_cotejo`, `notas_fuente`).
 
 - Peruvian texts are version-consolidated from SPIJ, with complementary provisions (final, transitional, amending, and repealing) segmented independently.
-- Texts from Colombia (SUIN-Juriscol / Secretaría del Senado), Chile (CMF / BCN LeyChile), and the Andean Community (Official Gazette) are sourced from their official repositories.
+- Texts from Colombia (SUIN-Juriscol / Secretaría del Senado), Chile (CMF / BCN LeyChile), Spain (BOE), the European Union (EUR-Lex), and the Andean Community (Official Gazette) are sourced from their official repositories.
 - `auditoria_vigencia.json` records the audit diff between the curated core and the consolidated in-force texts.
 
 ## Configurations / Tables
 
 - `materias`: hierarchical taxonomy of legal branches and institutions.
-- `normas`: multi-jurisdiction metadata (`jurisdiccion`: `pe`, `co`, `cl`, `can`, `mila`), hierarchical rank under each country's normative pyramid, validity dates, and official identifiers (`id_spij`, `id_suin`). `payload_json` includes `encabezado_oficial` (literal preamble/recitals), `fundamentos_externos`, and `tuo_de` (a consolidated TUO preserves the rank of the statute it systematizes). `SE_FUNDAMENTA_EN` edges link each statute to the higher provision it explicitly invokes as its legal basis.
+- `normas`: multi-jurisdiction metadata (`jurisdiccion`: `pe`, `co`, `cl`, `es`, `ue`, `can`, `mila`), hierarchical rank under each country's normative pyramid, validity dates, and official identifiers (`id_spij`, `id_suin`). `payload_json` includes `encabezado_oficial` (literal preamble/recitals), `fundamentos_externos`, and `tuo_de` (a consolidated TUO preserves the rank of the statute it systematizes). `SE_FUNDAMENTA_EN` edges link each statute to the higher provision it explicitly invokes as its legal basis.
 - `articulos`: atomic nodes (articles and complementary provisions) versioned bitemporally (`vigente_desde`, `vigente_hasta`, `linaje_id`).
 - `aristas`: domestic edges (`SE_FUNDAMENTA_EN`, `MODIFICA`, `DEROGA_EXPRESAMENTE`, `REGLAMENTA`, `SISTEMATIZA_TUO`, `CONTINUA_EN`, `REMITE_A`, `EXCEPCIONA`, etc.) and comparative/regional edges (`EQUIVALENTE_FUNCIONAL`, `ARMONIZA_CON`, `IMPLEMENTA_ACUERDO`) with `ancla_texto` and `nivel_confianza`.
 - `antinomias`: registry of normative conflicts and defeasible resolution criteria.
