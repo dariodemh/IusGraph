@@ -34,6 +34,7 @@ _NIVELES = {"parte", "titulo", "capitulo", "seccion", "subseccion"}
 # Lo que no es texto de la norma: notas a pie de página (referencias al Diario Oficial) e índices
 _FUERA = {"NOTE", "TOC", "GR.NOTES", "BIB.INSTANCE", "BIB.DATA", "INCL.ELEMENT"}
 _SUPRIMIDO = re.compile(r"(?i)[\s—–\-_.()]*(?:suprimid[oa]|derogad[oa])?[\s—–\-_.()]*")
+_HUECO = re.compile(r"[\s—–_-]{3,}")  # «—————»: la señal de que ahí hubo un texto, no el texto
 _ORDEN_CELDA = " | "
 _MARCA = re.compile(r'<\?CLG\.MDFO\b[^?]*?ACTIVE\.DOC="([^"]*)"[^?]*\?>')
 
@@ -272,7 +273,7 @@ def _leer_version(xml: bytes) -> list[dict[str, Any]]:
     def anota(n: ET.Element, texto: list[str], numero: str, slug: str, titulo: str, ruta: list[dict[str, str]]) -> None:
         antes = [p for h in n if h.tag not in ("TI.ART", "STI.ART", "MARCA", "TITLE", *_FUERA) for p in _parrafos(h)] if n.get("SUPRIMIDO") else []
         dentro = [m.get("doc") or "" for m in n.iter("MARCA")]
-        out.append({"numero": numero, "slug": slug, "titulo": titulo, "texto": "\n\n".join(texto), "ruta_estructural": [dict(x) for x in ruta], "antes": "\n\n".join(antes), "formula": next(n.iter("FORMULA"), None) is not None, "actos": {_celex_largo(a) for a in [*actos, *dentro] if a}})
+        out.append({"numero": numero, "slug": slug, "titulo": titulo, "texto": "\n\n".join(p for p in texto if not _HUECO.fullmatch(p)), "ruta_estructural": [dict(x) for x in ruta], "antes": "\n\n".join(antes), "formula": next(n.iter("FORMULA"), None) is not None, "actos": {_celex_largo(a) for a in [*actos, *dentro] if a}})
         actos.clear()
 
     def articulo(n: ET.Element, ruta: list[dict[str, str]]) -> None:

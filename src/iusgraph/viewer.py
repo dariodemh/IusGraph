@@ -225,11 +225,16 @@ def _query_jurisprudencia(conn: sqlite3.Connection) -> list[dict[str, Any]]:
             "organo": p.get("organo"), "expediente": p.get("expediente"), "resolucion": p.get("resolucion"),
             "fecha": p.get("fecha_resolucion"), "fecha_publicacion": p.get("fecha_publicacion"),
             "vinculante": p.get("es_precedente_vinculante") in (True, 1, "true", "True"), "fuerza": p.get("fuerza_vinculante"),
-            "estado_doctrina": r[2] or "vigente", "ratio": str(p.get("ratio_decidendi_resumen") or p.get("ratio_decidendi") or "").strip()[:700],
+            "estado_doctrina": r[2] or "vigente", "ratio": _corta(str(p.get("ratio_decidendi_resumen") or p.get("ratio_decidendi") or "").strip(), 700),
+            **({"literal": True} if p.get("ratio_nivel_confianza") == "texto_oficial" else {}),
             "materias": p.get("materias") or [], "fuente": p.get("fuente_oficial"), "url": p.get("url_oficial"),
             "normas": sorted(normas), "citas": propias,
         })
     return out
+
+
+def _corta(t: str, maximo: int) -> str:
+    return t if len(t) <= maximo else t[:maximo].rsplit(None, 1)[0].rstrip(" ,;:") + " […]"
 
 
 def build_jur_bundle(db_path: Path, slug: str) -> dict[str, Any] | None:
@@ -1598,8 +1603,8 @@ function showNorma(n){
 const FUERZA={precedente_observancia_obligatoria:'‹Precedente de observancia obligatoria¦Mandatory precedent›',precedente_vinculante:'‹Precedente vinculante¦Binding precedent›',doctrina_jurisprudencial:'‹Doctrina jurisprudencial¦Settled case law›',criterio_relevante:'‹Criterio relevante, no obligatorio¦Relevant criterion, not binding›'};
 const CONT={texto_identico:'‹El artículo dice hoy lo mismo.¦The article says the same today.›',cambio_menor:'‹El artículo tuvo después un cambio menor.¦The article had a minor change afterwards.›',cambio_sustancial:'‹El artículo cambió bastante después: verifica si el criterio todavía sirve.¦The article changed a good deal afterwards: check whether the criterion still holds.›',derogado:'‹El artículo ya no está vigente.¦The article is no longer in force.›',version_interpretada_no_ingestada:'‹Interpretó una versión anterior del artículo que no está cargada: compara con el texto actual.¦It interpreted an earlier version of the article that is not loaded: compare it with the current text.›'};
 // El tema va entre paréntesis en el título; si ahí solo hay una fecha, se usa lo que decidió
-const tituloJur=j=>{const m=String(j.titulo||'').match(/\((.+)\)\s*$/);if(m&&!/^(\d{1,2} (de )?\w+ (de )?|\w+ \d{1,2}, )\d{4}$/.test(m[1]))return m[1];
-  const r=String(j.ratio||'').replace(/\s+/g,' ').split(/(?<=[a-záéíóú]{3})(?<!\b(?:arts?|incs?|n[uú]ms?|exp|res|párr|lit|disp))\. /i)[0];return r?(r.length>110?r.slice(0,r.lastIndexOf(' ',109))+'…':r):(j.titulo||j.id)};
+const tituloJur=j=>{const p=j.literal&&String(j.titulo||'').match(/, asunto [^,]+, ([^()]+)/);if(p)return p[1].trim();const m=String(j.titulo||'').match(/\((.+)\)\s*$/);if(m&&!/^(\d{1,2} (de )?\w+ (de )?|\w+ \d{1,2}, )\d{4}$/.test(m[1]))return m[1];
+  const r=String(j.ratio||'').replace(/\s+/g,' ').replace(/^(?:\d+\)|(?:primero|único)\b)[\s.:°º-]*/i,'').split(/(?<=[a-záéíóú]{3})(?<!\b(?:arts?|incs?|n[uú]ms?|exp|res|párr|lit|disp))\. /i)[0];return r?(r.length>110?r.slice(0,r.lastIndexOf(' ',109))+'…':r):(j.titulo||j.id)};
 const organo=j=>TX?.organos[j.organo]||j.organo||'';
 // Aviso cuando la traducción falta o el original cambió después
 const avisoTrad=x=>x.traduccion?`<div class="alertBox" style="border-color:var(--ink)">${x.traduccion==='falta'?'‹Esta página todavía no está traducida.¦Not translated yet: what follows is in Spanish.›':'‹El original cambió después de esta traducción.¦The Spanish original has changed since this translation was made.›'}</div>`:'';
@@ -1622,10 +1627,10 @@ function showJur(j){
   $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml(hp)}<div class="ih" style="border-top:10px solid ${jcol(cod)}"><div class="kick">${esc(organo(j))}</div><h2>${esc(tituloJur(j))}</h2></div>
   <div class="lead">${[numJur(j),fecha(j.fecha),FUERZA[j.fuerza]||'',url].filter(Boolean).map(x=>x===url?x:esc(x)).join(' · ')}</div>
   ${j.estado_doctrina&&j.estado_doctrina!=='vigente'?`<div class="alertBox"><b>‹Este criterio ya no se sigue¦This criterion is no longer followed›</b> (${esc(est(j.estado_doctrina))}).</div>`:''}
-  ${j.ratio?`<h3><span>‹Qué decidió¦What it decided›</span></h3><div class="sum">${md(j.ratio)}</div>`:''}
+  ${j.ratio&&!j.literal?`<h3><span>‹Qué decidió¦What it decided›</span></h3><div class="sum">${md(j.ratio)}</div>`:''}
   ${citas?`<h3><span>‹Artículos que aplicó¦Articles it applied›</span><span>${j.citas.length}</span></h3>${citas}`:''}
   ${otras.length?`<h3><span>${citas?'‹Otras normas¦Other laws›':'‹Normas que aplicó¦Laws it applied›'}</span><span>${otras.length}</span></h3>${otras.map(n=>`<div class="mini" data-t="n" data-id="${esc(n)}"><span>‹NORMA¦LAW›</span><span>${esc(nm(n))}</span></div>`).join('')}`:''}
-  <h3><span>‹Resumen del caso¦Summary of the case›</span></h3><div class="prose" id="jtxt">${JTXT.has(j.id)?md(JTXT.get(j.id)):'‹Cargando…¦Loading…›'}</div>
+  <h3><span>${j.literal?'‹Lo que decidió, con las palabras del tribunal¦What it decided, in the court’s own words›':'‹Resumen del caso¦Summary of the case›'}</span></h3><div class="prose" id="jtxt">${JTXT.has(j.id)?md(JTXT.get(j.id)):'‹Cargando…¦Loading…›'}</div>
   <details class="tec"><summary>‹Datos técnicos y fuente¦Technical data and source›</summary>${kv([['‹Expediente¦Case file›',j.expediente],['‹Resolución¦Decision›',j.resolucion],['‹Publicada¦Published›',fecha(j.fecha_publicacion)],['‹Fuente¦Source›',j.fuente],['‹Materias¦Topics›',(j.materias||[]).map(m=>MAT.get(m)||m).join(' · ')],['‹Identificador¦Identifier›',`<code>${esc(j.id)}</code>`,1]])}</details></div>`;
   bindNavBar(hp);
   if(!JTXT.has(j.id))fetch(RAIZ+DOCS+'jur/'+encodeURIComponent(j.slug)+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(b=>{JTXT.set(j.id,b.contenido_md||'');j.traduccion=b.traduccion;if(S.sel?.id===j.id&&b.traduccion&&$('#jtxt'))$('#jtxt').insertAdjacentHTML('beforebegin',avisoTrad(b));if(S.sel?.id===j.id&&$('#jtxt'))$('#jtxt').innerHTML=md(b.contenido_md)}).catch(()=>{if($('#jtxt'))$('#jtxt').textContent='‹No se pudo cargar el resumen. El enlace al texto oficial está arriba.¦The summary could not be loaded. The link to the official text is above.›'});

@@ -113,12 +113,26 @@ DISPOSICION_RE = re.compile(
 # Subdivisiones que a veces siguen al número de artículo ("artículo 325 numeral 1 literal a) del Estatuto...",
 # "artículo 6, apartado 1, párrafo primero, letras a) y f), del Reglamento (UE) 2016/679")
 _UNIDAD_POST = (r"(?:numeral(?:es)?|n[úu]meros?|incisos?|literal(?:es)?|par[áa]grafos?|p[áa]rrafos?|apartados?|letras?|puntos?|reglas?|guion(?:es)?|guión|frases?)")
-_IDENT_POST = (r"(?:(?:primer[oa]?|segund[oa]|tercer[oa]?|cuart[oa]|quint[oa]|sext[oa]|s[ée]ptim[oa]|octav[oa]|noven[oa]|d[ée]cim[oa]|[úu]ltim[oa]|final|introductori[oa])\b"
+_ORDINAL_POST = r"(?:primer[oa]?|segund[oa]|tercer[oa]?|cuart[oa]|quint[oa]|sext[oa]|s[ée]ptim[oa]|octav[oa]|noven[oa]|d[ée]cim[oa]|[úu]ltim[oa]|final|introductori[oa])\b"
+_IDENT_POST = (rf"(?:{_ORDINAL_POST}(?!\s+{_UNIDAD_POST}\b)"
                r"|(?!(?:de|del|la|las|los|el|en|que|y|e|o|a|al|se|no|si|con|por|su|sus)\b(?!\)))[0-9a-zñ]{1,4}(?:\.[0-9a-zñ]+)*[ªº°]?\)?)")
 SUBDIV_POST_RE = re.compile(
-    rf"^\s*[°º]?(?:\s*(?:,|\by\b)?\s*(?:{_UNIDAD_POST}\s+{_IDENT_POST}(?:\s*(?:,|y|e|o|a)\s*{_IDENT_POST})*|in\s+fine))+(?:\s*,)?(?=\s|$|[.;:)])",
+    rf"^\s*[°º]?(?:\s*(?:,|\by\b)?\s*(?:{_ORDINAL_POST}\s+{_UNIDAD_POST}\b|{_UNIDAD_POST}\s+{_IDENT_POST}(?:\s*(?:,|y|e|o|a)\s*{_IDENT_POST})*|in\s+fine))+(?:\s*,)?(?=\s|$|[.;:)])",
     re.IGNORECASE,
 )
+
+# "artículos 7, punto 1, 67 y 71 del Reglamento": tras la subdivisión sigue la lista de artículos. Solo con coma delante, y
+# si la subdivisión es plural tiene que estar cerrada ("apartados 1 y 2, y 7"), para no tomar un apartado por un artículo.
+_SINGULAR_POST = r"(?:numeral|n[úu]mero|inciso|literal|par[áa]grafo|p[áa]rrafo|apartado|letra|punto|regla|gui[oó]n|frase)"
+_PLURAL_POST = r"(?:numerales|n[úu]meros|incisos|literales|par[áa]grafos|p[áa]rrafos|apartados|letras|puntos|reglas|guiones|frases)"
+_UNA_SUBDIV = (rf"(?:{_ORDINAL_POST}\s+{_SINGULAR_POST}\b|{_SINGULAR_POST}\s+{_IDENT_POST}"
+               rf"|{_PLURAL_POST}\s+{_IDENT_POST}(?:\s*,\s*{_IDENT_POST})*\s+(?:y|e|o|a)\s+{_IDENT_POST})")
+
+
+def regex_sigue_lista(g: Gramatica) -> re.Pattern[str]:
+    item = rf"{g.num}[°º]?"
+    return re.compile(rf"\s*[°º]?\s*,?\s*(?i:{_UNA_SUBDIV}(?:\s*,?\s*{_UNA_SUBDIV})*)\s*,\s*(?:y\s+)?(?P<lista>{item}(?:\s*(?:,|\by\b)\s*{item})*)(?![\w/)])")
+
 
 # Contenedor que sigue a una referencia ("… de la presente Ley", "… de la Ley Nº 26702", "… de la Constitución")
 CONTENEDOR_PRESENTE_RE = re.compile(

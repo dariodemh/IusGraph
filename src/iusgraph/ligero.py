@@ -98,9 +98,9 @@ def _vacios(v: Any, limite: int, offset: int = 0) -> Any:
     return out
 
 
-def _articulo(res: dict[str, Any]) -> dict[str, Any]:
+def _articulo(res: dict[str, Any], offset: int = 0) -> dict[str, Any]:
     if "articulos" in res and "articulo" not in res:
-        return {**res, "articulos": [_articulo(x) for x in res["articulos"]]}
+        return {**res, "articulos": [_articulo(x, offset) for x in res["articulos"]]}
     if "articulo" not in res:
         return res
     out = dict(res)
@@ -111,6 +111,9 @@ def _articulo(res: dict[str, Any]) -> dict[str, Any]:
     out["aristas"] = [arista(e) for e in res.get("aristas") or [] if e.get("id") not in en_contexto]
     pagina(out, "aristas", 20)
     out["antinomias"] = [antinomia(a, 900) for a in res.get("antinomias") or []]
+    if isinstance(res.get("jurisprudencia"), list):  # un artículo puede tener decenas de sentencias: van primero las más recientes
+        out["jurisprudencia"] = [{**j, "ratio_decidendi_resumen": recorte(j.get("ratio_decidendi_resumen"), 700)} for j in res["jurisprudencia"]]
+        pagina(out, "jurisprudencia", 8, offset)
     return out
 
 
@@ -183,7 +186,7 @@ def aligerar(accion: str, res: Any, *, limite: int | None = None, offset: int = 
     if accion == "concepto":
         out = _concepto(res)
     elif accion == "articulo":
-        out = _articulo(res)
+        out = _articulo(res, offset)
     elif accion == "norma":
         out = _subgrafo(res, n, offset, puntual)
     elif accion == "normas":

@@ -300,7 +300,7 @@ def _tribunales() -> str:
               f'<div><h3 style="margin-bottom:10px">[[La receta||The recipe]]</h3><pre class="orden" id="j{i}">python scripts/jurisprudencia.py leer {nombre} {l.ejemplo}</pre><button class="bt" type="button" data-copia="j{i}">[[Copiar||Copy]]</button></div>')
         for i, (nombre, l) in enumerate(lectores().items()))
     return f"""<section><div class="tit"><h2>[[De dónde salen las sentencias||Where the judgments come from]]</h2><p>[[Falta casi todo. Cada tribunal nuevo es un archivo de programa que lee sus páginas, y cualquiera puede escribirlo o arreglarlo.||Almost everything is missing. Each new court is one program file that reads its pages, and anyone can write or fix one.]]</p></div>{filas}
-<p style="padding:20px 0"><a class="bt" href="https://github.com/dariodemh/IusGraph/blob/main/docs/SUMAR_JURISPRUDENCIA.md" rel="noopener">[[Cómo sumar un tribunal||How to add a court]]</a></p></section>"""
+<p style="padding:20px var(--p) 34px"><a class="bt" href="https://github.com/dariodemh/IusGraph/blob/main/docs/SUMAR_JURISPRUDENCIA.md" rel="noopener">[[Cómo sumar un tribunal||How to add a court]]</a></p></section>"""
 
 
 def _fuentes(sitio: Proyecto, por_pais: Counter[str]) -> str:

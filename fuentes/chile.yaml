@@ -10,6 +10,9 @@
 # correcciones: restos de las notas al margen que el XML mezcla con el texto de un artículo (lo que dice, lo que debe decir).
 # transitorios: fecha de los artículos transitorios cuando LeyChile no los muestra vigentes desde la publicación.
 # revisados: artículos con frases de vigencia que se leyeron y no cambian la fecha de los demás.
+# columna_de_notas: el XML trae las notas del editor en una columna a la derecha y se cortan por su lugar en la línea.
+# palabras_partidas: palabras que el XML corta con un espacio («tribunale s»); se unen sin cambiar ninguna letra.
+# solo_del_numero: decreto que refunde varias leyes, de las que se carga una; se toman los artículos cuyo número coincide.
 cl-dfl-3-1997:
   id_bcn: 83135
   quitar_del_numero: \(DEL ART\.? (?:[UÚ]NICO|1)\)?
@@ -204,3 +207,181 @@ cl-ley-21719:
     tercero: *dif
   revisados:
     primero transitorio: Es la regla de los artículos primero, segundo y tercero.
+# En las cuatro normas que siguen, las fechas de «versiones» y «reformas» se comprobaron pidiendo al servicio oficial de LeyChile la norma
+# como estaba ese día (parámetro idVersion): «versiones», el texto actual ya está en la versión de la fecha anotada; «reformas», no está el
+# día anterior al que se indica y sí ese día. Las fechas que no se comprobaron quedan por cotejar.
+cl-const-1980:
+  id_bcn: 242302
+  columna_de_notas: true
+  palabras_partidas:
+    "10": [extran jeros]
+    "11": [concedid a]
+    "129": [con vocatoria, comuni cación]
+    "14": [est os]
+    "16": [afl ictiva, contad o]
+    "19": [fís ica, g rupo, alg una, protecc ión, esp eciales, jurisdi cción, de recho, vid a, f orma, manifesta ción, per sonal, libert ad, e n, derec ho, d erecho, med ia, as imismo, enseñ anza, emi tir, Nacion al, petic iones, as ociarse, garanti za, tr abajo, col egios, e mpleos, segur idad, c asos, conte mplará, reparti ción, aut orizar, cua lquiera, d ominio, propied ad, cr ear, com prende, precep tos, im poner]
+    "25": [Preside nte]
+    "29": [E n]
+    "32": [R epública, seg uridad, Ar madas, Segurida d]
+    "38": [perso na]
+    "47": [f orma]
+    "51": [q ue]
+    "52": [la s]
+    "53": [t ribunales, E n, refier e, design ación]
+    "57": [tribunale s, Estad o, Armad as]
+    "60": [Constitu ción, númer o, ex cepción]
+    "61": [momen to]
+    "63": [parti culares]
+    "64": [conv enientes, a lcance]
+    "65": [atribucione s, si guientes, neg ociar]
+    "78": [e l, Co rte, corr esponda]
+  publicada: 2005-09-22
+  rige: 2005-09-22
+  versiones: [2011-07-04, 2017-01-05, 2019-12-24, 2020-03-26, 2020-05-28, 2020-07-08, 2020-12-23, 2021-04-07, 2022-04-29, 2022-08-23, 2023-01-17, 2026-04-16]
+  reformas:
+    2024-02-02: {rige: 2026-04-01}
+  articulos:
+    14: &extranjeros {rige: 2026-01-01, cita: "comenzarán a regir desde el año 2026", computo: "el primer día del año que señala la disposición quincuagésima cuarta transitoria"}
+    15: *extranjeros
+    11: &cortado {duda: "El XML oficial de LeyChile trae este artículo cortado: falta parte del texto. Cotéjelo en LeyChile antes de citarlo."}
+    17: *cortado
+    57: *cortado
+    18: {duda: "«Las reformas introducidas a los artículos 15 y 18 sobre voluntariedad del voto e incorporación al registro electoral por el solo ministerio de la ley, regirán al momento de entrar en vigencia la respectiva ley orgánica constitucional». Falta comprobar desde qué día rige."}
+    92: &tribunal {rige: 2006-02-27, cita: "Las reformas introducidas al Capítulo VIII entran en vigor seis meses después de la publicación de la presente reforma constitucional", computo: "el día siguiente a cumplirse seis meses desde el 26 de agosto de 2005, fecha del Diario Oficial que anotan al margen estos artículos", duda: "La fecha está calculada y falta cotejarla con una versión oficial."}
+    93: *tribunal
+    94: *tribunal
+    109: {rige: 2020-09-08, cita: "La reforma constitucional al artículo 109 empezará a regir una vez que entre en vigencia la ley que introduce modificaciones a la ley N° 18.840", computo: "la versión oficial de la Ley 18.840 muestra que su artículo 27 recibió la facultad de comprar deuda del Fisco el 8 de septiembre de 2020"}
+    "52": &delegados {duda: "«Mientras no asuman los primeros gobernadores regionales electos, a los cargos de intendentes y gobernadores les serán aplicables las disposiciones constitucionales vigentes previas a la publicación de la presente reforma constitucional». Este artículo nombra a gobernadores o delegados; falta comprobar desde qué día se aplica su texto."}
+    "53": *delegados
+    "111": *delegados
+    "115 BIS": *delegados
+    "116": *delegados
+    "117": *delegados
+    "124": *delegados
+    "125": *delegados
+    "126": *delegados
+  revisados:
+    decimosexta transitorio: Es la regla de los artículos 92, 93 y 94.
+    decimoctava transitorio: Aplaza solo la reforma del numeral 2 del artículo 57; el texto vigente de ese artículo es posterior.
+    vigesimoprimera transitorio: Aplaza gradualmente una obligación del numeral 10 del artículo 19; el texto vigente de ese artículo es posterior.
+    vigesimotercera transitorio: Es la regla del artículo 18; el texto vigente del artículo 15 es posterior.
+    vigesimoquinta transitorio: Aplaza la reforma del inciso cuarto del artículo 60; el texto vigente de ese artículo es posterior.
+    cuadragésima transitorio: Es la regla del artículo 109.
+    quincuagésima cuarta transitorio: Es la regla de los artículos 14 y 15.
+    octava transitorio: Trata del Ministerio Público, cuya ley orgánica es anterior a este texto refundido.
+cl-dfl-1-2000:
+  id_bcn: 172986
+  columna_de_notas: true
+  palabras_partidas:
+    "1337": [art ículos]
+    "1733": [mu jer]
+    "265": [ell os]
+    "81": [l a, ci tación]
+  solo_del_numero: (?i)\(del art\.? 2\)|^58 (bis|ter)$
+  quitar_del_numero: (?i)\s*\(del art\.? 2\)
+  publicada: 2000-05-30
+  rige: 2000-05-30
+  versiones: [2003-10-03, 2012-02-08, 2013-06-21, 2022-12-28]
+  reformas:
+    2011-02-16: {rige: 2012-02-17}
+    # La regla de la Ley 20.720 es la que ya consta en cl-ley-20720 («nueve meses después de su publicación»)
+    2014-01-09: {rige: 2014-10-10, norma: Ley 20.720}
+    2021-12-10: {rige: 2022-03-10}
+  dudas:
+    2004-05-17: LeyChile muestra este texto desde el 17 de mayo de 2004, día en que se publicó la ley que lo reformó; falta comprobar si esa ley aplazó su entrada en vigor.
+    2022-09-07: LeyChile anota una reforma publicada el 7 de septiembre de 2022, pero la versión oficial del 28 de diciembre de 2022 todavía no trae estos textos. Falta comprobar desde qué día rigen.
+  articulos:
+    222: &incompleto {duda: "El XML oficial de LeyChile trae este artículo cortado: falta parte del texto. Cotéjelo en LeyChile antes de citarlo."}
+    239: *incompleto
+    258: *incompleto
+cl-ley-18046:
+  id_bcn: 29473
+  publicada: 1981-10-22
+  rige: 1981-10-22
+  versiones: [1997-04-11, 2000-12-20, 2021-04-13, 2023-08-17]
+  reformas:
+    # LeyChile fecha el texto original al día siguiente; la ley dice «La presente ley rige desde su publicación en el Diario Oficial»
+    1981-10-23: {rige: 1981-10-22}
+    2009-10-20: {rige: 2010-01-01, norma: Ley 20.382}
+    # La regla de la Ley 20.720 es la que ya consta en cl-ley-20720; la versión oficial del 9 de octubre de 2014 todavía no trae estos textos
+    2014-01-09: {rige: 2014-10-10, norma: Ley 20.720}
+    2023-01-04: {rige: 2023-02-03, norma: Ley 21.521}
+    # La versión oficial del 31 de diciembre de 2025 todavía no trae estos textos y el XML los fecha el 1 de enero de 2026
+    2026-01-01: {rige: 2026-01-01}
+  articulos:
+    2: &fintec {duda: "La Ley 21.521, publicada el 4 de enero de 2023, rige en general desde el 3 de febrero de 2023 pero aplaza algunas partes; falta comprobar que a este artículo le toque la regla general."}
+    126: *fintec
+    127: *fintec
+    51: {rige: 2009-10-20, nota: "La versión oficial del 20 de octubre de 2009 ya muestra este texto."}
+    "7": &comision {duda: "El texto nombra a «la Comisión», que es la Comisión para el Mercado Financiero. LeyChile muestra ese nombre incluso en la versión de 1981: cambió la redacción sin fechar el cambio. Falta comprobar desde qué día rige con este texto."}
+    "12": *comision
+    "18 BIS": *comision
+    "21": *comision
+    "27 B": *comision
+    "27 D": *comision
+    "37": *comision
+    "42": *comision
+    "43": *comision
+    "46": *comision
+    "47": *comision
+    "48": *comision
+    "53": *comision
+    "58": *comision
+    "62": *comision
+    "64": *comision
+    "71 BIS": *comision
+    "72": *comision
+    "76": *comision
+    "83": *comision
+    "91": *comision
+    "101": *comision
+    "104": *comision
+    "106": *comision
+    "107": *comision
+    "108": *comision
+    "110": *comision
+    "113": *comision
+    "114": *comision
+    "119": *comision
+    "120": *comision
+    "128": *comision
+    "129": *comision
+    "133": *comision
+    "133 BIS": *comision
+    "1 transitorio": *comision
+    "2 transitorio": *comision
+  revisados:
+    8 transitorio: Trata solo de la remuneración de los directores; no aplaza artículos de la ley.
+cl-ley-18840:
+  id_bcn: 30216
+  columna_de_notas: true
+  quitar_del_numero: (?i)\s*\(del art\.? primero\)
+  publicada: 1989-10-10
+  transitorios: 1989-12-09
+  rige: 1989-12-09
+  correcciones:
+    "61": [["T\uFFFDtulo", "Título"]]
+  cita: Esta ley entrará en vigencia sesenta días después de su publicación en el Diario Oficial
+  computo: sesenta días desde el 10 de octubre de 1989
+  versiones: [1999-12-14, 2023-12-30]
+  reformas:
+    2023-01-04: {rige: 2023-02-03, norma: Ley 21.521}
+    2023-12-11: {rige: 2024-12-12}
+  articulos:
+    39: {duda: "La Ley 21.521, publicada el 4 de enero de 2023, rige en general desde el 3 de febrero de 2023 pero aplaza algunas partes; falta comprobar que a este artículo le toque la regla general."}
+    40: &cambios {rige: 1990-04-19, cita: regirá a contar del 19 de abril de 1990}
+    41: *cambios
+    42: *cambios
+    43: *cambios
+    44: *cambios
+    45: *cambios
+    46: *cambios
+    47: *cambios
+    48: *cambios
+    50: *cambios
+    51: *cambios
+    52: *cambios
+  revisados:
+    2 transitorio: Remite a la vigencia general del artículo cuarto.
+    5 transitorio: Trata de las operaciones autorizadas antes de la vigencia del párrafo octavo; no la aplaza.
+    8 transitorio: Aplaza solo la obligación del artículo 80, no el artículo.

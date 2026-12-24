@@ -31,7 +31,7 @@ python scripts/jurisprudencia.py lista
    python scripts/jurisprudencia.py leer co_corte_constitucional C-583-15 --escribir
    ```
 
-   Las materias se toman de las leyes citadas. Si la sentencia no nombra ningún artículo de la base, indícalas con `--materias materia/administrativo`. La lista está en [`vault/materias/`](../vault/materias/).
+   Las materias se toman de las leyes citadas. Si la sentencia no nombra ninguna norma de la base, indícalas con `--materias materia/administrativo`. La lista está en [`vault/materias/`](../vault/materias/).
 5. Corre `iusgraph validate` y envía el Pull Request.
 
 Una sentencia sirve más cuando resuelve sobre un artículo que ya está en IusGraph. No traigas resoluciones reservadas ni las que cuentan la salud, la familia o los datos de una persona, aunque estén publicadas.

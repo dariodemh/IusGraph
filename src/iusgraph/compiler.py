@@ -292,6 +292,8 @@ def derivar_tablas(data: Any) -> dict[str, list[dict[str, Any]]]:
     jur_citas: list[dict[str, Any]] = []
     for j in data.jurisprudencia:
         j.setdefault("ratio_decidendi_resumen", j.get("ratio_decidendi"))
+        # La que leyó un programa o resumió un agente no se muestra como revisada por una persona
+        quien = {"texto_oficial": "parser", "llm": "llm"}.get(str(j.get("ratio_nivel_confianza")), "verificado_humano")
         cubiertos: set[tuple[str | None, str | None]] = set()
         for c in j.get("citas_articulos", []) or []:
             vid = c.get("articulo_version_id")
@@ -308,7 +310,7 @@ def derivar_tablas(data: Any) -> dict[str, list[dict[str, Any]]]:
             if lin and ((lin, vid) in cubiertos or (lin, None) in cubiertos):
                 continue
             jur_citas.append({"jur_id": j["id"], "articulo_version_id": vid, "linaje_id": lin,
-                              "efecto": j.get("efecto"), "numeracion_citada": None, "nivel_confianza": "verificado_humano"})
+                              "efecto": j.get("efecto"), "numeracion_citada": None, "nivel_confianza": quien})
     # Lo que se dijo de un artículo de la ley alcanza al artículo del TUO que lo ordena, y sigue si ese TUO fue reemplazado
     herederos: dict[str, set[str]] = {}
     for a in aristas:

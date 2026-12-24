@@ -20,7 +20,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
 
-from iusgraph.conectores.jurisprudencia import Base, FuenteNoDisponible, bajar, citas, comprobar, ficha, lector, lectores  # noqa: E402
+from iusgraph.conectores.jurisprudencia import Base, FuenteNoDisponible, bajar, citas, comprobar, ficha, lector, lectores, normas_nombradas  # noqa: E402
 
 MUESTRAS = RAIZ / "tests" / "muestras" / "jurisprudencia"
 ESPERADO = """# Se completa a mano, mirando {url}
@@ -54,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
             s.add_argument("--escribir", action="store_true", help="crea la ficha")
             s.add_argument("--materias", default="", help="separadas por comas, de vault/materias/. Sin esto se usan las de las normas citadas")
             s.add_argument("--destino", type=Path, default=RAIZ / "vault" / "jurisprudencia")
-            s.add_argument("--solo-con-citas", action="store_true", help="con --escribir: omite las que no nombran ningún artículo de la base")
+            s.add_argument("--solo-con-citas", action="store_true", help="con --escribir: omite las que no nombran ninguna norma de la base")
             s.add_argument("--breve", action="store_true", help="un renglón por resolución")
     a = p.parse_args(argv)
     if a.orden == "lista":
@@ -92,19 +92,22 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{numero}: NO SE GUARDA\n" + "\n".join(f"  - {f}" for f in fallas))
                 continue
             citados = citas(l.pais, r.fecha, r.decision, base) if base else []
+            normas = normas_nombradas(l.pais, r.decision, base) if base else []
+            normas = list(dict.fromkeys(normas + [c["linaje_id"].split("/prov/")[0] for c in citados]))
             if a.breve:
-                print(f"{numero}: {r.fecha}, {r.expediente}, {len(r.decision)} párrafos, {len(citados)} artículos enlazados")
+                print(f"{numero}: {r.fecha}, {r.expediente}, {len(r.decision)} párrafos, {len(citados)} artículos y {len(normas)} normas enlazadas")
             else:
                 print(f"{r.titulo}\n  Fecha: {r.fecha}\n  Expediente: {r.expediente}\n  Temas: {len(r.temas)}\n  Decisión, {len(r.decision)} párrafos:")
                 print("\n".join(f"    {x}" for x in r.decision))
                 print("  Artículos enlazados:" + ("".join(f"\n    {c['linaje_id']} ← «{c['numeracion_citada']}»" for c in citados) or " ninguno"))
+                print(f"  Normas que nombra: {', '.join(normas) or 'ninguna que esté en la base'}")
                 print("  Todo lo leído está en la fuente.")
-            suyas = materias or sorted({m for c in citados for m in base.materias.get(c["linaje_id"].split("/prov/")[0], [])})
+            suyas = materias or sorted({m for n in normas for m in base.materias.get(n, [])})
             if a.escribir and not suyas and not a.solo_con_citas:
                 mal += 1
-                print(f"{numero}: NO SE GUARDA\n  - No nombra ningún artículo de la base. Di de qué trata con --materias.")
-            elif a.escribir and (citados or not a.solo_con_citas):
-                nombre, texto = ficha(l, numero, r, suyas, citados)
+                print(f"{numero}: NO SE GUARDA\n  - No nombra ninguna norma de la base. Di de qué trata con --materias.")
+            elif a.escribir and (normas or not a.solo_con_citas):
+                nombre, texto = ficha(l, numero, r, suyas, citados, normas)
                 a.destino.mkdir(parents=True, exist_ok=True)
                 (a.destino / nombre).write_text(texto, encoding="utf-8", newline="\n")
                 escritas += 1

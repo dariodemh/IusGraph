@@ -300,7 +300,7 @@ def jurisprudencia_por_linaje(db_path: Path, linaje_id: str | None, version_id: 
             "ratio_decidendi_resumen": j.get("ratio_decidendi_resumen") or j.get("ratio_decidendi"),
         })
     conn.close()
-    return out
+    return sorted(out, key=lambda j: str(j.get("fecha_resolucion") or ""), reverse=True)
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -529,10 +529,16 @@ def consultar_concepto(
         propios = {a["id"] for a in citados}
         articulos = (citados + [a for a in articulos if a["id"] not in propios])[:max(max_articulos, len(citados))]
     wiki_existente = [dict(r) for w in wikis for r in conn.execute("SELECT id, titulo, estado_calculado FROM wiki WHERE id = ?", (w,))]
+    # Sentencias y antinomias solo de los países de la pregunta (o de los artículos hallados) y de sus comunidades
+    from .intra.normas_ref import _comunidades
+
+    propias = [str(p) for p in paises] if paises else sorted({str(a["id"]).split("/", 1)[0] for a in articulos})
+    ambito = list(dict.fromkeys(propias + [c for p in propias for c in _comunidades(p)])) or None
     q = " OR ".join(conceptos(pregunta))
     jur_fts = []
     if q:
-        for (jid,) in conn.execute("SELECT id FROM jurisprudencia_fts WHERE jurisprudencia_fts MATCH ? ORDER BY rank LIMIT 5", (q,)).fetchall():
+        halladas = [r[0] for r in conn.execute("SELECT id FROM jurisprudencia_fts WHERE jurisprudencia_fts MATCH ? ORDER BY rank", (q,))]
+        for jid in [x for x in halladas if not ambito or x.split("/", 1)[0] in ambito][:5]:
             r = conn.execute("SELECT payload_json FROM jurisprudencia WHERE id = ?", (jid,)).fetchone()
             if r:
                 j = json.loads(r[0])
@@ -542,7 +548,7 @@ def consultar_concepto(
 
     antinomias = antinomias_relacionadas(
         conn, articulos_ids=[a["id"] for a in articulos], normas_ids={a["norma_id"] for a in articulos},
-        texto=pregunta, jurisdicciones=jurisdicciones, limite=5,
+        texto=pregunta, jurisdicciones=ambito, limite=5,
     )
     conn.close()
 

@@ -20,7 +20,7 @@ IusGraph helps you find your way to the official source; it does not replace a l
 
 ### How it is built
 
-A single source of truth, the human-auditable **Markdown vault (`vault/`)**, compiles to Parquet and SQLite FTS5 (`iusgraph.db`: **150 statutes**, **29,721 article versions**, **17,080 edges** and **36 legal domains**). The web viewer, the desktop app (Tauri v2) and the MCP server all come from it.
+A single source of truth, the human-auditable **Markdown vault (`vault/`)**, compiles to Parquet and SQLite FTS5 (`iusgraph.db`: **210 statutes**, **37,056 article versions**, **33,813 edges** and **37 legal domains**). The web viewer, the desktop app (Tauri v2) and the MCP server all come from it.
 
 ## Licenses
 
@@ -57,14 +57,14 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 
 ## Included Corpus
 
-**150 statutes**, **29,721 article versions** (with complementary provisions segmented), **17,080 traceable edges**, **36 legal domains**, **18 rulings**, **5 antinomies** and **6 wiki pages**.
+**210 statutes**, **37,056 article versions** (with complementary provisions segmented), **33,813 traceable edges**, **37 legal domains**, **18 rulings**, **5 antinomies** and **6 wiki pages**.
 
 | Jurisdiction | Statutes | Source |
 |---|---:|---|
-| Peru | 87 | SPIJ |
-| Colombia | 27 | SUIN-Juriscol / Secretaría del Senado |
+| Peru | 91 | SPIJ |
+| Colombia | 40 | SUIN-Juriscol / Secretaría del Senado |
 | Chile | 17 | BCN LeyChile / CMF |
-| Spain | 15 | [Agencia Estatal Boletín Oficial del Estado](https://www.boe.es) |
+| Spain | 21 | [Agencia Estatal Boletín Oficial del Estado](https://www.boe.es) |
 | European Union | 37 | [EUR-Lex, Publications Office of the European Union](https://eur-lex.europa.eu) |
 | Andean Community | 2 | Official Gazette |
 | MILA | 2 | Supervisors' and exchanges' agreements |
@@ -80,7 +80,7 @@ iusgraph importar boe_es -o numero=39/2015 -o tipo=Ley
 iusgraph servir      # viewer at http://localhost:8000 and MCP at http://localhost:8000/mcp
 ```
 
-The interface is in Spanish. Statutes can be in any language; cross-references are detected automatically in Spanish, Portuguese and English. Guides, in Spanish: [full setup, Docker included](docs/MONTAR_EL_TUYO.md) · [add a law or a country](docs/SUMAR_LEYES.md) · [add case law](docs/SUMAR_JURISPRUDENCIA.md) · [connect an existing database](docs/CONECTORES.md)
+The interface is in Spanish. Statutes can be in any language; cross-references are detected automatically in Spanish, Portuguese and English. Guides, in Spanish: [full setup, Docker included](docs/MONTAR_EL_TUYO.md) · [add a law or a country](docs/SUMAR_LEYES.md) · [connect an existing database](docs/CONECTORES.md)
 
 ## Quickstart (Developers)
 

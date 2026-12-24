@@ -48,6 +48,7 @@ from .gramatica import (
     lee_citas,
     regex_articulos,
     regex_fragmentos_previos,
+    regex_sigue_lista,
     slug_disposicion,
 )
 from . import idiomas
@@ -198,7 +199,7 @@ def _dentro(pos: int, spans: list[tuple[int, int]]) -> bool:
 _SIGUE_ENUMERACION_RE = re.compile(r"^\s*[°º]?\s*(?:\.\d+)*\s*(?:,|\by\b|\be\b)", re.IGNORECASE)
 _FIN_ORACION_RE = re.compile(r"(?<!\d)[.;:](?:\s|$)|\n")
 _CONTENEDOR_EN_ENUM_RE = re.compile(
-    r"\b(?:del?|de\s+la|de\s+los|de\s+las)\s+(?=(?:la\s+|el\s+)?(?:Ley|Decreto|C[óo]digo|Reglamento|Resoluci[óo]n|"
+    r"\b(?:del?|de\s+la|de\s+los|de\s+las)\s+(?=(?:la\s+|el\s+)?(?:Ley|Real\s+Decreto|Decreto|C[óo]digo|Reglamento|Directiva|Decisi[óo]n|Orden|Resoluci[óo]n|"
     r"Constituci[óo]n|TUO|Texto|Estatuto|presente|mism[oa]|(?-i:[A-ZÁÉÍÓÚÑ]{2,})\b))",
     re.IGNORECASE,
 )
@@ -209,7 +210,7 @@ _TOKENS_ENUM = {
     "cuarto", "cuarta", "quinto", "quinta", "sexto", "sexta", "septimo", "septima", "octavo", "octava", "noveno",
     "novena", "decimo", "decima", "unica", "unico", "disposicion", "disposiciones", "complementaria", "complementarias",
     "transitoria", "transitorias", "modificatoria", "modificatorias", "derogatoria", "derogatorias", "encabezado",
-    "punto", "puntos", "sub", "subnumeral", "subnumerales", "acapite", "acapites",
+    "punto", "puntos", "parte", "partes", "sub", "subnumeral", "subnumerales", "acapite", "acapites",
 }
 
 
@@ -230,6 +231,50 @@ def _contenedor_diferido(
             return r
         return None  # el primer "de …" ya no es enumeración: no adivinar
     return None
+
+
+# «dicho Reglamento», «la citada Directiva», «la misma Ley»: la norma que se nombró antes, no la propia
+_ANAFORA_RE = re.compile(
+    r"^\s*[°º]?\s*,?\s*(?:del?|de\s+la)\s+(?P<cual>dich[oa]|es[ea](?:\s+mism[oa])?|mism[oa]|citad[oa]|referid[oa]|mencionad[oa]|indicad[oa]|aludid[oa]|propi[oa])\s+"
+    r"(?P<tipo>Ley|Reglamento|Directiva|Decisi[óo]n|Decreto|Real\s+Decreto|C[óo]digo|Estatuto|Constituci[óo]n|Resoluci[óo]n|Texto|Orden)\b", re.IGNORECASE)
+_NOMBRE_PROPIO_RE = re.compile(r"^(?:\s+(?:Delegado|Legislativo|de\s+Ejecuci[óo]n|Org[áa]nica|Supremo|Ley|\([A-Z]+\)|n\S{0,3}|No))*\s+(?:\d|(?-i:[A-ZÁÉÍÓÚ])|del?\s+(?:la\s+)?(?-i:[A-ZÁÉÍÓÚ]))", re.IGNORECASE)
+
+
+def _nombrada_antes(
+    texto: str, pos: int, tipo: str, norma_origen: str, jurisdiccion: str, alias: dict[str, str], resolutor: ResolutorNormas | None, fecha: str | None,
+) -> tuple[str | None, str | None, bool, list[str]] | None:
+    """La norma de ese tipo nombrada con número o nombre más cerca hacia atrás. None si antes no se nombró ninguna."""
+    for x in reversed(list(re.finditer(rf"(?<!\w)(?i:{tipo})(?!\w)", texto[:pos]))):
+        previo = texto[max(0, x.start() - 40) : x.start()]
+        if re.search(r"(?i)\b(?:deroga|modifica)n?\s+(?:el|la)\s+$|\b(?:presente|est[ea])\s+$", previo) or not _NOMBRE_PROPIO_RE.match(texto[x.end() : x.end() + 60]):
+            continue
+        return _contenedor(" de " + texto[x.start() : x.start() + 160], norma_origen, jurisdiccion, alias, resolutor, fecha)
+    return None
+
+
+def _de_que_norma(
+    texto: str, fin: int, norma_origen: str, jurisdiccion: str, alias: dict[str, str], resolutor: ResolutorNormas | None, fecha: str | None,
+) -> tuple[str | None, str | None, bool, list[str]]:
+    """A qué norma pertenece la cita que termina en `fin`: la que sigue, la del final de la enumeración o la nombrada antes."""
+    trailing = texto[fin : fin + 200]
+    resto = SUBDIV_POST_RE.sub("", re.sub(r"^(?:\.\d+)+(?:\.?\s?[a-zñ]\))?|^\.[a-zñ]\)", "", trailing, count=1), count=1)
+    if a := _ANAFORA_RE.match(resto):
+        antes = _nombrada_antes(texto, fin, re.sub(r"\s+", r"\\s+", a["tipo"]), norma_origen, jurisdiccion, alias, resolutor, fecha)
+        if antes is not None:
+            return antes
+        if not re.match(r"(?i)mism|propi|citad|referid", a["cual"]):
+            return None, "contenedor_indeterminado", False, []
+    r = _contenedor(trailing, norma_origen, jurisdiccion, alias, resolutor, fecha)
+    if r[0] == norma_origen and not r[1] and _SIGUE_ENUMERACION_RE.match(trailing):
+        diferido = _contenedor_diferido(texto, fin, norma_origen, jurisdiccion, alias, resolutor, fecha)
+        if diferido is not None:
+            return diferido
+    return r
+
+
+def _entero(numero: str) -> int:
+    m = re.match(r"\d+", numero)
+    return int(m[0]) if m else 0
 
 
 def _alias_prefijo(resto: str, alias: dict[str, str]) -> str | None:
@@ -385,6 +430,7 @@ def _lexer(
         return _lexer_idioma(texto, norma_origen, slug_origen, fecha, g, pais, idx, resolutor or ResolutorNormas())
     citados = _spans_citados(texto)
     frag_re = regex_fragmentos_previos(g)
+    sigue_lista = regex_sigue_lista(g)
     refs: list[Ref] = []
     ocupado: list[tuple[int, int]] = []
 
@@ -405,11 +451,7 @@ def _lexer(
         if es_rango and slug_origen.startswith("aprob-"):
             continue  # el dispositivo aprobatorio describe cómo se divide la norma («Libro II: artículos 140 a 232»)
         trailing = texto[m.end() : m.end() + 200]
-        destino_norma, motivo, es_tp, candidatos = _contenedor(trailing, norma_origen, jurisdiccion, alias, resolutor, fecha)
-        if destino_norma == norma_origen and not motivo and _SIGUE_ENUMERACION_RE.match(trailing):
-            diferido = _contenedor_diferido(texto, m.end(), norma_origen, jurisdiccion, alias, resolutor, fecha)
-            if diferido is not None:
-                destino_norma, motivo, es_tp, candidatos = diferido
+        destino_norma, motivo, es_tp, candidatos = _de_que_norma(texto, m.end(), norma_origen, jurisdiccion, alias, resolutor, fecha)
         regla = "R-FRAG" if fragmento else ("R-RANGO" if es_rango else "R-ABS")
         if destino_norma and destino_norma != norma_origen:
             regla = "R-EXT"
@@ -429,6 +471,25 @@ def _lexer(
                     slugs = [compuesto]
         refs.append(Ref(start, m.end(), destino_norma, slugs, fragmento, regla, motivo, candidatos=candidatos))
         ocupado.append((start, m.end()))
+        # Lo que sigue de la lista después de un apartado o una letra: «artículos 6, apartado 1, y 7, apartado 1, de la Directiva»
+        fin, mas, ultimo = m.end(), [], _entero(numeros[-1]) if numeros else 0
+        while (not es_rango and re.match(r"(?i)art[íi]culos|arts", m.group(0))) and (sigue := sigue_lista.match(texto, fin)):
+            nuevos = expandir_lista(sigue.group("lista"), g)[0]
+            if not nuevos or _entero(nuevos[0]) <= ultimo:
+                break  # las listas de artículos van en orden: un número menor es otro apartado
+            mas.append((sigue.start("lista"), sigue.end(), [_slug(n) for n in nuevos]))
+            fin, ultimo = sigue.end(), _entero(nuevos[-1])
+        if mas:
+            destino_mas, motivo_mas, _, candidatos_mas = _de_que_norma(texto, fin, norma_origen, jurisdiccion, alias, resolutor, fecha)
+            for ini, hasta, nuevos in mas:
+                refs.append(Ref(ini, hasta, destino_mas, nuevos if destino_mas else [], None, "R-EXT" if destino_mas != norma_origen else "R-ABS", motivo_mas, candidatos=candidatos_mas))
+
+    # El propio texto avisa de que las citas de ese párrafo son de otra norma, ya derogada
+    for aviso in re.finditer(r"\(\s*Los\s+art[íi]culos\s+citados\s+en\s+el\s+p[áa]rrafo\s+precedente\s+corresponden\b", texto, re.IGNORECASE):
+        desde = texto.rfind("\n", 0, len(texto[: aviso.start()].rstrip())) + 1
+        for r in refs:
+            if desde <= r.start < aviso.start():
+                r.norma_id, r.slugs, r.motivo_no_resuelta = None, [], "cita_de_norma_anterior"
 
     # R-NUMDEC (PE): "numeral 248.4" sin "del artículo"
     if g.numeral_decimal_es_fragmento:

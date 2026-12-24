@@ -9,15 +9,19 @@ from ..base import limpiar
 from . import FuenteNoDisponible, LectorJurisprudencia, Pagina, Resolucion, documentos_zip
 
 _NOTAS = {"NOTE"}
+_RENGLON = {"P", "NP", "NO.P", "TXT", "ITEM", "LIST", "ALINEA", "INTRO", "LINE", "BR"}  # empiezan renglón: no se pegan al texto de al lado
 _COMILLAS = {"00AB": "«", "00BB": "»", "201C": "“", "201D": "”", "2018": "‘", "2019": "’"}
 
 
-def _texto(e: ET.Element) -> str:
+def _texto(e: ET.Element, guion: bool = False) -> str:
     """Texto de un elemento Formex. Las comillas vienen como etiquetas con su código."""
     if e.tag in _NOTAS:
         return ""
     t = _COMILLAS.get(str(e.get("CODE")), "") if e.tag in ("QUOT.START", "QUOT.END") else e.text or ""
-    return t + "".join(_texto(h) + (h.tail or "") for h in e)
+    t += "".join(_texto(h, e.tag == "LIST" and e.get("TYPE") == "DASH") + (h.tail or "") for h in e)
+    if e.tag == "ITEM" and guion:
+        t = f"– {t.strip()}"
+    return f" {t} " if e.tag in _RENGLON else t
 
 
 class TribunalDeJusticia(LectorJurisprudencia):
@@ -51,9 +55,7 @@ class TribunalDeJusticia(LectorJurisprudencia):
             raise ValueError(f"{numero}: no se encontró la parte que decide.")
         decision = []
         for e in parte:
-            for x in (e.iter("NP") if e.tag == "LIST" else [e]):
-                if t := limpiar(_texto(x)):
-                    decision.append(re.sub(r"^(\d+\))(?=\S)", r"\1 ", t))
+            decision += [t for x in (e if e.tag == "LIST" else [e]) if (t := limpiar(_texto(x)))]
         partes = limpiar(_texto(raiz.findall(".//PAGE.HEADER/P")[1])) if len(raiz.findall(".//PAGE.HEADER/P")) > 1 else ""
         ecli = raiz.find(".//BIB.JUDGMENT/NO.ECLI")
         return Resolucion(expediente=asunto, fecha=f"{fecha[:4]}-{fecha[4:6]}-{fecha[6:8]}", decision=decision,

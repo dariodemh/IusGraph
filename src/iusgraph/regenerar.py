@@ -306,13 +306,15 @@ def leer_cl(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
 
     xml, pagina = carpeta / f"{cfg['id_bcn']}.xml", carpeta / "pagina" / f"leychile_{cfg['id_bcn']}.json"
     if xml.exists():
-        arts = leer_xml_cl(xml.read_bytes())["articulos"]
+        arts = leer_xml_cl(xml.read_bytes(), columna=bool(cfg.get("columna_de_notas")))["articulos"]
     elif pagina.exists():
         arts = _pagina_cl(pagina)
     else:
         raise ValueError(f"no hay copia guardada de la norma {cfg['id_bcn']} de LeyChile")
+    if solo := cfg.get("solo_del_numero"):  # un decreto que refunde varias leyes, de las que se toma una
+        arts = [a for a in arts if re.search(solo, a["numero"])]
     enteros = {}
-    if (ruta := _apoyo_cl(carpeta, "completos.json")).exists():  # artículos que el XML entrega cortados o mezclados, copiados de la página
+    if (ruta := _apoyo_cl(carpeta, "completos.json")).exists():  # artículos que el XML entrega cortados o mezclados, copiados de la página o de otra versión oficial
         enteros = {slug_numero(x["articulo"]): x for x in json.loads(ruta.read_text(encoding="utf-8")) if x["idNorma"] == cfg["id_bcn"]}
     huellas: set[str] = set()  # las de cada artículo en la página de LeyChile, que separa las notas al margen
     if (ruta := _apoyo_cl(carpeta, "pagina_huellas.json")).exists():
@@ -358,6 +360,10 @@ def leer_cl(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
             if dice not in texto:
                 raise ValueError(f"artículo {numero}: ya no aparece «{dice}»")
             texto = texto.replace(dice, debe)
+        for x in (cfg.get("palabras_partidas") or {}).get(numero, []):
+            texto, veces = re.subn(rf"(?<!\w){re.escape(x)}(?!\w)".replace(r"\ ", r"\s+"), x.replace(" ", ""), texto)
+            if not veces:
+                raise ValueError(f"artículo {numero}: ya no aparece «{x}»")
         ruta = "/".join(f"{x['nivel']}-{x['id']}" for x in a["ruta_estructural"])
         parte = next((v for k, v in por_estructura.items() if not transitorio and f"{ruta}/".startswith(f"{k}/")), {})
         regla = por_articulo.get(numero) or por_articulo.get(bajo) or parte
@@ -391,7 +397,8 @@ def leer_cl(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
         if derogado:
             texto = texto or "Derogado."
             if a.get("derogado_desde"):
-                desde, duda, notas = date.fromisoformat(a["derogado_desde"]), None, []
+                desde, notas = date.fromisoformat(a["derogado_desde"]), []
+                duda = (cfg.get("dudas") or {}).get(desde)  # salvo que ya se sepa que esa fecha está por comprobar
             notas.append(f"La fuente oficial muestra el artículo como derogado desde el {_dia(desde)}.")
         titulo, oficial = "", huella_texto(texto)
         if cfg.get("epigrafes") and not transitorio and not derogado:

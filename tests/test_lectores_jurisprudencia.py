@@ -9,7 +9,7 @@ import yaml
 
 from iusgraph.avisos import es_oficial
 from iusgraph.conectores import jurisprudencia as J
-from iusgraph.conectores.jurisprudencia import comprobar, ficha, lectores, revisar_codigo
+from iusgraph.conectores.jurisprudencia import fecha_en, comprobar, ficha, lectores, revisar_codigo
 
 MUESTRAS = Path(__file__).parent / "muestras" / "jurisprudencia"
 LECTORES = lectores()
@@ -65,6 +65,17 @@ def test_se_nota_si_el_lector_cambia_algo():
         assert comprobar(r, copias), campo
 
 
+def test_se_nota_si_falta_un_parrafo_o_se_pegan_palabras():
+    carpeta = MUESTRAS / "ue_tribunal_justicia" / "c-131-12"
+    l, copias = LECTORES["ue_tribunal_justicia"], _copias(carpeta)
+    r = l.leer("62012CJ0131", copias)
+    entera = list(r.decision)
+    r.decision = entera[:1] + entera[2:]
+    assert any("no van seguidos" in f for f in comprobar(r, copias))
+    r.decision = [entera[0], entera[1].replace(" en el ", " enel ", 1), *entera[2:]]
+    assert any("pegadas" in f for f in comprobar(r, copias))
+
+
 def test_un_lector_no_toca_la_red_ni_el_disco():
     for malo in ("import os", "import urllib.request", "from ...intra import extractor", "open('x')", "eval('1')", "().__class__.__bases__", "x = 1 +"):
         assert revisar_codigo(malo), malo
@@ -76,3 +87,15 @@ def test_solo_baja_de_los_sitios_declarados():
     assert J._anfitrion_permitido("https://www.tribunal.gov.co/x", dominios)
     for otra in ("https://tribunal.gov.co.malo.com/x", "https://malotribunal.gov.co/x", "file:///c:/x", "ftp://tribunal.gov.co/x"):
         assert not J._anfitrion_permitido(otra, dominios), otra
+
+
+@pytest.mark.parametrize("texto, fecha", [
+    ("Bogotá D.C., catorce (14) de febrero de dos mil uno (2.001).", "2001-02-14"),
+    ("octubre primero (1°) de mil novecientos noventa y dos (1.992).", "1992-10-01"),
+    ("Santa Fe de Bogotá, 29 de febrero de mil novecientos noventa y seis.", "1996-02-29"),
+    ("a los dos días del mes de febrero de mil novecientos noventa y cinco (1995).", "1995-02-02"),
+    ("el 4 de mayo de dos mil veinticuatro", "2024-05-04"),
+    ("Agosto treinta (30) de dos mil", "2000-08-30"),
+])
+def test_fechas_como_las_escriben_los_tribunales(texto, fecha):
+    assert fecha_en(texto) == fecha

@@ -33,7 +33,7 @@ import yaml
 
 from ..base import UA, FuenteNoDisponible, limpiar
 
-__all__ = ["LectorJurisprudencia", "Pagina", "Resolucion", "FuenteNoDisponible", "bajar", "citas", "comprobar", "documentos_zip", "fecha_en", "ficha", "lector", "lectores",
+__all__ = ["LectorJurisprudencia", "Pagina", "Resolucion", "FuenteNoDisponible", "bajar", "citas", "comprobar", "documentos_zip", "fecha_en", "ficha", "lector", "lectores", "normas_nombradas", "resumen",
            "parrafos_html", "revisar_codigo"]
 
 MAX_BYTES = 40_000_000
@@ -188,8 +188,11 @@ _DIAS = ("primero uno dos tres cuatro cinco seis siete ocho nueve diez once doce
 _DIA_EN_LETRAS = {**{re.sub("é", "e", re.sub("ó", "o", x)): max(k, 1) for k, x in enumerate(_DIAS)}, "treinta y uno": 31}
 _MES = "(" + "|".join(_MESES) + "|setiembre)"
 _LETRAS = "|".join(sorted(_DIA_EN_LETRAS, key=len, reverse=True))
+_DECENAS = {"treinta": 3, "cuarenta": 4, "cincuenta": 5, "sesenta": 6, "setenta": 7, "ochenta": 8, "noventa": 9}
+# «mil novecientos noventa y seis», «dos mil veinticuatro»
+_ANIO_EN_LETRAS = re.compile(rf"\b(?:(mil novecientos)|dos mil)(?: ({'|'.join(_DECENAS)}))?(?: ?y? ?({_LETRAS}))?\b")
 _FECHAS = (  # «ocho (8) de febrero de dos mil veinticuatro (2024)», «agosto treinta (30) de…», «enero 21 de 1993», «febrero cuatro de 1993»
-    re.compile(rf"(?P<d>\d{{1,2}})(?:o\.?|[º°])?\)?\s*(?:dias?\s+)?(?:del?\s+)?(?:mes\s+de\s+)?{_MES}\b[^\d]{{0,60}}?\(?(?P<a>(?:19|20)\d\d)\b"),
+    re.compile(rf"(?P<d>\d{{1,2}})(?:o\.?|[º°])?\s*\)?\s*(?:dias?\s+)?(?:del?\s+)?(?:mes\s+de\s+)?{_MES}\b[^\d]{{0,60}}?\(?(?P<a>(?:19|20)\d\d)\b"),
     re.compile(rf"\b{_MES}\s+[a-z ]{{0,20}}\(?(?P<d>\d{{1,2}})(?:o\.?|[º°])?\)?[^\d]{{0,60}}?\(?(?P<a>(?:19|20)\d\d)\b"),
     re.compile(rf"\b(?P<l>{_LETRAS})\s+(?:dias?\s+)?(?:del?\s+)?(?:mes\s+de\s+)?{_MES}\b[^\d]{{0,60}}?\(?(?P<a>(?:19|20)\d\d)\b"),
     re.compile(rf"\b{_MES}\s+(?P<l>{_LETRAS})\b[^\d]{{0,60}}?\(?(?P<a>(?:19|20)\d\d)\b"),
@@ -199,6 +202,9 @@ _FECHAS = (  # «ocho (8) de febrero de dos mil veinticuatro (2024)», «agosto 
 def fecha_en(texto: str) -> str | None:
     """La primera fecha en español que haya en un renglón, como AAAA-MM-DD."""
     t = re.sub(r"\s+", " ", texto.lower().translate(str.maketrans("áéíóú", "aeiou")))
+    t = re.sub(r"\b([12])\.(\d{3})\b", r"\1\2", t)  # «(1.992)»
+    if not re.search(r"(?:19|20)\d\d", t):
+        t = _ANIO_EN_LETRAS.sub(lambda m: str((1900 if m[1] else 2000) + 10 * _DECENAS.get(m[2], 0) + (_DIA_EN_LETRAS.get(m[3], 0) if m[3] else 0)), t)
     halladas = [m for r in _FECHAS if (m := r.search(t))]
     for m in sorted(halladas, key=lambda m: m.start()):
         dia = _DIA_EN_LETRAS[m["l"]] if m.groupdict().get("l") else int(m["d"])
@@ -217,6 +223,10 @@ def _letras(t: str) -> str:
     return re.sub(r"[\W_]+", "", t).lower()
 
 
+# Etiquetas que van dentro de un renglón. Las demás separan palabras.
+_EN_RENGLON = r"(?:HT|DATE|REF[\w.]*|sup|sub|b|i|u|a|em|strong|span|font|small|big|o:p|st1:\w+|mark|ins|del|s|strike|tt|abbr|acronym|cite|bookmark|QUOT[\w.]*|FT)"
+
+
 def _texto_crudo(copias: dict[str, bytes]) -> str:
     """Todo el texto de las copias, leído sin usar el lector que se quiere comprobar."""
     partes = []
@@ -225,7 +235,8 @@ def _texto_crudo(copias: dict[str, bytes]) -> str:
             partes += [decodificar(x) for x in documentos_zip(datos)]
         else:
             partes.append(decodificar(datos))
-    return "\n".join(html.unescape(re.sub(r"(?s)<!--.*?-->|<[^>]+>", "", p)) for p in partes)
+    partes = [re.sub(rf"(?is)<!--.*?-->|</?{_EN_RENGLON}\b[^>]*>", "", p) for p in partes]
+    return "\n".join(html.unescape(re.sub(r"(?s)<[^>]+>", " ", p)) for p in partes)
 
 
 def _en_letras(dia: int) -> str:
@@ -235,14 +246,15 @@ def _en_letras(dia: int) -> str:
 def comprobar(r: Resolucion, copias: dict[str, bytes], hoy: date | None = None) -> list[str]:
     """Lo que no cuadra entre lo leído y la fuente. Lista vacía: todo lo leído está en la fuente."""
     fallas = []
-    fuente = _letras(_texto_crudo(copias))
+    crudo = _texto_crudo(copias)
+    fuente, palabras = _letras(crudo), set(re.findall(r"\w+", crudo.lower()))
     try:
         f = date.fromisoformat(r.fecha)
         if not date(1800, 1, 1) <= f <= (hoy or date.today()):
             fallas.append(f"La fecha {r.fecha} no puede ser: es futura o demasiado antigua.")
         # «ocho (8) de febrero de…», «agosto treinta (30) de…», «febrero cuatro de…», 20140513 o 13/05/2014
         elif not re.search(rf"(?<!\d)0?{f.day}(?!\d)\D{{0,25}}{_MESES[f.month - 1]}|{_MESES[f.month - 1]}\D{{0,25}}0?{f.day}(?!\d)"
-                           rf"|{_en_letras(f.day)}(?:de)?{_MESES[f.month - 1]}|{_MESES[f.month - 1]}{_en_letras(f.day)}"
+                           rf"|{_en_letras(f.day)}(?:d[íi]as?)?(?:del?)?(?:mesde)?{_MESES[f.month - 1]}|{_MESES[f.month - 1]}{_en_letras(f.day)}"
                            rf"|{f:%Y%m%d}|{f:%d%m%Y}|(?<!\d){f.day}{f.month}{f.year}", fuente):
             fallas.append(f"La fecha {r.fecha} no aparece en la fuente.")
     except ValueError:
@@ -254,6 +266,10 @@ def comprobar(r: Resolucion, copias: dict[str, bytes], hoy: date | None = None) 
         fallas.append("Falta el título.")
     if not r.decision:
         fallas.append("No se encontró la parte que decide.")
+    if r.decision and _letras("".join(r.decision)) not in fuente:
+        fallas.append("A la decisión le falta o le sobra algo: sus párrafos no van seguidos en la fuente.")
+    if pegadas := [x for p in r.decision for x in re.findall(r"\w+", p.lower()) if x not in palabras]:
+        fallas.append(f"Hay palabras que la fuente no escribe así, quizá pegadas o cortadas: {', '.join(dict.fromkeys(pegadas[:6]))}.")
     for rotulo, frases in (("La decisión", r.decision), ("Los temas", r.temas)):
         for x in frases:
             if re.search(r"&\w+;|<[a-z/]", x) or "\ufffd" in x:
@@ -314,26 +330,76 @@ def citas(pais: str, fecha: str, parrafos: Iterable[str], base: Base) -> list[di
 
     salida: dict[str, dict[str, str]] = {}
     for p in parrafos:
-        texto = f"Decisión\n\n{p}"
+        # «artículos 300-5 y 313-5 de la Constitución»: el guion separa el numeral
+        texto = "Decisión\n\n" + re.sub(r"\b(\d{1,3})(-\d{1,2})\b(?=[^.;]{0,60}\bConstituci[óo]n)", lambda m: m[1] + " " * len(m[2]), _sin_comillas(p))
         art = {"id": f"{pais}/jur/decision/art/0@{fecha}", "norma_id": f"{pais}/jur/decision", "vigente_desde": fecha}
         if re.search(r"(?i)\binhib|ineptitud sustantiva", p):
             continue  # el tribunal no resolvió sobre ese artículo
         for ref in _lexer(texto, art, gramatica_para(pais), base.indice, {}, base.resolutor):
-            for s in ref.slugs if ref.norma_id and ref.norma_id != art["norma_id"] else ():
-                if linaje := base.linajes.get((ref.norma_id, s)):
-                    salida.setdefault(linaje, {"numeracion_citada": limpiar(_snippet(texto, ref.start, ref.end)).removeprefix("Decisión "), "linaje_id": linaje, "efecto": "INTERPRETA", "nivel_confianza": "parser"})
+            destino = ref.norma_id
+            if destino == art["norma_id"]:  # «el artículo 54 de esta», «su artículo 15»: la única norma nombrada antes en el párrafo
+                destino = _unica_nombrada(pais, texto, ref.start, ref.end, base)
+            for s in ref.slugs if destino else ():
+                if linaje := base.linajes.get((destino, s)):
+                    salida.setdefault(linaje, {"numeracion_citada": _cita_corta(limpiar(_snippet(texto, ref.start, ref.end))), "linaje_id": linaje, "efecto": "INTERPRETA", "nivel_confianza": "parser"})
     return list(salida.values())
 
 
-def ficha(l: LectorJurisprudencia, numero: str, r: Resolucion, materias: list[str], citados: list[dict[str, str]] = ()) -> tuple[str, str]:
+def _sin_comillas(p: str) -> str:
+    """El párrafo con los textos entre comillas en blanco: ahí van títulos y frases de la ley, no lo que decide el tribunal."""
+    return re.sub(r"“[^”]{12,}”|«[^»]{12,}»|(?<!\w)\"[^\"]{12,}\"", lambda m: " " * len(m[0]), p)
+
+
+_DE_ELLA = re.compile(r"^(?:\s*[°º]?,?\s*(?:apartados?|p[áa]rrafos?|letras?|puntos?|incisos?|numerales?|literales?|\d+|[a-z]\)|primero|segundo|tercero|y|e|a)\b\)?)*\s*,?\s*de(?:l| la)?\s+(?:est[ea]|aquell?a?|mism[oa]|propi[oa]\s+\w+)\s*(?=[,.;)]|debe|$)", re.IGNORECASE)
+
+
+def _unica_nombrada(pais: str, texto: str, inicio: int, fin: int, base: Base) -> str | None:
+    if not _DE_ELLA.match(texto[fin : fin + 90]) and not re.search(r"(?i)\bsus?\s+$", texto[max(0, inicio - 6) : inicio]):
+        return None
+    antes = re.sub(r"(?i)\b(?:deroga|modifica)n?\s+(?:el|la|los|las)\s+[^,()]{0,80}", " ", texto[:inicio])
+    if len({x for x in re.findall(r"\d+/\d+", antes)}) > 1:
+        return None  # nombró más de una: no se adivina
+    normas = normas_nombradas(pais, [antes], base)
+    return normas[0] if len(normas) == 1 else None
+
+
+def _cita_corta(t: str) -> str:
+    """La cita literal hasta donde ya se sabe de qué norma habla: sobra «del Parlamento Europeo y del Consejo, de 27 de…»."""
+    return re.split(r",?\s+(?:del Parlamento|del Consejo|de la Comisi[óo]n|de \d{1,2}\b)", t.removeprefix("Decisión "))[0].strip(" ,;")
+
+
+_NOMBRA_NORMA = re.compile(r"\b(?:Ley(?:es)?|Reglamento|Directiva|Decreto|Decisi[óo]n|C[óo]digo|Estatuto|Resoluci[óo]n)\b", re.IGNORECASE)
+
+
+def normas_nombradas(pais: str, parrafos: Iterable[str], base: Base) -> list[str]:
+    """Normas de la base que la decisión llama por su número o su nombre, aunque no señale un artículo."""
+    salida: dict[str, None] = {}
+    for p in map(_sin_comillas, parrafos):
+        for m in _NOMBRA_NORMA.finditer(p):
+            if re.search(r"(?i)\b(?:deroga|modifica)n?\s+(?:el|la|los|las)\s+$", p[: m.start()]):
+                continue  # «… y por el que se deroga la Directiva 95/46/CE»: es parte del título de otra
+            nid = base.resolutor.por_cita(p[m.start() : m.start() + 160], pais) or base.resolutor.por_nombre(p[m.start() : m.start() + 160], pais)
+            if nid in base.materias:
+                salida[nid] = None
+    return list(salida)
+
+
+def resumen(decision: list[str], maximo: int = 1500) -> str:
+    """El comienzo literal de lo decidido, sin la fórmula de entrada («… declara:») y cortado entre palabras."""
+    p = decision[1:] if len(decision) > 1 and re.search(r"(?i)\b(?:declara|decide|resuelve)\s*:\s*$", decision[0]) and not re.search(r"(?i)exequible", decision[0]) else decision
+    t = "\n\n".join(p).strip()
+    return t if len(t) <= maximo else t[:maximo].rsplit(None, 1)[0].rstrip(" ,;:") + " […]"
+
+
+def ficha(l: LectorJurisprudencia, numero: str, r: Resolucion, materias: list[str], citados: list[dict[str, str]] = (), normas: Iterable[str] = ()) -> tuple[str, str]:
     """(nombre del archivo, contenido) de la ficha que va en ``vault/jurisprudencia/``."""
     slug = l.identificador(numero)
     fm = {
         "entity_type": "jurisprudencia", "id": f"{l.pais}/jur/{l.codigo}/{slug}", "jurisdiccion": l.pais, "organo": l.organo, "organo_codigo": f"{l.pais}-{l.codigo}",
         "tipo_pronunciamiento": r.tipo, "expediente": r.expediente, "fecha_resolucion": r.fecha, **({"fecha_publicacion": r.publicada} if r.publicada else {}), **r.extra,
         "fuente_oficial": l.organo, "url_oficial": l.enlace(numero), "consolidacion": f"{l.nombre}-automatica",
-        "articulos_vinculados": sorted({c["linaje_id"].split("/prov/", 1)[0] for c in citados}), "citas_articulos": list(citados), "materias": materias,
-        "ratio_decidendi_resumen": "\n\n".join(r.decision)[:1500].strip(), "ratio_nivel_confianza": "texto_oficial",
+        "articulos_vinculados": sorted({*normas, *(c["linaje_id"].split("/prov/", 1)[0] for c in citados)}), "citas_articulos": list(citados), "materias": materias,
+        "ratio_decidendi_resumen": resumen(r.decision), "ratio_nivel_confianza": "texto_oficial",
     }
     temas = ["## Temas, según el tribunal", *(f"- {t}" for t in r.temas), ""] if r.temas else []
     cuerpo = "\n".join([f"# {r.titulo}", "", *temas, "## Decisión", "", "\n\n".join(r.decision), "", f"[Texto completo en el sitio oficial]({l.enlace(numero)})"])

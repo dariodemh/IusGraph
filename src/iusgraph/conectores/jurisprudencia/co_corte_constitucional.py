@@ -6,11 +6,11 @@ import re
 
 from . import FuenteNoDisponible, LectorJurisprudencia, Pagina, Resolucion, fecha_en, parrafos_html
 
-_CIUDAD = re.compile(r"(?i)^(?:Santa\s*f[eé] de )?Bogot[áa]\b")
-_APROBADA = re.compile(r"(?i)^(?:Sentencia\s+)?aprobada\b.*\bBogot[áa]\b")  # «Aprobada mediante acta en Santa Fe de Bogotá, D.C., el…»
+_CIUDAD = re.compile(r"(?i)^\(?(?:Santa\s*f[eé] de )?Bogot[áa]\b")
+_APROBADA = re.compile(r"(?i)^(?:Sentencia\s+)?aprobada\b.*\b(?:Bogot[áa]|acta)\b")  # «Aprobada mediante acta en Santa Fe de Bogotá, D.C., el…»
 # «Referencia: Expediente D-10990», «REF.: Expediente No. P.E. - 005», «Expedientes acumulados T-4.167.863…»
-_EXPEDIENTE = re.compile(r"(?:(?:Ref|REF)(?:erencia|ERENCIA|s|S)?\b|(?:Expediente|EXPEDIENTE)[sS]?\b)(?![/-]).{0,60}?\b(?:[A-Z]\.?){1,4}\s?-?\s?\d")
-_NUMERO = re.compile(r"\b(?!C-)(?:[A-Z]\.?){1,4}\s?-?\s?\d[\d.]*")
+_EXPEDIENTE = re.compile(r"(?:(?:Ref|REF)(?:erencia|ERENCIA|s|S)?\b|(?:Expediente|EXPEDIENTE)[sS]?\b)(?![/-]).{0,60}?\b(?:(?:[A-Z]\.?){1,4}|Lat|No\.?)\s?[-–]?\s?\d")
+_NUMERO = re.compile(r"\b(?!C-)(?:(?:[A-Z]\.?){1,4}|Lat)\s?[-–]?\s?\d[\d.]*|(?<=No\. )\d+")
 _RESUELVE = re.compile(r"(?i)^R ?E ?S ?U ?E ?L ?V ?E ?N?\W*$")
 _FECHA_ANTIGUA = re.compile(r"(?i)^Sentencia de [a-z]+\s+\d{1,2} de \d{4}$")  # las primeras de 1992
 _FIRMA = re.compile(r"^(?:Vicep|P)resident[ea]\b|^Magistrad[oa]\b")

@@ -415,6 +415,35 @@ def _texto_bcn(t: str) -> str:
     return "\n\n".join(out)
 
 
+# Algunas normas traen las notas del editor en una columna aparte, a la derecha del texto y a partir de la columna 68
+_COLUMNA_NOTAS = 66
+_MARGEN_DERECHO = re.compile(r"^(?:.{%d,}(?<=  )| {%d,})(?=\S)" % (_COLUMNA_NOTAS, _COLUMNA_NOTAS - 6))
+# Tras una línea corta la nota empieza antes: hace falta un hueco ancho y que lo que sigue se lea como nota
+_NOTA_ADELANTADA = re.compile(
+    r"(?<=\S)( {4,})(?=(?:CPR\b|LEY N|Ley N|L\. ?\d|D\.O|D\.F\.L|D\.L\.|Arts?\. ?(?:\d|único|séptimo)|ART\. ?\d|N[°º] ?\d|\d{1,2}[°º] N|"
+    r"único\b|letras? [a-z]\)|DISPOSICION\b|TRANSITORIA\b|\d{2}\.\d{2}\.\d{4}))")
+
+# Y la línea que, corrida hacia el texto, solo trae la referencia de una nota
+_SOLO_NOTA = re.compile(r"^ {6,}(?:CPR Art\.? ?\d[^a-z]{0,20}|LEY N[°º] ?\d{2}\.\d{3}(?: Art\.)?|L\. ?\d{1,2}\.\d{3}|Art\. \d+[°º] N[°º] ?\d+\)?|D\.O\. ?\d{2}\.\d{2}\.\d{4})$")
+
+
+def quitar_columna_de_notas(texto: str) -> str:
+    """Corta lo que cada línea tiene en la columna de las notas; la línea que era solo nota desaparece."""
+    salida = []
+    for linea in texto.replace("\r", "").split("\n"):
+        linea = linea.rstrip()
+        if _SOLO_NOTA.match(linea):
+            continue
+        corte = m.end() if (m := _MARGEN_DERECHO.match(linea)) else None
+        if (m := _NOTA_ADELANTADA.search(linea)) and len(linea[m.end():]) <= 30 and (corte is None or m.start(1) < corte):
+            corte = m.start(1)
+        if corte is None:
+            salida.append(linea)
+        elif resto := linea[:corte].rstrip():
+            salida.append(resto)
+    return "\n".join(salida)
+
+
 # Encabezado que BCN repite al inicio del cuerpo: «Artículo 1° A las…», «Art. 11. …», «"Artículo 1º.- En…»
 _HEAD_BCN = re.compile(
     r"^[\"“«]?\s*(?:Art[íi]culo|ART[ÍI]CULO|Art\.|ART\.)\s+"
@@ -436,6 +465,13 @@ def quitar_encabezado_repetido(texto: str, numero: str = "") -> str:
     if numero and base(numero) != base(m.group(1)):
         return texto
     return texto[m.end():]
+
+
+def quitar_ordinal_repetido(texto: str, numero: str) -> str:
+    """Quita el «VIGÉSIMA.-» con que empieza una disposición transitoria, solo si es su propio número."""
+    m = re.match(r"\s*([^\W\d_]+(?:\s+[^\W\d_]+){0,2})\s*\.\s*-?\s*", texto)
+    propio = lambda x: re.sub(r"\s|transitori[oa]", "", _sin_tildes(x).lower())
+    return texto[m.end():] if m and propio(m.group(1)) == propio(numero) else texto
 
 
 def es_texto_derogado(texto: str) -> bool:
@@ -635,8 +671,11 @@ _UNIDAD_BCN = re.compile(
 )
 
 
-def leer_xml_cl(raw: bytes) -> dict[str, Any]:
-    """Ficha y artículos de una norma en el XML de LeyChile (recién pedido o guardado)."""
+def leer_xml_cl(raw: bytes, columna: bool = False) -> dict[str, Any]:
+    """Ficha y artículos de una norma en el XML de LeyChile (recién pedido o guardado).
+
+    Con ``columna`` las notas del editor se cortan por el lugar que ocupan en cada línea, antes de unir los párrafos.
+    """
     import xml.etree.ElementTree as ET
 
     from .consolidacion import slug_numero
@@ -663,6 +702,7 @@ def leer_xml_cl(raw: bytes) -> dict[str, Any]:
             if m:
                 nivel = _sin_tildes(m.group(1)).lower()
                 rotulo = re.sub(r"\s+", " ", m.group(3)).strip(" .-–—")
+                rotulo = re.sub(r"^A? ?L\. ?\d{1,2}\.\d{3} (?=[A-ZÁÉÍÓÚ]{4})", "", rotulo)  # nota al margen pegada al rótulo
                 out.insert(0, {"nivel": nivel, "id": slug_numero(m.group(2)), "rotulo": rotulo[:160] or f"{m.group(1).capitalize()} {m.group(2)}"})
         return out
 
@@ -677,12 +717,20 @@ def leer_xml_cl(raw: bytes) -> dict[str, Any]:
     for e in root.iter(f"{ns}EstructuraFuncional"):
         if not es_art(e) or any(es_art(d) for d in e.iter(f"{ns}EstructuraFuncional") if d is not e):
             continue  # solo hojas: 'Artículo único' de un DFL que contiene el articulado no cuenta
-        texto = _texto_bcn(e.findtext(f"{ns}Texto") or "")
-        texto, _, dudoso = quitar_notas_margen(texto)
+        crudo = e.findtext(f"{ns}Texto") or ""
+        if columna:  # con las notas en su columna no se buscan dentro de las frases: se perderían leyes citadas en el texto
+            texto, dudoso = _texto_bcn(quitar_columna_de_notas(crudo)), False
+        else:
+            texto, _, dudoso = quitar_notas_margen(_texto_bcn(crudo))
         m = _HEAD_BCN.match(texto)
         numero_art = (e.findtext(f"{ns}Metadatos/{ns}NombreParte") or "").strip() or (m.group(1) if m else "")
-        numero_art = re.sub(r"[°º]", "", numero_art).strip()
+        if not numero_art:  # la disposición sin número propio lo lleva en su título
+            titulo_parte = e.findtext(f"{ns}Metadatos/{ns}TituloParte") or ""
+            numero_art = re.sub(r"(?i)^\s*disposici[óo]n transitoria\s+|\s+transitori[oa]\s*$", "", titulo_parte).strip()
+        numero_art = re.sub(r"(\d)- +(?=\d)", r"\1-", re.sub(r"[°º]", "", numero_art).strip())  # «1792- 5»
         texto = quitar_encabezado_repetido(texto, numero_art)
+        if e.get("transitorio") == "transitorio":
+            texto = quitar_ordinal_repetido(texto, numero_art)
         if (e.get("transitorio") == "transitorio" or en_transitorias(e)) and "transit" not in numero_art.lower():
             numero_art = f"{numero_art} transitorio"
         slug = slug_numero(numero_art)

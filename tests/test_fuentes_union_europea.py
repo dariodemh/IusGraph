@@ -49,7 +49,7 @@ def test_lo_suprimido_no_se_muestra_como_vigente(copia):
                "02015L2366-20240408": _art(1, "<ALINEA>Uno.</ALINEA>" + _marca("DELETED", "32024R0886", "<ALINEA>Dos.</ALINEA>")) + _marca("DELETED", "32024R0886", _art(2, "<ALINEA>Se va entero.</ALINEA>"), "2") + FINAL},
               actos={"32024R0886": ["2024-04-08"]})
     arts = eurlex.leer("32015L2366", c)
-    assert _por(arts, "1")[-1]["texto"] == "Uno.\n\n—————"
+    assert _por(arts, "1")[-1]["texto"] == "Uno."  # ni la señal de lo suprimido («—————»)
     (dos,) = _por(arts, "2")
     assert (dos["estado"], dos["vigente_hasta"], dos["texto"]) == ("DEROGADO", "2024-04-07", "Se va entero.")
 

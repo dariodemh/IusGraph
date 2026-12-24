@@ -260,12 +260,44 @@ def test_rango_con_un_extremo_que_solo_se_tiene_en_redaccion_posterior():
     assert {x.split("@")[0] for _, x, _ in edges(r)} == {"2-1-1", "2-1-2", "2-1-3", "2-1-4"}
 
 
+def test_dicho_reglamento_es_el_nombrado_antes_y_no_el_propio():
+    es, rgpd = "es/ley/90001", "ue/reg/2016-679"
+    base = [art(n, f"Artículo {n}.- Regla\nTexto.", norma=x) for x in (es, rgpd) for n in ("6", "9")]
+
+    def destinos(texto):
+        r = run([art("1", f"Artículo 1.- Objeto\n{texto}", norma=es), *base], normas=(es, rgpd))
+        return {a["destino_id"].split("@")[0] for a in r["aristas"]}
+
+    assert destinos("Rige el Reglamento (UE) 2016/679. Se aplica el artículo 9, apartado 2, de dicho Reglamento.") == {f"{rgpd}/art/9"}
+    assert destinos("Rige la Directiva 1999/93/CE. Se aplica el artículo 9 de dicha Directiva.") == set()
+    assert destinos("Se aplica el artículo 9 de dicho Reglamento.") == set()
+    assert destinos("Rige el Reglamento (UE) 2016/679. Se aplica el artículo 9 de la presente ley.") == {f"{es}/art/9"}
+
+
+def test_lista_de_articulos_con_apartados_en_medio():
+    es, rgpd = "es/ley/90001", "ue/reg/2016-679"
+    base = [art(n, f"Artículo {n}.- Regla\nTexto.", norma=x) for x in (es, rgpd) for n in ("2", "5", "6", "7", "10", "67", "71")]
+
+    def destinos(texto):
+        r = run([art("1", f"Artículo 1.- Objeto\n{texto}", norma=es), *base], normas=(es, rgpd))
+        assert all(a["destino_id"].startswith(rgpd) for a in r["aristas"])
+        return {a["destino_id"].split("/art/")[1].split("@")[0] for a in r["aristas"]}
+
+    de = "del Reglamento (UE) 2016/679."
+    assert destinos(f"Según los artículos 7, punto 1, 67 y 71 {de}") == {"7", "67", "71"}
+    assert destinos(f"Según los artículos 5, apartado 1, 6, apartado 1, letra e), y 10 {de}") == {"5", "6", "10"}
+    assert destinos(f"Según los artículos 6, apartados 1 y 2, y 7, apartado 1, {de}") == {"6", "7"}
+    # Un número menor que el último artículo es otro apartado
+    assert destinos(f"Según los artículos 5 y 6, apartados 1, a) y d), y 2, {de}") == {"5", "6"}
+
+
 def test_apartados_y_letras_despues_del_numero_no_esconden_de_que_ley_se_habla():
     es, rgpd = "es/ley/90001", "ue/reg/2016-679"
     frases = {
         "previsto en el artículo 6, apartado 1, letra a), del Reglamento (UE) 2016/679": (rgpd, "6"),
         "previsto en el artículo 6, apartado 1, párrafo primero, letras a) y f), del Reglamento (UE) 2016/679": (rgpd, "6"),
         "previsto en el artículo 6, apartado 1, y el artículo 9, apartado 2, letra b), del Reglamento (UE) 2016/679": (rgpd, "6"),
+        "previsto en el artículo 6, apartado 1, segunda frase, del Reglamento (UE) 2016/679": (rgpd, "6"),
         "previsto en el artículo 6.1.a) del Reglamento (UE) 2016/679": (rgpd, "6"),
         "previsto en el artículo 6, apartado 1, de la presente ley": (es, "6"),
         "previsto en el artículo 6, apartado 1": (es, "6"),
