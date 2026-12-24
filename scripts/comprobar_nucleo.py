@@ -32,6 +32,7 @@ from iusgraph.regenerar import ARCHIVOS, cargar, copias_recientes, diferencias_n
 
 # Artículos en que la ficha dice más que la fuente: el SPIJ no transcribe o deja en otro orden la versión, y se cotejó aparte
 COTEJADAS = {
+    "pe/dley/25868/art/26-bis": "el lector mete en los textos de 1996 a 2014 párrafos y numerales que llegaron o salieron después (Leyes 28996 y 30230)",
     "pe/ley/26702/art/282": "el DL 1531 (2022) reforma el numeral 6 del texto de 2020; el SPIJ lo anota antes",
 }
 # Artículos cambiados por otra ley que la página de la norma no incorpora: cada párrafo debe estar en una de las dos copias

@@ -71,6 +71,53 @@ co-decreto-2555-2010:
     "2.31.4.1.1,2.31.4.1.2,2.31.4.1.3,2.31.4.1.4,2.31.4.1.5,2.31.4.2.2,2.31.4.3.2,2.31.4.4.1,2.31.4.4.7,2.31.4.4.8,2.31.4.5.1,2.31.5.1.2":
       cita: a partir del 1 de enero del 2028
       duda: "Este texto es el del Decreto 1272 de 2024. El artículo 2.31.4.6.3 manda cumplirlo, en todo o en parte, «a partir del 1 de enero del 2028». Hasta entonces hay que mirar la redacción anterior, que todavía no está aquí."
+co-ley-45-1990:
+  paginas: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/ley_0045_1990.htm
+  publicada: 1990-12-19
+  rige: 1990-12-19
+  cita: La presente Ley rige a partir de la fecha de su publicación
+co-ley-79-1988:
+  paginas: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/ley_0079_1988.htm
+  publicada: 1989-01-10
+  rige: 1989-01-10
+  cita: La presente ley rige a partir de la fecha de su publicación
+co-ley-80-1993:
+  paginas: ley_0080_1993
+  publicada: 1993-10-28
+  rige: 1994-01-01
+  cita: Las demás disposiciones de la presente ley, entrarán a regir a partir del 1o. de enero de 1994
+  ausentes:
+    "17a": "No existe. La fuente anota: «Este artículo no ha sido adicionado a la fecha de publicación de la Ley 2014 de 2019»."
+  articulos:
+    "33-38": {rige: 1993-10-28, cita: "y los artículos 33, 34, 35, 36, 37 y 38, sobre servicios y actividades de telecomunicaciones"}
+    "22": {rige: 1994-10-28, cita: "normas sobre registro, clasificación y calificación de proponentes, cuya vigencia se iniciará un año después de la promulgación de esta ley", computo: un año desde la promulgación}
+    "2":
+      rige: 1994-01-01
+      cita: A partir de la promulgación de la presente ley, entrarán a regir el parágrafo del artículo 2o.
+      nota: "El parágrafo rige desde el 28 de octubre de 1993 y el resto, desde el 1 de enero de 1994 (artículo 81)."
+    "24":
+      rige: 1994-01-01
+      cita: el literal l) del numeral 1o. y el numeral 9o. del artículo 24
+      nota: "El literal l) del numeral 1 y el numeral 9 rigen desde el 28 de octubre de 1993 y el resto, desde el 1 de enero de 1994 (artículo 81)."
+    "25":
+      rige: 1994-01-01
+      cita: el numeral 8o. del artículo 25
+      nota: "El numeral 8 rige desde el 28 de octubre de 1993 y el resto, desde el 1 de enero de 1994 (artículo 81)."
+    "32":
+      rige: 1994-01-01
+      cita: el numeral 5o., del artículo 32 sobre fiducia pública y encargo fiduciario
+      nota: "El numeral 5 y las normas sobre el contrato de concesión rigen desde el 28 de octubre de 1993 y el resto, desde el 1 de enero de 1994 (artículo 81)."
+co-ley-100-1993:
+  paginas: ley_0100_1993
+  publicada: 1993-12-23
+  rige: 1993-12-23
+  cita: La presente Ley rige a partir de la fecha de su publicación
+  articulos:
+    # Libro I, pensiones (artículos 10 a 150); el 151 es el que fija la fecha y rige desde la publicación
+    "10-150":
+      rige: 1994-04-01
+      cita: El Sistema General de Pensiones previsto en la presente Ley, regirá a partir del 1o. de Abril de 1.994
+      nota: "El Sistema General de Pensiones rige desde el 1 de abril de 1994; para los servidores públicos departamentales, municipales y distritales, desde la fecha que fijó cada autoridad, a más tardar el 30 de junio de 1995 (artículo 151)."
 co-ley-222-1995:
   materias:
     "89-225": [materia/concursal]
@@ -90,6 +137,16 @@ co-ley-454-1998:
   publicada: 1998-08-06
   rige: 1998-08-06
   cita: La presente ley empezará a regir a partir de su promulgación
+co-ley-489-1998:
+  paginas: ley_0489_1998
+  publicada: 1998-12-30
+  rige: 1998-12-30
+  cita: La presente ley rige a partir de su promulgación
+co-ley-510-1999:
+  paginas: ley_0510_1999
+  publicada: 1999-08-04
+  rige: 1999-08-04
+  cita: La presente ley rige a partir de su publicación
 co-ley-526-1999:
   paginas: ley_0526_1999
   publicada: 1999-08-15
@@ -100,6 +157,21 @@ co-ley-527-1999:
   publicada: 1999-08-21
   rige: 1999-08-21
   cita: La presente ley rige desde la fecha de su publicación
+co-ley-546-1999:
+  paginas: ley_0546_1999
+  publicada: 1999-12-23
+  rige: 1999-12-23
+  cita: La presente ley rige a partir de la fecha de su promulgación
+co-ley-590-2000:
+  paginas: ley_0590_2000
+  publicada: 2000-07-12
+  rige: 2000-07-12
+  cita: La presente ley rige a partir de la fecha de su promulgación
+co-ley-795-2003:
+  paginas: ley_0795_2003
+  publicada: 2003-01-15
+  rige: 2003-01-15
+  cita: La presente ley rige a partir de la fecha de su promulgación
 co-ley-964-2005:
   paginas: ley_0964_2005
   publicada: 2005-07-08
@@ -170,6 +242,11 @@ co-ley-1437-2011:
   publicada: 2011-01-18
   rige: 2012-07-02
   cita: El presente Código comenzará a regir el dos (2) de julio del año 2012
+co-ley-1474-2011:
+  paginas: ley_1474_2011
+  publicada: 2011-07-12
+  rige: 2011-07-12
+  cita: La presente ley rige a partir de su promulgación
 co-ley-1480-2011:
   paginas: ley_1480_2011
   publicada: 2011-10-12
@@ -187,16 +264,34 @@ co-ley-1676-2013:
   rige: 2014-02-20
   cita: La presente ley entrará en vigencia seis (6) meses después de su promulgación
   computo: seis meses desde la promulgación
+co-ley-1708-2014:
+  paginas: ley_1708_2014
+  publicada: 2014-01-20
+  rige: 2014-07-20
+  cita: Esta ley entrará a regir seis (6) meses después de la fecha de su promulgación
+  computo: seis meses desde la promulgación
 co-ley-1735-2014:
   paginas: ley_1735_2014
   publicada: 2014-10-21
   rige: 2014-10-21
   cita: La presente ley rige a partir de su promulgación
+co-ley-1753-2015:
+  paginas: ley_1753_2015
+  publicada: 2015-06-09
+  rige: 2015-06-09
+  cita: La presente ley rige a partir de su publicación
 co-ley-1778-2016:
   paginas: ley_1778_2016
   publicada: 2016-02-02
   rige: 2016-02-02
   cita: La presente ley rige a partir de su promulgación
+co-ley-1955-2019:
+  paginas: ley_1955_2019
+  publicada: 2019-05-25
+  rige: 2019-05-25
+  cita: La presente ley rige a partir de su publicación
+  articulos:
+    "231-236": {rige: 2020-01-01, cita: "Los artículos 231, 232, 233, 234, 235 y 236 de la presente ley entrarán en vigencia a partir del 1 de enero de 2020"}
 co-ley-2195-2022:
   paginas: ley_2195_2022
   publicada: 2022-01-18

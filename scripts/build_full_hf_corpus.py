@@ -60,7 +60,7 @@ AUDIT_DATE = date.today().isoformat()
 
 # Normas peruanas cuyo texto completo se consolida determinísticamente desde SPIJ (ver iusgraph.consolidacion).
 # Campos: folder, norma_id, spij_id, vigencia_original, materias, y opcionales:
-#   marcador_cuerpo (inicio del cuerpo principal), marcador_fin (fin del texto articulado, p. ej. el primer ANEXO), cerrar_en (fecha de derogación de la norma: cierra versiones),
+#   marcador_cuerpo (inicio del cuerpo principal), marcador_fin (fin del texto articulado, p. ej. el primer ANEXO), cerrar_en (fecha de derogación de la norma: cierra versiones), no_derogados (artículos que la derogación dejó en vigor),
 #   tuo_de (norma base que el TUO sistematiza), tuo_previo (folder del TUO anterior, para CONTINUA_EN).
 FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-const-1993", norma_id="pe/const/1993", spij="H682678", vig="1993-12-31", materias=["materia/constitucional", "materia/constitucional/regimen-economico"], marcador_fin=r"^DECLARACI[OÓ]N\s*$",
@@ -232,10 +232,10 @@ FULL_PE_NORMS: list[dict] = [
     # --- Normas que otras ya citan: municipalidades, INDECOPI, cooperativas (TUO anterior) y tributación municipal
     dict(folder="pe-ley-27972", norma_id="pe/ley/27972", spij="H845702", vig="2003-05-28", materias=["materia/administrativo"]),
     # DL 1033 (en vigor el 24-08-2008) derogó el Decreto Ley salvo los artículos 26 y 26BIS, que van como fichas en vault/
-    dict(folder="pe-dley-25868", norma_id="pe/dley/25868", spij="H756799", vig="1992-11-25", cerrar_en="2008-08-23",
+    dict(folder="pe-dley-25868", norma_id="pe/dley/25868", spij="H756799", vig="1992-11-25", cerrar_en="2008-08-23", no_derogados=["26", "26-bis"],
          materias=["materia/administrativo", "materia/libre-competencia", "materia/competencia-desleal", "materia/consumidor", "materia/propiedad-intelectual"]),
     # D.S. 001-2026-PRODUCE derogó este TUO salvo el numeral 3 del artículo 12 y el artículo 73, que van como fichas en vault/
-    dict(folder="pe-ds-074-90-tr", norma_id="pe/ds/074-90-tr", spij="H749424", vig="1991-01-08", cerrar_en="2026-01-24",
+    dict(folder="pe-ds-074-90-tr", norma_id="pe/ds/074-90-tr", spij="H749424", vig="1991-01-08", cerrar_en="2026-01-24", no_derogados=["12", "73"],
          materias=["materia/financiero/sistema-financiero", "materia/societario"], tuo_de="pe/dl/85",
          vigencia_por_articulo={str(n): ("1991-01-08", "El decreto (publicado el 07-01-1991) no fija desde cuándo rige. Se registra el día siguiente; "
                                 "la Constitución de 1979, vigente entonces, preveía para las leyes el decimosexto día.", None, True) for n in range(1, 136)},
@@ -671,7 +671,7 @@ def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[
             for (slug, norma), (desde, nota, cotejo) in (cfg.get("vigencia_por_version") or {}).items():
                 if slug == art.slug and norma in (v.origen or ""):
                     v.desde, v.nota_vigencia, v.requiere_cotejo = date.fromisoformat(desde), nota, cotejo
-        versiones = _normalizar_versiones(vs_in, vig_art, cerrar)
+        versiones = _normalizar_versiones(vs_in, vig_art, None if art.slug in cfg.get("no_derogados", ()) else cerrar)
         if not versiones:
             continue
         if art.slug in curados:

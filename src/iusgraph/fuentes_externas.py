@@ -28,7 +28,7 @@ _ETIQUETAS_SENADO = re.compile(
     re.IGNORECASE,
 )
 _HEAD_SENADO = re.compile(
-    r"^[.\s]*(?:ART[IÍ]CULO\s+|(?=\d+(?:\.\d+){3,}\s+[A-ZÁÉÍÓÚÑ]{4}))(\d+(?:\.\d+)*(?:-[A-Z0-9]+|[A-Z])?(?!\.\d)|TRANSITORIO(?:\s+\d+)?)"
+    r"^[.\s]*(?:ART[IÍ]CULO\s+|(?=\d+(?:\.\d+){3,}\s+[A-ZÁÉÍÓÚÑ]{4}))(\d+(?:\.\d+)*(?:-[A-Z0-9]+|[A-Z])?(?!\.\d)|TRANSITORIO(?:\s+\d+(?:-\d+)?)?)"
     r"(?:\s*[oº°]?\s*\.\s*|(?<=\.\d)\s+(?=\(?[A-ZÁÉÍÓÚÑ]{2})|(?<=\.\d\d)\s+(?=\(?[A-ZÁÉÍÓÚÑ]{2}))(.*)$"  # «5.2.4.1.1 OBLIGACIONES», sin punto
 )
 _HEAD_PLANO = re.compile(
@@ -162,7 +162,8 @@ _FIRMA_CO = re.compile(
     r"^(?:EL PRESIDENTE|El Presidente|La Presidenta|Dad[ao] en|PUBL[ÍI]QUESE|Publ[íi]quese|REP[ÚU]BLICA DE COLOMBIA\s*[-–])",
     re.IGNORECASE,
 )
-_NOTA_CO = re.compile(r"<(?=[A-Za-zÁÉÍÓÚÑ¿\"“]|\d{1,2}>)[^<>]*>")
+# «<Artículo derogado…>», «<1>», «<11A>», «<*Texto corregido…>» y «<366, 367>»; una fórmula («< 50%») no es una nota
+_NOTA_CO = re.compile(r"<(?=[A-Za-zÁÉÍÓÚÑ¿\"“]|\*Texto |\d{1,2}[A-Z]?>|\d+(?:\s*,\s*\d+)+>)[^<>]*>")
 
 
 _TACHA_INI, _TACHA_FIN, _VIGENCIA = "\x04", "\x05", "\x06"
@@ -185,6 +186,8 @@ def _retirar_tachado_co(t: str) -> tuple[str, list[str]]:
         # una nota del compilador dentro de lo tachado se conserva
         return " ".join(x.group(0) for x in _NOTA_CO.finditer(m.group(1)))
 
+    # «<S>[concursos</S>]»: el corchete que quedó fuera sale con lo tachado
+    t = re.sub(r"(\x04[^\x04\x05\]]*\[[^\x04\x05\]]*\x05)\s*\]", r"\1", t)
     for _ in range(3):
         t = re.sub(r"\x04([^\x04\x05]*)\x05", quitar, t)
     return re.sub("[\x04\x05]", "", t), retirados
@@ -219,6 +222,36 @@ def _anclar_consecutivos(t: str) -> str:
     return re.sub(r"<span class=[\"']?b_aj[\"']?>\s*Art(?:í|&iacute;)culo\s+(\d+(?:\.\d+){2,})\.\s*([^<]{3,200}?)\.?\s*</span>", poner, t)
 
 
+# recuadros, resaltados y llaves internas del compilador, que no son de la norma
+_PARRAFO_COMPILADOR_CO = re.compile(
+    r"(?is)<p\b[^>]*\bclass=[\"']?fondo_gris\b[^>]*>.*?</p>|<p\b[^>]*\bclass=[\"']?borde_especial\b[^>]*>\s*-\s.*?</p>"
+    r"|<p\b[^>]*>\s*<span class=[\"']?i_aj[\"']?>\s*L\d{4}_\d+\s*</span>\s*</p>")
+# «Texto original de la Ley 1708 de 2014, …:» abre una redacción anterior que la página dejó fuera de su pestaña
+_TEXTO_ANTERIOR_CO = re.compile(
+    r"(?i)<p>\s*<span class=[\"']?b_aj[\"']?>\s*Texto (?:original|modificado|adicionado|corregido|subrogado) [^<]{0,200}:\s*</span>\s*</p>")
+_PESTANA_ANTERIOR_CO = re.compile(r"(?i)Legislaci(?:ó|&oacute;)n anterior\s*</a>\s*</div>\s*<table\b[^>]*>\s*</table>")
+
+
+def _solo_texto_co(parrafo: str) -> str:
+    return re.sub(r"\W+", "", _html.unescape(re.sub(r"<[^>]+>", "", parrafo))).lower()
+
+
+def _sin_redacciones_anteriores(t: str) -> str:
+    """Quita las redacciones anteriores que quedan a la vista dentro del artículo, hasta el artículo siguiente."""
+    while m := _TEXTO_ANTERIOR_CO.search(t):
+        inicio, articulo = m.start(), t.rfind('class="bookmarkaj" name="', 0, m.start())
+        pestanas = [x for x in _PESTANA_ANTERIOR_CO.finditer(t, max(articulo, 0), inicio)]
+        if pestanas:
+            # lo que sigue a la pestaña también es viejo si repite un párrafo que el artículo ya trajo
+            suelto = re.search(r"(?is)<p\b.*?</p>", t[pestanas[-1].end():inicio])
+            antes = {_solo_texto_co(x) for x in re.findall(r"(?is)<p\b.*?</p>", t[max(articulo, 0):pestanas[-1].start()])}
+            if suelto and _solo_texto_co(suelto.group(0)) in antes:
+                inicio = pestanas[-1].end()
+        fin = re.search(r"(?i)<a\b[^>]*(?:class=\"bookmarkaj\"[^>]*name=|href=\"[^\"]*#top\")", t[m.end():])
+        t = t[:inicio] + (t[m.end() + fin.start():] if fin else "")
+    return t
+
+
 def _lineas_senado(raw: str, pestanas: dict[int, list[str]] | None = None) -> list[str]:
     """Párrafos del documento de la Secretaría del Senado, sin navegación ni pestañas del compilador."""
     m = re.search(r"(?s)<!--\s*Inicio documento\s*-->(.*?)<!--\s*Fin documento\s*-->", raw)
@@ -226,6 +259,7 @@ def _lineas_senado(raw: str, pestanas: dict[int, list[str]] | None = None) -> li
     t = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>|<!--.*?-->", " ", t)
     t = re.sub(r"\s+", " ", t)  # un salto dentro de un párrafo HTML es un espacio
     t = re.sub(r"(?i)<p\b[^>]*>(?:(?!</p>).)*?class=[\"']?antsig\b.*?</p>", " ", t)
+    t = _sin_redacciones_anteriores(_PARRAFO_COMPILADOR_CO.sub(" ", t))
     def pestana(m: re.Match) -> str:
         n = re.search(r"insRow(\d+)", m.group(0))
         tipo = re.search(r"(?i)(Notas de Vigencia|Jurisprudencia Vigencia)", m.group(0))
@@ -239,11 +273,15 @@ def _lineas_senado(raw: str, pestanas: dict[int, list[str]] | None = None) -> li
     t = re.sub(r"(?i)<p\b[^>]*class=[\"']?centrado\b[^>]*>", "\n" + _CENTRADO, t)
     t = re.sub(r"(?i)(?=<(?:p|div|tr|table|h\d|li)\b)|<br\s*/?>|</(?:p|div|tr|table|h\d|li)>", "\n", t)
     t = re.sub(r"(?i)<a\b[^>]*class=[\"']?bookmarkaj\b[^>]*name=[\"'](?!Nivel)[^>]*>", _ANCLADO, t)
+    # una cifra o un signo suelto delante del encabezado («5ARTICULO 54», «+ARTICULO 52»)
+    t = re.sub(r"(?i)(<p\b[^>]*>)\s*[\d+]\s*(?=" + _ANCLADO + r"\s*ART)", r"\1", t)
     t = _anclar_consecutivos(t)
     # las etiquetas de formato no separan palabras («<a>A</a>RTICULO»)
     t = re.sub(r"(?i)</?(?:a|span|u|i|b|s|strong|em|font|sup|sub|strike)\b[^>]*>", "", t)
     t = re.sub(r"<[^>]+>", " ", t)
     t = _html.unescape(t).replace("\xa0", " ")
+    # «ARTÍCULO 258 SISTEMA Y MÉTODO»: el número quedó sin punto
+    t = re.sub(r"(" + _ANCLADO + r"\s*ART[IÍ]CULO\s+\d+[A-Z]?)[ \t]+(?!BIS\b|TER\b)(?=[A-ZÁÉÍÓÚÑ]{2})", r"\1. ", t)
     out: list[str] = []
     for ln in t.split("\n"):
         if ln.startswith(_VIGENCIA):
@@ -425,6 +463,9 @@ def _sigue_el_articulo(lineas: list[str], desde: int) -> bool:
     return False
 
 
+_CITA_CO = re.compile(r"(?i)\b(?:quedar[áa]n? as[íi]|siguiente tenor)\s*:\s*$")
+
+
 def _estado_fuera_co(palabra: str) -> str:
     p = palabra.upper()
     return "INCONSTITUCIONAL" if "INEXEQUIBLE" in p else "SUSTITUIDO" if p.startswith("REUBICAD") else "DEROGADO"
@@ -447,6 +488,20 @@ def _hecho_co(nota: str, tabla: dict | None = None) -> str:
     return nota[: m.end()] if m else nota[:200]
 
 
+# doctrina y actos relacionados que el compilador lista al final de un artículo, sin pestaña
+_REFERENCIA_CO = re.compile(
+    r"(?:(?:Concepto|Directiva|Circular) [A-ZÁÉÍÓÚÑ]{3,}(?: [A-ZÁÉÍÓÚÑ]+)* \d+ de \d{4}|\d{4}:"
+    r"|Resoluci[óo]n \d+ de \d{4}(?:,| -) [Pp]or (?:medio de )?la cual .*|- Consejo de Estado\b.*\bConcepto No\..*)")
+
+
+def _sin_referencias_finales(texto: str) -> str:
+    lineas = texto.split("\n")
+    corte = len(lineas)
+    while corte and (not lineas[corte - 1] or _REFERENCIA_CO.fullmatch(lineas[corte - 1])):
+        corte -= 1
+    return "\n".join(lineas[:corte]).rstrip()
+
+
 def _procesar_articulo_co(
     bruto: str, notas_extra: list[str], vigencia: list[str] | None = None, tabla: dict | None = None
 ) -> dict[str, Any]:
@@ -455,6 +510,9 @@ def _procesar_articulo_co(
     bruto, retirados = _retirar_tachado_co(bruto.strip())
     # «<Superintendencia Financiera><1>»: nombre que el compilador pone en lugar del que una norma cambió
     bruto = re.sub(r"<([^<>]{3,120})>\s*<\d{1,2}>", r"\1", bruto).strip()
+    # «<*en situación de discapacidad>»: lo que la Corte puso en lugar de lo tachado es texto; la nota «<*Texto corregido…>», no
+    bruto = re.sub(r"<\*(?!Texto )([^<>*]{3,120})>", r"\1", bruto)
+    bruto = re.sub(r"<sic\b,?(?![^<>]*>)", "", bruto)
     fallos = [n[1:] for n in vigencia or [] if n.startswith(_FALLO)]
     vigencia = [n for n in vigencia or [] if not n.startswith(_FALLO)]
     notas = list(notas_extra)
@@ -475,14 +533,18 @@ def _procesar_articulo_co(
         texto = _NOTA_CO.sub(" ", texto)
     texto = re.sub(r"<\*+>", " ", texto)
     texto = re.sub(r"^[^<>\n]{0,80}El nuevo texto es el siguiente:>\s*", "", texto)
+    texto = re.sub(r"(?m)^[^\S\n]*El nuevo texto es el siguiente:>[^\S\n]*", "", texto)  # tras un inciso, con el «<» perdido
     texto = re.sub(r"\[\s*([^\[\]]+?)\s*\]\s*(?:\d+(?:\s*(?:y|,)\s*\d+)*\b)?", r"\1 ", texto)
     texto = re.sub(r"(?<=[a-záéíóúñ])\*\d{1,2}(?=[\s,.;:)])", "", texto)  # «corporaciones de ahorro y vivienda*1»: llamada del compilador
+    # «el carácter real* de la acción» remite a una nota del editor; si la norma trae su propia nota («*…»), se queda
+    if not re.search(r"(?m)^\*", texto):
+        texto = re.sub(r"(?<=[A-Za-zÁÉÍÓÚÑáéíóúñ0-9.,%])(?<!/\w)\*(?=[\s,.;:)]|$)", "", texto)
     texto = re.sub(r"[ \t]+([,.;:])(?!\.)", r"\1", texto)
     texto = re.sub(r"[ \t]+", " ", texto)
     texto = re.sub(r"(?m)^ | $", "", texto)
     texto = re.sub(r"(?m)^[.:;\-]$", "", texto)
     texto = re.sub(r"\n\s*\n+", "\n\n", texto).strip()
-    texto = re.sub(r"^\.(?!\.)\s*", "", texto)
+    texto = _sin_referencias_finales(re.sub(r"^\.(?!\.)\s*", "", texto))
 
     estado, hasta = "VIGENTE", None
     for nota, previo in posiciones:
@@ -562,6 +624,8 @@ def _procesar_articulo_co(
                 hasta = fin["fecha"] - timedelta(days=1)
                 if hasta >= date.today():
                     estado = "VIGENTE" if re.search(r"\w", texto) else estado
+    if cambio and hasta and cambio["fecha"] > hasta:
+        cambio = {}  # «numeral derogado por…» de la misma ley que derogó el artículo: no introdujo ningún texto
     modificado = modificado or any(
         _CAMBIO_CO.match(n) and not _NOTA_ART_FUERA_CO.match(n) and not _NOTA_UNIDAD_FUERA_CO.match(n)
         and not _CAIDA_CO.search(n) for n in vigencia
@@ -573,7 +637,7 @@ def _procesar_articulo_co(
         "reforma_futura": futura,
         "texto": texto,
         "notas": dicho + list(dict.fromkeys(_hecho_co(n, tabla) for n in todas if (n in notas or _CAMBIO_CO.match(n))
-                                             and not re.fullmatch(r"\W*(?:sic|\d+)?\W*", n))),
+                                             and not re.fullmatch(r"\W*(?:sic|\d+[A-Z]?|\d+(?:\s*,\s*\d+)+)?\W*", n))),
         "sin_causa": bool(retirados) and not causa,
         "estado": estado,
         "modificado": modificado,
@@ -684,6 +748,13 @@ def segmentar_senado_co(
         anclado = _ANCLADO in ln
         ln = ln.lstrip(_CENTRADO).replace(_ANCLADO, "").strip()
         m_estr = _ESTR_SENADO_RE.match(ln) if len(ln) <= 180 else None
+        if m_estr and actual and not anclado and not centrado and not _HEAD_SENADO.match(ln):
+            # «quedará así:» y lo que sigue sin centrar («Parte Séptima», «Capítulo I.») es texto citado
+            antes = next((x for x in reversed(actual["lineas"]) if x), actual["epigrafe"])
+            if actual.get("cita") or _CITA_CO.search(antes):
+                actual["cita"] = True
+                actual["lineas"].append(ln)
+                continue
         if m_estr and not _HEAD_SENADO.match(ln):
             nivel = _sin_tildes(m_estr.group("nivel")).lower()
             eid = slug_numero(m_estr.group("id"))
@@ -721,7 +792,7 @@ def segmentar_senado_co(
         # tras «quedará así:», un encabezado sin ancla es el artículo citado: es texto del que lo modifica
         if m and actual and not anclado:
             antes = next((x for x in reversed(actual["lineas"]) if x), actual["epigrafe"])
-            if actual.get("cita") or re.search(r"(?i)\b(?:quedar[áa]n? as[íi]|siguiente tenor)\s*:\s*$", antes):
+            if actual.get("cita") or _CITA_CO.search(antes):
                 actual["cita"] = True
                 actual["lineas"].append(ln)
                 continue
