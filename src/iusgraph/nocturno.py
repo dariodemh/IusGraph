@@ -3,6 +3,9 @@
 Lo ejecuta GitHub cada noche (`.github/workflows/nocturno.yml`). No publica nada por sí solo: deja los archivos en
 `vault/` y un informe, y con eso se abre un pull request que revisan los agentes.
 
+Las normas de `fuentes/colombia.yaml` se leen con el mismo lector que escribe la base (`regenerar`), así que cualquier
+diferencia es un cambio de la fuente. Las demás se comparan con el conector de su página oficial.
+
 Solo entran fuentes que se pueden consultar desde un servidor. El SPIJ del Perú tiene que correr en una computadora con
 su propia conexión, así que sus normas las repasan los agentes de cada persona.
 """
@@ -12,6 +15,7 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+import tempfile
 import time
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
@@ -26,6 +30,8 @@ from .conectores.base import NormaFuente
 from .consolidacion import slug_numero
 from .fuentes_vivo import BCN_ENV, _bcn_key, _sin_rotulo_final
 from .ingesta_externa import _dump_md, importar
+from .models import enlace_oficial
+from .regenerar import _lecturas, cargar, descargar, direccion, fichas, leer
 
 MAX_CAMBIOS = .4  # si difiere más que esto, lo que cambió es la página y no la ley: se avisa y no se escribe nada
 MAX_NUEVAS = 3  # normas nuevas por noche
@@ -53,7 +59,7 @@ class Informe:
         if self.avisos:
             lineas += ["", "## Avisos", ""] + [f"- {a}" for a in self.avisos]
         if self.cambios:
-            lineas += ["", "La fecha desde la que rige cada cambio sale de las notas de la fuente cuando la dicen; si no, es la de actualización de la página. Compruébala antes de aceptar."]
+            lineas += ["", "La fecha desde la que rige cada cambio sale de las notas de la fuente. Compruébela antes de aceptar."]
         return "\n".join(lineas) + "\n"
 
 
@@ -86,8 +92,8 @@ def _cola(texto: str, n: int) -> str:
     return texto[fines[-n].start():]
 
 
-def _rige_desde(notas: Iterable[str], anterior: str, version: str | None) -> str:
-    """La última fecha que dan las notas de la fuente; si no hay, la de la página. Siempre después de la versión anterior."""
+def _rige_desde(notas: Iterable[str], anterior: str) -> str | None:
+    """La última fecha que dan las notas de la fuente, si es posterior a la versión anterior. La fecha de la página no dice desde cuándo rige."""
     fechas = []
     for d, m, a in re.findall(r"(\d{1,2})\s+de\s+([a-z]+)\s+de\s+(\d{4})", " ".join(notas).lower()):
         try:
@@ -96,7 +102,7 @@ def _rige_desde(notas: Iterable[str], anterior: str, version: str | None) -> str
             continue
     minimo = (date.fromisoformat(anterior) + timedelta(days=1)).isoformat()
     posibles = [f for f in fechas if minimo <= f <= date.today().isoformat()]
-    return max(posibles) if posibles else max(minimo, version or date.today().isoformat())
+    return max(posibles) if posibles else None
 
 
 def origen_de(norma: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
@@ -104,7 +110,7 @@ def origen_de(norma: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
     o = norma.get("origen_datos")
     if isinstance(o, dict) and o.get("conector"):
         return (str(o["conector"]), dict(o.get("opciones") or {})) if conector(str(o["conector"])).oficial else None
-    url = str(norma.get("fuente_oficial") or "")
+    url = enlace_oficial(norma) or str(norma.get("fuente_oficial") or "")
     m = re.match(r"https?://(?:www\.)?secretariasenado\.gov\.co/senado/basedoc/([a-z0-9_]+)\.html", url)
     if m:
         return "senado_co", {"nombre": m.group(1)}
@@ -137,7 +143,10 @@ def _comparar(conn: sqlite3.Connection, vault: Path, norma: dict[str, Any], fuen
     carpeta = vault / "normas" / nid.replace("/", "-")
     for s, que in distintos:
         g, a = guardados[s], leidos[s]
-        desde = _rige_desde(a.notas, str(g["vigente_desde"]), fuente.version_a)
+        desde = _rige_desde(a.notas, str(g["vigente_desde"]))
+        if not desde:
+            inf.avisos.append(f"`{g['id']}`: {que}, y las notas de la fuente no dicen desde cuándo. Hay que buscar la fecha.")
+            continue
         meta = {k: v for k, v in g.items() if k not in _DERIVADOS}
         carpeta.mkdir(parents=True, exist_ok=True)
         # La versión que deja de regir conserva su nombre de archivo, para que al publicar reemplace a la guardada
@@ -160,6 +169,52 @@ def _comparar(conn: sqlite3.Connection, vault: Path, norma: dict[str, Any], fuen
         inf.avisos.append(f"`{nid}`: aquí faltan {len(faltan)} artículos que la fuente sí trae ({', '.join(faltan[:12])}{'…' if len(faltan) > 12 else ''}).")
 
 
+def _comparar_receta(conn: sqlite3.Connection, vault: Path, nombre: str, cfg: dict[str, Any], norma: dict[str, Any], copia: Path, inf: Informe) -> None:
+    """Lee la norma con el lector que escribe la base y deja en `vault` los artículos que ya no coinciden."""
+    nid = norma["id"]
+    guardados: dict[str, dict[str, Any]] = {}
+    for (p,) in conn.execute("SELECT payload_json FROM articulos WHERE norma_id = ? ORDER BY vigente_desde", (nid,)):
+        g = json.loads(p)
+        guardados[slug_numero(str(g["numero_articulo"]))] = g
+    norma = {k: v for k, v in norma.items() if k not in _DERIVADOS}
+    leidos = {slug_numero(fm["numero_articulo"]): (n, fm, cuerpo) for n, (fm, cuerpo) in fichas(cfg, norma, leer(cfg, copia)).items()}
+    distintos = []
+    for s, (n, fm, cuerpo) in leidos.items():
+        if not (g := guardados.get(s)):
+            distintos.append((s, "es nuevo en la fuente"))
+        elif fm["estado"] != g.get("estado"):
+            distintos.append((s, f"la fuente lo da por {fm['estado'].lower()}"))
+        elif (nueva := _lecturas(fm, cuerpo)) != (vieja := _lecturas(g, str(g.get("contenido_md") or ""))) and not nueva & vieja:
+            distintos.append((s, "tiene un texto distinto"))
+        elif str(fm["vigente_desde"]) != str(g["vigente_desde"]):
+            distintos.append((s, f"la fuente dice que rige desde el {fm['vigente_desde']} y aquí figura el {g['vigente_desde']}"))
+    if perdidos := [guardados[s]["numero_articulo"] for s in guardados if s not in leidos and str(guardados[s].get("consolidacion", "")).endswith("-automatica")]:
+        inf.avisos.append(f"`{nid}`: la fuente ya no muestra {len(perdidos)} artículos que aquí están ({', '.join(map(str, perdidos[:12]))}).")
+    if len(distintos) > max(10, len(guardados) * MAX_CAMBIOS):
+        inf.avisos.append(f"`{nid}`: difieren {len(distintos)} de {len(leidos)} artículos. Parece un cambio de la página y no de la ley, así que no se tocó nada.")
+        return
+    carpeta = vault / "normas" / nombre
+    for s, que in distintos:
+        n, fm, cuerpo = leidos[s]
+        texto = _dump_md(fm, cuerpo)
+        if (carpeta / n).exists() and (carpeta / n).read_text(encoding="utf-8") == texto:
+            continue  # ya está en el repositorio, a la espera de publicarse
+        g = guardados.get(s)
+        if g and str(fm["vigente_desde"]) < str(g["vigente_desde"]):
+            inf.avisos.append(f"`{g['id']}`: {que}. La fecha de la fuente es anterior a la nuestra; hay que revisarlo a mano.")
+            continue
+        carpeta.mkdir(parents=True, exist_ok=True)
+        archivo = re.split(r"[\\/]", str((g or {}).get("_source_file") or ""))[-1]
+        if g and str(fm["vigente_desde"]) > str(g["vigente_desde"]) and str(g.get("estado")) == "VIGENTE":
+            meta = {k: v for k, v in g.items() if k not in _DERIVADOS or k == "notas_fuente"}
+            hasta = (date.fromisoformat(str(fm["vigente_desde"])) - timedelta(days=1)).isoformat()
+            (carpeta / (archivo or f"art-{s}-{g['vigente_desde']}.md")).write_text(_dump_md({**meta, "vigente_hasta": hasta, "estado": "SUSTITUIDO"}, str(g["contenido_md"])), encoding="utf-8")
+        elif archivo and g and g["id"] == fm["id"]:
+            n = archivo  # corrige la misma versión en su propio archivo
+        (carpeta / n).write_text(texto, encoding="utf-8")
+        inf.cambios.append({"articulo_id": fm["id"].split("@")[0], "que": que, "fuente": direccion(cfg)})
+
+
 def conector_de(norma: dict[str, Any]) -> str:
     o = origen_de(norma)
     return o[0] if o else "conector"
@@ -174,13 +229,28 @@ def _pendientes(recetas: Path | None) -> list[dict[str, Any]]:
     return datos
 
 
-def ejecutar(db: Path, vault: Path, recetas: Path | None = None, pausa: float = 1.5, solo: str | None = None, aviso: Callable[[str], None] = lambda s: None) -> Informe:
+def ejecutar(db: Path, vault: Path, recetas: Path | None = None, pausa: float = 1.5, solo: str | None = None, aviso: Callable[[str], None] = lambda s: None,
+             fuentes: Path | None = None, copias: Path | None = None) -> Informe:
+    """`fuentes` es la carpeta de `colombia.yaml`; `copias`, dónde guardar las páginas que se bajan (una carpeta temporal si no se dice)."""
     inf = Informe()
+    con_receta = cargar(fuentes / "colombia.yaml") if fuentes and (fuentes / "colombia.yaml").exists() else {}
     conn = sqlite3.connect(db)
     try:
         normas = [json.loads(p) for (p,) in conn.execute("SELECT payload_json FROM normas ORDER BY id")]
         sin_clave = 0
         for n in normas:
+            nombre = n["id"].replace("/", "-")
+            if nombre in con_receta and (not solo or n["id"] == solo):
+                aviso(n["id"])
+                with tempfile.TemporaryDirectory() as tmp:
+                    carpeta = copias / nombre if copias else Path(tmp)
+                    try:
+                        descargar(con_receta[nombre], carpeta, pausa)
+                        _comparar_receta(conn, vault, nombre, con_receta[nombre], n, carpeta, inf)
+                        inf.revisadas.append(n["id"])
+                    except (RuntimeError, ValueError, OSError) as e:
+                        inf.avisos.append(f"`{n['id']}`: no se pudo comparar ({str(e)[:300]}).")
+                continue
             o = origen_de(n) if not solo or n["id"] == solo else None
             if not o:
                 continue

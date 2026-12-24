@@ -25,7 +25,7 @@ aristas:
   justificacion: El Reglamento del MILA desarrolla las facultades previstas en la Ley del Mercado de Valores (DL
     Nº 861) sobre facilidades de negociación bursátil.
 - id: arista/pe-co-mila-armoniza
-  origen_id: pe/res-smv/107-2010/art/1@2010-11-02
+  origen_id: pe/res-smv/107-2010/art/1@2019-03-04
   destino_id: co/decreto/2555-2010/art/2-15-6-2-3@2010-11-04
   tipo: ARMONIZA_CON
   nivel_confianza: llm
@@ -54,7 +54,7 @@ aristas:
   justificacion: El Art. 53 del EOSF desarrolla la exigencia constitucional de autorización estatal previa para
     ejercer la actividad financiera.
 - id: arista/eq-secreto-bancario-pe-co
-  origen_id: pe/const/1993/art/2-5@2021-07-24
+  origen_id: pe/const/1993/art/2-5@2026-07-27
   destino_id: co/const/1991/art/15@1991-07-07
   tipo: EQUIVALENTE_FUNCIONAL
   nivel_confianza: verificado_humano

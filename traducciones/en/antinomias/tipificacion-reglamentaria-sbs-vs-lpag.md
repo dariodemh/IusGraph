@@ -11,7 +11,7 @@ titulo: SBS defining infractions by regulation (Law 26702, art. 361) vs infracti
 
 | Period | Provision | Version in the graph |
 |---|---|---|
-| 2019-01-25 → 2026-04-30 | Arts. 247 and 248 of the TUO, DS No. 004-2019-JUS (repealed) | `pe/ds/004-2019-jus/art/247@2019-01-25`, `pe/ds/004-2019-jus/art/248@2019-01-25` |
+| 2019-01-26 → 2026-04-30 | Arts. 247 and 248 of the TUO, DS No. 004-2019-JUS (repealed) | `pe/ds/004-2019-jus/art/247@2019-01-26`, `pe/ds/004-2019-jus/art/248@2019-01-26` |
 | 2026-05-01 → today | Arts. 229 and 230 of the TUO, DS No. 006-2026-JUS (original numbering restored) | `pe/ds/006-2026-jus/art/229@2026-05-01`, `pe/ds/006-2026-jus/art/230@2026-05-01` |
 
 The tension persists in the text in force: the 2026 TUO keeps both the limit on less favorable conditions (229.2) and the exception for definition of infractions by regulation when authorized by law (230.4). For events before 2026-05-01, the numbering of the 2019 TUO applies (table above).

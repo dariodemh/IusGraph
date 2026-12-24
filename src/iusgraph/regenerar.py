@@ -373,8 +373,8 @@ def regenerar(nombre: str, cfg: dict[str, Any], copia: Path, corpus: Path, nucle
     escritos = quitados = 0
     propios = {p.name for p in (nucleo / "normas" / nombre).glob("*.md")} if (nucleo / "normas" / nombre).exists() else set()
     for md in destino.glob("*.md"):
-        if md.name in nuevos or md.name == "norma.md" or md.name in propios and not md.name.startswith("full-art-"):
-            continue
+        if md.name in nuevos or md.name == "norma.md" or md.name in propios and (not md.name.startswith("full-art-") or _ficha(md)[0].get("estado") == "SUSTITUIDO"):
+            continue  # el núcleo guarda también las versiones anteriores que la fuente dejó de mostrar
         if md.name.startswith("full-art-") or str(_ficha(md)[0].get("consolidacion", "")).endswith("-automatica"):
             md.unlink()
             quitados += 1

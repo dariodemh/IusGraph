@@ -29,7 +29,7 @@ jurisprudencia_apoyo:
 
 | Periodo | Disposición | Versión en el grafo |
 |---|---|---|
-| 2019-01-25 → 2026-04-30 | Arts. 247 y 248 del TUO DS Nº 004-2019-JUS (derogado) | `pe/ds/004-2019-jus/art/247@2019-01-25`, `pe/ds/004-2019-jus/art/248@2019-01-25` |
+| 2019-01-26 → 2026-04-30 | Arts. 247 y 248 del TUO DS Nº 004-2019-JUS (derogado) | `pe/ds/004-2019-jus/art/247@2019-01-26`, `pe/ds/004-2019-jus/art/248@2019-01-26` |
 | 2026-05-01 → hoy | Arts. 229 y 230 del TUO DS Nº 006-2026-JUS (numeración original restablecida) | `pe/ds/006-2026-jus/art/229@2026-05-01`, `pe/ds/006-2026-jus/art/230@2026-05-01` |
 
 La tensión persiste en el texto vigente: el TUO 2026 conserva tanto el límite de condiciones menos favorables (229.2) como la salvedad de tipificación reglamentaria habilitada por ley (230.4). Para hechos anteriores al 2026-05-01 aplica la numeración del TUO 2019 (tabla anterior).

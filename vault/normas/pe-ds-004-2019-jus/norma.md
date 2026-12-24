@@ -10,7 +10,7 @@ rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Justicia y Derechos Humanos
 fecha_publicacion: '2019-01-25'
-vigente_desde: '2019-01-25'
+vigente_desde: '2019-01-26'
 vigente_hasta: '2026-04-30'
 estado: DEROGADO
 id_spij: H1226958

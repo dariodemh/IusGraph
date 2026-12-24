@@ -1011,3 +1011,10 @@ def test_reforma_que_la_fuente_anuncia_sin_copiar_el_texto():
     assert despues.desde == date(2026, 2, 13) and despues.texto.endswith("quien las ofrece.")
     with pytest.raises(ValueError):  # si la fuente ya trae la reforma, no se aplica dos veces
         modulo._aplicar_reformas_anunciadas([reforma], arts)
+
+
+def test_una_frase_que_menciona_las_disposiciones_no_abre_seccion():
+    arts = _idx("Artículo 1.- Objeto\nLos porcentajes de la Tercera y Décima Primera\nDisposiciones Complementarias Transitorias correspondientes a diciembre rigen desde enero.\n\n"
+                "Artículo 2.- Alcance\nSe aplica a todos.\n\nDISPOSICIONES COMPLEMENTARIAS FINALES\nPrimera.- Vigencia\nRige mañana.")
+    assert "Disposiciones Complementarias Transitorias correspondientes a diciembre rigen desde enero." in arts["1"].versiones[-1].texto
+    assert set(arts) == {"1", "2", "dcf-1"}

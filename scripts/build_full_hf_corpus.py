@@ -67,6 +67,7 @@ FULL_PE_NORMS: list[dict] = [
          # El capítulo XIV (descentralización) es el de la Ley 27680; el texto de 1993 no consta en la fuente
          vigencia_por_articulo={str(n): ("2002-03-08", "Capítulo XIV sustituido por la Ley N° 27680, publicada el 07-03-2002.", "Ley N° 27680") for n in range(188, 200)}),
     dict(folder="pe-ley-27444", norma_id="pe/ley/27444", spij="H805476", vig="2001-10-11", materias=["materia/administrativo", "materia/administrativo/procedimiento-sancionador"]),
+    dict(folder="pe-ds-004-2019-jus", norma_id="pe/ds/004-2019-jus", spij="H1226958", vig="2019-01-26", materias=["materia/administrativo", "materia/administrativo/procedimiento-sancionador"], cerrar_en="2026-04-30", tuo_de="pe/ley/27444"),
     dict(folder="pe-ds-006-2026-jus", norma_id="pe/ds/006-2026-jus", spij="H1437910", vig="2026-05-01", materias=["materia/administrativo", "materia/administrativo/procedimiento-sancionador"], tuo_de="pe/ley/27444"),
     dict(folder="pe-dl-861", norma_id="pe/dl/861", spij="H772545", vig="1996-12-06", materias=["materia/mercado-valores", "materia/mercado-valores/transparencia", "materia/administrativo/procedimiento-sancionador"],
          vigencia_por_articulo={"dt-5": ("1996-10-23", "Vigésima Disposición Final: la Quinta Disposición Transitoria rige desde el día siguiente de la publicación (22-10-1996).")}),
@@ -198,6 +199,7 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-res-sbs-0480-2019", norma_id="pe/res-sbs/0480-2019", spij="H1228100", vig="2019-02-08", materias=["materia/financiero/sistema-financiero"], marcador_fin=r"^ANEXO 1$"),
     dict(folder="pe-res-sbs-4977-2018", norma_id="pe/res-sbs/4977-2018", spij="H1223849", vig="2019-01-01", materias=["materia/financiero/sistema-financiero"]),
     dict(folder="pe-res-smv-029-2014-smv-01", norma_id="pe/res-smv/029-2014-smv-01", spij="H1117744", vig="2015-01-01", materias=["materia/mercado-valores", "materia/financiero/sistema-financiero"], marcador_fin=r"^ANEXO A$"),
+    dict(folder="pe-res-smv-107-2010", norma_id="pe/res-smv/107-2010", spij="H1018854", vig="2010-11-02", materias=["materia/mercado-valores", "materia/mercado-valores/integracion-mila"], marcador_cuerpo=r"^Título I\s*$", marcador_fin=r"^Artículo 2\.- Modificar el Reglamento del Registro"),
     dict(folder="pe-res-smv-039-2016-smv-01", norma_id="pe/res-smv/039-2016-smv-01", spij="H1169920", vig="2017-01-01", materias=["materia/mercado-valores", "materia/financiero/sistema-financiero"], marcador_fin=r"^ANEXO A$"),
     dict(folder="pe-ds-008-2025-jus", norma_id="pe/ds/008-2025-jus", spij="H1404332", vig="2025-05-14", materias=["materia/financiero/lavado-activos", "materia/mercado-valores", "materia/financiero/sistema-financiero"]),
     # --- v0.4.5: Beneficiario Final, Delito de Terrorismo (LA/FT) y modificatorias citadas de LMV y Libre Competencia

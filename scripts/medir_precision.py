@@ -108,8 +108,10 @@ def _cita_existe(carpeta: Path, v: dict) -> bool:
     return bool(cita) and fuente.is_file() and cita in llano(fuente.read_text(encoding="utf-8"))
 
 
-def resultado(carpeta: Path) -> dict:
+def resultado(carpeta: Path, plantados: Path | None = None) -> dict:
+    """`plantados` es la lista de errores puestos a propósito: no cuentan en el porcentaje y dicen cuántos descubrió el revisor."""
     datos = json.loads((carpeta / "muestra.json").read_text(encoding="utf-8"))
+    puestos = {int(x["n"]) for x in json.loads(plantados.read_text(encoding="utf-8"))} if plantados else set()
     vered: dict[int, dict] = {}
     for f in sorted((carpeta / "veredictos").glob("*.json")):  # un repaso posterior (z-*.json) manda sobre el primero
         for v in json.loads(f.read_text(encoding="utf-8")):
@@ -119,14 +121,17 @@ def resultado(carpeta: Path) -> dict:
                 raise ValueError(f"{f.name}: la cita del artículo {v['n']} no está en {v.get('fuente')}: {str(v.get('cita_fuente'))[:80]}")
             vered[int(v["n"])] = v
     faltan = [m["n"] for m in datos["muestra"] if m["n"] not in vered]
+    control = {"puestos": len(puestos), "descubiertos": sum(vered.get(n, {}).get("veredicto") == "error" for n in puestos)}
     por_pais: dict[str, Counter] = defaultdict(Counter)
     tipos: Counter = Counter()
     for m in datos["muestra"]:
-        if v := vered.get(m["n"]):
+        if m["n"] not in puestos and (v := vered.get(m["n"])):
             por_pais[m["id"].split("/")[0]][v["veredicto"]] += 1
             if v["veredicto"] == "error":
                 tipos.update(v.get("tipos") or ["sin_tipo"])
     res: dict = {"faltan": faltan, "paises": {}, "tipos": dict(tipos.most_common())}
+    if puestos:
+        res["control"] = control
     tot_e = tot_n = pond = 0.0
     universo = {p: datos["universo"][p] for p in por_pais}
     for p, c in por_pais.items():
@@ -160,6 +165,7 @@ def main() -> None:
     c.add_argument("hasta", type=int)
     r = sub.add_parser("resultado")
     r.add_argument("carpeta", type=Path)
+    r.add_argument("--plantados", type=Path, help="lista de los errores puestos a propósito, guardada fuera de la carpeta")
     a = ap.parse_args()
     if a.orden == "muestra":
         d = muestra(a.db, a.paises.split(","), a.por_pais, a.semilla, a.salida)
@@ -167,7 +173,7 @@ def main() -> None:
     elif a.orden == "cotejar":
         print(cotejar(a.carpeta, a.n, a.fuente, a.desde, a.hasta))
     else:
-        print(json.dumps(resultado(a.carpeta), ensure_ascii=False, indent=1))
+        print(json.dumps(resultado(a.carpeta, a.plantados), ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":

@@ -467,6 +467,9 @@ def _continuacion(texto: str, desde: int, patron: str, ocupado: list[tuple[int, 
     """Resto de una nota partida en la línea siguiente. Devuelve ``(coincidencia, dudosa)``."""
     cercanos = [m for m in re.compile(patron).finditer(texto, desde, min(len(texto), desde + _LINEA_MARGEN + 30))
                 if m.start() - desde <= _LINEA_MARGEN]
+    # «lo señalado en la letra c) D.O. 21.10.2011 del artículo 2 bis»: la letra es de la ley y solo la fecha es nota
+    cercanos = [m for m in cercanos if not (m.group().startswith("letra") and texto[:m.start()].endswith((" la ", "\nla "))
+                                            and re.match(r"\s*(?:D\.O\. ?[\d.]+)?\s*(?:del?|anterior|precedente)\b", texto[m.end():]))]
     hallados = [m for m in cercanos if not any(a < m.end() and m.start() < b for a, b in ocupado)]
     if not hallados:
         return None, not cercanos  # si ya se quitó como nota firme, no hay duda
@@ -489,7 +492,7 @@ def _tramos_de_notas(texto: str) -> tuple[list[tuple[int, int]], bool]:
     if re.search(r"\bArt\. (?:\d+°?|único) N°", texto):
         # «letra c)» suelta: es nota, salvo que la frase la cite («la letra c) del inciso», «se refiere la letra c)»)
         tramos += [
-            m.span() for m in re.finditer(r"\bletra [a-z]\)(?!\s*(?:del?|anterior|precedente)\b|\s*[.,;:])", texto)
+            m.span() for m in re.finditer(r"\bletra [a-z]\)(?!\s*(?:del?|anterior|precedente)\b|\s*D\.O\. ?[\d.]+\s+del?\b|\s*[.,;:])", texto)
             if not re.search(r"(?:refieren?|señalad\w+ en|indicad\w+ en|dispuesto en|establecid\w+ en|contemplad\w+ en) (?:la )?$", texto[:m.start()])
             and not any(a < m.end() and m.start() < b for a, b in tramos)
         ]

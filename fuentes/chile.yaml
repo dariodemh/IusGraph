@@ -11,7 +11,7 @@
 # revisados: artículos con frases de vigencia que se leyeron y no cambian la fecha de los demás.
 cl-dfl-3-1997:
   id_bcn: 83135
-  quitar_del_numero: \(DEL ART\. [UÚ]NICO\)?
+  quitar_del_numero: \(DEL ART\.? (?:[UÚ]NICO|1)\)?
   correcciones:
     2 transitorio: [["financieras en Ley N° funcionamiento", "financieras en funcionamiento"], ["Ley Nº 19.528 19.528", "Ley Nº 19.528"]]
   publicada: 1997-12-19

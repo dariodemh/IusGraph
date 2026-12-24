@@ -262,8 +262,8 @@ _FECHA_RIGE_CO = re.compile(
     re.IGNORECASE,
 )
 _NOTA_CAMBIA_TEXTO_CO = re.compile(
-    r"^\s*(?:Art[íi]culo|Numeral|Literal|Inciso|Par[áa]grafo|Ordinal|Apartes?|Expresi[óo]n)\b.*?"
-    r"(?:modificad|adicionad|sustituid|subrogad|corregid|derogad|suprimid|INEXEQUIBLE)",
+    r"^\s*(?:Valores calculados en UVT por\b|(?:Art[íi]culo|Numeral|Literal|Inciso|Par[áa]grafo|Ordinal|Apartes?|Expresi[óo]n)\b.*?"
+    r"(?:modificad|adicionad|sustituid|subrogad|corregid|derogad|suprimid|INEXEQUIBLE))",
     re.IGNORECASE | re.DOTALL,
 )
 _NOTA_ART_FUERA_CO = re.compile(
@@ -293,8 +293,8 @@ _PUBLICADA_CO = re.compile(
 _NORMA_MOD_CO = re.compile(
     r"\b(Acto Legislativo|Ley|Decreto(?:[- ]Ley)?)\s+(?:extraordinario\s+)?(?:n[úu]mero\s+|No\.?\s*)?(\d+)\s+(?:de\s+(?:\d{1,2} de \w+ de |\w+ \d{1,2} de )?|del\s+)(\d{4})", re.IGNORECASE)
 _CAMBIO_CO = re.compile(
-    r"^\s*(?:Art[íi]culo|Numeral|Literal|Inciso|Par[áa]grafo|Ordinal|Apartes?|Expresi[óo]n|Ep[íi]grafe|T[íi]tulo|Cap[íi]tulo|Parte|Secci[óo]n|Libro|Vi[ñn]eta)e?s?\b[^'‘]*?"
-    r"\b(?:modificad|adicionad|sustituid|subrogad|corregid|der?ogad|suprimid|reemplazad|reubicad)[oa]s?\b", re.IGNORECASE)
+    r"^\s*(?:Valores calculados en UVT por\b|(?:Art[íi]culo|Numeral|Literal|Inciso|Par[áa]grafo|Ordinal|Apartes?|Expresi[óo]n|Ep[íi]grafe|T[íi]tulo|Cap[íi]tulo|Parte|Secci[óo]n|Libro|Vi[ñn]eta)e?s?\b[^'‘]*?"
+    r"\b(?:modificad|adicionad|sustituid|subrogad|corregid|der?ogad|suprimid|reemplazad|reubicad)[oa]s?\b)", re.IGNORECASE)
 _RIGE_PUBLICADA_CO = re.compile(r"(?i)\brige a partir de (?:su|la fecha de su) (?:publicaci[óo]n|promulgaci[óo]n)")
 
 
@@ -340,6 +340,9 @@ def _dia_co(d: str, mes: str, anio: str) -> date | None:
 def _sentencia_co(nota: str) -> tuple[date, str] | None:
     """Sentencia de inexequibilidad y su fecha. Rige desde el día siguiente (art. 45 de la Ley 270 de 1996)."""
     if "INEXEQUIBLE" not in nota or re.search(r"(?i)diferid|efectos? retroactiv|a partir del|hasta el", nota):
+        return None
+    # «declarado EXEQUIBLE mediante Sentencia C-029-18, salvo lo declarado INEXEQUIBLE en la C-285-16»: la que quitó texto es la otra
+    if "INEXEQUIBLE" not in re.sub(r"(?<!IN)EXEQUIBLE[^|]*?\bsalvo\b[^|]*?\b(?:en|por|mediante) la (?:Sentencia )?C-\d[^|]*", "", nota):
         return None
     m = _SENTENCIA_CO.search(nota)
     dia = _dia_co(m.group(2), m.group(3), m.group(4)) if m else None
@@ -455,6 +458,7 @@ def _procesar_articulo_co(
     texto = re.sub(r"<\*+>", " ", texto)
     texto = re.sub(r"^[^<>\n]{0,80}El nuevo texto es el siguiente:>\s*", "", texto)
     texto = re.sub(r"\[\s*([^\[\]]+?)\s*\]\s*(?:\d+(?:\s*(?:y|,)\s*\d+)*\b)?", r"\1 ", texto)
+    texto = re.sub(r"(?<=[a-záéíóúñ])\*\d{1,2}(?=[\s,.;:)])", "", texto)  # «corporaciones de ahorro y vivienda*1»: llamada del compilador
     texto = re.sub(r"[ \t]+([,.;:])(?!\.)", r"\1", texto)
     texto = re.sub(r"[ \t]+", " ", texto)
     texto = re.sub(r"(?m)^ | $", "", texto)

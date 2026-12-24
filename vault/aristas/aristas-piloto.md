@@ -50,12 +50,12 @@ aristas:
   justificacion: El artículo 230 del TUO de la LPAG (DS Nº 006-2026-JUS) desarrolla los principios constitucionales
     de legalidad y tipicidad en sede administrativa sancionadora.
 - id: arista/lpag-248-desarrolla-const-2-24-d
-  origen_id: pe/ds/004-2019-jus/art/248@2019-01-25
+  origen_id: pe/ds/004-2019-jus/art/248@2019-01-26
   destino_id: pe/const/1993/art/2-24-d@1993-12-31
   tipo: DESARROLLA
   nivel_confianza: verificado_humano
   vigencia_historica: true
-  justificacion: Relación histórica (2019-01-25 a 2026-04-30) del artículo 248 del TUO DS Nº 004-2019-JUS, sustituido
+  justificacion: Relación histórica (2019-01-26 a 2026-04-30) del artículo 248 del TUO DS Nº 004-2019-JUS, sustituido
     por el artículo 230 del TUO DS Nº 006-2026-JUS.
 - id: arista/lpag-229-remite-lpag-230
   origen_id: pe/ds/006-2026-jus/art/229@2026-05-01
@@ -66,12 +66,12 @@ aristas:
     observen necesariamente los principios del artículo 230.
   ancla_texto: a que se refiere el artículo 230
 - id: arista/lpag-247-remite-lpag-248
-  origen_id: pe/ds/004-2019-jus/art/247@2019-01-25
-  destino_id: pe/ds/004-2019-jus/art/248@2019-01-25
+  origen_id: pe/ds/004-2019-jus/art/247@2019-01-26
+  destino_id: pe/ds/004-2019-jus/art/248@2019-01-26
   tipo: REMITE_A
   nivel_confianza: verificado_humano
   vigencia_historica: true
-  justificacion: Relación histórica (TUO DS Nº 004-2019-JUS, 2019-01-25 a 2026-04-30) equivalente a la remisión
+  justificacion: Relación histórica (TUO DS Nº 004-2019-JUS, 2019-01-26 a 2026-04-30) equivalente a la remisión
     vigente 229.2 → 230.
   ancla_texto: a que se refiere el artículo 248
 - id: arista/tuo-lpag-006-229-sistematiza-ley-27444-229
@@ -81,7 +81,7 @@ aristas:
   nivel_confianza: verificado_humano
   justificacion: El art. 229 del TUO aprobado por DS Nº 006-2026-JUS ordena el art. 229 de la Ley Nº 27444, modificado por el DL Nº 1272.
 - id: arista/tuo-lpag-004-247-sistematiza-ley-27444-229
-  origen_id: pe/ds/004-2019-jus/art/247@2019-01-25
+  origen_id: pe/ds/004-2019-jus/art/247@2019-01-26
   destino_id: pe/ley/27444/art/229@2016-12-22
   tipo: SISTEMATIZA_TUO
   nivel_confianza: verificado_humano
@@ -93,20 +93,20 @@ aristas:
   nivel_confianza: verificado_humano
   justificacion: El art. 230 del TUO aprobado por DS Nº 006-2026-JUS ordena el art. 230 de la Ley Nº 27444, modificado por el DL Nº 1272.
 - id: arista/tuo-lpag-004-248-sistematiza-ley-27444-230
-  origen_id: pe/ds/004-2019-jus/art/248@2019-01-25
+  origen_id: pe/ds/004-2019-jus/art/248@2019-01-26
   destino_id: pe/ley/27444/art/230@2016-12-22
   tipo: SISTEMATIZA_TUO
   nivel_confianza: verificado_humano
   justificacion: El art. 248 del TUO aprobado por DS Nº 004-2019-JUS ordena el art. 230 de la Ley Nº 27444, modificado por el DL Nº 1272.
 - id: arista/tuo-lpag-247-continua-en-229
-  origen_id: pe/ds/004-2019-jus/art/247@2019-01-25
+  origen_id: pe/ds/004-2019-jus/art/247@2019-01-26
   destino_id: pe/ds/006-2026-jus/art/229@2026-05-01
   tipo: CONTINUA_EN
   nivel_confianza: verificado_humano
   justificacion: El TUO de la LPAG aprobado por DS Nº 004-2019-JUS fue reemplazado por el TUO aprobado por DS Nº 006-2026-JUS;
     la disposición sobre ámbito de aplicación del procedimiento sancionador pasó del art. 247 al art. 229.
 - id: arista/tuo-lpag-248-continua-en-230
-  origen_id: pe/ds/004-2019-jus/art/248@2019-01-25
+  origen_id: pe/ds/004-2019-jus/art/248@2019-01-26
   destino_id: pe/ds/006-2026-jus/art/230@2026-05-01
   tipo: CONTINUA_EN
   nivel_confianza: verificado_humano
@@ -121,7 +121,7 @@ aristas:
     artículo 87 de la Constitución.
 - id: arista/ley-26702-140-desarrolla-const-2-5
   origen_id: pe/ley/26702/art/140@2017-01-01
-  destino_id: pe/const/1993/art/2-5@2021-07-24
+  destino_id: pe/const/1993/art/2-5@2026-07-27
   tipo: DESARROLLA
   nivel_confianza: verificado_humano
   justificacion: 'El art. 140 de la Ley Nº 26702 (texto del Decreto Legislativo Nº 1313, vigente desde 2017) desarrolla

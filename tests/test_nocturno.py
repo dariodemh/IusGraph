@@ -108,3 +108,11 @@ def test_sin_la_clave_de_chile_avisa_una_sola_vez(mundo, monkeypatch):
     monkeypatch.setattr(nocturno, "origen_de", lambda n: ("bcn_cl", {"id_norma": "1"}))
     inf = ejecutar(db, nucleo, pausa=0)
     assert len(inf.avisos) == 1 and "LeyChile" in inf.avisos[0] and not inf.revisadas
+
+
+def test_sin_fecha_en_las_notas_avisa_y_no_escribe(mundo):
+    _, nucleo, db, fuente = mundo
+    fuente["norma"] = _norma({**TEXTOS, "4": "El consumidor número 4 puede retractarse dentro de diez días."})
+    inf = ejecutar(db, nucleo, pausa=0)
+    assert not inf.cambios and "no dicen desde cuándo" in inf.avisos[0]
+    assert not list((nucleo / "normas").rglob("*.md"))

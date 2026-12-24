@@ -133,3 +133,12 @@ def test_segmentar_senado_co_encabezado_sin_ancla() -> None:
     assert [a["numero"] for a in arts] == ["2.30.1.1.2", "2.30.1.1.3"]
     assert arts[1]["titulo"] == "Idoneidad de administradores"
     assert "Texto dos" in arts[1]["texto"] and "Texto tres" in arts[1]["texto"]
+
+
+def test_exequible_salvo_lo_que_quito_otra_sentencia() -> None:
+    from iusgraph.fuentes_externas import _sentencia_co
+
+    salvo = "Artículo declarado EXEQUIBLE mediante Sentencia C-029-18 de 2 de mayo de 2018, salvo la expresión declarada INEXEQUIBLE en la C-285-16"
+    assert _sentencia_co(salvo) is None
+    dia, que = _sentencia_co("Aparte tachado declarado INEXEQUIBLE por la Corte Constitucional mediante Sentencia C-285-16 de 1 de junio de 2016")
+    assert dia.isoformat() == "2016-06-01" and "C-285-16" in que

@@ -418,7 +418,7 @@ def test_semantic_extractor_profiles_parsing_and_staging(tmp_path: Path):
                 "aristas": [
                     {
                         "tipo": "REMITE_A",
-                        "destino": "pe/const/1993/art/2-5@2021-07-24",
+                        "destino": "pe/const/1993/art/2-5@2026-07-27",
                         "explicacion": "Desarrolla el mandato constitucional de secreto bancario.",
                     }
                 ],
@@ -449,10 +449,10 @@ def test_semantic_extractor_profiles_parsing_and_staging(tmp_path: Path):
                     {
                         "slug": "prueba-llm-secreto",
                         "titulo": "Tensión de prueba sobre secreto bancario",
-                        "otro_articulo_id": "pe/const/1993/art/2-5@2021-07-24",
+                        "otro_articulo_id": "pe/const/1993/art/2-5@2026-07-27",
                         "tipo_conflicto": "parcial-parcial",
                         "criterios_aplicables": ["lex_superior"],
-                        "norma_prevaleciente": "pe/const/1993/art/2-5@2021-07-24",
+                        "norma_prevaleciente": "pe/const/1993/art/2-5@2026-07-27",
                         "estado_resolucion": "en_debate",
                         "analisis_md": "Análisis de prueba de consistencia constitucional.",
                     }

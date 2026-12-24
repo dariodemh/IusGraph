@@ -46,7 +46,7 @@ def entorno(tmp_path: Path, monkeypatch, _base_compilada):
 def test_versiones_por_linaje_y_jurisprudencia_anclada(entorno):
     ctx = query_contexto_articulo(entorno["db"], articulo_id="pe/ds/006-2026-jus/art/230@2026-05-01", store=entorno["store"])
     ids = [v["id"] for v in ctx["versiones_historicas"]]
-    assert ids == ["pe/ds/004-2019-jus/art/248@2019-01-25", "pe/ds/006-2026-jus/art/230@2026-05-01"]  # renumeración de TUO enlazada
+    assert ids == ["pe/ds/004-2019-jus/art/248@2019-01-26", "pe/ds/006-2026-jus/art/230@2026-05-01"]  # renumeración de TUO enlazada
     (stc,) = ctx["jurisprudencia"]
     assert stc["id"] == "pe/jur/tc/02050-2002-aa-tc"
     # La sentencia interpretó la Ley 27444 en su texto de 2001 y llega al TUO vigente porque este ordena ese artículo
@@ -55,14 +55,14 @@ def test_versiones_por_linaje_y_jurisprudencia_anclada(entorno):
 
 
 def test_consulta_con_fecha_sigue_el_linaje(entorno):
-    ctx = query_contexto_articulo(entorno["db"], articulo_id="pe/ds/004-2019-jus/art/248@2019-01-25", fecha="2026-12-01", expandir="ninguno")
+    ctx = query_contexto_articulo(entorno["db"], articulo_id="pe/ds/004-2019-jus/art/248@2019-01-26", fecha="2026-12-01", expandir="ninguno")
     assert ctx["articulo"]["id"] == "pe/ds/006-2026-jus/art/230@2026-05-01"
     ctx = query_contexto_articulo(entorno["db"], articulo_id="pe/ds/006-2026-jus/art/230@2026-05-01", fecha="2020-06-01", expandir="ninguno")
-    assert ctx["articulo"]["id"] == "pe/ds/004-2019-jus/art/248@2019-01-25"
+    assert ctx["articulo"]["id"] == "pe/ds/004-2019-jus/art/248@2019-01-26"
 
 
 def test_version_sustituida_advierte_cual_rige(entorno):
-    ctx = query_contexto_articulo(entorno["db"], articulo_id="pe/ds/004-2019-jus/art/248@2019-01-25")
+    ctx = query_contexto_articulo(entorno["db"], articulo_id="pe/ds/004-2019-jus/art/248@2019-01-26")
     assert any("rige pe/ds/006-2026-jus/art/230@2026-05-01" in a for a in ctx["completitud"]["advertencias"])
 
 

@@ -531,7 +531,7 @@ def _separar_sumilla_siguiente(cuerpo: list[str]) -> tuple[list[str], str]:
     if (
         ult
         and ult[:1].isupper()
-        and len(ult) <= 100
+        and len(ult) <= 140
         and not NOTA_RE.match(ult)
         and not _es_mayusculas(ult)
         and not re.search(r"[.;:,)\]]$", ult)
@@ -1020,15 +1020,20 @@ def _proteger_citas_modificatorias(lineas: list[str]) -> list[str]:
     return out
 
 
+def _a_media_frase(anterior: str, st: str) -> bool:
+    """«…la Tercera y Décima Primera⏎Disposiciones Complementarias Transitorias correspondientes a…»: sigue la frase, no abre sección."""
+    return not _es_mayusculas(st) and bool(re.search(r"[\wáéíóúñ,]$", anterior.strip())) and not _es_mayusculas(anterior)
+
+
 def _marcar_disposiciones(lineas: list[str]) -> list[str]:
     out: list[str] = []
     sigla: str | None = None
     en_disp = False
     cerrado = False  # tras la fórmula de promulgación (firmas) hasta el siguiente encabezado
     prev_non_empty = ""
-    for ln in lineas:
+    for idx, ln in enumerate(lineas):
         st = ln.strip()
-        ms = _SECCION_DISP_RE.match(st) if st and not st.startswith("(") else None
+        ms = _SECCION_DISP_RE.match(st) if st and not st.startswith("(") and not (idx and _a_media_frase(lineas[idx - 1], st)) else None
         # Ignorar menciones dentro de cuadros/esquemas numerados (p. ej. "3.4\nDISPOSICIONES COMPLEMENTARIAS DEROGATORIAS")
         es_item_esquema = bool(re.fullmatch(r"\d+(?:\.\d+)*\.?", prev_non_empty))
         sig = _sigla_seccion(ms) if (ms and not es_item_esquema) else None
