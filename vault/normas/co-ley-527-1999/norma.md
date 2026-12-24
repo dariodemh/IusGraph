@@ -13,7 +13,8 @@ fecha_publicacion: '1999-08-21'
 vigente_desde: '1999-08-21'
 vigente_hasta: null
 estado: VIGENTE
-fuente_oficial: http://www.secretariasenado.gov.co/senado/basedoc/ley_0527_1999.html
+fuente_oficial: Secretaría del Senado de Colombia
+url_oficial: http://www.secretariasenado.gov.co/senado/basedoc/ley_0527_1999.html
 nota_vigencia: Sancionada el 18-08-1999 y publicada en el Diario Oficial No. 43.673 (21-08-1999); art. 47 dispone que rige desde la fecha de su publicación. Texto vigente según la Secretaría del Senado.
 materias:
 - materia/fintech

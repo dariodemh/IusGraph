@@ -53,7 +53,7 @@ aristas:
   justificacion: Ambas normas establecen el estatuto especial de protección al consumidor financiero y transparencia
     de información en Colombia (SFC) y Perú (SBS/INDECOPI).
 - id: arista/co-ley-1328-art-3-equiv-pe-ley-28587-art-2
-  origen_id: co/ley/1328-2009/art/3@2009-07-15
+  origen_id: co/ley/1328-2009/art/3@2010-07-01
   destino_id: pe/ley/28587/art/2@2012-06-25
   tipo: EQUIVALENTE_FUNCIONAL
   nivel_confianza: verificado_humano

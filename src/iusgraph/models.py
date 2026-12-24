@@ -346,3 +346,14 @@ def resolver_antinomia_heuristica(
         "criterio": "ponderacion_principios",
         "explicacion": "Mismo rango y sin desempate temporal o de especialidad claro; requiere interpretación sistemática o ponderación.",
     }
+
+
+SPIJ_WEB = "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/"
+
+
+def enlace_oficial(norma: dict[str, Any]) -> str | None:
+    """Página de la fuente oficial donde está el texto de la norma."""
+    for campo in ("url_oficial", "url_fuente", "fuente_oficial"):
+        if str(norma.get(campo) or "").startswith(("http://", "https://")):
+            return str(norma[campo])
+    return f"{SPIJ_WEB}{norma['id_spij']}" if norma.get("id_spij") else None

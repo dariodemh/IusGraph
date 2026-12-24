@@ -13,7 +13,8 @@ fecha_publicacion: '1996-01-18'
 vigente_desde: '1996-01-18'
 vigente_hasta: null
 estado: VIGENTE
-fuente_oficial: http://www.secretariasenado.gov.co/senado/basedoc/ley_0256_1996.html
+fuente_oficial: Secretaría del Senado de Colombia
+url_oficial: http://www.secretariasenado.gov.co/senado/basedoc/ley_0256_1996.html
 nota_vigencia: Sancionada el 15-01-1996 y publicada en el Diario Oficial No. 42.692 (18-01-1996); art. 33 dispone que rige a partir de su promulgación. Texto vigente según la Secretaría del Senado.
 materias:
 - materia/competencia-desleal

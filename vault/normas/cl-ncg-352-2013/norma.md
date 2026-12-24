@@ -14,7 +14,8 @@ fecha_publicacion: '2013-08-29'
 vigente_desde: '2013-08-29'
 vigente_hasta: null
 estado: VIGENTE
-fuente_oficial: CMF Chile (ex SVS)
+fuente_oficial: Comisión para el Mercado Financiero (Chile)
+url_oficial: https://www.cmfchile.cl/normativa/ncg_352_2013.pdf
 materias:
 - materia/mercado-valores
 - materia/mercado-valores/integracion-mila

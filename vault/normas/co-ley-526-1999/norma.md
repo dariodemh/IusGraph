@@ -9,8 +9,8 @@ numero: '526-1999'
 rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso de la República de Colombia
-fecha_publicacion: '1999-08-12'
-vigente_desde: '1999-08-12'
+fecha_publicacion: '1999-08-15'
+vigente_desde: '1999-08-15'
 vigente_hasta: null
 estado: VIGENTE
 fuente_oficial: Secretaría del Senado de Colombia

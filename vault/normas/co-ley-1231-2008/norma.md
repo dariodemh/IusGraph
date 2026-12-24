@@ -13,7 +13,8 @@ fecha_publicacion: '2008-07-17'
 vigente_desde: '2008-10-17'
 vigente_hasta: null
 estado: VIGENTE
-fuente_oficial: http://www.secretariasenado.gov.co/senado/basedoc/ley_1231_2008.html
+fuente_oficial: Secretaría del Senado de Colombia
+url_oficial: http://www.secretariasenado.gov.co/senado/basedoc/ley_1231_2008.html
 nota_vigencia: Diario Oficial No. 47.053 (17-07-2008); art. 10 dispone que comenzará a regir tres meses después de su promulgación (17-10-2008). Texto vigente según la Secretaría del Senado.
 materias:
 - materia/financiero/titulos-valores

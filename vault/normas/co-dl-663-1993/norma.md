@@ -10,12 +10,12 @@ rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Hacienda y Crédito Público
 fecha_publicacion: '1993-04-05'
-vigente_desde: '1993-04-05'
+vigente_desde: '1993-05-02'
 vigente_hasta: null
 estado: VIGENTE
 id_suin: '1682823'
-fuente_oficial: SUIN-Juriscol
-url_fuente: https://www.suin-juriscol.gov.co/viewDocument.asp?id=1682823
+fuente_oficial: Secretaría del Senado de Colombia
+url_oficial: http://www.secretariasenado.gov.co/senado/basedoc/estatuto_organico_sistema_financiero.html
 materias:
 - materia/financiero
 - materia/financiero/sistema-financiero

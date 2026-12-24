@@ -31,7 +31,7 @@ from typing import Any
 
 from .antinomias import candidatas
 from .jurisdicciones import todas as todas_jurisdicciones
-from .models import nivel_normativo
+from .models import enlace_oficial, nivel_normativo
 from .paginas import EN_PAIS, RUTAS, exportar_paginas
 from .proyecto import OFICIAL, Proyecto, desde_datos
 from .traducciones import de_base, textos, traducir_jur, traducir_wiki
@@ -158,6 +158,7 @@ def _query_normas_base(conn: sqlite3.Connection) -> tuple[dict[str, str], list[d
                 "ultima_norma_modificatoria_id": r["ultima_norma_modificatoria_id"],
                 "fecha_auditoria_fuente": r["fecha_auditoria_fuente"],
                 "fuente_oficial": p.get("fuente_oficial"),
+                "url_oficial": enlace_oficial(p),
                 "id_spij": p.get("id_spij"),
                 "id_suin": p.get("id_suin"),
                 "materias": json.loads(r["materias_json"] or "[]"),
@@ -1522,7 +1523,7 @@ function wikisDeAnti(aid){return (D.wikis||[]).filter(w=>(w.antinomias_ids||[]).
 const resumen=n=>String(n.resumen||'').replace(/^\s*(#[^\n]*\n+)*/,'').replace(/^Texto (oficial|íntegro)[^.]*?(auditado|verificado|obtenido)[^.]*\.\s*/i,'');
 function showNorma(n){
   setWide(false);
-  const src=/^https?:\/\//.test(n.fuente_oficial||'')?`<a href="${esc(n.fuente_oficial)}" target="_blank" rel="noopener">${esc(n.fuente_oficial.replace(/^https?:\/\//,'').slice(0,42))}</a>`:esc(n.fuente_oficial||'');
+  const src=/^https?:\/\//.test(n.url_oficial||'')?`<a href="${esc(n.url_oficial)}" target="_blank" rel="noopener">${esc(n.fuente_oficial&&!/^https?:/.test(n.fuente_oficial)?n.fuente_oficial:n.url_oficial.replace(/^https?:\/\//,'').split('/')[0])}</a>`:esc(n.fuente_oficial||'');
   const mod=n.ultima_norma_modificatoria_id?esc(n.fecha_ultima_modificacion||'')+' · '+(N.has(n.ultima_norma_modificatoria_id)?lk('n',n.ultima_norma_modificatoria_id,short(n.ultima_norma_modificatoria_id)):esc(n.ultima_norma_modificatoria_id)):esc(n.fecha_ultima_modificacion||'');
   const rel=[];
   D.aristas.forEach(e=>{const s=normOf(e.origen_id),t=normOf(e.destino_id);if(s===n.id&&t!==n.id)rel.push(['e',e.id,verbo(e.tipo)+' →',t,e]);else if(t===n.id&&s!==n.id)rel.push(['e',e.id,'← '+verbo(e.tipo),s,e])});

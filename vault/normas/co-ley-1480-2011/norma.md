@@ -13,7 +13,8 @@ fecha_publicacion: '2011-10-12'
 vigente_desde: '2012-04-12'
 vigente_hasta: null
 estado: VIGENTE
-fuente_oficial: http://www.secretariasenado.gov.co/senado/basedoc/ley_1480_2011.html
+fuente_oficial: Secretaría del Senado de Colombia
+url_oficial: http://www.secretariasenado.gov.co/senado/basedoc/ley_1480_2011.html
 nota_vigencia: Diario Oficial No. 48.220 (12-10-2011); art. 84 dispone que entra en vigencia seis (6) meses después de su promulgación (12-04-2012). Texto vigente según la Secretaría del Senado.
 materias:
 - materia/consumidor

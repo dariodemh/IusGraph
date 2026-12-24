@@ -48,4 +48,4 @@ iusgraph = "iusgraph.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-iusgraph = ["paises/*.yaml", "web/*"]
+iusgraph = ["paises/*.yaml", "vigencias/*.yaml", "web/*"]

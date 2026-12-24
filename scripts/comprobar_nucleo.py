@@ -1,4 +1,4 @@
-"""Compara las fichas peruanas del núcleo (``vault/``) con lo que hoy se lee del texto oficial guardado del SPIJ.
+"""Compara las fichas del núcleo (``vault/``) con lo que hoy se lee de las copias guardadas de la fuente oficial (SPIJ y Colombia).
 
 Las fichas del núcleo tienen preferencia sobre las que genera el lector. Si el lector mejora, o el SPIJ cambia el texto,
 la ficha antigua seguiría publicándose. Este programa lista las que difieren en palabras, fechas, estado o lugar en la norma
@@ -7,7 +7,7 @@ la ficha antigua seguiría publicándose. Este programa lista las que difieren e
     python scripts/comprobar_nucleo.py [carpeta ...]      # p. ej. pe-ley-28587; sin argumentos, todas (medio minuto)
     python scripts/comprobar_nucleo.py --ordenar          # además, escribe el orden_documento de la fuente en las fichas
 
-Necesita ``corpus_full/_spij_cache`` (no está en git). Termina con código 1 si alguna ficha difiere.
+Necesita ``corpus_full/_spij_cache`` y ``corpus_full/_fuentes`` (no están en git). Termina con código 1 si alguna ficha difiere.
 """
 
 from __future__ import annotations
@@ -26,6 +26,7 @@ sys.path[:0] = [str(RAIZ / "src"), str(RAIZ / "scripts")]
 
 import build_full_hf_corpus as corpus  # noqa: E402
 from iusgraph.consolidacion import consolidar  # noqa: E402
+from iusgraph.regenerar import cargar, copias_recientes, diferencias_nucleo  # noqa: E402
 
 # Artículos en que la ficha dice más que la fuente: el SPIJ no transcribe o deja en otro orden la versión, y se cotejó aparte
 COTEJADAS = {
@@ -110,6 +111,9 @@ def diferencias(carpetas: set[str], ordenar: bool = False) -> list[str]:
                         avisos.append(f"{articulo}@{desde}: {estado} hasta {hasta}; en la fuente {e} hasta {h}")
                     if palabras != w:
                         avisos.append(f"{articulo}@{desde}: el texto no coincide con la fuente")
+    for nombre, cfg in cargar(RAIZ / "fuentes" / "colombia.yaml").items():
+        if not carpetas or nombre in carpetas:
+            avisos += diferencias_nucleo(nombre, cfg, copias_recientes(RAIZ / "corpus_full" / "_fuentes", "co"), RAIZ / "vault")
     return avisos
 
 

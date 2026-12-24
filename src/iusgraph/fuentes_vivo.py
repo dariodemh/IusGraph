@@ -620,31 +620,18 @@ def vigencia_diferida(articulos: list[dict[str, Any]], publicacion: str | None) 
             a.setdefault("notas_vigencia", []).append(f"Cotejar: vigencia diferida según el artículo primero transitorio («{m.group(0)}»).")
 
 
-def obtener_norma_cl(id_norma: str | int | None = None, tipo: str | None = None, numero: str | int | None = None,
-                     anio: str | int | None = None, nombre: str | None = None, fecha: str | None = None,
-                     articulos: list[str] | None = None, incluir_texto: bool = True) -> dict[str, Any]:
-    """Texto de BCN LeyChile por artículo (versión vigente, o la vigente a `fecha` AAAA-MM-DD)."""
-    if not _bcn_key():
-        return _sin_clave_cl()
-    if not id_norma:
-        b = buscar_norma_cl(tipo, numero, anio, nombre, cantidad=10)
-        if not b.get("resultados"):
-            return {"encontrada": False, "fuente": "BCN LeyChile (Chile)", "nota": "Sin resultados en BCN LeyChile."}
-        id_norma = b["resultados"][0]["id_norma"]
+_UNIDAD_BCN = re.compile(
+    r"^[\"“]?\s*(LIBRO|T[ÍI]TULO|CAP[ÍI]TULO|P[ÁA]RRAFO|SECCI[ÓO]N)\s+((?:[IVXLC]+|\d+|PRELIMINAR|FINAL|ÚNICO|PRIMERO|SEGUNDO|TERCERO|CUARTO|QUINTO)\b(?:\s?[A-Z]\b)?)"
+    r"[°º]?\s*[.:\-–—]*\s*(.{0,200})", re.IGNORECASE | re.DOTALL,
+)
+
+
+def leer_xml_cl(raw: bytes) -> dict[str, Any]:
+    """Ficha y artículos de una norma en el XML de LeyChile (recién pedido o guardado)."""
     import xml.etree.ElementTree as ET
+
     from .consolidacion import slug_numero
-    params = f"servicio/7/?idNorma={int(id_norma)}" + (f"&idVersion={fecha}" if fecha else "")
-    cache_key = ("cl", int(id_norma), fecha or "")
-    cached_xml = _cache_get(cache_key)
-    if cached_xml is not None:
-        raw = cached_xml["raw"]
-    else:
-        raw = _get_bcn(params)
-        if raw.strip():
-            _cache_set(cache_key, {"raw": raw})
-    if not raw.strip():
-        return {"encontrada": False, "fuente": "BCN LeyChile (Chile)", "id_norma": str(id_norma),
-                "nota": f"BCN LeyChile no devolvió contenido para id_norma={id_norma}."}
+
     try:
         root = ET.fromstring(raw)
     except ET.ParseError as e:
@@ -654,10 +641,21 @@ def obtener_norma_cl(id_norma: str | int | None = None, tipo: str | None = None,
     tipo_desc = (tn.findtext(f"{ns}Tipo") if tn is not None else "") or ""
     num = (tn.findtext(f"{ns}Numero") if tn is not None else "") or ""
     norma_id = _norma_id_cl(tipo_desc, num)
-    quiere = {slug_numero(str(a)) for a in articulos} if articulos else None
 
     def es_art(e: Any) -> bool:
         return _sin_tildes(e.get("tipoParte") or "") in ("articulo", "disposicion transitoria")
+
+    padre = {h: p for p in root.iter() for h in p}
+
+    def ruta(e: Any) -> list[dict[str, str]]:
+        out: list[dict[str, str]] = []
+        while (e := padre.get(e)) is not None:
+            m = _UNIDAD_BCN.match(_texto_bcn(e.findtext(f"{ns}Texto") or "")) if e.tag == f"{ns}EstructuraFuncional" and not es_art(e) else None
+            if m:
+                nivel = _sin_tildes(m.group(1)).lower()
+                rotulo = re.sub(r"\s+", " ", m.group(3)).strip(" .-–—")
+                out.insert(0, {"nivel": nivel, "id": slug_numero(m.group(2)), "rotulo": rotulo[:160] or f"{m.group(1).capitalize()} {m.group(2)}"})
+        return out
 
     salida = []
     for e in root.iter(f"{ns}EstructuraFuncional"):
@@ -679,6 +677,7 @@ def obtener_norma_cl(id_norma: str | int | None = None, tipo: str | None = None,
             "version_desde": e.get("fechaVersion"),
             "id_parte_bcn": e.get("idParte"),
             "articulo_id_sugerido": f"{norma_id}/art/{slug}",
+            "ruta_estructural": ruta(e),
             "texto": texto,
         }
         if dudoso:
@@ -688,6 +687,38 @@ def obtener_norma_cl(id_norma: str | int | None = None, tipo: str | None = None,
     ident = root.find(f"{ns}Identificador")
     publicacion = (ident.get("fechaPublicacion") or ident.findtext(f"{ns}FechaPublicacion")) if ident is not None else None
     vigencia_diferida(salida, publicacion)
+    return {"raiz": root, "norma_id": norma_id, "tipo": tipo_desc, "numero": num, "titulo": titulo,
+            "publicacion": publicacion, "articulos": salida}
+
+
+def obtener_norma_cl(id_norma: str | int | None = None, tipo: str | None = None, numero: str | int | None = None,
+                     anio: str | int | None = None, nombre: str | None = None, fecha: str | None = None,
+                     articulos: list[str] | None = None, incluir_texto: bool = True) -> dict[str, Any]:
+    """Texto de BCN LeyChile por artículo (versión vigente, o la vigente a `fecha` AAAA-MM-DD)."""
+    if not _bcn_key():
+        return _sin_clave_cl()
+    if not id_norma:
+        b = buscar_norma_cl(tipo, numero, anio, nombre, cantidad=10)
+        if not b.get("resultados"):
+            return {"encontrada": False, "fuente": "BCN LeyChile (Chile)", "nota": "Sin resultados en BCN LeyChile."}
+        id_norma = b["resultados"][0]["id_norma"]
+    from .consolidacion import slug_numero
+    params = f"servicio/7/?idNorma={int(id_norma)}" + (f"&idVersion={fecha}" if fecha else "")
+    cache_key = ("cl", int(id_norma), fecha or "")
+    cached_xml = _cache_get(cache_key)
+    if cached_xml is not None:
+        raw = cached_xml["raw"]
+    else:
+        raw = _get_bcn(params)
+        if raw.strip():
+            _cache_set(cache_key, {"raw": raw})
+    if not raw.strip():
+        return {"encontrada": False, "fuente": "BCN LeyChile (Chile)", "id_norma": str(id_norma),
+                "nota": f"BCN LeyChile no devolvió contenido para id_norma={id_norma}."}
+    n = leer_xml_cl(raw)
+    root, salida, norma_id = n["raiz"], n["articulos"], n["norma_id"]
+    tipo_desc, num, titulo, publicacion = n["tipo"], n["numero"], n["titulo"], n["publicacion"]
+    quiere = {slug_numero(str(a)) for a in articulos} if articulos else None
     # El filtro va después: la fecha diferida la dice un transitorio que quizá no se pidió
     if quiere is not None:
         salida = [a for a in salida if a["articulo_id_sugerido"].rsplit("/", 1)[1] in quiere]

@@ -14,7 +14,7 @@ aristas:
     el enlace ya existente de secreto bancario (art. 2 inc. 5 PE).
 - id: arista/cl-ncg-352-art-1-armoniza-co-dec-2555-art-2-15-6-1-1
   origen_id: cl/ncg/352-2013/art/1@2013-08-29
-  destino_id: co/decreto/2555-2010/art/2-15-6-1-1@2010-11-04
+  destino_id: co/decreto/2555-2010/art/2-15-6-1-1@2010-07-15
   tipo: ARMONIZA_CON
   nivel_confianza: llm
   justificacion: Armoniza el régimen chileno de reconocimiento y oferta de valores extranjeros (NCG Nº 352 de 2013,

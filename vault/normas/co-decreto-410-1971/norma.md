@@ -2,8 +2,8 @@
 entity_type: norma
 id: co/decreto/410-1971
 jurisdiccion: co
-titulo: 'Decreto 410 de 1971 — Código de Comercio de Colombia (Libro Tercero, Título III: De los Títulos Valores)'
-nombre_corto: Código de Comercio — Títulos Valores (Colombia)
+titulo: Decreto 410 de 1971, Código de Comercio de Colombia
+nombre_corto: Código de Comercio (Colombia)
 tipo_dispositivo: DECRETO_LEY
 numero: '410-1971'
 rango_jerarquico: 2
@@ -13,13 +13,20 @@ fecha_publicacion: '1971-06-16'
 vigente_desde: '1972-01-01'
 vigente_hasta: null
 estado: VIGENTE
-fuente_oficial: http://www.secretariasenado.gov.co/senado/basedoc/codigo_comercio.html
-nota_vigencia: Publicado en el Diario Oficial el 16-06-1971; vigente desde el 01-01-1972. En esta primera carga se ingesta el Libro Tercero, Título III (De los Títulos Valores, arts. 619–821) según el texto vigente de la Secretaría del Senado.
+fuente_oficial: Secretaría del Senado de Colombia
+url_oficial: http://www.secretariasenado.gov.co/senado/basedoc/codigo_comercio.html
+nota_vigencia: 'Publicado en el Diario Oficial 33.339, del 16 de junio de 1971. Rige desde el 1 de enero de 1972, salvo el artículo 821, los artículos 1317 a 1331 (agencia comercial) y el Libro Sexto, que rigen desde el 27 de marzo de 1971, fecha de su expedición. Faltan los artículos 534 a 617 (propiedad industrial) que la fuente oficial ya no muestra: remite a la Decisión 486 de la Comunidad Andina.'
 materias:
+- materia/comercial
+- materia/societario
 - materia/financiero/titulos-valores
-- materia/financiero
+- materia/concursal
+- materia/competencia-desleal
+- materia/propiedad-intelectual/propiedad-industrial
 ---
 
-# Decreto 410 de 1971 — Código de Comercio de Colombia (Libro Tercero, Título III: De los Títulos Valores)
+# Decreto 410 de 1971, Código de Comercio de Colombia
 
-Regula el régimen general y especial de los títulos valores en Colombia (Libro Tercero, Título III, arts. 619–821): principios de literalidad, autonomía e incorporación, circulación, aval, letra de cambio, pagaré, cheque, bonos, certificados de depósito y factura cambiaria (modificada por la Ley 1231 de 2008). Constituye el equivalente funcional colombiano de la Ley de Títulos Valores del Perú (Ley Nº 27287).
+Regula a los comerciantes y el registro mercantil (Libro Primero), las sociedades comerciales (Libro Segundo), los bienes mercantiles, entre ellos el establecimiento de comercio y los títulos valores (Libro Tercero), los contratos mercantiles (Libro Cuarto), la navegación marítima y aérea (Libro Quinto) y los procedimientos (Libro Sexto).
+
+Los artículos derogados se conservan con la fecha en que dejaron de regir. Buena parte del régimen concursal del Libro Sexto fue sustituida por leyes posteriores, y hoy rige la Ley 1116 de 2006.

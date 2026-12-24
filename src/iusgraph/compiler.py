@@ -22,6 +22,7 @@ from typing import Any
 from . import jurisdicciones, proyecto
 from .intra import PARSER_VERSION, extraer_relaciones
 from .models import (
+    enlace_oficial,
     hash_contenido,
     infer_jurisdiccion,
     is_active_at_date,
@@ -443,6 +444,8 @@ def poblar_db(db_path: Path, tablas: dict[str, list[dict[str, Any]]], temas: lis
     for m in T["materias"]:
         cur.execute("INSERT INTO materias VALUES (?,?,?,?,?)", (m["id"], m.get("nombre"), m.get("padre_id"), m.get("spij_materia_ref"), _payload(m)))
     for n in T["normas"]:
+        if enlace := enlace_oficial(n):
+            n = {**n, "url_oficial": enlace}
         cur.execute("INSERT INTO normas VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
             n["id"], n.get("jurisdiccion") or infer_jurisdiccion(n["id"]), n.get("titulo"), n.get("tipo_dispositivo"), n.get("rango_jerarquico"),
             n.get("ambito_competencial"), n.get("vigente_desde"), n.get("vigente_hasta"), n.get("estado"), n.get("fecha_ultima_modificacion"),

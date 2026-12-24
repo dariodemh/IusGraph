@@ -14,8 +14,8 @@ vigente_desde: '1991-07-07'
 vigente_hasta: null
 estado: VIGENTE
 id_suin: '10005918'
-fuente_oficial: SUIN-Juriscol
-url_fuente: https://www.suin-juriscol.gov.co/viewDocument.asp?id=10005918
+fuente_oficial: Secretaría del Senado de Colombia
+url_oficial: http://www.secretariasenado.gov.co/senado/basedoc/constitucion_politica_1991.html
 materias:
 - materia/constitucional
 - materia/constitucional/regimen-economico
@@ -27,4 +27,4 @@ materias:
 
 # Constitución Política de Colombia de 1991
 
-Norma suprema del ordenamiento jurídico colombiano (rango jerárquico 1), verificada en SUIN-Juriscol (`id=10005918`). Consagra el derecho a la intimidad y reserva de documentos privados (Art. 15), el debido proceso y principio de legalidad sancionadora (Art. 29), la libertad económica y libre competencia (Art. 333), y declara que las actividades financiera, bursátil y aseguradora son de interés público y solo pueden ejercerse previa autorización del Estado (Art. 335).
+Norma suprema de Colombia, promulgada el 7 de julio de 1991. Reconoce la intimidad y la protección de los datos (artículo 15), el debido proceso (artículo 29) y la libre competencia (artículo 333), y dispone que las actividades financiera, bursátil y aseguradora solo pueden ejercerse con autorización previa del Estado (artículo 335).

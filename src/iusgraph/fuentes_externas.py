@@ -14,8 +14,11 @@ import ssl
 import urllib.error
 import urllib.request
 from datetime import date, timedelta
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
+
+import yaml
 
 from .consolidacion import _sin_tildes, slug_numero
 
@@ -24,14 +27,17 @@ _ETIQUETAS_SENADO = re.compile(
     r"Doctrina Concordante|Jurisprudencia Concordante|Notas de Vigencia Legislaci[óo]n Anterior)\s*$",
     re.IGNORECASE,
 )
-_HEAD_SENADO = re.compile(r"^[.\s]*ART[IÍ]CULO\s+(\d+(?:-[A-Z0-9]+|[A-Z])?|TRANSITORIO(?:\s+\d+)?)\s*[oº°]?\s*\.\s*(.*)$")
+_HEAD_SENADO = re.compile(
+    r"^[.\s]*(?:ART[IÍ]CULO\s+|(?=\d+(?:\.\d+){3,}\s+[A-ZÁÉÍÓÚÑ]{4}))(\d+(?:\.\d+)*(?:-[A-Z0-9]+|[A-Z])?(?!\.\d)|TRANSITORIO(?:\s+\d+)?)"
+    r"(?:\s*[oº°]?\s*\.\s*|(?<=\.\d)\s+(?=\(?[A-ZÁÉÍÓÚÑ]{2})|(?<=\.\d\d)\s+(?=\(?[A-ZÁÉÍÓÚÑ]{2}))(.*)$"  # «5.2.4.1.1 OBLIGACIONES», sin punto
+)
 _HEAD_PLANO = re.compile(
     r"^Art[íi]culo\s+(\d+|[úu]nico)\s*[°ºo]?\s*(bis|ter|qu[aá]ter)?\s*[.\-–—]+\s*(.*)$", re.IGNORECASE
 )
 _ESTR_SENADO_RE = re.compile(
     r"^(?P<nivel>PARTE|LIBRO|SECCI[ÓO]N|T[ÍI]TULO|SUBT[ÍI]TULO|CAP[ÍI]TULO|SUBCAP[ÍI]TULO)\s+"
-    r"(?P<id>PRELIMINAR|[ÚU]NIC[OA]|[IVXLCDM]+(?:\s*-\s*[A-Z])?|\d+(?:\s*-\s*[A-Z])?|"
-    r"PRIMER[OA]|SEGUND[OA]|TERCER[OA]|CUART[OA]|QUINT[OA]|SEXT[OA]|S[ÉE]PTIM[OA]|OCTAV[OA]|NOVEN[OA]|D[ÉE]CIM[OA](?:\s+[A-ZÁÉÍÓÚÑ]+)?)"
+    r"(?P<id>PRELIMINAR|[ÚU]NIC[OA]|PRIMER[OA]|SEGUND[OA]|TERCER[OA]|CUART[OA]|QUINT[OA]|SEXT[OA]|S[ÉE]PTIM[OA]|"
+    r"OCTAV[OA]|NOVEN[OA]|D[ÉE]CIM[OA](?:\s+[A-ZÁÉÍÓÚÑ]+)?|[IVXLCDM]+(?:\s*-\s*[A-Z])?(?![A-ZÁÉÍÓÚÑ])|\d+(?:\s*-\s*[A-Z])?)"
     r"(?:\s*[:.\-–—]*\s*(?P<rotulo>.*))?$",
     re.IGNORECASE,
 )
@@ -128,7 +134,7 @@ def pestanas_senado_co(archivos: list[Path], timeout: int = 20) -> list[dict[int
     out: list[dict[int, list[str]]] = []
     for pagina in archivos:
         notas: dict[int, list[str]] = {}
-        for src in re.findall(r'src="(js/[\w.\-]+\.js)"', pagina.read_text(encoding="latin-1", errors="replace")):
+        for src in re.findall(r'src="(js/[\w.\-]+\.js)(?:\?[^"]*)?"', pagina.read_text(encoding="latin-1", errors="replace")):
             if src.endswith("busqueda.js"):
                 continue
             local = pagina.parent / src
@@ -245,11 +251,11 @@ _NOTA_CAMBIA_TEXTO_CO = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 _NOTA_ART_FUERA_CO = re.compile(
-    r"^\s*Art[íi]culo\s+(?:original\s+)?(derogado|suprimido|(?:declarado\s+)?INEXEQUIBLE)\b(?![^.]{0,80}\bsalvo\b)", re.IGNORECASE
+    r"^\s*Art[íi]culo\s+(?:original\s+)?(derogado|suprimido|reubicado|(?:declarado\s+)?INEXEQUIBLE)\b(?![^.]{0,80}\bsalvo\b)", re.IGNORECASE
 )
 # derogación de todo un título o capítulo, repetida por el compilador al abrir cada uno de sus artículos
 _NOTA_UNIDAD_FUERA_CO = re.compile(
-    r"^\s*(?:Libro|Parte|T[íi]tulo|Cap[íi]tulo|Secci[óo]n)(?:\s+[\w.]{1,8}?)?\.?\s+(derogad[oa]|INEXEQUIBLE)\b(?![^.]{0,80}\bsalvo\b)",
+    r"^\s*(?:Libro|Parte|T[íi]tulo|Cap[íi]tulo|Secci[óo]n)(?:\s+[\w.]{1,8}?)?\.?\s+(der?ogad[oa]|INEXEQUIBLE)\b(?![^.]{0,80}\bsalvo\b)",
     re.IGNORECASE,
 )
 _NORMA_CITADA_CO = re.compile(r"\b(Ley|Decreto(?:[- ]Ley)?)\s+(\d+)\s+de\s+(\d{4})", re.IGNORECASE)
@@ -269,26 +275,27 @@ _PUBLICADA_CO = re.compile(
     r"\bpublicad[oa]s?\s+(?:en\s+)?(?:el\s+)?Diario\s+Oficial\b.{0,30}?\b(?:de|del)\s+(\d{1,2})\s*[oº°]?\.?\s+de\s+("
     + "|".join(_MESES_CO) + r")\s+(?:de|del)\s+(\d{4})", re.IGNORECASE)
 _NORMA_MOD_CO = re.compile(
-    r"\b(Acto Legislativo|Ley|Decreto(?:[- ]Ley)?)\s+(?:No\.?\s*)?(\d+)\s+de\s+(?:\d{1,2} de \w+ de )?(\d{4})", re.IGNORECASE)
+    r"\b(Acto Legislativo|Ley|Decreto(?:[- ]Ley)?)\s+(?:extraordinario\s+)?(?:n[úu]mero\s+|No\.?\s*)?(\d+)\s+(?:de\s+(?:\d{1,2} de \w+ de |\w+ \d{1,2} de )?|del\s+)(\d{4})", re.IGNORECASE)
 _CAMBIO_CO = re.compile(
     r"^\s*(?:Art[íi]culo|Numeral|Literal|Inciso|Par[áa]grafo|Ordinal|Apartes?|Expresi[óo]n|Ep[íi]grafe|T[íi]tulo|Cap[íi]tulo|Parte|Secci[óo]n|Libro|Vi[ñn]eta)e?s?\b[^'‘]*?"
-    r"\b(?:modificad|adicionad|sustituid|subrogad|corregid|derogad|suprimid|reemplazad)[oa]s?\b", re.IGNORECASE)
+    r"\b(?:modificad|adicionad|sustituid|subrogad|corregid|der?ogad|suprimid|reemplazad|reubicad)[oa]s?\b", re.IGNORECASE)
 _RIGE_PUBLICADA_CO = re.compile(r"(?i)\brige a partir de (?:su|la fecha de su) (?:publicaci[óo]n|promulgaci[óo]n)")
 
 
-# normas modificatorias cuyo artículo de vigencia dice que rigen desde su publicación (comprobado en la fuente)
-RIGEN_AL_PUBLICARSE_CO: set[tuple[str, int, int]] = {
-    ("ley", 100, 1993), ("ley", 226, 1995), ("ley", 365, 1997), ("ley", 510, 1999), ("ley", 603, 2000),
-    ("ley", 795, 2003), ("ley", 1094, 2006), ("ley", 1121, 2006), ("ley", 1173, 2007), ("ley", 1340, 2009),
-    ("ley", 1364, 2009), ("ley", 1429, 2010), ("ley", 1430, 2010), ("ley", 1555, 2012), ("ley", 1621, 2013),
-    ("ley", 1702, 2013), ("ley", 1731, 2014), ("ley", 1735, 2014), ("ley", 1748, 2014), ("ley", 1753, 2015),
-    ("ley", 1755, 2015), ("ley", 1762, 2015), ("ley", 2069, 2020), ("ley", 2186, 2022), ("ley", 2195, 2022),
-    ("ley", 2225, 2022), ("ley", 2277, 2022), ("decreto", 1164, 1999), ("decreto", 4174, 2011), ("decreto", 19, 2012),
-    ("acto", 2, 2015),
-    ("ley", 2157, 2021),
-}
-# su artículo de vigencia difiere la entrada en vigor, aunque la nota del compilador diga «a partir de su publicación»
-VIGENCIA_DIFERIDA_CO: set[tuple[str, int, int]] = {("ley", 2573, 2026)}
+@lru_cache(maxsize=None)
+def tabla_vigencias(pais: str) -> dict[tuple[str, int, int], dict[str, Any]]:
+    """Cuándo empezó a regir cada norma modificatoria, con la frase que lo dice (``vigencias/<pais>.yaml``)."""
+    datos = yaml.safe_load((Path(__file__).parent / "vigencias" / f"{pais}.yaml").read_text(encoding="utf-8")) or {}
+    return {(t, int(n), int(a)): v for (t, n, a), v in ((k.split(), v) for k, v in datos.items())}
+
+
+def articulo_en(numero: int | None, lista: str) -> bool:
+    """¿Está el artículo en una lista como «1-22,35»?"""
+    for parte in str(lista).split(","):
+        a, _, b = parte.strip().partition("-")
+        if numero is not None and int(a) <= numero <= int(b or a):
+            return True
+    return False
 
 
 # la modificación que la Corte dejó sin efecto no cambió el texto
@@ -300,41 +307,119 @@ def _clave_norma_co(m: re.Match) -> tuple[str, int, int]:
     return ("acto" if tipo.startswith("acto") else "ley" if tipo == "ley" else "decreto"), int(m.group(2)), int(m.group(3))
 
 
-def _fechar_co(vigencia: list[str], notas: list[str], rigen_al_publicarse: set, fuera: bool = False) -> dict[str, Any]:
-    """Última modificación del texto con su fecha de publicación; nada si alguna posterior no la trae."""
-    fechados: dict[tuple, tuple[date, bool]] = {}
-    for n in vigencia:
+_ART_MOD_CO = re.compile(r"(?i)\bpor\s+(?:del?\s+)?(?:el\s+)?art[íi]culo\s+(\d+)")
+_RIGE_SIGUIENTE_CO = re.compile(r"(?i)\brige a partir del d[íi]a siguiente (?:a |de )?(?:su |la )?publicaci[óo]n")
+_SENTENCIA_CO = re.compile(
+    r"(?i)\bSentencia\s+(?:No\.?\s*)?([CSU]+-\d+[A-Z]?-?(?:\d{2,4})?(?:\s+de\s+\d{4})?)[^.]{0,40}?\b(?:de|del)\s+(\d{1,2})\s*[oº°]?\.?\s+de\s+("
+    + "|".join(_MESES_CO) + r")\s+(?:de|del)\s+(\d{4})")
+
+
+def _dia_co(d: str, mes: str, anio: str) -> date | None:
+    try:
+        return date(int(anio), _MESES_CO.index(mes.lower()) + 1, int(d))
+    except ValueError:
+        return None
+
+
+def _sentencia_co(nota: str) -> tuple[date, str] | None:
+    """Sentencia de inexequibilidad y su fecha. Rige desde el día siguiente (art. 45 de la Ley 270 de 1996)."""
+    if "INEXEQUIBLE" not in nota or re.search(r"(?i)diferid|efectos? retroactiv|a partir del|hasta el", nota):
+        return None
+    m = _SENTENCIA_CO.search(nota)
+    dia = _dia_co(m.group(2), m.group(3), m.group(4)) if m else None
+    return (dia, f"Sentencia {m.group(1).strip()}") if dia else None
+
+
+def _rige_co(nota: str, tabla: dict) -> dict[str, Any] | None:
+    """Desde cuándo rige el cambio que anuncia una nota: lo que ella diga, la tabla de vigencias o su publicación."""
+    norma = _NORMA_MOD_CO.search(nota)
+    if not norma:
+        return None
+    clave = _clave_norma_co(norma)
+    nombre = {"acto": "Acto Legislativo", "ley": "Ley", "decreto": "Decreto"}[clave[0]]
+    out: dict[str, Any] = {"clave": clave, "origen": f"{nombre} {clave[1]} de {clave[2]}", "fecha": None, "confirmada": False}
+    dicha = _fecha_rige_co(nota)
+    if dicha:
+        return {**out, "fecha": dicha, "confirmada": True}
+    regla = dict(tabla.get(clave) or {})
+    if regla.get("sin_efecto"):
+        return {**out, "sin_efecto": True}
+    art = _ART_MOD_CO.search(nota)
+    for lista, propia in (regla.get("articulos") or {}).items():
+        if articulo_en(int(art.group(1)) if art else None, lista):
+            regla = {"publicada": regla.get("publicada"), **propia}
+            break
+    f = _PUBLICADA_CO.search(nota)
+    publicada = regla.get("publicada") or (_dia_co(f.group(1), f.group(2), f.group(3)) if f else None)
+    if regla.get("rige"):
+        nota_fecha = f"«{regla['cita']}» ({out['origen']}). Fecha calculada: {regla['computo']}." if regla.get("computo") else None
+        return {**out, "fecha": regla["rige"], "confirmada": True, "nota": nota_fecha}
+    if publicada and not regla.get("cita"):
+        if _RIGE_SIGUIENTE_CO.search(nota):
+            return {**out, "fecha": publicada + timedelta(days=1), "confirmada": True}
+        if _RIGE_PUBLICADA_CO.search(nota):
+            return {**out, "fecha": publicada, "confirmada": True}
+    return {**out, "fecha": publicada, "nota": regla.get("nota")}
+
+
+def _fechar_co(notas: list[str], tabla: dict, fuera: bool = False) -> dict[str, Any]:
+    """El cambio más reciente que anuncian las notas; nada si otro sin fecha pudo ser posterior."""
+    fechados: dict[tuple, dict[str, Any]] = {}
+    sin_fecha: list[tuple] = []
+    for n in notas:
         if not _CAMBIO_CO.match(n) or re.search(r"INEXEQUIBLE(?!.{0,80}\bsalvo\b)", n):
             continue
         if not fuera and (_NOTA_ART_FUERA_CO.match(n) or _NOTA_UNIDAD_FUERA_CO.match(n)):
             continue  # derogar el artículo entero no cambia su texto
-        norma, f = _NORMA_MOD_CO.search(n), _PUBLICADA_CO.search(n)
-        if norma and f:
-            try:
-                dia = date(int(f.group(3)), _MESES_CO.index(f.group(2).lower()) + 1, int(f.group(1)))
-            except ValueError:
-                continue
-            clave = _clave_norma_co(norma)
-            fechados[clave] = (dia, clave not in VIGENCIA_DIFERIDA_CO and (bool(_RIGE_PUBLICADA_CO.search(n)) or clave in rigen_al_publicarse))
+        r = _rige_co(n, tabla)
+        if r and r.get("sin_efecto"):
+            continue  # la Corte dejó sin efecto la norma que hizo el cambio
+        if not r:
+            sin_fecha.append(("", 0, 9999))
+        elif not r["fecha"]:
+            sin_fecha.append(r["clave"])
+        else:
+            previo = fechados.get(r["clave"])
+            if not previo or (r["confirmada"], r["fecha"]) > (previo["confirmada"], previo["fecha"]):
+                fechados[r["clave"]] = r
     if not fechados:
         return {}
-    clave, (dia, confirmada) = max(fechados.items(), key=lambda x: x[1][0])
-    # toda modificación sin fecha debe ser de una norma de un año anterior
-    for n in notas:
-        if _CAMBIO_CO.match(n) and not re.search(r"INEXEQUIBLE", n) and not _NOTA_UNIDAD_FUERA_CO.match(n):
-            m = _NORMA_MOD_CO.search(n)
-            if m and _clave_norma_co(m) not in fechados and int(m.group(3)) >= dia.year:
-                return {}
-    nombre = {"acto": "Acto Legislativo", "ley": "Ley", "decreto": "Decreto"}[clave[0]]
-    return {"fecha": dia, "origen": f"{nombre} {clave[1]} de {clave[2]}", "confirmada": confirmada}
+    ultimo = max(fechados.values(), key=lambda r: r["fecha"])
+    if any(c not in fechados and c[2] >= ultimo["fecha"].year for c in sin_fecha):
+        return {}
+    return ultimo
+
+
+def _estado_fuera_co(palabra: str) -> str:
+    p = palabra.upper()
+    return "INCONSTITUCIONAL" if "INEXEQUIBLE" in p else "SUSTITUIDO" if p.startswith("REUBICAD") else "DEROGADO"
+
+
+def _hecho_co(nota: str, tabla: dict | None = None) -> str:
+    """El hecho que cuenta la nota (qué cambió, qué norma o sentencia y cuándo se publicó), sin el comentario del editor."""
+    m = _NORMA_MOD_CO.search(nota) if not re.search(r"(?i)\bSentencia\b", nota[:200]) else None
+    if m:
+        f = _PUBLICADA_CO.search(nota)
+        no = re.search(r"Diario Oficial No\.? ?([\d.]+\d)", nota) if f else None
+        propia = (tabla or {}).get(_clave_norma_co(m))
+        if propia:
+            d = propia["publicada"]
+            return nota[: m.end()] + f" ({'Diario Oficial ' + propia['diario'] + ', ' if propia.get('diario') else ''}{d.day} de {_MESES_CO[d.month - 1]} de {d.year})"
+        cola = f" (Diario Oficial {no.group(1) + ' de ' if no else ''}{int(f.group(1))} de {f.group(2).lower()} de {f.group(3)})" if f else ""
+        rige = _FECHA_RIGE_CO.search(nota, m.end())
+        return nota[: m.end()] + cola + (f". {rige.group(0)[:1].upper()}{rige.group(0)[1:]}" if rige else "")
+    m = _SENTENCIA_CO.search(nota)
+    return nota[: m.end()] if m else nota[:200]
 
 
 def _procesar_articulo_co(
-    bruto: str, notas_extra: list[str], vigencia: list[str] | None = None, rigen_al_publicarse: set | None = None
+    bruto: str, notas_extra: list[str], vigencia: list[str] | None = None, tabla: dict | None = None
 ) -> dict[str, Any]:
     """Separa las notas del compilador del texto y deduce estado y fechas solo de lo que ellas dicen."""
+    tabla = tabla_vigencias("co") if tabla is None else tabla
     bruto, retirados = _retirar_tachado_co(bruto.strip())
-    bruto = bruto.strip()
+    # «<Superintendencia Financiera><1>»: nombre que el compilador pone en lugar del que una norma cambió
+    bruto = re.sub(r"<([^<>]{3,120})>\s*<\d{1,2}>", r"\1", bruto).strip()
     fallos = [n[1:] for n in vigencia or [] if n.startswith(_FALLO)]
     vigencia = [n for n in vigencia or [] if not n.startswith(_FALLO)]
     notas = list(notas_extra)
@@ -342,7 +427,8 @@ def _procesar_articulo_co(
     for m in _NOTA_CO.finditer(bruto):
         antes = _NOTA_CO.sub("", bruto[: m.start()])
         nota = re.sub(r"\s+", " ", m.group(0)[1:-1]).strip()
-        if len(nota) >= 3:
+        # «Fuente original compilada: … Modificado por…» cuenta la historia de la norma compilada, no la de este artículo
+        if len(nota) >= 3 and not re.match(r"(?i)Fuente original compilada", nota):
             notas.append(nota)
             posiciones.append((nota, len(re.sub(r"\W", "", antes))))
 
@@ -350,6 +436,8 @@ def _procesar_articulo_co(
     texto = re.sub(r"(?m)^(?:[^\S\n]*" + _NOTA_CO.pattern + r")+[^\S\n]*[.:](?!\.)", "", bruto)
     for _ in range(3):
         texto = _NOTA_CO.sub(" ", texto)
+    texto = re.sub(r"<\*+>", " ", texto)
+    texto = re.sub(r"^[^<>\n]{0,80}El nuevo texto es el siguiente:>\s*", "", texto)
     texto = re.sub(r"\[\s*([^\[\]]+?)\s*\]\s*(?:\d+(?:\s*(?:y|,)\s*\d+)*\b)?", r"\1 ", texto)
     texto = re.sub(r"[ \t]+([,.;:])(?!\.)", r"\1", texto)
     texto = re.sub(r"[ \t]+", " ", texto)
@@ -367,7 +455,7 @@ def _procesar_articulo_co(
         if fecha:
             hasta = fecha - timedelta(days=1)
         if not fecha or fecha <= date.today():
-            estado = "INCONSTITUCIONAL" if "INEXEQUIBLE" in m.group(1).upper() else "DEROGADO"
+            estado = _estado_fuera_co(m.group(1))
         break
 
     # a veces solo la pestaña de vigencia dice que el artículo salió
@@ -385,7 +473,7 @@ def _procesar_articulo_co(
             fecha = _fecha_rige_co(nota)
             if fecha:
                 hasta = fecha - timedelta(days=1)
-            estado = "INCONSTITUCIONAL" if "INEXEQUIBLE" in m.group(1).upper() else "DEROGADO"
+            estado = _estado_fuera_co(m.group(1))
             break
 
     cambios = [n for n in notas if _NOTA_CAMBIA_TEXTO_CO.match(n) and not _NOTA_ART_FUERA_CO.match(n)
@@ -394,17 +482,9 @@ def _procesar_articulo_co(
         re.search(r"modificad|adicionad|sustituid|subrogad", n, re.IGNORECASE) and not _NOTA_UNIDAD_FUERA_CO.match(n)
         and not _NOTA_ART_FUERA_CO.match(n) and not _CAIDA_CO.search(n) for n in notas
     )
-    desde, origen = None, None
-    fechadas = [(f, n) for n in cambios if (f := _fecha_rige_co(n)) and f <= date.today()]
-    if fechadas:
-        ultima, nota = max(fechadas, key=lambda x: x[0])
-        # solo vale si toda modificación sin fecha es de una norma de un año anterior
-        anios = [[int(x[2]) for x in _NORMA_CITADA_CO.findall(n)] for n in cambios if not _fecha_rige_co(n)]
-        norma = _NORMA_CITADA_CO.search(nota)
-        if norma and all(a and max(a) < ultima.year for a in anios):
-            desde, origen = ultima, f"{norma.group(1)} {norma.group(2)} de {norma.group(3)}"
     # lo que la fuente muestra tachado salió del texto: se deja dicho qué y por qué
     dicho: list[str] = []
+    causa: list[str] = []
     if retirados:
         causa = [n for n in vigencia + notas if re.search(r"(?i)tachad|INEXEQUIBLE|derogad|suprimid", n)]
         sentencias = [n for n in fallos if re.search(r"INEXEQUIBLE", n) and re.search(r"(?i)tachad|aparte|expresi|parcial", n)]
@@ -417,28 +497,51 @@ def _procesar_articulo_co(
         if estado == "VIGENTE" and not re.search(r"\w", texto) and causa:
             estado = "INCONSTITUCIONAL" if any("INEXEQUIBLE" in x for x in causa) else "DEROGADO"
 
-    confirmada = desde is not None
-    fecha = _fechar_co(vigencia, notas, rigen_al_publicarse or set())
-    if fecha and fecha["fecha"] <= date.today() and (desde is None or fecha["fecha"] > desde):
-        desde, origen, confirmada = fecha["fecha"], fecha["origen"], fecha["confirmada"]
+    todas = list(dict.fromkeys(vigencia + notas))
+    cambio = _fechar_co(todas, tabla)
+    if retirados and estado == "VIGENTE":
+        # la sentencia que quitó una parte del texto da origen a la versión que queda
+        caidas = [x for n in fallos + todas if re.search(r"(?i)tachad|aparte|expresi|parcial|inciso|numeral|literal|par[áa]grafo", n)
+                  and (x := _sentencia_co(n))]
+        if caidas:
+            dia, sentencia = max(caidas)
+            if not cambio or dia >= cambio["fecha"]:
+                hay_otro = any(_CAMBIO_CO.match(n) and "INEXEQUIBLE" not in n for n in todas)
+                cambio = {"fecha": dia + timedelta(days=1), "origen": sentencia, "confirmada": bool(cambio) or not hay_otro,
+                          "nota": f"{sentencia}, del {dia.day} de {_MESES_CO[dia.month - 1]} de {dia.year}: el texto rige sin lo que "
+                                  "ella declaró inexequible desde el día siguiente (artículo 45 de la Ley 270 de 1996)."}
+    futura = cambio if cambio and cambio["fecha"] > date.today() else None
+    if futura:
+        cambio = {}
     if estado != "VIGENTE" and hasta is None:
-        fin = _fechar_co([n for n in vigencia if _NOTA_ART_FUERA_CO.match(n)], [], rigen_al_publicarse or set(), fuera=True)
-        if fin and fin["confirmada"]:
-            hasta = fin["fecha"] - timedelta(days=1)
+        salidas = [n for n in fallos + todas if _NOTA_ART_FUERA_CO.match(n) or _NOTA_UNIDAD_FUERA_CO.match(n)]
+        if estado == "INCONSTITUCIONAL":
+            caidas = [x for n in salidas if (x := _sentencia_co(n))]
+            hasta = min(caidas)[0] if caidas else None
+        else:
+            fin = _fechar_co(salidas, tabla, fuera=True)
+            if fin and fin["confirmada"]:
+                hasta = fin["fecha"] - timedelta(days=1)
+                if hasta >= date.today():
+                    estado = "VIGENTE" if re.search(r"\w", texto) else estado
     modificado = modificado or any(
         _CAMBIO_CO.match(n) and not _NOTA_ART_FUERA_CO.match(n) and not _NOTA_UNIDAD_FUERA_CO.match(n)
         and not _CAIDA_CO.search(n) for n in vigencia
     )
     return {
         "retirados": retirados,
-        "fecha_confirmada": confirmada,
+        "fecha_confirmada": bool(cambio and cambio["confirmada"]),
+        "nota_fecha": cambio.get("nota") if cambio else None,
+        "reforma_futura": futura,
         "texto": texto,
-        "notas": dicho + notas + [n for n in vigencia if _CAMBIO_CO.match(n) and n not in notas],
+        "notas": dicho + list(dict.fromkeys(_hecho_co(n, tabla) for n in todas if (n in notas or _CAMBIO_CO.match(n))
+                                             and not re.fullmatch(r"\W*(?:sic|\d+)?\W*", n))),
+        "sin_causa": bool(retirados) and not causa,
         "estado": estado,
         "modificado": modificado,
-        "vigente_desde": desde,
+        "vigente_desde": cambio["fecha"] if cambio else None,
         "vigente_hasta": hasta,
-        "introducida_por": origen,
+        "introducida_por": cambio["origen"] if cambio else None,
     }
 
 
@@ -448,7 +551,7 @@ _ORACION_CO = re.compile(r"\b(?:SE [A-ZÁÉÍÓÚÑ]+(?:ÁN|Á)|SERÁN?|DEBERÁN
 
 def _titulo_senado(resto: str) -> tuple[str, str]:
     """Epígrafe entre «<…>» (Código de Comercio) o en mayúsculas al inicio del encabezado."""
-    m = re.match(r"^<([^<>a-záéíóúñü]{3,300})>\s*\.?\s*(.*)$", resto)
+    m = re.match(r"^<?([^<>a-záéíóúñü]{3,300})>\s*\.?\s*(.*)$", resto)
     if not m:
         m = re.match(r"^([^a-záéíóúñü<>]{3,300}?)\s*\.(?=\s|$|<)\s*(.*)$", resto)
     if m and sum(c.isalpha() for c in m.group(1)) >= 3 and not _ORACION_CO.search(m.group(1)):
@@ -471,12 +574,46 @@ def _numero_entero_inicial(numero: str) -> int | None:
     return int(m.group(1)) if m else None
 
 
+def _rangos_de_estructura(lineas: list[str], cabecera: re.Pattern[str]) -> dict[str, int]:
+    """Qué nivel contiene a cuál en este documento.
+
+    No hay un orden único: el Código de Comercio divide el Libro en Partes y el Decreto 2555 la Parte en Libros.
+    Lo dicen los rótulos seguidos, sin artículos entre ellos («LIBRO QUINTO» / «PRIMERA PARTE»).
+    """
+    orden = sorted(_ESTR_SENADO_RANK, key=_ESTR_SENADO_RANK.__getitem__)
+    encima: dict[tuple[str, str], int] = {}
+    vistos: list[str] = []
+    previo = None
+    for ln in lineas:
+        ln = ln.lstrip(_CENTRADO).replace(_ANCLADO, "").strip()
+        if not ln or ln.startswith(_VIGENCIA):
+            continue
+        if cabecera.match(ln):
+            previo = None
+        elif len(ln) <= 180 and (m := _ESTR_SENADO_RE.match(ln)):
+            nivel = _sin_tildes(m.group("nivel")).lower()
+            if previo and previo != nivel:
+                encima[previo, nivel] = encima.get((previo, nivel), 0) + 1
+            previo = nivel
+            vistos.append(nivel)
+    # sin rótulos seguidos, entre Libro y Parte manda el que aparece primero
+    if "libro" in vistos and "parte" in vistos and ("parte", "libro") not in encima and vistos.index("libro") < vistos.index("parte"):
+        encima["libro", "parte"] = 1
+    for _ in orden:
+        for a in list(orden):
+            for b in list(orden):
+                if orden.index(a) < orden.index(b) and encima.get((b, a), 0) > encima.get((a, b), 0):
+                    orden.remove(b)
+                    orden.insert(orden.index(a), b)
+    return {n: i for i, n in enumerate(orden)}
+
+
 def segmentar_senado_co(
     raw_html: str | list[str],
     art_desde: int | None = None,
     art_hasta: int | None = None,
     pestanas: list[dict[int, list[str]]] | None = None,
-    rigen_al_publicarse: set | None = None,
+    tabla: dict | None = None,
 ) -> list[dict[str, Any]]:
     """Ley/decreto colombiano desde secretariasenado.gov.co (texto vigente con anotaciones del editor).
 
@@ -490,6 +627,7 @@ def segmentar_senado_co(
     arts: list[dict[str, Any]] = []
     actual: dict[str, Any] | None = None
     stack: list[dict[str, str]] = []
+    rangos = _rangos_de_estructura(lineas, _HEAD_SENADO)
     tras_rotulo = False
     skip_next_idx: set[int] = set()
     for i, ln in enumerate(lineas):
@@ -536,8 +674,8 @@ def segmentar_senado_co(
                                     skip_next_idx.add(j)
                                     break
                     break
-            rank = _ESTR_SENADO_RANK.get(nivel, 99)
-            stack = [x for x in stack if _ESTR_SENADO_RANK.get(x["nivel"], 99) < rank]
+            rank = rangos.get(nivel, 99)
+            stack = [x for x in stack if rangos.get(x["nivel"], 99) < rank]
             stack.append({"nivel": nivel, "id": eid, "rotulo": rotulo or f"{nivel.capitalize()} {eid.upper()}"})
             tras_rotulo = True
             continue
@@ -606,7 +744,7 @@ def segmentar_senado_co(
             titulo, resto = _titulo_senado(linea)
             if titulo and (resto or any(a["lineas"][k + 1:])):
                 a["titulo"], a["lineas"][k] = titulo, antes + resto
-        extra = (a["vigencia"], rigen_al_publicarse)
+        extra = (a["vigencia"], tabla)
         p = _procesar_articulo_co("\n".join(a["lineas"]), [], *extra)
         if not p["texto"] and p["estado"] == "VIGENTE" and a["titulo"] and len(p["notas"]) and all(
             re.search(r"(?i)\b(INEXEQUIBLE|derogad)", n) and not re.search(r"(?i)salvo|parcial|aparte", n) for n in p["notas"]
@@ -628,7 +766,7 @@ def segmentar_senado_co(
             {
                 "numero": a["numero"],
                 "slug": slug,
-                "titulo": re.sub(r" {2,}", " ", _retirar_tachado_co(a["titulo"])[0]).strip(),
+                "titulo": re.sub(r" {2,}", " ", _retirar_tachado_co(a["titulo"])[0]).strip().lstrip("(").strip(),
                 **p,
                 "ruta_estructural": a.get("ruta_estructural") or [],
                 "orden_documento": orden,
@@ -701,6 +839,7 @@ def segmentar_html_compilacion_co(
     arts: list[dict[str, Any]] = []
     actual: dict[str, Any] | None = None
     stack: list[dict[str, str]] = []
+    rangos = _rangos_de_estructura(lineas, _HEAD_COMPILACION_CO)
     skip_next_idx: set[int] = set()
     en_citas_modificatoria = False
 
@@ -753,8 +892,8 @@ def segmentar_html_compilacion_co(
                         rotulo = nxt.strip(".-–— ")
                         skip_next_idx.add(k)
                     break
-            rank = _ESTR_SENADO_RANK.get(nivel, 99)
-            stack = [x for x in stack if _ESTR_SENADO_RANK.get(x["nivel"], 99) < rank]
+            rank = rangos.get(nivel, 99)
+            stack = [x for x in stack if rangos.get(x["nivel"], 99) < rank]
             stack.append({"nivel": nivel, "id": eid, "rotulo": rotulo or f"{nivel.capitalize()} {eid.upper()}"})
             continue
 

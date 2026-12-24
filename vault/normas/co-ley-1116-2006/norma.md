@@ -10,10 +10,11 @@ rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso de la República de Colombia
 fecha_publicacion: '2006-12-27'
-vigente_desde: '2006-12-27'
+vigente_desde: '2007-06-28'
 vigente_hasta: null
 estado: VIGENTE
-fuente_oficial: http://www.secretariasenado.gov.co/senado/basedoc/ley_1116_2006.html
+fuente_oficial: Secretaría del Senado de Colombia
+url_oficial: http://www.secretariasenado.gov.co/senado/basedoc/ley_1116_2006.html
 fecha_ultima_modificacion: '2026-12-15'
 nota_vigencia: Texto consolidado oficial (Secretaría del Senado (Colombia)) al 2026-12-15.
   Ingestado automáticamente por iusgraph ingest-externa.

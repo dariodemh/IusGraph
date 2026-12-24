@@ -14,7 +14,8 @@ fecha_publicacion: '2010-11-04'
 vigente_desde: '2010-11-04'
 vigente_hasta: null
 estado: VIGENTE
-fuente_oficial: SUIN-Juriscol
+fuente_oficial: Función Pública (Gestor Normativo)
+url_oficial: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=40692
 materias:
 - materia/mercado-valores
 - materia/mercado-valores/integracion-mila

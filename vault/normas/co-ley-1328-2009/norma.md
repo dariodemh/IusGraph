@@ -15,7 +15,8 @@ vigente_desde: '2009-07-15'
 vigente_hasta: null
 estado: VIGENTE
 id_suin: '1677406'
-fuente_oficial: SUIN-Juriscol
+fuente_oficial: Secretaría del Senado de Colombia
+url_oficial: http://www.secretariasenado.gov.co/senado/basedoc/ley_1328_2009.html
 materias:
 - materia/consumidor/financiero
 - materia/mercado-valores

@@ -1,0 +1,2094 @@
+# Cuándo empezó a regir cada norma que modifica o deroga normas colombianas de la base.
+# clave: «ley|decreto|acto número año». publicada: Diario Oficial. rige: primer día de vigencia, según la cita.
+# cita: frase literal de la norma. computo: cómo se obtuvo la fecha cuando la norma fija un plazo.
+# articulos: reglas distintas para algunos artículos de la norma modificatoria. Sin «rige», la fecha queda por cotejar.
+acto 1 1993:
+  publicada: 1993-08-17
+  diario: '40.995'
+  rige: 1993-08-17
+  cita: Este Acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_1993.html
+acto 2 1993:
+  publicada: 1993-11-24
+  diario: '41.117'
+  rige: 1993-11-24
+  cita: El Acto legislativo, rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_1993.html
+acto 3 1993:
+  publicada: 1993-12-16
+  diario: '41.140'
+  rige: 1993-12-16
+  cita: Este Acto rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_03_1993.html
+acto 1 1995:
+  publicada: 1995-12-01
+  diario: '42.132'
+  rige: 1995-12-01
+  cita: Este Acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_1995.html
+acto 2 1995:
+  publicada: 1995-12-21
+  diario: '42.159'
+  rige: 1995-12-21
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_1995.html
+acto 1 1996:
+  publicada: 1996-01-17
+  diario: '42.688'
+  rige: 1996-01-17
+  cita: El presente Acto Legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_1996.html
+acto 1 1997:
+  publicada: 1997-12-17
+  diario: '43.195'
+  rige: 1997-12-17
+  cita: El presente acto legislativo regirá a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_1997.html
+acto 1 1999:
+  publicada: 1999-08-10
+  diario: '43.662'
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_1999.html
+acto 1 2000:
+  publicada: 2000-08-23
+  diario: '44.138'
+  rige: 2000-08-23
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2000.html
+acto 2 2000:
+  publicada: 2000-08-18
+  diario: '44.133'
+  rige: 2000-08-18
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2000.html
+acto 1 2001:
+  publicada: 2001-08-01
+  diario: '44.506'
+  rige: 2002-01-01
+  cita: El presente Acto Legislativo rige a partir del 1o. de enero del año 2002
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2001.html
+acto 2 2001:
+  publicada: 2001-12-31
+  diario: '44.663'
+  rige: 2001-12-31
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2001.html
+acto 1 2002:
+  publicada: 2002-01-31
+  diario: '44.693'
+  rige: 2002-01-31
+  cita: Este acto legislativo rige a partir de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2002.html
+acto 2 2002:
+  publicada: 2002-08-07
+  diario: '44.893'
+  rige: 2002-08-07
+  cita: El presente Acto Legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2002.html
+acto 3 2002:
+  publicada: 2002-12-20
+  diario: '45.040'
+  cita: El presente Acto Legislativo rige a partir de su aprobación, pero se aplicará de acuerdo con la gradualidad que determine la ley
+  nota: La fecha es la de publicación; el acto legislativo rige desde su aprobación y se aplica de forma gradual.
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_03_2002.html
+acto 1 2003:
+  publicada: 2003-07-03
+  diario: '45.237'
+  rige: 2003-07-03
+  cita: El presente Acto Legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2003.html
+acto 2 2003:
+  publicada: 2003-12-19
+  diario: '45.406'
+  rige: 2003-12-19
+  cita: empezarán a regir a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2003.html
+acto 1 2004:
+  publicada: 2004-01-08
+  diario: '45.424'
+  rige: 2004-01-08
+  cita: El presente Referendo Constitucional rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2004.html
+acto 2 2004:
+  publicada: 2004-12-28
+  diario: '45.775'
+  rige: 2004-12-28
+  cita: El presente Acto Legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2004.html
+acto 1 2005:
+  publicada: 2005-07-25
+  diario: '45.980'
+  rige: 2005-07-25
+  cita: El presente acto legislativo rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2005.html
+acto 2 2005:
+  publicada: 2005-07-25
+  diario: '45.980'
+  cita: El presente acto legislativo entrará en vigencia a partir de las elecciones a realizarse en el año 2006
+  nota: La fecha es la de publicación; el acto legislativo se aplica desde las elecciones de 2006, sin decir el día.
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2005.html
+acto 3 2005:
+  publicada: 2005-12-29
+  diario: '46.136'
+  cita: regirá a partir de las elecciones que se celebren en el año 2010
+  nota: La fecha es la de publicación; el acto legislativo se aplica desde las elecciones de 2010, sin decir el día.
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_03_2005.html
+acto 1 2007:
+  publicada: 2007-06-27
+  diario: '46.672'
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2007.html
+acto 2 2007:
+  publicada: 2007-07-06
+  diario: '46.681'
+  rige: 2007-07-06
+  cita: Este acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2007.html
+acto 3 2007:
+  publicada: 2007-07-10
+  diario: '46.685'
+  cita: regirá a partir de las elecciones que se celebren en el año 2007
+  nota: La fecha es la de publicación; el acto legislativo se aplica desde las elecciones de 2007, sin decir el día.
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_03_2007.html
+acto 4 2007:
+  publicada: 2007-07-11
+  diario: '46.686'
+  rige: 2008-01-01
+  cita: El presente acto legislativo rige a partir del 1o de enero de 2008
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_04_2007.html
+acto 1 2008:
+  publicada: 2008-12-26
+  diario: '47.214'
+  rige: 2008-12-26
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2008.html
+acto 1 2009:
+  publicada: 2009-07-14
+  diario: '47.410'
+  rige: 2009-07-14
+  cita: El presente acto legislativo regirá a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2009.html
+acto 2 2009:
+  publicada: 2009-12-21
+  diario: '47.570'
+  rige: 2009-12-21
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2009.html
+acto 1 2011:
+  publicada: 2011-05-31
+  diario: '48.086'
+  rige: 2011-05-31
+  cita: El presente acto legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2011.html
+acto 2 2011:
+  publicada: 2011-06-21
+  diario: '48.107'
+  rige: 2011-06-21
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2011.html
+acto 3 2011:
+  publicada: 2011-07-01
+  diario: '48.117'
+  rige: 2011-07-01
+  cita: El presente acto legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_03_2011.html
+acto 5 2011:
+  publicada: 2011-07-18
+  diario: '48.134'
+  rige: 2011-07-18
+  cita: El presente acto legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_05_2011.html
+acto 6 2011:
+  publicada: 2011-11-24
+  diario: '48.263'
+  rige: 2011-11-24
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_06_2011.html
+acto 1 2012:
+  publicada: 2012-07-31
+  diario: '48.508'
+  rige: 2012-07-31
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2012.html
+acto 2 2012:
+  publicada: 2012-12-28
+  diario: '48.657'
+  rige: 2012-12-28
+  cita: El presente acto legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2012.html
+acto 1 2013:
+  publicada: 2013-07-15
+  diario: '48.852'
+  rige: 2013-07-15
+  cita: El presente acto legislativo rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2013.html
+acto 1 2015:
+  publicada: 2015-06-25
+  diario: '49.554'
+  rige: 2015-06-25
+  cita: El presente acto legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2015.html
+acto 2 2015:
+  publicada: 2015-07-01
+  diario: '49.560'
+  rige: 2015-07-01
+  cita: El presente Acto Legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2015.html
+acto 1 2017:
+  publicada: 2017-04-04
+  diario: '50.196'
+  rige: 2017-04-04
+  cita: El presente Acto Legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2017.html
+acto 4 2017:
+  publicada: 2017-09-08
+  diario: '50.350'
+  rige: 2017-09-08
+  cita: El presente acto legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_04_2017.html
+acto 5 2017:
+  publicada: 2017-11-29
+  diario: '50.432'
+  rige: 2017-11-29
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_05_2017.html
+acto 1 2018:
+  publicada: 2018-01-18
+  diario: '50.480'
+  rige: 2018-01-18
+  cita: El presente acto legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2018.html
+acto 2 2018:
+  publicada: 2018-07-17
+  diario: '50.657'
+  rige: 2018-07-17
+  cita: Este acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2018.html
+acto 1 2019:
+  publicada: 2019-07-11
+  diario: '51.011'
+  rige: 2019-07-11
+  cita: Este acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2019.html
+acto 2 2019:
+  publicada: 2019-07-15
+  diario: '51.015'
+  rige: 2019-07-15
+  cita: El presente Acto Legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2019.html
+acto 3 2019:
+  publicada: 2019-07-25
+  diario: '51.025'
+  rige: 2023-01-01
+  cita: El presente Acto Legislativo comenzará a regir a partir del 2023
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_03_2019.html
+acto 4 2019:
+  publicada: 2019-09-18
+  diario: '51.080'
+  rige: 2019-09-18
+  cita: El presente Acto Legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_04_2019.html
+acto 5 2019:
+  publicada: 2019-12-26
+  diario: '51.178'
+  rige: 2019-12-26
+  cita: El presente acto legislativo rige a partir de la promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_05_2019.html
+acto 1 2020:
+  publicada: 2020-07-22
+  diario: '51.383'
+  rige: 2020-07-22
+  cita: El presente acto legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2020.html
+acto 2 2020:
+  publicada: 2020-07-22
+  diario: '51.383'
+  rige: 2020-07-22
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2020.html
+acto 1 2021:
+  publicada: 2021-07-14
+  diario: '51.735'
+  rige: 2021-07-14
+  cita: Este Acto Legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2021.html
+acto 1 2023:
+  publicada: 2023-07-05
+  diario: '52.447'
+  rige: 2023-07-05
+  cita: El presente Acto Legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2023.html
+acto 2 2023:
+  publicada: 2023-07-06
+  diario: '52.448'
+  rige: 2023-07-06
+  cita: El acto legislativo entra en vigencia a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2023.html
+acto 3 2023:
+  publicada: 2023-07-24
+  diario: '52.466'
+  rige: 2023-07-24
+  cita: El presente acto legislativo entrará en vigencia en la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_03_2023.html
+acto 1 2024:
+  publicada: 2024-07-16
+  diario: '52.819'
+  rige: 2024-07-16
+  cita: El presente Acto Legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2024.html
+acto 2 2024:
+  publicada: 2024-11-08
+  diario: '52.934'
+  rige: 2024-11-08
+  cita: El presente Acto Legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2024.html
+acto 3 2024:
+  publicada: 2024-12-27
+  diario: '52.982'
+  rige: 2024-12-27
+  cita: El presente acto legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_03_2024.html
+acto 1 2025:
+  publicada: 2025-02-06
+  diario: '53.022'
+  rige: 2025-02-06
+  cita: El presente Acto Legislativo entrará en vigencia a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2025.html
+decreto 1172 1980:
+  publicada: 1980-05-29
+  diario: '35.527'
+  rige: 1980-05-14
+  cita: El presente Decreto rige a partir de la fecha de su expedición
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1172_1980.htm
+decreto 350 1989:
+  publicada: 1989-02-20
+  diario: '38.707'
+  rige: 1989-05-01
+  cita: El presente Decreto entrará en vigencia el primero de mayo de 1989
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=77513
+decreto 2279 1989:
+  publicada: 1989-10-07
+  diario: '39.012'
+  rige: 1989-10-07
+  cita: El presente Decreto rige a partir de la fecha de su publicación
+  fuente: https://gestornormativo.creg.gov.co/gestor/entorno/docs/decreto_2279_1989.htm
+decreto 1 1990:
+  publicada: 1990-01-02
+  diario: '39.127'
+  rige: 1990-01-02
+  cita: El presente Decreto rige a partir de la fecha de su publicación
+  fuente: https://gestornormativo.creg.gov.co/gestor/entorno/docs/decreto_0001_1990.htm
+decreto 867 1993:
+  publicada: 1993-05-13
+  diario: '40872'
+  rige: 1993-05-13
+  cita: El presente Decreto se entenderá incorporado al Decreto 663 de 1993 y rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/decreto_0867_1993.html
+decreto 2359 1993:
+  publicada: 1993-11-29
+  diario: '41.120'
+  cita: El Presente Decreto rige a partir de la fecha en que entre a operar la planta de personal que se apruebe para la Superintendencia Bancaria
+  nota: La fecha es la de publicación; el decreto rige desde que empezó a operar la planta de personal de la Superintendencia Bancaria, sin decir el día.
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_2359_1993.htm
+decreto 2360 1993:
+  publicada: 1993-11-29
+  diario: '41.120'
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_2360_1993.htm
+decreto 1284 1994:
+  publicada: 1994-06-24
+  diario: '41.405'
+  rige: 1994-06-24
+  cita: El presente Decreto rige desde la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/decreto_1284_1994.html
+decreto 2331 1998:
+  publicada: 1998-11-16
+  diario: '43.430'
+  rige: 1998-11-16
+  cita: 4 del artículo 322 del Estatuto Orgánico del Sistema Financiero y rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/decreto_2331_1998.html
+decreto 28 1999:
+  publicada: 1999-01-18
+  diario: '43.478'
+  rige: 1999-01-18
+  cita: El presente decreto rige desde su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/decreto_0028_1999.html
+decreto 1164 1999:
+  publicada: 1999-06-29
+  diario: '43.626'
+  rige: 1999-06-29
+  cita: El presente Decreto rige a partir de la fecha de su publicación
+  sin_efecto: Declarado INEXEQUIBLE por la Corte Constitucional, Sentencia C-969-99 del 1 de diciembre de 1999
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/decreto_1164_1999.html
+decreto 2489 1999:
+  publicada: 1999-12-17
+  diario: '43.819'
+  rige: 1999-12-17
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_2489_1999.htm
+decreto 1577 2002:
+  publicada: 2002-08-07
+  diario: '44.893'
+  rige: 2002-08-07
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1577_2002.htm
+decreto 206 2004:
+  publicada: 2004-01-28
+  diario: '45.444'
+  rige: 2004-01-28
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/decreto_0206_2004.html
+decreto 2175 2007:
+  publicada: 2007-06-12
+  diario: '46.657'
+  rige: 2007-06-12
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_2175_2007.htm
+decreto 2190 2007:
+  publicada: 2007-06-14
+  diario: '46.659'
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/decreto_2190_2007.html
+decreto 4738 2008:
+  publicada: 2008-12-17
+  diario: '47.206'
+  rige: 2008-12-17
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_4738_2008.htm
+decreto 3523 2009:
+  publicada: 2009-09-15
+  diario: '47.473'
+  rige: 2009-09-15
+  cita: El presente decreto rige a partir de la fecha de publicación
+  fuente: https://normograma.mintic.gov.co/mintic/compilacion/docs/decreto_3523_2009.htm
+decreto 74 2010:
+  publicada: 2010-01-18
+  diario: '47.596'
+  rige: 2010-01-18
+  cita: El presente decreto rige a partir de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/decreto_0074_2010.html
+decreto 2775 2010:
+  publicada: 2010-08-03
+  diario: '47.790'
+  rige: 2010-08-03
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_2775_2010.htm
+decreto 2826 2010:
+  publicada: 2010-08-05
+  diario: '47.792'
+  rige: 2010-08-05
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_2826_2010.htm
+decreto 2949 2010:
+  publicada: 2010-08-06
+  diario: '47.793'
+  rige: 2010-09-15
+  cita: El presente decreto rige a partir del día 15 de septiembre de 2010
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_2949_2010.htm
+decreto 2953 2010:
+  publicada: 2010-08-06
+  diario: '47.793'
+  rige: 2010-08-06
+  cita: comenzará a regir a partir de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=40121
+decreto 2954 2010:
+  publicada: 2010-08-06
+  diario: '47.793'
+  rige: 2010-08-06
+  cita: El presente decreto comenzará a regir a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_2954_2010.htm
+decreto 2955 2010:
+  publicada: 2010-08-06
+  diario: '47.793'
+  rige: 2010-09-15
+  cita: El presente decreto rige a partir del 15 de septiembre de 2010
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_2955_2010.htm
+decreto 3590 2010:
+  publicada: 2010-09-30
+  diario: '47.848'
+  rige: 2010-09-30
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_3590_2010.htm
+decreto 3593 2010:
+  publicada: 2010-09-30
+  diario: '47.848'
+  rige: 2010-09-30
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_3593_2010.htm
+decreto 3594 2010:
+  publicada: 2010-09-30
+  diario: '47.848'
+  rige: 2010-09-30
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_3594_2010.htm
+decreto 3960 2010:
+  publicada: 2010-10-25
+  diario: '47.873'
+  rige: 2010-10-25
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_3960_2010.htm
+decreto 3993 2010:
+  publicada: 2010-10-27
+  diario: '47.875'
+  rige: 2010-10-27
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_3993_2010.htm
+decreto 4032 2010:
+  publicada: 2010-10-29
+  diario: '47.877'
+  rige: 2010-10-29
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_4032_2010.htm
+decreto 4087 2010:
+  publicada: 2010-11-04
+  diario: '47.883'
+  rige: 2010-11-04
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_4087_2010.htm
+decreto 4611 2010:
+  publicada: 2010-12-13
+  diario: '47.922'
+  rige: 2010-12-13
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_4611_2010.htm
+decreto 4802 2010:
+  publicada: 2010-12-29
+  diario: '47.937'
+  rige: 2010-12-29
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_4802_2010.htm
+decreto 4804 2010:
+  publicada: 2010-12-29
+  diario: '47.937'
+  rige: 2010-12-29
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_4804_2010.htm
+decreto 4805 2010:
+  publicada: 2010-12-29
+  diario: '47.937'
+  rige: 2010-12-29
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_4805_2010.htm
+decreto 574 2011:
+  publicada: 2011-03-03
+  diario: '48.000'
+  rige: 2011-03-03
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_0574_2011.htm
+decreto 857 2011:
+  publicada: 2011-03-24
+  diario: '48.021'
+  rige: 2011-03-24
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_0857_2011.htm
+decreto 3322 2011:
+  publicada: 2011-09-08
+  diario: '48.186'
+  rige: 2011-09-08
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_3322_2011.htm
+decreto 3865 2011:
+  publicada: 2011-10-18
+  diario: '48.226'
+  rige: 2011-10-18
+  cita: El presente decreto deroga las disposiciones que le sean contrarias y rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_3865_2011.htm
+decreto 4174 2011:
+  publicada: 2011-11-03
+  diario: '48.242'
+  rige: 2011-11-03
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/decreto_4174_2011.html
+decreto 4599 2011:
+  publicada: 2011-12-05
+  diario: '48.274'
+  rige: 2011-12-05
+  cita: El presente decreto comenzará a regir a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_4599_2011.htm
+decreto 4687 2011:
+  publicada: 2011-12-12
+  diario: '48.281'
+  rige: 2011-12-12
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_4687_2011.htm
+decreto 4765 2011:
+  publicada: 2011-12-14
+  diario: '48.283'
+  rige: 2011-12-14
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_4765_2011.htm
+decreto 4766 2011:
+  publicada: 2011-12-14
+  diario: '48.283'
+  rige: 2011-12-14
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_4766_2011.htm
+decreto 4809 2011:
+  publicada: 2011-12-20
+  diario: '48.289'
+  rige: 2011-12-20
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_4809_2011.htm
+decreto 4810 2011:
+  publicada: 2011-12-20
+  diario: '48.289'
+  rige: 2011-12-20
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_4810_2011.htm
+decreto 4865 2011:
+  publicada: 2011-12-22
+  diario: '48.291'
+  rige: 2011-12-22
+  cita: El presente decreto entra en vigencia a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_4865_2011.htm
+decreto 4869 2011:
+  publicada: 2011-12-22
+  diario: '48.291'
+  rige: 2011-12-22
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_4869_2011.htm
+decreto 4870 2011:
+  publicada: 2011-12-22
+  diario: '48.291'
+  rige: 2011-12-22
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_4870_2011.htm
+decreto 4871 2011:
+  publicada: 2011-12-22
+  diario: '48.291'
+  rige: 2011-12-22
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_4871_2011.htm
+decreto 4886 2011:
+  publicada: 2011-12-26
+  diario: '48.294'
+  rige: 2011-12-26
+  cita: El presente decreto rige a partir de la fecha de publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/decreto_4886_2011.html
+decreto 19 2012:
+  publicada: 2012-01-10
+  diario: '48.308'
+  rige: 2012-01-10
+  cita: El presente Decreto-ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/decreto_0019_2012.html
+decreto 379 2012:
+  publicada: 2012-02-16
+  diario: '48.345'
+  rige: 2012-02-16
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/decreto_0379_2012.html
+decreto 709 2012:
+  publicada: 2012-04-10
+  diario: '48.397'
+  rige: 2012-04-10
+  cita: 2555 de 2010, deroga las disposiciones que le sean contrarias y rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_0709_2012.htm
+decreto 710 2012:
+  publicada: 2012-04-10
+  diario: '48.397'
+  rige: 2012-04-10
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_0710_2012.htm
+decreto 947 2012:
+  publicada: 2012-05-08
+  diario: '48.424'
+  rige: 2012-05-08
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_0947_2012.htm
+decreto 1340 2012:
+  publicada: 2012-06-22
+  diario: '48.469'
+  rige: 2012-06-22
+  cita: El presente decreto rige a partir de su fecha de publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1340_2012.htm
+decreto 1548 2012:
+  publicada: 2012-07-19
+  diario: '48.496'
+  rige: 2012-07-19
+  cita: El presente decreto entra en vigencia a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1548_2012.htm
+decreto 1771 2012:
+  publicada: 2012-08-23
+  diario: '48.531'
+  rige: 2012-08-23
+  cita: El presente decreto entra en vigencia a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1771_2012.htm
+decreto 1827 2012:
+  publicada: 2012-08-31
+  diario: '48.539'
+  rige: 2012-08-31
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1827_2012.htm
+decreto 1836 2012:
+  publicada: 2012-09-03
+  diario: '48.542'
+  rige: 2012-09-03
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1836_2012.htm
+decreto 1895 2012:
+  publicada: 2012-09-11
+  diario: '48.550'
+  rige: 2012-09-11
+  cita: El presente decreto entra en vigencia a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1895_2012.htm
+decreto 2184 2012:
+  publicada: 2012-10-29
+  diario: '48.598'
+  rige: 2012-10-29
+  cita: entenderse incorporado a la Ley 1480 de 12 de octubre de 2011 y rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_2184_2012.htm
+decreto 2255 2012:
+  publicada: 2012-11-02
+  diario: '48.602'
+  rige: 2012-11-02
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_2255_2012.htm
+decreto 2672 2012:
+  publicada: 2012-12-21
+  diario: '48.651'
+  rige: 2012-12-21
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_2672_2012.htm
+decreto 2673 2012:
+  publicada: 2012-12-21
+  diario: '48.651'
+  rige: 2012-12-21
+  cita: rige a partir de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=51012
+decreto 2784 2012:
+  publicada: 2012-12-29
+  diario: '48.658'
+  rige: 2012-12-29
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_2784_2012.htm
+decreto 848 2013:
+  publicada: 2013-04-25
+  diario: '48.772'
+  rige: 2013-04-25
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_0848_2013.htm
+decreto 849 2013:
+  publicada: 2013-04-25
+  diario: '48.772'
+  rige: 2013-04-25
+  cita: El presente Decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_0849_2013.htm
+decreto 904 2013:
+  publicada: 2013-05-08
+  diario: '48.784'
+  rige: 2013-05-08
+  cita: El presente decreto entra en vigencia a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_0904_2013.htm
+decreto 1140 2013:
+  publicada: 2013-05-31
+  diario: '48.807'
+  rige: 2013-05-31
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/decreto_1140_2013.html
+decreto 1242 2013:
+  publicada: 2013-06-14
+  diario: '48.821'
+  rige: 2013-06-14
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1242_2013.htm
+decreto 1243 2013:
+  publicada: 2013-06-14
+  diario: '48.821'
+  rige: 2013-06-14
+  cita: El presente decreto rige a partir de su expedición
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1243_2013.htm
+decreto 1850 2013:
+  publicada: 2013-08-29
+  diario: '48.897'
+  rige: 2013-08-29
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1850_2013.htm
+decreto 2838 2013:
+  publicada: 2013-12-06
+  diario: '48.996'
+  rige: 2013-12-06
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_2838_2013.htm
+decreto 2878 2013:
+  publicada: 2013-12-11
+  diario: '49.001'
+  rige: 2013-12-11
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_2878_2013.htm
+decreto 2923 2013:
+  publicada: 2013-12-17
+  diario: '49.007'
+  rige: 2014-01-01
+  cita: El presente decreto rige a partir del 1o de enero de 2014
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_2923_2013.htm
+decreto 2925 2013:
+  publicada: 2013-12-17
+  diario: '49.007'
+  rige: 2013-12-17
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=55976
+decreto 2973 2013:
+  publicada: 2013-12-20
+  diario: '49.010'
+  rige: 2013-12-20
+  cita: en vigencia a partir de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=56129
+decreto 673 2014:
+  publicada: 2014-04-02
+  diario: '49.111'
+  rige: 2014-04-02
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_0673_2014.htm
+decreto 816 2014:
+  publicada: 2014-04-28
+  diario: '49.136'
+  rige: 2014-04-28
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_0816_2014.htm
+decreto 1019 2014:
+  publicada: 2014-05-29
+  diario: '49.166'
+  rige: 2014-05-29
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1019_2014.htm
+decreto 1058 2014:
+  publicada: 2014-06-06
+  diario: '49.174'
+  rige: 2014-06-06
+  cita: rige a partir de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=57556
+decreto 1068 2014:
+  publicada: 2014-06-12
+  diario: '49.180'
+  rige: 2014-06-12
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1068_2014.htm
+decreto 1102 2014:
+  publicada: 2014-06-17
+  diario: '49.185'
+  rige: 2014-06-17
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1102_2014.htm
+decreto 1104 2014:
+  publicada: 2014-06-17
+  diario: '49.185'
+  rige: 2014-06-17
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1104_2014.htm
+decreto 1648 2014:
+  publicada: 2014-09-02
+  diario: '49.262'
+  rige: 2014-09-02
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1648_2014.htm
+decreto 1745 2014:
+  publicada: 2014-09-12
+  diario: '49.272'
+  rige: 2014-09-12
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1745_2014.htm
+decreto 1861 2014:
+  publicada: 2014-09-26
+  diario: '49.286'
+  rige: 2014-09-26
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1861_2014.htm
+decreto 1954 2014:
+  publicada: 2014-10-07
+  diario: '49.297'
+  rige: 2014-10-07
+  cita: rige a partir de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=59637
+decreto 2510 2014:
+  publicada: 2014-12-04
+  diario: '49.355'
+  rige: 2014-12-04
+  cita: El presente decreto rige a partir de su publicación, con excepción de lo establecido en los artículos 2 o y 3 o
+  articulos:
+    2-3:
+      rige: 2015-06-04
+      cita: los cuales entrarán a regir seis (6) meses después de la referida publicación
+      computo: seis meses desde la publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_2510_2014.htm
+decreto 2547 2014:
+  publicada: 2014-12-12
+  diario: '49.363'
+  rige: 2014-12-12
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_2547_2014.htm
+decreto 2654 2014:
+  publicada: 2014-12-17
+  diario: '49.368'
+  rige: 2014-12-17
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.superfinanciera.gov.co/loader.php?lServicio=Tools2&lTipo=descargas&lFuncion=descargar&idFile=1011168
+decreto 2685 2014:
+  publicada: 2014-12-23
+  diario: '49.374'
+  rige: 2014-12-23
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_2685_2014.htm
+decreto 32 2015:
+  publicada: 2015-01-14
+  diario: '49.394'
+  rige: 2015-01-14
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_0032_2015.htm
+decreto 34 2015:
+  publicada: 2015-01-14
+  diario: '49.394'
+  rige: 2015-01-14
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_0034_2015.htm
+decreto 36 2015:
+  publicada: 2015-01-14
+  diario: '49.394'
+  rige: 2015-01-14
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_0036_2015.htm
+decreto 37 2015:
+  publicada: 2015-01-14
+  diario: '49.394'
+  rige: 2015-01-14
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_0037_2015.htm
+decreto 1068 2015:
+  publicada: 2015-05-26
+  diario: '49.523'
+  rige: 2015-05-26
+  cita: El presente Decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1068_2015.htm
+decreto 1069 2015:
+  publicada: 2015-05-26
+  diario: '49.523'
+  rige: 2015-05-26
+  cita: El presente Decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1069_2015.htm
+decreto 1071 2015:
+  publicada: 2015-05-26
+  diario: '49.523'
+  rige: 2015-05-26
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1071_2015.htm
+decreto 1072 2015:
+  publicada: 2015-05-26
+  diario: '49.523'
+  rige: 2015-05-26
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1072_2015.htm
+decreto 1074 2015:
+  publicada: 2015-05-26
+  diario: '49.523'
+  rige: 2015-05-26
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1074_2015.htm
+decreto 1075 2015:
+  publicada: 2015-05-26
+  diario: '49.523'
+  rige: 2015-05-26
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1075_2015.htm
+decreto 1079 2015:
+  publicada: 2015-05-26
+  diario: '49.523'
+  rige: 2015-05-26
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1079_2015.htm
+decreto 1081 2015:
+  publicada: 2015-05-26
+  diario: '49.523'
+  rige: 2015-05-26
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1081_2015.htm
+decreto 1082 2015:
+  publicada: 2015-05-26
+  diario: '49.523'
+  rige: 2015-05-26
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1082_2015.htm
+decreto 1265 2015:
+  publicada: 2015-06-09
+  diario: '49.538'
+  rige: 2015-06-09
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1265_2015.htm
+decreto 1266 2015:
+  publicada: 2015-06-09
+  diario: '49.538'
+  rige: 2015-06-09
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1266_2015.htm
+decreto 1385 2015:
+  publicada: 2015-06-22
+  diario: '49.551'
+  rige: 2015-06-22
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1385_2015.htm
+decreto 1403 2015:
+  publicada: 2015-06-25
+  diario: '49.554'
+  rige: 2015-06-25
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=65308
+decreto 1491 2015:
+  publicada: 2015-07-13
+  diario: '49.572'
+  rige: 2015-07-13
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=65311
+decreto 1854 2015:
+  publicada: 2015-09-16
+  diario: '49.637'
+  rige: 2015-09-16
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1854_2015.htm
+decreto 2031 2015:
+  publicada: 2015-10-16
+  diario: '49.667'
+  rige: 2015-10-16
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_2031_2015.htm
+decreto 2071 2015:
+  publicada: 2015-10-23
+  diario: '49.674'
+  rige: 2015-10-23
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_2071_2015.htm
+decreto 2241 2015:
+  publicada: 2015-11-24
+  diario: '49.706'
+  rige: 2015-11-24
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_2241_2015.htm
+decreto 2371 2015:
+  publicada: 2015-12-07
+  diario: '49.719'
+  rige: 2015-12-07
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/decreto_2371_2015.html
+decreto 2392 2015:
+  publicada: 2015-12-11
+  diario: '49.723'
+  rige: 2015-12-11
+  cita: rige a partir de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=89120
+decreto 2420 2015:
+  publicada: 2015-12-14
+  diario: '49.726'
+  rige: 2015-12-14
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_2420_2015.htm
+decreto 47 2016:
+  publicada: 2016-01-15
+  diario: '49.756'
+  rige: 2016-01-15
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=68138
+decreto 159 2016:
+  publicada: 2016-02-01
+  diario: '49.773'
+  rige: 2016-02-01
+  cita: rige a partir de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=67628
+decreto 353 2016:
+  publicada: 2016-03-01
+  diario: '49.802'
+  rige: 2016-03-01
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=89102
+decreto 466 2016:
+  publicada: 2016-03-17
+  diario: '49.818'
+  rige: 2016-03-17
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_0466_2016.htm
+decreto 765 2016:
+  publicada: 2016-05-06
+  diario: '49.865'
+  rige: 2016-05-06
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_0765_2016.htm
+decreto 766 2016:
+  publicada: 2016-05-06
+  diario: '49.865'
+  rige: 2016-05-06
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_0766_2016.htm
+decreto 767 2016:
+  publicada: 2016-05-06
+  diario: '49.865'
+  rige: 2016-05-06
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_0767_2016.htm
+decreto 780 2016:
+  publicada: 2016-05-06
+  diario: '49.865'
+  rige: 2016-05-06
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_0780_2016.htm
+decreto 953 2016:
+  publicada: 2016-06-15
+  diario: '49.905'
+  rige: 2016-06-15
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_0953_2016.htm
+decreto 1247 2016:
+  publicada: 2016-08-01
+  diario: '49.952'
+  rige: 2016-08-01
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1247_2016.htm
+decreto 1523 2016:
+  publicada: 2016-09-29
+  diario: '50.011'
+  rige: 2016-09-29
+  cita: El presente Decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1523_2016.htm
+decreto 1534 2016:
+  publicada: 2016-09-29
+  diario: '50.011'
+  rige: 2016-09-29
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=77233
+decreto 1535 2016:
+  publicada: 2016-09-29
+  diario: '50.011'
+  rige: 2016-09-29
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=77234
+decreto 1833 2016:
+  publicada: 2016-11-10
+  diario: '50.053'
+  rige: 2016-11-10
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1833_2016.htm
+decreto 1848 2016:
+  publicada: 2016-11-15
+  diario: '50.058'
+  rige: 2016-11-15
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1848_2016.htm
+decreto 2103 2016:
+  publicada: 2016-12-22
+  diario: '50.095'
+  rige: 2016-12-22
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=78757
+decreto 329 2017:
+  publicada: 2017-03-01
+  diario: '50.162'
+  rige: 2017-03-01
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_0329_2017.htm
+decreto 1178 2017:
+  publicada: 2017-07-11
+  diario: '50.291'
+  rige: 2017-07-11
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1178_2017.htm
+decreto 1333 2017:
+  publicada: 2017-08-10
+  diario: '50.321'
+  rige: 2017-08-10
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1333_2017.htm
+decreto 1422 2017:
+  publicada: 2017-08-29
+  diario: '50.340'
+  rige: 2017-08-29
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1422_2017.htm
+decreto 1756 2017:
+  publicada: 2017-10-27
+  diario: '50.399'
+  rige: 2017-10-27
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1756_2017.htm
+decreto 2076 2017:
+  publicada: 2017-12-07
+  diario: '50.440'
+  rige: 2017-12-07
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_2076_2017.htm
+decreto 2090 2017:
+  publicada: 2017-12-12
+  diario: '50.445'
+  rige: 2017-12-12
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_2090_2017.htm
+decreto 2219 2017:
+  publicada: 2017-12-27
+  diario: '50.459'
+  rige: 2017-12-27
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=91278
+decreto 59 2018:
+  publicada: 2018-01-17
+  diario: '50.479'
+  rige: 2018-01-17
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_0059_2018.htm
+decreto 246 2018:
+  publicada: 2018-02-02
+  diario: '50.495'
+  rige: 2018-02-02
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=85100
+decreto 375 2018:
+  publicada: 2018-02-26
+  diario: '50.519'
+  rige: 2018-02-26
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=85423
+decreto 415 2018:
+  publicada: 2018-03-02
+  diario: '50.523'
+  rige: 2018-03-02
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_0415_2018.htm
+decreto 521 2018:
+  publicada: 2018-03-15
+  diario: '50.536'
+  rige: 2018-03-15
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=85619
+decreto 661 2018:
+  publicada: 2018-04-17
+  diario: '50.567'
+  rige: 2018-04-17
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=85921
+decreto 774 2018:
+  publicada: 2018-05-08
+  diario: '50.587'
+  rige: 2018-05-08
+  cita: rige a partir de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=86301
+decreto 923 2018:
+  publicada: 2018-05-28
+  diario: '50.607'
+  rige: 2018-05-28
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=86582
+decreto 959 2018:
+  publicada: 2018-06-05
+  diario: '50.615'
+  rige: 2018-06-05
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_0959_2018.htm
+decreto 960 2018:
+  publicada: 2018-06-05
+  diario: '50.615'
+  rige: 2018-06-05
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=86765
+decreto 1357 2018:
+  publicada: 2018-07-31
+  diario: '50.671'
+  rige: 2018-07-31
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=87770
+decreto 1477 2018:
+  publicada: 2018-08-06
+  diario: '50.677'
+  rige: 2018-08-06
+  cita: rige a partir de su fecha de publicación
+  fuente: https://www.urf.gov.co/documents/283253/330361/16.+20180806+DECRETO+1477+DEL+06+DE+AGOSTO+DE+2018.pdf/bd36f81b-5618-7695-6f1e-52f6136d557c?t=1779389573321
+decreto 1486 2018:
+  publicada: 2018-08-06
+  diario: '50.677'
+  rige: 2018-08-06
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1486_2018.htm
+decreto 1984 2018:
+  publicada: 2018-10-30
+  diario: '50.762'
+  rige: 2018-10-30
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=89202
+decreto 2123 2018:
+  publicada: 2018-11-15
+  diario: '50.778'
+  rige: 2018-11-15
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_2123_2018.htm
+decreto 2392 2018:
+  publicada: 2018-12-24
+  diario: '50.817'
+  rige: 2018-12-24
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_2392_2018.htm
+decreto 2443 2018:
+  publicada: 2018-12-27
+  diario: '50.819'
+  rige: 2018-12-27
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=89977
+decreto 232 2019:
+  publicada: 2019-02-19
+  rige: 2019-02-19
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=90626
+decreto 1349 2019:
+  publicada: 2019-07-26
+  diario: '51.026'
+  rige: 2019-07-26
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1349_2019.htm
+decreto 1351 2019:
+  publicada: 2019-07-26
+  diario: '51.026'
+  rige: 2019-07-26
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1351_2019.htm
+decreto 1420 2019:
+  publicada: 2019-08-06
+  diario: '51.037'
+  rige: 2019-08-06
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1420_2019.htm
+decreto 1421 2019:
+  publicada: 2012-08-23
+  diario: '48.531'
+  rige: 2012-08-23
+  cita: rige a partir de su fecha de publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=196323
+decreto 1719 2019:
+  publicada: 2019-09-19
+  diario: '51.081'
+  rige: 2019-09-19
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1719_2019.htm
+decreto 2106 2019:
+  publicada: 2019-11-22
+  diario: '51.145'
+  rige: 2019-11-22
+  cita: La presente ley rige a partir de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/decreto_2106_2019.html
+decreto 2399 2019:
+  publicada: 2016-11-15
+  diario: '50.058'
+  rige: 2020-01-01
+  cita: rige a partir del 1º de enero de 2020
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=104892
+decreto 222 2020:
+  publicada: 2015-01-14
+  diario: '49.394'
+  rige: 2015-01-14
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=106654
+decreto 403 2020:
+  publicada: 2020-03-16
+  diario: '51.258'
+  rige: 2020-03-16
+  cita: El presente decreto ley rige a partir de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/decreto_0403_2020.html
+decreto 417 2020:
+  publicada: 2020-03-17
+  diario: '51.259'
+  rige: 2020-03-17
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/decreto_0417_2020.html
+decreto 444 2020:
+  publicada: 2020-03-21
+  diario: '51.263'
+  rige: 2020-03-21
+  cita: El presente Decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_0444_2020.htm
+decreto 466 2020:
+  publicada: 2020-03-23
+  diario: '51.265'
+  rige: 2020-03-23
+  cita: El presente Decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_0466_2020.htm
+decreto 518 2020:
+  publicada: 2020-04-04
+  diario: '51.277'
+  rige: 2020-04-04
+  cita: El presente Decreto Legislativo rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_0518_2020.htm
+decreto 817 2020:
+  publicada: 2020-06-04
+  diario: '51.335'
+  rige: 2020-06-04
+  cita: El presente Decreto Legislativo rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_0817_2020.htm
+decreto 1207 2020:
+  publicada: 2020-09-01
+  diario: '51.424'
+  rige: 2020-09-01
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1207_2020.htm
+decreto 1234 2020:
+  publicada: 2020-09-14
+  diario: '51.437'
+  rige: 2020-09-14
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=142005
+decreto 1235 2020:
+  publicada: 2020-09-14
+  diario: '51.437'
+  rige: 2020-09-14
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1235_2020.htm
+decreto 1286 2020:
+  publicada: 2020-09-24
+  diario: '51.447'
+  rige: 2020-09-24
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1286_2020.htm
+decreto 1291 2020:
+  publicada: 2020-09-28
+  diario: '51.451'
+  rige: 2020-09-28
+  cita: rige a partir de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=142652
+decreto 1393 2020:
+  publicada: 2020-10-26
+  diario: '51.479'
+  rige: 2020-10-26
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1393_2020.htm
+decreto 1398 2020:
+  publicada: 2020-10-26
+  diario: '51.479'
+  cita: 'ARTÍCULO 4. Vigencia. Las disposiciones previstas en el presente Decreto regirán a partir de la publicación de las instrucciones que para su desarrollo imparta la Superintendencia Financiera de Colombia. Dicha entidad las expedirá en un plazo de cuarenta y cinco (45) días calendario siguientes a la '
+  nota: La fecha depende de un hecho posterior que falta comprobar.
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=144399
+decreto 1692 2020:
+  publicada: 2020-12-18
+  diario: '51.532'
+  rige: 2020-12-18
+  cita: rige a partir de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=153787
+decreto 1745 2020:
+  publicada: 2020-12-22
+  diario: '51.536'
+  rige: 2020-12-22
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1745_2020.htm
+decreto 1813 2020:
+  publicada: 2020-12-31
+  diario: '51.544'
+  rige: 2020-12-31
+  cita: Este Decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1813_2020.htm
+decreto 151 2021:
+  publicada: 2021-02-10
+  diario: '51.584'
+  rige: 2021-02-10
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_0151_2021.htm
+decreto 270 2021:
+  publicada: 2021-03-11
+  diario: '51.613'
+  rige: 2021-03-11
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_0270_2021.htm
+decreto 1084 2021:
+  publicada: 2021-09-10
+  diario: '51.793'
+  rige: 2021-09-10
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=170826
+decreto 1517 2021:
+  publicada: 2021-11-25
+  diario: '51.869'
+  rige: 2021-11-25
+  cita: El presente Decreto rige a partir de la fecha de su publicación
+  fuente: https://normograma.mintic.gov.co/mintic/compilacion/docs/decreto_1517_2021.htm
+decreto 53 2022:
+  publicada: 2022-01-20
+  diario: '51.923'
+  rige: 2022-01-20
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=175666
+decreto 175 2022:
+  publicada: 2022-02-03
+  diario: '51.937'
+  rige: 2022-02-03
+  cita: El presente Decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_0175_2022.htm
+decreto 1297 2022:
+  publicada: 2022-07-25
+  diario: '52.106'
+  rige: 2022-07-25
+  cita: rige a partir de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=190426
+decreto 1387 2022:
+  publicada: 2022-07-28
+  diario: '52.109'
+  rige: 2022-07-28
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=191186
+decreto 1458 2022:
+  publicada: 2022-08-03
+  diario: '52.115'
+  rige: 2022-08-03
+  cita: El presente Decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1458_2022.htm
+decreto 1459 2022:
+  publicada: 2022-08-03
+  diario: '52.115'
+  rige: 2022-08-03
+  cita: rige a partir de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=191448
+decreto 1463 2022:
+  publicada: 2022-08-03
+  diario: '52.115'
+  rige: 2022-08-03
+  cita: El presente decreto se entiende incorporado a la Ley 2195 de 2022 y rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1463_2022.htm
+decreto 1531 2022:
+  publicada: 2022-08-04
+  diario: '52.116'
+  rige: 2022-08-04
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=191566
+decreto 1533 2022:
+  publicada: 2022-08-04
+  diario: '52.116'
+  rige: 2022-08-04
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=191606
+decreto 2638 2022:
+  publicada: 2022-12-30
+  diario: '52.263'
+  rige: 2022-12-30
+  cita: rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/decreto_2638_2022.html
+decreto 2642 2022:
+  publicada: 2022-12-30
+  diario: '52.263'
+  rige: 2022-12-30
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=200584
+decreto 455 2023:
+  publicada: 2023-03-29
+  diario: '52.351'
+  rige: 2023-03-29
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=205884
+decreto 626 2023:
+  publicada: 2023-03-29
+  diario: '52.351'
+  rige: 2023-03-29
+  cita: rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=207923
+decreto 1962 2023:
+  publicada: 2023-11-15
+  diario: '52.580'
+  rige: 2023-11-15
+  cita: El presente decreto rige a partir de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/decreto_1962_2023.html
+decreto 2105 2023:
+  publicada: 2023-12-05
+  diario: '52.600'
+  rige: 2023-12-05
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_2105_2023.htm
+decreto 265 2024:
+  publicada: 2024-03-05
+  diario: '52.689'
+  rige: 2024-03-05
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://gestornormativo.creg.gov.co/gestor/entorno/docs/decreto_0265_2024.htm
+decreto 1239 2024:
+  publicada: 2024-10-03
+  diario: '52.898'
+  rige: 2024-10-03
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://gestornormativo.creg.gov.co/gestor/entorno/docs/decreto_1239_2024.htm
+decreto 1358 2024:
+  publicada: 2024-11-08
+  diario: '52.934'
+  rige: 2024-11-08
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://gestornormativo.creg.gov.co/gestor/entorno/docs/decreto_1358_2024.htm
+decreto 1558 2024:
+  publicada: 2024-12-24
+  diario: '52.980'
+  rige: 2024-12-24
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1558_2024.htm
+decreto 574 2025:
+  publicada: 2025-05-29
+  diario: '53.132'
+  rige: 2025-05-30
+  cita: El presente decreto rige a partir del día siguiente a su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_0574_2025.htm
+decreto 1069 2025:
+  publicada: 2025-10-16
+  diario: '53.275'
+  rige: 2025-10-17
+  cita: El presente decreto rige a partir del día siguiente de su publicación
+  fuente: https://gestornormativo.creg.gov.co/gestor/entorno/docs/decreto_1069_2025.htm
+decreto 368 2026:
+  publicada: 2026-04-09
+  diario: '53.453'
+  rige: 2026-04-10
+  cita: El presente decreto rige a partir del día siguiente a su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_0368_2026.htm
+decreto 369 2026:
+  publicada: 2026-04-09
+  diario: '53.453'
+  rige: 2026-04-10
+  cita: El presente decreto rige a partir del día siguiente a su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_0369_2026.htm
+decreto 1013 2026:
+  publicada: 2026-08-05
+  diario: '53.578'
+  rige: 2026-08-06
+  cita: rige a partir del día siguiente a su publicación
+  fuente: https://www.urf.gov.co/documents/283253/3083471/DECRETO+No.+1013+DEL+5+DE+AGOSTO+DE+2026.pdf/ebe9b454-ab9b-aefd-0276-401db65a6f06?t=1786013821565
+decreto 1489 2026:
+  publicada: 2026-10-06
+  diario: '53.650'
+  rige: 2026-10-07
+  cita: El presente decreto rige a partir del día siguiente a su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1489_2026.htm
+decreto 1490 2026:
+  publicada: 2026-10-06
+  diario: '53.650'
+  rige: 2026-10-07
+  cita: El presente decreto rige a partir del día siguiente publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1490_2026.htm
+ley 45 1990:
+  publicada: 1990-12-19
+  diario: '39.607'
+  fuente: https://gestornormativo.creg.gov.co/gestor/entorno/docs/ley_0045_1990.htm
+ley 69 1993:
+  publicada: 1993-08-24
+  diario: '41.003'
+  rige: 1993-08-24
+  cita: La presente Ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0069_1993.html
+ley 100 1993:
+  publicada: 1993-12-23
+  diario: '41.148'
+  rige: 1993-12-23
+  cita: La presente Ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0100_1993.html
+ley 101 1993:
+  publicada: 1993-12-23
+  diario: '41.149'
+  rige: 1993-12-23
+  cita: Esta ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0101_1993.html
+ley 222 1995:
+  publicada: 1995-12-20
+  diario: '42.156'
+  rige: 1996-06-20
+  cita: Esta ley empezará a regir al vencimiento de los seis meses contados a partir de su promulgación
+  computo: seis meses desde la promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0222_1995.html
+ley 226 1995:
+  publicada: 1995-12-21
+  diario: '42.159'
+  rige: 1995-12-21
+  cita: La presente Ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0226_1995.html
+ley 256 1996:
+  publicada: 1996-01-18
+  diario: '42.692'
+  rige: 1996-01-18
+  cita: La presente Ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0256_1996.html
+ley 365 1997:
+  publicada: 1997-02-21
+  diario: '42.987'
+  rige: 1997-02-21
+  cita: La presente Ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0365_1997.html
+ley 389 1997:
+  publicada: 1997-07-24
+  diario: '43.091'
+  articulos:
+    1-3:
+      rige: 1998-01-24
+      cita: regirán a partir de los seis meses siguientes a su promulgación
+      computo: seis meses desde la promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0389_1997.html
+ley 446 1998:
+  publicada: 1998-07-08
+  diario: '43.335'
+  rige: 1998-07-08
+  cita: Esta ley rige desde su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0446_1998.html
+ley 454 1998:
+  publicada: 1998-08-06
+  diario: '43.357'
+  rige: 1998-08-06
+  cita: La presente ley empezará a regir a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0454_1998.html
+ley 510 1999:
+  publicada: 1999-08-04
+  diario: '43.654'
+  rige: 1999-08-04
+  cita: La presente ley rige a partir de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0510_1999.html
+ley 526 1999:
+  publicada: 1999-08-15
+  diario: '43.667'
+  rige: 1999-08-15
+  cita: La presente ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0526_1999.html
+ley 590 2000:
+  publicada: 2000-07-12
+  diario: '44.078'
+  rige: 2000-07-12
+  cita: La presente ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0590_2000.html
+ley 603 2000:
+  publicada: 2000-07-31
+  diario: '44.108'
+  rige: 2000-07-31
+  cita: Esta ley rige a partir de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0603_2000.html
+ley 640 2001:
+  publicada: 2001-01-24
+  diario: '44.303'
+  rige: 2002-01-24
+  cita: esta ley empezará a regir un (1) año después de su publicación
+  computo: un año desde la publicación
+  articulos:
+    '47':
+      rige: 2001-01-24
+      cita: Salvo el artículo 47, que regirá inmediatamente
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0640_2001.html
+ley 795 2003:
+  publicada: 2003-01-15
+  diario: '45.064'
+  rige: 2003-01-15
+  cita: La presente ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0795_2003.html
+ley 964 2005:
+  publicada: 2005-07-08
+  diario: '45.963'
+  rige: 2005-07-08
+  cita: La presente ley entrará a regir a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0964_2005.html
+ley 1002 2005:
+  publicada: 2005-12-30
+  diario: '46.137'
+  rige: 2005-12-30
+  cita: La presente ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1002_2005.html
+ley 1094 2006:
+  publicada: 2006-10-24
+  diario: '46.431'
+  rige: 2006-10-24
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1094_2006.html
+ley 1116 2006:
+  publicada: 2006-12-27
+  diario: '46.494'
+  rige: 2007-06-28
+  cita: la presente ley comenzará a regir seis (6) meses después de su promulgación
+  computo: el día siguiente a que se cumplieron seis meses desde la promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1116_2006.html
+ley 1121 2006:
+  publicada: 2006-12-30
+  diario: '46.497'
+  rige: 2006-12-30
+  cita: La presente ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1121_2006.html
+ley 1150 2007:
+  publicada: 2007-07-16
+  diario: '46.691'
+  rige: 2008-01-16
+  cita: La presente ley empieza a regir seis (6) meses después de su promulgación
+  computo: seis meses desde la promulgación
+  articulos:
+    '6':
+      rige: 2009-01-16
+      cita: con excepción del artículo 6o que entrará a regir a los dieciocho (18) meses de su promulgación
+      computo: dieciocho meses desde la promulgación
+    9,17:
+      rige: 2007-07-16
+      cita: entrarán a regir una vez se promulgue la presente ley
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1150_2007.html
+ley 1173 2007:
+  publicada: 2007-12-27
+  diario: '46.854'
+  rige: 2007-12-27
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1173_2007.html
+ley 1231 2008:
+  publicada: 2008-07-17
+  diario: '47.053'
+  rige: 2008-10-17
+  cita: La presente ley comenzará a regir tres meses después de su promulgación
+  computo: tres meses desde la promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1231_2008.html
+ley 1328 2009:
+  publicada: 2009-07-15
+  diario: '47.411'
+  rige: 2009-07-15
+  cita: La presente ley rige a partir de su promulgación con excepción de las reglas especiales de vigencia en ella contempladas
+  articulos:
+    1-22:
+      rige: 2010-07-01
+      cita: los cuales regirán a partir del 1o de julio de 2010
+    '35':
+      rige: 2009-10-15
+      cita: el cual regirá tres (3) meses después de la promulgación de la presente ley
+      computo: tres meses desde la promulgación
+    47-53,55,56,60:
+      cita: entrarán en vigencia catorce (14) meses después de la promulgación de la presente ley
+      nota: La fecha es la de publicación; el artículo transitorio 2 difiere catorce meses parte de estas disposiciones.
+    61-66:
+      rige: 2013-07-15
+      cita: los cuales regirán cuatro (4) años después de la promulgación de la presente ley
+      computo: cuatro años desde la promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1328_2009.html
+ley 1340 2009:
+  publicada: 2009-07-24
+  diario: '47.420'
+  rige: 2009-07-24
+  cita: Esta ley rige a partir de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1340_2009.html
+ley 1364 2009:
+  publicada: 2009-12-21
+  diario: '47.570'
+  rige: 2009-12-21
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1364_2009.html
+ley 1380 2010:
+  publicada: 2010-01-25
+  diario: '47.603'
+  rige: 2010-01-25
+  cita: La presente ley entrará en vigencia a partir de la fecha de su publicación
+  sin_efecto: Declarada INEXEQUIBLE por la Corte Constitucional, Sentencia C-685-11
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1380_2010.html
+ley 1395 2010:
+  publicada: 2010-07-12
+  diario: '47.768'
+  rige: 2010-07-12
+  cita: Esta ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1395_2010.html
+ley 1429 2010:
+  publicada: 2010-12-29
+  diario: '47.937'
+  rige: 2010-12-29
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1429_2010.html
+ley 1430 2010:
+  publicada: 2010-12-29
+  diario: '47.937'
+  rige: 2010-12-29
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1430_2010.html
+ley 1450 2011:
+  publicada: 2011-06-16
+  diario: '48.102'
+  rige: 2011-06-16
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1450_2011.html
+ley 1555 2012:
+  publicada: 2012-07-09
+  diario: '48.486'
+  rige: 2012-07-09
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1555_2012.html
+ley 1563 2012:
+  publicada: 2012-07-12
+  diario: '48.489'
+  rige: 2012-10-12
+  cita: empezará a regir tres (3) meses después de su promulgación
+  computo: tres meses desde la promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1563_2012.html
+ley 1564 2012:
+  publicada: 2012-07-12
+  diario: '48.489'
+  cita: entrarán en vigencia a partir del primero (1o) de enero de dos mil catorce (2014), en forma gradual
+  nota: La fecha es la de publicación; el artículo 627 de la Ley 1564 de 2012 fija varias fechas de entrada en vigencia.
+  articulos:
+    610-627:
+      rige: 2012-07-12
+      cita: entrarán a regir a partir de la promulgación de esta ley
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1564_2012.html
+ley 1621 2013:
+  publicada: 2013-04-17
+  diario: '48.764'
+  rige: 2013-04-17
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1621_2013.html
+ley 1676 2013:
+  publicada: 2013-08-20
+  diario: '48.888'
+  rige: 2014-02-20
+  cita: La presente ley entrará en vigencia seis (6) meses después de su promulgación
+  computo: seis meses desde la promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1676_2013.html
+ley 1702 2013:
+  publicada: 2013-12-27
+  diario: '49.016'
+  rige: 2013-12-27
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1702_2013.html
+ley 1727 2014:
+  publicada: 2014-07-11
+  diario: '49.209'
+  rige: 2014-07-11
+  cita: La presente ley regirá a partir del momento de su expedición
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1727_2014.html
+ley 1731 2014:
+  publicada: 2014-07-31
+  diario: '49.229'
+  rige: 2014-07-31
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1731_2014.html
+ley 1735 2014:
+  publicada: 2014-10-21
+  diario: '49.311'
+  rige: 2014-10-21
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1735_2014.html
+ley 1748 2014:
+  publicada: 2014-12-26
+  diario: '49.376'
+  rige: 2014-12-26
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1748_2014.html
+ley 1753 2015:
+  publicada: 2015-06-09
+  diario: '49.538'
+  rige: 2015-06-09
+  cita: La presente ley rige a partir de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1753_2015.html
+ley 1755 2015:
+  publicada: 2015-06-30
+  diario: '49.559'
+  rige: 2015-06-30
+  cita: La presente ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1755_2015.html
+ley 1762 2015:
+  publicada: 2015-07-06
+  diario: '49.565'
+  rige: 2015-07-06
+  cita: La presente ley entrará en vigencia a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1762_2015.html
+ley 1870 2017:
+  publicada: 2017-09-21
+  diario: '50.363'
+  cita: Los títulos II y III rigen a partir de la fecha de promulgación de la presente ley
+  nota: La fecha es la de publicación; el Título I de la Ley 1870 de 2017 rige seis meses después de su reglamentación.
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1870_2017.html
+ley 1935 2018:
+  publicada: 2018-08-03
+  diario: '50.674'
+  rige: 2018-08-03
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1935_2018.html
+ley 1955 2019:
+  publicada: 2019-05-25
+  diario: '50.964'
+  rige: 2019-05-25
+  cita: La presente ley rige a partir de su publicación
+  articulos:
+    231-236:
+      rige: 2020-01-01
+      cita: entrarán en vigencia a partir del 1 de enero de 2020
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1955_2019.html
+ley 2069 2020:
+  publicada: 2020-12-31
+  diario: '51.544'
+  rige: 2020-12-31
+  cita: La presente Ley rige a partir del momento de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2069_2020.html
+ley 2071 2020:
+  publicada: 2020-12-31
+  diario: '51.544'
+  rige: 2020-12-31
+  cita: La presente Ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2071_2020.html
+ley 2080 2021:
+  publicada: 2021-01-25
+  diario: '51.568'
+  rige: 2021-01-25
+  cita: La presente ley rige a partir de su publicación, con excepción de las normas que modifican las competencias
+  articulos:
+    24-32:
+      rige: 2022-01-25
+      cita: las cuales solo se aplicarán respecto de las demandas que se presenten un año después de publicada esta ley
+      computo: un año desde la publicación; se aplica a las demandas presentadas desde entonces
+    '33':
+      nota: La fecha es la de publicación; el artículo 86 de la Ley 2080 de 2021 difiere un año las normas que modifican competencias.
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2080_2021.html
+ley 2157 2021:
+  publicada: 2021-10-29
+  diario: '51.842'
+  rige: 2021-10-29
+  cita: Esta ley rige a partir de la fecha de publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2157_2021.html
+ley 2186 2022:
+  publicada: 2022-01-06
+  diario: '51.909'
+  rige: 2022-01-06
+  cita: La presente ley rige a partir de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2186_2022.html
+ley 2195 2022:
+  publicada: 2022-01-18
+  diario: '51.921'
+  rige: 2022-01-18
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2195_2022.html
+ley 2220 2022:
+  publicada: 2022-06-30
+  diario: '52.081'
+  rige: 2022-12-30
+  cita: entra en vigencia seis (6) meses después de su promulgación
+  computo: seis meses desde la promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2220_2022.html
+ley 2225 2022:
+  publicada: 2022-06-30
+  diario: '52.081'
+  rige: 2022-06-30
+  cita: La presente ley rige a partir de su sanción y publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2225_2022.html
+ley 2277 2022:
+  publicada: 2022-12-13
+  diario: '52.247'
+  rige: 2022-12-13
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2277_2022.html
+ley 2294 2023:
+  publicada: 2023-05-19
+  diario: '52.400'
+  rige: 2023-05-19
+  cita: La presente ley rige a partir de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2294_2023.html
+ley 2437 2024:
+  publicada: 2024-12-12
+  diario: '52.968'
+  rige: 2024-12-12
+  cita: La presente Ley rige a partir de su sanción y publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2437_2024.html
+ley 2439 2024:
+  publicada: 2024-12-19
+  diario: '52.975'
+  rige: 2024-12-19
+  cita: La presente ley regirá a partir de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2439_2024.html
+ley 2444 2025:
+  publicada: 2025-02-10
+  diario: '53.026'
+  rige: 2025-02-10
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2444_2025.html
+ley 2475 2025:
+  publicada: 2025-07-09
+  diario: '53.176'
+  rige: 2026-07-09
+  cita: La presente ley rige doce (12) meses a partir de su publicación
+  computo: doce meses desde la publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2475_2025.html
+ley 2573 2026:
+  publicada: 2026-05-20
+  diario: '53.496'
+  cita: La presente ley entrará en vigencia dentro de los seis (6) meses siguientes a su promulgación
+  nota: La fecha es la de publicación; la Ley 2573 de 2026 entra en vigencia dentro de los seis meses siguientes a su promulgación.
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2573_2026.html
+ley 2625 2026:
+  publicada: 2026-08-25
+  diario: '53.602'
+  rige: 2026-08-25
+  cita: La presente ley rige a partir de su sanción y promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2625_2026.html

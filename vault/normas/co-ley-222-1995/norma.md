@@ -11,10 +11,11 @@ rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso de la República de Colombia
 fecha_publicacion: '1995-12-20'
-vigente_desde: '1995-12-20'
+vigente_desde: '1996-06-20'
 vigente_hasta: null
 estado: VIGENTE
-fuente_oficial: http://www.secretariasenado.gov.co/senado/basedoc/ley_0222_1995.html
+fuente_oficial: Secretaría del Senado de Colombia
+url_oficial: http://www.secretariasenado.gov.co/senado/basedoc/ley_0222_1995.html
 fecha_ultima_modificacion: '2026-12-15'
 nota_vigencia: Texto consolidado oficial (Secretaría del Senado (Colombia)) al 2026-12-15.
   Ingestado automáticamente por iusgraph ingest-externa.

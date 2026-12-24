@@ -10,11 +10,12 @@ numero: 1437-2011
 rango_jerarquico: 2
 ambito_competencial: NACIONAL
 sector: Congreso de la República de Colombia
-fecha_publicacion: '2012-07-02'
+fecha_publicacion: '2011-01-18'
 vigente_desde: '2012-07-02'
 vigente_hasta: null
 estado: VIGENTE
-fuente_oficial: http://www.secretariasenado.gov.co/senado/basedoc/ley_1437_2011.html
+fuente_oficial: Secretaría del Senado de Colombia
+url_oficial: http://www.secretariasenado.gov.co/senado/basedoc/ley_1437_2011.html
 fecha_ultima_modificacion: '2026-12-15'
 nota_vigencia: Texto consolidado oficial (Secretaría del Senado (Colombia)) al 2026-12-15.
   Ingestado automáticamente por iusgraph ingest-externa.

@@ -1,0 +1,182 @@
+# De dónde sale el texto de cada norma colombiana y desde cuándo rige.
+# paginas: nombre de la página en el Senado, sin extensión, o dirección completa si es otra fuente oficial.
+# rige: primer día de vigencia. cita: frase literal de la propia norma que lo dice (se comprueba al regenerar).
+# computo: cómo se obtuvo la fecha si la norma fija un plazo. articulos: los que entraron en vigor en otra fecha.
+# Las normas que las modifican están en src/iusgraph/vigencias/co.yaml.
+co-const-1991:
+  materias:
+    "15": [materia/constitucional, materia/datos-personales, materia/financiero/secreto-bancario]
+    "29": [materia/constitucional, materia/administrativo/procedimiento-sancionador]
+    "332-338,371-373": [materia/constitucional, materia/constitucional/regimen-economico]
+    resto: [materia/constitucional]
+  paginas: constitucion_politica_1991
+  publicada: 1991-07-07
+  rige: 1991-07-07
+  cita: Esta Constitución rige a partir del día de su promulgación
+  nota: "Promulgada en la Gaceta Constitucional 114, del 7 de julio de 1991."
+co-decreto-410-1971:
+  materias:
+    "75-77": [materia/comercial, materia/competencia-desleal]
+    "98-514": [materia/societario]
+    "534-618": [materia/comercial, materia/propiedad-intelectual/propiedad-industrial]
+    "619-821": [materia/financiero/titulos-valores]
+    "1910-2010": [materia/comercial, materia/concursal]
+    resto: [materia/comercial]
+  paginas: codigo_comercio
+  publicada: 1971-06-16
+  rige: 1972-01-01
+  cita: Este Código empezará a regir el 1o. de enero de 1972, con excepción del artículo 821; del Capítulo V, Título XIII, Libro IV, y del Libro VI que regirán desde la fecha de su expedición
+  articulos:
+    # el Capítulo V del Título XIII (agencia comercial) son los artículos 1317 a 1331
+    "821,1317-1331,1910-2038": {rige: 1971-03-27, cita: que regirán desde la fecha de su expedición}
+  ausentes:
+    2f: Es de la Ley 1 de 1980 (cheques fiscales), que la fuente intercala dentro del Código.
+    "534-617": La fuente no muestra su texto. Dice «Se aplica la Decisión 486 de 14 de septiembre de 2000 del Acuerdo de Cartagena».
+co-dl-663-1993:
+  paginas: estatuto_organico_sistema_financiero
+  publicada: 1993-04-05
+  rige: 1993-05-02
+  cita: El presente Decreto rige a partir del 2o. de mayo de 1993
+co-decreto-2153-1992:
+  paginas: decreto_2153_1992
+  publicada: 1992-12-31
+  rige: 1992-12-31
+  cita: El presente Decreto rige a partir de la fecha de su publicación
+co-decreto-2555-2010:
+  materias:
+    "2.15.6": [materia/mercado-valores, materia/mercado-valores/integracion-mila]
+    "2.17": [materia/financiero/sistemas-de-pago, materia/fintech]
+    "2.34.1,2.34.2": [materia/financiero/sistema-financiero, materia/consumidor/financiero]
+    "2.35.7,2.35.8,2.35.9,2.35.10": [materia/financiero/sistema-financiero, materia/fintech]
+    "2.41": [materia/fintech/crowdfunding, materia/mercado-valores]
+    "5.2.4": [materia/mercado-valores, materia/mercado-valores/transparencia]
+    "2.9,2.10,2.11,2.12,2.13,2.14,2.15,2.16,2.18,2.19,2.20,2.21,2.22,2.23,2.33,2.37,2.38,3,5,6,7,11.4": [materia/mercado-valores]
+    "9": [materia/financiero/sistema-financiero, materia/concursal]
+    resto: [materia/financiero/sistema-financiero]
+  paginas: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_2555_2010.htm
+  publicada: 2010-07-15
+  rige: 2010-07-15
+  cita: El presente decreto rige a partir de la fecha de su publicación
+co-ley-222-1995:
+  materias:
+    "89-225": [materia/concursal]
+    resto: [materia/societario]
+  paginas: ley_0222_1995
+  publicada: 1995-12-20
+  rige: 1996-06-20
+  cita: Esta ley empezará a regir al vencimiento de los seis meses contados a partir de su promulgación
+  computo: seis meses desde la promulgación
+co-ley-256-1996:
+  paginas: ley_0256_1996
+  publicada: 1996-01-18
+  rige: 1996-01-18
+  cita: La presente Ley rige a partir de su promulgación
+co-ley-454-1998:
+  paginas: ley_0454_1998
+  publicada: 1998-08-06
+  rige: 1998-08-06
+  cita: La presente ley empezará a regir a partir de su promulgación
+co-ley-526-1999:
+  paginas: ley_0526_1999
+  publicada: 1999-08-15
+  rige: 1999-08-15
+  cita: La presente ley rige a partir de la fecha de su promulgación
+co-ley-527-1999:
+  paginas: ley_0527_1999
+  publicada: 1999-08-21
+  rige: 1999-08-21
+  cita: La presente ley rige desde la fecha de su publicación
+co-ley-964-2005:
+  paginas: ley_0964_2005
+  publicada: 2005-07-08
+  rige: 2005-07-08
+  cita: La presente ley entrará a regir a partir de su promulgación
+  articulos:
+    "8": {rige: 2007-07-08, cita: "lo dispuesto en el artículo 8o, el cual entrará a regir dos (2) años después de la promulgación", computo: dos años desde la promulgación}
+    "45": {rige: 2006-07-08, cita: "y en el artículo 45, los cuales entrarán a regir un (1) año después de la promulgación", computo: un año desde la promulgación}
+    "21,22": {rige: 2005-07-08, cita: "en lo que hace relación al Defensor del Cliente, el cual entrará a regir seis (6) meses después de la promulgación", nota: "Lo relativo al Defensor del Cliente rige desde seis meses después de la promulgación (artículo 86)."}
+    "25": {rige: 2005-07-08, cita: "lo dispuesto en el artículo 25, para las entidades que a la entrada en vigencia de la presente ley no se encuentren obligadas a autorregularse", nota: "Para las entidades que no estaban obligadas a autorregularse rige desde un año después de la promulgación (artículo 86)."}
+    "75": {rige: 2005-07-08, cita: "el inciso 1o del parágrafo quinto del artículo 75 el cual entrará a regir tres (3) meses después de la promulgación", nota: "El inciso primero del parágrafo quinto rige desde tres meses después de la promulgación (artículo 86)."}
+co-ley-1116-2006:
+  paginas: ley_1116_2006
+  publicada: 2006-12-27
+  rige: 2007-06-28
+  cita: la presente ley comenzará a regir seis (6) meses después de su promulgación
+  computo: el día siguiente a que se cumplieron seis meses desde la promulgación
+co-ley-1231-2008:
+  paginas: ley_1231_2008
+  publicada: 2008-07-17
+  rige: 2008-10-17
+  cita: La presente ley comenzará a regir tres meses después de su promulgación
+  computo: tres meses desde la promulgación
+co-ley-1258-2008:
+  paginas: ley_1258_2008
+  publicada: 2008-12-05
+  rige: 2008-12-05
+  cita: La presente ley rige a partir del momento de su promulgación
+co-ley-1266-2008:
+  paginas: ley_1266_2008
+  publicada: 2008-12-31
+  rige: 2008-12-31
+  cita: Esta ley rige a partir de la fecha de publicación
+co-ley-1328-2009:
+  paginas: ley_1328_2009
+  publicada: 2009-07-15
+  rige: 2009-07-15
+  cita: La presente ley rige a partir de su promulgación con excepción de las reglas especiales de vigencia en ella contempladas
+  articulos:
+    "1-22": {rige: 2010-07-01, cita: los cuales regirán a partir del 1o de julio de 2010}
+    "35": {rige: 2009-10-15, cita: el cual regirá tres (3) meses después de la promulgación de la presente ley, computo: tres meses desde la promulgación}
+    "61-66": {rige: 2013-07-15, cita: los cuales regirán cuatro (4) años después de la promulgación de la presente ley, computo: cuatro años desde la promulgación}
+co-ley-1340-2009:
+  paginas: ley_1340_2009
+  publicada: 2009-07-24
+  rige: 2009-07-24
+  cita: Esta ley rige a partir de su publicación
+co-ley-1437-2011:
+  paginas: ley_1437_2011
+  publicada: 2011-01-18
+  rige: 2012-07-02
+  cita: El presente Código comenzará a regir el dos (2) de julio del año 2012
+co-ley-1480-2011:
+  paginas: ley_1480_2011
+  publicada: 2011-10-12
+  rige: 2012-04-12
+  cita: La presente ley entrará en vigencia seis (6) meses después de su promulgación
+  computo: seis meses desde la promulgación
+co-ley-1581-2012:
+  paginas: ley_1581_2012
+  publicada: 2012-10-18
+  rige: 2012-10-18
+  cita: La presente ley rige a partir de su promulgación
+co-ley-1676-2013:
+  paginas: ley_1676_2013
+  publicada: 2013-08-20
+  rige: 2014-02-20
+  cita: La presente ley entrará en vigencia seis (6) meses después de su promulgación
+  computo: seis meses desde la promulgación
+co-ley-1735-2014:
+  paginas: ley_1735_2014
+  publicada: 2014-10-21
+  rige: 2014-10-21
+  cita: La presente ley rige a partir de su promulgación
+co-ley-1778-2016:
+  paginas: ley_1778_2016
+  publicada: 2016-02-02
+  rige: 2016-02-02
+  cita: La presente ley rige a partir de su promulgación
+co-ley-2195-2022:
+  paginas: ley_2195_2022
+  publicada: 2022-01-18
+  rige: 2022-01-18
+  cita: La presente ley rige a partir de su promulgación
+co-ley-2294-2023:
+  materias:
+    "68,88,89,94,104": [materia/financiero/sistemas-de-pago, materia/fintech]
+    resto: [materia/administrativo]
+  paginas: ley_2294_2023
+  publicada: 2023-05-19
+  rige: 2023-05-19
+  cita: La presente ley rige a partir de su publicación
+  articulos:
+    "313": {rige: 2024-01-01, cita: El artículo 313 de la presente ley entrará en vigencia a partir del 1o de enero de 2024}

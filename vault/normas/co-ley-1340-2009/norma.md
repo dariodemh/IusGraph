@@ -13,9 +13,8 @@ fecha_publicacion: '2009-07-24'
 vigente_desde: '2009-07-24'
 vigente_hasta: null
 estado: VIGENTE
-fuente_oficial: http://www.secretariasenado.gov.co/senado/basedoc/ley_1340_2009.html
-nota_vigencia: 'Diario Oficial 47.420 (24-07-2009); art. 34: rige a partir de su publicación.
-  Texto vigente según la Secretaría del Senado.'
+fuente_oficial: Secretaría del Senado de Colombia
+url_oficial: http://www.secretariasenado.gov.co/senado/basedoc/ley_1340_2009.html
 materias:
 - materia/libre-competencia
 - materia/libre-competencia/conductas-anticompetitivas

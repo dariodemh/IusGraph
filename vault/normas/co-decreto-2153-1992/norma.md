@@ -14,11 +14,8 @@ fecha_publicacion: '1992-12-31'
 vigente_desde: '1992-12-31'
 vigente_hasta: null
 estado: VIGENTE
-fuente_oficial: http://www.secretariasenado.gov.co/senado/basedoc/decreto_2153_1992.html
-nota_vigencia: 'Expedido con fuerza de ley en ejercicio de las facultades del art.
-  20 transitorio de la Constitución de 1991; rige desde su publicación. La mayoría
-  de sus artículos sobre estructura de la SIC fue derogada (Decretos 3523 de 2009
-  y 4886 de 2011): solo se ingieren los artículos vigentes.'
+fuente_oficial: Secretaría del Senado de Colombia
+url_oficial: http://www.secretariasenado.gov.co/senado/basedoc/decreto_2153_1992.html
 materias:
 - materia/libre-competencia
 - materia/libre-competencia/conductas-anticompetitivas

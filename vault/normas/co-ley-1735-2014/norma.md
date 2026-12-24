@@ -13,7 +13,8 @@ fecha_publicacion: '2014-10-21'
 vigente_desde: '2014-10-21'
 vigente_hasta: null
 estado: VIGENTE
-fuente_oficial: http://www.secretariasenado.gov.co/senado/basedoc/ley_1735_2014.html
+fuente_oficial: Secretaría del Senado de Colombia
+url_oficial: http://www.secretariasenado.gov.co/senado/basedoc/ley_1735_2014.html
 nota_vigencia: Diario Oficial No. 49.311 (21-10-2014); art. 15 dispone que rige a partir de su promulgación. Texto vigente según la Secretaría del Senado.
 materias:
 - materia/fintech

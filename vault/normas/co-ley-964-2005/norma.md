@@ -14,7 +14,8 @@ vigente_desde: '2005-07-08'
 vigente_hasta: null
 estado: VIGENTE
 id_suin: null
-fuente_oficial: SUIN-Juriscol / Diario Oficial 45.963
+fuente_oficial: Secretaría del Senado de Colombia
+url_oficial: http://www.secretariasenado.gov.co/senado/basedoc/ley_0964_2005.html
 materias:
 - materia/mercado-valores
 - materia/mercado-valores/transparencia

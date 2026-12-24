@@ -14,6 +14,7 @@ fecha_publicacion: '2010-11-09'
 vigente_desde: '2011-05-30'
 vigente_hasta: null
 estado: VIGENTE
+requiere_cotejo: true
 fuente_oficial: MILA / BVL / bvc / BCS
 materias:
 - materia/mercado-valores

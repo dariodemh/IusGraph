@@ -81,17 +81,24 @@ def test_titulo_entre_angulos_o_en_mayusculas() -> None:
     assert arts["621"]["texto"].startswith("CON DESTINO")
 
 
-def test_la_fecha_es_la_de_la_ultima_modificacion_que_la_fuente_fecha() -> None:
-    nota = "&lt;Artículo modificado por el artículo {} de la Ley {}.{} El nuevo texto es el siguiente:&gt; Texto."
-    arts = _senado(
-        _art("8", "A. " + nota.format(88, "1676 de 2013", " Rige a partir del 20 de febrero de 2014."))
-        + _art("9", "B. " + nota.format(2, "1121 de 2006", ""))
-        + _art("10", "C. " + nota.format(1, "1328 de 2009", " Entra a regir el 1o. de julio de 2010.")
-                + " &lt;Inciso modificado por el artículo 3 de la Ley 1753 de 2015&gt;")
+TABLA = {
+    ("ley", 1676, 2013): {"publicada": date(2013, 8, 20), "rige": date(2014, 2, 20), "diario": "48.888"},
+    ("ley", 1753, 2015): {"publicada": date(2015, 6, 9)},
+    ("ley", 795, 2003): {"publicada": date(2003, 1, 15), "rige": date(2003, 1, 15), "diario": "45.064"},
+}
+
+
+def test_la_fecha_es_la_de_vigencia_de_la_ultima_norma_que_modifico_el_articulo() -> None:
+    nota = "&lt;Artículo modificado por el artículo {} de la Ley {}. El nuevo texto es el siguiente:&gt; Texto."
+    html = _pagina(
+        _art("8", "A. " + nota.format(88, "1676 de 2013"))
+        + _art("9", "B. " + nota.format(2, "9999 de 2006"))
+        + _art("10", "C. " + nota.format(1, "1676 de 2013") + " &lt;Inciso modificado por el artículo 3 de la Ley 1753 de 2015&gt;")
     )
-    assert (arts["8"]["vigente_desde"], arts["8"]["introducida_por"]) == (date(2014, 2, 20), "Ley 1676 de 2013")
-    assert arts["9"]["vigente_desde"] is None and arts["9"]["modificado"]
-    assert arts["10"]["vigente_desde"] is None  # hay una modificación posterior sin fecha
+    arts = {a["slug"]: a for a in segmentar_senado_co(html, tabla=TABLA)}
+    assert (arts["8"]["vigente_desde"], arts["8"]["introducida_por"], arts["8"]["fecha_confirmada"]) == (date(2014, 2, 20), "Ley 1676 de 2013", True)
+    assert arts["9"]["modificado"] and not arts["9"]["fecha_confirmada"]  # norma que no está en la tabla
+    assert not arts["10"]["fecha_confirmada"]  # de la última modificación solo se sabe cuándo se publicó
 
 
 def test_numero_repetido_sin_ancla_no_desplaza_al_articulo_de_la_norma() -> None:
@@ -141,9 +148,9 @@ def test_fecha_de_publicacion_de_la_modificacion_y_derogacion_en_la_pestana():
         1: [f"Artículo modificado por el artículo 2 de la Ley 795 de 2003, {publicada}"],
         2: ["Artículo derogado por el artículo 32 de la Ley 1150 de 2007. Empieza a regir seis (6) meses después."],
     }]
-    uno, dos = segmentar_senado_co(html, pestanas=pestanas)
+    uno, dos = segmentar_senado_co(html, pestanas=pestanas, tabla={})
     assert str(uno["vigente_desde"]) == "2003-01-15" and not uno["fecha_confirmada"]
-    assert segmentar_senado_co(html, pestanas=pestanas, rigen_al_publicarse={("ley", 795, 2003)})[0]["fecha_confirmada"]
+    assert segmentar_senado_co(html, pestanas=pestanas, tabla=TABLA)[0]["fecha_confirmada"]
     assert dos["estado"] == "DEROGADO"
 
 
@@ -155,3 +162,21 @@ def test_el_articulo_citado_queda_dentro_del_que_lo_modifica():
     )
     arts = segmentar_senado_co(html)
     assert [a["slug"] for a in arts] == ["1", "2"] and "como comerciales" in arts[0]["texto"]
+
+
+def test_cada_documento_dice_que_nivel_contiene_a_cual():
+    codigo = _pagina(
+        "<p>TÍTULO PRELIMINAR</p>" + _articulo("1", "UNO. Texto.")
+        + "<p>LIBRO PRIMERO</p><p>TÍTULO I</p><p>DEL MANDATO</p><p>CAPÍTULO IV</p><p>COMISIÓN</p><p>SECCIÓN I</p><p>GENERALIDADES</p>"
+        + _articulo("2", "DOS. Texto.") + "<p>PARTE SEGUNDA</p><p>DE LA AERONÁUTICA</p>" + _articulo("3", "TRES. Texto.")
+    )
+    assert [[x["nivel"] for x in a["ruta_estructural"]] for a in segmentar_senado_co(codigo)] == [
+        ["titulo"], ["libro", "titulo", "capitulo", "seccion"], ["libro", "parte"]]
+    unico = _pagina("<p>PARTE 2</p><p>ENTIDADES</p><p>LIBRO 1</p><p>BANCOS</p>" + _articulo("2.1.1.1.1", "UNO. Texto."))
+    assert [x["nivel"] for x in segmentar_senado_co(unico)[0]["ruta_estructural"]] == ["parte", "libro"]
+
+
+def test_articulos_numerados_con_puntos_sin_punto_final():
+    html = _pagina('<p><a class="bookmarkaj" name="5.2.4.1.1">ARTÍCULO 5.2.4.1.1</a> OBLIGACIONES. Texto uno.</p>'
+                   '<p><a class="bookmarkaj" name="5.2.4.1.2">5.2.4.1.2</a> INFORMACIÓN PERIÓDICA. Texto dos.</p>')
+    assert [(a["numero"], a["texto"]) for a in segmentar_senado_co(html)] == [("5.2.4.1.1", "Texto uno."), ("5.2.4.1.2", "Texto dos.")]

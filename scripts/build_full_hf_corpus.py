@@ -21,14 +21,11 @@ sys.path.insert(0, str(ROOT / "src"))
 from iusgraph.compiler import compile_vault  # noqa: E402
 from iusgraph.consolidacion import Version, consolidar  # noqa: E402
 from iusgraph.fuentes_externas import (  # noqa: E402
-    RIGEN_AL_PUBLICARSE_CO,
-    pestanas_senado_co,
-    descargar_senado_co,
     descargar_url_oficial,
     segmentar_html_compilacion_co,
-    segmentar_senado_co,
     segmentar_texto_plano,
 )
+from iusgraph.regenerar import cargar, copias_recientes, regenerar  # noqa: E402
 from iusgraph.models import normalizar_texto, separar_notas_editoriales  # noqa: E402
 from iusgraph.spij_ingest import ARTICULO_RE, slugify  # noqa: E402
 from iusgraph.validator import validate_vault  # noqa: E402
@@ -279,36 +276,11 @@ CORRECCIONES_FUENTE: dict[str, list[tuple[str, str]]] = {
 
 
 EXT_DIR = ROOT / "corpus_full" / "_ext_cache"
-# Normas no peruanas (fuente oficial descargada a _ext_cache/; ver docs de cada norma.md)
+# Normas de fuente externa sin copia en corpus_full/_fuentes. Las colombianas salen de fuentes/colombia.yaml (iusgraph.regenerar)
 FULL_EXT_NORMS: list[dict] = [
     dict(folder="can-decision-608", norma_id="can/decision/608", jur="can", fuente="plano", archivos=["can-decision-608.txt"], vig="2005-04-04", marcador_inicio=r"^CAP[IÍ]TULO I\s*$", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"]),
     dict(folder="can-decision-486", norma_id="can/decision/486", jur="can", fuente="plano", archivos=["can-decision-486.txt"], vig="2000-12-01", marcador_inicio=r"^T[IÍ]TULO I\s*$", marcador_trans=r"^DISPOSICIONES TRANSITORIAS\s*$", materias=["materia/propiedad-intelectual", "materia/propiedad-intelectual/propiedad-industrial"],
          nota_vigencia="Art. 274: «La presente Decisión entrará en vigencia el 1° de diciembre de 2000». Texto original de 2000 (PDF oficial de la Comunidad Andina); no incorpora modificaciones posteriores."),
-    dict(folder="cl-dl-211", norma_id="cl/dl/211", jur="cl", fuente="plano", archivos=["cl-dl-211.txt"], vig="2023-08-17", marcador_inicio=r"^T[IÍ]TULO I\s*$", marcador_trans=r"^Disposiciones transitorias", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"],
-         nota_vigencia="Texto consolidado BCN LeyChile al 17-08-2023: se registra vigente desde esa versión; no se individualizó la fecha de cada modificación anterior."),
-    dict(folder="co-ley-1340-2009", norma_id="co/ley/1340-2009", jur="co", fuente="senado", archivos=["co-ley-1340-2009.html"], vig="2009-07-24", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"]),
-    dict(folder="co-decreto-2153-1992", norma_id="co/decreto/2153-1992", jur="co", fuente="senado", archivos=["co-decreto_2153_1992.html", "co-decreto_2153_1992_pr001.html"], vig="1992-12-31", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"]),
-    # --- v0.4.2: Expansión Colombia (Valores, Sistema Financiero, Títulos Valores, Competencia Desleal, Consumidor y Fintech/Pagos)
-    dict(folder="co-ley-964-2005", norma_id="co/ley/964-2005", jur="co", fuente="senado", senado_slug="ley_0964_2005", vig="2005-07-08", materias=["materia/mercado-valores", "materia/mercado-valores/transparencia", "materia/administrativo/procedimiento-sancionador"]),
-    dict(folder="co-ley-1328-2009", norma_id="co/ley/1328-2009", jur="co", fuente="senado", senado_slug="ley_1328_2009", vig="2009-07-15", materias=["materia/consumidor/financiero", "materia/financiero/sistema-financiero", "materia/mercado-valores"]),
-    dict(folder="co-dl-663-1993", norma_id="co/dl/663-1993", jur="co", fuente="senado", senado_slug="estatuto_organico_sistema_financiero", vig="1993-04-05", materias=["materia/financiero", "materia/financiero/sistema-financiero", "materia/financiero/secreto-bancario"]),
-    dict(folder="co-decreto-410-1971", norma_id="co/decreto/410-1971", jur="co", fuente="senado", senado_slug="codigo_comercio",
-         paginas_explicitas=["codigo_comercio_pr019.html", "codigo_comercio_pr020.html", "codigo_comercio_pr021.html", "codigo_comercio_pr022.html", "codigo_comercio_pr023.html", "codigo_comercio_pr024.html", "codigo_comercio_pr025.html"],
-         art_desde=619, art_hasta=821, vig="1972-01-01", materias=["materia/financiero/titulos-valores", "materia/financiero"],
-         nota_vigencia="Código de Comercio de Colombia (Decreto 410 de 1971), Libro Tercero, Título III (De los Títulos Valores, arts. 619 a 821). Texto vigente según Secretaría del Senado."),
-    dict(folder="co-ley-1231-2008", norma_id="co/ley/1231-2008", jur="co", fuente="senado", senado_slug="ley_1231_2008", vig="2008-10-17", materias=["materia/financiero/titulos-valores", "materia/fintech"]),
-    dict(folder="co-ley-256-1996", norma_id="co/ley/256-1996", jur="co", fuente="senado", senado_slug="ley_0256_1996", vig="1996-01-18", materias=["materia/competencia-desleal"]),
-    dict(folder="co-ley-1480-2011", norma_id="co/ley/1480-2011", jur="co", fuente="senado", senado_slug="ley_1480_2011", vig="2012-04-12", materias=["materia/consumidor"]),
-    dict(folder="co-ley-1735-2014", norma_id="co/ley/1735-2014", jur="co", fuente="senado", senado_slug="ley_1735_2014", vig="2014-10-21", materias=["materia/fintech", "materia/financiero/sistemas-de-pago", "materia/financiero/sistema-financiero"]),
-    dict(folder="co-ley-527-1999", norma_id="co/ley/527-1999", jur="co", fuente="senado", senado_slug="ley_0527_1999", vig="1999-08-21", materias=["materia/fintech", "materia/financiero/titulos-valores"]),
-    # --- v0.4.3: Colombia Crowdfunding, Pasarelas/SPBV, Open Finance/Sandbox, Interoperabilidad Bre-B y Criptoactivos CARF/UIAF
-    dict(folder="co-decreto-2555-2010", norma_id="co/decreto/2555-2010", jur="co", fuente="compilacion_co",
-         url_oficial="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=40032",
-         archivos=["co-decreto-2555-2010.html"],
-         prefijos_art=["2.17.", "2.35.7.", "2.35.8.", "2.35.9.", "2.35.10.", "2.41."],
-         vig="2010-07-15",
-         materias=["materia/fintech", "materia/fintech/crowdfunding", "materia/financiero/sistemas-de-pago", "materia/financiero/sistema-financiero", "materia/mercado-valores"],
-         nota_vigencia="Texto consolidado vigente del Decreto 2555 de 2010 (Función Pública): Libro 17 (SPBV, adquirencia, agregadores/pasarelas), Libro 35 Títulos 7–10 (Sandbox SFC, Finanzas Abiertas, Ecosistemas Digitales) y Libro 41 (Financiación Colaborativa — Crowdfunding)."),
     dict(folder="co-res-dian-0227-2025", norma_id="co/res-dian/0227-2025", jur="co", fuente="compilacion_co",
          url_oficial="https://normograma.dian.gov.co/dian/compilacion/docs/resolucion_dian_0227_2025.htm",
          archivos=["co-res-dian-0227-2025.htm"],
@@ -316,14 +288,6 @@ FULL_EXT_NORMS: list[dict] = [
          vig="2026-01-01",
          materias=["materia/fintech/criptoactivos", "materia/fintech"],
          nota_vigencia="Resolución Única DIAN 000227 de 2025, Parte 1, Título 6, Capítulo 11 (arts. 1.6.11.1 a 1.6.11.11), adicionado por la Resolución DIAN 000240 del 24/12/2025 (Marco CARF de Criptoactivos OCDE, aplicable desde el año gravable 2026)."),
-    dict(folder="co-ley-2294-2023", norma_id="co/ley/2294-2023", jur="co", fuente="compilacion_co",
-         url_oficial="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=209510",
-         archivos=["co-ley-2294-2023.html"],
-         arts_explicitos={"68", "88", "89", "94", "104"},
-         vig="2023-05-19",
-         materias=["materia/fintech", "materia/financiero/sistemas-de-pago", "materia/financiero/sistema-financiero"],
-         nota_vigencia="Ley 2294 de 2023 (PND 2022–2026): artículos estructurales de sistemas de pagos, datos abiertos financieros, portabilidad e interoperabilidad obligatoria de SPBV inmediatos (Bre-B)."),
-    dict(folder="co-ley-526-1999", norma_id="co/ley/526-1999", jur="co", fuente="senado", senado_slug="ley_0526_1999", vig="1999-08-12", materias=["materia/financiero/lavado-activos", "materia/fintech/criptoactivos"]),
 ]
 
 
@@ -742,26 +706,11 @@ def escribir_aristas_derivadas(aristas: list[dict]) -> None:
 
 def escribir_norma_externa(cfg: dict) -> int:
     norm_dir = CORPUS_DIR / "normas" / cfg["folder"]
-    if cfg.get("senado_slug"):
-        archivos = descargar_senado_co(
-            cfg["senado_slug"],
-            EXT_DIR,
-            max_paginas=int(cfg.get("max_paginas") or 80),
-            paginas_explicitas=cfg.get("paginas_explicitas"),
-        )
-    elif cfg.get("url_oficial") and cfg.get("archivos"):
+    if cfg.get("url_oficial") and cfg.get("archivos"):
         archivos = [descargar_url_oficial(cfg["url_oficial"], EXT_DIR / cfg["archivos"][0])]
     else:
         archivos = [EXT_DIR / f for f in cfg["archivos"]]
-    if cfg["fuente"] == "senado":
-        arts = segmentar_senado_co(
-            [f.read_text(encoding="latin-1", errors="replace") for f in archivos],
-            art_desde=cfg.get("art_desde"),
-            art_hasta=cfg.get("art_hasta"),
-            pestanas=pestanas_senado_co(archivos),
-            rigen_al_publicarse=RIGEN_AL_PUBLICARSE_CO,
-        )
-    elif cfg["fuente"] == "compilacion_co":
+    if cfg["fuente"] == "compilacion_co":
         arts = segmentar_html_compilacion_co(
             [f.read_text(encoding="utf-8", errors="replace") for f in archivos],
             prefijos_art=cfg.get("prefijos_art"),
@@ -884,6 +833,11 @@ async def main() -> None:
         n = escribir_norma_externa(cfg)
         total_added += n
         print(f"  -> {n} artículos escritos.", flush=True)
+    fuentes_co = cargar(ROOT / "fuentes" / "colombia.yaml")
+    for carpeta, cfg in fuentes_co.items():
+        r = regenerar(carpeta, cfg, copias_recientes(ROOT / "corpus_full" / "_fuentes", "co"), CORPUS_DIR, ROOT / "vault")
+        total_added += r["articulos"]
+        print(f"{carpeta}: {r}", flush=True)
     if aristas_derivadas:
         escribir_aristas_derivadas(aristas_derivadas)
     (ROOT / "corpus_full" / "auditoria_vigencia.json").write_text(json.dumps(auditoria, ensure_ascii=False, indent=2), encoding="utf-8")

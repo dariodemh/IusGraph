@@ -9,15 +9,13 @@ numero: G-0090-2001
 rango_jerarquico: 5
 ambito_competencial: NACIONAL
 sector: Superintendencia de Banca, Seguros y AFP
-fecha_publicacion: '2001-01-19'
+fecha_publicacion: '2001-01-18'
 vigente_desde: '2001-01-19'
 vigente_hasta: null
 estado: VIGENTE
 id_spij: H800690
 fuente_oficial: SPIJ
-nota_vigencia: 'Circular fechada en Lima el 16-01-2001. Se registra la publicación y la vigencia el 19-01-2001, que es la fecha
-  de la versión del artículo único en la propuesta; fecha a cotejar en SPIJ.'
-requiere_cotejo: true
+nota_vigencia: 'Publicada el 18 de enero de 2001. Su numeral 4 dice: «La presente Circular entrará en vigencia al día siguiente de su publicación en el Diario Oficial El Peruano».'
 materias:
 - materia/financiero/sistema-financiero
 - materia/consumidor/financiero
