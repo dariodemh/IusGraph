@@ -477,6 +477,11 @@ def _bloques(lineas: list[str]) -> list[tuple[re.Match, list[str], list[dict[str
 _PALABRAS_SUELTAS = {"El", "La", "Los", "Las", "Lo", "Un", "Una", "Unos", "Unas", "Toda", "Todo", "Todos", "Todas"}
 
 
+def tilde_ion(t: str) -> str:
+    """«Direccion» → «Dirección»: los epígrafes en mayúsculas de la fuente van sin tilde."""
+    return re.sub(r"(?<=[a-zñ][cs])ion\b", "ión", t)
+
+
 def _titulo_y_cuerpo(rest: str) -> tuple[str, list[str]]:
     r = rest.strip()
     r = re.sub(r"\s*\(\*+\)\s*RECTIFICAD[OA] POR FE DE ERRATAS\s*\.?", "", r, flags=re.IGNORECASE).strip()
@@ -491,7 +496,7 @@ def _titulo_y_cuerpo(rest: str) -> tuple[str, list[str]]:
     if _es_mayusculas(limpio) and len(limpio) <= 140:  # "ALCANCE DE LA PROHIBICIÓN."
         t = limpio.rstrip(". ")
         t = t[:1] + t[1:].lower()
-        return re.sub(r"(?<=[a-zñ][cs])ion\b", "ión", t), (["(*)"] if marcado else [])  # las mayúsculas de la fuente van sin tilde
+        return tilde_ion(t), (["(*)"] if marcado else [])  # las mayúsculas de la fuente van sin tilde
     if limpio in _PALABRAS_SUELTAS:  # "Artículo 104.- El" + salto + "Congreso puede…": es el inicio del cuerpo
         return "", [r_sin]
     es_titulo = len(limpio) <= 150 and (r_sin.endswith((".-", "-")) or not re.search(r"[.;:,]$", r_sin))

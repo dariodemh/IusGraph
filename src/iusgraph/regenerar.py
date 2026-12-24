@@ -18,7 +18,7 @@ from typing import Any
 
 import yaml
 
-from .consolidacion import slug_numero
+from .consolidacion import slug_numero, tilde_ion
 from .fuentes_externas import SENADO_BASE_URL, articulo_en, pestanas_senado_co, segmentar_senado_co
 
 _Dumper = getattr(yaml, "CSafeDumper", yaml.SafeDumper)  # el de C es unas diez veces más rápido
@@ -165,6 +165,7 @@ def fichas(cfg: dict[str, Any], norma: dict[str, Any], arts: list[dict[str, Any]
     """Nombre de archivo → (ficha, cuerpo) de cada artículo."""
     out: dict[str, tuple[dict[str, Any], str]] = {}
     for a in arts:
+        a["titulo"] = tilde_ion(a["titulo"] or "")
         desde, hasta = a["desde"].isoformat(), a["vigente_hasta"]
         fm: dict[str, Any] = {
             "entity_type": "articulo",

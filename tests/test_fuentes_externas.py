@@ -120,3 +120,16 @@ def test_descargar_url_oficial_reusa_cache(tmp_path: Path) -> None:
     destino.write_text("x" * 2000, encoding="utf-8")
     res = descargar_url_oficial("https://example.invalid/no-network", destino)
     assert res == destino
+
+
+def test_segmentar_senado_co_encabezado_sin_ancla() -> None:
+    """El artículo siguiente que la fuente dejó sin ancla es otro artículo, no texto del anterior."""
+    raw = (
+        '<p><a class="bookmarkaj" name="2.30.1.1.2">ART&Iacute;CULO 2.30.1.1.2 PERSONAS AUTORIZADAS.</a></p><p>Texto uno.</p>'
+        '<p><span class="b_aj">Art&iacute;culo 2.30.1.1.3. Idoneidad de administradores. </span>Texto dos.</p>'
+        '<p><span class="b_aj">Art&iacute;culo 9.1.1.1.1. Citado. </span>Texto tres.</p>'
+    )
+    arts = segmentar_senado_co(raw)
+    assert [a["numero"] for a in arts] == ["2.30.1.1.2", "2.30.1.1.3"]
+    assert arts[1]["titulo"] == "Idoneidad de administradores"
+    assert "Texto dos" in arts[1]["texto"] and "Texto tres" in arts[1]["texto"]

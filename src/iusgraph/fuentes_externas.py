@@ -204,6 +204,21 @@ def notas_vigencia_senado(js: str) -> dict[int, list[str]]:
     return out
 
 
+def _anclar_consecutivos(t: str) -> str:
+    """Ancla el encabezado que el compilador dejó sin ancla cuando es el número que sigue al del artículo anterior.
+
+    En el Decreto 2555 de 2010, «Artículo 2.30.1.1.3.» aparece como texto en negrita después del 2.30.1.1.2.
+    """
+    def poner(m: re.Match) -> str:
+        previos = re.findall(re.escape(_ANCLADO) + r"\s*ART(?:Í|&Iacute;|I)CULO\s+([\d.]+\d)", t[:m.start()])
+        if not previos:
+            return m.group(0)
+        base, _, ultimo = previos[-1].rpartition(".")
+        return f"{_ANCLADO}ARTÍCULO {m.group(1)}. {_html.unescape(m.group(2)).upper()}. " if m.group(1) == f"{base}.{int(ultimo) + 1}" else m.group(0)
+
+    return re.sub(r"<span class=[\"']?b_aj[\"']?>\s*Art(?:í|&iacute;)culo\s+(\d+(?:\.\d+){2,})\.\s*([^<]{3,200}?)\.?\s*</span>", poner, t)
+
+
 def _lineas_senado(raw: str, pestanas: dict[int, list[str]] | None = None) -> list[str]:
     """Párrafos del documento de la Secretaría del Senado, sin navegación ni pestañas del compilador."""
     m = re.search(r"(?s)<!--\s*Inicio documento\s*-->(.*?)<!--\s*Fin documento\s*-->", raw)
@@ -224,6 +239,7 @@ def _lineas_senado(raw: str, pestanas: dict[int, list[str]] | None = None) -> li
     t = re.sub(r"(?i)<p\b[^>]*class=[\"']?centrado\b[^>]*>", "\n" + _CENTRADO, t)
     t = re.sub(r"(?i)(?=<(?:p|div|tr|table|h\d|li)\b)|<br\s*/?>|</(?:p|div|tr|table|h\d|li)>", "\n", t)
     t = re.sub(r"(?i)<a\b[^>]*class=[\"']?bookmarkaj\b[^>]*name=[\"'](?!Nivel)[^>]*>", _ANCLADO, t)
+    t = _anclar_consecutivos(t)
     # las etiquetas de formato no separan palabras («<a>A</a>RTICULO»)
     t = re.sub(r"(?i)</?(?:a|span|u|i|b|s|strong|em|font|sup|sub|strike)\b[^>]*>", "", t)
     t = re.sub(r"<[^>]+>", " ", t)
