@@ -1,0 +1,37 @@
+name: Fuentes que responden desde GitHub
+
+# Dice qué fuentes oficiales se pueden consultar desde un servidor. Las demás hay que leerlas desde una computadora.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Pedir una página a cada fuente
+        run: |
+          while read -r nombre url; do
+            r=$(curl -sS -L -m 25 -A "Mozilla/5.0 (compatible; IusGraph)" -o cuerpo -w '%{http_code} %{size_download} bytes %{time_total}s' "$url" 2>error || true)
+            echo "- $nombre: ${r:-sin respuesta} $(head -c 160 error | tr '\n' ' ')" | tee -a "$GITHUB_STEP_SUMMARY"
+          done <<'FUENTES'
+          PE-SPIJ-datos https://spijwsii.minjus.gob.pe/spij-ext-back
+          PE-SPIJ-web https://spij.minjus.gob.pe/spij-ext-web/
+          PE-ElPeruano https://diariooficial.elperuano.pe/Normas
+          CO-Senado http://www.secretariasenado.gov.co/senado/basedoc/constitucion_politica_1991.html
+          CO-Colpensiones https://normativa.colpensiones.gov.co/colpens/docs/ley_0222_1995.htm
+          CO-FuncionPublica https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4125
+          CO-SUIN https://www.suin-juriscol.gov.co/viewDocument.asp?ruta=Codigo/30019321
+          CL-LeyChile-web https://www.bcn.cl/leychile/navegar?idNorma=242302
+          CL-LeyChile-xml https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=242302
+          ES-BOE https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-1978-31229/texto
+          UE-EURLex https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02016R0679-20160504
+          UE-Cellar http://publications.europa.eu/resource/celex/32016R0679
+          US-House https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title15-section1&num=0&edition=prelim
+          US-eCFR https://www.ecfr.gov/api/versioner/v1/titles.json
+          MX-Diputados https://www.diputados.gob.mx/LeyesBiblio/pdf/CPEUM.pdf
+          IT-Normattiva https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:costituzione:1947-12-27
+          FUENTES
