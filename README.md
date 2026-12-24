@@ -22,7 +22,7 @@ IusGraph orienta y lleva a la fuente oficial; no reemplaza a un abogado.
 
 ### Cómo está hecho
 
-Una sola fuente de verdad, la **bóveda Markdown (`vault/`)**, auditable por personas, se compila a Parquet y a SQLite FTS5 (`iusgraph.db`: **210 normas**, **37.056 versiones de artículos**, **33.813 aristas** y **37 materias**). De ahí salen el visor web, la app de escritorio (Tauri v2) y el servidor MCP.
+Una sola fuente de verdad, la **bóveda Markdown (`vault/`)**, auditable por personas, se compila a Parquet y a SQLite FTS5 (`iusgraph.db`: **214 normas**, **40.134 versiones de artículos**, **34.344 aristas** y **37 materias**). De ahí salen el visor web, la app de escritorio (Tauri v2) y el servidor MCP.
 
 ## Licencias
 
@@ -59,13 +59,13 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 
 ## Corpus incluido
 
-**210 normas**, **37.056 versiones de artículos** (con disposiciones complementarias segmentadas), **33.813 aristas trazables**, **37 materias**, **18 resoluciones**, **5 antinomias** y **6 páginas wiki**.
+**214 normas**, **40.134 versiones de artículos** (con disposiciones complementarias segmentadas), **34.344 aristas trazables**, **37 materias**, **1.178 resoluciones**, **5 antinomias** y **6 páginas wiki**.
 
 | Jurisdicción | Normas | Fuente |
 |---|---:|---|
 | Perú | 91 | SPIJ |
 | Colombia | 40 | SUIN-Juriscol / Secretaría del Senado |
-| Chile | 17 | BCN LeyChile / CMF |
+| Chile | 21 | BCN LeyChile / CMF |
 | España | 21 | [Agencia Estatal Boletín Oficial del Estado](https://www.boe.es) |
 | Unión Europea | 37 | [EUR-Lex, Oficina de Publicaciones de la Unión Europea](https://eur-lex.europa.eu) |
 | Comunidad Andina | 2 | Gaceta Oficial |

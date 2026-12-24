@@ -20,7 +20,7 @@ IusGraph helps you find your way to the official source; it does not replace a l
 
 ### How it is built
 
-A single source of truth, the human-auditable **Markdown vault (`vault/`)**, compiles to Parquet and SQLite FTS5 (`iusgraph.db`: **210 statutes**, **37,056 article versions**, **33,813 edges** and **37 legal domains**). The web viewer, the desktop app (Tauri v2) and the MCP server all come from it.
+A single source of truth, the human-auditable **Markdown vault (`vault/`)**, compiles to Parquet and SQLite FTS5 (`iusgraph.db`: **214 statutes**, **40,134 article versions**, **34,344 edges** and **37 legal domains**). The web viewer, the desktop app (Tauri v2) and the MCP server all come from it.
 
 ## Licenses
 
@@ -57,13 +57,13 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 
 ## Included Corpus
 
-**210 statutes**, **37,056 article versions** (with complementary provisions segmented), **33,813 traceable edges**, **37 legal domains**, **18 rulings**, **5 antinomies** and **6 wiki pages**.
+**214 statutes**, **40,134 article versions** (with complementary provisions segmented), **34,344 traceable edges**, **37 legal domains**, **1,178 rulings**, **5 antinomies** and **6 wiki pages**.
 
 | Jurisdiction | Statutes | Source |
 |---|---:|---|
 | Peru | 91 | SPIJ |
 | Colombia | 40 | SUIN-Juriscol / Secretaría del Senado |
-| Chile | 17 | BCN LeyChile / CMF |
+| Chile | 21 | BCN LeyChile / CMF |
 | Spain | 21 | [Agencia Estatal Boletín Oficial del Estado](https://www.boe.es) |
 | European Union | 37 | [EUR-Lex, Publications Office of the European Union](https://eur-lex.europa.eu) |
 | Andean Community | 2 | Official Gazette |
