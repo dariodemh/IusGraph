@@ -1,7 +1,7 @@
 {
   "proposal_id": "prop-relaciones-7000372036b6",
   "tipo_propuesta": "lote_aristas",
-  "estado": "pendiente",
+  "estado": "aplicada",
   "propuesto_por": "agente-mcp",
   "acciones": [
     {
@@ -181,5 +181,7 @@
       "alcance": "intra_norma",
       "norma_id": "can/decision/486"
     }
-  ]
+  ],
+  "aplicada_utc": "2026-12-24T14:10:47.462466+00:00",
+  "archivo_vault": "corpus_full\\vault\\aristas\\intra\\can-decision-486.md"
 }
