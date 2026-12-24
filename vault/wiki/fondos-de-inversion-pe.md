@@ -225,13 +225,13 @@ Todas ellas operan por cuenta y riesgo de los partícipes mediante gestión disc
 - **Supervisión PLAFT (UIF-Perú):** La Ley Nº 29038 incluye entre los sujetos obligados a informar a las sociedades administradoras de fondos mutuos y de fondos de inversión (`pe/ley/29038/art/3@2025-04-16`, num. 3.1, inciso 9). El D.S. Nº 008-2025-JUS, de mayo de 2025, agregó a las gestoras de fondos de oferta privada no supervisadas por la SMV y a las empresas de factoring no comprendidas en la Ley Nº 26702, y encargó su supervisión en esta materia a la UIF-Perú. Para el cuadro comparativo completo frente a plataformas digitales retail, véase [[wiki/crowdfunding-pe|Crowdfunding y financiamiento participativo (Perú)]].
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:1de6bb478272218f73d763a3" -->
+<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:03119990a1a2adb99735498b" -->
 ## Marco normativo vigente
 
 ### Ley de Fondos de Inversión y sus Sociedades Administradoras (Decreto Legislativo Nº 862) (`pe/dl/862`)
 - [[normas/pe-dl-862/full-art-12--2017-12-25|Art. 12 — Concepto de sociedades administradoras de fondos de inversión]] · `pe/dl/862/art/12@2017-12-25` · vigente desde 2017-12-25
 - [[normas/pe-dl-862/full-art-13--2017-12-25|Art. 13 — Artículo 13]] · `pe/dl/862/art/13@2017-12-25` · vigente desde 2017-12-25
-- [[normas/pe-dl-862/full-art-18--2008-06-27|Art. 18 — Requerimientos de informacion]] · `pe/dl/862/art/18@2008-06-27` · vigente desde 2008-06-27
+- [[normas/pe-dl-862/full-art-18--2008-06-27|Art. 18 — Requerimientos de información]] · `pe/dl/862/art/18@2008-06-27` · vigente desde 2008-06-27
 - [[normas/pe-dl-862/full-art-19--1996-12-26|Art. 19 — Oferta Pública de los Fondos de Inversión]] · `pe/dl/862/art/19@1996-12-26` · vigente desde 1996-12-26
 - [[normas/pe-dl-862/full-art-1--2017-12-25|Art. 1 — Artículo 1]] · `pe/dl/862/art/1@2017-12-25` · vigente desde 2017-12-25
 - [[normas/pe-dl-862/full-art-22--2002-01-20|Art. 22 — Artículo 22]] · `pe/dl/862/art/22@2002-01-20` · vigente desde 2002-01-20

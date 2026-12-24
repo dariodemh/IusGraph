@@ -245,35 +245,35 @@ Comparativa vigente al trimestre octubre–diciembre 2026 (incluyendo el régime
 | **Seguro de depósitos** | FSD | No aplica | FSDC (solicitud en 30 d. desde registro) | FSD |
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:58481570ae4b57fa020063dd" -->
+<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:ab592ea753ba06c457914e94" -->
 ## Marco normativo vigente
 
 ### Constitución Política del Perú de 1993 (`pe/const/1993`)
-- [[normas/pe-const-1993/art-087-2026|Art. 87 — Fomento del ahorro y Superintendencia de Banca, Seguros y AFP (reforma bicameral Ley 31988)]] · `pe/const/1993/art/87@2026-07-27` · vigente desde 2026-07-27
+- [[normas/pe-const-1993/art-087-2026|Art. 87 — Superintendencia de Banca y Seguros]] · `pe/const/1993/art/87@2026-07-27` · vigente desde 2026-07-27
 
 ### Ley General del Sistema Financiero y del Sistema de Seguros y Orgánica de la Superintendencia de Banca y Seguros (`pe/ley/26702`)
-- [[normas/pe-ley-26702/art-011-2008|Art. 11 — Actividades que requieren autorización previa de la Superintendencia]] · `pe/ley/26702/art/11@2008-06-28` · vigente desde 2008-06-28
-- [[normas/pe-ley-26702/full-art-12--1996-12-10|Art. 12 — Constitucion de empresas]] · `pe/ley/26702/art/12@1996-12-10` · vigente desde 1996-12-10
+- [[normas/pe-ley-26702/art-011-2008|Art. 11 — Actividades que requieren autorización de la superintendencia]] · `pe/ley/26702/art/11@2008-06-28` · vigente desde 2008-06-28
+- [[normas/pe-ley-26702/full-art-12--1996-12-10|Art. 12 — Constitución de empresas]] · `pe/ley/26702/art/12@1996-12-10` · vigente desde 1996-12-10
 - [[normas/pe-ley-26702/full-art-13--1996-12-10|Art. 13 — Estatuto social]] · `pe/ley/26702/art/13@1996-12-10` · vigente desde 1996-12-10
 - [[normas/pe-ley-26702/full-art-16--2022-03-20|Art. 16 — Capital minimo]] · `pe/ley/26702/art/16@2022-03-20` · vigente desde 2022-03-20
-- [[normas/pe-ley-26702/full-art-18--1996-12-10|Art. 18 — Actualizacion de los limites]] · `pe/ley/26702/art/18@1996-12-10` · vigente desde 1996-12-10
+- [[normas/pe-ley-26702/full-art-18--1996-12-10|Art. 18 — Actualización de los limites]] · `pe/ley/26702/art/18@1996-12-10` · vigente desde 1996-12-10
 - [[normas/pe-ley-26702/full-art-19--2013-01-18|Art. 19 — Organizadores de empresas]] · `pe/ley/26702/art/19@2013-01-18` · vigente desde 2013-01-18
-- [[normas/pe-ley-26702/art-001|Art. 1 — Alcances de la Ley General del Sistema Financiero]] · `pe/ley/26702/art/1@1996-12-10` · vigente desde 1996-12-10
+- [[normas/pe-ley-26702/art-001|Art. 1 — Alcances de la ley general]] · `pe/ley/26702/art/1@1996-12-10` · vigente desde 1996-12-10
 - [[normas/pe-ley-26702/full-art-20--2008-06-28|Art. 20 — Impedimentos para ser organizador]] · `pe/ley/26702/art/20@2008-06-28` · vigente desde 2008-06-28
-- [[normas/pe-ley-26702/full-art-21--2022-03-20|Art. 21 — Solicitud de organizacion]] · `pe/ley/26702/art/21@2022-03-20` · vigente desde 2022-03-20
+- [[normas/pe-ley-26702/full-art-21--2022-03-20|Art. 21 — Solicitud de organización]] · `pe/ley/26702/art/21@2022-03-20` · vigente desde 2022-03-20
 - [[normas/pe-ley-26702/full-art-22--2008-06-28|Art. 22 — Requisitos para ser organizador]] · `pe/ley/26702/art/22@2008-06-28` · vigente desde 2008-06-28
-- [[normas/pe-ley-26702/full-art-23--1996-12-10|Art. 23 — Certificado de autorizacion de organizacion]] · `pe/ley/26702/art/23@1996-12-10` · vigente desde 1996-12-10
-- [[normas/pe-ley-26702/full-art-24--1996-12-10|Art. 24 — Utilizacion del capital]] · `pe/ley/26702/art/24@1996-12-10` · vigente desde 1996-12-10
-- [[normas/pe-ley-26702/full-art-26--1996-12-10|Art. 26 — Comprobaciones para la resolucion de funcionamiento]] · `pe/ley/26702/art/26@1996-12-10` · vigente desde 1996-12-10
+- [[normas/pe-ley-26702/full-art-23--1996-12-10|Art. 23 — Certificado de autorización de organización]] · `pe/ley/26702/art/23@1996-12-10` · vigente desde 1996-12-10
+- [[normas/pe-ley-26702/full-art-24--1996-12-10|Art. 24 — Utilización del capital]] · `pe/ley/26702/art/24@1996-12-10` · vigente desde 1996-12-10
+- [[normas/pe-ley-26702/full-art-26--1996-12-10|Art. 26 — Comprobaciones para la resolución de funcionamiento]] · `pe/ley/26702/art/26@1996-12-10` · vigente desde 1996-12-10
 - [[normas/pe-ley-26702/art-27-2022-03-20|Art. 27 — Resolución de autorización de funcionamiento]] · `pe/ley/26702/art/27@2022-03-20` · vigente desde 2022-03-20
 - [[normas/pe-ley-26702/full-art-28-a--2022-03-20|Art. 28-A — Causales de revocación del certificado de autorización de funcionamiento]] · `pe/ley/26702/art/28-a@2022-03-20` · vigente desde 2022-03-20
 - [[normas/pe-ley-26702/art-282-2022-03-20|Art. 282 — Definiciones]] · `pe/ley/26702/art/282@2022-03-20` · vigente desde 2022-03-20
 - [[normas/pe-ley-26702/full-art-284--2008-12-01|Art. 284 — Operaciones realizables por las empresas financieras]] · `pe/ley/26702/art/284@2008-12-01` · vigente desde 2008-12-01
 - [[normas/pe-ley-26702/full-art-288--2022-03-20|Art. 288 — Operaciones realizables por las empresas de créditos]] · `pe/ley/26702/art/288@2022-03-20` · vigente desde 2022-03-20
 - [[normas/pe-ley-26702/full-art-28--2022-03-20|Art. 28 — Vigencia de la autorización de funcionamiento]] · `pe/ley/26702/art/28@2022-03-20` · vigente desde 2022-03-20
-- [[normas/pe-ley-26702/art-345|Art. 345 — Objeto y autonomía de la Superintendencia de Banca y Seguros]] · `pe/ley/26702/art/345@1996-12-10` · vigente desde 1996-12-10
+- [[normas/pe-ley-26702/art-345|Art. 345 — Superintendencia de banca y seguros]] · `pe/ley/26702/art/345@1996-12-10` · vigente desde 1996-12-10
 - [[normas/pe-ley-26702/full-art-357--2022-03-20|Art. 357 — Inspecciones]] · `pe/ley/26702/art/357@2022-03-20` · vigente desde 2022-03-20
-- [[normas/pe-ley-26702/art-361|Art. 361 — Sanciones aplicables por la SBS y habilitación reglamentaria (modificado por Ley 28184)]] · `pe/ley/26702/art/361@2004-03-03` · vigente desde 2004-03-03
+- [[normas/pe-ley-26702/art-361|Art. 361 — Sanciones]] · `pe/ley/26702/art/361@2004-03-03` · vigente desde 2004-03-03
 - [[normas/pe-ley-26702/full-art-52--2008-06-28|Art. 52 — Requisitos para ser accionista]] · `pe/ley/26702/art/52@2008-06-28` · vigente desde 2008-06-28
 - [[normas/pe-ley-26702/full-art-81--2008-06-28|Art. 81 — Requisitos para ser director]] · `pe/ley/26702/art/81@2008-06-28` · vigente desde 2008-06-28
 <!-- /iusgraph:section -->
