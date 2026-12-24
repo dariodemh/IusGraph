@@ -1,0 +1,185 @@
+{
+  "proposal_id": "prop-relaciones-7000372036b6",
+  "tipo_propuesta": "lote_aristas",
+  "estado": "pendiente",
+  "propuesto_por": "agente-mcp",
+  "acciones": [
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/intra/can-decision-486.md",
+      "entradas": [
+        {
+          "id": "arista/agente/1a0b1d8818",
+          "origen_id": "can/decision/486/art/133@2000-12-01",
+          "destino_id": "can/decision/486/art/56@2000-12-01",
+          "tipo": "REMITE_A",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "origen",
+          "ancla_texto": "Serán aplicables a los diseños industriales las disposiciones de los artículos 17, 34, 53 literales a), b), c) y d), 56, 57, 70, 74, 76, 77, 78 y 79",
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "El artículo 133 declara aplicable a los diseños industriales el artículo 56 de la Decisión 486 (transferencia), previsto para patentes. Es una remisión que extiende su aplicación. Texto cotejado con el PDF oficial de la Comunidad Andina.",
+          "alcance_declarado": "intra_norma"
+        },
+        {
+          "id": "arista/agente/85b40196e7",
+          "origen_id": "can/decision/486/art/133@2000-12-01",
+          "destino_id": "can/decision/486/art/57@2000-12-01",
+          "tipo": "REMITE_A",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "origen",
+          "ancla_texto": "Serán aplicables a los diseños industriales las disposiciones de los artículos 17, 34, 53 literales a), b), c) y d), 56, 57, 70, 74, 76, 77, 78 y 79",
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "El artículo 133 declara aplicable a los diseños industriales el artículo 57 de la Decisión 486 (licencias), previsto para patentes. Es una remisión que extiende su aplicación. Texto cotejado con el PDF oficial de la Comunidad Andina.",
+          "alcance_declarado": "intra_norma"
+        },
+        {
+          "id": "arista/agente/c49e0ff773",
+          "origen_id": "can/decision/486/art/133@2000-12-01",
+          "destino_id": "can/decision/486/art/70@2000-12-01",
+          "tipo": "REMITE_A",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "origen",
+          "ancla_texto": "Serán aplicables a los diseños industriales las disposiciones de los artículos 17, 34, 53 literales a), b), c) y d), 56, 57, 70, 74, 76, 77, 78 y 79",
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "El artículo 133 declara aplicable a los diseños industriales el artículo 70 de la Decisión 486 (cambios en lo ya concedido), previsto para patentes. Es una remisión que extiende su aplicación. Texto cotejado con el PDF oficial de la Comunidad Andina.",
+          "alcance_declarado": "intra_norma"
+        },
+        {
+          "id": "arista/agente/2c46153f8e",
+          "origen_id": "can/decision/486/art/133@2000-12-01",
+          "destino_id": "can/decision/486/art/74@2000-12-01",
+          "tipo": "REMITE_A",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "origen",
+          "ancla_texto": "Serán aplicables a los diseños industriales las disposiciones de los artículos 17, 34, 53 literales a), b), c) y d), 56, 57, 70, 74, 76, 77, 78 y 79",
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "El artículo 133 declara aplicable a los diseños industriales el artículo 74 de la Decisión 486 (tasas posteriores a la concesión), previsto para patentes. Es una remisión que extiende su aplicación. Texto cotejado con el PDF oficial de la Comunidad Andina.",
+          "alcance_declarado": "intra_norma"
+        },
+        {
+          "id": "arista/agente/8ad8f78f1d",
+          "origen_id": "can/decision/486/art/133@2000-12-01",
+          "destino_id": "can/decision/486/art/76@2000-12-01",
+          "tipo": "REMITE_A",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "origen",
+          "ancla_texto": "Serán aplicables a los diseños industriales las disposiciones de los artículos 17, 34, 53 literales a), b), c) y d), 56, 57, 70, 74, 76, 77, 78 y 79",
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "El artículo 133 declara aplicable a los diseños industriales el artículo 76 de la Decisión 486 (nulidad relativa), previsto para patentes. Es una remisión que extiende su aplicación. Texto cotejado con el PDF oficial de la Comunidad Andina.",
+          "alcance_declarado": "intra_norma"
+        },
+        {
+          "id": "arista/agente/79e74bc155",
+          "origen_id": "can/decision/486/art/133@2000-12-01",
+          "destino_id": "can/decision/486/art/77@2000-12-01",
+          "tipo": "REMITE_A",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "origen",
+          "ancla_texto": "Serán aplicables a los diseños industriales las disposiciones de los artículos 17, 34, 53 literales a), b), c) y d), 56, 57, 70, 74, 76, 77, 78 y 79",
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "El artículo 133 declara aplicable a los diseños industriales el artículo 77 de la Decisión 486 (anulación por falta de derecho a obtenerla), previsto para patentes. Es una remisión que extiende su aplicación. Texto cotejado con el PDF oficial de la Comunidad Andina.",
+          "alcance_declarado": "intra_norma"
+        },
+        {
+          "id": "arista/agente/a69bcaf8ae",
+          "origen_id": "can/decision/486/art/133@2000-12-01",
+          "destino_id": "can/decision/486/art/78@2000-12-01",
+          "tipo": "REMITE_A",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "origen",
+          "ancla_texto": "Serán aplicables a los diseños industriales las disposiciones de los artículos 17, 34, 53 literales a), b), c) y d), 56, 57, 70, 74, 76, 77, 78 y 79",
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "El artículo 133 declara aplicable a los diseños industriales el artículo 78 de la Decisión 486 (trámite de la nulidad), previsto para patentes. Es una remisión que extiende su aplicación. Texto cotejado con el PDF oficial de la Comunidad Andina.",
+          "alcance_declarado": "intra_norma"
+        },
+        {
+          "id": "arista/agente/aaa5b2a2bf",
+          "origen_id": "can/decision/486/art/133@2000-12-01",
+          "destino_id": "can/decision/486/art/79@2000-12-01",
+          "tipo": "REMITE_A",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "origen",
+          "ancla_texto": "Serán aplicables a los diseños industriales las disposiciones de los artículos 17, 34, 53 literales a), b), c) y d), 56, 57, 70, 74, 76, 77, 78 y 79",
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "El artículo 133 declara aplicable a los diseños industriales el artículo 79 de la Decisión 486 (documentos que pueden pedirse en la nulidad), previsto para patentes. Es una remisión que extiende su aplicación. Texto cotejado con el PDF oficial de la Comunidad Andina.",
+          "alcance_declarado": "intra_norma"
+        },
+        {
+          "id": "arista/agente/3b9695b72f",
+          "origen_id": "can/decision/486/art/133@2000-12-01",
+          "destino_id": "can/decision/486/art/17@2000-12-01",
+          "tipo": "REMITE_A",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "origen",
+          "ancla_texto": "Serán aplicables a los diseños industriales las disposiciones de los artículos 17, 34, 53",
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "El artículo 133 declara aplicable a los diseños industriales el artículo 17 de la Decisión 486 (divulgaciones que no afectan la novedad), previsto para patentes. Es una remisión que extiende su aplicación. Texto cotejado con el PDF oficial de la Comunidad Andina.",
+          "alcance_declarado": "intra_norma"
+        },
+        {
+          "id": "arista/intra/84c74631ea",
+          "estado": "suprimida",
+          "motivo_supresion": "Reclasificada por el agente como REMITE_A (arista/agente/3b9695b72f): El artículo 133 declara aplicable a los diseños industriales el artículo 17 de la Decisión 486 (divulgaciones que no afectan la novedad), previsto para patentes. Es una remisión que extiende su aplicación. Texto cotejado con el PD"
+        },
+        {
+          "id": "arista/agente/4356adc2a8",
+          "origen_id": "can/decision/486/art/133@2000-12-01",
+          "destino_id": "can/decision/486/art/34@2000-12-01",
+          "tipo": "REMITE_A",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "origen",
+          "ancla_texto": "Serán aplicables a los diseños industriales las disposiciones de los artículos 17, 34, 53",
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "El artículo 133 declara aplicable a los diseños industriales el artículo 34 de la Decisión 486 (modificación y corrección de la solicitud), previsto para patentes. Es una remisión que extiende su aplicación. Texto cotejado con el PDF oficial de la Comunidad Andina.",
+          "alcance_declarado": "intra_norma"
+        },
+        {
+          "id": "arista/intra/8c86ee192a",
+          "estado": "suprimida",
+          "motivo_supresion": "Reclasificada por el agente como REMITE_A (arista/agente/4356adc2a8): El artículo 133 declara aplicable a los diseños industriales el artículo 34 de la Decisión 486 (modificación y corrección de la solicitud), previsto para patentes. Es una remisión que extiende su aplicación. Texto cotejado con el "
+        },
+        {
+          "id": "arista/agente/6ed7d13a87",
+          "origen_id": "can/decision/486/art/133@2000-12-01",
+          "destino_id": "can/decision/486/art/53@2000-12-01",
+          "tipo": "REMITE_A",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "origen",
+          "ancla_texto": "Serán aplicables a los diseños industriales las disposiciones de los artículos 17, 34, 53",
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "El artículo 133 declara aplicable a los diseños industriales el artículo 53 de la Decisión 486 (actos que el titular no puede impedir), previsto para patentes. Es una remisión que extiende su aplicación. La remisión alcanza solo los literales a), b), c) y d). El literal e) queda fuera. Texto cotejado con el PDF oficial de la Comunidad Andina.",
+          "alcance_declarado": "intra_norma"
+        },
+        {
+          "id": "arista/intra/03fb672f9e",
+          "estado": "suprimida",
+          "motivo_supresion": "Reclasificada por el agente como REMITE_A (arista/agente/6ed7d13a87): El artículo 133 declara aplicable a los diseños industriales el artículo 53 de la Decisión 486 (actos que el titular no puede impedir), previsto para patentes. Es una remisión que extiende su aplicación. La remisión alcanza solo l"
+        }
+      ],
+      "alcance": "intra_norma",
+      "norma_id": "can/decision/486"
+    }
+  ]
+}
