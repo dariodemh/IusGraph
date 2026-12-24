@@ -15,7 +15,7 @@ La semilla fija la muestra: con la misma base y la misma semilla salen los mismo
 
 ## Qué revisa cada agente
 
-De cada artículo de la muestra se revisa la última versión, que es la que encuentra quien consulta hoy.
+De cada artículo de la muestra se revisa la versión que rige hoy, que es la que encuentra quien consulta.
 
 1. Buscar el artículo en el texto de la fuente y anotar los renglones que ocupa, con sus notas.
 2. Correr `cotejar` con esos renglones. Muestra entre `[- -]` lo que está en la fuente y no en la base, y entre `[+ +]` lo contrario.

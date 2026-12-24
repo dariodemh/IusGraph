@@ -4,7 +4,7 @@
     python scripts/medir_precision.py cotejar corpus_full/_medicion/m1 17 fuente.txt 120 164
     python scripts/medir_precision.py resultado corpus_full/_medicion/m1
 
-`muestra` elige la última versión de artículos al azar, los mismos por país, y escribe uno por archivo. Con la misma semilla
+`muestra` elige la versión que rige hoy de artículos al azar, los mismos por país, y escribe uno por archivo. Con la misma semilla
 y la misma base sale la misma muestra. `cotejar` compara palabra por palabra un artículo con los renglones de la fuente que
 el revisor señale: no decide nada, solo muestra lo que sobra y lo que falta. `resultado` junta los veredictos
 (`veredictos/*.json`) y da el porcentaje con su intervalo. Las reglas de revisión están en docs/PRECISION.md.
@@ -20,6 +20,7 @@ import random
 import re
 import sqlite3
 from collections import Counter, defaultdict
+from datetime import date
 from pathlib import Path
 
 CAMPOS = ("id", "norma_id", "numero_articulo", "titulo_articulo", "vigente_desde", "vigente_hasta", "estado", "requiere_cotejo",
@@ -27,15 +28,22 @@ CAMPOS = ("id", "norma_id", "numero_articulo", "titulo_articulo", "vigente_desde
 VEREDICTOS = ("correcto", "error", "sin_fuente")
 
 
-def ultimas_versiones(db: Path, paises: list[str]) -> dict[str, list[dict]]:
-    """La última versión de cada artículo, por país (la que ve quien consulta hoy)."""
+def ultimas_versiones(db: Path, paises: list[str], hoy: str | None = None) -> dict[str, list[dict]]:
+    """La versión de cada artículo que ve quien consulta hoy: la última que ya empezó a regir o, si ninguna empezó, la primera."""
+    hoy = hoy or date.today().isoformat()
+
+    def preferencia(a: dict) -> tuple[bool, str]:
+        desde = str(a["vigente_desde"])
+        futura = desde > hoy
+        return (not futura, desde if not futura else "".join(chr(158 - ord(c)) for c in desde))
+
     conn = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
     try:
         ultimas: dict[str, dict] = {}
         for (p,) in conn.execute("SELECT payload_json FROM articulos"):
             a = json.loads(p)
             clave = str(a["id"]).split("@")[0]
-            if clave not in ultimas or str(a["vigente_desde"]) > str(ultimas[clave]["vigente_desde"]):
+            if clave not in ultimas or preferencia(a) > preferencia(ultimas[clave]):
                 ultimas[clave] = a
     finally:
         conn.close()
