@@ -122,3 +122,42 @@ def comparar_conteos(local: dict[str, int], publicado: dict[str, int]) -> list[s
         for t in TABLAS_VIGILADAS
         if t in publicado and local.get(t, 0) < publicado[t]
     ]
+
+
+def poner_cifras(db: Path, raiz: Path) -> list[str]:
+    """Pone en README y en la ficha del dataset las cifras de la base que se va a publicar. Devuelve los archivos que cambió."""
+    import re
+    import sqlite3
+
+    c = sqlite3.connect(db)
+    n = {t: c.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ("articulos", "normas", "aristas", "materias", "jurisprudencia", "antinomias", "wiki")}
+    por_pais = dict(c.execute("SELECT jurisdiccion, count(*) FROM normas GROUP BY 1 ORDER BY 2 DESC"))
+    c.close()
+    num, cambiados = r"\d+(?:[.,]\d{3})*", []
+    es, en = (lambda x: f"{x:,}".replace(",", ".")), (lambda x: f"{x:,}")
+    rotulos = {"README.md": (es, {"normas": "normas", "articulos": "versiones de artículos", "aristas": "aristas", "materias": "materias", "jurisprudencia": "resoluciones", "antinomias": "antinomias", "wiki": "páginas wiki"},
+                             {"pe": "Perú", "co": "Colombia", "cl": "Chile", "can": "Comunidad Andina", "mila": "MILA", "es": "España"}),
+               "README.en.md": (en, {"normas": "statutes", "articulos": "article versions", "aristas": "(?:traceable )?edges", "materias": "legal domains", "jurisprudencia": "rulings", "antinomias": "antinomies", "wiki": "wiki"},
+                                {"pe": "Peru", "co": "Colombia", "cl": "Chile", "can": "Andean Community", "mila": "MILA", "es": "Spain"})}
+    for nombre, (f, tablas, paises) in rotulos.items():
+        ruta = raiz / nombre
+        if not ruta.exists():
+            continue
+        s = antes = ruta.read_bytes().decode("utf-8")
+        for t, rotulo in tablas.items():
+            s = re.sub(rf"\*\*{num}(?= {rotulo})", f"**{f(n[t])}", s)
+        for codigo, rotulo in paises.items():
+            s = re.sub(rf"(?m)^(\| {rotulo} \| ){num}", rf"\g<1>{por_pais.get(codigo, 0)}", s)
+        if s != antes:
+            ruta.write_bytes(s.encode("utf-8"))
+            cambiados.append(nombre)
+    ficha = raiz / "DATASET_CARD.md"
+    if ficha.exists():
+        s = antes = ficha.read_bytes().decode("utf-8")
+        for t in ("normas", "articulos", "aristas", "materias"):
+            s = re.sub(rf"(?m)^(\| [^|\n]*\(`{t}`\) \| ){num}", rf"\g<1>{es(n[t])}", s)
+        s = re.sub(r"(?m)^(\| Jurisdicciones \| )[^|]*(?=\|)", rf"\g<1>{len(por_pais)} ({', '.join(f'`{p}`: {k}' for p, k in por_pais.items())}) ", s)
+        if s != antes:
+            ficha.write_bytes(s.encode("utf-8"))
+            cambiados.append(ficha.name)
+    return cambiados

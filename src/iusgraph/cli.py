@@ -92,6 +92,10 @@ def _publicar_hf(args: argparse.Namespace) -> int:
         return 1
     if args.dry_run:
         return 0
+    from .publicar import poner_cifras
+
+    if cambiados := poner_cifras(db, Path(__file__).resolve().parents[2]):
+        print(f"Cifras al día en {', '.join(cambiados)}. Inclúyelos en el próximo commit.")
     cmd = [sys.executable, str(Path(__file__).resolve().parents[2] / "scripts" / "push_to_hf.py"),
            "--repo-id", args.repo_id, "--dist-dir", str(args.dist / "dataset"), "--db", str(db),
            "--include-db", "--include-web", "--include-vault", str(args.full)]
@@ -241,6 +245,9 @@ def _datos_externos(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    for salida in (sys.stdout, sys.stderr):  # en Windows, las tildes salían rotas al redirigir o en Git Bash
+        if hasattr(salida, "reconfigure") and not salida.isatty():
+            salida.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="iusgraph", description="Herramientas de IusGraph (multijurisdicción)")
     sub = parser.add_subparsers(dest="command", required=True)
 

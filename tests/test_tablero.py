@@ -94,6 +94,15 @@ def test_las_piezas_del_corpus_salen_solas_y_no_vuelven(corpus, tmp_path):
     assert m.hacer("tomar", {"credencial": c, "pieza": p["id"]})["pieza"]["id"] == p["id"]
 
 
+def test_para_empezar_hay_pocas_tareas_con_su_razon(corpus, tmp_path):
+    from iusgraph.tablero import nombre_de
+
+    primeras = Tablero(tmp_path / "t.db", db_corpus=corpus).leer()["para_empezar"]
+    assert 0 < len(primeras) <= 11 and all(t["por_que"] and t["titulo"] for t in primeras)
+    assert len({t["norma_id"] for t in primeras}) == len(primeras)
+    assert nombre_de("co/ley/510-1999") == "Ley 510 de 1999, Colombia"
+
+
 def test_lo_publicado_se_repasa_siempre(corpus, tmp_path):
     reloj = Reloj()
     m = Tablero(tmp_path / "t.db", db_corpus=corpus, ahora=reloj)

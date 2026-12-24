@@ -518,7 +518,7 @@ def _articulo_no_encontrado(cur: sqlite3.Cursor, norma_id: str, numero: str, con
     from .consultas import sugerencia_spij
 
     out["sugerencia_conector"] = sugerencia_spij(norma_id)
-    out["sugerencia"] = "Si el artículo existe en la fuente oficial, falta en el grafo: léelo con el conector oficial y ofrécele al usuario sumarlo con `articulo_preparar`."
+    out["sugerencia"] = "Si el artículo existe en la fuente oficial, falta en el grafo: léelo con el conector oficial y ofrécele al usuario sumarlo con `proponer(articulos=[…])`."
     return out
 
 

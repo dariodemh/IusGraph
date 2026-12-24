@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import re
 import shutil
 import socketserver
@@ -2026,6 +2027,8 @@ class _ServidorLocal(ThreadingHTTPServer):
     """El de Python averigua el nombre del equipo en la red al arrancar; en macOS eso hace aparecer el permiso «encontrar
     dispositivos en la red local», que aquí no hace falta."""
 
+    allow_reuse_address = os.name != "nt"  # en Windows dejaría que dos programas usaran el mismo puerto sin avisar
+
     def server_bind(self) -> None:
         socketserver.TCPServer.server_bind(self)
         self.server_name, self.server_port = str(self.server_address[0]), int(self.server_address[1])
@@ -2220,7 +2223,10 @@ def serve_local_viewer(
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
             return
 
-    server = _ServidorLocal((host, port), Handler)
+    try:
+        server = _ServidorLocal((host, port), Handler)
+    except OSError as e:
+        raise SystemExit(f"No se pudo abrir el visor en el puerto {port}: quizá ya lo usa otro programa. Prueba con --port {port + 1}. ({e})") from e
     url = f"http://{host}:{port}"
     modo_txt = f"offline ({db_path})" if use_local_db else f"ligero bajo demanda ({DEFAULT_REMOTE_WEB_BASE})"
     print(f"IusGraph Viewer activo en {url} [modo: {modo_txt}] (Ctrl+C para salir)", flush=True)

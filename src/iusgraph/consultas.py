@@ -366,7 +366,7 @@ def sugerencia_spij(norma_id: str, id_spij: str | None = None) -> dict[str, Any]
             return {"servidor": "IusGraph MCP", "tool": "buscar_norma_externa",
                     "args": {"pais": "cl", "tipo": tipo_cl, "numero": num_cl},
                     "luego": "obtener_norma_externa(pais='cl', id_norma=<id_norma>)",
-                    "nota": "BCN LeyChile; requiere la API-KEY personal del usuario (en la app, «Conectar mi IA»; o parámetro bcn_api_key). Sin ella, pide el texto oficial al usuario y envíalo con articulo_preparar."}
+                    "nota": "BCN LeyChile; requiere la API-KEY personal del usuario (en la app, «Conectar mi IA»; o parámetro bcn_api_key). Sin ella, pide el texto oficial al usuario y envíalo con proponer(articulos=[…])."}
         from .fuentes_vivo import paises_en_vivo
 
         if pais in paises_en_vivo():  # otro país cuya ficha declara una fuente oficial en línea
@@ -378,18 +378,29 @@ def sugerencia_spij(norma_id: str, id_spij: str | None = None) -> dict[str, Any]
                     "numero": re.sub(r"^(\d+)-(\d{4})$", r"\1/\2", resto)}
             return {"servidor": "IusGraph MCP", "tool": "buscar_norma_externa", "args": args,
                     "luego": f"obtener_norma_externa(pais='{pais}', id_norma=<id_norma>)"}
-        return {"servidor": "fuente oficial", "nota": "Conector aún no integrado: trae el texto oficial y envíalo con articulo_preparar."}
+        return {"servidor": "fuente oficial", "nota": "Conector aún no integrado: trae el texto oficial y envíalo con proponer(articulos=[…])."}
     if id_spij:
         return {"servidor": "SPIJ MCP", "tool": "obtener_documento", "args": {"id": id_spij}}
     numero = norma_id.split("/", 2)[-1].upper()
     return {"servidor": "SPIJ MCP", "tool": "buscar_normas", "args": {"numero": numero},
-            "luego": "obtener_documento(id) → si dice DEROGADO abre la norma derogatoria; envía el texto con articulo_preparar(origen_texto='spij_mcp', id_fuente=<H…>)"}
+            "luego": "obtener_documento(id) → si dice DEROGADO abre la norma derogatoria; envía el texto con proponer(articulos=[{…, origen_texto: 'spij_mcp', id_fuente: <H…>}])"}
 
 
 # ----------------------------------------------------------------------------------------------------------------
+_SALVEDAD = re.compile(r"(?i)\b(?:salvo|excepto|a excepci[óo]n|con excepci[óo]n|no obstante|no ser[áa] (?:de aplicaci[óo]n|aplicable)|no se aplicar[áa]n?|no regir[áa]n?)\b")
+
+
 def tareas_para_agente(db_path: Path, norma_id: str | None = None, tipos: list[str] | None = None, limite: int = 25) -> dict[str, Any]:
-    """Trabajo que el parser no puede decidir y que el agente sí: clasificar, resolver, auditar vigencia, completar."""
+    """Trabajo que el parser no puede decidir y que el agente sí: clasificar, resolver, auditar vigencia, completar.
+
+    Va primero lo más útil: lo que puede cambiar una respuesta (una posible excepción) y lo que toca a las normas más citadas."""
     conn = _conn(db_path)
+    citada: dict[str, int] = {}  # cuántas veces citan otros artículos a cada norma y a cada artículo
+    for destino, n in conn.execute("SELECT destino_id, count(*) FROM aristas GROUP BY destino_id"):
+        citada[destino] = citada.get(destino, 0) + n
+        if "/art/" in destino:
+            citada[destino.split("/art/")[0]] = citada.get(destino.split("/art/")[0], 0) + n
+    vigentes = {r[0] for r in conn.execute("SELECT id FROM articulos WHERE vigente_hasta IS NULL")}
     tareas: list[dict[str, Any]] = []
     quiere = (lambda t: not tipos or t in tipos)
     filtro_norma = " AND origen_id LIKE ?" if norma_id else ""
@@ -405,27 +416,39 @@ def tareas_para_agente(db_path: Path, norma_id: str | None = None, tipos: list[s
             tareas.append({
                 "tipo": "auditar_vigencia",
                 "objetivo": n["id"],
+                "por_que": "Hace tiempo que nadie compara esta norma con su fuente oficial.",
                 "detalle": f"Última auditoría contra la fuente oficial: {n.get('fecha_auditoria_fuente') or 'nunca'}. "
                            "Verifica que no esté derogada, que no exista un TUO o modificación posterior y que las versiones del vault coincidan.",
                 "pasos": [sugerencia_spij(n["id"], n.get("id_spij"))],
-                "entregar_con": "articulo_preparar (nuevas versiones) / observacion_preparar(tipo='alerta_vigencia') si algo no cuadra",
+                "entregar_con": "proponer(articulos=[…]) si hay una versión nueva, o proponer(observaciones=[{target_id, tipo: 'alerta_vigencia', texto_usuario}]) si algo no cuadra",
             })
     if quiere("clasificar_relacion"):
-        for r in conn.execute(f"SELECT id, origen_id, destino_id, tipo, ancla_texto, regla_parser FROM aristas WHERE derivada = 1 AND requiere_clasificacion = 1{filtro_norma} LIMIT ?", p_norma + (limite,)).fetchall():
+        for r in conn.execute(f"SELECT id, origen_id, destino_id, tipo, ancla_texto, regla_parser FROM aristas WHERE derivada = 1 AND requiere_clasificacion = 1{filtro_norma}", p_norma).fetchall():
+            if r["origen_id"] not in vigentes:
+                continue
+            salvedad = _SALVEDAD.search((r["ancla_texto"] or "")[-260:])
             tareas.append({
                 "tipo": "clasificar_relacion", "objetivo": r["id"],
+                "_orden": (900 if salvedad else 300) + min(99, citada.get(r["destino_id"], 0)),
+                "por_que": f"La frase dice «{salvedad.group(0)}»: puede ser una excepción y cambiar la respuesta." if salvedad
+                           else f"Otros artículos citan {n} veces al artículo de destino." if (n := citada.get(r["destino_id"], 0)) > 1 else "El programa no sabe qué relación hay entre los dos artículos.",
                 "detalle": f"El parser detectó una remisión sin marcador claro: «{(r['ancla_texto'] or '')[-200:]}». "
                            "¿Es REMITE_A (integradora/referencial), EXCEPCIONA, MODULA_APLICACION o un falso positivo?",
                 "datos": dict(r),
-                "entregar_con": "relaciones_preparar(reclasificaciones=[{arista_id, tipo, fuerza?, ancla_en?, justificacion}]) o supresiones=[{arista_id, motivo}]",
+                "entregar_con": "proponer(relaciones={reclasificaciones: [{arista_id, tipo, justificacion}]}), o supresiones: [{arista_id, motivo}] si no hay relación. "
+                                "Lee el artículo entero: si remite a otros que faltan, agrégalos en candidatas: [{origen_id, destino_id, tipo, ancla_texto, ancla_en, justificacion}]",
             })
     if quiere("resolver_referencia"):
-        for r in conn.execute(f"SELECT * FROM referencias_no_resueltas WHERE motivo IN ('ambigua_subdivision','contenedor_indeterminado','deixis_plural','estructura_no_modelada','deixis_sin_vecino_ingestado'){filtro_norma} LIMIT ?", p_norma + (limite,)).fetchall():
+        for r in conn.execute(f"SELECT * FROM referencias_no_resueltas WHERE motivo IN ('ambigua_subdivision','contenedor_indeterminado','deixis_plural','estructura_no_modelada','deixis_sin_vecino_ingestado'){filtro_norma}", p_norma).fetchall():
+            if r["origen_id"] not in vigentes or r["texto_referencia"].startswith("Artículo") and r["motivo"] == "ambigua_subdivision":
+                continue  # el encabezado del propio artículo no es una remisión
             tareas.append({
                 "tipo": "resolver_referencia", "objetivo": r["origen_id"],
+                "_orden": (250 if r["motivo"] == "contenedor_indeterminado" else 600) + min(99, citada.get(r["origen_id"].split("/art/")[0], 0) // 10),
+                "por_que": "El artículo remite a otro y el programa no sabe a cuál.",
                 "detalle": f"Referencia no resuelta ({r['motivo']}): «{r['texto_referencia']}».",
                 "datos": {k: r[k] for k in r.keys()},
-                "entregar_con": "relaciones_preparar(candidatas=[{origen_id, destino_id, tipo, ancla_texto, ancla_en, justificacion}])",
+                "entregar_con": "proponer(relaciones={candidatas: [{origen_id, destino_id, tipo, ancla_texto, ancla_en, justificacion}]})",
             })
     if quiere("confirmar_continuidad"):
         try:
@@ -434,7 +457,7 @@ def tareas_para_agente(db_path: Path, norma_id: str | None = None, tipos: list[s
                     "tipo": "confirmar_continuidad", "objetivo": r["jur_id"],
                     "detalle": f"¿La interpretación de {r['jur_id']} sigue aplicando a {r['version_posterior_id']}? ({r['continuidad']})",
                     "datos": {k: r[k] for k in r.keys()},
-                    "entregar_con": "observacion_preparar(tipo='critica_doctrinal' o 'alerta_vigencia', target_id=<jur_id>)",
+                    "entregar_con": "proponer(observaciones=[{target_id: <jur_id>, tipo: 'critica_doctrinal' o 'alerta_vigencia', texto_usuario}])",
                 })
         except sqlite3.OperationalError:
             pass
@@ -442,14 +465,23 @@ def tareas_para_agente(db_path: Path, norma_id: str | None = None, tipos: list[s
         try:
             for r in conn.execute("SELECT w.id, group_concat(a.motivo || ': ' || a.target_id, ' | ') AS motivos FROM wiki w JOIN wiki_alertas a ON a.wiki_id = w.id GROUP BY w.id ORDER BY max(a.motivo NOT IN ('norma_sin_citar', 'jurisprudencia_sin_citar')) DESC LIMIT ?", (limite,)).fetchall():
                 tareas.append({"tipo": "actualizar_wiki", "objetivo": r["id"], "detalle": r["motivos"],
-                               "entregar_con": "wiki_preparar(slug=…) — solo si el usuario lo pide o confirma"})
+                               "entregar_con": "proponer(wikis=[{slug, …}]), solo si el usuario lo pide o confirma"})
         except sqlite3.OperationalError:
             pass
+    if quiere("traer_norma"):
+        pedidas = conn.execute(f"SELECT norma_destino_id, count(DISTINCT origen_id) n, min(texto_referencia) FROM referencias_no_resueltas WHERE motivo = 'norma_no_ingestada' "
+                               f"AND norma_destino_id IS NOT NULL{filtro_norma} GROUP BY 1 HAVING n > 2 ORDER BY n DESC", p_norma).fetchall()
+        for nid, n, texto in pedidas[: max(limite, 40)]:
+            tareas.append({"tipo": "traer_norma", "objetivo": nid, "_orden": 500 + min(99, n), "por_que": f"La citan {n} artículos y todavía no está.",
+                           "detalle": f"Falta {nid}. Por ejemplo: «{str(texto)[-220:]}».", "pasos": [sugerencia_spij(nid)],
+                           "entregar_con": "proponer(normas_spij=[{spij_id, titulo}]) si es peruana, o proponer(normas_externas=[{pais, tipo, numero, anio}])"})
     if quiere("completar_vacios"):
         for v in detectar_vacios(db_path, norma_id=norma_id, limite=5)["vacios"]:
             tareas.append({"tipo": "completar_vacios", "objetivo": v["norma_id"], "detalle": v["tipo"], "pasos": [v["sugerencia_conector"]],
-                           "entregar_con": "articulo_preparar(…, origen_texto='spij_mcp', id_fuente=<H…>)"})
+                           "entregar_con": "proponer(articulos=[{…, origen_texto: 'spij_mcp', id_fuente: <H…>}])"})
     conn.close()
+    base = {"confirmar_continuidad": 800, "auditar_vigencia": 700, "actualizar_wiki": 650, "completar_vacios": 550}
+    tareas.sort(key=lambda t: -(t.pop("_orden", 0) or base.get(t["tipo"], 0) + min(49, citada.get(str(t["objetivo"]).split("/art/")[0], 0) // 20)))
     return {
         "total": len(tareas),
         "tareas": tareas[: limite * 3],

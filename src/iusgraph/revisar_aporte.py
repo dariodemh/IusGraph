@@ -15,6 +15,7 @@ import json
 import os
 import re
 import sqlite3
+import subprocess
 import sys
 import urllib.request
 from datetime import date
@@ -86,6 +87,17 @@ def _diferencia(nuestro: str, suyo: str) -> tuple[float, str, str]:
     return 1.0, "", ""
 
 
+def _signos(nuestro: str, suyo: str) -> tuple[str, str] | None:
+    """Dónde se separan dos textos con las mismas palabras: puntuación, tildes o mayúsculas."""
+    a, b = (re.sub(r"[*_#>|\\\s]+", " ", _cuerpo(t)).strip().split(" ") for t in (nuestro, suyo))
+    if "".join(a) == "".join(b):
+        return None  # solo cambian los espacios
+    for op, i, j, k, m in SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op != "equal":
+            return " ".join(a[max(0, i - 4): j + 4][:30]), " ".join(b[max(0, k - 4): m + 4][:30])
+    return None
+
+
 def _articulo(a: dict[str, Any], base: Base, di: Informe, fuente: str, hoy: date) -> None:
     aid, texto = str(a.get("id") or ""), str(a.get("contenido_md") or "")
     if not _ART.fullmatch(aid):
@@ -111,6 +123,9 @@ def _articulo(a: dict[str, Any], base: Base, di: Informe, fuente: str, hoy: date
     if igual:
         r, nuestro, suyo = _diferencia(igual["contenido_md"], texto)
         if r == 1.0:
+            if signos := _signos(igual["contenido_md"], texto):
+                return di("duda", f"`{aid}` ya está publicado con las mismas palabras. Cambian los signos, las tildes o las mayúsculas. Publicado: «…{signos[0]}…». Llega: «…{signos[1]}…».",
+                          "Quien revise mirará cuál coincide con la fuente oficial.")
             return di("nota", f"`{aid}` ya está publicado con el mismo texto.", "No hace falta enviarlo.")
         return di("falta" if r < 0.97 else "duda", f"`{aid}` ya está publicado y el texto que llega es distinto. Publicado: «…{nuestro}…». Llega: «…{suyo}…».",
                   "Vuelva a compararlo con la fuente oficial. Si el equivocado es el nuestro, indique la frase exacta y el enlace donde se ve.")
@@ -228,7 +243,17 @@ def revisar_archivos(archivos: dict[str, str], base: Base, *, leer_fuente: Calla
     nuevos = {str(a.get("id")): str(a.get("contenido_md") or "") for a, _ in arts}
     for a, fuente in arts:
         _articulo(a, base, di, fuente, hoy)
+    quitadas = [a for a in aristas if a.get("estado") == "suprimida"]
+    reemplazos = [a for a in quitadas if str(a.get("motivo_supresion") or "").startswith("Reclasificada por el agente")]
+    if reemplazos:
+        n = len(reemplazos)
+        di("nota", f"{n} {'relación detectada por el programa queda reemplazada' if n == 1 else 'relaciones detectadas por el programa quedan reemplazadas'} por las que envía.", "No tiene que hacer nada.")
+    for a in quitadas:
+        if a not in reemplazos:
+            di("duda", f"Se pide quitar la relación `{a.get('id')}`: {str(a.get('motivo_supresion') or 'sin motivo')[:200]}")
     for a in aristas:
+        if a in quitadas:
+            continue
         _arista(a, base, di, nuevos)
     for ruta, texto in archivos.items():
         if ruta.startswith("vault/wiki/") and ruta.endswith(".md"):
@@ -317,6 +342,18 @@ def comentar(repo: str, n: int, texto: str) -> None:
     _gh(f"/repos/{repo}/issues/comments/{previo['id']}" if previo else f"/repos/{repo}/issues/{n}/comments", "PATCH" if previo else "POST", {"body": texto[:60000]})
 
 
+def _cambiados(carpeta: Path) -> set[str] | None:
+    """En una copia de git, solo lo que cambia respecto de la rama principal. Fuera de git, todo."""
+    def git(*args: str) -> str | None:
+        r = subprocess.run(["git", "-C", str(carpeta), "-c", "core.quotepath=off", *args], capture_output=True, text=True, encoding="utf-8")
+        return r.stdout.strip() if r.returncode == 0 else None
+
+    base = next((b for r in ("upstream/main", "origin/main", "main") if (b := git("merge-base", "HEAD", r))), None)
+    if not base:
+        return None
+    return set((git("diff", "--name-only", "--relative", "--diff-filter=d", base) or "").splitlines()) | set((git("ls-files", "--others", "--exclude-standard") or "").splitlines())
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--db", type=Path, required=True)
@@ -326,7 +363,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--comentar", action="store_true")
     a = p.parse_args(argv)
     if a.archivos:
-        archivos = {f.relative_to(a.archivos).as_posix(): f.read_text(encoding="utf-8") for r in ("proposals", "vault") for f in sorted((a.archivos / r).rglob("*")) if f.suffix in (".json", ".md")}
+        cambiados = _cambiados(a.archivos)
+        archivos = {f.relative_to(a.archivos).as_posix(): f.read_text(encoding="utf-8") for r in ("proposals", "vault") for f in sorted((a.archivos / r).rglob("*")) if f.suffix in (".json", ".md")
+                    and (cambiados is None or f.relative_to(a.archivos).as_posix() in cambiados)}
     else:
         archivos = del_pr(a.repo, a.pr)
     if not archivos:

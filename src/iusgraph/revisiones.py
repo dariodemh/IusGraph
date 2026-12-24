@@ -330,11 +330,11 @@ class Revisiones:
             suf = f" (parte {idx_b}/{len(bloques)})" if len(bloques) > 1 else ""
             titulo = f"Propuesta (lote): {len(confirmadas)} revisiones ({len(chunk)} archivos){suf}"[:200]
             rev_list = ", ".join(f"`{c['revision_id']}`" for c in confirmadas[:25])
-            linea_colab = f"**Colaborador/a:** {formatear_atribucion_md(col)}" if col else f"**Revisor:** {revisor_eff or 'sin indicar'}"
+            linea_colab = f"**Colaborador/a:** {formatear_atribucion_md(col)}" if col else f"**Enviada por:** {revisor_eff or 'sin firmar'}"
             cuerpo = "\n".join([
                 f"**Revisiones agrupadas ({len(confirmadas)}):** {rev_list}"
                 + (f" … (+{len(confirmadas) - 25})" if len(confirmadas) > 25 else ""),
-                f"**Decisión:** {decision} · **Observaciones:** {respuesta_observaciones}",
+                "**Estado:** pendiente de revisión",
                 linea_colab,
                 "",
                 *resumenes[:40],
@@ -402,10 +402,10 @@ class Revisiones:
         if not archivos:
             return res
         titulo = f"Propuesta ({rev.get('proceso', 'revision')}): {rev.get('resumen', revision_id)}"[:200]
-        linea_colab = f"**Colaborador/a:** {formatear_atribucion_md(col)}" if col else f"**Revisor:** {revisor_eff or 'sin indicar'}"
+        linea_colab = f"**Colaborador/a:** {formatear_atribucion_md(col)}" if col else f"**Enviada por:** {revisor_eff or 'sin firmar'}"
         cuerpo = "\n".join([
             f"**Revisión:** `{revision_id}`",
-            f"**Decisión:** {decision} · **Observaciones:** {respuesta_observaciones}",
+            "**Estado:** pendiente de revisión",
             linea_colab,
             "",
             rev.get("resumen", ""),

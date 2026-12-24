@@ -53,7 +53,7 @@ Dataset relacional y grafo de conocimiento jurídico bitemporal **multijurisdicc
 Este repositorio en Hugging Face Hub actúa como almacenamiento escalable del ordenamiento completo (**Apache Parquet** + base precompilada **`iusgraph.db`** con SQLite FTS5 + bóveda Markdown completa en **`vault/`**), manteniendo el repositorio de GitHub ([`dariodemh/IusGraph`](https://github.com/dariodemh/IusGraph)) ligero para el motor, esquemas, app de escritorio, servidor MCP y núcleo curado.
 
 - **Visor web (cero instalación):** [iusgraph.dariomorales.com](https://iusgraph.dariomorales.com)
-- **App de escritorio (Tauri v2 — Windows/macOS):** [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest)
+- **App de escritorio (Tauri v2 — Windows, macOS y Linux):** [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest)
 - **Código fuente y documentación:** [github.com/dariodemh/IusGraph](https://github.com/dariodemh/IusGraph)
 
 ## Estadísticas actuales del corpus
@@ -61,10 +61,10 @@ Este repositorio en Hugging Face Hub actúa como almacenamiento escalable del or
 | Métrica | Cantidad |
 |---|---:|
 | Normas (`normas`) | 135 |
-| Versiones de artículos y disposiciones complementarias (`articulos`) | 14.853 |
-| Relaciones jurídicas trazables (`aristas`) | 8.799 |
-| Materias (`materias`) | 34 |
-| Jurisdicciones | 5 (`pe`: 87, `co`: 26, `cl`: 17, `can`: 2, `mila`: 2) |
+| Versiones de artículos y disposiciones complementarias (`articulos`) | 20.516 |
+| Relaciones jurídicas trazables (`aristas`) | 12.086 |
+| Materias (`materias`) | 35 |
+| Jurisdicciones | 5 (`pe`: 87, `co`: 27, `cl`: 17, `can`: 2, `mila`: 2) |
 
 ## Corpus completo en Markdown (`vault/`)
 

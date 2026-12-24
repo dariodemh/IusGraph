@@ -2,6 +2,18 @@
 
 Cada cierto tiempo se sacan artículos al azar de la base publicada y se comparan con la fuente oficial. Compara un agente que no usó nuestro lector y que no sabe qué se corrigió. Aquí están las reglas, para que cualquiera pueda repetir la medición y obtener lo mismo.
 
+## Resultados
+
+| Fecha | Muestra | Artículos con error | Porcentaje | Intervalo de 95 % |
+|---|---|---:|---:|---|
+| 2026-12-24 | Primera, antes de corregir | 51 de 295 | 17.3 % | 13.4 a 22.0 % |
+| 2026-12-24 | Segunda | 7 de 299 | 2.3 % | 1.1 a 4.8 % |
+| 2026-12-24 | Tercera | 7 de 300 | 2.3 % | 1.1 a 4.7 % |
+| 2026-12-24 | Cuarta | 10 de 300 | 3.3 % | 1.8 a 6.0 % |
+| 2026-12-24 | Quinta | 6 de 300 | 2.0 % | 0.9 a 4.3 % |
+
+Cada muestra es distinta y se toma al azar entre Perú, Colombia y Chile. Después de cada una se corrigen los errores hallados y también los artículos con el mismo problema. En la quinta mezclamos 15 errores puestos a propósito para saber si los agentes los encontraban, y encontraron los 15. La meta es bajar de 1 %.
+
 ## Repetir la medición
 
 ```bash

@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Las fichas se comparan byte a byte: el mismo fin de línea en todos los sistemas
+vault/** text eol=lf
+proposals/** text eol=lf

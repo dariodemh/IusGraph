@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+import subprocess
 from datetime import date
 
 import pytest
@@ -42,6 +43,30 @@ def _todo(di):
 def test_texto_identico_no_se_vuelve_a_publicar(base):
     di = _rev(base, _art(id="pe/ley/1/art/5@2011-01-01", contenido_md=TEXTO.replace("7o", "7 o")))
     assert di.recomendacion == "repetido" and "ya está publicado" in _todo(di)
+
+
+def test_mismas_palabras_con_otros_signos_se_miran(base):
+    di = _rev(base, _art(id="pe/ley/1/art/5@2011-01-01", contenido_md=TEXTO.replace("notificación,", "notificación;")))
+    assert di.recomendacion == "mirar" and "mismas palabras" in _todo(di)
+
+
+def test_relacion_reclasificada_no_pide_nada(base):
+    s = {"id": "x", "estado": "suprimida", "motivo_supresion": "Reclasificada por el agente: remite"}
+    lote = lambda *e: {"tipo_propuesta": "lote_aristas", "acciones": [{"entradas": list(e)}]}  # noqa: E731
+    di = _rev(base, lote(s))
+    assert "queda reemplazada" in _todo(di) and "No tiene que hacer nada" in _todo(di)
+    assert "Se pide quitar" in _todo(_rev(base, lote({**s, "motivo_supresion": "No existe"})))
+
+
+def test_en_una_copia_de_git_solo_mira_lo_que_cambia(tmp_path):
+    from iusgraph.revisar_aporte import _cambiados
+    git = lambda *a: subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=x", "-c", "user.email=x@x", *a], check=True, capture_output=True)  # noqa: E731
+    assert _cambiados(tmp_path) is None
+    git("init", "-b", "main")
+    (tmp_path / "viejo.md").write_text("a", encoding="utf-8")
+    git("add", "."), git("commit", "-m", "x"), git("checkout", "-b", "aporte")
+    (tmp_path / "ñuevo.md").write_text("b", encoding="utf-8")
+    assert _cambiados(tmp_path) == {"ñuevo.md"}
 
 
 def test_mismo_texto_con_otra_fecha(base):

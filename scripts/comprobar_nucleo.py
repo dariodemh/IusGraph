@@ -143,6 +143,9 @@ def diferencias(carpetas: set[str], ordenar: bool = False) -> list[str]:
 
 if __name__ == "__main__":
     argumentos = set(sys.argv[1:])
+    if not (RAIZ / "corpus_full").exists():
+        raise SystemExit("Esta comprobación necesita las copias de las fuentes oficiales (corpus_full/), que no están en GitHub. "
+                         "La corre quien mantiene el proyecto antes de publicar. Para tu aporte basta `iusgraph validate`.")
     lista = diferencias(argumentos - {"--ordenar"}, "--ordenar" in argumentos)
     print("\n".join(lista) or "Las fichas del núcleo coinciden con la fuente.")
     raise SystemExit(1 if lista else 0)

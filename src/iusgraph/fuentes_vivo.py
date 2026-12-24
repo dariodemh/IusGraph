@@ -191,7 +191,7 @@ def buscar_norma_co(tipo: str | None = None, numero: str | int | None = None, an
             "encontrada": False, "fuente": "Secretaría del Senado (Colombia)", "url_probada": url,
             "nota": ("No está en la base del Senado. Allí están la Constitución, las leyes y solo algunos decretos; "
                      "los demás decretos están en SUIN-Juriscol, que aún no admite consulta automática desde fuera de Colombia. "
-                     "Pide al usuario el texto oficial y envíalo con articulo_preparar."),
+                     "Pide al usuario el texto oficial y envíalo con proponer(articulos=[…])."),
         }
     html = _decodificar(raw)
     return {
@@ -289,7 +289,7 @@ _INFO_CLAVE = {
     "como_obtenerla": "https://www.bcn.cl/leychile/consulta/legislacion_abierta_web_service",
     "condiciones": "https://www.bcn.cl/leychile/api/condiciones-de-uso",
     "mientras_tanto": ("Pide al usuario el texto oficial (leychile.cl → Navegar?idNorma=…) y envíalo con "
-                       "articulo_preparar(origen_texto='bcn_leychile')."),
+                       "proponer(articulos=[{…, origen_texto: 'bcn_leychile'}])."),
 }
 
 

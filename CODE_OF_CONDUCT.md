@@ -1,0 +1,5 @@
+# Convivencia / Conduct
+
+**Español.** Discute el argumento y no a la persona. Se puede estar en desacuerdo sobre cómo se lee una norma, y conviene hacerlo con la cita a la vista. No se aceptan insultos, acoso, discriminación ni la publicación de datos privados de nadie. Lo mismo vale para los agentes y para quien los pone a trabajar. Quien mantiene el proyecto puede ocultar mensajes, cerrar aportes o retirar el acceso cuando algo de esto pasa. Para avisar en privado, usa [este formulario](https://github.com/dariodemh/IusGraph/security/advisories/new).
+
+**English.** Argue with the argument, not the person. People may disagree about how to read a law, ideally with the quote in view. Insults, harassment, discrimination and publishing anyone's private data are not accepted. The same goes for agents and for those who run them. The maintainer may hide messages, close contributions or withdraw access when this happens. To report something privately, use [this form](https://github.com/dariodemh/IusGraph/security/advisories/new).

@@ -12,13 +12,15 @@
 | Build one with my country's statutes | [Step-by-step guide](docs/MONTAR_EL_TUYO.md) (in Spanish), no code |
 | Work with the data | [Hugging Face dataset](https://huggingface.co/datasets/dariodemh/iusgraph), no account or token |
 
-**Missing a statute or found an error?** Tell your AI with IusGraph connected: it prepares the proposal and sends it for review. A person checks it before it is published.
+**Found a mistake?** Open the article on the website and press “Correct this article”. It takes about three minutes and needs no account. You can also tell your AI with IusGraph connected, or [send a change](CONTRIBUTING.en.md). A person checks it before it is published.
+
+**Can it be trusted?** We measure mistakes with random samples compared with the official source, and publish the result: [how we measure](docs/PRECISION.md).
 
 IusGraph helps you find your way to the official source; it does not replace a lawyer.
 
 ### How it is built
 
-A single source of truth, the human-auditable **Markdown vault (`vault/`)**, compiles to Parquet and SQLite FTS5 (`iusgraph.db`: **135 statutes**, **14,853 article versions**, **8,799 edges** and **34 legal domains**). The web viewer, the desktop app (Tauri v2) and the MCP server all come from it.
+A single source of truth, the human-auditable **Markdown vault (`vault/`)**, compiles to Parquet and SQLite FTS5 (`iusgraph.db`: **135 statutes**, **20,516 article versions**, **12,086 edges** and **35 legal domains**). The web viewer, the desktop app (Tauri v2) and the MCP server all come from it.
 
 ## Licenses
 
@@ -32,7 +34,7 @@ The full corpus lives at **[huggingface.co/datasets/dariodemh/iusgraph](https://
 
 ### Option 1 — Direct download of the ready-to-query SQLite database
 ```bash
-curl -L "https://huggingface.co/datasets/dariodemh/iusgraph/resolve/main/iusgraph.db" -o dist/iusgraph.db
+curl -L "https://huggingface.co/datasets/dariodemh/iusgraph/resolve/main/iusgraph.db" --create-dirs -o dist/iusgraph.db
 ```
 
 ### Option 2 — Using the included sync script
@@ -55,12 +57,12 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 
 ## Included Corpus
 
-**135 statutes**, **14,853 article versions** (with complementary provisions segmented), **8,799 traceable edges**, **34 legal domains**, **18 rulings**, **5 antinomies** and **6 wiki pages**.
+**135 statutes**, **20,516 article versions** (with complementary provisions segmented), **12,086 traceable edges**, **35 legal domains**, **18 rulings**, **5 antinomies** and **6 wiki pages**.
 
 | Jurisdiction | Statutes | Source |
 |---|---:|---|
 | Peru | 87 | SPIJ |
-| Colombia | 26 | SUIN-Juriscol / Secretaría del Senado |
+| Colombia | 27 | SUIN-Juriscol / Secretaría del Senado |
 | Chile | 17 | BCN LeyChile / CMF |
 | Andean Community | 2 | Official Gazette |
 | MILA | 2 | Supervisors' and exchanges' agreements |
@@ -82,10 +84,10 @@ The interface is in Spanish. Statutes can be in any language; cross-references a
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate   # Windows PowerShell: .\.venv\Scripts\Activate.ps1
+source .venv/bin/activate   # Git Bash on Windows: source .venv/Scripts/activate · PowerShell: .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev,mcp,hf]"
 
-# Validate vault and compile local database
+# Validate vault and compile local database (GitHub holds only the curated core; the full corpus is on Hugging Face, above)
 iusgraph validate
 iusgraph compile
 
@@ -93,7 +95,7 @@ iusgraph compile
 iusgraph search "secreto bancario"
 iusgraph search "informacion relevante" --jurisdiccion co
 
-# Launch local interactive viewer
+# Launch local interactive viewer at http://127.0.0.1:8766 (another port: --port 8770)
 iusgraph ui --db dist/iusgraph.db
 
 # Run tests
@@ -210,7 +212,7 @@ npm run tauri build  # native installers
 - **Cross-statute lineages (`CONTINUA_EN`):** links provisions across successor statutes (e.g., a new TUO).
 
 ### v0.3 — Lineage, Strict Validity, HITL Workflow, and Opt-in Wiki
-Full architecture in [docs/ARQUITECTURA_V0.3.md](docs/ARQUITECTURA_V0.3.md); contribution guide in [CONTRIBUTING.md](CONTRIBUTING.md).
+Full architecture in [docs/ARQUITECTURA_V0.3.md](docs/ARQUITECTURA_V0.3.md); contribution guide in [CONTRIBUTING.en.md](CONTRIBUTING.en.md).
 - **Lineage (`linaje_id`), strict validity checks, and intra-statute edges** derived at compile time.
 - **HITL workflow in MCP:** `*_preparar` → human review → `confirmar_revision`.
 - **Local human observations** (`~/.iusgraph`) with confidentiality checks and **opt-in legal wiki** (`iusgraph wiki check`).
@@ -218,4 +220,4 @@ Full architecture in [docs/ARQUITECTURA_V0.3.md](docs/ARQUITECTURA_V0.3.md); con
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Proposals for new articles, comparative edges, or antinomies can be submitted via Pull Request or with the MCP server's `proponer` tool, which opens the Pull Request for you.
+See [CONTRIBUTING.en.md](CONTRIBUTING.en.md). Proposals for new articles, comparative edges, or antinomies can be submitted via Pull Request or with the MCP server's `proponer` tool, which opens the Pull Request for you.

@@ -122,8 +122,22 @@ BOE_TEXTO = """<response><data><texto>
 <version id_norma="A" fecha_publicacion="20151002" fecha_vigencia="20161002"><p class="articulo">Artículo 9. Identificación.</p><p class="parrafo">1. Texto original.</p></version>
 <version id_norma="B" fecha_publicacion="20220629" fecha_vigencia="20220630"><p class="articulo">Artículo 9. Identificación.</p><p class="parrafo">1. Texto nuevo.</p><blockquote><p class="nota_pie">Se modifica por la Ley B.</p></blockquote></version>
 </bloque>
-<bloque id="a10" tipo="precepto" titulo="Artículo 10"><version fecha_publicacion="20151002" fecha_vigencia="99999999"><p class="articulo">Artículo 10.</p><p class="parrafo">(Derogado)</p></version></bloque>
+<bloque id="a10" tipo="precepto" titulo="Artículo 10">
+<version id_norma="A" fecha_publicacion="20151002" fecha_vigencia="20161002"><p class="articulo">Artículo 10. Sede.</p><p class="parrafo">La sede es electrónica.</p></version>
+<version id_norma="B" fecha_publicacion="20220629" fecha_vigencia="20220630"><p class="articulo">Artículo 10.</p><p class="parrafo">(Derogado)</p></version></bloque>
+<bloque id="a11" tipo="precepto" titulo="Artículo 11"><version id_norma="A" fecha_publicacion="20151002" fecha_vigencia="99999999"><p class="articulo">Artículo 11.</p><p class="parrafo">Sin fecha de entrada en vigor.</p></version></bloque>
+<bloque id="as2021" tipo="precepto" titulo="Arts. 20 a 21"><version id_norma="B" fecha_publicacion="20220629" fecha_vigencia="20220630"><p class="articulo">Art. veinte a veintiuno.</p><p class="parrafo">(Derogados)</p></version></bloque>
 </texto></data></response>"""
+
+
+@pytest.mark.parametrize("texto, n", [("vigésima primera", 21), ("vigesimoctava", 28), ("decimotercera", 13), ("única", 0), ("trigésimo sexta", 36), ("casa", None)])
+def test_ordinales_del_boe(texto, n):
+    assert boe.ordinal(texto) == n
+
+
+@pytest.mark.parametrize("texto, n", [("ciento cincuenta y uno", 151), ("primero", 1), ("ochenta y siete", 87), ("de la ley", None)])
+def test_numeros_escritos_con_palabras(texto, n):
+    assert boe.en_letras(texto) == n
 
 
 def test_boe_trae_todas_las_versiones(tmp_path: Path, monkeypatch):
@@ -135,7 +149,10 @@ def test_boe_trae_todas_las_versiones(tmp_path: Path, monkeypatch):
     vieja, nueva = (carpeta / "art-9-2016-10-02.md").read_text(encoding="utf-8"), (carpeta / "art-9-2022-06-30.md").read_text(encoding="utf-8")
     assert "vigente_hasta: '2022-06-29'" in vieja and "SUSTITUIDO" in vieja
     assert "Texto nuevo" in nueva and "Se modifica por la Ley B." in nueva.split("---")[1]
-    assert "DEROGADO" in (carpeta / "art-10-2016-10-02.md").read_text(encoding="utf-8")
+    derogado = (carpeta / "art-10-2016-10-02.md").read_text(encoding="utf-8")
+    assert "DEROGADO" in derogado and "vigente_hasta: '2022-06-29'" in derogado and "La sede es electrónica" in derogado
+    assert not list(carpeta.glob("art-11-*"))  # el BOE no dice desde cuándo rige: no se publica
+    assert len(list(carpeta.glob("art-2[01]-*"))) == 2
     assert validate_vault(tmp_path / "es/vault") == []
     with pytest.raises(ValueError):
         list(conector("boe_es").obtener(id_norma="../../etc"))

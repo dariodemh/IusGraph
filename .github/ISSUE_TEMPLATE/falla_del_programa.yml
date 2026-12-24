@@ -1,0 +1,18 @@
+name: Falla del sitio, la app o el MCP / Bug in the site, app or MCP
+description: Algo no funciona como debería. / Something does not work as it should.
+title: "Falla: "
+body:
+  - type: textarea
+    id: que
+    attributes:
+      label: "Qué hiciste y qué pasó / What you did and what happened"
+      description: ""
+    validations:
+      required: true
+  - type: input
+    id: donde
+    attributes:
+      label: "Dónde / Where"
+      description: "Sitio, app (versión y sistema) o MCP (qué cliente) / Site, app (version and system) or MCP (which client)"
+    validations:
+      required: true

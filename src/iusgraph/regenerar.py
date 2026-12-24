@@ -20,7 +20,7 @@ from typing import Any
 
 import yaml
 
-from .consolidacion import slug_numero, tilde_ion
+from .consolidacion import sin_cierre_suelto, slug_numero, tilde_ion
 from .fuentes_externas import SENADO_BASE_URL, articulo_en, pestanas_senado_co, segmentar_senado_co
 
 _Dumper = getattr(yaml, "CSafeDumper", yaml.SafeDumper)  # el de C es unas diez veces más rápido
@@ -379,7 +379,7 @@ def fichas(cfg: dict[str, Any], norma: dict[str, Any], arts: list[dict[str, Any]
         if len(unicos) < len(parrafos):
             fm["notas_fuente"] = [*fm.get("notas_fuente", []), "La fuente repite un párrafo; aquí aparece una sola vez."]
         rotulo = f"Artículo {a['numero']}.- {a['titulo']}".rstrip(" .-")
-        out[f"full-art-{a['slug']}--{desde}.md"] = (fm, "\n\n".join([rotulo, *unicos]).rstrip())
+        out[f"full-art-{a['slug']}--{desde}.md"] = (fm, sin_cierre_suelto("\n\n".join([rotulo, *unicos]).rstrip()))
     return out
 
 

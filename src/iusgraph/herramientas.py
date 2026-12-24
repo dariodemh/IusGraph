@@ -340,6 +340,12 @@ def antinomia_preparar(db_path: Path, rev: Revisiones, **kw: Any) -> dict[str, A
 
 
 # ----------------------------------------------------------------------------------------------------------------
+def _resumen_relaciones(nuevas: int, revisadas: int, quitadas: int) -> str:
+    partes = [f"{n} {uno if n == 1 else varios}" for n, uno, varios in (
+        (nuevas, "relación nueva", "relaciones nuevas"), (revisadas, "confirmada o corregida", "confirmadas o corregidas"), (quitadas, "que se quita", "que se quitan")) if n]
+    return "Relaciones entre artículos: " + ", ".join(partes) + "."
+
+
 def relaciones_preparar(
     db_path: Path,
     rev: Revisiones,
@@ -492,7 +498,7 @@ def relaciones_preparar(
         puntos.append({"ref": "destino", "nivel_confianza": "parser",
                        "pregunta": "Se guardará en proposals/ para revisión por PR. Si eres mantenedor y quieres escribir directo en vault/, prepara con destino='vault'."})
     salida = rev.preparar(
-        proceso="relaciones", resumen=f"{len(entradas)} cambios en relaciones ({sum(1 for e in entradas if e.get('estado') == 'suprimida')} supresiones).",
+        proceso="relaciones", resumen=_resumen_relaciones(len(candidatas or []), len(reclasificaciones or []), len(supresiones or [])),
         acciones=acciones if destino == "vault" else [{"tipo": "propuesta", "registro": {
             "proposal_id": f"prop-relaciones-{hashlib.sha1(json.dumps(entradas, sort_keys=True, default=str).encode()).hexdigest()[:12]}",
             "tipo_propuesta": "lote_aristas", "estado": "pendiente", "propuesto_por": propuesto_por, "acciones": acciones}}],

@@ -14,13 +14,15 @@
 
 **Prueba a preguntar:** *¿Un banco puede cambiarme la tasa de interés sin avisar?* · *¿Qué debe tener un pagaré para ser válido?* · *¿Quién puede abrir una plataforma de crowdfunding?*
 
-**¿Falta una norma o hay un error?** Díselo a tu IA con IusGraph conectado: prepara la propuesta y la envía a revisión. Una persona la mira antes de publicarla.
+**¿Hay un error?** Abre el artículo en el sitio y pulsa «Corregir este artículo». Toma unos tres minutos y no pide cuenta. También puedes decírselo a tu IA con IusGraph conectado, o [enviar un cambio](CONTRIBUTING.md). Una persona lo mira antes de publicarlo.
+
+**¿Se puede confiar?** Medimos los errores con muestras al azar comparadas con la fuente oficial, y publicamos el resultado: [cómo medimos](docs/PRECISION.md).
 
 IusGraph orienta y lleva a la fuente oficial; no reemplaza a un abogado.
 
 ### Cómo está hecho
 
-Una sola fuente de verdad, la **bóveda Markdown (`vault/`)**, auditable por personas, se compila a Parquet y a SQLite FTS5 (`iusgraph.db`: **135 normas**, **14.853 versiones de artículos**, **8.799 aristas** y **34 materias**). De ahí salen el visor web, la app de escritorio (Tauri v2) y el servidor MCP.
+Una sola fuente de verdad, la **bóveda Markdown (`vault/`)**, auditable por personas, se compila a Parquet y a SQLite FTS5 (`iusgraph.db`: **135 normas**, **20.516 versiones de artículos**, **12.086 aristas** y **35 materias**). De ahí salen el visor web, la app de escritorio (Tauri v2) y el servidor MCP.
 
 ## Licencias
 
@@ -34,7 +36,7 @@ El corpus completo vive en **[huggingface.co/datasets/dariodemh/iusgraph](https:
 
 ### Opción 1 — Descarga directa de la base SQLite lista para consultar
 ```bash
-curl -L "https://huggingface.co/datasets/dariodemh/iusgraph/resolve/main/iusgraph.db" -o dist/iusgraph.db
+curl -L "https://huggingface.co/datasets/dariodemh/iusgraph/resolve/main/iusgraph.db" --create-dirs -o dist/iusgraph.db
 ```
 
 ### Opción 2 — Con el script de sincronización incluido
@@ -57,12 +59,12 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 
 ## Corpus incluido
 
-**135 normas**, **14.853 versiones de artículos** (con disposiciones complementarias segmentadas), **8.799 aristas trazables**, **34 materias**, **18 resoluciones**, **5 antinomias** y **6 páginas wiki**.
+**135 normas**, **20.516 versiones de artículos** (con disposiciones complementarias segmentadas), **12.086 aristas trazables**, **35 materias**, **18 resoluciones**, **5 antinomias** y **6 páginas wiki**.
 
 | Jurisdicción | Normas | Fuente |
 |---|---:|---|
 | Perú | 87 | SPIJ |
-| Colombia | 26 | SUIN-Juriscol / Secretaría del Senado |
+| Colombia | 27 | SUIN-Juriscol / Secretaría del Senado |
 | Chile | 17 | BCN LeyChile / CMF |
 | Comunidad Andina | 2 | Gaceta Oficial |
 | MILA | 2 | Acuerdos de supervisores y bolsas |
@@ -86,10 +88,10 @@ iusgraph servir      # visor en http://localhost:8000 y MCP en http://localhost:
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate   # Windows PowerShell: .\.venv\Scripts\Activate.ps1
+source .venv/bin/activate   # Git Bash en Windows: source .venv/Scripts/activate · PowerShell: .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev,mcp,hf]"
 
-# Validar bóveda y compilar base local
+# Validar bóveda y compilar base local (GitHub trae solo el núcleo curado; el corpus completo se descarga de Hugging Face, arriba)
 iusgraph validate
 iusgraph compile
 
@@ -97,7 +99,7 @@ iusgraph compile
 iusgraph search "secreto bancario"
 iusgraph search "informacion relevante" --jurisdiccion co
 
-# Abrir visor local interactivo
+# Abrir visor local interactivo en http://127.0.0.1:8766 (otro puerto: --port 8770)
 iusgraph ui --db dist/iusgraph.db
 
 # Ejecutar pruebas
@@ -139,8 +141,7 @@ Las 35 herramientas anteriores siguen disponibles con `IUSGRAPH_MCP_LEGACY_TOOLS
 
 El directorio `desktop/` contiene la app en Rust + Tauri v2 (instaladores en [GitHub Releases](https://github.com/dariodemh/IusGraph/releases/latest)):
 - **Buscar, Wiki y Mapa**, igual que en la web.
-- **Conectar mi IA:** un botón copia la dirección y abre Claude o ChatGPT, con los pasos al lado.
-- **Conectar mi IA:** tu dirección y las fuentes de cada país con su estado: el SPIJ se activa con un botón, LeyChile pide tu clave ahí mismo y el Senado de Colombia ya viene incluido.
+- **Conectar mi IA:** un botón copia la dirección y abre Claude o ChatGPT, con los pasos al lado. Ahí están también las fuentes de cada país con su estado: el SPIJ se activa con un botón, LeyChile pide tu clave ahí mismo y el Senado de Colombia ya viene incluido.
 - **Participa:** instrucciones para poner a tu IA a trabajar, obras y debates en curso, y quiénes han aportado más.
 - **Ajustes:** uso sin internet y actualizaciones. Los servicios locales, puertos, rutas y registros están en **Avanzado**.
 

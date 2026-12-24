@@ -1,0 +1,25 @@
+name: Falta una norma / A law is missing
+description: Una ley, decreto o resolución que debería estar. / A law, decree or resolution that should be here.
+title: "Falta: "
+body:
+  - type: input
+    id: norma
+    attributes:
+      label: "Número, año y país / Number, year and country"
+      description: "Por ejemplo: Ley 510 de 1999, Colombia"
+    validations:
+      required: true
+  - type: input
+    id: enlace
+    attributes:
+      label: "Enlace a la fuente oficial, si lo tienes / Link to the official source, if you have it"
+      description: ""
+    validations:
+      required: false
+  - type: textarea
+    id: para_que
+    attributes:
+      label: "¿Para qué te hace falta? / What do you need it for?"
+      description: "Ayuda a decidir qué va primero / It helps decide what goes first"
+    validations:
+      required: false

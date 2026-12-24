@@ -1,0 +1,25 @@
+name: Error en un artículo / Mistake in an article
+description: El texto, la fecha o el estado no coinciden con la fuente oficial. / Text, date or status differ from the official source.
+title: "Error: "
+body:
+  - type: input
+    id: articulo
+    attributes:
+      label: "Norma y artículo / Law and article"
+      description: "Por ejemplo: Ley 27287 del Perú, artículo 158"
+    validations:
+      required: true
+  - type: textarea
+    id: fuente
+    attributes:
+      label: "Lo que dice la fuente oficial / What the official source says"
+      description: "La oración completa, copiada tal cual / The whole sentence, copied exactly"
+    validations:
+      required: true
+  - type: input
+    id: enlace
+    attributes:
+      label: "Enlace a la fuente oficial / Link to the official source"
+      description: ""
+    validations:
+      required: true

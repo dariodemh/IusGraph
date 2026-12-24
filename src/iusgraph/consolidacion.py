@@ -683,6 +683,16 @@ def _quitar_cierre_suelto(s: str) -> str:
     return base if re.search(r"[.;:,]$", base) else base + "."
 
 
+def sin_cierre_suelto(texto: str) -> str:
+    """Quita del final del artículo la comilla que cerraba la cita de la ley que lo aprobó o modificó, si aquí nada la abre."""
+    t = texto.rstrip()
+    m = re.search(r"\s*([”»\"])\s*\.?$", t)
+    if not m or (t.count('"') % 2 == 0 if m[1] == '"' else t.count("”" if m[1] == "”" else "»") <= t.count("“" if m[1] == "”" else "«")):
+        return texto
+    base = t[:m.start()].rstrip()
+    return base if re.search(r"[.;:,\"”»]$", base) else base + "."
+
+
 def _limpiar(lineas: list[str]) -> str:
     out: list[str] = []
     for ln in lineas:
@@ -747,7 +757,7 @@ def _limpiar(lineas: list[str]) -> str:
         and not _LISTA_RE.match(out[-1]) and len(out) > 1
     )):
         out.pop()
-    return "\n".join(out).strip()
+    return sin_cierre_suelto("\n".join(out).strip())
 
 
 _ROTULO_RE = re.compile(r"^\s*([a-zñ]{1,2}\)|\d+(?:\.\d+)*\s*[.)\-]|[IVX]+[.)])\s")

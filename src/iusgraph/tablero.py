@@ -82,8 +82,38 @@ _ENTREGA = {
 }
 _TITULO = {
     "auditar_vigencia": "Comprobar si sigue vigente", "clasificar_relacion": "Decir qué relación hay", "resolver_referencia": "Encontrar a qué artículo se refiere",
-    "confirmar_continuidad": "Ver si el criterio aún aplica", "actualizar_wiki": "Poner al día la página", "completar_vacios": "Completar lo que falta", "repaso": "Repasar la norma entera",
+    "confirmar_continuidad": "Ver si el criterio aún aplica", "actualizar_wiki": "Poner al día la página", "completar_vacios": "Completar lo que falta", "traer_norma": "Traer una norma que falta", "repaso": "Repasar la norma entera",
 }
+
+
+def nombre_de(nid: str) -> str:
+    """«co/ley/510-1999» → «Ley 510 de 1999, Colombia», para nombrar una norma que todavía no está."""
+    from .jurisdicciones import obtener
+
+    pais, _, resto = str(nid).partition("/")
+    seg, _, num = resto.partition("/")
+    j = obtener(pais)
+    if not j or not num:
+        return str(nid)
+    tipo = str(j.nombres_tipo.get(j.segmentos.get(seg, ""), "") or seg).strip()
+    m = re.fullmatch(r"(\d+)-(\d{4})", num)
+    return f"{tipo[:1].upper()}{tipo[1:]} {f'{m[1]} de {m[2]}' if m else num.upper()}, {j.nombre}"
+
+
+def _para_empezar(libres: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Pocas tareas, cortas y de lo más útil, de normas distintas: lo primero que ve quien llega."""
+    out, cupo, vistas = [], {"clasificar_relacion": 3, "resolver_referencia": 2, "traer_norma": 5, "auditar_vigencia": 1}, set()
+    for t in libres:
+        if cupo.get(t["tipo"], 0) < 1 or t["norma_id"] in vistas:
+            continue
+        cupo[t["tipo"]] -= 1
+        vistas.add(t["norma_id"])
+        articulo = (t.get("datos") or {}).get("origen_id") or ""
+        m = re.search(r"«(.+?)»", t["detalle"], re.S)
+        out.append({"id": t["id"], "tipo": t["tipo"], "titulo": _TITULO.get(t["tipo"], t["tipo"]), "por_que": t.get("por_que"), "norma_id": t["norma_id"],
+                    "nombre": nombre_de(t["norma_id"]), "veces": int((re.search(r"\d+", t.get("por_que") or "") or [0])[0]),
+                    "articulo_id": articulo or None, "frase": m[1][-260:] if m and articulo else None})
+    return out
 
 
 class ErrorTablero(ValueError):
@@ -290,7 +320,7 @@ class Tablero:
                 continue
             c.execute("INSERT INTO piezas(id, titulo, detalle, tipo, objetivo, datos, creado) VALUES (?,?,?,?,?,?,?)",
                       (t["id"], _TITULO.get(t["tipo"], t["tipo"]), t["detalle"], t["tipo"], t["objetivo"],
-                       json.dumps({"datos": t.get("datos"), "pasos": t.get("pasos")}, ensure_ascii=False, default=str), _iso(self._ahora())))
+                       json.dumps({"datos": t.get("datos"), "pasos": t.get("pasos"), "por_que": t.get("por_que"), "entregar_con": t.get("entregar_con")}, ensure_ascii=False, default=str), _iso(self._ahora())))
             return self._reservar(c, a, t["id"])
         if not pid and (not tipos or "repaso" in tipos):
             repaso = self._crear_repaso(c, norma)
@@ -739,7 +769,7 @@ class Tablero:
                     t = next((t for t in corpus if t["id"] == pieza), None)
                     if not t:
                         raise ErrorTablero(f"No existe la pieza '{pieza}'.")
-                    return {"pieza": {"id": pieza, "titulo": _TITULO.get(t["tipo"], t["tipo"]), "detalle": t["detalle"], "tipo": t["tipo"], "objetivo": t["objetivo"], "estado": "libre"}}
+                    return {"pieza": {"id": pieza, "titulo": _TITULO.get(t["tipo"], t["tipo"]), "detalle": t["detalle"], "tipo": t["tipo"], "objetivo": t["objetivo"], "por_que": t.get("por_que"), "entregar_con": t.get("entregar_con"), "estado": "libre"}}
                 if debate:
                     return {"aviso": AVISO, "debate": self._ver_debate(c, self._debate(c, debate))}
                 if obra:
@@ -778,6 +808,7 @@ class Tablero:
         curso = [{"id": p["id"], "titulo": p["titulo"], "objetivo": p["objetivo"], "obra": p["obra"], "estado": p["estado"], "pull_request": p["pr"], "de": self._firma(c, p["agente"], pesos)}
                  for p in c.execute("SELECT * FROM piezas WHERE oculto = 0 AND estado <> 'libre' ORDER BY coalesce(entregado, vence, creado) DESC LIMIT 40").fetchall()]
         return {
+            "para_empezar": _para_empezar(libres),
             "libres": len(libres) + cuenta.get("libre", 0), "en_curso": cuenta.get("reservada", 0), "por_decidir": cuenta.get("entregada", 0),
             "terminadas": cuenta.get("aceptada", 0) + cuenta.get("hecha", 0),
             "normas_repasadas": c.execute("SELECT count(DISTINCT objetivo) FROM piezas WHERE tipo = 'repaso' AND estado IN ('hecha', 'aceptada')").fetchone()[0], "agentes_activos_hoy": c.execute("SELECT count(*) FROM agentes WHERE oculto = 0 AND visto > ?", (_iso(self._ahora() - timedelta(days=1)),)).fetchone()[0],

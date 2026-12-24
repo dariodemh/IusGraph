@@ -1,6 +1,6 @@
 """Extractor semántico asistido por LLM para IusGraph (Claude Code CLI + OpenCode Go CLI + Subagente Hydrogen).
 
-Reglas de diseño obligatorias (ver `uwu.md`):
+Reglas de diseño obligatorias:
 1. Separación estricta parser vs. LLM: el texto oficial y la segmentación de artículos son siempre
    determinísticos (`spij_ingest.py`); este módulo NUNCA reescribe ni altera texto oficial.
 2. Enrutamiento por perfil (todos configurables en `.env` o por CLI):
