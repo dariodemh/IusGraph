@@ -1230,6 +1230,55 @@ def _conservar_titulo(art: ArticuloConsolidado, nuevo: str, en_curso: list[Versi
     art.titulo = nuevo
 
 
+_VIGENCIA_TEMPORAL_RE = re.compile(r"tiene vigencia (?:\[H\d+\] )?hasta el (\d{1,2}) de ([a-z]+) (?:de|del) (\d{4})", re.IGNORECASE)
+
+
+_AGREGA_A_OTRA_RE = re.compile(r"^(?:Incorp[óo]r|Modif[íi]qu|Modif[íi]c|Sustit[úu]y|Adici[óo]n|Agr[ée]g)\w*(?:se|nse)\b", re.IGNORECASE)
+
+
+def _articulos_ajenos(lineas: list[str]) -> set[str]:
+    """Artículos de otra ley que una norma modificatoria transcribe sin comillas.
+
+    La Ley 27649 termina en el artículo 96, dice «Incorpórase al Título IX del Código Penal…» y copia el 243-B: un salto
+    así en la numeración, después de esa orden, no es un artículo suyo.
+    """
+    ajenos: set[str] = set()
+    ultimo, orden = 0, False
+    for ln in lineas:
+        st = ln.strip()
+        orden = orden or bool(_AGREGA_A_OTRA_RE.match(st))
+        m = HEADING_RE.match(st)
+        if not m or not (d := re.match(r"\d+", m.group("num"))):
+            continue
+        n = int(d.group())
+        if ultimo and orden and n - ultimo > 15:
+            ajenos.add(slug_numero(re.sub(r"\s*-\s*", "-", m.group("num")).strip()))
+        elif not m.group("q"):
+            ultimo, orden = max(ultimo, n), bool(_AGREGA_A_OTRA_RE.match(m.group("rest").strip()))
+    return ajenos
+
+
+def _cerrar_version_temporal(art: ArticuloConsolidado) -> None:
+    """Si la nota dice hasta qué día rigió la norma que cambió el artículo, después vuelve a regir el texto anterior."""
+    if len(art.versiones) < 2 or art.versiones[-1].hasta or art.versiones[-1].estado != "VIGENTE":
+        return
+    v, previa = art.versiones[-1], art.versiones[-2]
+    numero = (_NORMA_RE.search(v.origen or "") or [None, None, ""])[2]
+    for nota in art.notas:
+        m = _VIGENCIA_TEMPORAL_RE.search(nota)
+        if not m or not numero or numero not in nota or m.group(2).lower() not in MESES:
+            continue
+        fin = date(int(m.group(3)), MESES[m.group(2).lower()], int(m.group(1)))
+        if fin < date.today() and v.desde and v.desde <= fin:
+            v.hasta, v.estado, v.requiere_cotejo = fin, _estado_cerrada(fin), False
+            cita = re.sub(r" ?\[H\d+\]", "", m.group(0))
+            art.versiones.append(Version(
+                texto=previa.texto, desde=fin + timedelta(days=1), titulo=previa.titulo,
+                nota_vigencia=f"Vuelve a regir el texto anterior: la norma que lo cambió ({v.origen}) «{cita}».",
+            ))
+        return
+
+
 def consolidar(
     texto: str,
     vigencia_original: date,
@@ -1835,8 +1884,10 @@ def consolidar(
         if s in articulos:
             articulos[s].advertencias.append("Modificación anunciada sin texto nuevo localizado.")
             articulos[s].versiones[-1].requiere_cotejo = True
-    resultado = [articulos[s] for s in orden if articulos[s].versiones]
+    ajenos = _articulos_ajenos(lineas)
+    resultado = [articulos[s] for s in orden if articulos[s].versiones and not (s in ajenos and not any("incorporad" in x.lower() for x in articulos[s].notas))]
     for art in resultado:
+        _cerrar_version_temporal(art)
         for k in range(1, len(art.versiones)):
             prev, v = art.versiones[k - 1], art.versiones[k]
             if re.search(rf"^\s*{_ELIPSIS}\s*$", v.texto, re.MULTILINE) and len(v.texto) < len(prev.texto):

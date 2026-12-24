@@ -48,3 +48,58 @@ def test_nota_aclaratoria_no_se_mezcla_con_la_constitucion():
     patron = re.search(r'bruto = re\.sub\(r"(\(\?m\)[^"]*Nota Aclaratoria[^"]*)"', fuente)[1]
     t = "Los límites son los establecidos.\n\nNota Aclaratoria\n\nInciso corregido según Aclaración publicada en la Gaceta No. 125\n\nForman parte de Colombia las islas."
     assert re.sub(r"\n{2,}", "\n\n", re.sub(patron, "", t)) == "Los límites son los establecidos.\n\nForman parte de Colombia las islas."
+
+
+def test_anio_de_la_norma_que_introduce_la_version():
+    from iusgraph.validator import anio_de_norma
+
+    assert anio_de_norma("Decreto 1421 de 2019") == 2019
+    assert anio_de_norma("Resolución SBS N° 00272-2026-SUNARP/SN") == 2026
+    assert anio_de_norma("Ley N° 31112") is None
+    assert anio_de_norma("Decreto Legislativo N° 1061") is None
+    assert anio_de_norma("Decreto 2076 de 2017") == 2017
+    assert anio_de_norma(None) is None
+
+
+def test_la_tabla_colombiana_no_tiene_fechas_anteriores_a_la_norma():
+    from iusgraph.fuentes_externas import tabla_vigencias
+
+    for (tipo, numero, anio), regla in tabla_vigencias("co").items():
+        for campo in ("publicada", "rige"):
+            if regla.get(campo):
+                assert regla[campo].year >= int(anio), (tipo, numero, anio, campo)
+
+
+def test_fecha_de_publicacion_imposible_en_la_nota():
+    from iusgraph.fuentes_externas import _rige_co
+
+    r = _rige_co("Artículo modificado por el artículo 1 del Decreto 1421 de 2019, publicado en el Diario Oficial No. 48.531 de 23 de agosto de 2012", {})
+    assert r["fecha"] is None and not r["confirmada"]
+
+
+def test_articulo_reubicado_en_su_lugar_nuevo_sigue_vigente():
+    from iusgraph.fuentes_externas import _NOTA_ART_FUERA_CO
+
+    assert _NOTA_ART_FUERA_CO.match("Artículo reubicado como artículo 2.28.2.1.1 por el artículo 62 del Decreto 1745 de 2020")
+    assert not _NOTA_ART_FUERA_CO.match("Artículo reubicado por el artículo 62 del Decreto 1745 de 2020. El nuevo texto es el siguiente:")
+
+
+def test_articulo_de_otra_ley_copiado_sin_comillas():
+    from datetime import date
+
+    from iusgraph.consolidacion import consolidar
+
+    t = "\n\n".join(["Artículo 1.- Objeto. Una regla.", "Artículo 2.- Modificaciones. Otra regla.", "Incorpórase al Código Penal el siguiente capítulo:", "“Capítulo V", "Artículo 243-B.- El que por cuenta propia realiza actividades sin autorización será reprimido."])
+    assert [a.slug for a in consolidar(t, date(2002, 3, 24))] == ["1", "2"]
+
+
+def test_norma_temporal_devuelve_el_texto_anterior():
+    from datetime import date
+
+    from iusgraph.consolidacion import ArticuloConsolidado, Version, _cerrar_version_temporal
+
+    a = ArticuloConsolidado("18", "18", "")
+    a.versiones = [Version("Antes.", date(2020, 1, 24), date(2020, 5, 15), "SUSTITUIDO"), Version("Durante.", date(2020, 5, 16), origen="Decreto de Urgencia N° 056-2020")]
+    a.notas = ["Párrafo modificado por el Decreto de Urgencia N° 056-2020, publicado el 15 mayo 2020, el citado Decreto de Urgencia tiene vigencia hasta el 31 de diciembre de 2020"]
+    _cerrar_version_temporal(a)
+    assert [(v.texto, str(v.desde), v.estado) for v in a.versiones][1:] == [("Durante.", "2020-05-16", "SUSTITUIDO"), ("Antes.", "2021-01-01", "VIGENTE")]

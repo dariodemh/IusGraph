@@ -1344,10 +1344,11 @@ decreto 1420 2019:
   cita: El presente decreto rige a partir de la fecha de su publicación
   fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1420_2019.htm
 decreto 1421 2019:
-  publicada: 2012-08-23
-  diario: '48.531'
-  rige: 2012-08-23
-  cita: rige a partir de su fecha de publicación
+  publicada: 2019-08-06
+  diario: '51.037'
+  rige: 2019-08-06
+  cita: rige a partir de su fecha de publicación, sin perjuicio del régimen de transición previsto en el artículo 7°
+  computo: el día de su publicación; según el artículo 7, los establecimientos de crédito debían cumplirlo desde el 1 de enero de 2021
   fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=196323
 decreto 1719 2019:
   publicada: 2019-09-19
@@ -1362,17 +1363,18 @@ decreto 2106 2019:
   cita: La presente ley rige a partir de su publicación
   fuente: http://www.secretariasenado.gov.co/senado/basedoc/decreto_2106_2019.html
 decreto 2399 2019:
-  publicada: 2016-11-15
-  diario: '50.058'
+  publicada: 2019-12-27
   rige: 2020-01-01
   cita: rige a partir del 1º de enero de 2020
   fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=104892
 decreto 222 2020:
-  publicada: 2015-01-14
-  diario: '49.394'
-  rige: 2015-01-14
+  publicada: 2020-02-15
+  diario: '51.228'
+  rige: 2020-02-15
   cita: rige a partir de la fecha de su publicación
-  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=106654
+  articulos:
+    "12": {rige: 2020-03-31, cita: dicho artículo entrará en vigencia a partir del 31 de marzo de 2020}
+  fuente: https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=90992
 decreto 403 2020:
   publicada: 2020-03-16
   diario: '51.258'

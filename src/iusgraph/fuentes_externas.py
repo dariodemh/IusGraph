@@ -267,7 +267,7 @@ _NOTA_CAMBIA_TEXTO_CO = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 _NOTA_ART_FUERA_CO = re.compile(
-    r"^\s*Art[íi]culo\s+(?:original\s+)?(derogado|suprimido|reubicado|(?:declarado\s+)?INEXEQUIBLE)\b(?![^.]{0,80}\bsalvo\b)", re.IGNORECASE
+    r"^\s*Art[íi]culo\s+(?:original\s+)?(derogado|suprimido|reubicado(?=\s+(?:como|en|al?)\b)|(?:declarado\s+)?INEXEQUIBLE)\b(?![^.]{0,80}\bsalvo\b)", re.IGNORECASE
 )
 # derogación de todo un título o capítulo, repetida por el compilador al abrir cada uno de sus artículos
 _NOTA_UNIDAD_FUERA_CO = re.compile(
@@ -370,6 +370,8 @@ def _rige_co(nota: str, tabla: dict) -> dict[str, Any] | None:
             break
     f = _PUBLICADA_CO.search(nota)
     publicada = regla.get("publicada") or (_dia_co(f.group(1), f.group(2), f.group(3)) if f else None)
+    if publicada and not clave[2] <= publicada.year <= clave[2] + 1:
+        publicada = None  # el compilador también se equivoca: una norma de 2020 no se publicó en 2015
     if regla.get("rige"):
         nota_fecha = f"«{regla['cita']}» ({out['origen']}). Fecha calculada: {regla['computo']}." if regla.get("computo") else None
         return {**out, "fecha": regla["rige"], "confirmada": True, "nota": nota_fecha}
@@ -407,6 +409,20 @@ def _fechar_co(notas: list[str], tabla: dict, fuera: bool = False) -> dict[str, 
     if any(c not in fechados and c[2] >= ultimo["fecha"].year for c in sin_fecha):
         return {}
     return ultimo
+
+
+def _sigue_el_articulo(lineas: list[str], desde: int) -> bool:
+    """¿Lo que viene después de un párrafo centrado es texto del mismo artículo, y no otro artículo, rótulo o firma?"""
+    for ln in lineas[desde:]:
+        if ln.startswith(_VIGENCIA) or not ln.strip(_CENTRADO + " "):
+            continue
+        limpio = ln.replace(_ANCLADO, "").strip()
+        if limpio.startswith(_CENTRADO):
+            if _FIRMA_CO.match(limpio.strip(_CENTRADO)):
+                return False
+            continue
+        return not (_ANCLADO in ln or _HEAD_SENADO.match(limpio) or _ESTR_SENADO_RE.match(limpio) or _ETIQUETAS_SENADO.match(limpio) or _FIRMA_CO.match(limpio))
+    return False
 
 
 def _estado_fuera_co(palabra: str) -> str:
@@ -736,6 +752,8 @@ def segmentar_senado_co(
                 actual = None
             elif re.search(r"\w[^=]*=[^=]*\w", ln.strip(_CENTRADO)) and not re.match(r"\W*<", ln):
                 actual["lineas"].append(ln.strip(_CENTRADO).strip())  # una fórmula va centrada y es texto del artículo
+            elif not tras_rotulo and _sigue_el_articulo(lineas, i + 1) and not re.match(r"\W*<", ln):
+                actual["lineas"].append(ln.strip(_CENTRADO).strip())  # el título de una tabla o de un aparte
             continue
         if _ETIQUETAS_SENADO.match(ln):
             continue

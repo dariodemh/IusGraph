@@ -12,6 +12,7 @@ Necesita ``corpus_full/_spij_cache`` y ``corpus_full/_fuentes`` (no están en gi
 
 from __future__ import annotations
 
+import html
 import re
 import sys
 import tempfile
@@ -32,9 +33,28 @@ from iusgraph.regenerar import cargar, copias_recientes, diferencias_nucleo  # n
 COTEJADAS = {
     "pe/ley/26702/art/282": "el DL 1531 (2022) reforma el numeral 6 del texto de 2020; el SPIJ lo anota antes",
 }
+# Artículos cambiados por otra ley que la página de la norma no incorpora: cada párrafo debe estar en una de las dos copias
+CAMBIADAS_EN = {
+    "co/ley/1231-2008/art/2": ("co", "ley_1231_2008.html", "ley_1676_2013_pr002.html"),
+    "co/ley/1231-2008/art/7": ("co", "ley_1231_2008.html", "ley_1676_2013_pr002.html"),
+}
 NORMAS_COTEJADAS = {
     "pe/res-smv/039-2016-smv-01": "las disposiciones de las resoluciones que la reforman se cotejaron con su texto",
 }
+
+
+def _parrafos_sin_respaldo() -> list[str]:
+    avisos = []
+    for articulo, (pais, *copias) in CAMBIADAS_EN.items():
+        carpeta = copias_recientes(RAIZ / "corpus_full" / "_fuentes", pais)
+        paginas = " ".join(re.sub(r"<[^>]+>", "", (carpeta / c).read_text(encoding="cp1252", errors="replace")) for c in copias)
+        fuente = " ".join(re.findall(r"\w+", html.unescape(paginas).lower()))
+        norma = articulo.partition("/art/")[0].replace("/", "-")
+        for md in (RAIZ / "vault" / "normas" / norma).glob(f"art-{articulo.rpartition('/')[2]}-*.md"):
+            for parrafo in md.read_text(encoding="utf-8").split("---", 2)[2].split("\n\n")[2:]:
+                if " ".join(re.findall(r"\w+", parrafo.lower())) not in fuente:
+                    avisos.append(f"{articulo} ({md.name}): este párrafo no está en la fuente: {parrafo.strip()[:80]}")
+    return avisos
 
 
 def _fichas(carpeta: Path) -> dict[str, dict[str, tuple[str, str, list[str]]]]:
@@ -114,7 +134,10 @@ def diferencias(carpetas: set[str], ordenar: bool = False) -> list[str]:
     for archivo, pais in (("colombia", "co"), ("chile", "cl")):
         for nombre, cfg in cargar(RAIZ / "fuentes" / f"{archivo}.yaml").items():
             if not carpetas or nombre in carpetas:
-                avisos += diferencias_nucleo(nombre, cfg, copias_recientes(RAIZ / "corpus_full" / "_fuentes", pais), RAIZ / "vault")
+                difieren = diferencias_nucleo(nombre, cfg, copias_recientes(RAIZ / "corpus_full" / "_fuentes", pais), RAIZ / "vault")
+                avisos += [x for x in difieren if x.partition("@")[0] not in CAMBIADAS_EN]
+    if not carpetas or "co-ley-1231-2008" in carpetas:
+        avisos += _parrafos_sin_respaldo()
     return avisos
 
 

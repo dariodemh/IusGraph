@@ -76,6 +76,12 @@ def parrafos_mezclados(art: dict[str, Any]) -> bool:
 _ROTULO_ART_RE = re.compile(r"^\s*[\"“«]?\s*A\s?rt\S{0,2}[íi]culo\s*(\d+)(?:\s*-?\s*([A-Z]))?\s*[°º]?\s*\.\s*[-–—]", re.IGNORECASE)
 
 
+def anio_de_norma(nombre: Any) -> int | None:
+    """Año de «Ley 1676 de 2013» o de «Resolución SBS N° 1234-2020»; ``None`` si el nombre no lo dice («Ley N° 31112»)."""
+    m = re.search(r"(?:\b(?:de|del)\s+|\d[-/])((?:19|20)\d{2})(?![\d.])", str(nombre or ""))
+    return int(m.group(1)) if m else None
+
+
 def articulo_tragado(art: dict[str, Any]) -> str | None:
     """Número del artículo siguiente de la misma norma que quedó metido dentro del texto de este, si lo hay."""
     propio = re.match(r"(\d+)", str(art.get("numero_articulo") or ""))
@@ -209,6 +215,9 @@ def validate_vault_data(data: VaultData, *, completo: bool = False) -> list[str]
         v_hasta = _safe_parse_date(a.get("vigente_hasta"), f"Artículo {aid}", "vigente_hasta", errors)
         if v_desde and v_hasta and v_desde > v_hasta:
             errors.append(f"Artículo {aid}: rango de vigencia inválido.")
+        anio = anio_de_norma(a.get("version_introducida_por"))
+        if v_desde and anio and v_desde.year < anio:
+            errors.append(f"Artículo {aid}: rige desde {v_desde.isoformat()}, antes de que existiera la norma que lo introdujo ({a['version_introducida_por']}).")
         if isinstance(aid, str) and "@" in aid and v_desde is not None:
             id_date_str = aid.rsplit("@", 1)[-1]
             if id_date_str != v_desde.isoformat():
