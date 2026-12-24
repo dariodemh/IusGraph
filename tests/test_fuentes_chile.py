@@ -1,11 +1,12 @@
 """Lector de leyes chilenas: la fecha de la reforma no es la fecha en que empieza a regir."""
+import json
 from datetime import date
 from pathlib import Path
 
 import pytest
 import yaml
 
-from iusgraph.regenerar import leer
+from iusgraph.regenerar import huella_texto, leer
 
 RAIZ = Path(__file__).resolve().parents[1]
 
@@ -56,6 +57,24 @@ def test_frase_de_vigencia_que_nadie_reviso(ley) -> None:
 def test_frase_de_vigencia_que_ya_no_esta(ley) -> None:
     with pytest.raises(ValueError, match="ya no está en la fuente"):
         leer(CFG, ley(_parte("1", "2014-01-09", "Artículo 1º.- Uno.")))
+
+
+def test_el_texto_debe_coincidir_con_la_pagina(ley) -> None:
+    """El XML mezcla las notas al margen con el texto; la página de LeyChile las separa y sirve para comprobarlo."""
+    copia = ley(_parte("1", "2014-01-09", "Artículo 1º.- Regla. Las multas prescriben."), _parte("2", "2014-01-09", "Artículo 2º.- Otra. b) y c) prescriben."), FINAL)
+    huellas = [huella_texto("Regla. Las multas prescriben."), huella_texto("Otra. Las multas prescriben."),
+               huella_texto("La presente ley entrará en vigencia nueve meses después de su publicación.")]
+    (copia / "pagina_huellas.json").write_text(json.dumps({"7": huellas}), encoding="utf-8")
+    arts = {a["numero"]: a for a in leer(CFG, copia)}
+    assert not arts["1"]["requiere_cotejo"] and not arts["PRIMERO transitorio"]["requiere_cotejo"]
+    assert arts["2"]["requiere_cotejo"] and "no coincide" in arts["2"]["nota_vigencia"]
+    (copia / "completos.json").write_text(json.dumps([{"idNorma": 7, "articulo": "2", "texto": "Artículo 2º.- Otra. Las multas prescriben."}]), encoding="utf-8")
+    assert not {a["numero"]: a for a in leer(CFG, copia)}["2"]["requiere_cotejo"]
+
+
+def test_transitorios_con_fecha_propia(ley) -> None:
+    arts = {a["numero"]: a for a in leer({**CFG, "transitorios": date(2014, 2, 8)}, ley(_parte("1", "2014-01-09", "Artículo 1º.- Uno."), FINAL))}
+    assert arts["PRIMERO transitorio"]["desde"] == date(2014, 2, 8)
 
 
 # Resumen de un acuerdo entre bolsas cuyo texto oficial no se encontró: lo dice su ficha y queda por cotejar

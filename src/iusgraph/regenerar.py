@@ -10,6 +10,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import unicodedata
 import time
 import urllib.error
 import urllib.request
@@ -31,6 +32,8 @@ def cargar(ruta: Path) -> dict[str, dict[str, Any]]:
 
 
 def direccion(cfg: dict[str, Any]) -> str:
+    if "id_bcn" in cfg:
+        return f"https://www.bcn.cl/leychile/navegar?idNorma={cfg['id_bcn']}"
     p = cfg["paginas"]
     return p if p.startswith("http") else f"{SENADO_BASE_URL}{p}.html"
 
@@ -60,6 +63,12 @@ def copias(cfg: dict[str, Any], carpeta: Path) -> list[Path]:
 
 def descargar(cfg: dict[str, Any], carpeta: Path, pausa: float = 1.0) -> list[Path]:
     """Guarda las páginas de la norma y las notas de vigencia que las acompañan; lo ya guardado no se vuelve a pedir."""
+    if "id_bcn" in cfg:  # el XML de LeyChile se baja sin clave
+        destino = carpeta / f"{cfg['id_bcn']}.xml"
+        if not _bajar(f"https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma={cfg['id_bcn']}", destino, pausa) or b"<Norma" not in destino.read_bytes()[:2000]:
+            destino.unlink(missing_ok=True)
+            raise ValueError(f"LeyChile no entregó la norma {cfg['id_bcn']}")
+        return [destino]
     url = direccion(cfg)
     base, ext = url.rsplit(".", 1)
     if not _bajar(url, carpeta / url.rsplit("/", 1)[1], pausa):
@@ -187,6 +196,24 @@ def _pagina_cl(ruta: Path) -> list[dict[str, Any]]:
     return out
 
 
+def huella_texto(texto: str) -> str:
+    """Huella FNV-1a de las letras y cifras de un texto, igual a la que se calcula en la página de LeyChile."""
+    valor = 2166136261
+    for c in re.sub(r"[\W_]+", "", re.sub("[ºª°]", "", unicodedata.normalize("NFC", texto).lower())):
+        valor = ((valor ^ ord(c)) * 16777619) & 0xFFFFFFFF
+    cifras, out = "0123456789abcdefghijklmnopqrstuvwxyz", ""
+    while valor:
+        valor, resto = divmod(valor, 36)
+        out = cifras[resto] + out
+    return out or "0"
+
+
+def _apoyo_cl(carpeta: Path, nombre: str) -> Path:
+    """Archivo comprobado en la página de LeyChile: el de la carpeta de copias o el que guarda el repositorio."""
+    propio = carpeta / nombre
+    return propio if propio.exists() else Path(__file__).resolve().parents[2] / "fuentes" / "chile" / nombre
+
+
 def leer_cl(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
     """Artículos de una ley chilena desde el XML o la página de LeyChile que se guardaron.
 
@@ -203,8 +230,11 @@ def leer_cl(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
     else:
         raise ValueError(f"no hay copia guardada de la norma {cfg['id_bcn']} de LeyChile")
     enteros = {}
-    if (carpeta / "completos.json").exists():  # artículos que el XML entrega cortados, copiados de la página
-        enteros = {slug_numero(x["articulo"]): x["texto"] for x in json.loads((carpeta / "completos.json").read_text(encoding="utf-8")) if x["idNorma"] == cfg["id_bcn"]}
+    if (ruta := _apoyo_cl(carpeta, "completos.json")).exists():  # artículos que el XML entrega cortados o mezclados, copiados de la página
+        enteros = {slug_numero(x["articulo"]): x for x in json.loads(ruta.read_text(encoding="utf-8")) if x["idNorma"] == cfg["id_bcn"]}
+    huellas: set[str] = set()  # las de cada artículo en la página de LeyChile, que separa las notas al margen
+    if (ruta := _apoyo_cl(carpeta, "pagina_huellas.json")).exists():
+        huellas = set(json.loads(ruta.read_text(encoding="utf-8")).get(str(cfg["id_bcn"])) or [])
     por_estructura, por_articulo = cfg.get("estructura") or {}, {str(k): v for k, v in (cfg.get("articulos") or {}).items()}
     letras = _solo_letras(" ".join(a["texto"] for a in arts))
     for r in (cfg, *por_estructura.values(), *por_articulo.values()):
@@ -214,7 +244,7 @@ def leer_cl(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
     leidos = {str(k).lower() for k in cfg.get("revisados") or {}}
     fechas: list[str] = []
     if cfg.get("fechas"):
-        filas = [x.split("|") for x in (carpeta / cfg["fechas"]).read_text(encoding="utf-8").strip().split(";") if x.strip()]
+        filas = [x.split("|") for x in _apoyo_cl(carpeta, cfg["fechas"]).read_text(encoding="utf-8").strip().split(";") if x.strip()]
         fechas = [f[2].strip() for f in filas[-len(arts):]]
         for f, a in zip(filas[-len(arts):], arts, strict=True):
             uno, otro = (slug_numero(re.sub(r"[°º]|\(.*?(?:\)|$)|(?i:transitorio)", "", x)) for x in (f[0], a["numero"]))
@@ -232,9 +262,15 @@ def leer_cl(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
         if vistos[slug] > 1:  # «286 N» y «286 Ñ»
             slug = f"{slug}-p{vistos[slug]}"
         corto = slug_numero(re.sub(r"\(.*", "", numero))
-        if corto in enteros and a["estado"] == "VIGENTE" and not transitorio:
-            entero = enteros.pop(corto)
+        if corto in enteros and a["estado"] == "VIGENTE":
+            copia = enteros.pop(corto)
+            # si el XML cambió después de copiar la página, la copia ya no vale: manda el XML y el control de huellas lo deja por cotejar
+            entero = copia["texto"] if copia.get("xml") in (None, huella_texto(a["texto"])) else a["texto"]
             texto = re.sub(r"^\s*Art(?:[íi]culo|\.)\s+\d+\s*[°º]?(?:\s*(?:bis|ter|[A-Z](?=[.\s])))?\s*[°º]?\s*[.\-–—]*\s*", "", entero).strip()
+            if transitorio:
+                texto = re.sub(r"^\s*Artículo\s+[^\W\d]+(?:\s+[^\W\d]+)?\s*[.\-–—]+\s*", "", texto).strip()
+        suyo = re.sub(r"(?i)\s*transitorio", "", numero) or "transitorio"
+        texto = re.sub(rf"^\s*Art(?:[íi\ufffd]culo|\.)?\s+(?:{re.escape(suyo).replace(chr(92) + " ", "[°º]?" + chr(92) + "s*")}|transitorio)\s*[.\-–—°º]+[\s.\-–—]*", "", texto, flags=re.I).replace("Art\ufffdculo", "Artículo")
         for dice, debe in (cfg.get("correcciones") or {}).get(numero, []):
             if dice not in texto:
                 raise ValueError(f"artículo {numero}: ya no aparece «{dice}»")
@@ -242,10 +278,10 @@ def leer_cl(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
         ruta = "/".join(f"{x['nivel']}-{x['id']}" for x in a["ruta_estructural"])
         parte = next((v for k, v in por_estructura.items() if not transitorio and f"{ruta}/".startswith(f"{k}/")), {})
         regla = por_articulo.get(numero) or por_articulo.get(bajo) or parte
-        base = cfg["publicada"] if transitorio else regla.get("rige") or cfg["rige"]
+        base = (cfg.get("transitorios") or cfg["publicada"]) if transitorio else regla.get("rige") or cfg["rige"]
         duda, notas, reformada = regla.get("duda"), [], None
         for sufijo, motivo in (cfg.get("sufijo_dudoso") or {}).items():
-            if sufijo in bajo and not transitorio:
+            if sufijo in bajo:
                 duda = motivo
         anotada = date.fromisoformat(fechas[i] if fechas else a["version_desde"]) if fechas or a["version_desde"] else cfg["publicada"]
         desde = base
@@ -268,10 +304,12 @@ def leer_cl(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
         if derogado:
             texto = texto or "Derogado."
             notas.append(f"La fuente oficial muestra el artículo como derogado desde el {_dia(desde)}.")
-        titulo = ""
+        titulo, oficial = "", huella_texto(texto)
         if cfg.get("epigrafes") and not transitorio and not derogado:
             titulo, texto = _epigrafe_cl(texto)
-        dudas = [duda, *(x for x in a.get("notas_vigencia") or [] if "notas al margen" in x)]
+        dudas = [duda, *(x for x in a.get("notas_vigencia") or [] if "notas al margen" in x and not huellas)]
+        if huellas and not derogado and oficial not in huellas:
+            dudas.append("El texto no coincide con el que muestra la página de LeyChile; falta cotejarlo.")
         out.append({
             "numero": numero, "slug": slug, "titulo": titulo, "texto": texto, "desde": desde, "vigente_hasta": desde if derogado else None,
             "estado": a["estado"], "ruta_estructural": a["ruta_estructural"], "orden_documento": i + 1, "introducida_por": reformada,

@@ -732,6 +732,8 @@ def segmentar_senado_co(
             if _FIRMA_CO.match(ln):
                 arts.append(actual)
                 actual = None
+            elif re.search(r"\w[^=]*=[^=]*\w", ln.strip(_CENTRADO)) and not re.match(r"\W*<", ln):
+                actual["lineas"].append(ln.strip(_CENTRADO).strip())  # una fórmula va centrada y es texto del artículo
             continue
         if _ETIQUETAS_SENADO.match(ln):
             continue

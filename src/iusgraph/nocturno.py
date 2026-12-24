@@ -3,7 +3,7 @@
 Lo ejecuta GitHub cada noche (`.github/workflows/nocturno.yml`). No publica nada por sí solo: deja los archivos en
 `vault/` y un informe, y con eso se abre un pull request que revisan los agentes.
 
-Las normas de `fuentes/colombia.yaml` se leen con el mismo lector que escribe la base (`regenerar`), así que cualquier
+Las normas de `fuentes/colombia.yaml` y `fuentes/chile.yaml` se leen con el mismo lector que escribe la base (`regenerar`), así que cualquier
 diferencia es un cambio de la fuente. Las demás se comparan con el conector de su página oficial.
 
 Solo entran fuentes que se pueden consultar desde un servidor. El SPIJ del Perú tiene que correr en una computadora con
@@ -231,9 +231,12 @@ def _pendientes(recetas: Path | None) -> list[dict[str, Any]]:
 
 def ejecutar(db: Path, vault: Path, recetas: Path | None = None, pausa: float = 1.5, solo: str | None = None, aviso: Callable[[str], None] = lambda s: None,
              fuentes: Path | None = None, copias: Path | None = None) -> Informe:
-    """`fuentes` es la carpeta de `colombia.yaml`; `copias`, dónde guardar las páginas que se bajan (una carpeta temporal si no se dice)."""
+    """`fuentes` es la carpeta de `colombia.yaml` y `chile.yaml`; `copias`, dónde guardar las páginas que se bajan (una carpeta temporal si no se dice)."""
     inf = Informe()
-    con_receta = cargar(fuentes / "colombia.yaml") if fuentes and (fuentes / "colombia.yaml").exists() else {}
+    con_receta: dict[str, dict[str, Any]] = {}
+    for pais in ("colombia", "chile") if fuentes else ():
+        if (fuentes / f"{pais}.yaml").exists():
+            con_receta |= cargar(fuentes / f"{pais}.yaml")
     conn = sqlite3.connect(db)
     try:
         normas = [json.loads(p) for (p,) in conn.execute("SELECT payload_json FROM normas ORDER BY id")]

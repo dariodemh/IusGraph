@@ -930,6 +930,24 @@ def test_parrafo_incorporado_sin_llamada_al_final():
     assert "prevalece" not in v[0].texto and "prevalece" in v[1].texto and all("participantes" in x.texto for x in v)
 
 
+def test_titulo_incorporado_con_la_nota_solo_al_final():
+    """Regresión LMV arts. 354 a 360: la nota de cada título va al final y fechaba los artículos del título siguiente."""
+    t = """
+ Artículo 1.- Alcance
+ Texto original.
+ “Título II: De las Empresas Proveedoras de Precios
+ Artículo 2.- Empresas
+ Texto añadido.
+ (*) Título incorporado por el Artículo 2 del Decreto Legislativo N° 1061, publicado el 28 junio 2008, disposición que rige a partir del 1 de enero de 2009.
+ “Título III: Las medidas cautelares
+ Artículo 3.- Intervención
+ Texto añadido.
+ (*) Título incorporado por el Artículo 2 del Decreto Legislativo N° 1061, publicado el 28 junio 2008.
+"""
+    ix = _idx(t, "1996-12-06")
+    assert {n: str(ix[n].versiones[0].desde) for n in "123"} == {"1": "1996-12-06", "2": "2009-01-01", "3": "2008-06-29"}
+
+
 def test_disposicion_incorporada_no_existe_antes():
     """Regresión Res. SMV 045-2021: la «Única Disposición Complementaria Final» de 2025 figuraba desde 2021."""
     t = """

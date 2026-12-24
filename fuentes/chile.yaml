@@ -8,6 +8,7 @@
 # estructura y articulos: partes de la ley con otra fecha de inicio (rige y cita) o cuya fecha falta comprobar (duda).
 # epigrafes: los artículos empiezan con su título («Definiciones. Para efectos de esta ley…»).
 # correcciones: restos de las notas al margen que el XML mezcla con el texto de un artículo (lo que dice, lo que debe decir).
+# transitorios: fecha de los artículos transitorios cuando LeyChile no los muestra vigentes desde la publicación.
 # revisados: artículos con frases de vigencia que se leyeron y no cambian la fecha de los demás.
 cl-dfl-3-1997:
   id_bcn: 83135
@@ -22,8 +23,6 @@ cl-dfl-3-1997:
     2024-10-24: {rige: 2024-11-01}
 cl-dfl-3-2021:
   id_bcn: 1160403
-  correcciones:
-    17 K: [["estas None normas,será", "estas normas, será"]]
   publicada: 2021-05-31
   rige: 2021-05-31
   versiones: [2021-05-31, 2024-10-10, 2024-11-15, 2025-07-11]
@@ -166,6 +165,7 @@ cl-ley-20950:
 cl-ley-21521:
   id_bcn: 1187323
   publicada: 2023-01-04
+  transitorios: 2023-02-03
   rige: 2023-02-03
   epigrafes: true
   cita: Esta ley entrará en vigencia treinta días después de su publicación en el Diario Oficial, con excepción de los títulos II y III, de los artículos 32, 35, y del N°2 del artículo 37

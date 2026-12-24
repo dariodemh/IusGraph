@@ -1078,6 +1078,26 @@ def _marcar_disposiciones(lineas: list[str]) -> list[str]:
     return out
 
 
+def _titulo_que_cierra(lineas: list[str], fin: int) -> list[str]:
+    """Artículos entre «“Título XV: …» y la nota que lo cierra; nada si antes hay otra nota de título o el rótulo no abre comillas."""
+    dentro: list[str] = []
+    m = re.match(r"\W*(T[ÍI]TULO|CAP[ÍI]TULO|SUBCAP[ÍI]TULO)\b", lineas[fin].replace("*", ""), re.IGNORECASE)
+    if not m:
+        return []
+    nivel = re.sub(r"[ÍIíi]", "[ÍI]", m.group(1))
+    for j in range(fin - 1, -1, -1):
+        s = lineas[j].strip()
+        if mh := HEADING_RE.match(s):
+            dentro.append(slug_numero(re.sub(r"\s*-\s*", "-", mh.group("num")).strip()))
+        elif re.match(rf"^[“\"«]\s*{nivel}\s+[IVXLC\d]", s, re.IGNORECASE):
+            return dentro
+        elif re.match(rf"^(?:LIBRO|{nivel})\s+[IVXLC\d]", s, re.IGNORECASE):
+            return []
+        elif (m := NOTA_RE.match(s)) and _info_nota(_nota_cuerpo(m))["estructura"]:
+            return []
+    return []
+
+
 def _articulos_de_estructura_incorporada(lineas: list[str]) -> dict[str, dict[str, Any]]:
     """Artículos de un título o capítulo incorporado después: rigen desde esa incorporación, no desde la norma original."""
     out: dict[str, dict[str, Any]] = {}
@@ -1090,6 +1110,12 @@ def _articulos_de_estructura_incorporada(lineas: list[str]) -> dict[str, dict[st
             info = _info_nota(texto)
             if info["estructura"] and info["tipo"] == "incorporacion" and info["fecha"]:
                 clave = _sin_tildes(re.sub(r"\W+", " ", texto)).lower()[:110]
+                if dentro := _titulo_que_cierra(lineas, i):  # la nota va solo al final del título, que se abrió con comillas
+                    sola = _info_nota(_nota_cuerpo(m))  # sin el rótulo del título que sigue
+                    for s in dentro:
+                        out[s] = sola if sola["fecha"] else info
+                    abierta = None
+                    continue
                 if abierta and abierta[0][:90] == clave[:90]:
                     for s in abierta[2]:
                         out.setdefault(s, abierta[1])

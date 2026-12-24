@@ -69,6 +69,12 @@ def test_rotulos_y_firmas_no_son_texto() -> None:
     assert arts["671"]["texto"] == "Texto."
 
 
+def test_una_formula_centrada_es_texto() -> None:
+    """Regresión Decreto 2555 art. 2.1.1.3.4: se perdía la fórmula del valor de exposición."""
+    arts = _senado(_art("670", "VALOR. Se usa la siguiente fórmula:") + '<p class="centrado">E = (A * (1 + Fa)) &#8211; G </p><p>Donde:</p>')
+    assert arts["670"]["texto"] == "Se usa la siguiente fórmula:\n\nE = (A * (1 + Fa)) – G\n\nDonde:"
+
+
 def test_titulo_entre_angulos_o_en_mayusculas() -> None:
     arts = _senado(
         _art("619", "&lt;DEFINICIÓN DE TÍTULOS VALORES&gt;. Los títulos-valores son documentos.")

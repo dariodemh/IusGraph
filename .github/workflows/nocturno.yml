@@ -29,7 +29,7 @@ jobs:
           curl -fL "https://huggingface.co/datasets/dariodemh/iusgraph/resolve/main/iusgraph.db" -o dist/iusgraph.db
       - name: Comparar con las fuentes
         env:
-          # Opcional: clave gratuita de LeyChile. Sin ella, las normas de Chile quedan como aviso.
+          # Opcional: clave gratuita de LeyChile, para normas chilenas que no están en fuentes/chile.yaml.
           IUSGRAPH_BCN_API_KEY: ${{ secrets.IUSGRAPH_BCN_API_KEY }}
         run: |
           iusgraph nocturno --informe informe.md | tee salida.txt

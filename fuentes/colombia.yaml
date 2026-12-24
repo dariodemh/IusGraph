@@ -127,6 +127,24 @@ co-ley-1328-2009:
   articulos:
     "1-22": {rige: 2010-07-01, cita: los cuales regirán a partir del 1o de julio de 2010}
     "35": {rige: 2009-10-15, cita: el cual regirá tres (3) meses después de la promulgación de la presente ley, computo: tres meses desde la promulgación}
+    # el artículo transitorio 2 aplaza el seguro y el Título VI por artículos y, dentro de tres de ellos, por partes
+    "47-51,53,55":
+      rige: 2010-09-15
+      cita: entrarán en vigencia catorce (14) meses después de la promulgación de la presente ley
+      computo: catorce meses desde la promulgación
+    "52":
+      rige: 2010-01-01
+      cita: Lo establecido en los incisos 3o y 4o e inciso 2o del parágrafo 2o del artículo 52
+      nota: "Los incisos 3 y 4 y el inciso 2 del parágrafo 2 rigen desde el 1 de enero de 2010. Los incisos 1 y 2, el parágrafo 1 y el inciso 1 del parágrafo 2 rigen desde el 15 de septiembre de 2010 (artículo transitorio 2 de la Ley 1328 de 2009)."
+    "56":
+      rige: 2009-07-15
+      cita: literales b), d) e, l), inciso 1o, del artículo 56 e inciso 1o del artículo 60, entrarán en vigencia catorce (14) meses después
+      nota: "Los literales b), d), e), l) y el inciso 1 rigen desde el 15 de septiembre de 2010, y el inciso 2 del literal i), desde el 1 de enero de 2010 (artículo transitorio 2 de la Ley 1328 de 2009)."
+    "58": {rige: 2010-01-01, cita: artículo 58 e inciso 2o del artículo 60, regirán a partir del 1o de enero de 2010}
+    "60":
+      rige: 2010-01-01
+      cita: artículo 58 e inciso 2o del artículo 60, regirán a partir del 1o de enero de 2010
+      nota: "El inciso 2 rige desde el 1 de enero de 2010 y el inciso 1, desde el 15 de septiembre de 2010 (artículo transitorio 2 de la Ley 1328 de 2009)."
     "61-66": {rige: 2013-07-15, cita: los cuales regirán cuatro (4) años después de la promulgación de la presente ley, computo: cuatro años desde la promulgación}
 co-ley-1340-2009:
   paginas: ley_1340_2009
