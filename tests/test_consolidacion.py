@@ -1046,3 +1046,19 @@ def test_la_procedencia_que_anota_el_tuo_no_es_texto_del_articulo():
         assert _limpiar(["La Comisión resuelve en diez días.", "", nota]) == "La Comisión resuelve en diez días."
     propio = "(El texto del contrato se publica en el portal.)"
     assert _limpiar(["La Comisión resuelve en diez días.", "", propio]).endswith(propio)
+
+
+def test_palabras_anuladas_que_la_fuente_conserva_quedan_avisadas():
+    texto = """Artículo 1.- Penas
+
+    Las penas se cumplirán en un centro de reclusión, con aislamiento celular. (*)
+
+    (*) Frases declaradas inconstitucionales por la Sentencia del Tribunal Constitucional Expediente N° 010-2002-AI-TC, publicado el 04-01-2003.
+
+    Artículo 2.- Visitas
+
+    Los sentenciados tendrán derecho a una visita semanal de sus familiares.
+    """
+    arts = {a.slug: a for a in consolidar(texto.replace("\n    ", "\n"), date(1992, 5, 7))}
+    assert arts["1"].versiones[-1].requiere_cotejo and "Frases declaradas inconstitucionales" in arts["1"].versiones[-1].nota_vigencia
+    assert not arts["2"].versiones[-1].requiere_cotejo

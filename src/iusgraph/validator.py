@@ -376,7 +376,8 @@ def validate_vault_data(data: VaultData, *, completo: bool = False) -> list[str]
                 errors.append(f"Jurisprudencia {jid}: citas_articulos.articulo_version_id inexistente '{vid}'.")
             if not vid and not lin:
                 errors.append(f"Jurisprudencia {jid}: cada cita debe indicar articulo_version_id o linaje_id.")
-            if lin and lin not in linajes:
+            # El núcleo guarda de muchas leyes solo la ficha: sus artículos están en la base publicada, y ahí los comprueba revisar_aporte
+            if lin and lin not in linajes and (completo or lin.split("/prov/", 1)[0] not in norma_ids):
                 errors.append(f"Jurisprudencia {jid}: linaje_id '{lin}' no corresponde a ninguna versión ingestada.")
             if vid and lin and vid in articulos_por_id and linaje_de(articulos_por_id[vid]) != lin:
                 errors.append(f"Jurisprudencia {jid}: la versión '{vid}' no pertenece al linaje '{lin}'.")

@@ -275,6 +275,7 @@ class ArticuloConsolidado:
     orden_documento: int | None = None
 
 
+_ANULA_FRASES_RE = re.compile(r"(?i)^\W*frases?\s+declaradas?\s+inconstitucional|fundada\s+en\s+parte\s+la\s+demanda\s+de\s+inconstitucionalidad.*contra\s+el\s+presente\s+art[íi]culo")
 _ESTRUCTURA_RE = re.compile(r"^(?:sub)?(?:cap[ií]tulo|t[ií]tulo|secci[oó]n|libro|subt[ií]tulo)\b", re.IGNORECASE)
 _ESTRUCTURA_HDR_RE = re.compile(
     r"^(?P<nivel>LIBRO|SECCI[ÓO]N|T[ÍI]TULO|SUBT[ÍI]TULO|CAP[ÍI]TULO|SUBCAP[ÍI]TULO)\s+"
@@ -1907,6 +1908,10 @@ def consolidar(
     resultado = [articulos[s] for s in orden if articulos[s].versiones and not (s in ajenos and not any("incorporad" in x.lower() for x in articulos[s].notas))]
     for art in resultado:
         _cerrar_version_temporal(art)
+        if anulada := next((n for n in art.notas if _ANULA_FRASES_RE.search(n)), None):
+            # La fuente avisa que se anularon palabras del artículo y las deja escritas: quien lo lea tiene que saberlo
+            art.versiones[-1].requiere_cotejo = True
+            art.versiones[-1].nota_vigencia = art.versiones[-1].nota_vigencia or f"El texto conserva palabras anuladas por el Tribunal Constitucional. Nota de la fuente: «{anulada.strip()}»"
         for k in range(1, len(art.versiones)):
             prev, v = art.versiones[k - 1], art.versiones[k]
             if re.search(rf"^\s*{_ELIPSIS}\s*$", v.texto, re.MULTILINE) and len(v.texto) < len(prev.texto):

@@ -205,7 +205,12 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-ds-008-2025-jus", norma_id="pe/ds/008-2025-jus", spij="H1404332", vig="2025-05-14", materias=["materia/financiero/lavado-activos", "materia/mercado-valores", "materia/financiero/sistema-financiero"]),
     # --- v0.4.5: Beneficiario Final, Delito de Terrorismo (LA/FT) y modificatorias citadas de LMV y Libre Competencia
     dict(folder="pe-dl-1372", norma_id="pe/dl/1372", spij="H1212958", vig="2018-08-03", materias=["materia/financiero/lavado-activos", "materia/societario"]),
-    dict(folder="pe-dley-25475", norma_id="pe/dley/25475", spij="H754495", vig="1992-05-07", materias=["materia/financiero/lavado-activos"]),
+    dict(folder="pe-dley-25475", norma_id="pe/dley/25475", spij="H754495", vig="1992-05-07", materias=["materia/financiero/lavado-activos"],
+         reformas_anunciadas=[("20", "2003-01-05", "Sentencia del Tribunal Constitucional, Expediente 010-2002-AI/TC", [
+             (", con a islamiento celular continuo durante el primer año de su detención y, luego  con trabajo", ", con trabajo"),
+             (" En ningún caso, y bajo responsabilidad del Director del establecimiento, los sentenciados podrán compartir sus celdas unipersonales, régimen disciplinario que estará vigente hasta su excarcelación.", "")],
+             "El Tribunal Constitucional declaró inconstitucionales las frases «con aislamiento celular continuo durante el primer año de su detención y luego» y «En ningún caso, y bajo responsabilidad del Director del "
+             "establecimiento, los sentenciados podrán compartir sus celdas unipersonales, régimen disciplinario que estará vigente hasta su excarcelación» (Expediente 010-2002-AI/TC, publicado el 4 de enero de 2003).")]),
     dict(folder="pe-ley-27649", norma_id="pe/ley/27649", spij="H820168", vig="2002-03-24", materias=["materia/mercado-valores"]),
     dict(folder="pe-dl-1061", norma_id="pe/dl/1061", spij="H967703", vig="2008-06-29", materias=["materia/mercado-valores"]),
     dict(folder="pe-dl-1205", norma_id="pe/dl/1205", spij="H1136860", vig="2015-09-24", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"]),
@@ -645,6 +650,8 @@ def _aplicar_reformas_anunciadas(reformas: list, arts: list) -> None:
             texto = texto.replace(antes, despues)
         previa.hasta = inicio - timedelta(days=1)
         previa.estado = "VIGENTE" if previa.hasta >= date.today() else "SUSTITUIDO"
+        if (previa.nota_vigencia or "").startswith("El texto conserva palabras anuladas"):
+            previa.requiere_cotejo, previa.nota_vigencia = False, None  # lo resuelve la versión nueva
         art.versiones.append(Version(texto=texto, desde=inicio, origen=norma, nota_vigencia=nota))
 
 

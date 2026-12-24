@@ -14,6 +14,8 @@ source .venv/bin/activate      # Windows, PowerShell: .\.venv\Scripts\Activate.p
 pip install -e ".[dev,mcp,hf]"
 ```
 
+En Windows, si los acentos salen mal en la terminal, escribe antes `export PYTHONUTF8=1` en Git Bash o `$env:PYTHONUTF8 = 1` en PowerShell.
+
 Para enviar el cambio necesitas una cuenta de GitHub. Con el botón **Fork** de la página del proyecto creas tu copia, subes ahí tu rama y abres el Pull Request contra `main`. Con [GitHub CLI](https://cli.github.com), `gh pr create` hace los tres pasos.
 
 ## Sumar una ley de España o de la Unión Europea

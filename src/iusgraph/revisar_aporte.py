@@ -46,6 +46,9 @@ class Base:
     def norma(self, nid: str) -> bool:
         return bool(self.c.execute("SELECT 1 FROM normas WHERE id = ?", (nid,)).fetchone())
 
+    def linaje(self, lid: str) -> bool:
+        return bool(self.c.execute("SELECT 1 FROM articulos WHERE linaje_id = ? LIMIT 1", (lid,)).fetchone())
+
     def articulo(self, aid: str) -> dict[str, Any] | None:
         r = self.c.execute("SELECT id, contenido_md, vigente_desde, vigente_hasta, estado, linaje_id FROM articulos WHERE id = ?", (aid,)).fetchone()
         return dict(r) if r else None
@@ -287,6 +290,10 @@ def revisar_archivos(archivos: dict[str, str], base: Base, *, leer_fuente: Calla
             for x in ent.get("articulos_vinculados") or []:
                 if not base.articulo(str(x)):
                     di("falta", f"No existe `{x}`, citado por `{ent.get('id')}`.", (f"La versión publicada es `{v[0]['id']}`." if (v := base.versiones(str(x))) else "Quítelo o envíe también esa norma."))
+            for c in ent.get("citas_articulos") or []:
+                lin = str(c.get("linaje_id") or "") if isinstance(c, dict) else ""
+                if lin and not base.linaje(lin):
+                    di("falta", f"`{ent.get('id')}` cita `{lin}`, que no existe.", "Compruebe el número del artículo o quite esa cita.")
             di("duda", f"Falta comparar el resumen de `{ent.get('id')}` con la resolución original.")
         elif str(tipo).startswith("solicitud_norma"):
             nid = str(ent.get("norma_id") or ent.get("id") or "")

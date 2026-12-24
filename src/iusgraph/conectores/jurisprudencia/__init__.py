@@ -140,11 +140,12 @@ def bajar(l: LectorJurisprudencia, numero: str, carpeta: Path) -> dict[str, byte
                 raise FuenteNoDisponible(f"{p.url} respondió {e.code}.{consejo}") from e
             except (urllib.error.URLError, TimeoutError, OSError) as e:
                 raise FuenteNoDisponible(f"No se pudo conectar con {p.url}: {e}") from e
+            finally:  # también después de un error: el siguiente pedido espera igual
+                time.sleep(max(l.pausa, 1.0))
             if len(datos) > MAX_BYTES:
                 raise FuenteNoDisponible(f"{p.url} pesa más de {MAX_BYTES // 1_000_000} MB.")
             destino.parent.mkdir(parents=True, exist_ok=True)
             destino.write_bytes(datos)
-            time.sleep(max(l.pausa, 1.0))
         copias[nombre] = destino.read_bytes()
     return copias
 

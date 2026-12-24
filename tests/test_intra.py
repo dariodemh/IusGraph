@@ -321,3 +321,12 @@ def test_articulos_con_letra_en_el_numero():
     assert destinos("103 A") == {"103a"} and destinos("151 y el artículo 103 A") == {"151", "103a"}
     assert destinos("103 A y 151") == {"103a", "151"}  # la A no es la de «del 103 a 151»
     assert destinos("27 B") == {"27"}  # esa letra no existe en la norma: se enlaza el artículo
+
+
+def test_ordinal_con_punto_antes_del_signo():
+    """Así escribe el Tribunal Constitucional del Perú: «el artículo 13.° del Decreto Ley N.° 25475»."""
+    from iusgraph.intra.gramatica import gramatica_para, regex_articulos
+
+    r = regex_articulos(gramatica_para("pe"))
+    assert [m["lista"] for m in r.finditer("el artículo 13.° del Decreto Ley N.° 25475 y los artículos 2.º, 3.º y 4.º de la Ley")] == ["13.°", "2.º, 3.º y 4.º"]
+    assert [m["lista"] for m in r.finditer("según el artículo 13. En cambio")] == ["13"]
