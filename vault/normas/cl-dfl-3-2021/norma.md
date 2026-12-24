@@ -14,17 +14,17 @@ fecha_publicacion: '2021-05-31'
 vigente_desde: '2021-05-31'
 vigente_hasta: null
 estado: VIGENTE
-fuente_oficial: https://www.leychile.cl/Navegar?idNorma=1160403&idVersion=2025-07-11
+fuente_oficial: https://www.bcn.cl/leychile/navegar?idNorma=1160403
 fecha_ultima_modificacion: '2025-07-11'
-nota_vigencia: Texto consolidado oficial (BCN LeyChile (Chile)) al 2025-07-11. Ingestado
-  automáticamente por iusgraph ingest-externa.
+nota_vigencia: Texto de LeyChile en la versión que rige desde el 11 de julio de 2025.
 materias:
 - materia/consumidor
 - materia/consumidor/financiero
 fecha_auditoria_fuente: '2026-12-20'
 id_bcn: '1160403'
+url_oficial: https://www.bcn.cl/leychile/navegar?idNorma=1160403
 ---
 
 # DFL Nº 3 (2021) — Fija texto refundido, coordinado y sistematizado de la Ley Nº 19.496 sobre protección de los derechos de los consumidores
 
-Texto consolidado oficial obtenido de BCN LeyChile (Chile) (https://www.leychile.cl/Navegar?idNorma=1160403&idVersion=2025-07-11).
+Texto oficial tomado de [LeyChile](https://www.bcn.cl/leychile/navegar?idNorma=1160403), de la Biblioteca del Congreso Nacional de Chile.

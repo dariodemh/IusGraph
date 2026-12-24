@@ -1,6 +1,6 @@
-"""Reescribe las normas colombianas de la base a partir de copias guardadas de la fuente oficial, sin usar la red.
+"""Reescribe las normas de Colombia y Chile a partir de copias guardadas de la fuente oficial, sin usar la red.
 
-``fuentes/colombia.yaml`` dice de qué página sale cada norma y desde cuándo rige, con la frase que lo prueba.
+``fuentes/colombia.yaml`` y ``fuentes/chile.yaml`` dicen de dónde sale cada norma y desde cuándo rige, con la frase que lo prueba.
 ``descargar`` guarda las páginas; ``regenerar`` las lee y escribe un archivo por artículo. Si la frase de vigencia
 ya no está en la fuente, la norma no se escribe: hay que volver a leerla.
 """
@@ -8,6 +8,7 @@ ya no está en la fuente, la norma no se escribe: hay que volver a leerla.
 from __future__ import annotations
 
 import html
+import json
 import re
 import time
 import urllib.error
@@ -91,6 +92,8 @@ def anunciados(paginas: list[Path]) -> set[str]:
 
 def leer(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
     """Artículos de la norma con la fecha desde la que rige cada uno y el motivo si quedó por cotejar."""
+    if "id_bcn" in cfg:
+        return leer_cl(cfg, carpeta)
     paginas = copias(cfg, carpeta)
     if not paginas:
         raise ValueError(f"no hay copia guardada de {direccion(cfg)}")
@@ -142,6 +145,143 @@ def leer(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
     return arts
 
 
+_REFORMA = re.compile(r"(?:Reempl[áa]z|Introd[úu]c|Fac[úu]lt|Modif[íi]c|Sustit[úu]y|Agr[ée]g|Incorp[óo]r|Der[óo]g|Elim[íi]n|Supr[íi]m|Interc[áa]l)")
+_APLAZA = re.compile(r"(?i)(?:entrar[áa]n?|empezar[áa]n?|comenzar[áa]n?)\s+(?:a regir|en vigencia|en vigor)|\bregir[áa]n?\s+(?:a contar|a partir|desde)")
+
+
+def _dia(f: date) -> str:
+    meses = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
+    return f"{f.day} de {meses[f.month - 1]} de {f.year}"
+
+
+def _epigrafe_cl(texto: str) -> tuple[str, str]:
+    """«Definiciones. Para efectos de esta ley…» → («Definiciones», «Para efectos de esta ley…»)."""
+    m = re.match(r"([A-ZÁÉÍÓÚÑ][^.:;\n]{2,140})\.\s+(?=[A-ZÁÉÍÓÚÑ\d«\"])", texto)
+    return (m[1].strip(), texto[m.end():]) if m and not _REFORMA.match(texto) else ("", texto)
+
+
+def _pagina_cl(ruta: Path) -> list[dict[str, Any]]:
+    """Artículos de una copia de la página de LeyChile (la versión más nueva que trae)."""
+    from .fuentes_vivo import _HEAD_BCN, _UNIDAD_BCN, _sin_tildes
+
+    def texto(nodo: dict[str, Any]) -> str:
+        t = re.sub(r'(?s)<span class="n".*?</span>', "", nodo["t"])
+        parrafos = (html.unescape(re.sub(r"<[^>]+>", "", p)).replace("\xa0", " ") for p in re.findall(r'(?s)<div class="p">(.*?)</div>', t))
+        return "\n\n".join(x for p in parrafos if (x := re.sub(r"\s+", " ", p).strip()))
+
+    out: list[dict[str, Any]] = []
+
+    def recorrer(nodos: list[dict[str, Any]], pila: list[dict[str, str]], transitorio: bool) -> None:
+        for n in nodos:
+            t = texto(n)
+            cabeza, unidad = _HEAD_BCN.match(t), _UNIDAD_BCN.match(t)
+            sigue = pila
+            if cabeza:
+                numero = re.sub(r"[°º]", "", cabeza[1]).strip() + (" transitorio" if transitorio else "")
+                out.append({"numero": numero, "estado": "VIGENTE", "version_desde": None, "ruta_estructural": pila, "texto": t[cabeza.end():]})
+            elif unidad:
+                sigue = [*pila, {"nivel": _sin_tildes(unidad[1]).lower(), "id": slug_numero(unidad[2]), "rotulo": re.sub(r"\s+", " ", unidad[3]).strip(" .-–—")}]
+            recorrer(n.get("h") or [], sigue, transitorio or bool(re.match(r"(?i)(?:disposiciones|art[íi]culos)\s+transitori", t)))
+
+    recorrer(json.loads(ruta.read_text(encoding="utf-8"))["versiones"][0]["html"], [], False)
+    return out
+
+
+def leer_cl(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
+    """Artículos de una ley chilena desde el XML o la página de LeyChile que se guardaron.
+
+    El XML anota en cada artículo cuándo se publicó la ley que lo reformó. ``versiones`` y ``reformas`` lo convierten en
+    el primer día de vigencia, y lo que no se puede convertir queda por cotejar.
+    """
+    from .fuentes_vivo import leer_xml_cl
+
+    xml, pagina = carpeta / f"{cfg['id_bcn']}.xml", carpeta / "pagina" / f"leychile_{cfg['id_bcn']}.json"
+    if xml.exists():
+        arts = leer_xml_cl(xml.read_bytes())["articulos"]
+    elif pagina.exists():
+        arts = _pagina_cl(pagina)
+    else:
+        raise ValueError(f"no hay copia guardada de la norma {cfg['id_bcn']} de LeyChile")
+    enteros = {}
+    if (carpeta / "completos.json").exists():  # artículos que el XML entrega cortados, copiados de la página
+        enteros = {slug_numero(x["articulo"]): x["texto"] for x in json.loads((carpeta / "completos.json").read_text(encoding="utf-8")) if x["idNorma"] == cfg["id_bcn"]}
+    por_estructura, por_articulo = cfg.get("estructura") or {}, {str(k): v for k, v in (cfg.get("articulos") or {}).items()}
+    letras = _solo_letras(" ".join(a["texto"] for a in arts))
+    for r in (cfg, *por_estructura.values(), *por_articulo.values()):
+        if r.get("cita") and _solo_letras(r["cita"]) not in letras:
+            raise ValueError(f"la frase de vigencia ya no está en la fuente: «{r['cita']}»")
+    citas = [_solo_letras(r["cita"]) for r in (cfg, *por_estructura.values(), *por_articulo.values()) if r.get("cita")]
+    leidos = {str(k).lower() for k in cfg.get("revisados") or {}}
+    fechas: list[str] = []
+    if cfg.get("fechas"):
+        filas = [x.split("|") for x in (carpeta / cfg["fechas"]).read_text(encoding="utf-8").strip().split(";") if x.strip()]
+        fechas = [f[2].strip() for f in filas[-len(arts):]]
+        for f, a in zip(filas[-len(arts):], arts, strict=True):
+            uno, otro = (slug_numero(re.sub(r"[°º]|\(.*?(?:\)|$)|(?i:transitorio)", "", x)) for x in (f[0], a["numero"]))
+            if uno != otro and not (a["numero"].lower().endswith("transitorio")):
+                raise ValueError(f"la tabla de fechas no sigue el orden de la ley: {f[0]} y {a['numero']}")
+    vistos: dict[str, int] = {}
+    out = []
+    for i, a in enumerate(arts):
+        numero = re.sub(r"\s+", " ", re.sub(cfg.get("quitar_del_numero") or r"(?!)", "", a["numero"])).strip()
+        transitorio, texto, bajo = "transitorio" in numero.lower(), a["texto"].strip(), numero.lower()
+        if transitorio and _APLAZA.search(texto) and bajo not in leidos and not any(c in _solo_letras(texto) for c in citas):
+            raise ValueError(f"el artículo {numero} habla de vigencia y no está en fuentes/chile.yaml")
+        slug = slug_numero(numero)
+        vistos[slug] = vistos.get(slug, 0) + 1
+        if vistos[slug] > 1:  # «286 N» y «286 Ñ»
+            slug = f"{slug}-p{vistos[slug]}"
+        corto = slug_numero(re.sub(r"\(.*", "", numero))
+        if corto in enteros and a["estado"] == "VIGENTE" and not transitorio:
+            entero = enteros.pop(corto)
+            texto = re.sub(r"^\s*Art(?:[íi]culo|\.)\s+\d+\s*[°º]?(?:\s*(?:bis|ter|[A-Z](?=[.\s])))?\s*[°º]?\s*[.\-–—]*\s*", "", entero).strip()
+        for dice, debe in (cfg.get("correcciones") or {}).get(numero, []):
+            if dice not in texto:
+                raise ValueError(f"artículo {numero}: ya no aparece «{dice}»")
+            texto = texto.replace(dice, debe)
+        ruta = "/".join(f"{x['nivel']}-{x['id']}" for x in a["ruta_estructural"])
+        parte = next((v for k, v in por_estructura.items() if not transitorio and f"{ruta}/".startswith(f"{k}/")), {})
+        regla = por_articulo.get(numero) or por_articulo.get(bajo) or parte
+        base = cfg["publicada"] if transitorio else regla.get("rige") or cfg["rige"]
+        duda, notas, reformada = regla.get("duda"), [], None
+        for sufijo, motivo in (cfg.get("sufijo_dudoso") or {}).items():
+            if sufijo in bajo and not transitorio:
+                duda = motivo
+        anotada = date.fromisoformat(fechas[i] if fechas else a["version_desde"]) if fechas or a["version_desde"] else cfg["publicada"]
+        desde = base
+        if anotada > cfg["publicada"] and "rige" not in regla:
+            cambio = (cfg.get("reformas") or {}).get(anotada)
+            if cambio:
+                desde = max(cambio["rige"], base)
+                reformada = cambio.get("norma")
+                if cambio["rige"] > anotada and desde == cambio["rige"]:
+                    notas.append(f"{'La ' + reformada if reformada else 'La reforma'} se publicó el {_dia(anotada)}; la versión oficial que la incorpora rige desde el {_dia(desde)}.")
+            elif fechas or anotada in (cfg.get("versiones") or []):
+                desde = max(anotada, base)
+            else:
+                desde = max(anotada, base)
+                duda = duda or (cfg.get("dudas") or {}).get(anotada) or f"LeyChile anota una reforma publicada el {_dia(anotada)}; falta comprobar desde qué día rige."
+        propia = regla if regla.get("cita") else cfg if desde == cfg["rige"] and not transitorio else {}
+        if desde == base and propia.get("cita"):
+            notas.append(f"«{propia['cita']}»." + (f" Fecha calculada: {propia['computo']}." if propia.get("computo") else ""))
+        derogado = a["estado"] == "DEROGADO"
+        if derogado:
+            texto = texto or "Derogado."
+            notas.append(f"La fuente oficial muestra el artículo como derogado desde el {_dia(desde)}.")
+        titulo = ""
+        if cfg.get("epigrafes") and not transitorio and not derogado:
+            titulo, texto = _epigrafe_cl(texto)
+        dudas = [duda, *(x for x in a.get("notas_vigencia") or [] if "notas al margen" in x)]
+        out.append({
+            "numero": numero, "slug": slug, "titulo": titulo, "texto": texto, "desde": desde, "vigente_hasta": desde if derogado else None,
+            "estado": a["estado"], "ruta_estructural": a["ruta_estructural"], "orden_documento": i + 1, "introducida_por": reformada,
+            "requiere_cotejo": any(dudas), "nota_vigencia": " ".join(dict.fromkeys(x for x in [*dudas, *notas] if x)) or None, "notas": [],
+        })
+    if enteros:
+        raise ValueError(f"artículos completos que no están en la ley: {', '.join(enteros)}")
+    return out
+
+
 def _materias(cfg: dict[str, Any], norma: dict[str, Any], numero: str) -> list[str]:
     """Materias de un artículo: las de su parte de la norma si ``materias`` la distingue; si no, las de la norma entera.
 
@@ -178,7 +318,7 @@ def fichas(cfg: dict[str, Any], norma: dict[str, Any], arts: list[dict[str, Any]
             "vigente_hasta": hasta.isoformat() if hasta else None,
             "estado": a["estado"],
             "materias": _materias(cfg, norma, a["numero"]),
-            "consolidacion": f"{fuente}-automatica",
+            "consolidacion": f"{'bcn' if 'id_bcn' in cfg else fuente}-automatica",
         }
         for clave, valor in (
             ("ruta_estructural", a["ruta_estructural"]), ("orden_documento", a["orden_documento"]),
@@ -231,8 +371,11 @@ def regenerar(nombre: str, cfg: dict[str, Any], copia: Path, corpus: Path, nucle
     if not nuevos and not a_mano:
         raise ValueError(f"{nombre}: el lector no encontró artículos")
     escritos = quitados = 0
-    for md in destino.glob("full-art-*.md"):
-        if md.name not in nuevos:
+    propios = {p.name for p in (nucleo / "normas" / nombre).glob("*.md")} if (nucleo / "normas" / nombre).exists() else set()
+    for md in destino.glob("*.md"):
+        if md.name in nuevos or md.name == "norma.md" or md.name in propios and not md.name.startswith("full-art-"):
+            continue
+        if md.name.startswith("full-art-") or str(_ficha(md)[0].get("consolidacion", "")).endswith("-automatica"):
             md.unlink()
             quitados += 1
     for n, (fm, cuerpo) in nuevos.items():

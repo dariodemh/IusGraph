@@ -844,11 +844,11 @@ async def main() -> None:
         n = escribir_norma_externa(cfg)
         total_added += n
         print(f"  -> {n} artículos escritos.", flush=True)
-    fuentes_co = cargar(ROOT / "fuentes" / "colombia.yaml")
-    for carpeta, cfg in fuentes_co.items():
-        r = regenerar(carpeta, cfg, copias_recientes(ROOT / "corpus_full" / "_fuentes", "co"), CORPUS_DIR, ROOT / "vault")
-        total_added += r["articulos"]
-        print(f"{carpeta}: {r}", flush=True)
+    for archivo, pais in (("colombia", "co"), ("chile", "cl")):
+        for carpeta, cfg in cargar(ROOT / "fuentes" / f"{archivo}.yaml").items():
+            r = regenerar(carpeta, cfg, copias_recientes(ROOT / "corpus_full" / "_fuentes", pais), CORPUS_DIR, ROOT / "vault")
+            total_added += r["articulos"]
+            print(f"{carpeta}: {r}", flush=True)
     if aristas_derivadas:
         escribir_aristas_derivadas(aristas_derivadas)
     (ROOT / "corpus_full" / "auditoria_vigencia.json").write_text(json.dumps(auditoria, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -14,17 +14,17 @@ fecha_publicacion: '2016-10-29'
 vigente_desde: '2016-10-29'
 vigente_hasta: null
 estado: VIGENTE
-fuente_oficial: https://www.leychile.cl/Navegar?idNorma=1096097&idVersion=2023-01-04
-fecha_ultima_modificacion: '2023-01-04'
-nota_vigencia: Texto consolidado oficial (BCN LeyChile (Chile)) al 2023-01-04. Ingestado
-  automáticamente por iusgraph ingest-externa.
+fuente_oficial: https://www.bcn.cl/leychile/navegar?idNorma=1096097
+fecha_ultima_modificacion: '2023-02-03'
+nota_vigencia: Texto de LeyChile en la versión que rige desde el 3 de febrero de 2023.
 materias:
 - materia/financiero/sistemas-de-pago
 - materia/fintech
 fecha_auditoria_fuente: '2026-12-20'
 id_bcn: '1096097'
+url_oficial: https://www.bcn.cl/leychile/navegar?idNorma=1096097
 ---
 
 # Ley Nº 20.950 — Autoriza emisión y operación de medios de pago con provisión de fondos por entidades no bancarias
 
-Texto consolidado oficial obtenido de BCN LeyChile (Chile) (https://www.leychile.cl/Navegar?idNorma=1096097&idVersion=2023-01-04).
+Texto oficial tomado de [LeyChile](https://www.bcn.cl/leychile/navegar?idNorma=1096097), de la Biblioteca del Congreso Nacional de Chile.

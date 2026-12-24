@@ -1,0 +1,193 @@
+# De dónde sale el texto de cada norma chilena y desde cuándo rige.
+# id_bcn: número de la norma en LeyChile. rige: primer día de vigencia. cita: frase literal de la propia ley que lo dice
+# (se comprueba al regenerar); sin cita, la ley no fija otra fecha y rige desde su publicación.
+# LeyChile anota en cada artículo la fecha en que se publicó la ley que lo reformó, que no siempre es la fecha en que
+# la reforma empezó a regir. versiones: los «Desde» de la tabla oficial de versiones de la norma.
+# reformas: fecha de publicación de una reforma → primer día de la versión que la incorpora, según esa tabla.
+# dudas: fechas de reforma que la tabla no permite convertir en fecha de vigencia; esos artículos quedan por cotejar.
+# estructura y articulos: partes de la ley con otra fecha de inicio (rige y cita) o cuya fecha falta comprobar (duda).
+# epigrafes: los artículos empiezan con su título («Definiciones. Para efectos de esta ley…»).
+# correcciones: restos de las notas al margen que el XML mezcla con el texto de un artículo (lo que dice, lo que debe decir).
+# revisados: artículos con frases de vigencia que se leyeron y no cambian la fecha de los demás.
+cl-dfl-3-1997:
+  id_bcn: 83135
+  quitar_del_numero: \(DEL ART\. [UÚ]NICO\)?
+  correcciones:
+    2 transitorio: [["financieras en Ley N° funcionamiento", "financieras en funcionamiento"], ["Ley Nº 19.528 19.528", "Ley Nº 19.528"]]
+  publicada: 1997-12-19
+  rige: 1997-12-19
+  versiones: [1997-12-19, 1998-01-05, 2007-06-05, 2019-01-12, 2023-02-03, 2023-05-24, 2023-12-30, 2024-11-01, 2025-12-17]
+  reformas:
+    2023-01-04: {rige: 2023-02-03, norma: Ley 21.521}
+    2024-10-24: {rige: 2024-11-01}
+cl-dfl-3-2021:
+  id_bcn: 1160403
+  correcciones:
+    17 K: [["estas None normas,será", "estas normas, será"]]
+  publicada: 2021-05-31
+  rige: 2021-05-31
+  versiones: [2021-05-31, 2024-10-10, 2024-11-15, 2025-07-11]
+  dudas:
+    2021-12-24: La Ley 21.398, publicada el 24 de diciembre de 2021, empezó a regir por etapas (24 de diciembre de 2021, 25 de marzo y 25 de abril de 2022); falta comprobar en cuál entró este artículo.
+  revisados:
+    1 transitorio: Es de la Ley 19.496, que este texto refunde.
+    4 transitorio: Es de la Ley 19.496, que este texto refunde.
+    primero transitorio: Aplaza reformas de la Ley 21.081, anteriores al texto refundido.
+    noveno transitorio: Aplaza solo la asistencia jurídica de las Corporaciones de Asistencia Judicial.
+cl-dl-211:
+  id_bcn: 236106
+  publicada: 2005-03-07
+  rige: 2005-03-07
+  quitar_del_numero: \(DEL ART\. [UÚ]NICO\)?
+  fechas: versiones/236106.txt
+cl-ley-18045:
+  id_bcn: 29472
+  publicada: 1981-10-22
+  rige: 1981-10-22
+  versiones: [1981-10-22, 1999-01-18, 1999-08-26, 2000-12-20, 2001-11-07, 2007-06-05, 2020-10-19, 2021-04-13, 2022-06-13, 2023-08-17, 2023-12-30]
+  reformas:
+    2009-10-20: {rige: 2010-01-01, norma: Ley 20.382}
+    2014-01-07: {rige: 2014-05-01, norma: Ley 20.712}
+    2014-01-09: {rige: 2014-10-10, norma: Ley 20.720}
+  articulos:
+    4 bis: {rige: 2025-03-26, duda: "LeyChile ya anota el texto que regirá desde el 1 de abril de 2027; el que aparece aquí es el de la versión vigente desde el 26 de marzo de 2025, y falta comprobar si este artículo es anterior a esa versión."}
+cl-ley-18092:
+  id_bcn: 29517
+  publicada: 1982-01-14
+  rige: 1982-04-14
+  cita: La presente ley empezará a regir noventa días después de su publicación en el Diario Oficial
+  computo: noventa días desde el 14 de enero de 1982
+  versiones: [2014-10-10]
+  reformas:
+    1982-01-22: {rige: 1982-04-14}
+    2014-01-09: {rige: 2014-10-10, norma: Ley 20.720}
+  dudas:
+    1986-09-20: LeyChile anota una reforma del 20 de septiembre de 1986, pero su tabla de versiones no la muestra; falta comprobar qué cambió en este artículo.
+    1986-09-21: LeyChile anota una reforma del 21 de septiembre de 1986, pero su tabla de versiones no la muestra; falta comprobar qué cambió en este artículo.
+cl-ley-19799:
+  id_bcn: 196640
+  publicada: 2002-04-12
+  rige: 2002-04-12
+  versiones: [2002-04-12, 2007-11-12, 2014-10-10, 2024-03-01]
+  reformas:
+    2014-01-09: {rige: 2014-10-10, norma: Ley 20.720}
+    2024-02-09: {rige: 2024-03-01, norma: Ley 21.658}
+cl-ley-19880:
+  id_bcn: 210676
+  publicada: 2003-05-29
+  rige: 2003-05-29
+  epigrafes: true
+  versiones: [2003-05-29, 2008-08-20, 2023-07-07, 2025-09-29]
+  reformas:
+    2024-02-09: {rige: 2024-03-01, norma: Ley 21.658}
+    2026-10-17: {rige: 2026-11-01, norma: Ley 21.850}
+  dudas:
+    2017-02-23: LeyChile anota una reforma publicada el 23 de febrero de 2017; falta comprobar desde qué día rige.
+    2019-11-11: La reforma se publicó el 11 de noviembre de 2019 y rige por etapas; falta comprobar desde qué día alcanza a este artículo.
+    2026-02-05: LeyChile anota una reforma publicada el 5 de febrero de 2026; falta comprobar desde qué día rige.
+cl-ley-19913:
+  id_bcn: 219119
+  publicada: 2003-12-18
+  rige: 2003-12-18
+  versiones: [2003-12-18, 2006-08-31, 2009-12-02, 2015-02-18, 2019-07-13, 2021-04-13, 2023-02-03, 2023-05-23, 2023-11-23, 2024-09-04, 2026-05-30]
+  reformas:
+    2023-01-04: {rige: 2023-02-03, norma: Ley 21.521}
+  estructura:
+    titulo-i/parrafo-2:
+      rige: 2004-05-16
+      cita: Lo dispuesto en el Párrafo 2º del Título I entrará a regir ciento cincuenta días después de la publicación de esta ley en el Diario Oficial
+      computo: ciento cincuenta días desde el 18 de diciembre de 2003
+cl-ley-19983:
+  id_bcn: 233421
+  publicada: 2004-12-15
+  rige: 2005-04-16
+  cita: Esta ley entrará en vigencia en el plazo de cuatro meses contados desde su publicación en el Diario Oficial
+  computo: el día siguiente a cumplirse cuatro meses desde el 15 de diciembre de 2004
+  versiones: [2009-01-29, 2016-11-01, 2020-06-03]
+  reformas:
+    2016-10-26: {rige: 2016-11-01, norma: Ley 20.956}
+    2020-04-03: {rige: 2020-06-03, norma: Ley 21.217}
+  dudas:
+    2019-01-16: La Ley 21.131, publicada el 16 de enero de 2019, empezó a regir por etapas; falta comprobar en cuál entró este artículo.
+cl-ley-20169:
+  id_bcn: 258377
+  publicada: 2007-02-16
+  rige: 2007-02-16
+  versiones: [2007-02-16, 2019-07-04]
+cl-ley-20190:
+  id_bcn: 261427
+  publicada: 2007-06-05
+  rige: 2007-06-05
+  versiones: [2007-06-05, 2019-05-24]
+  reformas:
+    2015-09-25: {rige: 2016-01-23, norma: Ley 20.855}
+  dudas:
+    2014-09-29: LeyChile anota una reforma publicada el 29 de septiembre de 2014; falta comprobar desde qué día rige.
+  sufijo_dudoso:
+    del art. 14: "«Las disposiciones de esta ley comenzarán a regir transcurridos 90 días desde la fecha en que se publique en el Diario Oficial el decreto que contiene el Reglamento a que se refiere el artículo 28». Falta comprobar cuándo se publicó ese decreto."
+  articulos:
+    19: {duda: "«El artículo 19 de esta ley entrará en vigencia a contar de la publicación del decreto a que se refiere su número 5». Falta comprobar cuándo se publicó ese decreto."}
+  revisados:
+    41 (DEL ART. 14): Aplaza la ley de prenda sin desplazamiento, que es el artículo 14.
+    tercero transitorio: Aplaza solo la reforma de la Ley 18.175.
+    septimo transitorio: Aplaza reformas del artículo 8.
+    octavo transitorio: Aplaza el artículo 19.
+cl-ley-20393:
+  id_bcn: 1008668
+  publicada: 2009-12-02
+  rige: 2009-12-02
+  epigrafes: true
+  versiones: [2009-12-02, 2018-11-20, 2024-09-01]
+  reformas:
+    2023-08-17: {rige: 2024-09-01, norma: Ley 21.595}
+cl-ley-20720:
+  id_bcn: 1058072
+  publicada: 2014-01-09
+  rige: 2014-10-10
+  epigrafes: true
+  cita: La presente ley entrará en vigencia nueve meses después de su publicación en el Diario Oficial, salvo las disposiciones contenidas en el Capítulo IX y la norma del artículo 344
+  computo: el día siguiente a cumplirse nueve meses desde el 9 de enero de 2014, como en la tabla de versiones de LeyChile
+  versiones: [2014-10-10, 2023-07-07, 2023-12-30]
+  reformas:
+    2023-05-10: {rige: 2023-08-11, norma: Ley 21.563}
+  estructura:
+    capitulo-ix: &ix {duda: "«Salvo las disposiciones contenidas en el Capítulo IX y la norma del artículo 344, las que se ajustarán a lo dispuesto en el numeral 8 del artículo tercero transitorio». Falta comprobar desde qué día rige."}
+  articulos:
+    344: *ix
+  revisados:
+    septimo transitorio: Trata de remuneraciones y no aplaza artículos de la ley.
+cl-ley-20950:
+  id_bcn: 1096097
+  publicada: 2016-10-29
+  rige: 2016-10-29
+  versiones: [2016-10-29, 2023-02-03]
+  reformas:
+    2023-01-04: {rige: 2023-02-03, norma: Ley 21.521}
+cl-ley-21521:
+  id_bcn: 1187323
+  publicada: 2023-01-04
+  rige: 2023-02-03
+  epigrafes: true
+  cita: Esta ley entrará en vigencia treinta días después de su publicación en el Diario Oficial, con excepción de los títulos II y III, de los artículos 32, 35, y del N°2 del artículo 37
+  computo: treinta días desde el 4 de enero de 2023, como en la versión única de LeyChile
+  versiones: [2023-02-03]
+  estructura:
+    titulo-ii: &cmf {duda: "«Los cuales regirán a contar de la entrada en vigencia de la normativa respectiva que dicte la Comisión para el Mercado Financiero». Falta comprobar desde qué día rige."}
+    titulo-iii: *cmf
+  articulos:
+    32: *cmf
+    35: *cmf
+    37: *cmf
+cl-ley-21719:
+  id_bcn: 1209272
+  publicada: 2024-12-13
+  rige: 2024-12-13
+  versiones: [2024-12-13, 2027-10-15]
+  dudas:
+    2026-02-05: LeyChile anota una reforma publicada el 5 de febrero de 2026; falta comprobar desde qué día rige.
+  articulos:
+    primero: &dif {rige: 2027-10-15, cita: entrarán en vigencia el 15 de octubre de 2027}
+    segundo: *dif
+    tercero: *dif
+  revisados:
+    primero transitorio: Es la regla de los artículos primero, segundo y tercero.

@@ -627,7 +627,7 @@ def vigencia_diferida(articulos: list[dict[str, Any]], publicacion: str | None) 
 
 
 _UNIDAD_BCN = re.compile(
-    r"^[\"“]?\s*(LIBRO|T[ÍI]TULO|CAP[ÍI]TULO|P[ÁA]RRAFO|SECCI[ÓO]N)\s+((?:[IVXLC]+|\d+|PRELIMINAR|FINAL|ÚNICO|PRIMERO|SEGUNDO|TERCERO|CUARTO|QUINTO)\b(?:\s?[A-Z]\b)?)"
+    r"^[\"“]?\s*(LIBRO|T[ÍI]TULO|CAP[ÍI]TULO|P[ÁA]RRAFO|SECCI[ÓO]N)\s+((?:[IVXLC]+|\d+|PRELIMINAR|FINAL|ÚNICO|PRIMERO|SEGUNDO|TERCERO|CUARTO|QUINTO)(?![^\W_ºª])(?:\s?[A-Z]\b)?)"
     r"[°º]?\s*[.:\-–—]*\s*(.{0,200})", re.IGNORECASE | re.DOTALL,
 )
 

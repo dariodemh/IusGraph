@@ -1,0 +1,74 @@
+"""Lector de leyes chilenas: la fecha de la reforma no es la fecha en que empieza a regir."""
+from datetime import date
+from pathlib import Path
+
+import pytest
+import yaml
+
+from iusgraph.regenerar import leer
+
+RAIZ = Path(__file__).resolve().parents[1]
+
+
+def _parte(numero: str, fecha: str, texto: str, transitorio: str = "no transitorio", derogado: str = "no derogado") -> str:
+    return (f'<EstructuraFuncional transitorio="{transitorio}" tipoParte="Artículo" fechaVersion="{fecha}" derogado="{derogado}" idParte="1">'
+            f"<Texto>{texto}</Texto><Metadatos><NombreParte presente=\"si\">{numero}</NombreParte></Metadatos></EstructuraFuncional>")
+
+
+@pytest.fixture
+def ley(tmp_path: Path):
+    def crear(*partes: str) -> Path:
+        (tmp_path / "7.xml").write_text(
+            '<Norma xmlns="http://www.leychile.cl/esquemas" normaId="7" fechaVersion="2023-05-10" derogado="no derogado">'
+            '<Identificador fechaPublicacion="2014-01-09"><TiposNumeros><TipoNumero><Tipo>Ley</Tipo><Numero>99999</Numero></TipoNumero></TiposNumeros></Identificador>'
+            f"<EstructurasFuncionales>{''.join(partes)}</EstructurasFuncionales></Norma>", encoding="utf-8")
+        return tmp_path
+    return crear
+
+
+CFG = {
+    "id_bcn": 7, "publicada": date(2014, 1, 9), "rige": date(2014, 10, 10), "epigrafes": True,
+    "cita": "La presente ley entrará en vigencia nueve meses después de su publicación", "computo": "nueve meses",
+    "versiones": [date(2014, 10, 10)], "reformas": {date(2023, 5, 10): {"rige": date(2023, 8, 11), "norma": "Ley 21.563"}},
+}
+FINAL = _parte("PRIMERO", "2014-01-09", "Artículo primero.- La presente ley entrará en vigencia nueve meses después de su publicación.", "transitorio")
+
+
+def test_fecha_de_la_reforma_y_epigrafe(ley) -> None:
+    arts = {a["numero"]: a for a in leer(CFG, ley(
+        _parte("1", "2014-01-09", "Artículo 1º.- Ámbito de aplicación. La presente ley establece reglas."),
+        _parte("2", "2023-05-10", "Artículo 2º.- Definiciones. Para efectos de esta ley se entenderá:"),
+        _parte("3", "2020-03-01", "Artículo 3º.- Competencia. Serán competentes los juzgados."),
+        _parte("4", "2023-05-10", "Artículo 4º.- Derogado.", derogado="derogado"), FINAL))}
+    assert arts["1"]["desde"] == date(2014, 10, 10) and arts["1"]["titulo"] == "Ámbito de aplicación"
+    assert arts["2"]["desde"] == date(2023, 8, 11) and "10 de mayo de 2023" in arts["2"]["nota_vigencia"]
+    assert arts["3"]["requiere_cotejo"] and not arts["2"]["requiere_cotejo"]  # reforma que la tabla de versiones no explica
+    assert arts["4"]["estado"] == "DEROGADO" and arts["4"]["vigente_hasta"] == date(2023, 8, 11)
+    assert arts["PRIMERO transitorio"]["desde"] == date(2014, 1, 9)
+
+
+def test_frase_de_vigencia_que_nadie_reviso(ley) -> None:
+    otra = _parte("SEGUNDO", "2014-01-09", "Artículo segundo.- El artículo 3 comenzará a regir en dos años.", "transitorio")
+    with pytest.raises(ValueError, match="habla de vigencia"):
+        leer(CFG, ley(_parte("1", "2014-01-09", "Artículo 1º.- Uno."), FINAL, otra))
+
+
+def test_frase_de_vigencia_que_ya_no_esta(ley) -> None:
+    with pytest.raises(ValueError, match="ya no está en la fuente"):
+        leer(CFG, ley(_parte("1", "2014-01-09", "Artículo 1º.- Uno.")))
+
+
+# Resumen de un acuerdo entre bolsas cuyo texto oficial no se encontró: lo dice su ficha y queda por cotejar
+SIN_ENLACE = {"mila/acuerdo/2010-bolsas"}
+
+
+def test_cada_norma_enlaza_a_su_fuente_y_sus_fechas_son_las_de_fuentes() -> None:
+    fuentes = {n: c for pais in ("colombia", "chile") for n, c in yaml.safe_load((RAIZ / "fuentes" / f"{pais}.yaml").read_text(encoding="utf-8")).items()}
+    from iusgraph.models import enlace_oficial
+
+    for md in sorted((RAIZ / "vault" / "normas").glob("*/norma.md")):
+        fm = yaml.safe_load(md.read_text(encoding="utf-8").split("---", 2)[1])
+        if not enlace_oficial(fm):
+            assert fm["id"] in SIN_ENLACE and fm.get("requiere_cotejo"), f"{fm['id']} no enlaza a su fuente oficial"
+        if c := fuentes.get(md.parent.name):
+            assert (str(fm["fecha_publicacion"]), str(fm["vigente_desde"])) == (str(c["publicada"]), str(c["rige"])), fm["id"]

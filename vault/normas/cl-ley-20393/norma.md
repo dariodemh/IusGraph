@@ -14,18 +14,19 @@ fecha_publicacion: '2009-12-02'
 vigente_desde: '2009-12-02'
 vigente_hasta: null
 estado: VIGENTE
-fuente_oficial: https://www.leychile.cl/Navegar?idNorma=1008668&idVersion=2023-08-17
-fecha_ultima_modificacion: '2023-08-17'
-nota_vigencia: Texto consolidado oficial (BCN LeyChile (Chile)) al 2023-08-17. Ingestado
-  automáticamente por iusgraph ingest-externa.
+fuente_oficial: https://www.bcn.cl/leychile/navegar?idNorma=1008668
+fecha_ultima_modificacion: '2024-09-01'
+nota_vigencia: Texto de LeyChile en la versión que rige desde el 1 de septiembre de
+  2024.
 materias:
 - materia/penal
 - materia/financiero/lavado-activos
 - materia/societario
 fecha_auditoria_fuente: '2026-12-20'
 id_bcn: '1008668'
+url_oficial: https://www.bcn.cl/leychile/navegar?idNorma=1008668
 ---
 
 # Ley Nº 20.393 — Establece la responsabilidad penal de las personas jurídicas en los delitos que indica
 
-Texto consolidado oficial obtenido de BCN LeyChile (Chile) (https://www.leychile.cl/Navegar?idNorma=1008668&idVersion=2023-08-17).
+Texto oficial tomado de [LeyChile](https://www.bcn.cl/leychile/navegar?idNorma=1008668), de la Biblioteca del Congreso Nacional de Chile.

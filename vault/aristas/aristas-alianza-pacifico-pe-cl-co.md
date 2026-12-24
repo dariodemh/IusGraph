@@ -31,7 +31,7 @@ aristas:
     SIC), cerrando el triángulo PE–CL–CO.
   ancla_en: ninguna
 - id: arista/agente/c3f5ebc0c8
-  origen_id: cl/dl/211/art/39-bis@2023-08-17
+  origen_id: cl/dl/211/art/39-bis@2016-08-30
   destino_id: co/ley/1340-2009/art/14@2009-07-24
   tipo: EQUIVALENTE_FUNCIONAL
   nivel_confianza: llm
@@ -40,7 +40,7 @@ aristas:
     cerrando el triángulo PE–CL–CO.
   ancla_en: ninguna
 - id: arista/agente/daeeec1158
-  origen_id: cl/dl/211/art/3@2023-08-17
+  origen_id: cl/dl/211/art/3@2017-02-26
   destino_id: co/decreto/2153-1992/art/47@2000-07-12
   tipo: EQUIVALENTE_FUNCIONAL
   nivel_confianza: llm
@@ -50,7 +50,7 @@ aristas:
     directa faltante del triángulo PE–CL–CO.'
   ancla_en: ninguna
 - id: arista/agente/8c7b81157a
-  origen_id: cl/dl/211/art/3@2023-08-17
+  origen_id: cl/dl/211/art/3@2017-02-26
   destino_id: co/decreto/2153-1992/art/50@2000-07-12
   tipo: EQUIVALENTE_FUNCIONAL
   nivel_confianza: llm
@@ -61,7 +61,7 @@ aristas:
   ancla_en: ninguna
 - id: arista/agente/c99281745a
   origen_id: pe/ds/111-2024-pcm/art/26@2024-10-13
-  destino_id: cl/dl/211/art/39-bis@2023-08-17
+  destino_id: cl/dl/211/art/39-bis@2016-08-30
   tipo: EQUIVALENTE_FUNCIONAL
   nivel_confianza: llm
   justificacion: 'Equivalencia funcional en programas de clemencia / delación compensada

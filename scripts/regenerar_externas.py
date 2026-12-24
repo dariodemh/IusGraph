@@ -1,4 +1,4 @@
-"""Reescribe las normas colombianas desde las copias guardadas de la fuente oficial.
+"""Reescribe las normas de Colombia y Chile desde las copias guardadas de la fuente oficial.
 
   python scripts/regenerar_externas.py --copias corpus_full/_fuentes/2026-12-24/co            # todas
   python scripts/regenerar_externas.py --copias DIR --descargar co-ley-256-1996               # baja lo que falte
@@ -20,11 +20,11 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("normas", nargs="*", help="carpetas (co-ley-256-1996); ninguna = todas")
     p.add_argument("--copias", type=Path, required=True)
-    p.add_argument("--fuentes", type=Path, default=ROOT / "fuentes" / "colombia.yaml")
+    p.add_argument("--pais", choices=("colombia", "chile"), default="colombia")
     p.add_argument("--corpus", type=Path, default=ROOT / "corpus_full" / "vault")
     p.add_argument("--descargar", action="store_true")
     a = p.parse_args()
-    fuentes, fallos = cargar(a.fuentes), 0
+    fuentes, fallos = cargar(ROOT / "fuentes" / f"{a.pais}.yaml"), 0
     for nombre in a.normas or fuentes:
         try:
             if a.descargar:

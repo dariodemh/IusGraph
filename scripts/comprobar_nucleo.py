@@ -1,4 +1,4 @@
-"""Compara las fichas del núcleo (``vault/``) con lo que hoy se lee de las copias guardadas de la fuente oficial (SPIJ y Colombia).
+"""Compara las fichas del núcleo (``vault/``) con lo que hoy se lee de las copias guardadas de la fuente oficial (SPIJ, Colombia y Chile).
 
 Las fichas del núcleo tienen preferencia sobre las que genera el lector. Si el lector mejora, o el SPIJ cambia el texto,
 la ficha antigua seguiría publicándose. Este programa lista las que difieren en palabras, fechas, estado o lugar en la norma
@@ -111,9 +111,10 @@ def diferencias(carpetas: set[str], ordenar: bool = False) -> list[str]:
                         avisos.append(f"{articulo}@{desde}: {estado} hasta {hasta}; en la fuente {e} hasta {h}")
                     if palabras != w:
                         avisos.append(f"{articulo}@{desde}: el texto no coincide con la fuente")
-    for nombre, cfg in cargar(RAIZ / "fuentes" / "colombia.yaml").items():
-        if not carpetas or nombre in carpetas:
-            avisos += diferencias_nucleo(nombre, cfg, copias_recientes(RAIZ / "corpus_full" / "_fuentes", "co"), RAIZ / "vault")
+    for archivo, pais in (("colombia", "co"), ("chile", "cl")):
+        for nombre, cfg in cargar(RAIZ / "fuentes" / f"{archivo}.yaml").items():
+            if not carpetas or nombre in carpetas:
+                avisos += diferencias_nucleo(nombre, cfg, copias_recientes(RAIZ / "corpus_full" / "_fuentes", pais), RAIZ / "vault")
     return avisos
 
 

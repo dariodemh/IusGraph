@@ -45,7 +45,7 @@ aristas:
     competencia.'
 - id: arista/eq-carteles-pe-cl
   origen_id: pe/ds/111-2024-pcm/art/11@2024-10-13
-  destino_id: cl/dl/211/art/3@2023-08-17
+  destino_id: cl/dl/211/art/3@2017-02-26
   tipo: EQUIVALENTE_FUNCIONAL
   nivel_confianza: verificado_humano
   justificacion: 'Prohibición de cárteles: art. 11 del TUO de la Ley de Represión de Conductas Anticompetitivas
@@ -70,7 +70,7 @@ aristas:
     conductas abusivas como precios predatorios, discriminación y ventas atadas.'
 - id: arista/eq-abuso-dominio-pe-cl
   origen_id: pe/ds/111-2024-pcm/art/10@2024-10-13
-  destino_id: cl/dl/211/art/3@2023-08-17
+  destino_id: cl/dl/211/art/3@2017-02-26
   tipo: EQUIVALENTE_FUNCIONAL
   nivel_confianza: verificado_humano
   justificacion: 'Abuso de posición de dominio: art. 10 del TUO de la Ley de Represión de Conductas Anticompetitivas

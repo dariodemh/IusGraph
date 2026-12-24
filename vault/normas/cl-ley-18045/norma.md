@@ -13,17 +13,17 @@ fecha_publicacion: '1981-10-22'
 vigente_desde: '1981-10-22'
 vigente_hasta: null
 estado: VIGENTE
-fuente_oficial: https://www.leychile.cl/Navegar?idNorma=29472&idVersion=2027-04-01
-fecha_ultima_modificacion: '2027-04-01'
-nota_vigencia: Texto consolidado oficial (BCN LeyChile (Chile)) al 2027-04-01. Ingestado
-  automáticamente por iusgraph ingest-externa.
+fuente_oficial: https://www.bcn.cl/leychile/navegar?idNorma=29472
+fecha_ultima_modificacion: '2025-03-26'
+nota_vigencia: Texto de LeyChile en la versión que rige desde el 26 de marzo de 2025.
 materias:
 - materia/mercado-valores
 - materia/mercado-valores/transparencia
 fecha_auditoria_fuente: '2026-12-20'
 id_bcn: '29472'
+url_oficial: https://www.bcn.cl/leychile/navegar?idNorma=29472
 ---
 
 # Ley Nº 18.045 — Ley de Mercado de Valores
 
-Texto consolidado oficial obtenido de BCN LeyChile (Chile) (https://www.leychile.cl/Navegar?idNorma=29472&idVersion=2027-04-01).
+Texto oficial tomado de [LeyChile](https://www.bcn.cl/leychile/navegar?idNorma=29472), de la Biblioteca del Congreso Nacional de Chile.

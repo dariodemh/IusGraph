@@ -14,16 +14,17 @@ fecha_publicacion: '2003-05-29'
 vigente_desde: '2003-05-29'
 vigente_hasta: null
 estado: VIGENTE
-fuente_oficial: https://www.leychile.cl/Navegar?idNorma=210676&idVersion=2026-10-17
-fecha_ultima_modificacion: '2026-10-17'
-nota_vigencia: Texto consolidado oficial (BCN LeyChile (Chile)) al 2026-10-17. Ingestado
-  automáticamente por iusgraph ingest-externa.
+fuente_oficial: https://www.bcn.cl/leychile/navegar?idNorma=210676
+fecha_ultima_modificacion: '2026-11-01'
+nota_vigencia: Texto de LeyChile en la versión que rige desde el 1 de noviembre de
+  2026.
 materias:
 - materia/administrativo
 fecha_auditoria_fuente: '2026-12-20'
 id_bcn: '210676'
+url_oficial: https://www.bcn.cl/leychile/navegar?idNorma=210676
 ---
 
 # Ley Nº 19.880 — Establece bases de los procedimientos administrativos que rigen los actos de los órganos de la Administración del Estado
 
-Texto consolidado oficial obtenido de BCN LeyChile (Chile) (https://www.leychile.cl/Navegar?idNorma=210676&idVersion=2026-10-17).
+Texto oficial tomado de [LeyChile](https://www.bcn.cl/leychile/navegar?idNorma=210676), de la Biblioteca del Congreso Nacional de Chile.

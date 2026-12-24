@@ -17,14 +17,13 @@ estado: VIGENTE
 id_bcn: '236106'
 fuente_oficial: https://bcn.cl/E630it
 fecha_ultima_modificacion: '2023-08-17'
-nota_vigencia: 'Texto consolidado BCN LeyChile, última versión del 17-08-2023 (incluye
-  Ley 20.945 de 2016 y Ley 21.595 de 2023). Los artículos se registran vigentes desde
-  esa versión consolidada: la fecha de inicio de cada modificación anterior no se
-  individualizó.'
+nota_vigencia: Texto de LeyChile en la versión que rige desde el 17 de agosto de 2023.
+  Cada artículo lleva la fecha de la versión en que tomó su texto actual.
 materias:
 - materia/libre-competencia
 - materia/libre-competencia/conductas-anticompetitivas
 - materia/libre-competencia/control-concentraciones
+url_oficial: https://www.bcn.cl/leychile/navegar?idNorma=236106
 ---
 
 # Decreto Ley Nº 211 (Chile) — Defensa de la Libre Competencia
