@@ -2,10 +2,15 @@ name: Revisar aportes
 
 # Compara cada aporte con la base publicada y deja un comentario: qué está bien, qué falta y cómo arreglarlo.
 # Corre siempre el código de la rama principal. Los archivos del aporte se leen como datos por la API; nunca se ejecutan.
+# Los aportes del sitio y del MCP llegan a una rama de este repositorio y se revisan al abrirse. Los de una copia ajena
+# se revisan cuando termina la validación, porque GitHub no deja comentar desde ellos.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths: ["proposals/**", "vault/**"]
+  workflow_run:
+    workflows: ["Validar y Compilar Dataset"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       pr:
@@ -17,11 +22,16 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: revisar-${{ github.event.pull_request.number || github.event.inputs.pr }}
+  group: revisar-${{ github.event.pull_request.number || github.event.workflow_run.head_sha || github.event.inputs.pr }}
   cancel-in-progress: true
 
 jobs:
   revisar:
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+      || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request'
+          && github.event.workflow_run.head_repository.full_name != github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -40,4 +50,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number || github.event.inputs.pr }}
-        run: python -m iusgraph.revisar_aporte --pr "$PR" --db iusgraph.db --comentar
+          COPIA: ${{ github.event.workflow_run.head_repository.owner.login }}
+          RAMA: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          if [ -z "$PR" ]; then
+            PR=$(curl -fsSL -G -H "Authorization: Bearer $GITHUB_TOKEN" --data-urlencode "head=$COPIA:$RAMA" --data "state=open" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/pulls" | python -c 'import json,sys; print(next((x["number"] for x in json.load(sys.stdin)), ""))')
+          fi
+          if [ -n "$PR" ]; then python -m iusgraph.revisar_aporte --pr "$PR" --db iusgraph.db --comentar; fi
