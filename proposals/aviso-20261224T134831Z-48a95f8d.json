@@ -1,0 +1,35 @@
+{
+  "proposal_id": "aviso-20261224T134831Z-48a95f8d",
+  "tipo_propuesta": "aviso",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-24T13:48:31+00:00",
+  "propuesto_por": "sin firmar",
+  "fuente_oficial": "https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_2555_2010.htm",
+  "aviso": {
+    "objeto_id": "co/decreto/2555-2010/art/2-21-1-3-13@2010-07-15",
+    "que": "falta",
+    "dice_aqui": "",
+    "dice_fuente": "RIESGO CREDITICIO DE LARGO PLAZO\nRIESGO CREDITICIO DE CORTO PLAZO",
+    "enlace": "https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_2555_2010.htm",
+    "explicacion": "Faltan los títulos de las dos tablas de calificaciones. En la fuente oficial, la primera tabla (AAA hasta CCC) lleva encima «RIESGO CREDITICIO DE LARGO PLAZO» y la segunda (1+ hasta 4) lleva encima «RIESGO CREDITICIO DE CORTO PLAZO».",
+    "nombre": ""
+  },
+  "revision": {
+    "valido": true,
+    "puntos": [
+      {
+        "estado": "bien",
+        "es": "La frase de la fuente no está en nuestro texto: hay una diferencia que corregir.",
+        "en": "The sentence from the source is not in our text: there is a difference to correct."
+      },
+      {
+        "estado": "bien",
+        "es": "El enlace es de una fuente oficial.",
+        "en": "The link is from an official source."
+      }
+    ],
+    "norma": "Decreto Único Financiero (Decreto 2555 de 2010, Colombia)",
+    "articulo": "2.21.1.3.13",
+    "version": "co/decreto/2555-2010/art/2-21-1-3-13@2010-07-15"
+  }
+}
