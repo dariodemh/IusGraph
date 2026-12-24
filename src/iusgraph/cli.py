@@ -60,9 +60,6 @@ def _publicar_hf(args: argparse.Namespace) -> int:
     print(f"Sincronización núcleo -> corpus completo: {len(sync.copiados)} nuevos, {len(sync.actualizados)} actualizados.")
     for rel in sync.copiados + sync.actualizados:
         print(f"  + {rel}")
-    if sync.normas_distintas:
-        print(f"  ({len(sync.normas_distintas)} fichas norma.md difieren del corpus completo —normalmente por sus campos de "
-              "auditoría— y no se pisaron; si cambiaste datos de una norma ya existente, llévalos a corpus_full a mano)")
     pendientes = listar_propuestas(Path("proposals"), estado="pendiente", tipo=None).get("propuestas", [])
     if pendientes:
         print(f"Aviso: {len(pendientes)} propuestas siguen en staging (proposals/) y NO se publican: "

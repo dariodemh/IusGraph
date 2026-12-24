@@ -8,10 +8,10 @@ def _w(p: Path, texto: str) -> None:
     p.write_bytes(texto.encode("utf-8"))
 
 
-def test_sincroniza_nuevos_y_cambiados_sin_pisar_fichas(tmp_path):
+def test_sincroniza_nuevos_y_cambiados(tmp_path):
     nucleo, completo = tmp_path / "vault", tmp_path / "full"
-    _w(nucleo / "normas/pe-ley-1/norma.md", "ficha núcleo\n")
-    _w(completo / "normas/pe-ley-1/norma.md", "ficha núcleo\nfecha_auditoria_fuente: x\n")
+    _w(nucleo / "normas/pe-ley-1/norma.md", "---\nentity_type: norma\ntitulo: Corregido\n---\n\nFicha.\n")
+    _w(completo / "normas/pe-ley-1/norma.md", "---\nentity_type: norma\ntitulo: Viejo\nfecha_auditoria_fuente: x\n---\n\nFicha.\n")
     _w(nucleo / "normas/pe-ley-1/art-1.md", "texto nuevo\n")
     _w(completo / "normas/pe-ley-1/art-1.md", "texto viejo\n")
     _w(nucleo / "normas/pe-ley-1/art-2.md", "igual\n")
@@ -22,10 +22,11 @@ def test_sincroniza_nuevos_y_cambiados_sin_pisar_fichas(tmp_path):
     res = sincronizar_nucleo(nucleo, completo)
 
     assert res.copiados == ["normas/pe-ley-2/norma.md"]
-    assert res.actualizados == ["normas/pe-ley-1/art-1.md"]
-    assert res.normas_distintas == ["normas/pe-ley-1/norma.md"]
+    assert res.actualizados == ["normas/pe-ley-1/art-1.md", "normas/pe-ley-1/norma.md"]
     assert (completo / "normas/pe-ley-1/art-1.md").read_text(encoding="utf-8") == "texto nuevo\n"
-    assert "fecha_auditoria_fuente" in (completo / "normas/pe-ley-1/norma.md").read_text(encoding="utf-8")
+    ficha = (completo / "normas/pe-ley-1/norma.md").read_text(encoding="utf-8")
+    assert "titulo: Corregido" in ficha and "fecha_auditoria_fuente: x" in ficha
+    assert not sincronizar_nucleo(nucleo, completo).actualizados
     assert (completo / "normas/pe-ley-9/art-1.md").exists()
 
 

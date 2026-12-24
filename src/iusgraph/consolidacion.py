@@ -256,6 +256,7 @@ class Version:
     origen: str | None = None  # norma que introdujo esta versión
     requiere_cotejo: bool = False
     nota_vigencia: str | None = None  # de dónde sale la fecha cuando la nota de la fuente no la da
+    titulo: str | None = None  # epígrafe de esta versión, si después cambió
 
 
 @dataclass
@@ -489,13 +490,26 @@ def _titulo_y_cuerpo(rest: str) -> tuple[str, list[str]]:
         return m_lmv.group(1).strip(), [m_lmv.group(2)]
     if _es_mayusculas(limpio) and len(limpio) <= 140:  # "ALCANCE DE LA PROHIBICIÓN."
         t = limpio.rstrip(". ")
-        return t[:1] + t[1:].lower(), (["(*)"] if marcado else [])
+        t = t[:1] + t[1:].lower()
+        return re.sub(r"(?<=[a-zñ][cs])ion\b", "ión", t), (["(*)"] if marcado else [])  # las mayúsculas de la fuente van sin tilde
     if limpio in _PALABRAS_SUELTAS:  # "Artículo 104.- El" + salto + "Congreso puede…": es el inicio del cuerpo
         return "", [r_sin]
     es_titulo = len(limpio) <= 150 and (r_sin.endswith((".-", "-")) or not re.search(r"[.;:,]$", r_sin))
     if es_titulo:
         return limpio, (["(*)"] if marcado else [])
     return "", [r]
+
+
+def _epigrafe_con_punto(primeras: list[str], siguientes: list[str]) -> tuple[str, list[str]]:
+    """«Artículo 52-A.- Examen de forma.» y el texto en la línea de abajo, sin línea en blanco: la frase es el epígrafe."""
+    frase = primeras[0].strip() if len(primeras) == 1 else ""
+    if (
+        re.fullmatch(r"[A-ZÁÉÍÓÚÑ][^.,:;]{3,140}\.", frase)
+        and siguientes and re.match(r"[\"“«]?[A-ZÁÉÍÓÚÑ]", siguientes[0].strip())
+        and not re.search(r"(?i)\b(?:es|son|será|serán|se considera|debe|deben|puede|pueden|tiene|tienen|rige|entra)\b|^\w+[ae]n?se\b|\bse\b", frase)
+    ):
+        return frase.rstrip("."), []
+    return "", primeras
 
 
 def _separar_sumilla_siguiente(cuerpo: list[str]) -> tuple[list[str], str]:
@@ -1161,6 +1175,13 @@ _ROTULO_AL_FINAL_RE = re.compile(
     r"\n\s*(?:(?:sub)?cap[íi]tulo|t[íi]tulo|secci[óo]n)[ ]+(?:[IVXLC]+|\d{1,2}|[úu]nico)[ ]*\.?[ ]*(?:\n\s*[^\n]{3,200}[^\n.;”\"])?\s*\Z", re.IGNORECASE)
 
 
+def _conservar_titulo(art: ArticuloConsolidado, nuevo: str, en_curso: list[Version] | None = None) -> None:
+    """Pone el epígrafe nuevo y deja el anterior en las versiones que lo tuvieron."""
+    for v in [*art.versiones, *(en_curso or [])]:
+        v.titulo = v.titulo if v.titulo is not None else art.titulo
+    art.titulo = nuevo
+
+
 def consolidar(
     texto: str,
     vigencia_original: date,
@@ -1242,6 +1263,8 @@ def consolidar(
     for m, cuerpo, ruta_estr in _bloques(lineas):
         numero = re.sub(r"\s+", " ", re.sub(r"\s*-\s*", "-", m.group("num"))).strip()
         titulo_h, primeras = _titulo_y_cuerpo(m.group("rest"))
+        if not titulo_h and not sumilla_pendiente:
+            titulo_h, primeras = _epigrafe_con_punto(primeras, cuerpo)
         primera_cuerpo = next((x.strip() for x in cuerpo if x.strip()), "")
         if titulo_h and primera_cuerpo[:1].islower() and not _LISTA_RE.match(primera_cuerpo):
             titulo_h, primeras = "", [m.group("rest").strip()]
@@ -1417,6 +1440,8 @@ def consolidar(
                 hm = HEADING_RE.match(nuevo[0].strip()) if nuevo else None
                 if hm and not info["total"] and not info.get("epigrafe"):  # «"Artículo 104. El / Congreso puede…»: el encabezado no es texto del párrafo
                     tit_n, resto_n = _titulo_y_cuerpo(hm.group("rest"))
+                    if not tit_n:
+                        tit_n, resto_n = _epigrafe_con_punto(resto_n, nuevo[1:])
                     sigue_n = next((x.strip() for x in nuevo[1:] if x.strip()), "")
                     if tit_n and not (sigue_n[:1].islower() and not resto_n):
                         nuevo[0:1] = [(hm.group("q") or "") + x for x in resto_n[:1]] + resto_n[1:]
@@ -1452,7 +1477,7 @@ def consolidar(
             )
         else:
             if titulo:
-                art.titulo = titulo
+                _conservar_titulo(art, titulo)
             if ruta_estr and not art.ruta_estructural:
                 art.ruta_estructural = ruta_estr
 
@@ -1462,7 +1487,7 @@ def consolidar(
             desde = reemplazo["fecha"]
             origen = reemplazo["norma"]
             if reemplazo.get("titulo"):
-                art.titulo = reemplazo["titulo"]
+                _conservar_titulo(art, reemplazo["titulo"])
             if art.versiones:
                 prev = art.versiones[-1]
                 if not reemplazo.get("recreado"):  # si se volvió a crear, la anterior sigue terminando el día en que se derogó
@@ -1641,8 +1666,10 @@ def consolidar(
                     hm_tot = HEADING_RE.match(nuevo_tot[first_ne].strip())
                     if hm_tot:
                         tit_tot, rest_tot = _titulo_y_cuerpo(hm_tot.group("rest"))
+                        if not tit_tot:
+                            tit_tot, rest_tot = _epigrafe_con_punto(rest_tot, nuevo_tot[first_ne + 1:])
                         if tit_tot:
-                            art.titulo = tit_tot
+                            _conservar_titulo(art, tit_tot, nuevas)
                         nuevo_tot[first_ne : first_ne + 1] = rest_tot
                 actuales = nuevo_tot
                 version = Version(texto="", desde=ev["fecha"], origen=ev["norma"], requiere_cotejo=bool(ev.get("fecha_incierta")))

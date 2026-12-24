@@ -3,8 +3,8 @@
 El repositorio de GitHub guarda solo el núcleo curado (`vault/`); el corpus completo vive en `corpus_full/vault`
 (fuera de git) y en Hugging Face. Publicar el núcleo solo reemplazaría miles de artículos por unas decenas, por eso:
 
-- `sincronizar_nucleo` lleva al corpus completo lo nuevo o cambiado del núcleo, sin pisar las fichas `norma.md`
-  que ya existen allí (el corpus completo les agrega campos de auditoría);
+- `sincronizar_nucleo` lleva al corpus completo lo nuevo o cambiado del núcleo; conserva los campos que solo
+  tiene el corpus completo (fecha de auditoría, lugar en la norma);
 - `comparar_conteos` impide subir un dataset con menos filas que el publicado.
 
 La subida usa la sesión local de `huggingface_hub` (`hf auth login`): ningún token va al repositorio.
@@ -23,21 +23,20 @@ TABLAS_VIGILADAS = ("articulos", "normas", "aristas")
 class Sincronizacion:
     copiados: list[str] = field(default_factory=list)
     actualizados: list[str] = field(default_factory=list)
-    normas_distintas: list[str] = field(default_factory=list)  # norma.md que difieren y no se pisaron
 
 
 def _igual_sin_cr(a: Path, b: Path) -> bool:
     return a.read_bytes().replace(b"\r\n", b"\n") == b.read_bytes().replace(b"\r\n", b"\n")
 
 
-_CAMPOS_DERIVADOS_ARTICULO = ("ruta_estructural", "orden_documento")
+# Campos que el corpus completo agrega y el núcleo no declara
+_CAMPOS_DEL_CORPUS = {"articulo": ("ruta_estructural", "orden_documento"), "norma": ("fecha_auditoria_fuente",)}
 
 
 def _contenido_fusionado(origen: Path, destino: Path) -> str | None:
     """Texto que debe quedar en `destino` al llevarle `origen`, o None si no cambiaría nada.
 
-    En artículos, conserva los campos estructurales derivados (`ruta_estructural`, `orden_documento`) que el
-    destino ya tiene y el origen no declara, para no perder datos al sincronizar.
+    Conserva los campos que el destino ya tiene y el origen no declara (`_CAMPOS_DEL_CORPUS`).
     """
     import yaml
 
@@ -49,20 +48,18 @@ def _contenido_fusionado(origen: Path, destino: Path) -> str | None:
     if not src_raw.startswith("---") or not dst_raw.startswith("---") or len(sp) < 3 or len(dp) < 3:
         return src_raw
     sfm, dfm = yaml.safe_load(sp[1]) or {}, yaml.safe_load(dp[1]) or {}
-    if sfm.get("entity_type") != "articulo":
-        return src_raw
-    heredados = {k: dfm[k] for k in _CAMPOS_DERIVADOS_ARTICULO if k in dfm and k not in sfm}
+    heredados = {k: dfm[k] for k in _CAMPOS_DEL_CORPUS.get(sfm.get("entity_type"), ()) if k in dfm and k not in sfm}
     if not heredados:
         return src_raw
     sfm_merged = {**sfm, **heredados}
-    if sfm_merged == dfm and sp[2].replace("\r\n", "\n") == dp[2].replace("\r\n", "\n"):
+    if sfm_merged == dfm and sp[2].replace("\r\n", "\n").strip() == dp[2].replace("\r\n", "\n").strip():
         return None
     fm_txt = yaml.safe_dump(sfm_merged, sort_keys=False, allow_unicode=True).strip()
     return f"---\n{fm_txt}\n---{sp[2]}"
 
 
 def sincronizar_nucleo(nucleo: Path, completo: Path, *, aplicar: bool = True) -> Sincronizacion:
-    """Copia al corpus completo los .md del núcleo que faltan o cambiaron (salvo norma.md ya existentes)."""
+    """Copia al corpus completo los .md del núcleo que faltan o cambiaron."""
     res = Sincronizacion()
     for origen in sorted(nucleo.rglob("*.md")):
         rel = origen.relative_to(nucleo)
@@ -73,9 +70,6 @@ def sincronizar_nucleo(nucleo: Path, completo: Path, *, aplicar: bool = True) ->
                 destino.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(origen, destino)
         elif _igual_sin_cr(origen, destino):
-            continue
-        elif origen.name == "norma.md":
-            res.normas_distintas.append(rel.as_posix())
             continue
         else:
             # Se evalúa igual en --dry-run, para no anunciar como cambio lo que solo difiere en campos derivados.

@@ -13,12 +13,12 @@ aristas:
     Nº 29733 (desarrollo del art. 2 inc. 6 de la Constitución de 1993). Complementa
     el enlace ya existente de secreto bancario (art. 2 inc. 5 PE).
 - id: arista/cl-ncg-352-art-1-armoniza-co-dec-2555-art-2-15-6-1-1
-  origen_id: cl/ncg/352-2013/art/1@2013-08-29
+  origen_id: cl/ncg/352-2013/art/seccion-iii@2013-10-21
   destino_id: co/decreto/2555-2010/art/2-15-6-1-1@2010-07-15
   tipo: ARMONIZA_CON
   nivel_confianza: llm
   justificacion: Armoniza el régimen chileno de reconocimiento y oferta de valores extranjeros (NCG Nº 352 de 2013,
-    art. 1) con el régimen colombiano de listado y negociación de valores extranjeros (Decreto 2555 de 2010, art. 2.15.6.1.1).
+    Sección III) con el régimen colombiano de listado y negociación de valores extranjeros (Decreto 2555 de 2010, art. 2.15.6.1.1).
   ancla_en: destino
   ancla_texto: 'se regula el listado, negociación, registro, custodia, administración, compensación, liquidación y transferencia de valores extranjeros'
 - id: arista/inter/ley-28587-6-modula-ltv-51

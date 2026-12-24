@@ -230,6 +230,14 @@ FULL_PE_NORMS: list[dict] = [
 
 # Erratas del SPIJ que cambian el sentido del articulado. Cada una se busca literal; si la fuente la corrige, la carga avisa
 CORRECCIONES_FUENTE: dict[str, list[tuple[str, str]]] = {
+    "H1025769": [  # DS 011-2011-PCM, art. 3: lo modificado es la frase que abre el artículo, no su epígrafe
+        ("Para los efectos del presente Título, se entiende por: (*)\n \n (*) Epígrafe modificado por",
+         "Para los efectos del presente Título, se entiende por: (*)\n \n (*) Primer párrafo modificado por"),
+    ],
+    "H1290117": [  # Res. SBS 2429-2021, art. 5A: la fuente parte el epígrafe en tres líneas
+        ("aplicables a las pruebas piloto para \nAFOCAT y Cooperativas de Ahorro y Crédito no autorizadas a operar con \nterceros. \n",
+         "aplicables a las pruebas piloto para AFOCAT y Cooperativas de Ahorro y Crédito no autorizadas a operar con terceros\n"),
+    ],
     "H773064": [  # Ley 26702, art. 140: dice «Artículo modificado», pero solo transcribe el primer párrafo
         # Ley 26702, art. 370: la derogación consta en dos notas que hay que leer juntas
         ('en el párrafo anterior. (1)(2) \n (1) Este artículo será derogado por el numeral 9 de la Primera Disposición Derogatoria\xa0 de la Ley Nº 27584, [H817703] publicada el 07-12-2001, al entrar en vigencia la Ley en mención a los 30 días naturales siguientes a su publicación en el Diario Oficial, de conformidad con la Tercera Disposición Final de la misma. De conformidad con el Artículo 1 del Decreto de Urgencia Nº 136-2001 publicado el 21-12-2001, se amplía el plazo de entrada en vigencia en 180 días. \n (2) De conformidad con el Artículos 4 de la Ley N° 27684, [H822858] publicada el 16-03-2002, se deroga el Decreto de Urgencia N° 136-2001, y conforme al Artículo 5 de la citada Ley [H822858], se dispone la vigencia de la Ley 27584, a los 30 días posteriores a la publicación de la Ley 27684, consiguientemente queda derogado el presente Artículo.',
@@ -360,7 +368,7 @@ ULTIMAS: dict[str, dict[str, tuple[str, str, str]]] = {}  # norma_id -> slug -> 
 # El «b)» de «(Texto según el literal b) del artículo 132 …)» no cierra la nota
 _TEXTO_SEGUN_RE = re.compile(
     r"(?:\(|^(?=Texto\s+seg[úu]n))[^\S\n]*(?:Texto\s+(?:seg[úu]n|incorporado|agregado|modificado|sustituido)|"
-    r"(?:Literal|Numeral|Inciso|P[áa]rrafo|Disposici[óo]n)\s+(?:[\w.\-]{1,6}\)?\s+)?(?:modificad|incorporad|agregad|sustituid)[oa]\s+(?:por|seg[úu]n))\b"
+    r"(?:Art[íi]culo|Textos?|Literal|Numeral|Inciso|P[áa]rrafo|Disposici[óo]n)\s+(?:[\w.\-]{1,6}\)?\s+)?(?:modificad|incorporad|agregad|adicionad|sustituid|derogad)[oa]s?\s+(?:por|seg[úu]n|como))\b"
     r"(?:(?:(?!\n\s*\n)[^()]|\([^()]*\)|(?<=[\s\"“][\w\-])\)(?=\s*(?:del?\b|[ye]\b|,))|(?<=[\s\"“][\w\-]{2})\)(?=\s*(?:del?\b|[ye]\b|,)))*\)[^\S\n]*\.?"
     r"|[^()\n]*$)",  # la fuente a veces olvida cerrar el paréntesis
     re.IGNORECASE | re.MULTILINE,
@@ -556,8 +564,11 @@ def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[
             texto = _TEXTO_SEGUN_RE.sub("", v.texto)
             texto = re.sub(r"(?m)^[^\S\n]*\.[^\S\n]*$", "", texto)  # punto suelto que deja la nota retirada
             texto = re.sub(r"\n{3,}", "\n\n", texto).strip()
+            if not texto and any("derogad" in s.lower() for s in segun):  # el TUO solo dice que el artículo está derogado
+                texto, v.estado, v.hasta = segun[0], "DEROGADO", v.desde
             if not texto:
                 continue
+            titulo = v.titulo or art.titulo
             aid = f"{norma_id}/art/{art.slug}@{v.desde.isoformat()}"
             fm = {
                 "entity_type": "articulo",
@@ -565,7 +576,7 @@ def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[
                 "jurisdiccion": norma_id.split("/")[0],
                 "norma_id": norma_id,
                 "numero_articulo": _numero_visible(art.numero),
-                "titulo_articulo": (art.titulo or _rotulo(art.numero)).strip(),
+                "titulo_articulo": (titulo or _rotulo(art.numero)).strip(),
                 "vigente_desde": v.desde.isoformat(),
                 "vigente_hasta": v.hasta.isoformat() if v.hasta else None,
                 "estado": v.estado,
@@ -586,7 +597,7 @@ def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[
                 fm["texto_segun"] = segun
             if i == len(versiones) - 1 and art.notas:
                 fm["notas_fuente"] = [x[:400] for x in art.notas[:15]]
-            heading = f"{_rotulo(art.numero).replace(' (dispositivo aprobatorio)', '')}.- {art.titulo}".rstrip(" .-")
+            heading = f"{_rotulo(art.numero).replace(' (dispositivo aprobatorio)', '')}.- {titulo}".rstrip(" .-")
             _escribir_articulo(norm_dir, fm, f"{heading}\n\n{texto}", art.slug, v.desde)
             regs.append((aid, v.desde, v.hasta, v.estado))
             ULTIMAS.setdefault(norma_id, {})[art.slug] = (aid, (art.titulo or "").strip().lower(), _norm(texto))

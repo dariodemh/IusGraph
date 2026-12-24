@@ -243,14 +243,17 @@ def regenerar(nombre: str, cfg: dict[str, Any], copia: Path, corpus: Path, nucle
             "por_cotejar": sum(bool(f[0].get("requiere_cotejo")) for f in nuevos.values())}
 
 
-def _palabras(fm: dict[str, Any], cuerpo: str) -> list[str]:
-    """Palabras del texto, sin el encabezado «Artículo N.- Título»."""
-    todas = re.findall(r"\w+", cuerpo.lower())
+def _lecturas(fm: dict[str, Any], cuerpo: str) -> set[tuple[str, ...]]:
+    """Palabras del texto sin el encabezado: sin su primera línea, o sin «Artículo N.- Título» si el texto sigue ahí mismo."""
+    def palabras(t: str) -> tuple[str, ...]:
+        return tuple(re.findall(r"\w+", t.lower()))
+
+    todas = palabras(cuerpo)
     for cabeza in (f"artículo {fm['numero_articulo']}", str(fm.get("titulo_articulo") or "")):
-        cab = re.findall(r"\w+", cabeza.lower())
+        cab = palabras(cabeza)
         if todas[: len(cab)] == cab:
             todas = todas[len(cab):]
-    return todas
+    return {todas, palabras(cuerpo.partition("\n")[2])} - {()}
 
 
 def diferencias_nucleo(nombre: str, cfg: dict[str, Any], copia: Path, nucleo: Path) -> list[str]:
@@ -277,6 +280,6 @@ def diferencias_nucleo(nombre: str, cfg: dict[str, Any], copia: Path, nucleo: Pa
         for campo in ("vigente_desde", "vigente_hasta", "estado"):
             if str(fm.get(campo)) != str(g[campo]):
                 avisos.append(f"{fm['id']}: {campo} {fm.get(campo)}; en la fuente {g[campo]}")
-        if _palabras(fm, cuerpo) != _palabras(g, texto):
+        if not _lecturas(fm, cuerpo) & _lecturas(g, texto):
             avisos.append(f"{fm['id']}: el texto no coincide con la fuente")
     return avisos

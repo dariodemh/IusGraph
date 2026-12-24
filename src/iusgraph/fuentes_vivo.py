@@ -403,10 +403,16 @@ def buscar_norma_cl(tipo: str | None = None, numero: str | int | None = None, an
 
 
 def _texto_bcn(t: str) -> str:
-    """El XML trae el texto partido a ~55 columnas: une líneas dentro de cada párrafo."""
-    parrafos = re.split(r"\n\s*\n", t.replace("\r", "").replace("\xa0", " "))
-    out = [re.sub(r"\s+", " ", p).strip() for p in parrafos]
-    return "\n\n".join(p for p in out if p)
+    """El XML trae el texto partido a ~55 columnas y con sangría al comenzar cada párrafo o literal: une las demás líneas."""
+    t = t.replace("\r", "").replace("\xa0", " ")
+    out: list[str] = []
+    for p in re.split(r"\n\s*\n|\n(?=[ \t]{3,}\S)", t):
+        p = re.sub(r"\s+", " ", p).strip()
+        if out and p[:1].islower() and not re.match(r"[a-zñ]{1,2}\s?[).\-]|[ivxl]+\s?[).\-]", p):
+            out[-1] += f" {p}"  # una frase no empieza en minúscula: la sangría era del original impreso
+        elif p:
+            out.append(p)
+    return "\n\n".join(out)
 
 
 # Encabezado que BCN repite al inicio del cuerpo: «Artículo 1° A las…», «Art. 11. …», «"Artículo 1º.- En…»
