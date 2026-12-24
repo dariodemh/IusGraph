@@ -294,7 +294,7 @@ def build_index_snapshot(db_path: Path) -> dict[str, Any]:
 
 
 def build_search_index(db_path: Path) -> dict[str, Any]:
-    """Títulos de los artículos vigentes, para buscar en todo el corpus sin descargar el texto de cada norma.
+    """Números y títulos de los artículos vigentes, para buscar en todo el corpus sin descargar el texto de cada norma.
 
     Formato compacto: `{"normas": {<norma_id>: [[<slug@fecha>, <número>, <título>], ...]}}`."""
     conn = sqlite3.connect(db_path)
@@ -304,8 +304,8 @@ def build_search_index(db_path: Path) -> dict[str, Any]:
         "WHERE vigente_hasta IS NULL AND estado NOT IN ('DEROGADO', 'SUSTITUIDO', 'INCONSTITUCIONAL') ORDER BY norma_id, id"
     ):
         t = str(titulo or "").strip()
-        if not t or t.lower() in (f"artículo {num}".lower(), f"articulo {num}".lower(), str(num).lower()):
-            continue
+        if t.lower() in (f"artículo {num}".lower(), f"articulo {num}".lower(), str(num).lower()):
+            t = ""  # se encuentra por su número
         normas.setdefault(nid, []).append([str(aid).split("/art/", 1)[-1], str(num), t[:140]])
     conn.close()
     return {"normas": normas}
@@ -693,6 +693,7 @@ main.wide .prose{padding:22px 30px 48px}
 .citasW blockquote{margin:6px 0 10px;padding-left:12px;border-left:4px solid var(--ink);line-height:1.5}
 .citasW p{margin:0 0 10px;font-size:13px}
 details.tec{border-top:3px solid var(--ink)}
+.aviYa{margin:22px 0 0;padding:12px 14px;border-left:6px solid var(--ink)}
 details.avi{border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);margin-top:26px}
 details.avi>summary{padding:14px 24px;font:800 15px var(--sans);cursor:pointer;background:var(--act)}
 details.avi form{padding:16px 24px 22px;display:grid;gap:14px;max-width:70ch}
@@ -759,7 +760,7 @@ body.home .ctl,body.home main{display:none}
 .crit{padding:0 24px 16px;font:400 13px/1.6 var(--sans);list-style:none}.crit li{border-bottom:1px solid var(--line);padding:6px 0}
 @media(max-width:1180px){main,main.wide{grid-template-columns:290px 1fr;grid-template-rows:1fr 46vh}#ins{grid-column:1/-1;border-left:0;border-top:3px solid var(--ink)}main.solo{grid-template-columns:260px 1fr;grid-template-rows:1fr}main.solo #ins{grid-column:auto;border-top:0}main.solo .wiki-grid.has-rail{display:block}main.solo .wiki-grid.has-rail .wiki-rail{display:none}main.solo .wiki-grid.has-rail .toc-inline,main.solo .wiki-grid.has-rail .red-inline{display:block}body{overflow:auto;height:auto;min-height:100vh}main{height:calc(100vh - 110px + 46vh)}main.solo{height:calc(100vh - 110px)}}
 @media(max-width:900px){.hcols{grid-template-columns:1fr}.hcols>section+section{border-left:0;border-top:3px solid var(--ink);padding-left:clamp(18px,5vw,76px)}}
-@media(max-width:760px){.counts{display:none}.brand{font-size:20px;padding:0 14px;gap:8px}.modeSw{flex:1}.modeSw button{flex:1;padding:0 8px;font-size:13px}#theme{padding:0 14px}.ctl{flex-wrap:wrap;height:auto}.ctl>*{border-bottom:1px solid var(--line)}#q{flex-basis:100%}.seg{flex:1 1 100%;overflow-x:auto}.seg button{flex:1;padding:0 8px}.ctl label{flex:1}body{display:block;overflow:auto;height:auto}header{height:56px}main,main.wide{grid-template-columns:1fr;grid-template-rows:62vh auto auto;height:auto}main:not(.solo) aside{order:3;height:60vh;border-right:0;border-top:3px solid var(--ink)}main:not(.solo) #stage{order:1}main:not(.solo) #ins{order:2}main.solo{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto}main.solo aside{order:2;height:60vh;border-right:0;border-top:3px solid var(--ink)}#ins{overflow:visible}.legend{display:none}main.wide .doc-shell,main.solo .doc-shell{border-left:0;border-right:0}.wiki-cards{grid-template-columns:1fr;padding:16px}.prose,main.solo .prose{padding:18px 18px 40px}.viga i{height:28px}.tools button{padding:0 8px}.hq label,.hq input{font-size:clamp(24px,7.6vw,46px)}}
+@media(max-width:760px){.counts{display:none}.masPag{display:grid;grid-template-columns:repeat(3,auto)}.masPag a{min-height:44px;padding:0 8px;font-size:13px}body:has(#main.solo) .ctl{display:none}.brand{font-size:20px;padding:0 14px;gap:8px}.modeSw{flex:1}.modeSw button{flex:1;padding:0 8px;font-size:13px}#theme{padding:0 14px}.ctl{flex-wrap:wrap;height:auto}.ctl>*{border-bottom:1px solid var(--line)}#q{flex-basis:100%}.seg{flex:1 1 100%;overflow-x:auto}.seg button{flex:1;padding:0 8px}.ctl label{flex:1}body{display:block;overflow:auto;height:auto}header{height:56px}main,main.wide{grid-template-columns:1fr;grid-template-rows:62vh auto auto;height:auto}main:not(.solo) aside{order:3;height:60vh;border-right:0;border-top:3px solid var(--ink)}main:not(.solo) #stage{order:1}main:not(.solo) #ins{order:2}main.solo{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto}main.solo aside{order:2;height:60vh;border-right:0;border-top:3px solid var(--ink)}#ins{overflow:visible}.legend{display:none}main.wide .doc-shell,main.solo .doc-shell{border-left:0;border-right:0}.wiki-cards{grid-template-columns:1fr;padding:16px}.prose,main.solo .prose{padding:18px 18px 40px}.viga i{height:28px}.tools button{padding:0 8px}.hq label,.hq input{font-size:clamp(24px,7.6vw,46px)}}
 @media(max-width:480px){.brand{font-size:0;gap:0}.modeSw button{padding:0 6px}}
 </style>
 </head>
@@ -842,6 +843,7 @@ function pintarPaises(){
   $('#leyenda').innerHTML=js.length>1?js.map(j=>`<span><i style="background:var(--j-${j})"></i>${esc(corto(j))}</span>`).join(''):'';
 }
 const fmt=n=>Number(n||0).toLocaleString('en-US');
+const rige=x=>x.vigente_desde?(x.vigente_hasta?`‹del¦from› ${fecha(x.vigente_desde)} ‹al¦to› ${fecha(x.vigente_hasta)}`:`‹desde el¦since› ${fecha(x.vigente_desde)}`):'—';
 const per=x=>`${x.vigente_desde||'—'}${x.vigente_hasta?' / '+x.vigente_hasta:''}`;
 const slugOf=id=>String(id||'').replace(/\//g,'-');
 const MAT=new Map(),N=new Map(),A=new Map(),X=new Map(),E=new Map(),ART=new Map(),INTRA=new Map(),G=new Map(),W=new Map(),WFULL=new Map(),J=new Map();
@@ -1270,7 +1272,7 @@ function temas(){
 const tema=id=>temas().find(t=>t.id===id);
 const HUECAS=new Set('‹que como cual cuales cuando donde quien para por con sin una uno unos unas los las del desde hasta entre sobre segun esta este esto estos estas puede puedo pueden debe debo deben tiene tener tengo hay ser son fue mas muy todo toda dice ley leyes norma normas articulo articulos art quiero necesito hacer saber mis sus¦what which who whom when where why how can could may must should the and for with without from into about over under between this that these those are was were does did has have had been being not say says said law laws legal rule rules article articles want need know get make your their his her its any all there it is›'.split(' '));
 const raiz=w=>/\d/.test(w)?w:w.slice(0,6);
-function tokens(q){const t=nz(q).split(/[^a-z0-9ñ]+/).filter(w=>w.length>2||/\d/.test(w));const u=t.filter(w=>!HUECAS.has(w));return[...new Set((u.length?u:t).map(raiz))]}
+function tokens(q){const t=nz(sinMiles(q)).split(/[^a-z0-9ñ]+/).filter(w=>w.length>2||/\d/.test(w));const u=t.filter(w=>!HUECAS.has(w));return[...new Set((u.length?u:t).map(raiz))]}
 // Lo que se escribe en inglés, dicho como lo dice la ley en español; «a/b» son dos formas de decir lo mismo
 const tiene=(x,t)=>t.split('/').some(p=>x.includes(' '+p));
 function enLaLey(q){
@@ -1280,7 +1282,8 @@ function enLaLey(q){
 }
 const tokensArts=q=>enLaLey(q)||tokens(q);
 // Cuántas palabras de la pregunta empiezan alguna palabra del texto
-function puntos(txt,ts){const x=' '+nz(txt).replace(/[^a-z0-9ñ]+/g,' ');let p=0;ts.forEach(t=>{if(tiene(x,t))p++});return p}
+const sinMiles=t=>t.replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1');
+function puntos(txt,ts){const x=' '+nz(sinMiles(txt)).replace(/[^a-z0-9ñ]+/g,' ');let p=0;ts.forEach(t=>{if(tiene(x,t))p++});return p}
 function cargarIndice(){
   return IDXP||(IDXP=fetch(RAIZ+'buscar.json').then(r=>r.ok?r.json():null).then(d=>{
     IDX=[];Object.entries(d?.normas||{}).forEach(([nid,arts])=>{if(N.has(nid))arts.forEach(a=>IDX.push({id:nid+'/art/'+a[0],nid,num:a[1],t:a[2],z:' '+nz(a[2]).replace(/[^a-z0-9ñ]+/g,' ')}))});
@@ -1289,14 +1292,31 @@ function cargarIndice(){
 function buscarArts(ts,max){
   if(!IDX||!ts.length)return[];
   const min=Math.max(1,Math.ceil(ts.length*.6)),out=[];
-  IDX.forEach(a=>{let p=0;ts.forEach(t=>{if(tiene(a.z,t))p++});if(p>=min)out.push([p-a.z.length/400+(N.get(a.nid).jurisdiccion===SITIO.pais_principal?.1:0),a])});
+  IDX.forEach(a=>{if(!a.t)return;let p=0;ts.forEach(t=>{if(tiene(a.z,t))p++});if(p>=min)out.push([p-a.z.length/400+(N.get(a.nid).jurisdiccion===SITIO.pais_principal?.1:0),a])});
   return out.sort((x,y)=>y[0]-x[0]).slice(0,max).map(x=>x[1]);
+}
+// «artículo 2.21.1.3.13 decreto 2555», «art. 1361 del código civil»: el número manda y lo demás dice de qué norma
+const numN=x=>nz(x).replace(/[^a-z0-9ñ]+/g,'-').replace(/^-+|-+$/g,'');
+function numeroPedido(q){
+  const m=q.match(/\b(?:art[íi]culos?|arts?\.?|articles?)\s*(?:n[°º.]*\s*)?(\d+(?:[.\-]\d+)*(?:[°º])?(?:\s*-?\s*(?:bis|ter|qu[aá]ter|quinquies|[a-z])(?![\wáéíóúñ]))?)/i)||q.match(/(?:^|\s)(\d+(?:\.\d+){2,})(?=\s|$)/);
+  return m?{num:numN(m[1]),resto:(q.slice(0,m.index)+' '+q.slice(m.index+m[0].length)).trim()}:null;
+}
+function porNumero(q){
+  const p=numeroPedido(q);if(!p||!IDX)return[];
+  const ts=tokens(p.resto),l=IDX.filter(a=>numN(a.num)===p.num),v=new Map();
+  if(!ts.length)return l.slice(0,30);
+  const de=nid=>{if(!v.has(nid)){const n=N.get(nid);v.set(nid,puntos([n.titulo,n.nombre_corto,nid.replace(/\//g,' ')].join(' '),ts))}return v.get(nid)};
+  const mejor=Math.max(0,...l.map(a=>de(a.nid)));
+  return mejor?l.filter(a=>de(a.nid)===mejor).slice(0,14):[];
 }
 function buscarTodo(q){
   const ts=tokens(q);if(!ts.length)return null;
+  const exactos=porNumero(q),pedido=numeroPedido(q);
   const formas=[ts,enLaLey(q)].filter(Boolean),pasa=(txt,l)=>{const p=puntos(txt,l);return p>=Math.max(1,Math.ceil(l.length*.6))?p/l.length:0};
   const orden=(l,f)=>l.map(x=>[Math.max(...formas.map(w=>pasa(f(x),w))),x]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
-  return{ts,
+  if(exactos.length)return{ts,exactos,wikis:[],conflictos:[],fallos:[],arts:[],
+    normas:orden(D.normas.filter(n=>exactos.some(a=>a.nid===n.id)),n=>n.titulo).concat(D.normas.filter(n=>pedido.resto&&exactos.some(a=>a.nid===n.id))).filter((n,i,l)=>l.indexOf(n)===i).slice(0,4)};
+  return{ts,exactos,falta:pedido&&IDX?pedido.num:'',
     wikis:orden(D.wikis||[],w=>[w.titulo,(w.alias||[]).join(' '),(w.subcapitulos||[]).map(c=>c.titulo).join(' '),w.pregunta||''].join(' ')).slice(0,4),
     normas:orden(D.normas,n=>[n.titulo,n.nombre_corto,n.id.replace(/\//g,' '),(n.materias||[]).map(m=>MAT.get(m)).join(' ')].join(' ')).slice(0,8),
     conflictos:orden(D.antinomias,x=>x.titulo).slice(0,4),
@@ -1306,12 +1326,16 @@ function buscarTodo(q){
 function showResultados(q){
   const r=buscarTodo(q),el=$('#homeBody');
   if(!r){showHomeBody();return}
+  if(!IDX)cargarIndice().then(()=>{if(S.mode==='inicio'&&ultimaQ===q)showResultados(q)});
   const g=(t,h)=>h?`<h2>${t}</h2>${h}`:'';
-  const h=g('‹Explicado en la wiki¦Explained in the wiki›',r.wikis.map(w=>row('w',w.slug,'',sinPais(w.titulo),(w.subcapitulos||[]).slice(0,3).map(c=>c.titulo).join(' · '))).join(''))
+  const fila=a=>row('a',a.id,N.get(a.nid).jurisdiccion,a.t||AN(a.num),nm(a.nid)+' · '+an(a.num));
+  const h=(r.falta?`<p>‹No encontramos ese número de artículo. Esto es lo que más se parece:¦We could not find that article number. These are the closest results:›</p>`:'')
+    +g(r.exactos.length===1?'‹El artículo que buscas¦The article you want›':'‹Artículos con ese número¦Articles with that number›',r.exactos.map(fila).join(''))
+    +g('‹Explicado en la wiki¦Explained in the wiki›',r.wikis.map(w=>row('w',w.slug,'',sinPais(w.titulo),(w.subcapitulos||[]).slice(0,3).map(c=>c.titulo).join(' · '))).join(''))
     +g('‹Conflictos entre normas¦Conflicts between laws›',r.conflictos.map(x=>row('x',x.id,N.get(normOf(x.norma_a_id))?.jurisdiccion,x.titulo,'‹Antinomia¦Conflict› · '+est(x.estado))).join(''))
     +g('‹Normas¦Laws›',r.normas.map(n=>row('n',n.id,n.jurisdiccion,n.nombre_corto||n.titulo,n.nombre_corto?n.titulo:(NIVTXT[n.nivel]||''))).join(''))
     +g('‹Cómo lo han resuelto¦How it has been decided›',r.fallos.map(rowJur).join(''))
-    +g('‹Artículos¦Articles›',r.arts.map(a=>row('a',a.id,N.get(a.nid).jurisdiccion,a.t,nm(a.nid)+' · '+an(a.num))).join(''));
+    +g('‹Artículos¦Articles›',r.arts.map(fila).join(''));
   el.innerHTML=`<div class="res">${h||(IDX?`<h2>‹Nada con¦Nothing for› «${esc(q)}»</h2><p style="max-width:60ch">‹Prueba con menos palabras o con el número de la norma. Si falta una norma, puedes proponerla desde Claude o ChatGPT con IusGraph conectado.¦Try fewer words, the number of the law, or the Spanish term. If a law is missing, you can propose it from Claude or ChatGPT with IusGraph connected.›</p>`:'<h2>‹Buscando…¦Searching…›</h2>')}</div>`;
 }
 function showHomeBody(){
@@ -1506,7 +1530,7 @@ function nace(n){
   const it=(e,otro)=>`<div class="nace" data-t="e" data-id="${esc(e.id)}"><span class="v">${esc(verbo(e.tipo))}${e.via&&VIA[e.via]?' · '+esc(VIA[e.via]):''}</span>${esc(lbl(otro))}${e.ancla_texto?`<q>«${esc(e.ancla_texto)}»</q>`:''}</div>`;
   const ext=(n.fundamentos_externos||[]).map(f=>`<div class="nace ext"><span class="v">‹Fundamento que aún no está en IusGraph¦Legal basis not yet in IusGraph›</span>${esc(f.norma||'')}${f.cita?`<q>«${esc(f.cita)}»</q>`:''}</div>`).join('');
   let h='';
-  if(up.length||ext)h+=`<h3><span>‹De dónde nace¦Legal basis›</span><span>${up.length+(n.fundamentos_externos||[]).length}</span></h3>${up.map(e=>it(e,e.destino_id)).join('')}${ext}`;
+  if(up.length||ext)h+=`<h3><span>‹De dónde nace¦Legal basis›</span><span>${up.length+(n.fundamentos_externos||[]).length}</span></h3>${[...new Set(up.map(e=>it(e,e.destino_id)))].join('')}${ext}`;
   else if(!['CONSTITUCIONAL','SUPRANACIONAL'].includes(n.nivel))h+=`<h3><span>‹De dónde nace¦Legal basis›</span><span>—</span></h3><div class="hint">‹Su texto no invoca un fundamento concreto.¦Its text does not cite a specific legal basis.›</div>`;
   if(down.length)h+=`<h3><span>‹Normas que nacen de ella¦Laws based on it›</span><span>${down.length}</span></h3>${down.map(e=>`<div class="nace" data-t="e" data-id="${esc(e.id)}"><span class="v">${esc(verbo(e.tipo))} ${esc(normOf(e.destino_id)===e.destino_id?'‹esta norma¦this law›':an(A.get(e.destino_id)?.numero_articulo||String(e.destino_id).split('/art/')[1]?.split('@')[0]||''))}${e.via&&VIA[e.via]?' · '+esc(VIA[e.via]):''}</span>${esc(lbl(e.origen_id))}</div>`).join('')}`;
   return h;
@@ -1606,11 +1630,13 @@ function showJur(j){
   if(!JTXT.has(j.id))fetch(RAIZ+DOCS+'jur/'+encodeURIComponent(j.slug)+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(b=>{JTXT.set(j.id,b.contenido_md||'');j.traduccion=b.traduccion;if(S.sel?.id===j.id&&b.traduccion&&$('#jtxt'))$('#jtxt').insertAdjacentHTML('beforebegin',avisoTrad(b));if(S.sel?.id===j.id&&$('#jtxt'))$('#jtxt').innerHTML=md(b.contenido_md)}).catch(()=>{if($('#jtxt'))$('#jtxt').textContent='‹No se pudo cargar el resumen. El enlace al texto oficial está arriba.¦The summary could not be loaded. The link to the official text is above.›'});
 }
 // Corregir sin cuenta ni IA: el servidor lo coteja al momento y responde qué falta
-const avisoHtml=(id,url,art)=>SITIO.mcp_url?`<details class="avi"><summary>${art?'‹Corregir este artículo¦Correct this article›':'‹Avisar de un error o de un artículo que falta¦Report a mistake or a missing article›'}</summary><form data-aviso="${esc(id)}">
+const misAvisos=()=>{try{return JSON.parse(localStorage.getItem('avisos')||'{}')}catch(_){return{}}};
+const avisoYa=id=>{const v=misAvisos()[id];return v&&/^https:\/\/github\.com\/[\w.\/-]+$/.test(v.u||'')?`<p class="aviYa">‹Avisaste de un error aquí el¦You reported a mistake here on› ${fecha(v.f)}. <a href="${esc(v.u)}" target="_blank" rel="noopener">‹Ver cómo va¦See its progress›</a></p>`:''};
+const avisoHtml=(id,url,art)=>SITIO.mcp_url?`${avisoYa(id)}<details class="avi"><summary>${art?'‹Corregir este artículo¦Correct this article›':'‹Avisar de un error o de un artículo que falta¦Report a mistake or a missing article›'}</summary><form data-aviso="${esc(id)}">
   <p>‹No necesitas cuenta. Copia de la fuente oficial la frase que demuestra el error y pégala aquí. Tu aviso será público.¦You do not need an account. Copy the sentence that proves the mistake from the official source and paste it here. Your report will be public.›</p>
   <label>‹¿Qué está mal?¦What is wrong?›<select name="que">${art?'<option value="texto">‹El texto no coincide con la fuente¦The text does not match the source›</option>':''}<option value="falta">‹Falta un artículo o una parte¦An article or part of one is missing›</option><option value="vigencia">‹Ya no rige o cambió¦No longer in force, or changed›</option><option value="fecha">‹La fecha está mal¦The date is wrong›</option><option value="otro">‹Otra cosa¦Something else›</option></select></label>
   ${art?`<label>‹Lo que dice aquí y está mal¦What it says here that is wrong› <small>‹Si falta algo, déjalo vacío.¦If something is missing, leave this empty.›</small><textarea name="dice_aqui" rows="2" maxlength="3000"></textarea></label>`:''}
-  <label>‹Lo que dice la fuente oficial¦What the official source says› <small>‹La oración completa, copiada tal cual.¦The whole sentence, copied exactly.›</small><textarea name="dice_fuente" rows="4" maxlength="6000"></textarea></label>
+  <label>‹Lo que dice la fuente oficial¦What the official source says› <small>‹La oración completa, o el título o la parte que falta, copiada tal cual.¦The whole sentence, or the heading or part that is missing, copied exactly.›</small><textarea name="dice_fuente" rows="4" maxlength="6000"></textarea></label>
   <label>‹Enlace a la fuente oficial¦Link to the official source›<input name="enlace" type="url" maxlength="500" value="${esc(url||'')}"></label>
   <label>‹Algo más que debamos saber¦Anything else we should know› <small>‹Opcional¦Optional›</small><textarea name="explicacion" rows="2" maxlength="2000"></textarea></label>
   <label>‹Tu nombre, si quieres firmar¦Your name, if you want to sign› <small>‹Opcional¦Optional›</small><input name="nombre" maxlength="80" autocomplete="name"></label>
@@ -1631,16 +1657,17 @@ document.addEventListener('submit',async e=>{
     else{
       const en=document.documentElement.lang==='en',li=(x.puntos||[]).map(p=>`<li class="${esc(p.estado)}">${esc(en?p.en:p.es)}</li>`).join('');
       const u=/^https:\/\/github\.com\/[\w.\/-]+$/.test(x.pull_request||'')?x.pull_request:'';
-      r.innerHTML=`<p><b>${x.enviado?'‹Recibido. Gracias.¦Received. Thank you.›':x.valido?'‹Todo en orden, pero no se pudo enviar.¦Everything checks out, but it could not be sent.›':'‹Todavía no se envió. Falta esto:¦Not sent yet. This is missing:›'}</b></p><ul>${li}</ul>${u?`<p><a href="${esc(u)}" target="_blank" rel="noopener">‹Sigue aquí cómo se resuelve¦Follow how it is resolved here›</a></p>`:''}`;
-      if(x.enviado){f.querySelectorAll('textarea').forEach(t=>t.value='');b.hidden=true}
+      r.innerHTML=`<p><b>${x.enviado?'‹Recibido. Gracias.¦Received. Thank you.›':x.valido?'‹Todo en orden, pero no se pudo enviar.¦Everything checks out, but it could not be sent.›':'‹Todavía no se envió. Falta esto:¦Not sent yet. This is missing:›'}</b></p><ul>${li}</ul>${u?`<p>‹Antes de cambiar el texto, alguien compara tu aviso con la fuente oficial. Puedes ver qué respondió en¦Before the text changes, someone compares your report with the official source. You can see the answer on› <a href="${esc(u)}" target="_blank" rel="noopener">‹la página de tu aviso¦the page of your report›</a>‹, sin cuenta. Está en GitHub, donde se guarda el proyecto. El enlace también queda en este artículo si vuelves desde este navegador.¦, without an account. It is on GitHub, where the project is kept. The link also stays on this article if you come back in this browser.›</p>`:''}`;
+      if(x.enviado){b.hidden=true;f.querySelectorAll('input,textarea,select').forEach(c=>c.disabled=true);
+        if(u)try{localStorage.setItem('avisos',JSON.stringify({...misAvisos(),[d.objeto_id]:{u,f:new Date().toISOString().slice(0,10)}}))}catch(_){}}
     }
   }catch(_){di('‹No se pudo conectar. Lo que escribiste sigue aquí: vuelve a intentarlo en un rato.¦Could not connect. What you wrote is still here: try again in a while.›')}
   b.disabled=false});
 function showArt(a){
   setWide(false);
-  const intra=(INTRA.get(a.norma_id)||[]).filter(e=>e.origen_id===a.id||e.destino_id===a.id);
-  $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml('')}<button class="back" data-t="n" data-id="${esc(a.norma_id)}">← ${esc(nm(a.norma_id))}</button><div class="ih" style="border-top:10px solid ${jcol(a.jurisdiccion)}"><div class="kick">${esc(AN(a.numero_articulo))}</div><h2>${esc(a.titulo_articulo||AN(a.numero_articulo))}</h2></div>
-  ${kv([['‹Estado¦Status›',est(a.estado)],['‹Esta versión rige¦This version in force›',per(a)],['‹Identificador¦Identifier›',`<code>${esc(a.id)}</code>`,1]])}<div class="prose">${md(a.contenido_md)}</div>
+  const intra=(INTRA.get(a.norma_id)||[]).filter(e=>e.origen_id===a.id||e.destino_id===a.id),u=N.get(a.norma_id)?.url_oficial,oficial=/^https?:/.test(u||'')?u:'';
+  $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml('')}${HIST.length&&HIST[HIST.length-1].id===a.norma_id?'':`<button class="back" data-t="n" data-id="${esc(a.norma_id)}">← ${esc(nm(a.norma_id))}</button>`}<div class="ih" style="border-top:10px solid ${jcol(a.jurisdiccion)}"><div class="kick">${esc(AN(a.numero_articulo))}</div><h2>${esc(a.titulo_articulo||AN(a.numero_articulo))}</h2></div>
+  ${kv([['‹Estado¦Status›',est(a.estado)],['‹Esta versión rige¦This version in force›',rige(a)],...(oficial?[['‹Texto oficial¦Official text›',`<a href="${esc(oficial)}" target="_blank" rel="noopener">‹Abrir la fuente¦Open the source›</a>`,1]]:[]),['‹Código en IusGraph¦Code in IusGraph›',`<code>${esc(a.id)}</code>`,1]])}<div class="prose">${md(a.contenido_md)}</div>
   ${avisoHtml(a.id,N.get(a.norma_id)?.url_oficial,true)}
   ${jurHtml(jurDeArt(a),'‹Cómo lo han aplicado¦How it has been applied›')}
   ${intra.length?`<h3><span>‹Relaciones internas¦Relations inside this law›</span><span>${intra.length}</span></h3>${intra.slice(0,80).map(e=>{const out=e.origen_id===a.id;return`<div class="mini rl" data-t="e" data-id="${esc(e.id)}"><span style="${e.tipo==='EXCEPCIONA'?'color:var(--anti)':''}">${esc(out?verbo(e.tipo)+' →':'← '+verbo(e.tipo))}</span><span>${esc(lbl(out?e.destino_id:e.origen_id))}</span></div>`}).join('')}`:''}</div>`;
@@ -1849,6 +1876,21 @@ function traducir(d,x){
   (d.antinomias||[]).forEach(a=>Object.assign(a,x.antinomias[a.id]));
   (d.jurisprudencia||[]).forEach(j=>{const t=x.jur[j.slug];if(t){j.titulo=t.titulo||j.titulo;j.ratio=t.ratio||j.ratio}});
 }
+function irAlEnlace(){
+  const rawHash=location.hash.slice(1),hs=new URLSearchParams(rawHash);
+  const va=(t,id)=>{if(hs.get('mapa')==='1')setMode('grafo');else setMode('wiki',{leer:true});selectTab(TABDE[t]||'normas');open(t,id,true,true)};
+  if(hs.get('q'))ultimaQ=hs.get('q');
+  if(rawHash==='wiki'||hs.get('mode')==='wiki')setMode('wiki');
+  else if(hs.has('mapa')&&!hs.get('mapa')||hs.has('red')||hs.get('mode')==='grafo')setMode('grafo');
+  else if(W.has(hs.get('w')))va('w',hs.get('w'));
+  else if(N.has(hs.get('g')))verMapa(()=>enterNormaGraph(hs.get('g')));
+  else if(N.has(hs.get('n')))va('n',hs.get('n'));
+  else if(hs.get('a'))va('a',hs.get('a'));
+  else if(X.has(hs.get('x')))va('x',hs.get('x'));
+  else if(J.has(hs.get('j')))va('j',hs.get('j'));
+  else if(tema(hs.get('t')))hs.get('mapa')==='1'?mapaTema(hs.get('t')):va('m',hs.get('t'));
+  else setMode(modoPendiente||'inicio');
+}
 const enlIdioma=$('#idioma');if(enlIdioma){const h=enlIdioma.getAttribute('href');enlIdioma.onclick=()=>{enlIdioma.href=h+location.hash}}
 Promise.all([fetchIndex(),fetchTextos(),document.fonts.ready]).then(([d,x])=>{
   if(x)traducir(d,x);
@@ -1866,19 +1908,8 @@ Promise.all([fetchIndex(),fetchTextos(),document.fonts.ready]).then(([d,x])=>{
   if(!D.partitioned)D.normas.forEach(n=>LOADED.add(n.id));
   D.antinomias.forEach(x=>X.set(x.id,x));D.aristas.forEach(e=>E.set(e.id,e));
   counts();syncToolToggles();
-  const rawHash=location.hash.slice(1),hs=new URLSearchParams(rawHash);
-  const va=(t,id)=>{if(hs.get('mapa')==='1')setMode('grafo');else setMode('wiki',{leer:true});selectTab(TABDE[t]||'normas');open(t,id,true,true)};
-  if(hs.get('q'))ultimaQ=hs.get('q');
-  if(rawHash==='wiki'||hs.get('mode')==='wiki')setMode('wiki');
-  else if(hs.has('mapa')&&!hs.get('mapa')||hs.has('red')||hs.get('mode')==='grafo')setMode('grafo');
-  else if(W.has(hs.get('w')))va('w',hs.get('w'));
-  else if(N.has(hs.get('g')))verMapa(()=>enterNormaGraph(hs.get('g')));
-  else if(N.has(hs.get('n')))va('n',hs.get('n'));
-  else if(hs.get('a'))va('a',hs.get('a'));
-  else if(X.has(hs.get('x')))va('x',hs.get('x'));
-  else if(J.has(hs.get('j')))va('j',hs.get('j'));
-  else if(tema(hs.get('t')))hs.get('mapa')==='1'?mapaTema(hs.get('t')):va('m',hs.get('t'));
-  else setMode(modoPendiente||'inicio');
+  irAlEnlace();
+  addEventListener('hashchange',irAlEnlace);
 }).catch(err=>{document.body.classList.add('home');$('#home').innerHTML=`<div class="ih" style="border-top:10px solid var(--anti)"><h2>‹No se pudieron cargar los datos¦The data could not be loaded›</h2></div><div class="hint" style="padding-top:16px">${esc(String(err.message||err))}</div>`});
 </script>
 </body>

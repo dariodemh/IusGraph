@@ -29,6 +29,8 @@ section,footer{border-bottom:3px solid var(--ink)}
 .tit p{max-width:74ch;margin-top:10px;font-size:17px}
 .portada{display:flex;flex-wrap:wrap;align-items:flex-end;background:var(--panel);overflow:hidden}
 .portada>div{flex:1 1 440px;min-width:0;align-self:center;padding:clamp(28px,4.4vw,56px) 18px clamp(20px,3vw,44px) var(--p)}
+.portada>div{container-type:inline-size}
+.portada h1{font-size:clamp(34px,13.4cqi,84px)}
 .portada p{max-width:44ch;margin-top:22px;font-size:18px;font-weight:500;color:var(--sec)}
 .portada img{flex:1.15 1 460px;min-width:0;width:100%;height:auto;display:block}
 /* listas que se abren */
@@ -157,5 +159,5 @@ footer{padding:26px var(--p);border-bottom:0;font-size:15px}
 .paises{display:flex;flex-wrap:wrap}
 .paises a{flex:1 1 180px;padding:46px 22px 20px;background:var(--c);color:var(--sobre);font-weight:600;text-decoration:none}
 .paises b{display:block;font-size:24px;line-height:1.1;font-weight:900}
-@media(max-width:760px){.cab .marca{min-height:56px;font-size:20px;padding:0 14px;border-right:0}.cab a{padding:0 12px}.cab nav{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;border-top:1px solid rgba(255,255,255,.16)}.cab nav a{flex:none;min-height:46px}.mapa aside>div{position:static;max-height:none}.muro{column-width:142px}}
+@media(max-width:760px){.cab .marca{min-height:56px;font-size:20px;padding:0 14px;border-right:0}.cab a{padding:0 12px}.cab nav{order:3;flex:1 1 100%;display:grid;grid-template-columns:repeat(4,auto);border-top:1px solid rgba(255,255,255,.16)}.cab nav a{min-height:44px;justify-content:center;padding:0 8px;font-size:13px}.mapa aside>div{position:static;max-height:none}.muro{column-width:142px}}
 .clave label{display:block;margin-bottom:8px;font-weight:800}.clave .barra{gap:10px;padding:0;background:none;border:0}.clave .barra .bt{margin:0;min-height:54px}.clave .nota{margin:0;padding:12px 0;color:var(--ink)}.clave .nota:empty{display:none}

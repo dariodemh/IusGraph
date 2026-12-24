@@ -91,3 +91,32 @@ def test_viewer_offline_mode_when_on_demand_false(tmp_path: Path) -> None:
     assert payload is not None
     assert payload["mode"] == "offline"
     assert Path(payload["db"]) == db_path
+
+
+def test_el_buscador_entiende_un_numero_de_articulo(tmp_path):
+    """«art. 1361 del código civil» y «artículo 2.21.1.3.13 decreto 2555» llevan al artículo, no a normas parecidas."""
+    import re
+    import shutil
+    import subprocess
+
+    import pytest
+
+    from iusgraph.viewer import html_del_visor
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("sin node")
+    html = html_del_visor()
+    trozos = [re.search(p, html, re.S).group(0) for p in (
+        r"const nz=[^\n]+", r"const HUECAS=[^\n]+", r"const raiz=[^\n]+", r"const sinMiles=[^\n]+", r"function tokens\([^\n]+",
+        r"const tiene=[^\n]+", r"function puntos\([^\n]+", r"const numN=.*?\n(?=function buscarTodo)")]
+    prueba = "\n".join(trozos) + """
+const N=new Map([['pe/dl/295',{titulo:'Código Civil'}],['co/decreto/410-1971',{titulo:'Código de Comercio'}],['co/decreto/2555-2010',{titulo:'Decreto 2555 de 2010'}],['cl/dfl/3-2021',{titulo:'DFL 3 / Ley 19.496'}]]);
+const IDX=[['pe/dl/295','1361'],['co/decreto/410-1971','1361'],['co/decreto/2555-2010','2.21.1.3.13'],['cl/dfl/3-2021','17 N']].map(([nid,num])=>({nid,num}));
+console.log(JSON.stringify(['art. 1361 del código civil','artículo 1361','2.21.1.3.13','artículo 2.21.1.3.13 decreto 2555','artículo 17 N ley 19496','artículo 9 del código civil','ley 27287'].map(q=>porNumero(q).map(a=>a.nid))));
+"""
+    (tmp_path / "p.js").write_text(prueba, encoding="utf-8")
+    salida = subprocess.run([node, str(tmp_path / "p.js")], capture_output=True, text=True, encoding="utf-8", timeout=30)
+    assert salida.returncode == 0, salida.stderr
+    assert json.loads(salida.stdout) == [
+        ["pe/dl/295"], ["pe/dl/295", "co/decreto/410-1971"], ["co/decreto/2555-2010"], ["co/decreto/2555-2010"], ["cl/dfl/3-2021"], [], []]
