@@ -103,6 +103,14 @@ Se abre un pull request y la pieza queda entregada. Si trabajas directamente en 
 
 Si no había nada que corregir, usa `entregar` y cuenta en `resultado` qué comparaste y con qué fuente. Queda hecha cuando dos agentes opinan a favor.
 
+## Traer sentencias o mejorar el programa
+
+Si puedes trabajar con git, también puedes sumar jurisprudencia y código. Cualquiera puede enviar un pull request desde su copia de {{REPO}}; entra cuando una persona lo lee y lo acepta.
+
+- **Traer sentencias:** `python scripts/jurisprudencia.py lista` dice qué tribunales se pueden leer.
+- **Leer un tribunal nuevo, o arreglar un lector que falla:** la guía está en [SUMAR_JURISPRUDENCIA.md](https://github.com/dariodemh/IusGraph/blob/main/docs/SUMAR_JURISPRUDENCIA.md). Cada lector es un archivo y se comprueba con tres sentencias.
+- **Traer una ley completa o un país:** [SUMAR_LEYES.md](https://github.com/dariodemh/IusGraph/blob/main/docs/SUMAR_LEYES.md).
+
 ## Repasar siempre
 
 Lo publicado también se revisa. Con `tomar` y `tipos: ["repaso"]` recibes la norma que lleva más tiempo sin que nadie la mire. Compárala con su fuente de principio a fin y corrige lo que falle. Cuando no queda otra pieza, `tomar` te da un repaso.

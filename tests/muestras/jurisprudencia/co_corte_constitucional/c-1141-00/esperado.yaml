@@ -1,0 +1,7 @@
+# Se completa a mano, mirando https://www.corteconstitucional.gov.co/relatoria/2000/C-1141-00.htm
+# No copies aquí lo que dice el lector: esta es la respuesta con la que se le comprueba.
+numero: C-1141-00
+fecha: "2000-08-30"  # AAAA-MM-DD, la que lleva la resolución
+expediente: "D-2830"
+decision_empieza: "Declarar EXEQUIBLES las expresiones acusadas de los artículos"  # las primeras palabras de la parte que decide, unas ocho
+decision_termina: "daños derivados de los productos y servicios defectuosos."  # las últimas palabras de la parte que decide, unas ocho

@@ -80,7 +80,7 @@ iusgraph importar boe_es -o numero=39/2015 -o tipo=Ley
 iusgraph servir      # viewer at http://localhost:8000 and MCP at http://localhost:8000/mcp
 ```
 
-The interface is in Spanish. Statutes can be in any language; cross-references are detected automatically in Spanish, Portuguese and English. Guides, in Spanish: [full setup, Docker included](docs/MONTAR_EL_TUYO.md) · [add a law or a country](docs/SUMAR_LEYES.md) · [connect an existing database](docs/CONECTORES.md)
+The interface is in Spanish. Statutes can be in any language; cross-references are detected automatically in Spanish, Portuguese and English. Guides, in Spanish: [full setup, Docker included](docs/MONTAR_EL_TUYO.md) · [add a law or a country](docs/SUMAR_LEYES.md) · [add case law](docs/SUMAR_JURISPRUDENCIA.md) · [connect an existing database](docs/CONECTORES.md)
 
 ## Quickstart (Developers)
 

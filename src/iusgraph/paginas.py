@@ -289,6 +289,20 @@ def _debates(sitio: Proyecto) -> str:
 
 
 # ------------------------------------------------------------------------------------------------------ fuentes
+def _tribunales() -> str:
+    """Los tribunales cuyas sentencias se pueden traer hoy, tomados de los lectores que hay."""
+    from .conectores.jurisprudencia import lectores
+
+    en = {"Corte Constitucional de Colombia": "Constitutional Court of Colombia", "Tribunal de Justicia de la Unión Europea": "Court of Justice of the European Union"}
+    filas = "".join(
+        _abre(f"[[{e(l.organo)}||{e(en.get(l.organo, l.organo))}]]", "[[Lista||Ready]]",
+              f'<div><h3>{e(l.dominios[0])}</h3><p style="margin-top:8px;max-width:56ch;font-size:17px">[[Trae la fecha, el expediente, los temas y la decisión, y enlaza los artículos que nombra.||Brings the date, the case number, the topics and the ruling, and links the articles it names.]]</p></div>'
+              f'<div><h3 style="margin-bottom:10px">[[La receta||The recipe]]</h3><pre class="orden" id="j{i}">python scripts/jurisprudencia.py leer {nombre} {l.ejemplo}</pre><button class="bt" type="button" data-copia="j{i}">[[Copiar||Copy]]</button></div>')
+        for i, (nombre, l) in enumerate(lectores().items()))
+    return f"""<section><div class="tit"><h2>[[De dónde salen las sentencias||Where the judgments come from]]</h2><p>[[Falta casi todo. Cada tribunal nuevo es un archivo de programa que lee sus páginas, y cualquiera puede escribirlo o arreglarlo.||Almost everything is missing. Each new court is one program file that reads its pages, and anyone can write or fix one.]]</p></div>{filas}
+<p style="padding:20px 0"><a class="bt" href="https://github.com/dariodemh/IusGraph/blob/main/docs/SUMAR_JURISPRUDENCIA.md" rel="noopener">[[Cómo sumar un tribunal||How to add a court]]</a></p></section>"""
+
+
 def _fuentes(sitio: Proyecto, por_pais: Counter[str]) -> str:
     n = e(sitio.nombre)
     lista = [
@@ -314,6 +328,7 @@ def _fuentes(sitio: Proyecto, por_pais: Counter[str]) -> str:
 <section class="losa"><h1 style="max-width:14ch">[[De dónde salen las leyes||Where the laws come from]]</h1>
 <p>[[Cada país publica sus leyes en su propia página y con su propio formato. Estas son las fuentes que {n} puede consultar hoy y la forma de traer una ley desde cada una.||Every country publishes its laws on its own site and in its own format. These are the sources {n} can query today and how to bring a law in from each one.]]</p></section>
 <section>{filas}</section>
+{_tribunales()}
 <section class="oscura caja"><div><h2>[[Antes de traer nada||Before you bring anything in]]</h2></div><div><p style="max-width:62ch;font-size:17px">[[Si la fuente ofrece datos abiertos o una API, se usa eso. Se leen sus condiciones, se pide despacio y no se salta ninguna barrera.||If the source offers open data or an API, use that. Read its terms, ask slowly and do not get around any barrier.]]</p>{guia}</div></section>
 <section><div class="tit"><h2>[[Cómo se actualiza||How it is kept up to date]]</h2></div><div class="rejilla">
 <div><h3>[[Se trae y se compara||Bring it in and compare]]</h3><p>[[La receta trae la ley, la parte en artículos y, si algo cambió, guarda el texto anterior con sus fechas.||The recipe brings the law in, splits it into articles and, if something changed, keeps the earlier text with its dates.]]</p></div>

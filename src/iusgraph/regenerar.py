@@ -72,11 +72,22 @@ def copias(cfg: dict[str, Any], carpeta: Path) -> list[Path]:
 
 def descargar(cfg: dict[str, Any], carpeta: Path, pausa: float = 1.0) -> list[Path]:
     """Guarda las páginas de la norma y las notas de vigencia que las acompañan; lo ya guardado no se vuelve a pedir."""
-    if "id_bcn" in cfg:  # el XML de LeyChile se baja sin clave
+    if "id_bcn" in cfg:  # LeyChile pide una clave personal y gratuita, que se lee de IUSGRAPH_BCN_API_KEY
+        from .fuentes_vivo import FuenteNoDisponible, _bcn_key, _get_bcn, pedir_clave_cl
+
         destino = carpeta / f"{cfg['id_bcn']}.xml"
-        if not _bajar(f"https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma={cfg['id_bcn']}", destino, pausa) or b"<Norma" not in destino.read_bytes()[:2000]:
-            destino.unlink(missing_ok=True)
-            raise ValueError(f"LeyChile no entregó la norma {cfg['id_bcn']}")
+        if not destino.exists():
+            if not _bcn_key():
+                raise ValueError(pedir_clave_cl())
+            try:
+                datos = _get_bcn(f"servicio/7/?idNorma={cfg['id_bcn']}")
+            except FuenteNoDisponible as e:
+                raise ValueError(str(e)) from e
+            if b"<Norma" not in datos[:2000]:
+                raise ValueError(f"LeyChile no entregó la norma {cfg['id_bcn']}")
+            carpeta.mkdir(parents=True, exist_ok=True)
+            destino.write_bytes(datos)
+            time.sleep(pausa)
         return [destino]
     if "id_boe" in cfg:
         for parte in _PARTES_BOE:

@@ -258,3 +258,22 @@ def test_rango_con_un_extremo_que_solo_se_tiene_en_redaccion_posterior():
     r = run([art("1", "Artículo 1.- Se aplica lo dispuesto en los artículos 2.1.1 a 2.1.4.", "2020-09-14", d)]
             + [art("2-1-1", "x", "2022-12-30", d)] + [art(f"2-1-{i}", "x", "2010-07-15", d) for i in (2, 3, 4)], normas=(d,))
     assert {x.split("@")[0] for _, x, _ in edges(r)} == {"2-1-1", "2-1-2", "2-1-3", "2-1-4"}
+
+
+def test_apartados_y_letras_despues_del_numero_no_esconden_de_que_ley_se_habla():
+    es, rgpd = "es/ley/90001", "ue/reg/2016-679"
+    frases = {
+        "previsto en el artículo 6, apartado 1, letra a), del Reglamento (UE) 2016/679": (rgpd, "6"),
+        "previsto en el artículo 6, apartado 1, párrafo primero, letras a) y f), del Reglamento (UE) 2016/679": (rgpd, "6"),
+        "previsto en el artículo 6, apartado 1, y el artículo 9, apartado 2, letra b), del Reglamento (UE) 2016/679": (rgpd, "6"),
+        "previsto en el artículo 6.1.a) del Reglamento (UE) 2016/679": (rgpd, "6"),
+        "previsto en el artículo 6, apartado 1, de la presente ley": (es, "6"),
+        "previsto en el artículo 6, apartado 1": (es, "6"),
+        "previsto en el artículo 6, apartado 1, de la Directiva 1999/93/CE": (None, None),
+    }
+    base = [art(n, f"Artículo {n}.- Regla\nTexto.", norma=x) for x in (es, rgpd) for n in ("6", "9")]
+    for frase, (norma, n) in frases.items():
+        r = run([art("1", f"Artículo 1.- Objeto\nSe aplica lo {frase}.", norma=es), *base], normas=(es, rgpd))
+        destinos = {a["destino_id"].split("@")[0] for a in r["aristas"]}
+        assert (f"{norma}/art/{n}" in destinos) if norma else not destinos, frase
+        assert norma == es or not any(d.startswith(es) for d in destinos), frase

@@ -128,3 +128,16 @@ def test_lo_que_no_se_entiende_se_dice(base):
 def test_el_comentario_no_repite_menciones_ni_enlaces(base):
     t = comentario(_rev(base, _art(id="@todos <b>[clic](http://malo.example)")))
     assert t.startswith(MARCA) and "@todos" not in t and "<b>" not in t and "](http" not in t
+
+
+def test_un_lector_de_jurisprudencia_se_mira_sin_ejecutarlo(base):
+    ruta = "src/iusgraph/conectores/jurisprudencia/co_ejemplo.py"
+    bueno = "import re\nfrom . import LectorJurisprudencia\nclass X(LectorJurisprudencia):\n    dominios = ('www.ejemplo.gov.co',)\n"
+    di = revisar_archivos({ruta: bueno}, base)
+    assert di.recomendacion == "mirar" and di.cuenta("bien") == 1
+    malo = "import os\nos.remove('x')\nraise SystemExit(1)\n"
+    di = revisar_archivos({ruta: malo, "tests/muestras/jurisprudencia/co_ejemplo/a/esperado.yaml": "numero: A\nfecha:\n"}, base)
+    faltas = " ".join(p["que"] for p in di.puntos if p["estado"] == "falta")
+    assert "importa «os»" in faltas and "no dice de qué sitios baja" in faltas and "fecha" in faltas
+    di = revisar_archivos({ruta: bueno.replace("ejemplo.gov.co", "blog.com")}, base)
+    assert any("blog.com" in p["que"] for p in di.puntos if p["estado"] == "duda")

@@ -1,0 +1,7 @@
+# Se completa a mano, mirando https://www.corteconstitucional.gov.co/relatoria/2010/C-432-10.htm
+# No copies aquí lo que dice el lector: esta es la respuesta con la que se le comprueba.
+numero: C-432-10
+fecha: "2010-06-02"  # AAAA-MM-DD, la que lleva la resolución
+expediente: "D-7946"
+decision_empieza: "Declarar EXEQUIBLE el artículo 86 de la Ley"  # las primeras palabras de la parte que decide, unas ocho
+decision_termina: "Ley 1328 de 2009, por los cargos analizados."  # las últimas palabras de la parte que decide, unas ocho

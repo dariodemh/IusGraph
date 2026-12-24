@@ -196,6 +196,52 @@ def _wiki(ruta: str, texto: str, base: Base, di: Informe) -> None:
         di("falta", f"`{ruta}` no trae citas.", "Agregue en `citas` cada artículo que menciona, con una frase suya copiada tal cual.")
 
 
+_LECTOR = re.compile(r"src/iusgraph/conectores/jurisprudencia/([a-z]{2}_[a-z0-9_]+)\.py$")
+_MUESTRA = re.compile(r"tests/muestras/jurisprudencia/([a-z0-9_]+)/([^/]+)/esperado\.yaml$")
+
+
+def _lectores_de_jurisprudencia(archivos: dict[str, str], di: Informe) -> None:
+    """Un lector de tercero se mira como texto. Nunca se ejecuta aquí."""
+    import ast
+
+    from .conectores.jurisprudencia import revisar_codigo
+
+    muestras: dict[str, int] = {}
+    for ruta, texto in archivos.items():
+        if m := _MUESTRA.match(ruta):
+            try:
+                e = yaml.safe_load(texto) or {}
+            except yaml.YAMLError:
+                e = {}
+            if vacios := [k for k in ("numero", "fecha", "expediente", "decision_empieza", "decision_termina") if not e.get(k)]:
+                di("falta", f"A `{ruta}` le falta: {', '.join(vacios)}.", "Cópielo de la página oficial, no de lo que dice el lector.")
+            else:
+                muestras[m[1]] = muestras.get(m[1], 0) + 1
+    for ruta, texto in archivos.items():
+        if not (m := _LECTOR.match(ruta)):
+            continue
+        fallas = revisar_codigo(texto)
+        for f in fallas[:10]:
+            di("falta", f"`{m[1]}.py`. {f}", "La guía está en docs/SUMAR_JURISPRUDENCIA.md.")
+        dominios: list[str] = []
+        try:
+            for n in ast.walk(ast.parse(texto)):
+                if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "dominios" for t in n.targets):
+                    dominios = [str(x) for x in ast.literal_eval(n.value)]
+        except (SyntaxError, ValueError, TypeError):
+            dominios = []
+        ajenos = [d for d in dominios if not es_oficial(f"https://{d}/", m[1][:2])]
+        if not dominios:
+            di("falta", f"`{m[1]}.py` no dice de qué sitios baja.", "Escriba `dominios` con los nombres, sin variables.")
+        elif ajenos:
+            di("duda", f"`{m[1]}.py` baja de {', '.join(ajenos)}, que no figura entre los sitios oficiales de ese país.", "Explique en el pull request por qué es la fuente oficial.")
+        if not fallas and dominios and not ajenos:
+            di("bien", f"`{m[1]}.py` solo lee texto y baja de {', '.join(dominios)}.")
+        if muestras.get(m[1], 0) < 3:
+            di("nota", f"`{m[1]}` trae {muestras.get(m[1], 0)} sentencias de muestra en este aporte.", "Hacen falta tres en total. Se crean con `python scripts/jurisprudencia.py muestra`.")
+        di("duda", f"Alguien tiene que leer `{m[1]}.py` completo y mirar si el sitio permite bajar sus páginas con un programa.")
+
+
 def revisar_archivos(archivos: dict[str, str], base: Base, *, leer_fuente: Callable[[str], str] | None = None, hoy: date | None = None) -> Informe:
     di, hoy = Informe(), hoy or date.today()
     datos: list[tuple[str, dict[str, Any]]] = []
@@ -258,6 +304,7 @@ def revisar_archivos(archivos: dict[str, str], base: Base, *, leer_fuente: Calla
                 di("duda", f"Observación sobre `{x}`: la tiene que leer una persona.")
         else:
             di("falta", f"`{ruta}` no dice qué propone.", "Complete `tipo_propuesta`: articulo, lote_aristas, aviso…")
+    _lectores_de_jurisprudencia(archivos, di)
     nuevos = {str(a.get("id")): str(a.get("contenido_md") or "") for a, _ in arts}
     for a, fuente in arts:
         _articulo(a, base, di, fuente, hoy)
@@ -349,7 +396,7 @@ def del_pr(repo: str, n: int) -> dict[str, str]:
     pr, archivos = _gh(f"/repos/{repo}/pulls/{n}"), []
     for pagina in (1, 2):
         archivos += _gh(f"/repos/{repo}/pulls/{n}/files?per_page=100&page={pagina}")
-    utiles = [f["filename"] for f in archivos if f["status"] != "removed" and re.match(r"(?:proposals/[\w.\-]+\.json|vault/[\w./\-]+\.md)$", f["filename"])][:MAX_ARCHIVOS]
+    utiles = [f["filename"] for f in archivos if f["status"] != "removed" and re.match(r"(?:proposals/[\w.\-]+\.json|vault/[\w./\-]+\.md|src/iusgraph/conectores/jurisprudencia/\w+\.py|tests/muestras/jurisprudencia/[\w./\-]+\.yaml)$", f["filename"])][:MAX_ARCHIVOS]
     origen = pr["head"]["repo"]["full_name"] if pr["head"].get("repo") else repo
     return {f: _gh(f"/repos/{origen}/contents/{f}?ref={pr['head']['sha']}", crudo=True) for f in utiles}
 
@@ -382,7 +429,8 @@ def main(argv: list[str] | None = None) -> int:
     a = p.parse_args(argv)
     if a.archivos:
         cambiados = _cambiados(a.archivos)
-        archivos = {f.relative_to(a.archivos).as_posix(): f.read_text(encoding="utf-8") for r in ("proposals", "vault") for f in sorted((a.archivos / r).rglob("*")) if f.suffix in (".json", ".md")
+        archivos = {f.relative_to(a.archivos).as_posix(): f.read_text(encoding="utf-8") for r in ("proposals", "vault", "src/iusgraph/conectores/jurisprudencia", "tests/muestras/jurisprudencia")
+                    for f in sorted((a.archivos / r).rglob("*")) if f.suffix in (".json", ".md", ".py", ".yaml")
                     and (cambiados is None or f.relative_to(a.archivos).as_posix() in cambiados)}
     else:
         archivos = del_pr(a.repo, a.pr)

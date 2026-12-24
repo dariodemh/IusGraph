@@ -1,0 +1,7 @@
+# Se completa a mano, mirando https://www.corteconstitucional.gov.co/relatoria/1992/C-543-92.htm
+# No copies aquí lo que dice el lector: esta es la respuesta con la que se le comprueba.
+numero: C-543-92
+fecha: "1992-10-01"  # AAAA-MM-DD, la que lleva la resolución
+expediente: "D-056 y D-092"
+decision_empieza: "Primero: Decláranse INEXEQUIBLES, por ser contrarios a la"  # las primeras palabras de la parte que decide, unas ocho
+decision_termina: "EXEQUIBLE el artículo 25 del Decreto en mención."  # las últimas palabras de la parte que decide, unas ocho

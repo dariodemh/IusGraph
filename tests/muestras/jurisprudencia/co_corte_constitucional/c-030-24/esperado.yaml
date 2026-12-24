@@ -1,0 +1,7 @@
+# Se completa a mano, mirando https://www.corteconstitucional.gov.co/relatoria/2024/C-030-24.htm
+# No copies aquí lo que dice el lector: esta es la respuesta con la que se le comprueba.
+numero: C-030-24
+fecha: "2024-02-08"  # AAAA-MM-DD, la que lleva la resolución
+expediente: "D-15261"
+decision_empieza: "Declarar EXEQUIBLE, por el cargo analizado, el artículo"  # las primeras palabras de la parte que decide, unas ocho
+decision_termina: "artículo 189 de la Ley 1952 de 2019."  # las últimas palabras de la parte que decide, unas ocho

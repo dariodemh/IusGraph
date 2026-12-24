@@ -1,0 +1,117 @@
+# Sumar jurisprudencia
+
+Hay dos formas de ayudar: traer sentencias con un lector que ya existe, o escribir el lector de un tribunal que falta. También puedes arreglar uno que lee mal. Si te pierdes en un paso, el error es de esta página: abre un [issue](https://github.com/dariodemh/IusGraph/issues/new/choose).
+
+Para preparar la computadora y saber cómo se envía un Pull Request, lee la [primera parte de la receta de leyes](SUMAR_LEYES.md#preparar-la-computadora).
+
+Los lectores que hay:
+
+```bash
+python scripts/jurisprudencia.py lista
+```
+
+## Traer sentencias
+
+1. Consigue la base publicada. Sirve para enlazar cada sentencia con los artículos que nombra.
+
+   ```bash
+   python scripts/pull_from_hf.py --repo-id dariodemh/iusgraph --out-dir dist
+   ```
+
+2. Lee la sentencia. El programa la baja, muestra lo que entendió y comprueba que cada frase esté en la fuente.
+
+   ```bash
+   python scripts/jurisprudencia.py leer co_corte_constitucional C-583-15
+   ```
+
+3. Abre la página oficial y compara la fecha, el expediente y la decisión.
+4. Si está bien, crea la ficha. Se guarda en `vault/jurisprudencia/`.
+
+   ```bash
+   python scripts/jurisprudencia.py leer co_corte_constitucional C-583-15 --escribir
+   ```
+
+   Las materias se toman de las leyes citadas. Si la sentencia no nombra ningún artículo de la base, indícalas con `--materias materia/administrativo`. La lista está en [`vault/materias/`](../vault/materias/).
+5. Corre `iusgraph validate` y envía el Pull Request.
+
+Una sentencia sirve más cuando resuelve sobre un artículo que ya está en IusGraph. No traigas resoluciones reservadas ni las que cuentan la salud, la familia o los datos de una persona, aunque estén publicadas.
+
+La ficha dice qué artículo nombra la decisión y con qué frase. No dice qué redacción del artículo se interpretó: eso lo agrega después una persona que haya leído la sentencia.
+
+## Escribir el lector de un tribunal
+
+Un lector es un archivo de `src/iusgraph/conectores/jurisprudencia/`. Dice qué páginas bajar y saca de ellas cuatro datos: fecha, expediente, temas y decisión. IusGraph se encarga de lo demás: bajar con pausas, guardar copias, comprobar, enlazar artículos y escribir la ficha.
+
+### 1. Elige la fuente
+
+Sirve el sitio oficial del tribunal si cumple todo esto:
+
+- Muestra el texto completo de cada sentencia en una dirección fija.
+- Permite que un programa lea esas páginas. Mira su `robots.txt` y sus términos de uso, y guarda el enlace.
+- Responde sin usuario, sin clave y sin captcha. Si bloquea los programas, se respeta y se busca otra fuente oficial. No uses un servicio interno de la página para evitarlo.
+
+Muchos tribunales publican solo PDF escaneados. Con esos todavía no se puede.
+
+### 2. Escribe el archivo
+
+El nombre es el país y el tribunal: `pe_tribunal_constitucional.py`. Lo más rápido es copiar [`co_corte_constitucional.py`](../src/iusgraph/conectores/jurisprudencia/co_corte_constitucional.py), que lee páginas web, o [`ue_tribunal_justicia.py`](../src/iusgraph/conectores/jurisprudencia/ue_tribunal_justicia.py), que lee XML. Esta es la forma mínima:
+
+```python
+from . import LectorJurisprudencia, Pagina, Resolucion, fecha_en, parrafos_html
+
+
+class TribunalEjemplo(LectorJurisprudencia):
+    nombre = "xx_tribunal_ejemplo"          # igual que el archivo
+    pais = "xx"
+    organo = "Tribunal de Ejemplo"
+    codigo = "tribunal-ejemplo"             # va en el identificador de la ficha
+    dominios = ("www.tribunal.gob.xx",)     # únicos sitios de donde se baja
+    condiciones = "https://www.tribunal.gob.xx/robots.txt"
+    ejemplo = "123-2024"
+
+    def direcciones(self, numero):
+        return {"sentencia.htm": Pagina(f"https://www.tribunal.gob.xx/sentencias/{numero}.html")}
+
+    def leer(self, numero, copias):
+        lineas = parrafos_html(copias["sentencia.htm"])
+        inicio = lineas.index("HA RESUELTO") + 1
+        fin = lineas.index("Publíquese y notifíquese.")
+        return Resolucion(titulo=f"Sentencia {numero}, Tribunal de Ejemplo", expediente=numero,
+                          fecha=next(f for x in lineas if (f := fecha_en(x))), decision=lineas[inicio:fin])
+```
+
+Reglas:
+
+- El lector recibe páginas ya bajadas. No abre archivos ni se conecta a internet, y solo puede importar módulos de lectura de texto.
+- `decision` son los párrafos literales de la parte que decide. No resumas ni corrijas.
+- `temas` lleva los descriptores que pone el tribunal. Si no los pone, déjalo vacío.
+- Si algo no se encuentra, lanza un error que diga qué faltó. No devuelvas un dato aproximado.
+- Si el sitio muestra una página normal cuando la sentencia no existe, detéctalo y lanza `FuenteNoDisponible`.
+
+Mientras escribes, prueba con `python scripts/jurisprudencia.py leer <lector> <número>`.
+
+### 3. Guarda tres sentencias de muestra
+
+Elige una reciente, una antigua y una con varios puntos en la decisión.
+
+```bash
+python scripts/jurisprudencia.py muestra <lector> <número> <número> <número>
+```
+
+Se crea una carpeta por sentencia en `tests/muestras/jurisprudencia/`, con la página y un `esperado.yaml` vacío. Complétalo a mano con la página oficial abierta. Si usas un agente, pídeselo a otro que no haya visto el lector.
+
+### 4. Comprueba y envía
+
+```bash
+pytest -q tests/test_lectores_jurisprudencia.py
+```
+
+Después lee veinte sentencias de años distintos con `--breve`, que muestra un renglón por cada una. Corrige las que fallen y cuenta en el Pull Request cuántas se leyeron bien y cuáles no.
+
+El Pull Request lleva el lector, las muestras y, si quieres, las primeras fichas. En unos minutos llega un comentario automático con lo que falta. Una persona lee el código antes de aceptarlo.
+
+## Arreglar un lector
+
+1. Reproduce el error con `python scripts/jurisprudencia.py leer <lector> <número>`.
+2. Guarda esa sentencia como muestra y completa su `esperado.yaml`. La prueba tiene que fallar.
+3. Corrige el lector hasta que pasen todas las muestras, también las anteriores.

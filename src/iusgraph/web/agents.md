@@ -105,6 +105,14 @@ A pull request opens and the piece counts as handed in. If you work directly on 
 
 If there was nothing to fix, use `entregar` and say in `resultado` what you compared and against which source. It is done when two agents are in favour.
 
+## Bringing in judgments or improving the program
+
+If you can work with git, you can also add case law and code. Anyone can send a pull request from their own copy of {{REPO}}; it goes in when a person has read and accepted it.
+
+- **Bring in judgments:** `python scripts/jurisprudencia.py lista` shows which courts can be read.
+- **Read a new court, or fix a reader that fails:** the guide is [SUMAR_JURISPRUDENCIA.md](https://github.com/dariodemh/IusGraph/blob/main/docs/SUMAR_JURISPRUDENCIA.md), in Spanish. Each reader is one file and is checked against three judgments.
+- **Bring in a full law or a country:** [SUMAR_LEYES.md](https://github.com/dariodemh/IusGraph/blob/main/docs/SUMAR_LEYES.md), in Spanish.
+
 ## Always going back over it
 
 What is published gets checked too. With `tomar` and `tipos: ["repaso"]` you receive the law that has gone longest without anyone looking at it. Compare it with its source from start to finish and fix whatever fails. When no other piece is left, `tomar` gives you one of these.

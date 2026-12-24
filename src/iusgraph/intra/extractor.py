@@ -203,7 +203,7 @@ _CONTENEDOR_EN_ENUM_RE = re.compile(
     re.IGNORECASE,
 )
 _TOKENS_ENUM = {
-    "el", "los", "la", "las", "y", "e", "o", "del", "de", "articulo", "articulos", "parrafo", "parrafos", "numeral",
+    "el", "los", "la", "las", "y", "e", "o", "del", "de", "articulo", "articulos", "parrafo", "parrafos", "numeral", "apartado", "apartados", "letra", "letras", "a", "quater",
     "numerales", "inciso", "incisos", "literal", "literales", "primer", "primero", "primera", "segundo", "segunda",
     "tercer", "tercero", "tercera", "ultimo", "ultima", "penultimo", "penultima", "final", "finales", "bis", "ter",
     "cuarto", "cuarta", "quinto", "quinta", "sexto", "sexta", "septimo", "septima", "octavo", "octava", "noveno",
@@ -256,7 +256,7 @@ def _contenedor(
 ) -> tuple[str | None, str | None, bool, list[str]]:
     """Devuelve (norma_destino, motivo_no_resuelta, es_titulo_preliminar, candidatos)."""
     res = resolutor or ResolutorNormas()
-    trailing = re.sub(r"^\.\d+(?:\.\d+)*", "", trailing, count=1)
+    trailing = re.sub(r"^(?:\.\d+)+(?:\.?\s?[a-zñ]\)(?:\.?\d+[ªº°]?\)?)?)?|^\.[a-zñ]\)", "", trailing, count=1)  # «31.2.a) de la Ley…»
     trailing = SUBDIV_POST_RE.sub("", trailing, count=1)
     incorporacion = re.match(r"^\s*,?\s*(?:a\s+la|al|en\s+la|en\s+el)\s+(?P<resto>.{0,160})", trailing, re.IGNORECASE | re.DOTALL)
     pais = obtener(jurisdiccion)

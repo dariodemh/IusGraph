@@ -110,10 +110,13 @@ DISPOSICION_RE = re.compile(
     r"(?P<tipo>(?i:finale?s?|transitorias?|modificatorias?|derogatorias?))(?![\w])"
 )
 
-# Subdivisiones que a veces siguen al número de artículo ("artículo 325 numeral 1 literal a) del Estatuto...")
+# Subdivisiones que a veces siguen al número de artículo ("artículo 325 numeral 1 literal a) del Estatuto...",
+# "artículo 6, apartado 1, párrafo primero, letras a) y f), del Reglamento (UE) 2016/679")
+_UNIDAD_POST = (r"(?:numeral(?:es)?|n[úu]meros?|incisos?|literal(?:es)?|par[áa]grafos?|p[áa]rrafos?|apartados?|letras?|puntos?|reglas?|guion(?:es)?|guión|frases?)")
+_IDENT_POST = (r"(?:(?:primer[oa]?|segund[oa]|tercer[oa]?|cuart[oa]|quint[oa]|sext[oa]|s[ée]ptim[oa]|octav[oa]|noven[oa]|d[ée]cim[oa]|[úu]ltim[oa]|final|introductori[oa])\b"
+               r"|(?!(?:de|del|la|las|los|el|en|que|y|e|o|a|al|se|no|si|con|por|su|sus)\b(?!\)))[0-9a-zñ]{1,4}(?:\.[0-9a-zñ]+)*[ªº°]?\)?)")
 SUBDIV_POST_RE = re.compile(
-    r"^\s*[°º]?(?:\s*,?\s*(?:numeral(?:es)?|incisos?|literal(?:es)?|par[áa]grafos?|p[áa]rrafos?)\s+"
-    r"[0-9a-zñ]{1,4}(?:\.[0-9]+)*\)?(?:\s*(?:,|y|e)\s*(?!(?:de|del|la|las|los|el|en|que|y|e)\b)[0-9a-zñ]{1,4}(?:\.[0-9]+)*\)?)*)+",
+    rf"^\s*[°º]?(?:\s*(?:,|\by\b)?\s*(?:{_UNIDAD_POST}\s+{_IDENT_POST}(?:\s*(?:,|y|e|o|a)\s*{_IDENT_POST})*|in\s+fine))+(?:\s*,)?(?=\s|$|[.;:)])",
     re.IGNORECASE,
 )
 

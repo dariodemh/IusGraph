@@ -1,0 +1,7 @@
+# Se completa a mano, mirando https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:62018CJ0311
+# No copies aquí lo que dice el lector: esta es la respuesta con la que se le comprueba.
+numero: 62018CJ0311
+fecha: "2020-07-16"  # AAAA-MM-DD, la que lleva la resolución
+expediente: "C-311/18"
+decision_empieza: "En virtud de todo lo expuesto, el Tribunal"  # las primeras palabras de la parte que decide, unas ocho
+decision_termina: "Escudo de la Privacidad UE‑EE. UU., es inválida."  # las últimas palabras de la parte que decide, unas ocho

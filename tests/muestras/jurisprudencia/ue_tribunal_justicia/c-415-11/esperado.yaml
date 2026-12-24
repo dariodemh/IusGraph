@@ -1,0 +1,7 @@
+# Se completa a mano, mirando https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:62011CJ0415
+# No copies aquí lo que dice el lector: esta es la respuesta con la que se le comprueba.
+numero: 62011CJ0415
+fecha: "2013-03-14"  # AAAA-MM-DD, la que lleva la resolución
+expediente: "C-415/11"
+decision_empieza: "En virtud de todo lo expuesto, el Tribunal"  # las primeras palabras de la parte que decide, unas ocho
+decision_termina: "exhaustiva de cláusulas que pueden ser declaradas abusivas."  # las últimas palabras de la parte que decide, unas ocho

@@ -1,0 +1,7 @@
+# Se completa a mano, mirando https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:62012CJ0131
+# No copies aquí lo que dice el lector: esta es la respuesta con la que se le comprueba.
+numero: 62012CJ0131
+fecha: "2014-05-13"  # AAAA-MM-DD, la que lleva la resolución
+expediente: "C-131/12"
+decision_empieza: "En virtud de todo lo expuesto, el Tribunal"  # las primeras palabras de la parte que decide, unas ocho
+decision_termina: "acceso a la información de que se trate."  # las últimas palabras de la parte que decide, unas ocho

@@ -7,7 +7,7 @@ name: Revisar aportes
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    paths: ["proposals/**", "vault/**"]
+    paths: ["proposals/**", "vault/**", "src/iusgraph/conectores/jurisprudencia/**", "tests/muestras/jurisprudencia/**"]
   workflow_run:
     workflows: ["Validar y Compilar Dataset"]
     types: [completed]
