@@ -76,6 +76,14 @@ def _slug(numero: str) -> str:
     return slugify(numero.replace("°", "").replace("º", ""))
 
 
+def _slug_en(numero: str, propios: dict[str, Any]) -> str:
+    """El artículo con letra como lo guarda la norma: 151c o 151-c. Si «27 B» no existe, la letra no era del número."""
+    s = _slug(numero)
+    if s in propios or not (m := re.fullmatch(r"(\d+)-?([a-z])", s)):
+        return s
+    return next((x for x in (f"{m[1]}{m[2]}", f"{m[1]}-{m[2]}") if x in propios), m[1] if re.search(r"\s", numero.strip()) else s)
+
+
 def _orden_natural(slug: str) -> tuple:
     if re.fullmatch(r"[ivxlc]+", slug):
         return (0, _romano_a_int(slug), "")
@@ -460,7 +468,7 @@ def _lexer(
         slugs: list[str] = []
         if destino_norma:
             fecha_res = fecha
-            base = [_slug(n) for n in numeros]
+            base = [_slug_en(n, idx.por_norma.get(destino_norma, {})) for n in numeros]
             if g.numeral_decimal_es_fragmento:
                 base = [b.split("-", 1)[0] if re.fullmatch(r"\d+-\d+", b) else b for b in base]
             slugs = idx.rango(destino_norma, base[0], base[1], fecha_res) if es_rango else base
@@ -477,12 +485,13 @@ def _lexer(
             nuevos = expandir_lista(sigue.group("lista"), g)[0]
             if not nuevos or _entero(nuevos[0]) <= ultimo:
                 break  # las listas de artículos van en orden: un número menor es otro apartado
-            mas.append((sigue.start("lista"), sigue.end(), [_slug(n) for n in nuevos]))
+            mas.append((sigue.start("lista"), sigue.end(), nuevos))
             fin, ultimo = sigue.end(), _entero(nuevos[-1])
         if mas:
             destino_mas, motivo_mas, _, candidatos_mas = _de_que_norma(texto, fin, norma_origen, jurisdiccion, alias, resolutor, fecha)
             for ini, hasta, nuevos in mas:
-                refs.append(Ref(ini, hasta, destino_mas, nuevos if destino_mas else [], None, "R-EXT" if destino_mas != norma_origen else "R-ABS", motivo_mas, candidatos=candidatos_mas))
+                nuevos = [_slug_en(n, idx.por_norma.get(destino_mas, {})) for n in nuevos] if destino_mas else []
+                refs.append(Ref(ini, hasta, destino_mas, nuevos, None, "R-EXT" if destino_mas != norma_origen else "R-ABS", motivo_mas, candidatos=candidatos_mas))
 
     # El propio texto avisa de que las citas de ese párrafo son de otra norma, ya derogada
     for aviso in re.finditer(r"\(\s*Los\s+art[íi]culos\s+citados\s+en\s+el\s+p[áa]rrafo\s+precedente\s+corresponden\b", texto, re.IGNORECASE):

@@ -41,7 +41,9 @@ class Gramatica:
     palabra_articulo: str = r"art[íi]culos?|arts?\."
 
 
-_NUM = r"\d+(?:-[A-Za-z])?(?:\s+(?:bis|ter|qu[aá]ter))?"
+# 151C (Colombia), 103-A (Perú), 27 B (Chile). La O no cuenta: «4O.» es un ordinal
+_LETRA = r"(?-i:[A-NP-Z](?!\w)|\s[A-NP-Z](?=\s+[a-záéíóú]|[.,;:)]|$))"
+_NUM = rf"\d+(?:-[A-Za-z]|{_LETRA})?(?:\s+(?:bis|ter|qu[aá]ter))?"
 _FRAG = r"numeral(?:es)?|incisos?|literal(?:es)?|p[áa]rrafos?|sub-?numeral(?:es)?"
 _CACHE: dict[str, tuple[Jurisdiccion | None, Gramatica]] = {}
 
@@ -250,5 +252,5 @@ def expandir_lista(lista: str, g: Gramatica) -> tuple[list[str], bool]:
     '10, 12 y 15' -> (['10','12','15'], False)."""
     num_re = re.compile(rf"{g.num}|{ROMANO}")
     numeros = [re.sub(r"\s+", " ", m.group(0)).strip() for m in num_re.finditer(lista)]
-    es_rango = bool(_SEP_RANGO_RE.search(lista)) and len(numeros) == 2
+    es_rango = bool(_SEP_RANGO_RE.search(num_re.sub("0", lista))) and len(numeros) == 2
     return numeros, es_rango

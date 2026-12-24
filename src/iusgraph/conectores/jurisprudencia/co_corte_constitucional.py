@@ -10,7 +10,7 @@ _CIUDAD = re.compile(r"(?i)^\(?(?:Santa\s*f[eé] de )?Bogot[áa]\b")
 _APROBADA = re.compile(r"(?i)^(?:Sentencia\s+)?aprobada\b.*\b(?:Bogot[áa]|acta)\b")  # «Aprobada mediante acta en Santa Fe de Bogotá, D.C., el…»
 # «Referencia: Expediente D-10990», «REF.: Expediente No. P.E. - 005», «Expedientes acumulados T-4.167.863…»
 _EXPEDIENTE = re.compile(r"(?:(?:Ref|REF)(?:erencia|ERENCIA|s|S)?\b|(?:Expediente|EXPEDIENTE)[sS]?\b)(?![/-]).{0,60}?\b(?:(?:[A-Z]\.?){1,4}|Lat|No\.?)\s?[-–]?\s?\d")
-_NUMERO = re.compile(r"\b(?!C-)(?:(?:[A-Z]\.?){1,4}|Lat)\s?[-–]?\s?\d[\d.]*|(?<=No\. )\d+")
+_NUMERO = re.compile(r"\b(?!C-|LEY|DE\b|DE\d|ART|NO\b)(?:(?:[A-Z]\.?){1,4}|Lat)\s?[-–]?\s?\d[\d.]*|(?<=No\. )\d+")
 _RESUELVE = re.compile(r"(?i)^R ?E ?S ?U ?E ?L ?V ?E ?N?\W*$")
 _FECHA_ANTIGUA = re.compile(r"(?i)^Sentencia de [a-z]+\s+\d{1,2} de \d{4}$")  # las primeras de 1992
 _FIRMA = re.compile(r"^(?:Vicep|P)resident[ea]\b|^Magistrad[oa]\b")
@@ -47,6 +47,7 @@ class CorteConstitucional(LectorJurisprudencia):
             raise ValueError(f"{titulo}: no se encontró el renglón «Bogotá, D.C.» con su fecha.")
         numeros = next((n for x in lineas[inicio:] if _EXPEDIENTE.match(x) and (n := _NUMERO.findall(x))), [])
         numeros = [re.sub(r"\s+|\.$", "", n) for n in numeros]
+        numeros = [n for n in numeros if re.match(r"[A-Z]", n)] or numeros
         resuelve = [k for k, x in enumerate(lineas) if _RESUELVE.match(x)]
         # la decisión acaba en «Notifíquese…» o, si falta, en la primera firma (un nombre y debajo su cargo)
         cierre = next((k for k, x in enumerate(lineas[:-1]) if resuelve and k > resuelve[0] and (_FIN.match(x) or _FIRMA.match(lineas[k + 1]))), None)

@@ -22,6 +22,6 @@ tipos_dispositivo:
   CIRCULAR: {rango: 6, id: circular, nombre: Circular}
 
 gramatica:
-  numero_articulo: '\d+(?:-[A-Za-z])?(?:\s+(?:bis|ter|qu[aá]ter|quintus|sextus))?'
+  numero_articulo: '\d+(?:-[A-Za-z]|(?-i:[A-NP-Z](?!\w)|\s[A-NP-Z](?=\s+[a-záéíóú]|[.,;:)]|$)))?(?:\s+(?:bis|ter|qu[aá]ter|quintus|sextus))?'
   subdivisiones: 'fracci[óo]n(?:es)?|incisos?|apartados?|p[áa]rrafos?|numeral(?:es)?'
   numeral_decimal_es_fragmento: true

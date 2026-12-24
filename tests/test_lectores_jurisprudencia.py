@@ -99,3 +99,18 @@ def test_solo_baja_de_los_sitios_declarados():
 ])
 def test_fechas_como_las_escriben_los_tribunales(texto, fecha):
     assert fecha_en(texto) == fecha
+
+
+@pytest.mark.parametrize("parrafo, queda, sale", [
+    ("Remítase el expediente a la Presidencia para los efectos del artículo 167 de la Constitución.", "", "artículo 167"),
+    ("Declarar EXEQUIBLE el artículo 5 de la Ley 10 de 1990 e INHIBIRSE sobre el artículo 6 de la misma ley.", "artículo 5", "artículo 6"),
+    ("Declarar EXEQUIBLE el artículo 5, expedido según el artículo 76 de la Constitución Política de 1886.", "artículo 5", "artículo 76"),
+])
+def test_solo_se_enlaza_lo_que_el_tribunal_decide(parrafo, queda, sale):
+    t = J._lo_que_decide(parrafo, "co")
+    assert len(t) == len(parrafo) and queda in t and sale not in t
+
+
+def test_fuera_de_colombia_esas_palabras_no_son_un_tramite():
+    p = "El artículo 7 se opone a que el juez remita el asunto para los efectos del artículo 9."
+    assert J._lo_que_decide(p, "ue") == p

@@ -142,3 +142,27 @@ def test_exequible_salvo_lo_que_quito_otra_sentencia() -> None:
     assert _sentencia_co(salvo) is None
     dia, que = _sentencia_co("Aparte tachado declarado INEXEQUIBLE por la Corte Constitucional mediante Sentencia C-285-16 de 1 de junio de 2016")
     assert dia.isoformat() == "2016-06-01" and "C-285-16" in que
+
+
+def _ley_con_plazo(tmp_path: Path, regla: dict) -> dict:
+    from datetime import date
+
+    from iusgraph.regenerar import leer
+
+    (tmp_path / "ley_1708_2014.html").write_text("""<html><body>
+<p><a class="bookmarkaj" name="21">ARTÍCULO 21. INTEMPORALIDAD.</a> La acción de extinción de dominio es imprescriptible.</p>
+<p>PARÁGRAFO. &lt;Parágrafo INEXEQUIBLE, con efectos diferidos hasta el 20 de junio de 2025&gt; Las medidas cautelares son nulas.</p>
+<p><a class="bookmarkaj" name="22">ARTÍCULO 22. VIGENCIA.</a> Esta ley rige a partir de su promulgación.</p>
+</body></html>""", encoding="cp1252")
+    cfg = {"paginas": "ley_1708_2014", "rige": date(2014, 7, 20), "cita": "Esta ley rige a partir de su promulgación", **regla}
+    return {a["numero"]: a for a in leer(cfg, tmp_path)}["21"]
+
+
+def test_lo_anulado_con_plazo_no_sigue_en_silencio(tmp_path: Path) -> None:
+    from datetime import date
+
+    a = _ley_con_plazo(tmp_path, {})
+    assert a["requiere_cotejo"] and "efectos aplazados" in a["nota_vigencia"] and "20 de junio de 2025" in a["nota_vigencia"]
+    cita = "Parágrafo INEXEQUIBLE, con efectos diferidos hasta el 20 de junio de 2025"
+    b = _ley_con_plazo(tmp_path, {"por_numero": {"21": {"sin": "PARÁGRAFO.", "rige": date(2025, 6, 21), "cita": cita}}})
+    assert b["texto"] == "La acción de extinción de dominio es imprescriptible." and b["desde"] == date(2025, 6, 21) and not b["requiere_cotejo"]

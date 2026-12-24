@@ -182,7 +182,17 @@ def leer(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
         if a["reforma_futura"]:
             f = a["reforma_futura"]
             duda = f"La fuente ya muestra el texto de {f['origen']}, que rige desde el {f['fecha'].isoformat()}."
+        # «Parágrafo INEXEQUIBLE, con efectos diferidos…»: la fuente deja el texto aunque el plazo ya haya vencido
+        if not fuera and (d := next((n for n in a["notas"] if re.search(r"INEXEQUIBLE\b[^|]{0,80}\bdiferid", n)), None)):
+            aplazada = f"La Corte Constitucional declaró inexequible una parte con efectos aplazados («{d}»); falta comprobar si ese plazo ya venció."
+            duda = f"{aplazada} {duda}" if duda else aplazada
         if regla := propias.pop(slug_numero(a["numero"]), None):
+            if quita := regla.get("sin"):  # párrafo que la fuente conserva y ya no rige
+                parrafos = a["texto"].split("\n\n")
+                if sum(p.startswith(quita) for p in parrafos) != 1:
+                    raise ValueError(f"artículo {a['numero']}: ya no aparece el párrafo «{quita}»")
+                a["texto"] = "\n\n".join(p for p in parrafos if not p.startswith(quita))
+                duda = None
             a["desde"], duda = regla.get("rige") or a["desde"], regla.get("duda") or duda
             notas = [f"«{regla['cita']}»."] if regla.get("rige") else notas
         a["requiere_cotejo"] = bool(duda)

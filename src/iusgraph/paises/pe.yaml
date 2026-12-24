@@ -33,7 +33,7 @@ tipos_dispositivo:
   DIRECTIVA: {rango: 6, nombre: Directiva}
 
 gramatica:
-  numero_articulo: '\d+(?:-[A-Za-z])?(?:\s+(?:bis|ter|qu[aá]ter))?'
+  numero_articulo: '\d+(?:-[A-Za-z]|(?-i:[A-NP-Z](?!\w)|\s[A-NP-Z](?=\s+[a-záéíóú]|[.,;:)]|$)))?(?:\s+(?:bis|ter|qu[aá]ter))?'
   subdivisiones: 'numeral(?:es)?|incisos?|literal(?:es)?|p[áa]rrafos?|sub-?numeral(?:es)?'
   numeral_decimal_es_fragmento: true   # "248.4" = numeral 4 del artículo 248
   notas:

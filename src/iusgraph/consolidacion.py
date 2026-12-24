@@ -695,7 +695,14 @@ def sin_cierre_suelto(texto: str) -> str:
     return base if re.search(r"[.;:,\"”»]$", base) else base + "."
 
 
+# Los TUO cierran cada artículo diciendo de dónde salió: «(Artículo 27 según el texto original del Decreto Legislativo Nº 1034)»
+_PROCEDENCIA_RE = re.compile(
+    r"^\((?:Art[íi]culo\s+\S+\s+según\s+el\s+texto\s+(?:original\s+)?de|El\s+texto\s+de(?:l|\s+la|\s+los)\s[^\n]*\bfue\s+(?:modificad|incorporad|sustituid|agregad))[^\n]*\)\.?$",
+    re.IGNORECASE)
+
+
 def _limpiar(lineas: list[str]) -> str:
+    lineas = [ln for ln in lineas if not _PROCEDENCIA_RE.match(ln.strip())]
     out: list[str] = []
     for ln in lineas:
         s = ln.strip()

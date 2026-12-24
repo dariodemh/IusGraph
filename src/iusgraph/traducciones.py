@@ -137,12 +137,15 @@ def textos(indice: dict[str, Any], wikis: list[dict[str, Any]], trad: dict[str, 
 
 
 def _originales(db: Path) -> dict[tuple[str, str], str]:
-    from .viewer import build_index_snapshot, build_jur_bundle, build_wiki_bundle
+    from .viewer import _textos_jur, build_index_snapshot, build_wiki_bundle
 
     ind = build_index_snapshot(db)
+    conn = sqlite3.connect(db)
+    fallos = _textos_jur(conn)
+    conn.close()
     res = {("wiki", w["slug"]): huella(build_wiki_bundle(db, w["slug"])["contenido_md"]) for w in ind["wikis"]}
     res |= {("antinomias", a["id"].split("/")[-1]): huella(a["titulo"], a.get("analisis_md")) for a in ind["antinomias"]}
-    return res | {("jurisprudencia", j["slug"]): huella(j["titulo"], j.get("ratio"), build_jur_bundle(db, j["slug"]).get("contenido_md")) for j in ind["jurisprudencia"]}
+    return res | {("jurisprudencia", j["slug"]): huella(j["titulo"], j.get("ratio"), fallos[j["slug"]]["contenido_md"]) for j in ind["jurisprudencia"]}
 
 
 def main(argv: list[str]) -> int:

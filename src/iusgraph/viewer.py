@@ -233,16 +233,29 @@ def _query_jurisprudencia(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     return out
 
 
+def _ligera(j: dict[str, Any]) -> dict[str, Any]:
+    """Lo que hace falta para listar y buscar. Las frases citadas van en `jur/<slug>.json`: con miles de sentencias la portada pesaría el doble."""
+    r = j["ratio"] if not j.get("literal") else _corta(j["ratio"], 260)
+    return {k: v for k, v in {**j, "ratio": r, "citas": [{"linaje_id": c["linaje_id"]} for c in j["citas"]]}.items() if v not in (None, [], "")}
+
+
 def _corta(t: str, maximo: int) -> str:
     return t if len(t) <= maximo else t[:maximo].rsplit(None, 1)[0].rstrip(" ,;:") + " […]"
+
+
+def _textos_jur(conn: sqlite3.Connection) -> dict[str, dict[str, Any]]:
+    """Texto y artículos citados de cada resolución o sentencia, por su nombre de archivo."""
+    citas = {j["id"]: j["citas"] for j in _query_jurisprudencia(conn)}
+    return {norma_slug(i): {"id": i, "contenido_md": json.loads(p or "{}").get("contenido_md") or "", "citas": citas.get(i, [])}
+            for i, p in conn.execute("SELECT id, payload_json FROM jurisprudencia")}
 
 
 def build_jur_bundle(db_path: Path, slug: str) -> dict[str, Any] | None:
     """Texto de UNA resolución o sentencia."""
     conn = sqlite3.connect(db_path)
-    fila = next((r for r in conn.execute("SELECT id, payload_json FROM jurisprudencia") if norma_slug(r[0]) == slug), None)
+    textos = _textos_jur(conn)
     conn.close()
-    return {"id": fila[0], "contenido_md": json.loads(fila[1] or "{}").get("contenido_md") or ""} if fila else None
+    return textos.get(slug)
 
 
 def _sitio(meta: dict[str, str]) -> Proyecto:
@@ -288,7 +301,7 @@ def build_index_snapshot(db_path: Path) -> dict[str, Any]:
             "wikis": len(wikis),
             "jurisprudencia": len(jurisprudencia),
         },
-        "jurisprudencia": jurisprudencia,
+        "jurisprudencia": [_ligera(j) for j in jurisprudencia],
         "materias": materias,
         "normas": normas,
         "articulos": [],
@@ -1633,7 +1646,7 @@ function showJur(j){
   <h3><span>${j.literal?'‹Lo que decidió, con las palabras del tribunal¦What it decided, in the court’s own words›':'‹Resumen del caso¦Summary of the case›'}</span></h3><div class="prose" id="jtxt">${JTXT.has(j.id)?md(JTXT.get(j.id)):'‹Cargando…¦Loading…›'}</div>
   <details class="tec"><summary>‹Datos técnicos y fuente¦Technical data and source›</summary>${kv([['‹Expediente¦Case file›',j.expediente],['‹Resolución¦Decision›',j.resolucion],['‹Publicada¦Published›',fecha(j.fecha_publicacion)],['‹Fuente¦Source›',j.fuente],['‹Materias¦Topics›',(j.materias||[]).map(m=>MAT.get(m)||m).join(' · ')],['‹Identificador¦Identifier›',`<code>${esc(j.id)}</code>`,1]])}</details></div>`;
   bindNavBar(hp);
-  if(!JTXT.has(j.id))fetch(RAIZ+DOCS+'jur/'+encodeURIComponent(j.slug)+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(b=>{JTXT.set(j.id,b.contenido_md||'');j.traduccion=b.traduccion;if(S.sel?.id===j.id&&b.traduccion&&$('#jtxt'))$('#jtxt').insertAdjacentHTML('beforebegin',avisoTrad(b));if(S.sel?.id===j.id&&$('#jtxt'))$('#jtxt').innerHTML=md(b.contenido_md)}).catch(()=>{if($('#jtxt'))$('#jtxt').textContent='‹No se pudo cargar el resumen. El enlace al texto oficial está arriba.¦The summary could not be loaded. The link to the official text is above.›'});
+  if(!JTXT.has(j.id))fetch(RAIZ+DOCS+'jur/'+encodeURIComponent(j.slug)+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(b=>{JTXT.set(j.id,b.contenido_md||'');j.traduccion=b.traduccion;if(b.citas?.length){j.citas=b.citas;if(S.sel?.id===j.id){showJur(j);if(b.traduccion)$('#jtxt').insertAdjacentHTML('beforebegin',avisoTrad(b));return}}if(S.sel?.id===j.id&&b.traduccion&&$('#jtxt'))$('#jtxt').insertAdjacentHTML('beforebegin',avisoTrad(b));if(S.sel?.id===j.id&&$('#jtxt'))$('#jtxt').innerHTML=md(b.contenido_md)}).catch(()=>{if($('#jtxt'))$('#jtxt').textContent='‹No se pudo cargar el resumen. El enlace al texto oficial está arriba.¦The summary could not be loaded. The link to the official text is above.›'});
 }
 // Corregir sin cuenta ni IA: el servidor lo coteja al momento y responde qué falta
 const misAvisos=()=>{try{return JSON.parse(localStorage.getItem('avisos')||'{}')}catch(_){return{}}};
@@ -1976,6 +1989,7 @@ def export_static_web(db_path: Path, out_dir: Path, cname: str | None = None) ->
     paginas = exportar_paginas(db_path, out_dir, sitio, index_data)
     conn = sqlite3.connect(db_path)
     trad = de_base(conn)
+    textos_jur = _textos_jur(conn)
     conn.close()
     wikis_en = []
     for sub in ("wiki", "jur"):
@@ -1986,7 +2000,7 @@ def export_static_web(db_path: Path, out_dir: Path, cname: str | None = None) ->
         (out_dir / rel).write_text(json.dumps(x, ensure_ascii=False), encoding="utf-8")
 
     for j in index_data["jurisprudencia"]:
-        b = build_jur_bundle(db_path, j["slug"])
+        b = textos_jur[j["slug"]]
         escribe(f"jur/{j['slug']}.json", b)
         escribe(f"en/jur/{j['slug']}.json", traducir_jur(b, j, trad))
     (out_dir / "index.json").write_text(json.dumps(index_data, ensure_ascii=False), encoding="utf-8")

@@ -1,7 +1,8 @@
 # De dónde sale el texto de cada norma colombiana y desde cuándo rige.
 # paginas: nombre de la página en el Senado, sin extensión, o dirección completa si es otra fuente oficial.
 # rige: primer día de vigencia. cita: frase literal de la propia norma que lo dice (se comprueba al regenerar).
-# por_numero: artículos con una regla propia, escritos como en la fuente; `duda` deja el artículo por cotejar y dice por qué.
+# por_numero: artículos con una regla propia, escritos como en la fuente; `duda` deja el artículo por cotejar y dice por qué;
+#   `sin` es el comienzo de un párrafo que la fuente conserva aunque ya no rige.
 # computo: cómo se obtuvo la fecha si la norma fija un plazo. articulos: los que entraron en vigor en otra fecha.
 # aplazado: reforma publicada que se aplica desde otra fecha. El texto de hoy y el nuevo están a mano en vault/ y cada
 # párrafo del texto de hoy se comprueba contra las copias oficiales que aquí se nombran.
@@ -118,6 +119,17 @@ co-ley-100-1993:
       rige: 1994-04-01
       cita: El Sistema General de Pensiones previsto en la presente Ley, regirá a partir del 1o. de Abril de 1.994
       nota: "El Sistema General de Pensiones rige desde el 1 de abril de 1994; para los servidores públicos departamentales, municipales y distritales, desde la fecha que fijó cada autoridad, a más tardar el 30 de junio de 1995 (artículo 151)."
+  por_numero:
+    # Sentencias con efectos aplazados: el texto de la ley sigue escrito igual y la Corte dijo qué se aplica si el Congreso no legisla
+    "33":
+      cita: Inciso INEXEQUIBLE, en relación con los efectos para las mujeres. Efectos diferidos
+      duda: "Para las mujeres, el aumento de semanas del numeral 2 fue declarado inexequible con efectos aplazados hasta el 31 de diciembre de 2025. La Sentencia C-197-23 dispuso: «a partir del 1° de enero de 2026 y si el Congreso no establece el régimen pensional antes indicado, el número de semanas mínimas de cotización que se exija a las mujeres para obtener la pensión de vejez en el régimen de prima media se disminuirá en 50 semanas y, a partir del 1° de enero de 2027, se disminuirá en 25 semanas cada año hasta llegar a 1000 semanas». La frase del parágrafo 4 sobre la reincorporación a la fuerza laboral salió con efectos aplazados hasta la misma fecha (Sentencia C-269-25). Falta comprobar si el Congreso dictó ese régimen."
+    "34":
+      cita: Aparte subrayado INEXEQUIBLE, en relación con los efectos para las mujeres. Efectos diferidos
+      duda: "Para las mujeres, el aumento de semanas que empieza «El 1o. de enero del año 2005» fue declarado inexequible con efectos aplazados hasta el 31 de diciembre de 2025 (Sentencia C-197-23). Falta comprobar si el Congreso dictó el régimen que lo reemplaza. Fecha de publicación de Ley 797 de 2003; falta comprobar desde qué día rige."
+    "65":
+      cita: Expresión en rojo INEXEQUIBLE, en relación con sus efectos para las mujeres, y diferido hasta el 31 de diciembre de 2025
+      duda: "Para las mujeres, la expresión «y hubiesen cotizado por lo menos mil ciento cincuenta semanas (1.150)» fue declarada inexequible con efectos aplazados hasta el 31 de diciembre de 2025. La Sentencia C-054-24 dispuso que, si el Congreso no adopta las medidas, «a partir del 1° de enero de 2026 el número mínimo de semanas de cotización exigible a las mujeres para tener derecho al reconocimiento de la garantía de pensión mínima en el RAIS, previsto en el artículo 65 de la Ley 100 de 1993, disminuirá en 15 cada año hasta llegar a 1000 semanas». Falta comprobar si el Congreso las adoptó, y desde qué día rige la modificación de la Ley 797 de 2003."
 co-ley-222-1995:
   materias:
     "89-225": [materia/concursal]
@@ -270,6 +282,12 @@ co-ley-1708-2014:
   rige: 2014-07-20
   cita: Esta ley entrará a regir seis (6) meses después de la fecha de su promulgación
   computo: seis meses desde la promulgación
+  por_numero:
+    # Sentencia C-430-24: inexequible el artículo 212 de la Ley 2294 de 2023, que agregó el parágrafo
+    "21":
+      sin: PARÁGRAFO. Las medidas cautelares ordenadas
+      rige: 2025-06-21
+      cita: Parágrafo INEXEQUIBLE, con efectos diferidos por el periodo restante de la actual legislatura, que culminará el 20 de junio de 2025
 co-ley-1735-2014:
   paginas: ley_1735_2014
   publicada: 2014-10-21

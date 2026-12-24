@@ -331,10 +331,8 @@ def citas(pais: str, fecha: str, parrafos: Iterable[str], base: Base) -> list[di
     salida: dict[str, dict[str, str]] = {}
     for p in parrafos:
         # «artículos 300-5 y 313-5 de la Constitución»: el guion separa el numeral
-        texto = "Decisión\n\n" + re.sub(r"\b(\d{1,3})(-\d{1,2})\b(?=[^.;]{0,60}\bConstituci[óo]n)", lambda m: m[1] + " " * len(m[2]), _sin_comillas(p))
+        texto = "Decisión\n\n" + re.sub(r"\b(\d{1,3})(-\d{1,2})\b(?=[^.;]{0,60}\bConstituci[óo]n)", lambda m: m[1] + " " * len(m[2]), _lo_que_decide(p, pais))
         art = {"id": f"{pais}/jur/decision/art/0@{fecha}", "norma_id": f"{pais}/jur/decision", "vigente_desde": fecha}
-        if re.search(r"(?i)\binhib|ineptitud sustantiva", p):
-            continue  # el tribunal no resolvió sobre ese artículo
         for ref in _lexer(texto, art, gramatica_para(pais), base.indice, {}, base.resolutor):
             destino = ref.norma_id
             if destino == art["norma_id"]:  # «el artículo 54 de esta», «su artículo 15»: la única norma nombrada antes en el párrafo
@@ -345,12 +343,27 @@ def citas(pais: str, fecha: str, parrafos: Iterable[str], base: Base) -> list[di
     return list(salida.values())
 
 
+_BLANCO = lambda m: " " * len(m[0])  # noqa: E731
+_NO_RESUELVE = re.compile(r"(?i)\binhib|ineptitud sustantiva")
+_TRAMITE = re.compile(r"(?i)\b(?:rem[íi]t|comun[íi]|env[íi]|arch[íi]v|devolver|devu[eé]lv|d[ée]se (?:aplicaci|cumplimiento)|para los (?:fines|efectos))")
+
+
+def _lo_que_decide(p: str, pais: str = "co") -> str:
+    """El párrafo con lo demás en blanco: frases entre comillas, partes en que el tribunal no resuelve, trámites y la Constitución anterior."""
+    p = _sin_comillas(p)
+    if pais == "co" and _TRAMITE.search(p) and not re.search(r"(?i)exequib|objeci|interpretarse", p):
+        return " " * len(p)
+    p = re.sub(r"(?:art[íi]culos?\s(?:(?!art[íi]culo)[^.;]){0,60}?)?\b(?:Constituci[óo]n|Carta)\b[^.;,]{0,20}\bde 1886", _BLANCO, p)
+    partes = re.split(r"(;\s|(?<=[^;]),?\s[ey]\s(?=(?:declar\w+\s)?INHIB))", p)
+    return "".join(" " * len(x) if _NO_RESUELVE.search(x) else x for x in partes)
+
+
 def _sin_comillas(p: str) -> str:
     """El párrafo con los textos entre comillas en blanco: ahí van títulos y frases de la ley, no lo que decide el tribunal."""
     return re.sub(r"“[^”]{12,}”|«[^»]{12,}»|(?<!\w)\"[^\"]{12,}\"", lambda m: " " * len(m[0]), p)
 
 
-_DE_ELLA = re.compile(r"^(?:\s*[°º]?,?\s*(?:apartados?|p[áa]rrafos?|letras?|puntos?|incisos?|numerales?|literales?|\d+|[a-z]\)|primero|segundo|tercero|y|e|a)\b\)?)*\s*,?\s*de(?:l| la)?\s+(?:est[ea]|aquell?a?|mism[oa]|propi[oa]\s+\w+)\s*(?=[,.;)]|debe|$)", re.IGNORECASE)
+_DE_ELLA = re.compile(r"^(?:\s*[°º]?,?\s*(?:apartados?|p[áa]rrafos?|letras?|puntos?|incisos?|numerales?|literales?|\d+\b|[a-z]\)|primero|segundo|tercero|[yea]\b(?!\))))*\s*,?\s*de(?:l| la)?\s+(?:est[ea]|aquell?a?|mism[oa]|propi[oa]\s+\w+)\s*(?=[,.;)]|debe|$)", re.IGNORECASE)
 
 
 def _unica_nombrada(pais: str, texto: str, inicio: int, fin: int, base: Base) -> str | None:

@@ -1036,3 +1036,13 @@ def test_una_frase_que_menciona_las_disposiciones_no_abre_seccion():
                 "Artículo 2.- Alcance\nSe aplica a todos.\n\nDISPOSICIONES COMPLEMENTARIAS FINALES\nPrimera.- Vigencia\nRige mañana.")
     assert "Disposiciones Complementarias Transitorias correspondientes a diciembre rigen desde enero." in arts["1"].versiones[-1].texto
     assert set(arts) == {"1", "2", "dcf-1"}
+
+
+def test_la_procedencia_que_anota_el_tuo_no_es_texto_del_articulo():
+    from iusgraph.consolidacion import _limpiar
+
+    for nota in ("(Artículo 27 según el texto original del Decreto Legislativo Nº 1034)",
+                 "(El texto del artículo 73 del Texto Único Ordenado de la Ley General de Cooperativas fue modificado según el artículo 2 de la Ley Nº 30822)"):
+        assert _limpiar(["La Comisión resuelve en diez días.", "", nota]) == "La Comisión resuelve en diez días."
+    propio = "(El texto del contrato se publica en el portal.)"
+    assert _limpiar(["La Comisión resuelve en diez días.", "", propio]).endswith(propio)

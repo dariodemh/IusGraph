@@ -309,3 +309,15 @@ def test_apartados_y_letras_despues_del_numero_no_esconden_de_que_ley_se_habla()
         destinos = {a["destino_id"].split("@")[0] for a in r["aristas"]}
         assert (f"{norma}/art/{n}" in destinos) if norma else not destinos, frase
         assert norma == es or not any(d.startswith(es) for d in destinos), frase
+
+
+def test_articulos_con_letra_en_el_numero():
+    co, otra = "co/ley/90001", "co/decreto/410-1971"
+    base = [art(n, f"Artículo {n}.- Regla\nTexto.", norma=otra) for n in ("27", "103-a", "151c", "151")]
+    def destinos(n):
+        r = run([art("1", f"Artículo 1.- Objeto\nSe aplica el artículo {n} del Decreto 410 de 1971.", norma=co), *base], normas=(co, otra))
+        return {a["destino_id"].split("/art/")[1].split("@")[0].replace("-", "") for a in r["aristas"]}
+    assert destinos("151C") == {"151c"} and destinos("103-A") == {"103a"} and destinos("151") == {"151"}
+    assert destinos("103 A") == {"103a"} and destinos("151 y el artículo 103 A") == {"151", "103a"}
+    assert destinos("103 A y 151") == {"103a", "151"}  # la A no es la de «del 103 a 151»
+    assert destinos("27 B") == {"27"}  # esa letra no existe en la norma: se enlaza el artículo

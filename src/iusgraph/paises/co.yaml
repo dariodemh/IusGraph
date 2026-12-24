@@ -27,7 +27,7 @@ tipos_dispositivo:
   DIRECTIVA: {rango: 6, nombre: Directiva}
 
 gramatica:
-  numero_articulo: '\d+(?:\.\d+)*(?:\s+(?:bis|ter))?'
+  numero_articulo: '\d+(?:\.\d+)*(?:-?(?-i:[A-NP-Z](?!\w)|\s[A-NP-Z](?=\s+[a-záéíóú]|[.,;:)]|$)))?(?:\s+(?:bis|ter))?'
   subdivisiones: 'numeral(?:es)?|incisos?|literal(?:es)?|par[áa]grafos?|p[áa]rrafos?'
   numeral_decimal_es_fragmento: false   # "2.31.1.1.1" es el número del artículo
   notas:
