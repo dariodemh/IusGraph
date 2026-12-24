@@ -276,7 +276,8 @@ def leer_cl(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
             if transitorio:
                 texto = re.sub(r"^\s*Artículo\s+[^\W\d]+(?:\s+[^\W\d]+)?\s*[.\-–—]+\s*", "", texto).strip()
         suyo = re.sub(r"(?i)\s*transitorio", "", numero) or "transitorio"
-        texto = re.sub(rf"^\s*Art(?:[íi\ufffd]culo|\.)?\s+(?:{re.escape(suyo).replace(chr(92) + " ", "[°º]?" + chr(92) + "s*")}|transitorio)\s*[.\-–—°º]+[\s.\-–—]*", "", texto, flags=re.I).replace("Art\ufffdculo", "Artículo")
+        patron = re.escape(suyo).replace("\\ ", r"[°º]?\s*")
+        texto = re.sub(rf"^\s*Art(?:[íi\ufffd]culo|\.)?\s+(?:{patron}|transitorio)\s*[.\-–—°º]+[\s.\-–—]*", "", texto, flags=re.I).replace("Art\ufffdculo", "Artículo")
         for dice, debe in (cfg.get("correcciones") or {}).get(numero, []):
             if dice not in texto:
                 raise ValueError(f"artículo {numero}: ya no aparece «{dice}»")
