@@ -228,7 +228,7 @@ CREATE INDEX idx_jurcitas_linaje ON jur_citas(linaje_id);
 CREATE TABLE jur_continuidad (               -- DERIVADA: ¿la interpretación sigue aplicando a versiones posteriores?
   jur_id TEXT, linaje_id TEXT,
   version_interpretada_id TEXT, version_posterior_id TEXT,
-  continuidad TEXT,                          -- 'texto_identico' | 'cambio_menor' | 'cambio_sustancial' | 'derogado'
+  continuidad TEXT,                          -- 'texto_identico' | 'cambio_menor' | 'cambio_sustancial' | 'derogado' | 'sin_comprobar'
   similitud REAL, nivel_confianza TEXT,
   PRIMARY KEY (jur_id, version_posterior_id)
 );

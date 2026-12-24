@@ -7,7 +7,7 @@ Un sitio con las normas de tu país, su buscador, su mapa y una dirección para 
 Con Python 3.11 o superior:
 
 ```bash
-pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.5.1"
+pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.5.2"
 ```
 
 O solo con Docker, sin instalar Python:

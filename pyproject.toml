@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "iusgraph"
-version = "1.5.1"
+version = "1.5.2"
 description = "Normas de varios países conectadas por artículo, con su historial. Incluye visor web, servidor MCP y conectores a bases existentes."
 readme = "README.md"
 requires-python = ">=3.11"

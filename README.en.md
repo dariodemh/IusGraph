@@ -14,7 +14,7 @@
 
 **Found a mistake?** Open the article on the website and press “Correct this article”. It takes about three minutes and needs no account. You can also tell your AI with IusGraph connected, or [send a change](CONTRIBUTING.en.md). A person checks it before it is published.
 
-**Can it be trusted?** We measure mistakes with random samples compared with the official source, and publish the result: [how we measure](docs/PRECISION.md).
+**Can it be trusted?** We measure mistakes with random samples compared with the official source, and publish the result: [how we measure](docs/PRECISION.en.md).
 
 IusGraph helps you find your way to the official source; it does not replace a lawyer.
 
@@ -74,7 +74,7 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 ## Build your own
 
 ```bash
-pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.5.1"
+pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.5.2"
 iusgraph init my-statutes --pais es && cd my-statutes
 iusgraph importar boe_es -o numero=39/2015 -o tipo=Ley
 iusgraph servir      # viewer at http://localhost:8000 and MCP at http://localhost:8000/mcp
@@ -150,6 +150,14 @@ npm run tauri build  # native installers
 ```
 
 ## Changelog Highlights
+
+### v1.5.2 — Spain and the European Union
+- **Two new jurisdictions:** 21 Spanish laws and 37 European Union laws, with their earlier versions.
+- **More than 1,100 rulings** from the Constitutional Court of Colombia and the Court of Justice of the European Union, linked to the articles they decide on.
+- **Mistakes measured and published.** Random articles are compared with the official source: mistakes went down from 17.3% to 0.7% in Peru, Colombia and Chile. [How we measure](docs/PRECISION.en.md).
+- **Correct an article from the website**, with no account. Every contribution gets an automatic review that says what is missing and how to fix it.
+- **Search by number:** “art. 1996 del Código Civil” goes to the exact article.
+- **Recipes to add** [a law](docs/SUMAR_LEYES.md) or [a court](docs/SUMAR_JURISPRUDENCIA.md) (in Spanish).
 
 ### v1.5.1 — Sources in plain sight
 - **SPIJ with one button:** the desktop app downloads the Peruvian connector and its Node, checks they are the published files and turns it on. No separate installer or Node.js needed, on Mac and Linux too.

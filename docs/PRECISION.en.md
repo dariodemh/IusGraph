@@ -1,0 +1,74 @@
+# How we measure mistakes
+
+[Español](PRECISION.md)
+
+From time to time we draw articles at random from the published database and compare them with the official source. The comparison is made by an agent that did not use our reader and does not know what was corrected. The rules are here so that anyone can repeat the measurement and get the same result.
+
+## Results
+
+| Date | Sample | Articles with a mistake | Percentage | 95% interval |
+|---|---|---:|---:|---|
+| 2026-12-24 | First, before any correction | 51 of 295 | 17.3% | 13.4 to 22.0% |
+| 2026-12-24 | Second | 7 of 299 | 2.3% | 1.1 to 4.8% |
+| 2026-12-24 | Third | 7 of 300 | 2.3% | 1.1 to 4.7% |
+| 2026-12-24 | Fourth | 10 of 300 | 3.3% | 1.8 to 6.0% |
+| 2026-12-24 | Fifth | 6 of 300 | 2.0% | 0.9 to 4.3% |
+| 2026-12-24 | Sixth | 5 of 300 | 1.7% | 0.7 to 3.8% |
+| 2026-12-24 | Spain, first | 2 of 133 | 1.5% | 0.4 to 5.3% |
+| 2026-12-24 | European Union, first | 2 of 97 | 2.1% | 0.6 to 7.2% |
+| 2026-12-24 | Seventh (Peru, Colombia and Chile) | 2 of 291 | 0.7% | 0.2 to 2.5% |
+
+Each sample is different and is drawn at random from Peru, Colombia and Chile. Spain and the European Union were measured separately when they were added. After each measurement we correct the mistakes found, and every other article with the same problem.
+
+In the fifth sample we planted 15 mistakes to see whether the agents would find them, and they found all 15. In the seventh we planted 9 and they found 8: they missed one changed date. The goal is to stay below 1%.
+
+The seventh is the first one below the goal. With two mistakes in 291 articles, the real figure could be as high as 2.5%, so we keep measuring. The two mistakes were a Colombian paragraph that the Constitutional Court had struck down with a deadline that had already passed, and an editor's note left at the end of a Peruvian article. We looked for both across the whole database: the first problem appeared in 4 articles and the second in 26.
+
+In Spain, the two mistakes were repealed articles shown as being in force. There were 70 like that. All were corrected, and a test now prevents it in every country. In the European Union, both mistakes were a line, «—————», that the source uses to mark deleted text and that appeared as part of the article. It was removed from all its laws.
+
+## Repeat the measurement
+
+```bash
+python scripts/medir_precision.py muestra --semilla 20261224 --por-pais 100 --salida medicion
+python scripts/fuente_a_texto.py official-page.html -o fuente.txt
+python scripts/medir_precision.py cotejar medicion 17 fuente.txt 120 164
+python scripts/medir_precision.py resultado medicion
+```
+
+The seed (`--semilla`) fixes the sample: the same database and the same seed give the same articles. `fuente_a_texto.py` only removes the tags of the page. It does not separate articles or notes.
+
+## What each agent checks
+
+For each article in the sample, the agent checks the version in force today, which is the one people find.
+
+1. Find the article in the text of the source and write down the lines it takes up, with its notes.
+2. Run `cotejar` with those lines. It shows between `[- -]` what is in the source and not in the database, and between `[+ +]` the opposite.
+3. Decide whether the difference is a mistake, using the table.
+
+| It is a mistake (`tipos`) | Example |
+|---|---|
+| `texto` | A word of the article in force today is missing, extra or changed. |
+| `nota_mezclada` | An editor's note, a cross-reference, the title of the next section or a signature appears as text of the law. |
+| `estado` | It is shown as in force and it is repealed or struck down, or the other way round. |
+| `fecha` | The date from which this version applies is not the one the source gives. |
+| `version` | It shows an earlier text, or one that does not apply yet. |
+| `numero` | The number or the title does not belong to that article. |
+
+It is not a mistake:
+
+- A difference in capitals, accents, quotation marks, punctuation, line breaks or the way a number is written.
+- Leaving out the editor's note, as long as the text and the status are the ones that result from it.
+- A typo that is already in the source.
+- A date that the source does not allow anyone to know.
+
+When a record carries `requiere_cotejo: true`, the database already warns that something has not been checked. If the only doubt is the date in that warning, the verdict is `correcto` with `declarado: true`. If the text or the status is wrong, it is an `error` even with the warning.
+
+## How it is recorded
+
+A JSON list in `veredictos/`, with one object per article. The [Spanish page](PRECISION.md#cómo-se-anota) has an example. `veredicto` is `correcto`, `error` or `sin_fuente` (the source was not available). Every mistake carries a literal phrase from the source, and the program checks that the phrase is in the file.
+
+A second agent, who does not see the first opinion, reviews the mistakes reported. If they disagree, a third one decides.
+
+## What the result means
+
+With 300 articles, a result of 1% means that the real figure is almost certainly between 0.3% and 2.9%. That is why we always publish the percentage with its interval.

@@ -337,7 +337,8 @@ def build_norma_bundle(db_path: Path, norma_id: str, max_article_chars: int = 12
     articulos = []
     for r in conn.execute(
         "SELECT id, jurisdiccion, norma_id, numero_articulo, titulo_articulo, vigente_desde, vigente_hasta, "
-        "estado, materias_json, contenido_md FROM articulos WHERE norma_id = ? ORDER BY numero_articulo, vigente_desde",
+        "estado, materias_json, contenido_md, json_extract(payload_json, '$.requiere_cotejo') AS cotejo, "
+        "json_extract(payload_json, '$.nota_vigencia') AS nota FROM articulos WHERE norma_id = ? ORDER BY numero_articulo, vigente_desde",
         (norma_id,),
     ).fetchall():
         articulos.append(
@@ -352,6 +353,8 @@ def build_norma_bundle(db_path: Path, norma_id: str, max_article_chars: int = 12
                 "estado": r["estado"],
                 "materias": json.loads(r["materias_json"] or "[]"),
                 "contenido_md": (r["contenido_md"] or "")[:max_article_chars],
+                **({"cotejo": True} if r["cotejo"] else {}),
+                **({"nota": r["nota"]} if r["nota"] else {}),
             }
         )
     aristas_intra = [
@@ -765,6 +768,7 @@ body.home .ctl,body.home main{display:none}
 .res{padding:20px clamp(18px,5vw,76px) 50px}
 .res h2{margin-top:22px}
 .res .row{max-width:980px;background:var(--panel);border:0;border-bottom:1px solid var(--line)}.res .row:hover{background:var(--act)}
+.nota{margin:14px 24px 0;font:400 13px/1.5 var(--sans);opacity:.8}
 .alertBox{margin:14px 24px 0;padding:10px 14px;border:2px solid var(--anti);background:var(--act);font:500 13px/1.45 var(--sans)}
 #aq{display:block;width:calc(100% - 48px);margin:0 24px 8px;padding:8px 0;border-bottom:2px solid var(--ink);font:500 14px var(--sans)}
 #aq::placeholder{color:var(--sec)}
@@ -1614,7 +1618,7 @@ function showNorma(n){
 }
 // ---------------------------------------------------------------- jurisprudencia
 const FUERZA={precedente_observancia_obligatoria:'‹Precedente de observancia obligatoria¦Mandatory precedent›',precedente_vinculante:'‹Precedente vinculante¦Binding precedent›',doctrina_jurisprudencial:'‹Doctrina jurisprudencial¦Settled case law›',criterio_relevante:'‹Criterio relevante, no obligatorio¦Relevant criterion, not binding›'};
-const CONT={texto_identico:'‹El artículo dice hoy lo mismo.¦The article says the same today.›',cambio_menor:'‹El artículo tuvo después un cambio menor.¦The article had a minor change afterwards.›',cambio_sustancial:'‹El artículo cambió bastante después: verifica si el criterio todavía sirve.¦The article changed a good deal afterwards: check whether the criterion still holds.›',derogado:'‹El artículo ya no está vigente.¦The article is no longer in force.›',version_interpretada_no_ingestada:'‹Interpretó una versión anterior del artículo que no está cargada: compara con el texto actual.¦It interpreted an earlier version of the article that is not loaded: compare it with the current text.›'};
+const CONT={texto_identico:'‹El artículo dice hoy lo mismo que cuando se decidió.¦The article says the same today as when this was decided.›',cambio_menor:'‹El artículo tuvo después un cambio menor.¦The article had a minor change afterwards.›',cambio_sustancial:'‹El artículo cambió bastante después: verifica si el criterio todavía sirve.¦The article changed a good deal afterwards: check whether the criterion still holds.›',derogado:'‹El artículo ya no está vigente.¦The article is no longer in force.›',version_interpretada_no_ingestada:'‹El artículo cambió después de esta decisión y la redacción anterior no está aquí: compara con el texto actual.¦The article changed after this decision and the earlier wording is not here: compare it with the current text.›',sin_comprobar:'‹Falta comprobar si el artículo cambió después de esta decisión.¦Whether the article changed after this decision has not been checked yet.›'};
 // El tema va entre paréntesis en el título; si ahí solo hay una fecha, se usa lo que decidió
 const tituloJur=j=>{const p=j.literal&&String(j.titulo||'').match(/, asunto [^,]+, ([^()]+)/);if(p)return p[1].trim();const m=String(j.titulo||'').match(/\((.+)\)\s*$/);if(m&&!/^(\d{1,2} (de )?\w+ (de )?|\w+ \d{1,2}, )\d{4}$/.test(m[1]))return m[1];
   const r=String(j.ratio||'').replace(/\s+/g,' ').replace(/^(?:\d+\)|(?:primero|único)\b)[\s.:°º-]*/i,'').split(/(?<=[a-záéíóú]{3})(?<!\b(?:arts?|incs?|n[uú]ms?|exp|res|párr|lit|disp))\. /i)[0];return r?(r.length>110?r.slice(0,r.lastIndexOf(' ',109))+'…':r):(j.titulo||j.id)};
@@ -1686,7 +1690,7 @@ function showArt(a){
   setWide(false);
   const intra=(INTRA.get(a.norma_id)||[]).filter(e=>e.origen_id===a.id||e.destino_id===a.id),u=N.get(a.norma_id)?.url_oficial,oficial=/^https?:/.test(u||'')?u:'';
   $('#ins').innerHTML=`<div class="doc-shell narrow">${navBarHtml('')}${HIST.length&&HIST[HIST.length-1].id===a.norma_id?'':`<button class="back" data-t="n" data-id="${esc(a.norma_id)}">← ${esc(nm(a.norma_id))}</button>`}<div class="ih" style="border-top:10px solid ${jcol(a.jurisdiccion)}"><div class="kick">${esc(AN(a.numero_articulo))}</div><h2>${esc(a.titulo_articulo||AN(a.numero_articulo))}</h2></div>
-  ${kv([['‹Estado¦Status›',est(a.estado)],['‹Esta versión rige¦This version in force›',rige(a)],...(oficial?[['‹Texto oficial¦Official text›',`<a href="${esc(oficial)}" target="_blank" rel="noopener">‹Abrir la fuente¦Open the source›</a>`,1]]:[]),['‹Código en IusGraph¦Code in IusGraph›',`<code>${esc(a.id)}</code>`,1]])}<div class="prose">${md(a.contenido_md)}</div>
+  ${kv([['‹Estado¦Status›',est(a.estado)],['‹Esta versión rige¦This version in force›',rige(a)],...(oficial?[['‹Texto oficial¦Official text›',`<a href="${esc(oficial)}" target="_blank" rel="noopener">‹Abrir la fuente¦Open the source›</a>`,1]]:[]),['‹Código en IusGraph¦Code in IusGraph›',`<code>${esc(a.id)}</code>`,1]])}${a.cotejo?`<div class="alertBox"><b>‹Por comprobar.¦Not checked yet.›</b> ${a.nota?esc(a.nota):'‹Un programa armó esta redacción con las notas de la fuente. Compárala con el texto oficial antes de citarla.¦A program put this wording together from the notes of the source. Compare it with the official text before you quote it.›'}</div>`:a.nota?`<p class="nota">‹Sobre la fecha¦About the date›: ${esc(a.nota)}</p>`:''}<div class="prose">${md(a.contenido_md)}</div>
   ${avisoHtml(a.id,N.get(a.norma_id)?.url_oficial,true)}
   ${jurHtml(jurDeArt(a),'‹Cómo lo han aplicado¦How it has been applied›')}
   ${intra.length?`<h3><span>‹Relaciones internas¦Relations inside this law›</span><span>${intra.length}</span></h3>${intra.slice(0,80).map(e=>{const out=e.origen_id===a.id;return`<div class="mini rl" data-t="e" data-id="${esc(e.id)}"><span style="${e.tipo==='EXCEPCIONA'?'color:var(--anti)':''}">${esc(out?verbo(e.tipo)+' →':'← '+verbo(e.tipo))}</span><span>${esc(lbl(out?e.destino_id:e.origen_id))}</span></div>`}).join('')}`:''}</div>`;

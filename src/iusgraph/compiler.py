@@ -242,6 +242,16 @@ def _continuidad(interpretada: dict[str, Any], posterior: dict[str, Any]) -> tup
     return ("cambio_menor" if sim >= 0.9 else "cambio_sustancial"), round(sim, 4), "llm" if sim >= 0.9 else "parser"
 
 
+def _desde_que_se_resolvio(versiones: list[dict[str, Any]], hoy: dict[str, Any], fecha: str) -> tuple[str, float | None, str]:
+    """Cuando no consta qué redacción interpretó el tribunal: si el artículo cambió desde el día en que resolvió."""
+    entonces = next((v for v in versiones if fecha and is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), fecha)), None)
+    if hoy.get("requiere_cotejo") or (entonces or {}).get("requiere_cotejo"):
+        return "sin_comprobar", None, "parser"
+    if entonces is None:
+        return "version_interpretada_no_ingestada", None, "parser"
+    return ("texto_identico", 1.0, "parser") if entonces is hoy else _continuidad(entonces, hoy)
+
+
 def derivar_tablas(data: Any) -> dict[str, list[dict[str, Any]]]:
     hoy = date.today().isoformat()
 
@@ -329,14 +339,16 @@ def derivar_tablas(data: Any) -> dict[str, list[dict[str, Any]]]:
                     if not any(x["jur_id"] == c["jur_id"] and x["linaje_id"] == lin for x in jur_citas):
                         jur_citas.append({**c, "linaje_id": lin, "nivel_confianza": "parser"})
     jur_continuidad: list[dict[str, Any]] = []
+    resuelta = {j["id"]: str(j.get("fecha_resolucion") or "") for j in data.jurisprudencia}
     for c in jur_citas:
         versiones = por_linaje.get(c["linaje_id"] or "", [])
         interpretada = art_por_id.get(c["articulo_version_id"] or "")
         for v in versiones:
             if interpretada is None:
                 if is_active_at_date(v.get("vigente_desde"), v.get("vigente_hasta"), hoy):
+                    cont, sim, conf = _desde_que_se_resolvio(versiones, v, resuelta.get(c["jur_id"], ""))
                     jur_continuidad.append({"jur_id": c["jur_id"], "linaje_id": c["linaje_id"], "version_interpretada_id": None, "version_posterior_id": v["id"],
-                                            "continuidad": "version_interpretada_no_ingestada", "similitud": None, "nivel_confianza": "parser"})
+                                            "continuidad": cont, "similitud": sim, "nivel_confianza": conf})
                 continue
             if v["id"] == interpretada["id"] or str(v.get("vigente_desde")) <= str(interpretada.get("vigente_desde")):
                 continue

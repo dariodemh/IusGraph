@@ -73,6 +73,13 @@ def limpiar_sangria(texto: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", t).strip()
 
 
+def por_comprobar(articulo: dict[str, Any]) -> str | None:
+    """Lo que falta comprobar de un artículo, para que nadie lo cite creyendo que todo está cotejado."""
+    if not articulo.get("requiere_cotejo"):
+        return None
+    return "Por comprobar: " + str(articulo.get("nota_vigencia") or "un programa armó esta redacción con las notas de la fuente. Compárela con el texto oficial antes de citarla.")
+
+
 def _texto(art: dict[str, Any], max_chars: int) -> str:
     normativo, _ = separar_notas_editoriales(art.get("contenido_md") or "")
     normativo = limpiar_sangria(normativo)
@@ -185,7 +192,7 @@ def expandir_contexto(
         no_res = [dict(r) for r in conn.execute("SELECT texto_referencia, motivo, norma_destino_id, regla_parser FROM referencias_no_resueltas WHERE origen_id = ?", (aid,)).fetchall()]
     except sqlite3.OperationalError:
         no_res = []
-    advertencias = []
+    advertencias = [por_comprobar(articulo)] if por_comprobar(articulo) else []
     if str(articulo.get("estado", "")).upper() in {"SUSTITUIDO", "DEROGADO", "INCONSTITUCIONAL", "MODIFICADO"} or articulo.get("vigente_hasta"):
         vigente = _version_en_fecha(conn, aid, date.today().isoformat())
         if vigente and vigente["id"] != aid:
@@ -681,6 +688,8 @@ def subgrafo_norma(
     truncados = []
     for a in arts:
         item = {k: a.get(k) for k in ("id", "numero_articulo", "titulo_articulo", "vigente_desde", "vigente_hasta", "estado", "linaje_id")}
+        if aviso := por_comprobar(a):
+            item["por_comprobar"] = aviso
         if incluir_texto:
             item["texto"] = _texto(a, limite)
             if item["texto"].endswith(" […]"):

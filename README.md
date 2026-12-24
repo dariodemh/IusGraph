@@ -78,7 +78,7 @@ Los temas con más normas son financiero y bancario (67), mercado de valores (30
 ## Monta el tuyo
 
 ```bash
-pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.5.1"
+pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v1.5.2"
 iusgraph init mis-normas --pais es && cd mis-normas
 iusgraph importar boe_es -o numero=39/2015 -o tipo=Ley
 iusgraph servir      # visor en http://localhost:8000 y MCP en http://localhost:8000/mcp
@@ -155,6 +155,14 @@ npm run tauri build  # instaladores nativos
 ```
 
 ## Historial de novedades
+
+### v1.5.2 — España y la Unión Europea
+- **Dos jurisdicciones nuevas:** 21 leyes de España y 37 normas de la Unión Europea, con sus redacciones anteriores.
+- **Más de 1,100 sentencias** de la Corte Constitucional de Colombia y del Tribunal de Justicia de la Unión Europea, enlazadas a los artículos que resuelven.
+- **Errores medidos y publicados.** Artículos al azar se comparan con la fuente oficial: el error bajó de 17.3 % a 0.7 % en Perú, Colombia y Chile. [Cómo medimos](docs/PRECISION.md).
+- **Corregir un artículo desde el sitio**, sin cuenta. Cada aporte recibe una revisión automática que dice qué falta y cómo arreglarlo.
+- **Buscar por número:** «art. 1996 del Código Civil» lleva al artículo exacto.
+- **Recetas para sumar** [una ley](docs/SUMAR_LEYES.md) o [un tribunal](docs/SUMAR_JURISPRUDENCIA.md).
 
 ### v1.5.1 — Las fuentes, a la vista
 - **SPIJ con un botón:** la app descarga el conector y su Node, comprueba que sean los publicados y lo enciende. Ya no hace falta instalar otro programa ni tener Node.js, tampoco en Mac ni Linux.
