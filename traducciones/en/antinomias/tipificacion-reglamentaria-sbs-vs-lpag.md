@@ -1,4 +1,4 @@
-<!-- origen: 72f0a30cbd2b54cf -->
+<!-- origen: 3b2d5552e39fa79a -->
 titulo: SBS defining infractions by regulation (Law 26702, art. 361) vs infractions set by law (Law 27444, arts. 229-230)
 ---
 ## Analysis of the tension between rules (defeasible logic)

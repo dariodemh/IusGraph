@@ -251,3 +251,10 @@ def test_articulo_anterior_que_solo_se_tiene_en_redaccion_posterior():
         art("32", "Artículo 32.- Además de la mayoría exigida por el artículo anterior, se requiere otra.", desde="2006-12-27"),
     ])
     assert edges(r) == {("32@2006-12-27", "31@2010-12-29", "REMITE_A")}  # el 31-A se añadió después
+
+
+def test_rango_con_un_extremo_que_solo_se_tiene_en_redaccion_posterior():
+    d = "co/decreto/90002"
+    r = run([art("1", "Artículo 1.- Se aplica lo dispuesto en los artículos 2.1.1 a 2.1.4.", "2020-09-14", d)]
+            + [art("2-1-1", "x", "2022-12-30", d)] + [art(f"2-1-{i}", "x", "2010-07-15", d) for i in (2, 3, 4)], normas=(d,))
+    assert {x.split("@")[0] for _, x, _ in edges(r)} == {"2-1-1", "2-1-2", "2-1-3", "2-1-4"}

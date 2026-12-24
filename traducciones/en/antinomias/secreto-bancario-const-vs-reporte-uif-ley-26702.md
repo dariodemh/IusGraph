@@ -1,4 +1,4 @@
-<!-- origen: 00f80dbef44441ab -->
+<!-- origen: 579fa0d06e6ded47 -->
 titulo: Bank secrecy lifted on request (Const. art. 2.5) vs proactive UIF-Perú reports (Law 26702, art. 140)
 ---
 ## Conflict of rules
