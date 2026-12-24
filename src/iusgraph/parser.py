@@ -12,6 +12,13 @@ from .jurisdicciones import cargar_proyecto
 from .models import VaultData
 
 
+_LECTOR = getattr(yaml, "CSafeLoader", yaml.SafeLoader)  # el mismo lector seguro, escrito en C: unas ocho veces más rápido
+
+
+def leer_yaml(texto: str) -> Any:
+    return yaml.load(texto, Loader=_LECTOR)
+
+
 def _normalize_yaml_value(value: Any) -> Any:
     """Convierte objetos date/datetime de PyYAML a cadenas ISO-8601 serializables en JSON."""
     if isinstance(value, datetime):
@@ -32,7 +39,7 @@ def parse_markdown_frontmatter(path: Path) -> tuple[dict[str, Any], str]:
     parts = raw.split("---", 2)
     if len(parts) < 3:
         return {}, raw.strip()
-    meta = _normalize_yaml_value(yaml.safe_load(parts[1]) or {})
+    meta = _normalize_yaml_value(leer_yaml(parts[1]) or {})
     body = parts[2].strip()
     return meta, body
 

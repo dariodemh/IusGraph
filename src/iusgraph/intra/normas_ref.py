@@ -138,6 +138,8 @@ class ResolutorNormas:
         if usada and usada.sin_ceros:
             n = re.sub(r"^0+(?=\d)", "", n)
         variantes = _variantes_numero(f"{n}-{anio}" if anio else n)
+        if anio and usada and usada.completar_anio:  # hay normas que no llevan el año en su id: «ley Nº 18.045, de 1981»
+            variantes += _variantes_numero(n)
         for p in prefijos:
             for v in variantes:
                 cand = f"{jurisdiccion}/{p}/{v}"
@@ -145,7 +147,7 @@ class ResolutorNormas:
                     return cand
                 if usada and usada.completar_anio:  # "D.F.L. Nº 3" -> cl/dfl/3-1997, si es el único
                     con_anio = sorted(i for i in self.ids if i.startswith(f"{cand}-"))
-                    if len(con_anio) == 1:
+                    if len(con_anio) == 1 and not anio:
                         return con_anio[0]
         return f"{jurisdiccion}/{prefijos[0]}/{variantes[0]}"
 

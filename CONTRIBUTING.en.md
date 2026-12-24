@@ -52,7 +52,7 @@ GitHub holds only the laws that are curated by hand. The full corpus is on [Hugg
 - Relations from one article to another, with the sentence that proves them.
 - No personal, client or confidential case data.
 
-The full rules are in [docs/REGLAS_EDITORIALES.md](docs/REGLAS_EDITORIALES.md) (Spanish). To add a country, see [docs/PAISES.md](docs/PAISES.md).
+The full rules are in [docs/REGLAS_EDITORIALES.md](docs/REGLAS_EDITORIALES.md) (Spanish). To add a full statute or a country, see [docs/SUMAR_LEYES.md](docs/SUMAR_LEYES.md) (Spanish).
 
 ## Licence of what you send
 

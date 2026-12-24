@@ -19,6 +19,8 @@ BASE = "https://www.boe.es/datosabiertos/api/legislacion-consolidada"
 FUENTE = "BOE · Legislación consolidada (España)"
 _ID = re.compile(r"^[A-Z]{3,5}-[A-Za-z]-\d{4}-\d+$")
 _FUERA = re.compile(r"^\(?\s*(derogad|suprimid|sin contenido|anulad)", re.IGNORECASE)
+_SOLO_FUERA = re.compile(r"\(?\s*(?:derogad[oa]s?|suprimid[oa]s?|sin contenido|anulad[oa]s?)\s*\)?\.?", re.IGNORECASE)  # «(Derogado)» y nada más
+_TITULO_FUERA = re.compile(r"\((?:derogad|suprimid|sin contenido|anulad)[^)]{0,12}\)\.?$", re.IGNORECASE)  # «Modificación de la Ley 22/2003 (Derogada).»
 _SUFIJO = r"(?:bis|ter|qu[aá]ter|quinquies|sexies|septies|octies|nonies|(?:un|duo|ter|quater|quin|sex|sept(?:en)?|octo|novo)?(?:decies|vicies|tricies))"
 _NUMERO = re.compile(rf"^Art(?:[íi]culos?|s?\.?)\s*(?P<num>\d+(?:\.\d+)*[.ºª]*(?:\s*{_SUFIJO}\b)?(?:\s+\d+(?!\d*\s*[.)]))?|[úu]nico)", re.IGNORECASE)
 _RANGO = re.compile(r"^Art(?:[íi]culos?|s?\.?)\s*(\d+|[a-záéíóú]+(?:\s+[a-záéíóú]+){0,3}?)(\s+bis)?\s+(al?|y(?=\s+\d))\s+(\d+|[a-záéíóú]+(?:\s+[a-záéíóú]+){0,3})(\s+bis)?(?=\s*(?:[.(]|$))", re.IGNORECASE)
@@ -232,10 +234,11 @@ def leer_consolidada(texto: ET.Element, publicada: str, rige: str, analisis: ET.
                 raise FuenteNoDisponible(f"El BOE trae un bloque que el lector no reconoce: {b.get('id')} «{(cabeza or cuerpo)[:80]}».")
             numero, slug, resto = identidad = esta
             resto = limpiar(resto).lstrip(" .-–—ºª").rstrip()
-            fuera = bool(_FUERA.match(resto or cuerpo)) and len(cuerpo) < 200
+            solo = cuerpo if _SOLO_FUERA.fullmatch(cuerpo) else t[0].lstrip("(") if not cuerpo and (t := _TITULO_FUERA.search(resto)) else resto or cuerpo
+            fuera = bool(_FUERA.match(solo)) and len(cuerpo) < 200
             if not cuerpo:  # disposiciones de una sola línea
                 cuerpo, resto = resto, ""
-            f = {"numero": numero, "slug": slug, "titulo": "" if fuera else resto.rstrip("."), "texto": cuerpo, "notas": notas, "fuera": fuera, "anulado": bool(re.match(r"(?i)\(?\s*anulad", resto or cuerpo)),
+            f = {"numero": numero, "slug": slug, "titulo": "" if fuera else resto.rstrip("."), "texto": cuerpo, "notas": notas, "fuera": fuera, "anulado": bool(re.match(r"(?i)\(?\s*anulad", solo)),
                  "desde": iso(v.get("fecha_vigencia")), "publicada": iso(v.get("fecha_publicacion")), "id_norma": v.get("id_norma")}
             if not f["desde"]:
                 pendiente = f

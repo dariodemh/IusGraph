@@ -12,6 +12,7 @@ from typing import Any
 
 import yaml
 
+from .parser import leer_yaml
 from .models import (
     CANONICAL_ID_PATTERNS,
     hash_contenido,
@@ -806,7 +807,7 @@ def aplicar_propuesta(
             raw = target_file.read_text(encoding="utf-8")
             parts = raw.split("---", 2)
             if len(parts) >= 3:
-                meta = yaml.safe_load(parts[1]) or {}
+                meta = leer_yaml(parts[1]) or {}
                 aristas_list = list(meta.get("aristas", []))
         aristas_list = [a for a in aristas_list if a.get("id") != ent["id"]]
         aristas_list.append(ent)

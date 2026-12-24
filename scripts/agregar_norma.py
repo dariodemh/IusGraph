@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import argparse
 import re
+import shutil
 import sys
+import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -24,6 +26,7 @@ from iusgraph.conectores.boe import _id_sugerido  # noqa: E402
 from iusgraph.jurisdicciones import obtener  # noqa: E402
 from iusgraph.models import CANONICAL_ID_PATTERNS  # noqa: E402
 from iusgraph.regenerar import _dia, cargar, descargar, direccion, leer, metadatos_boe, regenerar  # noqa: E402
+from iusgraph.validator import validate_vault  # noqa: E402
 
 FUENTES = ROOT / "fuentes" / "espana.yaml"
 CABECERA = """# De dónde sale el texto de cada norma española.
@@ -56,6 +59,14 @@ def ficha_norma(cfg: dict, copias: Path, nid: str | None, nombre: str | None, ma
     return nid, fm, f"---\n{yaml.safe_dump(fm, sort_keys=False, allow_unicode=True).strip()}\n---\n\n{cuerpo}\n"
 
 
+def comprobar(norma: Path) -> list[str]:
+    """Valida la norma recién escrita junto con las materias, sin necesitar el resto del corpus."""
+    with tempfile.TemporaryDirectory() as tmp:
+        shutil.copytree(ROOT / "vault" / "materias", Path(tmp) / "materias")
+        shutil.copytree(norma, Path(tmp) / "normas" / norma.name)
+        return validate_vault(Path(tmp))
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("id_boe")
@@ -63,7 +74,7 @@ def main() -> int:
     p.add_argument("--id", help="identificador en IusGraph, si no es el que sale del número: es/codigo/civil")
     p.add_argument("--nombre", help="nombre corto que se muestra")
     p.add_argument("--copias", type=Path, help="carpeta donde se guarda la copia de la fuente")
-    p.add_argument("--corpus", type=Path, help="dónde escribir los artículos (por defecto corpus_full/vault si existe; si no, vault)")
+    p.add_argument("--corpus", type=Path, help="dónde escribir los artículos (por defecto corpus_full/vault, que git ignora)")
     a = p.parse_args()
     if not re.fullmatch(r"BOE-A-\d{4}-\d+", a.id_boe):
         raise SystemExit("El identificador tiene la forma BOE-A-2015-10565. Está en la dirección de la ley en boe.es.")
@@ -74,7 +85,7 @@ def main() -> int:
     cfg = {"id_boe": a.id_boe}
     anteriores = sorted((ROOT / "corpus_full" / "_fuentes").glob("*/es"))
     copias = a.copias or (anteriores[-1] if anteriores else ROOT / "corpus_full" / "_fuentes" / date.today().isoformat() / "es")
-    corpus = a.corpus or (ROOT / "corpus_full" / "vault" if (ROOT / "corpus_full" / "vault").exists() else ROOT / "vault")
+    corpus = a.corpus or ROOT / "corpus_full" / "vault"
     descargar(cfg, copias)
     arts = leer(cfg, copias)  # si el BOE trae algo que el lector no entiende, se detiene aquí, antes de escribir
     nid, _, md = ficha_norma(cfg, copias, a.id, a.nombre, materias)
@@ -85,10 +96,18 @@ def main() -> int:
     fuentes = (cargar(FUENTES) if FUENTES.exists() else {}) | {carpeta: cfg}
     FUENTES.write_text(CABECERA + yaml.safe_dump(dict(sorted(fuentes.items())), sort_keys=False, allow_unicode=True), encoding="utf-8", newline="\n")
     r = regenerar(carpeta, cfg, copias, corpus, ROOT / "vault")
+    if errores := comprobar(corpus / "normas" / carpeta):
+        print("\n".join(errores[:20]))
+        raise SystemExit(f"{len(errores)} errores en los artículos escritos. El lector no entendió algo de esta ley: abre un issue con esta salida.")
     hoy = date.today()
     rigen = sum(1 for x in arts if x["desde"] <= hoy and (not x["vigente_hasta"] or x["vigente_hasta"] >= hoy))
     print(f"{nid}: {len({x['slug'] for x in arts})} artículos y disposiciones, {len(arts)} redacciones, {rigen} en vigor, {r['por_cotejar']} por cotejar.")
-    print(f"Escrita en {corpus / 'normas' / carpeta}. Sigue: `iusgraph validate --vault {corpus}`.")
+    print("Comprobado: sin errores de formato, fechas ni identificadores.")
+    ejemplos = {"reformado": next((x for x in arts if x["vigente_hasta"]), None), "sin reformas": next((x for x in arts if not x["vigente_hasta"] and x["estado"] == "VIGENTE" and sum(y["slug"] == x["slug"] for y in arts) == 1), None),
+                "derogado": next((x for x in arts if x["estado"] == "DEROGADO"), None)}
+    print("Ahora compara con la página del BOE: " + "; ".join(f"{k}, artículo {x['numero']}" for k, x in ejemplos.items() if x) + ".")
+    print(f"  Nuestro texto: {corpus / 'normas' / carpeta}\n  El del BOE:    {direccion(cfg)}")
+    print(f"Si coinciden, envía en el Pull Request fuentes/espana.yaml y vault/normas/{carpeta}/norma.md.")
     return 0
 
 

@@ -42,8 +42,8 @@ citas:
       Ley estatutaria: ley
       Ley orgánica: ley
       Ley marco: ley
-      Decreto ley: dl
-      Decreto: decreto
+      Decreto ley: [dl, decreto]
+      Decreto: [decreto, dl]  # los decretos ley comparten numeración: «Decreto 663 de 1993» es el Decreto Ley 663
       Decreto legislativo: decreto
       Decreto único: decreto
 

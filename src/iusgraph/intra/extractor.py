@@ -282,6 +282,8 @@ def _contenedor(
     resto = m.group("resto")
     alias_nid = _alias_prefijo(resto, alias)
     if alias_nid:
+        if alias_nid not in res.ids:  # la norma leyó mal su propia definición: manda el nombre oficial de la ficha
+            alias_nid = res.por_alias(resto, jurisdiccion) or alias_nid
         return alias_nid, None, False, []
     if pais and pais.tuo_y_reglamentos:
         tm = TUO_DE_RE.match(resto)

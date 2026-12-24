@@ -25,7 +25,7 @@ gramatica:
     - Leyes chilenas usan punto de miles ('Ley N° 18.045') y D.F.L./D.L.
 
 citas:
-  - patron: '^(?:la\s+|el\s+)?(?P<tipo>Ley(?:\s+Org[áa]nica\s+Constitucional)?|Decreto\s+con\s+Fuerza\s+de\s+Ley|D\.?\s*F\.?\s*L\.?|Decreto\s+Ley|D\.?\s*L\.?|Decreto\s+Supremo|D\.?\s*S\.?|Decreto|Norma\s+de\s+Car[áa]cter\s+General|N\.?\s*C\.?\s*G\.?)\s+(?:N(?:ro|[úu]m|o)?\s*\.?\s*[°º]?\s*\.?\s*|n[úu]m(?:ero)?\.?\s*)?(?P<num>\d{1,2}(?:\.\d{3})+|\d+(?:-\d+)?)\b'
+  - patron: '^(?:la\s+|el\s+)?(?P<tipo>Ley(?:\s+Org[áa]nica\s+Constitucional)?|Decreto\s+con\s+Fuerza\s+de\s+Ley|D\.?\s*F\.?\s*L\.?|Decreto\s+Ley|D\.?\s*L\.?|Decreto\s+Supremo|D\.?\s*S\.?|Decreto|Norma\s+de\s+Car[áa]cter\s+General|N\.?\s*C\.?\s*G\.?)\s+(?:N(?:ro|[úu]m|o)?\s*\.?\s*[°º]?\s*\.?\s*|n[úu]m(?:ero)?\.?\s*)?(?P<num>\d{1,2}(?:\.\d{3})+|\d+(?:-\d+)?)\b(?:,?\s+(?:del\s+Ministerio\s+de[^,;.\d]{4,60},\s+)?del?\s+(?:a[ñn]o\s+)?(?P<anio>(?:19|20)\d{2})\b)?'
     quitar_miles: true
     completar_anio: true
     tipo_por_defecto: ley

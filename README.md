@@ -83,7 +83,7 @@ iusgraph importar boe_es -o numero=39/2015 -o tipo=Ley
 iusgraph servir      # visor en http://localhost:8000 y MCP en http://localhost:8000/mcp
 ```
 
-[Guía completa, también con Docker](docs/MONTAR_EL_TUYO.md) · [Agregar un país](docs/PAISES.md) · [Conectar una base existente](docs/CONECTORES.md)
+[Guía completa, también con Docker](docs/MONTAR_EL_TUYO.md) · [Sumar una ley o un país](docs/SUMAR_LEYES.md) · [Conectar una base existente](docs/CONECTORES.md)
 
 ## Inicio rápido (desarrolladores)
 

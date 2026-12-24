@@ -49,6 +49,9 @@ def a_texto(pagina: Path) -> list[str]:
     if pagina.suffix == ".xml":  # LeyChile: la fecha y el estado de cada artículo son atributos
         t = re.sub(r"<EstructuraFuncional ([^>]*)>",
                    lambda m: "\n#### " + " ".join(re.findall(r'(?:tipoParte|fechaVersion|derogado|transitorio)="[^"]*"', m[1])) + "\n", t)
+        # BOE: cada bloque trae todas sus redacciones, cada una con la ley que la hizo y sus fechas
+        t = re.sub(r"<bloque ([^>]*)>", lambda m: "\n==== " + m[1].replace('"', "'") + "\n", t)
+        t = re.sub(r"<version ([^>]*)>", lambda m: "\n#### " + m[1].replace('"', "'") + "\n", t)
     return _renglones(t)
 
 

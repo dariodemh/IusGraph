@@ -519,10 +519,13 @@ def consultar_concepto(
     fecha = fecha or date.today().isoformat()
     conn = _conn(db_path)
     from .busqueda import buscar_articulos, conceptos, paises_nombrados
-    from .citado import articulos_citados
+    from .citado import articulos_citados, aviso_ausentes
 
     articulos, wikis = buscar_articulos(conn, pregunta, jurisdicciones, fecha, max_articulos)
-    if citados := articulos_citados(conn, pregunta, jurisdicciones or paises_nombrados(pregunta) or None, fecha):
+    paises = jurisdicciones or paises_nombrados(pregunta) or None
+    citados = articulos_citados(conn, pregunta, paises, fecha)
+    aviso = aviso_ausentes(conn, pregunta, paises, fecha, citados, bool(articulos))
+    if citados:
         propios = {a["id"] for a in citados}
         articulos = (citados + [a for a in articulos if a["id"] not in propios])[:max(max_articulos, len(citados))]
     wiki_existente = [dict(r) for w in wikis for r in conn.execute("SELECT id, titulo, estado_calculado FROM wiki WHERE id = ?", (w,))]
@@ -553,7 +556,7 @@ def consultar_concepto(
             "jurisprudencia": jurisprudencia_por_linaje(db_path, a.get("linaje_id"), a["id"]),
             **ctx,
         })
-    vacios = detectar_vacios(db_path, articulo_ids=[a["id"] for a in articulos], limite=10)
+    vacios = detectar_vacios(db_path, articulo_ids=[a["id"] for a in articulos], limite=10) if articulos else {"vacios": []}
     acciones = []
     if articulos:
         if wiki_existente:
@@ -576,6 +579,7 @@ def consultar_concepto(
     return {
         "pregunta": pregunta,
         "fecha_consulta": fecha,
+        **({"aviso": aviso} if aviso else {}),
         "resultados": resultados,
         "jurisprudencia_relacionada": jur_fts,
         "antinomias": antinomias,

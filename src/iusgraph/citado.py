@@ -108,6 +108,21 @@ def _version(conn: sqlite3.Connection, nid: str, numero: str, fecha: str) -> dic
     return None
 
 
+def aviso_ausentes(conn: sqlite3.Connection, pregunta: str, paises: list[str] | None, fecha: str, hallados: list[dict[str, Any]], hay_otros: bool) -> str | None:
+    """Qué decirle a quien pregunta por algo que no está: mejor eso que otro artículo como si fuera el pedido."""
+    con_normas = [r[0] for r in conn.execute("SELECT DISTINCT jurisdiccion FROM normas")]
+    if paises and not set(paises) & set(con_normas):
+        return f"IusGraph todavía no tiene normas de {', '.join(jurisdicciones.nombres(paises))}. Tiene de: {', '.join(jurisdicciones.nombres(con_normas))}."
+    plano = _plano(pregunta)
+    for numeros, despues, antes in _menciones(plano):
+        normas = _normas(conn, despues, paises, fecha) or _normas(conn, antes, paises, fecha) or _normas(conn, plano, paises, fecha)
+        if not normas and _NUMERO.search(plano):
+            return f"IusGraph no tiene la norma que se cita ({_NUMERO.search(plano).group(0)}). Los artículos de esta respuesta son de otras normas: dilo, y no los presentes como el artículo pedido."
+        if normas and not hallados:
+            return f"IusGraph no tiene el artículo {', '.join(numeros)} de {normas[0]}. Los artículos de esta respuesta son otros: dilo."
+    return None if hay_otros else "No se encontró ningún artículo. Prueba con las palabras que usaría la ley o con el nombre de la norma."
+
+
 def articulos_citados(conn: sqlite3.Connection, pregunta: str, paises: list[str] | None, fecha: str, maximo: int = 6) -> list[dict[str, Any]]:
     """Los artículos que la pregunta nombra por número, en la versión que rige en `fecha`."""
     plano = _plano(pregunta)

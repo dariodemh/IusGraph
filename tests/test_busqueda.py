@@ -87,6 +87,15 @@ def test_el_articulo_citado_por_su_numero_sale_primero(db: Path, pregunta: str, 
     assert ids[: len(esperado)] == esperado
 
 
+def test_avisa_cuando_no_esta_lo_que_se_pide(db: Path):
+    r = consultar_concepto(db, "artículo 36 de la Ley 100 de 1993")
+    assert "no tiene la norma" in r["aviso"] and "ley 100 de 1993" in r["aviso"]
+    assert "no tiene el artículo 77" in consultar_concepto(db, "artículo 77 de la Ley de datos")["aviso"]
+    r = consultar_concepto(db, "divorcio en España")
+    assert "todavía no tiene normas de España" in r["aviso"] and r["resultados"] == [] and not r["vacios"]["vacios"]
+    assert "aviso" not in consultar_concepto(db, "¿Qué es una barrera burocrática?")
+
+
 def test_nombres_de_una_norma_y_epigrafe_del_articulo_que_no_lo_trae():
     assert "ley general de bancos" in nombres("DFL 3 (Chile) — Ley General de Bancos")
     assert nombres("Constitución (Colombia)") == []  # una sola palabra no identifica una norma

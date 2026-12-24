@@ -46,6 +46,14 @@ def test_cada_redaccion_con_su_fecha(copias: Path):
     assert "BOE-A-2015-1" in direccion(CFG)
 
 
+@pytest.mark.parametrize("cabeza, cuerpo", [("Artículo 1. Objeto.", "(Derogado)"), ("Artículo 1. Modificación de la Ley 22/2003, Concursal (Derogado).", ""), ("Artículo 1. (Derogado)", "")])
+def test_lo_que_solo_dice_derogado_no_queda_en_vigor(copias: Path, cabeza: str, cuerpo: str):
+    f = copias / "BOE-A-2015-1_texto.xml"
+    f.write_text(TEXTO.replace('Artículo 1. Objeto.</p><p class="parrafo">Texto reformado.', f'{cabeza}</p><p class="parrafo">{cuerpo}'), encoding="utf-8")
+    uno = [a for a in leer(CFG, copias) if a["slug"] == "1"]
+    assert [(a["estado"], a["vigente_hasta"]) for a in uno] == [("DEROGADO", date(2020, 2, 29))] and "Texto inicial." in uno[0]["texto"]
+
+
 def test_escribe_los_articulos_y_no_repite_nada_la_segunda_vez(copias: Path, tmp_path: Path):
     _norma(tmp_path / "corpus")
     r = regenerar("es-ley-1-2015", CFG, copias, tmp_path / "corpus", tmp_path / "corpus")
@@ -59,3 +67,13 @@ def test_sin_copia_o_con_otra_fecha_avisa(copias: Path, tmp_path: Path):
         leer({"id_boe": "BOE-A-2099-1"}, copias)
     _norma(tmp_path / "v", vigente_desde="2015-01-02")
     assert diferencias_nucleo("es-ley-1-2015", CFG, copias, tmp_path / "v") == ["es/ley/1-2015: vigente_desde 2015-01-02; en la fuente 2015-02-01"]
+
+
+def test_el_freno_ve_un_derogado_que_figura_en_vigor():
+    from iusgraph.validator import dice_derogado
+
+    a = {"estado": "VIGENTE", "vigente_hasta": None}
+    assert dice_derogado(a | {"contenido_md": "Artículo 92.- Infracciones\n\n(Derogado)"})
+    assert dice_derogado(a | {"contenido_md": "Disposición final primera.- Modificación de la Ley 22/2003 (Derogada)."})
+    assert not dice_derogado(a | {"contenido_md": "Artículo 1654\n\nQueda suprimido para lo sucesivo el contrato de subenfiteusis."})
+    assert not dice_derogado(a | {"contenido_md": "Artículo 92.- Infracciones\n\n(Derogado)", "vigente_hasta": "2022-11-09"})

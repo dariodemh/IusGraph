@@ -52,7 +52,7 @@ En GitHub solo está una parte de las leyes, la que se cuida a mano. El corpus c
 - Relaciones de un artículo a otro, con la frase que las demuestra.
 - Nada de datos personales, de clientes ni de expedientes reservados.
 
-Las reglas completas están en [docs/REGLAS_EDITORIALES.md](docs/REGLAS_EDITORIALES.md). Para sumar un país, [docs/PAISES.md](docs/PAISES.md).
+Las reglas completas están en [docs/REGLAS_EDITORIALES.md](docs/REGLAS_EDITORIALES.md). Para sumar una ley completa o un país, [docs/SUMAR_LEYES.md](docs/SUMAR_LEYES.md).
 
 ## Licencia de lo que envías
 

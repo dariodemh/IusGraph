@@ -120,6 +120,17 @@ def _detect_materia_cycles(materias: list[dict[str, Any]], errors: list[str]) ->
             curr = parent_map.get(curr)
 
 
+_SOLO_DEROGADO = re.compile(r"(?i)(?:.*\()?\s*(?:derogad|suprimid|anulad)[oa]s?\s*\)?\s*\.?")
+
+
+def dice_derogado(art: dict[str, Any]) -> bool:
+    """En vigor según su ficha, pero su único texto es «(Derogado)»."""
+    if art.get("vigente_hasta") or str(art.get("estado") or "VIGENTE").upper() != "VIGENTE":
+        return False
+    lineas = [x.strip(" *_") for x in (art.get("contenido_md") or "").split("\n") if x.strip()]
+    return 0 < len(lineas) <= 2 and (len(lineas) == 2 or "(" in lineas[0]) and bool(_SOLO_DEROGADO.fullmatch(lineas[-1]))
+
+
 def validate_vault_data(data: VaultData, *, completo: bool = False) -> list[str]:
     errors: list[str] = []
 
@@ -207,6 +218,8 @@ def validate_vault_data(data: VaultData, *, completo: bool = False) -> list[str]
         aid = a.get("id")
         if dentro := articulo_tragado(a):
             errors.append(f"Artículo {aid}: lleva dentro el artículo {dentro} de la misma norma; sepáralos.")
+        if dice_derogado(a):
+            errors.append(f"Artículo {aid}: figura en vigor y su texto solo dice que está derogado; ponle la fecha en que dejó de regir.")
         if parrafos_mezclados(a):
             errors.append(f"Artículo {aid}: su texto vigente repite párrafos (el anterior y el que lo reemplazó); compáralo con la fuente oficial.")
         if a.get("norma_id") not in norma_ids:

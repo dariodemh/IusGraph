@@ -135,6 +135,8 @@ def diferencias(carpetas: set[str], ordenar: bool = False) -> list[str]:
     for archivo, pais in ARCHIVOS.items():
         for nombre, cfg in cargar(RAIZ / "fuentes" / f"{archivo}.yaml").items():
             if not carpetas or nombre in carpetas:
+                if not any((RAIZ / "corpus_full" / "vault" / "normas" / nombre).glob("*art-*.md")):
+                    avisos.append(f"{nombre}: está en fuentes/{archivo}.yaml y no tiene artículos. Corre: python scripts/regenerar_externas.py --pais {archivo} --descargar {nombre}")
                 difieren = diferencias_nucleo(nombre, cfg, copias_recientes(RAIZ / "corpus_full" / "_fuentes", pais), RAIZ / "vault")
                 avisos += [x for x in difieren if x.partition("@")[0] not in CAMBIADAS_EN]
     if not carpetas or "co-ley-1231-2008" in carpetas:

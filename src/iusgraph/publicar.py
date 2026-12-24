@@ -40,6 +40,8 @@ def _contenido_fusionado(origen: Path, destino: Path) -> str | None:
     """
     import yaml
 
+    from .parser import leer_yaml
+
     src_raw = origen.read_text(encoding="utf-8")
     if not destino.exists():
         return src_raw
@@ -47,7 +49,7 @@ def _contenido_fusionado(origen: Path, destino: Path) -> str | None:
     sp, dp = src_raw.split("---", 2), dst_raw.split("---", 2)
     if not src_raw.startswith("---") or not dst_raw.startswith("---") or len(sp) < 3 or len(dp) < 3:
         return src_raw
-    sfm, dfm = yaml.safe_load(sp[1]) or {}, yaml.safe_load(dp[1]) or {}
+    sfm, dfm = leer_yaml(sp[1]) or {}, leer_yaml(dp[1]) or {}
     heredados = {k: dfm[k] for k in _CAMPOS_DEL_CORPUS.get(sfm.get("entity_type"), ()) if k in dfm and k not in sfm}
     if not heredados:
         return src_raw

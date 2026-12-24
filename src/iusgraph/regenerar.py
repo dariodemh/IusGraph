@@ -196,11 +196,16 @@ def leer_es(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
     if not publicada or not rige:
         raise ValueError(f"el BOE no dice desde cuándo rige {cfg['id_boe']}")
     arts = boe.leer_consolidada(cuerpo, publicada, rige, analisis)
+    literal = _solo_letras(" ".join(cuerpo.itertext()))
+    for n in cfg.get("aplicacion") or []:
+        if _solo_letras(n["cita"]) not in literal:
+            raise ValueError(f"{cfg['id_boe']}: la ley no dice «{n['cita'][:90]}»")
     for a in arts:
         a["desde"] = date.fromisoformat(a["desde"])
         a["vigente_hasta"] = date.fromisoformat(a["vigente_hasta"]) if a["vigente_hasta"] else None
         a["requiere_cotejo"] = bool(a["duda"])
-        a["nota_vigencia"] = " ".join(x for x in (a["duda"], a["nota"]) if x) or None
+        aplazada = [n["cita"] for n in cfg.get("aplicacion") or [] if a["desde"] == date.fromisoformat(rige) and (e := re.fullmatch(r"\d+", a["slug"])) and articulo_en(int(e[0]), n["articulos"])]
+        a["nota_vigencia"] = " ".join(x for x in (a["duda"], a["nota"], *(f"«{c}»." for c in aplazada)) if x) or None
     return arts
 
 
