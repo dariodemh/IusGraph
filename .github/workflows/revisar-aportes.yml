@@ -17,7 +17,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: revisar-${{ github.event.pull_request.number || inputs.pr }}
+  group: revisar-${{ github.event.pull_request.number || github.event.inputs.pr }}
   cancel-in-progress: true
 
 jobs:
@@ -39,5 +39,5 @@ jobs:
       - name: Revisar y comentar
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          PR: ${{ github.event.pull_request.number || github.event.inputs.pr }}
         run: python -m iusgraph.revisar_aporte --pr "$PR" --db iusgraph.db --comentar
