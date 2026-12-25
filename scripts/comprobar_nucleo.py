@@ -108,7 +108,7 @@ def diferencias(carpetas: set[str], ordenar: bool = False) -> list[str]:
             texto = corpus.texto_fuente(cfg, lambda h: (fuente.parent / f"{h}.txt").read_text(encoding="utf-8"))
             extra = {"marcador_fin": cfg["marcador_fin"]} if cfg.get("marcador_fin") else {}
             (Path(tmp) / "normas" / cfg["folder"]).mkdir(parents=True)
-            corpus.escribir_norma_consolidada(cfg, consolidar(texto, date.fromisoformat(cfg["vig"]), cfg.get("marcador_cuerpo"), **extra), [])
+            corpus.escribir_norma_consolidada(cfg, consolidar(texto, date.fromisoformat(cfg["vig"]), cfg.get("marcador_cuerpo"), norma=cfg["norma_id"], **extra), [])
             en_fuente = dict(_ordenes(Path(tmp) / "normas" / cfg["folder"]).values())
             for p, (articulo, orden) in _ordenes(nucleo).items():
                 if en_fuente.get(articulo) not in (None, orden):

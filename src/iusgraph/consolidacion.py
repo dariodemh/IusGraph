@@ -25,7 +25,10 @@ import unicodedata
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from difflib import SequenceMatcher
+from pathlib import Path
 from typing import Any
+
+import yaml
 
 MESES = {
     "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6, "julio": 7, "agosto": 8,
@@ -232,8 +235,23 @@ _NO_RIGIERON: dict[str, str] = {
 }
 
 
-def _vigencia_declarada(cuerpo: str) -> tuple[date, str] | None:
+# Fechas de la reforma de cada artículo (vigencias/pe.yaml), para lo que no se puede decidir leyendo solo la nota
+_POR_ARTICULO: dict[str, list[dict[str, Any]]] = yaml.safe_load((Path(__file__).parent / "vigencias" / "pe.yaml").read_text(encoding="utf-8"))
+_DONDE = {"norma": "", "articulo": ""}  # el artículo que se está armando
+
+
+def _vigencia_del_articulo(numero: str) -> dict[str, Any] | None:
+    """La regla de ``pe.yaml`` para el cambio que la norma ``numero`` hizo al artículo que se está armando."""
+    m = re.match(r"0*(\d+(?:-\d{4})?)(?!\d)", numero)
+    reglas = [r for r in _POR_ARTICULO.get(m.group(1), []) if r["norma"] == _DONDE["norma"]] if m else []
+    return next((r for r in reglas if _DONDE["articulo"] in str(r["articulos"]).split()), None) or next((r for r in reglas if r["articulos"] == "todos"), None)
+
+
+def _vigencia_declarada(cuerpo: str) -> tuple[date | None, str] | None:
     nm = _NORMA_RE.search(cuerpo)  # la primera norma que nombra la nota es la que reforma
+    if nm and (regla := _vigencia_del_articulo(nm.group(2))):
+        rige = regla.get("rige")
+        return SIN_REGIR if rige == "no rige" else rige, ("?" if regla.get("por_comprobar") else "") + regla.get("sustento", "")
     num = re.sub(r"^0+(?=\d{4,})", "", nm.group(2).upper()) if nm else ""
     for patron, fecha, sustento in _VIGENCIA_DECLARADA.get(num, []):
         if re.search(patron, cuerpo, re.IGNORECASE):
@@ -421,7 +439,7 @@ def _info_nota(cuerpo: str) -> dict[str, Any]:
     if not fecha_vig and fecha_pub and _PRIMER_DIA_MES_RE.search(cuerpo):
         fecha_vig = date(fecha_pub.year + fecha_pub.month // 12, fecha_pub.month % 12 + 1, 1)
     if declarada := _vigencia_declarada(cuerpo):
-        fecha_vig = declarada[0]
+        fecha_vig = declarada[0] or fecha_vig
     if not fecha_vig and re.search(r"entr[aóá]\w*\s+en\s+(?:vigencia|vigor)\s+(?:desde\s+)?el\s+(?:mismo\s+)?d[íi]a\s+de\s+su\s+publicaci[óo]n", cuerpo, re.IGNORECASE):
         fecha_vig = fecha_pub
     vig = fecha_vig or (fecha_pub + timedelta(days=1) if fecha_pub else None)
@@ -430,8 +448,8 @@ def _info_nota(cuerpo: str) -> dict[str, Any]:
     nm = _NORMA_RE.search(cuerpo)
     pendiente = _REFORMAS_PENDIENTES.get(nm.group(2)) if nm else None
     pendiente = bool(pendiente is not None and re.search(pendiente, cuerpo, re.IGNORECASE))
-    if pendiente:
-        vig = SIN_REGIR
+    if pendiente or vig == SIN_REGIR:
+        pendiente, vig = True, SIN_REGIR
     info: dict[str, Any] = {
         "pendiente": pendiente,
         "tipo": "nota",
@@ -515,6 +533,7 @@ _NOTA_PARCIAL_RE = re.compile(
 
 def _quitar_sin_regir(art: ArticuloConsolidado) -> None:
     """Saca las versiones de reformas que no rigen, deja en su lugar la anterior y lo dice en la que queda."""
+    _DONDE["articulo"] = art.slug
     if not any(v.desde and v.desde >= SIN_REGIR or v.hasta and v.hasta >= SIN_REGIR - timedelta(days=1) for v in art.versiones):
         return
     art.versiones = [v for v in art.versiones if not (v.desde and v.desde >= SIN_REGIR)]
@@ -525,7 +544,8 @@ def _quitar_sin_regir(art: ArticuloConsolidado) -> None:
     nota = next((n for n in reversed(art.notas) if _info_nota(n)["pendiente"]), None)
     if art.versiones and nota:
         razon = _NO_RIGIERON.get(_NORMA_RE.search(nota).group(2))
-        aviso = (f"Una reforma publicada nunca llegó a regir: {razon}" if razon else "Hay una reforma publicada que no mostramos como vigente: depende de un acto que no consta publicado.")
+        propia = (_vigencia_del_articulo(_NORMA_RE.search(nota).group(2)) or {}).get("sustento")
+        aviso = (f"{propia}." if propia else f"Una reforma publicada nunca llegó a regir: {razon}" if razon else "Hay una reforma publicada que no mostramos como vigente: depende de un acto que no consta publicado.")
         nota = re.sub(r",?\s*cuyo\s+texto\s+es\s+el\s+siguiente\s*:?.*$", "", nota, flags=re.DOTALL).strip()
         aviso += f" Nota de la fuente: «{nota}»"
         ult = art.versiones[-1]
@@ -1556,6 +1576,8 @@ def _articulos_de_estructura_reemplazada(lineas: list[str]) -> dict[str, dict[st
             continue
         dentro: list[str] = []
         derogada = None
+        # una sección trae sus títulos: llega hasta la comilla que la cierra, no hasta el título siguiente
+        seccion, suelto = bool(re.match(r"secci[óo]n\b", texto, re.IGNORECASE)), False
         j = k
         while j < len(lineas):
             s = lineas[j].strip()
@@ -1563,7 +1585,10 @@ def _articulos_de_estructura_reemplazada(lineas: list[str]) -> dict[str, dict[st
                 if not mh.group("num")[0].isdigit():
                     break
                 dentro.append(slug_numero(re.sub(r"\s*-\s*", "-", mh.group("num")).strip()))
-            elif dentro and re.match(r"^(?:LIBRO|SECCI[ÓO]N|T[ÍI]TULO|DISPOSICI[ÓO]N)", s):
+                suelto = not mh.group("q")
+            elif dentro and re.match(r"^(?:LIBRO|SECCI[ÓO]N|T[ÍI]TULO|DISPOSICI[ÓO]N)", s) and not (seccion and s.startswith("T")):
+                break
+            elif seccion and dentro and suelto and s[:1] not in "\"“«(" and _CIERRE_COMILLA_RE.search(s):
                 break
             elif not dentro and (nd := re.match(r"^\(\*+\)\s*(DEROGAD[AO]S?\s+las\s+disposiciones\s+contenidas\s+en\s+el\s+presente.*)$", s, re.IGNORECASE)):
                 nota = nd.group(1)
@@ -1695,13 +1720,16 @@ def consolidar(
     vigencia_original: date,
     marcador_cuerpo: str | None = None,
     marcador_fin: str | None = r"^(?:FE DE ERRATAS\s*|(?:Link de Acceso al )?CUADRO DE MODIFICACIONES DEL\b.*|Gr[áa]fico Web:.*)$",
+    norma: str = "",
 ) -> list[ArticuloConsolidado]:
     """Consolida un texto SPIJ en artículos con su cadena de versiones.
 
     ``marcador_cuerpo``: regex de la línea donde empieza el cuerpo principal (p.ej. ``TITULO PRELIMINAR`` en el
     Código Civil); los artículos previos son del dispositivo aprobatorio y reciben el prefijo ``aprob-``.
     ``marcador_fin``: regex de la línea donde termina el texto normativo (p.ej. ``FE DE ERRATAS`` al final).
+    ``norma``: su identificador (``pe/dl/1053``), para aplicar las fechas por artículo de ``vigencias/pe.yaml``.
     """
+    _DONDE.update(norma=norma, articulo="")
     texto = _ESTILOS_WORD_RE.sub("\n", texto)
     texto = _reunir_renglones(texto)
     texto = re.sub(r"(?m)^([ \t]*\(\d{1,2}\))[ \t]*\n(?=[ \t]*" + _NOTA_INICIO_NUM + ")", r"\1 ", texto)  # «(1)» solo y debajo su nota
@@ -1715,7 +1743,8 @@ def consolidar(
     texto = re.sub(r"(?m)^([ \t]*[A-ZÁÉÍÓÚÑ][^\n.:;]{4,140}\.[ \t]*-)[ \t]*(?=Art[íi]culo[ \t]+\d+(?:-[A-Z])?[ \t]*\.[ \t]*-)", r"\1\n", texto)  # «Oposición.- Artículo 298.-»
     texto = _separar_titulo_pegado(texto)
     texto = _ARTICULO_SIN_GUION_RE.sub(r"\1-\2", texto)
-    texto = re.sub(r"\([ \t]*(\*+)[ \t]*\)", r"(\1)", texto)
+    texto = re.sub(r"\([ \t]*(\*(?:[ \t]*\*)*)[ \t]*\)", lambda m: f"({re.sub(r'[^*]', '', m[1])})", texto)  # «( *)», «(* *)»
+    texto = re.sub(r"(?m)^([ \t]*[\"“«]?[ \t]*Art[íi]culo)[ \t]*\.(?=[ \t]*\d)", r"\1", texto)  # «Artículo. 150.- Exigibilidad…»
     texto = re.sub(r"(?m)^([ \t]*[\"“]?[ \t]*\d{1,3}\.\d{1,2}\.?)[ \t]*\n(?=[ \t]*[A-ZÁÉÍÓÚÑ][^\n]{20,})", r"\1 ", texto)  # «"43.2» solo en su renglón
     texto = _corregir_rotulos(texto.replace("CONOCRDANCIAS", "CONCORDANCIAS"))
     texto = re.sub(r"(?m)^[ \t]*\(\*+\)[ \t]*NOTA[ \t]+SPIJ[ \t]*[.:\-].*$", "", texto)  # aclaración de los editores, no de la ley
@@ -1778,6 +1807,12 @@ def consolidar(
     incorporados_en = _articulos_de_estructura_incorporada(lineas)
     reemplazados_en = _articulos_de_estructura_reemplazada(lineas)
     derogados_en = _articulos_de_estructura_derogada(lineas)
+    for en_bloque in (incorporados_en, reemplazados_en, derogados_en):
+        for s, info in en_bloque.items():  # la nota es del capítulo entero; pe.yaml puede dar otra fecha a uno de sus artículos
+            _DONDE["articulo"] = s
+            propia = _info_nota(info["texto"])
+            en_bloque[s] = {**info, **{k: propia[k] for k in ("fecha", "pendiente", "fecha_incierta", "sustento")}} if propia["sustento"] is not None else info
+    _DONDE["articulo"] = ""
     for s, inf in reemplazados_en.items():
         incorporados_en.setdefault(s, inf)
     numerados = [slug_numero(re.sub(r"\s*-\s*", "-", mh.group("num")).strip()) for ln in lineas if (mh := HEADING_RE.match(ln.strip()))]
@@ -1809,6 +1844,7 @@ def consolidar(
         sumilla_pendiente = sumilla_sig
         slug = slug_numero(numero)
         base_slug = slug
+        _DONDE["articulo"] = slug
 
         citado = bool(m.group("q"))
         reemplazo = esperando.pop(slug, None)
@@ -2438,6 +2474,7 @@ def consolidar(
             elif prev.texto and len(v.texto) < 0.5 * len(prev.texto):
                 v.requiere_cotejo = True
                 art.advertencias.append(f"El texto sustituto (versión {v.desde}) es mucho más breve que el anterior: posible sustitución parcial.")
+        _DONDE["articulo"] = art.slug
         for v in art.versiones:
             v.texto = _RENGLON_CORTADO_RE.sub(" ", v.texto)
             while (sin_rotulo := _ROTULO_AL_FINAL_RE.sub("", v.texto)) != v.texto:  # «Título IV … / Capítulo I»: puede haber varios
@@ -2446,6 +2483,10 @@ def consolidar(
             if re.search(r"texto es el siguiente", v.texto, re.IGNORECASE):
                 v.requiere_cotejo = True
             num = re.sub(r"^0+(?=\d{4,})", "", (_NORMA_RE.search(v.origen or "") or [None, None, ""])[2].upper())
+            if not v.nota_vigencia and (regla := _vigencia_del_articulo(num)) and regla.get("sustento") and regla.get("rige", v.desde) == v.desde:
+                v.nota_vigencia = (f"Rige desde esa fecha según: {regla['sustento']}." if not regla.get("por_comprobar") else
+                                   f"Fecha por comprobar: {regla['sustento']}.")
+                v.requiere_cotejo = v.requiere_cotejo or bool(regla.get("por_comprobar"))
             v.nota_vigencia = v.nota_vigencia or next(
                 (f"Rige desde esa fecha según: {s.lstrip('?')}." for _, f, s in _VIGENCIA_DECLARADA.get(num, []) if f == v.desde), None)
             if repetido := inciso_repetido(v.texto):

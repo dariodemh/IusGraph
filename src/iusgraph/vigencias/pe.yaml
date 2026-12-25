@@ -1,0 +1,361 @@
+# Desde cuándo rige el cambio que una norma peruana hizo a determinados artículos, cuando la nota de la fuente no da la fecha.
+# clave: número de la norma que reforma, sin ceros a la izquierda. norma y articulos: lo que cambió («todos»: los que no se nombran aparte).
+# rige: primer día. «no rige»: falta el acto del que depende, o la reforma quedó sin efecto antes. Sin «rige», se usa la fecha de la nota.
+# sustento: la frase literal que da la fecha, o lo que falta saber si está por_comprobar.
+'30050':
+- norma: pe/ds/179-2004-ef
+  articulos: 73-c
+  rige: 2014-01-01
+  sustento: 'su cláusula de vigencia: «y en los artículos 11 y 12, que entran en vigencia a partir del 1 de enero de 2014»'
+'861':
+- norma: pe/dl/635
+  articulos: 209 210 211 212 213-a 251-a
+  rige: 1996-12-06
+  sustento: «entrará en vigencia cuarenticinco (45) días calendario posteriores a la fecha de su publicación en el Diario Oficial», que fue el 22-10-1996
+504-2021:
+- norma: pe/res-sbs/6283-2013
+  articulos: '4'
+  rige: 2021-02-24
+  sustento: «Los Artículos Séptimo, Octavo y Noveno de la presente Resolución, entran en vigencia al día siguiente de la publicación de la presente Resolución», que fue el 23-02-2021. Solo el dato de la denominación social y el nombre comercial se exige desde el 01-01-2022
+- norma: pe/res-sbs/6523-2013
+  articulos: 6 12
+  rige: 2021-02-24
+  sustento: «Los Artículos Séptimo, Octavo y Noveno de la presente Resolución, entran en vigencia al día siguiente de la publicación de la presente Resolución», que fue el 23-02-2021. Solo el dato de la denominación social y el nombre comercial se exige desde el 01-01-2022
+'1124':
+- norma: pe/ds/179-2004-ef
+  articulos: '37'
+  rige: 2013-01-01
+  sustento: «entrará en vigencia a partir del 1 de enero de 2013, con excepción del artículo 5»
+'972':
+- norma: pe/ds/179-2004-ef
+  articulos: 54 56
+  rige: 2010-01-01
+  sustento: «con excepción de los artículos 5, 6, 16, 17 y 20; las disposiciones complementarias transitorias segunda y tercera; y el inciso a) de la disposición complementaria derogatoria única, los que entran en vigencia el 1 de enero de 2010»
+'26872':
+- norma: pe/rm/010-93-jus
+  articulos: '425'
+  rige: 1998-01-12
+  sustento: «La presente ley entra en vigencia a partir de los sesenta días siguientes a su publicación», que fue el 13-11-1997
+'919':
+- norma: pe/ds/055-99-ef
+  articulos: '33'
+  rige: 2001-07-01
+  sustento: «entrará en vigencia a partir del primer día del mes siguiente de la publicación del Reglamento», que es el DS 122-2001-EF, publicado el 29-06-2001
+'957':
+- norma: pe/ley/28008
+  articulos: '19'
+  rige: 2006-07-01
+  sustento: 'Ley 28671: «excepto las contenidas en los numerales 5, 6 y 7 de la Segunda Disposición Modificatoria, que entrarán en vigencia el 1 de julio de 2006»'
+'30052':
+- norma: pe/ley/26702
+  articulos: '116'
+  rige: 2013-12-25
+  sustento: «entra en vigencia al día siguiente de vencido el plazo señalado en el primer párrafo», que es de ciento ochenta días desde su publicación, el 27-06-2013
+'28145':
+- norma: pe/ds/055-99-ef
+  articulos: '7'
+  rige: 2004-01-01
+  sustento: «entrará en vigencia a partir del 1 de enero de 2004»
+'28144':
+- norma: pe/ds/055-99-ef
+  articulos: '73'
+  rige: 2004-01-01
+  sustento: «entrará en vigencia a partir del 1 de enero de 2004»
+'28443':
+- norma: pe/ds/055-99-ef
+  articulos: '73'
+  rige: 2005-01-01
+  sustento: «entrará en vigencia a partir del 1 de enero de 2005»
+'28446':
+- norma: pe/ds/055-99-ef
+  articulos: '7'
+  rige: 2005-01-01
+  sustento: «entrará en vigencia a partir del 1 de enero de 2005»
+'30299':
+- norma: pe/dl/635
+  articulos: 279-c
+  rige: 2016-07-06
+  sustento: «La presente Ley entra en vigencia a partir de la publicación de su reglamento en el diario oficial El Peruano», que es el DS 008-2016-IN, publicado el 06-07-2016
+- norma: pe/dl/635
+  articulos: '279'
+  rige: no rige
+  sustento: La Ley 30299 cambió este artículo, pero solo regía desde la publicación de su reglamento, el 06-07-2016, y el Decreto Legislativo 1237 volvió a cambiarlo antes, desde el 27-09-2015
+'1120':
+- norma: pe/ds/179-2004-ef
+  articulos: '19'
+  rige: 2013-01-01
+  sustento: «entrará en vigencia a partir del 1 de enero de 2013, con excepción de lo siguiente», y este artículo no está entre las excepciones
+- norma: pe/ds/179-2004-ef
+  articulos: '85'
+  rige: 2012-08-01
+  sustento: sus reglas «serán de aplicación para determinar los pagos a cuenta correspondientes al mes de agosto de 2012 en adelante»
+'1112':
+- norma: pe/ds/179-2004-ef
+  articulos: 73-c
+  rige: 2012-08-01
+  sustento: su artículo 18 «será de aplicación para la liquidación de la retención mensual del Impuesto» que se haga «por el mes de agosto de 2012 en adelante»; el resto de la norma rige desde el 01-01-2013
+  por_comprobar: true
+'950':
+- norma: pe/ds/055-99-ef
+  articulos: 2 3 4
+  rige: 2004-03-01
+  sustento: «entrará en vigencia a partir del primer día del mes siguiente al de su publicación», que fue el 03-02-2004
+'31557':
+- norma: pe/ds/055-99-ef
+  articulos: 52 53 55 56 59 63
+  rige: 2024-04-01
+  sustento: «Las disposiciones complementarias modificatorias entran en vigencia el primer día calendario del mes subsiguiente de la vigencia de la Ley», que rige desde el 10-02-2024, a los ciento veinte días del DS 005-2023-MINCETUR
+'1451':
+- norma: pe/ley/27181
+  articulos: '15'
+  rige: 2018-09-17
+  sustento: publicado el 16-09-2018, sin regla propia de vigencia (Constitución, artículo 109)
+'29372':
+- norma: pe/dl/957
+  articulos: '259'
+  rige: 2009-07-01
+  sustento: «Los artículos 259 y 260 entran en vigencia en todo el país el 1 de julio de 2009»
+'28991':
+- norma: pe/ds/179-2004-ef
+  articulos: '37'
+  rige: 2008-01-01
+  sustento: 'Constitución, artículo 74: «Las leyes relativas a tributos de periodicidad anual rigen a partir del primero de enero del año siguiente a su promulgación»'
+'29973':
+- norma: pe/ds/179-2004-ef
+  articulos: '37'
+  rige: 2013-01-01
+  sustento: 'Constitución, artículo 74: «Las leyes relativas a tributos de periodicidad anual rigen a partir del primero de enero del año siguiente a su promulgación»'
+'30056':
+- norma: pe/ds/179-2004-ef
+  articulos: '37'
+  rige: 2014-01-01
+  sustento: «Los gastos devengados a partir del 2014 pueden ser deducidos a partir de dicho ejercicio»
+- norma: pe/ds/179-2004-ef
+  articulos: '65'
+  sustento: la ley no dice si la regla sobre libros contables rige desde el 03-07-2013 o desde el ejercicio 2014
+  por_comprobar: true
+'28655':
+- norma: pe/ds/179-2004-ef
+  articulos: 14-a 23 28 32 88 dft-37
+  rige: 2006-01-01
+  sustento: 'Constitución, artículo 74: «Las leyes relativas a tributos de periodicidad anual rigen a partir del primero de enero del año siguiente a su promulgación». La SUNAT anota la misma fecha'
+- norma: pe/ds/179-2004-ef
+  articulos: 71 73-b 76-a
+  sustento: la ley no dice si las reglas sobre retenciones rigen desde el 30-12-2005 o desde el 01-01-2006
+  por_comprobar: true
+'31313':
+- norma: pe/ds/156-2004-ef
+  articulos: '11'
+  rige: 2022-01-01
+  sustento: 'Constitución, artículo 74: «Las leyes relativas a tributos de periodicidad anual rigen a partir del primero de enero del año siguiente a su promulgación»'
+- norma: pe/ds/156-2004-ef
+  articulos: 13-a
+  rige: 2024-01-01
+  sustento: «La tasa diferenciada se aplicará a partir del 1 de enero de 2024»
+'32707':
+- norma: pe/ds/156-2004-ef
+  articulos: 81 82 85
+  rige: 2027-01-01
+  sustento: «A partir del 1 de enero de 2027, el impuesto anual a las embarcaciones náuticas se aplica conforme a lo dispuesto en los artículos 81, 82 y 85»
+'1225':
+- norma: pe/ds/156-2004-ef
+  articulos: '14'
+  rige: 2016-08-03
+  sustento: la disposición que cambia este artículo la añadió al Decreto Legislativo 1225 la Ley 30494, publicada el 02-08-2016, sin regla propia de vigencia (Constitución, artículo 109)
+'1086':
+- norma: pe/ds/179-2004-ef
+  articulos: 65 118 120 124 124-a
+  rige: 2008-10-01
+  sustento: «entra en vigencia desde el día siguiente de la fecha de publicación de su Reglamento», que es el DS 008-2008-TR, publicado el 30-09-2008
+'1552':
+- norma: pe/ds/055-99-ef
+  articulos: '33'
+  rige: 2023-11-01
+  sustento: '«rige a partir de la entrada en vigencia de la norma que reglamente el supuesto previsto en el numeral 13 del artículo 33»: el DS 214-2023-EF, publicado el 04-10-2023, que rige desde el primer día del mes siguiente'
+'1189':
+- norma: pe/ley/27809
+  articulos: '74'
+  rige: 2015-08-22
+  sustento: «con excepción de la disposición modificatoria contenida en el artículo 22 de la presente Ley, la misma que entra en vigencia al día siguiente de su publicación», que fue el 21-08-2015
+19-2019:
+- norma: pe/dl/635
+  articulos: '36'
+  rige: 2020-02-14
+  sustento: «entrará en vigencia desde el día siguiente de la publicación de su Reglamento», que es el DS 004-2020-MINEDU, publicado el 13-02-2020
+'29351':
+- norma: pe/ley/27735
+  articulos: 8-a
+  rige: 2009-05-02
+  sustento: «entra en vigencia el día siguiente de su publicación en el Diario Oficial El Peruano y rige hasta el 31 de diciembre de 2010». Se publicó el 01-05-2009
+'822':
+- norma: pe/dl/635
+  articulos: 216 217 218 219 220 221
+  rige: 1996-05-24
+  sustento: «entrará en vigencia a los treinta días de su publicación en el Diario Oficial El Peruano», que fue el 24-04-1996
+'942':
+- norma: pe/ds/055-99-ef
+  articulos: 45 46 47 48 49
+  rige: 2004-02-03
+  sustento: «entrará en vigencia a los cuarenta y cinco (45) días calendario siguientes de su publicación», que fue el 20-12-2003
+78-2002:
+- norma: pe/res-sunarp/200-2001-sunarp-sn
+  articulos: 153 154
+  rige: 2002-03-08
+  sustento: «entrará en vigencia al séptimo día calendario de su publicación», que fue el 01-03-2002
+76-2002:
+- norma: pe/res-sunarp/200-2001-sunarp-sn
+  articulos: '65'
+  rige: 2002-03-07
+  sustento: «entrará en vigencia al séptimo día calendario de su publicación», que fue el 28-02-2002
+'30264':
+- norma: pe/ds/055-99-ef
+  articulos: '2'
+  rige: 2015-05-12
+  sustento: 'su cambio a este artículo «regirá a partir de la entrada en vigencia de la norma que reglamente su aplicación»: el DS 065-2015-EF, publicado el 26-03-2015, que rige a los treinta días hábiles'
+  por_comprobar: true
+'1623':
+- norma: pe/ds/055-99-ef
+  articulos: 3 9 49-a
+  rige: 2024-08-25
+  sustento: «entra en vigencia en la misma fecha de entrada en vigencia de la norma reglamentaria», que es el DS 157-2024-EF, publicado el 24-08-2024
+- norma: pe/ds/055-99-ef
+  articulos: 49-b
+  rige: no rige
+'1644':
+- norma: pe/ds/055-99-ef
+  articulos: 50 53 61 63 63-a 63-b
+  rige: 2025-01-01
+  sustento: '«entran en vigencia en la fecha de entrada en vigencia del Decreto Supremo a que se refiere la Segunda Disposición Complementaria Final»: el DS 254-2024-EF, publicado el 14-12-2024, que rige desde el primer día del mes siguiente'
+'27341':
+- norma: pe/ds/014-92-em
+  articulos: '57'
+  rige: 2001-01-01
+  sustento: el artículo «modificado por la presente Ley, se aplicará a partir del año 2001»
+'29263':
+- norma: pe/dl/635
+  articulos: '310'
+  rige: 2009-01-01
+  sustento: «Los artículos 310, 310-A, 310-B y 310-C del Código Penal, modificados e introducidos, respectivamente, por esta Ley, entran en vigencia a partir del 1 de enero de 2009»
+'26488':
+- norma: pe/dl/276
+  articulos: '30'
+  rige: 1995-06-21
+  sustento: «La presente Ley regirá a partir del día de su publicación en el Diario Oficial El Peruano»
+'30230':
+- norma: pe/dl/1053
+  articulos: 25 151
+  rige: 2014-08-22
+  sustento: '«entrará en vigencia a partir del día siguiente de publicada la norma que reglamente lo señalado en el literal a) del artículo 25»: el DS 244-2014-EF, publicado el 21-08-2014'
+'32195':
+- norma: pe/dl/635
+  articulos: 296-a 299
+  rige: no rige
+'32732':
+- norma: pe/ley/32069
+  articulos: dcf-1
+  rige: no rige
+'1235':
+- norma: pe/dl/1053
+  articulos: 138 191 209 dcf-13
+  rige: 2015-09-27
+  sustento: su cláusula de vigencia exceptúa este cambio de la espera del reglamento, y rige desde el día siguiente de su publicación, el 26-09-2015
+- norma: pe/dl/1053
+  articulos: 192 194 203 195
+  rige: 2016-07-28
+  sustento: 'rige «a partir de la vigencia del Decreto Supremo que modifique la Tabla de Sanciones»: el DS 231-2016-EF, publicado el 27-07-2016'
+- norma: pe/dl/1053
+  articulos: 44 45
+  rige: 2016-09-08
+  sustento: 'rige con el decreto supremo de su artículo 44: el DS 184-2016-EF, que espera los procedimientos de la SUNAT, vigentes desde el 08-09-2016. La SUNAT anota para el artículo 45 el 06-07-2016'
+  por_comprobar: true
+- norma: pe/dl/1053
+  articulos: '110'
+  rige: 2016-10-20
+  sustento: la SUNAT la cuenta hasta el final de los ciento veinte días que el DS 163-2016-EF dio para ponerse en marcha (Informe 134-2016-SUNAT/5D1000)
+  por_comprobar: true
+- norma: pe/dl/1053
+  articulos: todos
+  rige: 2016-06-23
+  sustento: '«entra en vigor a partir de la vigencia del Decreto Supremo que adecúa el Reglamento»: el DS 163-2016-EF, publicado el 22-06-2016, cuyas reglas empezaron a regir por partes entre el 23-06-2016 y el 20-10-2016'
+  por_comprobar: true
+'1420':
+- norma: pe/ds/133-2013-ef
+  articulos: 174 183
+  sustento: el decreto rige desde el 14-09-2018, pero los numerales 1, 2 y 3 del artículo 174 y el primer párrafo del artículo 183 esperaron una resolución de la SUNAT; con la Resolución 226-2019/SUNAT rigen desde el 03-01-2020
+  por_comprobar: true
+'1433':
+- norma: pe/dl/1053
+  articulos: 61 103 110
+  rige: 2019-12-09
+  sustento: 'rige «A partir de la publicación del Decreto Supremo que modifique el Reglamento de la Ley General de Aduanas»: el DS 367-2019-EF, publicado el 09-12-2019'
+- norma: pe/dl/1053
+  articulos: 98 130 160 178
+  rige: 2019-12-31
+  sustento: 'su Primera Disposición Complementaria Final: «A partir del 31 de diciembre de 2019»'
+- norma: pe/dl/1053
+  articulos: 106 131 155 163 211
+  rige: 2018-09-17
+  sustento: «entra en vigencia al día siguiente de su publicación en el Diario Oficial El Peruano, excepto» otros artículos que enumera. Se publicó el 16-09-2018
+- norma: pe/dl/1053
+  articulos: dcf-14
+  rige: 2020-09-17
+  sustento: 'rige «a partir de la publicación del Decreto Supremo al que se alude en dicha disposición»: el DS 267-2020-EF, publicado el 17-09-2020'
+- norma: pe/dl/1053
+  articulos: '140'
+  rige: no rige
+- norma: pe/dl/1053
+  articulos: '132'
+  rige: 2019-12-31
+  sustento: «A partir del 31 de diciembre de 2019». Su literal a) espera un decreto supremo que no consta publicado
+  por_comprobar: true
+- norma: pe/dl/1053
+  articulos: '150'
+  rige: 2019-12-31
+  sustento: «A partir del 31 de diciembre de 2019». El numeral vi) del literal a.2) espera un decreto supremo que no consta publicado
+  por_comprobar: true
+- norma: pe/dl/1053
+  articulos: 59-a
+  rige: 2021-10-27
+  sustento: rige «A partir de la fecha que establezca el Ministerio de Relaciones Exteriores» para el Convenio relativo a la Importación Temporal; la SUNAT aplica ese convenio desde el 27-10-2021 y no consta el aviso del Ministerio
+  por_comprobar: true
+'1530':
+- norma: pe/dl/1053
+  articulos: '150'
+  rige: 2022-03-04
+  sustento: publicado el 03-03-2022. El numeral vi) del literal a.2) espera un decreto supremo que no consta publicado
+  por_comprobar: true
+'29757':
+- norma: pe/ds/179-2004-ef
+  articulos: 21 54 71
+  sustento: la ley no dice si rige desde el 22-07-2011 o, por ser un impuesto anual, desde el 01-01-2012
+  por_comprobar: true
+'29773':
+- norma: pe/ds/179-2004-ef
+  articulos: '10'
+  sustento: el tercer párrafo del inciso d) espera «la norma reglamentaria que establezca el plazo», que no consta publicada después de la ley
+  por_comprobar: true
+11-2019:
+- norma: pe/res-smv/107-2010
+  articulos: todos
+  sustento: rige «al día siguiente de su publicación en el Portal del Mercado de Valores», y no consta qué día fue. Usamos el siguiente al de El Peruano
+  por_comprobar: true
+'29402':
+- norma: pe/const/1993
+  articulos: 90 dte-3
+  sustento: «entra en vigencia para el proceso electoral del año 2011», sin fijar el día
+  por_comprobar: true
+'29499':
+- norma: pe/dl/635
+  articulos: 29-a 52
+  sustento: «entrará en vigencia progresivamente en los diferentes distritos judiciales según el calendario oficial», que no consta
+  por_comprobar: true
+188-2009:
+- norma: pe/res-sunarp/200-2001-sunarp-sn
+  articulos: 20 21
+  sustento: rige «conjuntamente con el inicio de funcionamiento del Índice Nacional del Registro de Personas Jurídicas», y no consta qué día fue
+  por_comprobar: true
+'27617':
+- norma: pe/ds/054-97-ef
+  articulos: 8 dft-7
+  sustento: sus artículos 7 y 8 «serán de aplicación una vez efectuada la Reestructuración del Sistema Nacional de Pensiones», y no consta qué día fue
+  por_comprobar: true

@@ -1062,3 +1062,45 @@ def test_palabras_anuladas_que_la_fuente_conserva_quedan_avisadas():
     arts = {a.slug: a for a in consolidar(texto.replace("\n    ", "\n"), date(1992, 5, 7))}
     assert arts["1"].versiones[-1].requiere_cotejo and "Frases declaradas inconstitucionales" in arts["1"].versiones[-1].nota_vigencia
     assert not arts["2"].versiones[-1].requiere_cotejo
+
+
+def _con_norma(texto: str, norma: str, vig: str = "2009-03-17"):
+    return {a.slug: a for a in consolidar(texto, date.fromisoformat(vig), norma=norma)}
+
+
+def test_la_fecha_puede_ser_distinta_para_cada_articulo_que_cambia_una_ley():
+    """El DL 1433 rige por partes: la nota no lo dice y la cláusula sí."""
+    nota = ("(*) Artículo modificado por el Artículo 3 del Decreto Legislativo N° 1433, publicado el 16 septiembre 2018, cuyo texto es el siguiente:\n"
+            "“Artículo {n}.- Asunto\nTexto nuevo del artículo {n}.”\n")
+    texto = "".join(f"Artículo {n}.- Asunto\nTexto anterior del artículo {n}. (*)\n" + nota.format(n=n) for n in (61, 131, 140))
+    arts = _con_norma(texto, "pe/dl/1053")
+    assert [str(v.desde) for v in arts["61"].versiones] == ["2009-03-17", "2019-12-09"]
+    assert "DS 367-2019-EF" in arts["61"].versiones[-1].nota_vigencia
+    assert [str(v.desde) for v in arts["131"].versiones] == ["2009-03-17", "2018-09-17"]
+    # el inciso a) del artículo 140 espera un decreto que no consta: sigue el texto anterior, con aviso
+    assert [str(v.desde) for v in arts["140"].versiones] == ["2009-03-17"] and "no mostramos como vigente" in arts["140"].versiones[0].nota_vigencia
+    # sin saber qué norma es, la misma nota se lee como siempre
+    assert str(_con_norma(texto, "")["61"].versiones[-1].desde) == "2018-09-17"
+
+
+def test_sin_fecha_comprobada_la_version_queda_por_cotejar():
+    texto = ("Artículo 71.- Retención\nTexto anterior. (*)\n(*) Artículo modificado por el Artículo 6 de la Ley Nº 29757, publicada el 21 julio 2011, cuyo texto es el siguiente:\n"
+             "“Artículo 71.- Retención\nTexto nuevo.”\n")
+    v = _con_norma(texto, "pe/ds/179-2004-ef", "2004-12-09")["71"].versiones[-1]
+    assert str(v.desde) == "2011-07-22" and v.requiere_cotejo and v.nota_vigencia.startswith("Fecha por comprobar:")
+
+
+def test_el_encabezado_con_un_punto_de_mas_abre_su_propio_articulo():
+    arts = _con_norma("Artículo 149.- Base\nUno.\n\nArtículo. 150.- Exigibilidad\nDos.\n", "pe/dl/1053")
+    assert set(arts) == {"149", "150"} and "Dos" not in arts["149"].versiones[0].texto
+
+
+def test_una_seccion_sustituida_llega_hasta_la_comilla_que_la_cierra():
+    """Ley General de Aduanas, sección cuarta: el texto nuevo de los artículos del segundo título se perdía."""
+    texto = ("SECCIÓN CUARTA\nTÍTULO I\nArtículo 100.- A\nViejo cien.\nTÍTULO II\nArtículo 106.- B\nViejo ciento seis.\n"
+             "(*) Sección Cuarta modificada por el Artículo 1 de la Ley N° 30001, publicada el 14 marzo 2013, cuyo texto es el siguiente:\n"
+             "“SECCIÓN CUARTA\nTÍTULO I\nArtículo 100.- A\nNuevo cien.\nTÍTULO II\nArtículo 106.- B\nNuevo ciento seis. ”\n"
+             "Artículo 111.- C\nCiento once.\n")
+    arts = _con_norma(texto, "")
+    assert [str(v.desde) for v in arts["106"].versiones] == ["2009-03-17", "2013-03-15"] and "Nuevo ciento seis" in arts["106"].versiones[-1].texto
+    assert [str(v.desde) for v in arts["111"].versiones] == ["2009-03-17"]
