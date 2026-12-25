@@ -24,6 +24,7 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+from difflib import SequenceMatcher
 from typing import Any
 
 MESES = {
@@ -52,6 +53,8 @@ NOTA_RE = re.compile(
     re.IGNORECASE,
 )
 MARCA_RE = re.compile(r"(?:\s*\(\*+\)|\s*(?:\(\d{1,2}\)){2,}|(?<=[\"”».])\s*(?:\(\d\)\s*){2,}|(?<=; y)\s\(\d\)|(?:(?<=[.;:\"”»])|(?<=\*\)))\s*\(\d{1,2}\))+\s*$")
+# «…que aprueba la modificación de la⏎“Directiva que establece…”»: la comilla del renglón siguiente abre un nombre, no el texto nuevo
+_PIDE_NOMBRE_RE = re.compile(r"\b(?:del?|el|la|los|las|denominad[oa]s?|y)\s*$")
 _CONT_NOTA_RE = re.compile(
     r"^(?:La\s+citada|El\s+citado|Las\s+modificaciones|Los\s+procedimientos|La\s+reforma|"
     r"Dicha?\s+(?:norma|ley|resoluci[óo]n|disposici[óo]n|modificaci[óo]n)|Posteriormente|"
@@ -102,11 +105,15 @@ _FECHA_PRECISADA_RE = re.compile(
 _PLAZO_VIG_RE = re.compile(
     r"(?:entr(?:a|ar[áa]|[óo])\s+en\s+(?:vigencia|vigor)|vigente)\s+(?:a\s+nivel\s+nacional\s+)?(?:a(?:\s+partir\s+de)?\s+los|luego\s+de|en\s+un\s+plazo\s+de|(?P<dentro>dentro\s+de\s+los))\s+"
     r"(?P<letras>[a-záéíóú ]*?)\s*(?:\((?P<n1>\d+)\)\s*|(?P<n2>\d+)\s*(?:\([a-záéíóú ]+\)\s*)?)?"
-    r"(?P<unidad>d[ií]as|meses)\s*(?:\((?P<n3>\d+)\)\s*(?:d[ií]as\s*)?)?(?:calendarios?\s*,?\s*)?(?:siguientes\s+|contados\s+|despu[ée]s\s+)?"
+    r"(?P<unidad>d[ií]as|meses)\s*(?:\((?P<n3>\d+)\)\s*(?:d[ií]as\s*)?)?(?:calendarios?\s*,?\s*)?(?:siguientes\s+|contados\s+|despu[ée]s\s+|posteriores\s+)?"
     r"(?:a\s+partir\s+|desde\s+)?(?:del?\s+|al?\s+)?(?:(?:el\s+)?d[íi]a\s+siguiente\s+(?:de|a)\s+)?(?:la\s+fecha\s+de\s+)?"
-    r"(?:su\s+publicaci[óo]n|(?:la\s+)?publicaci[óo]n\s+(?:de\s+la\s+(?:citada|misma)|en\s+el\s+Diario))",
+    r"(?:su\s+publicaci[óo]n|publicada\s+(?:en\s+el\s+Diario|la\s+citada\s+ley)|(?:la\s+)?publicaci[óo]n\s+(?:de\s+la\s+(?:citada|misma)|en\s+el\s+Diario))",
     re.IGNORECASE,
 )
+# «entró en vigencia el primer día calendario del mes siguiente al de su publicación»
+_PRIMER_DIA_MES_RE = re.compile(
+    r"(?:entr\w+\s+en\s+(?:vigencia|vigor)|rige)\s+(?:a\s+partir\s+del|desde\s+el|el)\s+primer\s+d[íi]a\s+(?:calendario\s+)?del\s+mes\s+siguiente\s+(?:al?\s+)?(?:de|la\s+fecha\s+de)\s+"
+    r"su\s+publicaci[óo]n", re.IGNORECASE)
 _NUM_LETRAS = {"quince": 15, "treinta": 30, "cuarenta y cinco": 45, "sesenta": 60, "noventa": 90, "ciento veinte": 120,
                "ciento ochenta": 180, "trescientos sesenta": 360, "tres": 3, "seis": 6}
 
@@ -128,6 +135,12 @@ _VIGENCIA_DECLARADA: dict[str, list[tuple[str, date, str]]] = {
     "0272-2026-SUNARP/SN": [("", date(2027, 1, 1), "«entran en vigencia el 1 de enero de 2027»")],
     "29091": [("reglamento", date(2008, 1, 19), "DS 004-2008-PCM, que aprobó su reglamento, publicado el 18-01-2008")],
     "1203": [("Reglamento", date(2018, 3, 24), "DS 031-2018-PCM, que aprobó su reglamento, publicado el 23-03-2018")],
+    # Los capítulos III a VI del Título II del Libro IV de la Ley 27337 se siguen aplicando a los procesos de adolescentes hasta que el
+    # Código nuevo llegue a cada distrito judicial (su Disposición Complementaria Transitoria)
+    # Impuesto de periodicidad anual: rige desde el 1 de enero siguiente. La SUNAT anota lo mismo en su texto del artículo 57:
+    # «Artículo modificado por el artículo único de la Ley N.° 32430, publicada el 21.8.2025, vigente a partir del 1.1.2026»
+    "32430": [("", date(2026, 1, 1), "Constitución, artículo 74: «Las leyes relativas a tributos de periodicidad anual rigen a partir del primero de enero del año siguiente a su promulgación»")],
+    "27444": [("", date(2001, 10, 11), "«Esta Ley entrará en vigor a los seis meses de su publicación», el 11-04-2001")],
     "29571": [("treinta", date(2010, 10, 2), "a los treinta días calendario de su publicación, el 02-09-2010")],
     "30741": [("reglamento", date(2018, 9, 6), "DS 202-2018-EF, que aprobó su reglamento, publicado el 05-09-2018")],
     "1353": [("Reglamento", date(2017, 9, 16), "DS 019-2017-JUS, que aprobó su reglamento, publicado el 15-09-2017; el ROF, el 22-06-2017")],
@@ -138,6 +151,8 @@ _VIGENCIA_DECLARADA: dict[str, list[tuple[str, date, str]]] = {
     "1397": [("reglamente", date(2021, 11, 16), "DS 170-2021-PCM, publicado el 16-11-2021; rige «con la publicación» de ese decreto")],
     "31112": [("", date(2021, 6, 14), "15 días desde la Res. 060-2021-PRE-INDECOPI, publicada el 30-05-2021")],
     "032-2021-PCM": [("31112", date(2021, 6, 14), "rige junto con la Ley 31112")],
+    # RD 0001-2026-EF/54.01, publicada el 13-01-2026: https://busquedas.elperuano.pe/dispositivo/NL/2476159-1
+    "001-2026-EF": [("", date(2026, 1, 14), "«a partir del día siguiente de la publicación en el diario oficial El Peruano de la Resolución Directoral que aprueba la modificación» de las bases estándar, que fue la 0001-2026-EF/54.01, del 13-01-2026")],
     "013-2019": [("", date(2021, 3, 1), "DL 1510, que lo prorrogó: «entra en vigencia el 1 de marzo de 2021»")],
     "1510": [("", date(2020, 5, 12), "publicado el 11-05-2020, sin cláusula de vigencia (Constitución, art. 109)")],
     "1070": [("", date(2008, 8, 27), "?Primera Disposición Final del DL 1070: a los 60 días calendario de su publicación (28-06-2008) en Lima, Trujillo, Arequipa y el Cono Norte de Lima; en los demás distritos, según los calendarios oficiales aprobados por decreto supremo")],
@@ -169,6 +184,9 @@ _VIGENCIA_DECLARADA: dict[str, list[tuple[str, date, str]]] = {
 # Reformas publicadas que todavía no rigen porque falta el decreto del que dependen. No cambian el texto: solo dejan su nota.
 # Clave: número de la ley que reforma; valor: lo que debe decir la nota. Se quitan de aquí cuando sale ese decreto.
 _REFORMAS_PENDIENTES: dict[str, str] = {
+    # no consta ese reglamento: el SPIJ solo anota la publicación de su proyecto (RM 417-2024-VIVIENDA)
+    "1533": r"publicaci[óo]n\s+en\s+el\s+diario\s+oficial\s+.El\s+Peruano.\s+del\s+decreto\s+supremo",
+    "1595": r"siguientes\s+a\s+la\s+publicaci[óo]n\s+de\s+su\s+Reglamento",
     "1757": r"decreto\s+supremo\s+que\s+adec[úu]a\s+el\s+reglamento",
 }
 
@@ -209,7 +227,7 @@ _ACCION_RE = re.compile(
     re.IGNORECASE,
 )
 _RUIDO_RE = re.compile(
-    r"^(?:CONCORDANCIAS?\b|PROCESOS? CONSTITUCIONAL(?:ES)?\b|JURISPRUDENCIA\b|Enlace Web:|NOTA:|\(Incluye además)",
+    r"^(?-i:(?=[A-ZÁÉÍÓÚ(]))(?:CONCORDANCIAS?\b|PROCESOS? CONSTITUCIONAL(?:ES)?\b|JURISPRUDENCIA\b|Enlace Web:|NOTA:|\(Incluye además)",
     re.IGNORECASE,
 )
 # El rótulo de la disposición que se incorpora en otra norma es texto de la ley («TRIGÉSIMA PRIMERA:»), no un encabezado de página
@@ -359,6 +377,8 @@ def _info_nota(cuerpo: str) -> dict[str, Any]:
     if not fecha_vig and plazo and fecha_pub:
         # Ley 27809, publicada el 08/08/2002 «a los sesenta (60) días siguientes» → vigente desde el 07/10/2002.
         fecha_vig = _vencimiento(plazo, fecha_pub)
+    if not fecha_vig and fecha_pub and _PRIMER_DIA_MES_RE.search(cuerpo):
+        fecha_vig = date(fecha_pub.year + fecha_pub.month // 12, fecha_pub.month % 12 + 1, 1)
     if declarada := _vigencia_declarada(cuerpo):
         fecha_vig = declarada[0]
     if not fecha_vig and re.search(r"entr[aóá]\w*\s+en\s+(?:vigencia|vigor)\s+(?:desde\s+)?el\s+(?:mismo\s+)?d[íi]a\s+de\s+su\s+publicaci[óo]n", cuerpo, re.IGNORECASE):
@@ -436,7 +456,7 @@ def _info_nota(cuerpo: str) -> dict[str, Any]:
     elif accion.startswith(("derog", "elimin", "suprim", "dejad", "declarad")):
         info["tipo"] = "derogacion"
         info["inconstitucional"] = accion.startswith("declarad")  # deja de regir al día siguiente de publicado el fallo
-        if alcance.startswith("frase"):
+        if alcance.startswith("frase") or info["pendiente"]:
             info["tipo"] = "nota"  # la fuente no dice qué frases: el texto se conserva con su nota
     else:
         info["tipo"] = "incorporacion"
@@ -612,7 +632,7 @@ def _separar_sumilla_siguiente(cuerpo: list[str]) -> tuple[list[str], str]:
 
 
 _ROTULO_LINEA_RE = re.compile(
-    r"^\s*[\"“«]?\s*(?P<r>\d+\s*[.\-]\s*[A-Z]\s*\.\s*\d+|\d+\s*-\s*[A-Z](?=[.)])|[a-zñ]\.\s*[\-–]|[a-zñ]{1,2}[.)]|\([a-zñ]{1,2}\)|\d+\.\d+(?:\.\d+)*[.)\-]?"
+    r"^\s*[\"“«]?\s*(?P<r>\d+\s*[.\-]\s*[A-Z]\s*\.\s*\d+|\d+\s*-\s*[A-Z](?=[.)])|[a-zñ]\.\s*[\-–]|[a-zñ]\.\d+(?=\))|[a-zñ]{1,2}[.)]|\([a-zñ]{1,2}\)|\d+\.\d+(?:\.\d+)*[.)\-]?"
     r"|\d+\s*\.\s*[\-–]|\d+\s*[.)\-]|[IVXLCDM]+[.)]|[A-Z][.)])(?:[.)]?(?:\s|$)|(?<=[.)])(?=[A-ZÁÉÍÓÚÑ][a-záéíóúñ]))"
 )
 
@@ -843,21 +863,173 @@ _ROTULO_RE = re.compile(r"^\s*([a-zñ]{1,2}\)|\d+(?:\.\d+)*\s*[.)\-]|[IVX]+[.)])
 _ELIPSIS = r"[(\[]\s*(?:\.\s*\.\s*\.|…)\s*[)\]]"
 
 
-def _fusionar_parcial(previo: str, nuevo: str) -> str:
-    """Aplica una modificación transcrita con «(...)»: reemplaza (o agrega) los incisos por su rótulo."""
-    out = previo.split("\n")
-    for linea in nuevo.split("\n"):
-        s = linea.strip()
-        m = _ROTULO_RE.match(s)
-        if not s or not m or re.fullmatch(rf"\s*{_ELIPSIS}\W*", s[m.end(1):].lstrip(".)- ")):
+_ROTULO_FUSION_RE = re.compile(r"^\s*([a-zñ]\.\d+[.)]?|[a-zñ]{1,2}[.)]|\([a-zñ]{1,2}\)|\d+(?:\.\d+)*\s*[.)\-]|\d+(?:\.\d+)+|[IVX]+[.)])\s")
+_SOLO_ELIPSIS_RE = re.compile(rf"^\W*{_ELIPSIS}\W*$")
+
+
+def _parecido(a: str, b: str) -> float:
+    pa, pb = re.findall(r"\w+", a.lower()), re.findall(r"\w+", b.lower())
+    corto = min(len(pa), len(pb))
+    if corto >= 8 and pa[:corto] == pb[:corto]:  # el mismo párrafo con algo agregado al final
+        return 1.0
+    return SequenceMatcher(None, pa, pb, autojunk=False).ratio()
+
+
+def _niveles(lineas: list[str]) -> list[tuple[str, tuple[str, ...]] | None]:
+    """Para cada renglón con rótulo, su clave («44.8», «a») y los tipos de rótulo que lo contienen, con el suyo al final."""
+    salida: list[tuple[str, tuple[str, ...]] | None] = []
+    pila: list[str] = []
+    letra = ""
+    for ln in lineas:
+        m = _ROTULO_FUSION_RE.match(ln.strip())
+        if not m:
+            salida.append(None)
             continue
-        clave = re.sub(r"\s+", "", m.group(1))
-        idx = next((i for i, pl in enumerate(out) if (pm := _ROTULO_RE.match(pl.strip())) and re.sub(r"\s+", "", pm.group(1)) == clave), None)
-        if idx is None:
-            out.append(s)
+        clave = re.sub(r"[\s()\-]|[.)]+$", "", m.group(1)).rstrip(".)")
+        if re.fullmatch(r"\d+(?:\.\d+)*", clave):
+            tipo = f"num{clave.count('.')}"
+        elif re.fullmatch(r"[a-zñ]\.\d+", clave):
+            tipo = "letra.num"
+        elif re.fullmatch(r"[ivx]+", clave) and not (len(clave) == 1 and letra and ord(clave) - ord(letra) in (1, 2)):
+            tipo = "romano"
+        elif clave.isupper():
+            tipo = "ROMANO"
         else:
-            out[idx] = s
-    return "\n".join(out)
+            tipo, letra = "letra", clave[-1]
+        if tipo in pila:
+            del pila[pila.index(tipo) + 1 :]
+        else:
+            pila.append(tipo)
+        if tipo.startswith("num"):
+            letra = ""
+        salida.append((clave, tuple(pila)))
+    return salida
+
+
+def _fusionar_parcial(previo: str, nuevo: str) -> tuple[str, list[str]]:
+    """Aplica una modificación transcrita con «(...)»: cada inciso va al suyo por el rótulo y cada párrafo suelto, al que más se le parece.
+
+    El inciso que la ley copia sin «(...)» dentro se cambia entero, con todo lo que tenía debajo.
+    Devuelve también los párrafos que no se supo dónde poner: si hay alguno, el texto fusionado no sirve.
+    """
+    out = [x for x in previo.split("\n")]
+    nuevas = [x.strip() for x in nuevo.split("\n") if x.strip()]
+    niv = _niveles(nuevas)
+    sin_lugar: list[str] = []
+    desde = 0  # «4. El Ministerio del Interior⏎[…]⏎e) …»: la e) se busca después del 4
+    puestos: dict[tuple[str, ...], int] = {}  # dónde quedó el último inciso de cada nivel
+    encima: tuple[int, int] | None = None  # el inciso recién puesto y dónde termina: los párrafos que le siguen son suyos
+    k = 0
+    while k < len(nuevas):
+        s = nuevas[k]
+        if _SOLO_ELIPSIS_RE.match(s) or (niv[k] and re.fullmatch(rf"\s*{_ELIPSIS}\W*", _ROTULO_FUSION_RE.sub("", s, count=1).lstrip(".)- "))):
+            encima = None
+            k += 1
+            continue
+        if not niv[k]:
+            a, b = encima or (0, len(out))
+            candidatos = [(_parecido(s, out[i]), i) for i in range(a, min(b, len(out))) if out[i].strip() and not _ROTULO_FUSION_RE.match(out[i])]
+            mejor = max(candidatos, default=(0, 0))
+            if mejor[0] >= 0.5:
+                out[mejor[1]] = s
+                desde = mejor[1] + 1
+                encima = (mejor[1] + 1, b) if encima else None
+            elif encima:
+                out.insert(a, s)
+                encima = (a + 1, b + 1)
+            else:
+                sin_lugar.append(s)
+            k += 1
+            continue
+        clave, pila = niv[k]
+        viejos = _niveles(out)
+        iguales = [i for i, x in enumerate(viejos) if x and x[0] == clave]
+        padre = puestos.get(pila[:-1])
+        if padre is not None:  # «10. Monitoreo…⏎(…)⏎a) …»: la a) es la del 10
+            fin_p = next((i for i in range(padre + 1, len(out)) if viejos[i] and viejos[i][1][-1] in pila[:-1]), len(out))
+            iguales = [i for i in iguales if padre < i < fin_p]
+        idx = next((i for i in iguales if i >= desde), iguales[0] if iguales else None)
+        # lo que la ley copia de este inciso: hasta otro de su mismo nivel o de uno superior
+        fin_n = next((j for j in range(k + 1, len(nuevas)) if niv[j] and niv[j][1][-1] in pila), len(nuevas))
+        corte = next((j for j in range(k + 1, fin_n) if _SOLO_ELIPSIS_RE.match(nuevas[j]) or re.search(rf"{_ELIPSIS}\W*$", nuevas[j])), None)
+        if idx is None:  # inciso nuevo: después del último de su nivel que va antes
+            hermanos = [i for i, x in enumerate(viejos) if x and x[1][-1] == pila[-1] and i >= desde - 1 and (padre is None or padre < i < fin_p)]
+            if padre is not None and not hermanos:
+                out[fin_p:fin_p] = ["", s]
+                idx = fin_p + 1
+            elif hermanos and (cierre := next((i for i in range(hermanos[-1] + 1, len(out)) if viejos[i] and viejos[i][1][-1] in viejos[hermanos[-1]][1]), None)):
+                out[cierre:cierre] = [s, ""]
+                idx = cierre
+            else:
+                out += ["", s]
+                idx = len(out) - 1
+            puestos = {p: i for p, i in puestos.items() if len(p) < len(pila)} | {pila: idx}
+            desde, encima = idx + 1, (idx + 1, idx + 1)
+            k += 1
+            continue
+        puestos = {p: i for p, i in puestos.items() if len(p) < len(pila)} | {pila: idx}
+        pila_v = viejos[idx][1]
+        fin_v = next((i for i in range(idx + 1, len(out)) if viejos[i] and viejos[i][1][-1] in pila_v), len(out))
+        hermano = fin_v < len(out) and viejos[fin_v][1][-1] == pila_v[-1]
+        ultimo_corte = corte is not None and corte == fin_n - 1 and _SOLO_ELIPSIS_RE.match(nuevas[corte]) and fin_n == len(nuevas)
+        # «(...)» al final de todo: puede ser del artículo o de este inciso. Es del artículo si la ley ya copió todos los incisos que este tenía dentro
+        dentro_v, dentro_n = {x[0] for x in viejos[idx + 1 : fin_v] if x}, {x[0] for x in niv[k + 1 : corte or fin_n] if x}
+        if corte is None or (ultimo_corte and dentro_n and dentro_v <= dentro_n):
+            tope = corte if corte is not None else fin_n
+            bloque = nuevas[k:tope]
+            # si no lo cierra otro inciso igual, los párrafos sueltos del final pueden ser del artículo y no del inciso: se quedan
+            quedan = [] if hermano else [out[i] for i in range(idx + 1, fin_v) if out[i].strip() and not viejos[i] and i > max((j for j in range(idx, fin_v) if viejos[j]), default=idx)
+                                         and max((_parecido(out[i], x) for x in bloque), default=0) < 0.5]
+            nuevo_bloque = [y for x in [*bloque, *quedan] for y in (x, "")]
+            out[idx:fin_v] = nuevo_bloque
+            desde, encima = idx + 2 * len(bloque), None
+            k = tope
+            continue
+        out[idx] = s
+        desde, encima = idx + 1, (idx + 1, fin_v)
+        k += 1
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip("\n"), sin_lugar
+
+
+_REFORMA_ANOTADA_RE = re.compile(
+    r"^De conformidad con\b.*?\bse\s+(?:(?:dispone|dispuso)\s+(?:la\s+)?(?:modific|derog|incorpor|sustit|elimin)\w*|(?:modific|derog|incorpor|sustituy|elimin)an?)\s+(?P<que>.+)",
+    re.IGNORECASE | re.DOTALL)
+
+
+_INCISO_RE = re.compile(r"^(\d+(?:\.\d+)*\s*[.)]|[a-zñ]{1,2}[.)])\s")
+
+
+def inciso_repetido(texto: str) -> str | None:
+    """Rótulo de un inciso escrito dos veces seguidas con casi las mismas palabras: una reforma que quedó junto a lo que reemplaza."""
+    previo: tuple[str, str] | None = None
+    for p in (x.strip() for x in texto.split("\n")):
+        m = _INCISO_RE.match(p)
+        if not m:
+            continue
+        if previo and previo[0] == m.group(1):
+            a, b = previo[1][:300].lower().split(), p[:300].lower().split()
+            if min(len(a), len(b)) > 3 and SequenceMatcher(None, a, b, autojunk=False).ratio() > 0.4:
+                return m.group(1)
+        previo = (m.group(1), p)
+    return None
+
+
+def _avisar_reforma_sin_texto(art: ArticuloConsolidado) -> None:
+    """La nota dice que una ley cambió el artículo y ninguna versión lo recoge: el texto que se muestra puede no ser el vigente."""
+    for nota in art.notas:
+        m, publicada = _REFORMA_ANOTADA_RE.match(nota), _fecha(_FECHA_PUB_RE.search(nota))
+        if not m or not publicada or art.versiones[-1].estado == "DEROGADO" or any(v.desde and v.desde >= publicada and v.origen for v in art.versiones):
+            continue
+        que = _sin_tildes(m.group("que")).lower()
+        if not re.search(r"\bcorrespondiendo\b|\b(?:presente|citado)\s+(?:articulo|disposicion|numeral|literal|parrafo|inciso)|\btabla\b|\ba?l?\s*articulo\s+" + re.escape(art.numero.lower()) + r"\b", que[:400]):
+            continue
+        if re.search(r"^(?:la\s+)?denominacion|no propone el texto", que):
+            continue
+        ult = art.versiones[-1]
+        ult.requiere_cotejo = True
+        aviso = f"La fuente anota una reforma publicada el {publicada:%d-%m-%Y} y no dice si este texto ya la recoge. Nota de la fuente: «{nota.strip()}»"
+        ult.nota_vigencia = f"{ult.nota_vigencia.rstrip()} {aviso}" if ult.nota_vigencia else aviso
+        art.advertencias.append("Reforma anotada por la fuente sin texto nuevo.")
 
 
 def _quitar_cola_estructural(lineas: list[str]) -> list[str]:
@@ -1251,6 +1423,23 @@ def _articulos_de_estructura_incorporada(lineas: list[str]) -> dict[str, dict[st
     return out
 
 
+def _titulo_numerado_que_cierra(lineas: list[str], fin: int, nota: str) -> list[str]:
+    """«(*) Capítulo VI derogado por…», escrito después de su último artículo: los artículos desde el encabezado «CAPÍTULO VI»."""
+    m = re.match(r"^(SUBCAP[ÍI]TULO|CAP[ÍI]TULO|T[ÍI]TULO)\s+([IVXLC]+(?:-[A-Z])?|\d+)\s+derogad", nota, re.IGNORECASE)
+    if not m:
+        return []
+    rango = _ESTRUCTURA_RANK[_sin_tildes(m.group(1)).lower()]
+    dentro: list[str] = []
+    for j in range(fin - 1, -1, -1):
+        s = re.sub(r"\s*\(\*+\)$", "", lineas[j].strip().lstrip("\"“« "))
+        if mh := HEADING_RE.match(s):
+            dentro.append(slug_numero(re.sub(r"\s*-\s*", "-", mh.group("num")).strip()))
+        elif (h := _ESTRUCTURA_HDR_RE.match(s)) and _ESTRUCTURA_RANK[_sin_tildes(h.group("nivel")).lower()] <= rango:
+            mismo = _sin_tildes(h.group("nivel")).lower() == _sin_tildes(m.group(1)).lower() and re.sub(r"\s", "", h.group("id")).upper() == m.group(2).upper()
+            return dentro if mismo else []
+    return []
+
+
 def _articulos_de_estructura_derogada(lineas: list[str]) -> dict[str, dict[str, Any]]:
     """Artículos de un título o capítulo derogado entero: la nota va debajo de su encabezado."""
     out: dict[str, dict[str, Any]] = {}
@@ -1258,14 +1447,26 @@ def _articulos_de_estructura_derogada(lineas: list[str]) -> dict[str, dict[str, 
         m = NOTA_RE.match(ln.strip())
         if not m:
             continue
-        info = _info_nota(_nota_cuerpo(m))
+        cuerpo_nota = _nota_cuerpo(m)
+        # «CAPÍTULO III⏎ADOLESCENTE INFRACTOR⏎(*) DEROGADO por…»: la nota no dice qué, pero va bajo el encabezado
+        sin_nombre = bool(re.match(r"^Derogad[oa]\s+por\b", cuerpo_nota, re.IGNORECASE))
+        info = _info_nota(re.sub(r"^El\s+presente\s+(T[íi]tulo|Cap[íi]tulo)\s+qued[óo]\s+", r"\1 ", cuerpo_nota) if not sin_nombre else "Capítulo " + cuerpo_nota[0].lower() + cuerpo_nota[1:])
         if not (info["estructura"] and info["tipo"] == "derogacion" and info["fecha"]):
             continue
         if any("solo se deroga la menci" in x for x in lineas[i:i + 4]):
             continue  # se derogó el nombre del capítulo, no sus artículos
         previas = [re.sub(r"\s*\(\*+\)$", "", x.strip()) for x in lineas[max(0, i - 8):i] if x.strip()][-3:]
         cab = next((h for x in reversed(previas) if (h := _ESTRUCTURA_HDR_RE.match(x))), None)
+        nivel_nota = re.match(r"^(SUBCAP[ÍI]TULO|CAP[ÍI]TULO|T[ÍI]TULO)\b", info["texto"], re.IGNORECASE)
+        if cab and nivel_nota and not sin_nombre and _ESTRUCTURA_RANK[_sin_tildes(nivel_nota.group(1)).lower()] < _ESTRUCTURA_RANK[_sin_tildes(cab.group("nivel")).lower()]:
+            # «TÍTULO V⏎CAPÍTULO I⏎(*) Título derogado por…»: alcanza al título, no solo a su primer capítulo
+            rotulos = [h for x in lineas[max(0, i - 16):i] if (h := _ESTRUCTURA_HDR_RE.match(re.sub(r"\s*\(\*+\)$", "", x.strip())))]
+            cab = next((h for h in reversed(rotulos) if _sin_tildes(h.group("nivel")).lower() == _sin_tildes(nivel_nota.group(1)).lower()), cab)
+        if not cab and sin_nombre:
+            continue
         if not cab:
+            for s in _titulo_numerado_que_cierra(lineas, i, info["texto"]):
+                out.setdefault(s, info)
             continue
         rango = _ESTRUCTURA_RANK[_sin_tildes(cab.group("nivel")).lower()]
         for x in lineas[i + 1:]:
@@ -1635,11 +1836,12 @@ def consolidar(
                     or HEADING_RE.match(cuerpo[i + 1])
                     or NOTA_RE.match(nxt)
                     or _RUIDO_RE.match(nxt)
-                    or nxt[0] in "\"“«"
+                    or nxt[0] in "\"“«" and not _PIDE_NOMBRE_RE.search(cn)
                     or _LISTA_RE.match(nxt)
                 ):
                     break
-                if re.search(r"\.\s*$", cn) or (_NOTA_ACABADA_RE.search(cn) and nxt[0].isupper()):
+                fin_cn = re.sub(r"(?:\s*\(\*+\))+\s*$", "", cn)  # «… desde el 1 de enero de 2026. (*)»: la llamada a otra nota no la continúa
+                if re.search(r"\.\s*$", fin_cn) or (_NOTA_ACABADA_RE.search(fin_cn) and nxt[0].isupper()):
                     # La nota terminó una oración con punto: continuar si sigue otra oración de la misma nota
                     # (p. ej. regla de transición "...bajo las normas anteriores..., cuyo texto es el siguiente:")
                     peek: list[str] = []
@@ -2157,12 +2359,16 @@ def consolidar(
             # La fuente avisa que se anularon palabras del artículo y las deja escritas: quien lo lea tiene que saberlo
             art.versiones[-1].requiere_cotejo = True
             art.versiones[-1].nota_vigencia = art.versiones[-1].nota_vigencia or f"El texto conserva palabras anuladas por el Tribunal Constitucional. Nota de la fuente: «{anulada.strip()}»"
+        _avisar_reforma_sin_texto(art)
         for k in range(1, len(art.versiones)):
             prev, v = art.versiones[k - 1], art.versiones[k]
-            if re.search(rf"^\s*{_ELIPSIS}\s*$", v.texto, re.MULTILINE) and len(v.texto) < len(prev.texto):
+            if re.search(rf"^\W*{_ELIPSIS}\W*$", v.texto, re.MULTILINE) and not re.search(rf"^\W*{_ELIPSIS}\W*$", prev.texto, re.MULTILINE):
                 # La norma modificatoria transcribe solo los incisos cambiados ("(...)" = el resto no cambia)
-                v.texto = _fusionar_parcial(prev.texto, v.texto)
+                v.texto, sin_lugar = _fusionar_parcial(prev.texto, v.texto)
                 v.requiere_cotejo = True
+                if sin_lugar:
+                    v.nota_vigencia = v.nota_vigencia or ("La fuente copia esta reforma con «(…)» y no se sabe en qué parte del artículo van estos párrafos, que no se muestran arriba: "
+                                                          + " · ".join(f"«{x[:300]}»" for x in sin_lugar))
                 art.advertencias.append(f"Modificación parcial con «(...)» fusionada por rótulos de inciso (versión {v.desde}).")
             elif prev.texto and len(v.texto) < 0.5 * len(prev.texto):
                 v.requiere_cotejo = True
@@ -2177,6 +2383,10 @@ def consolidar(
             num = re.sub(r"^0+(?=\d{4,})", "", (_NORMA_RE.search(v.origen or "") or [None, None, ""])[2].upper())
             v.nota_vigencia = v.nota_vigencia or next(
                 (f"Rige desde esa fecha según: {s.lstrip('?')}." for _, f, s in _VIGENCIA_DECLARADA.get(num, []) if f == v.desde), None)
+            if repetido := inciso_repetido(v.texto):
+                v.requiere_cotejo = True
+                aviso = f"El inciso «{repetido}» aparece dos veces seguidas: uno puede ser el texto anterior a una reforma."
+                v.nota_vigencia = f"{v.nota_vigencia.rstrip()} {aviso}" if v.nota_vigencia else aviso
     return resultado
 
 

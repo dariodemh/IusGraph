@@ -352,6 +352,36 @@ acto 1 2025:
   rige: 2025-02-06
   cita: El presente Acto Legislativo entrará en vigencia a partir de su promulgación
   fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2025.html
+decreto 617 1954:
+  publicada: 1954-03-05
+  diario: '28.424'
+  rige: 1954-02-26
+  cita: Este Decreto rige desde la fecha de su expedición
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_0617_1954.htm
+decreto 2351 1965:
+  publicada: 1965-09-17
+  diario: '31.754'
+  rige: 1965-09-04
+  cita: Este decreto rige desde la fecha de su expedición
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_2351_1965.htm
+decreto 13 1967:
+  publicada: 1967-01-25
+  diario: '32.131'
+  rige: 1967-01-25
+  cita: Este decreto rige a partir de su promulgación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_0013_1967.htm
+decreto 2820 1974:
+  publicada: 1975-02-04
+  diario: '34.249'
+  rige: 1975-02-04
+  cita: Este decreto rige desde su promulgación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_2820_1974.htm
+decreto 772 1975:
+  publicada: 1975-05-27
+  diario: '34.324'
+  rige: 1975-05-27
+  cita: Este Decreto rige desde su promulgación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_0772_1975.htm
 decreto 1172 1980:
   publicada: 1980-05-29
   diario: '35.527'
@@ -370,12 +400,28 @@ decreto 2279 1989:
   rige: 1989-10-07
   cita: El presente Decreto rige a partir de la fecha de su publicación
   fuente: https://gestornormativo.creg.gov.co/gestor/entorno/docs/decreto_2279_1989.htm
+decreto 2737 1989:
+  publicada: 1989-11-27
+  diario: '39.080'
+  rige: 1990-03-01
+  cita: "su vigencia se iniciará, con excepción de las normas contenidas en la Sección Quinta del Capítulo Cuarto del Título Segundo, el 1o. de marzo de 1990"
+  articulos:
+    88-128:
+      rige: 1989-11-27
+      cita: El presente Código entrará a regir a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/codigo_menor.htm
 decreto 1 1990:
   publicada: 1990-01-02
   diario: '39.127'
   rige: 1990-01-02
   cita: El presente Decreto rige a partir de la fecha de su publicación
   fuente: https://gestornormativo.creg.gov.co/gestor/entorno/docs/decreto_0001_1990.htm
+decreto 1643 1991:
+  publicada: 1991-06-27
+  diario: '39.880'
+  rige: 1991-06-27
+  cita: El presente Decreto rige a partir de la fecha de su publicación
+  fuente: https://normograma.dian.gov.co/dian/compilacion/docs/decreto_1643_1991.htm
 decreto 867 1993:
   publicada: 1993-05-13
   diario: '40872'
@@ -705,6 +751,12 @@ decreto 1548 2012:
   rige: 2012-07-19
   cita: El presente decreto entra en vigencia a partir de la fecha de su publicación
   fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1548_2012.htm
+decreto 1736 2012:
+  publicada: 2012-08-17
+  diario: '48.525'
+  rige: 2012-08-17
+  cita: El presente decreto rige a partir de la fecha de su publicación
+  fuente: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=48893
 decreto 1771 2012:
   publicada: 2012-08-23
   diario: '48.531'
@@ -795,6 +847,12 @@ decreto 1243 2013:
   rige: 2013-06-14
   cita: El presente decreto rige a partir de su expedición
   fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1243_2013.htm
+decreto 1498 2013:
+  publicada: 2013-07-15
+  diario: '48.852'
+  rige: 2013-07-15
+  cita: El presente decreto rige a partir de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_1498_2013.htm
 decreto 1850 2013:
   publicada: 2013-08-29
   diario: '48.897'
@@ -1178,6 +1236,12 @@ decreto 329 2017:
   rige: 2017-03-01
   cita: El presente decreto rige a partir de la fecha de su publicación
   fuente: https://normativa.colpensiones.gov.co/colpens/docs/decreto_0329_2017.htm
+decreto 939 2017:
+  publicada: 2017-06-05
+  diario: '50.255'
+  rige: 2017-06-05
+  cita: rige a partir de la fecha de su publicación en el Diario Oficial
+  fuente: https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=71463
 decreto 1178 2017:
   publicada: 2017-07-11
   diario: '50.291'
@@ -1653,12 +1717,96 @@ decreto 1490 2026:
   rige: 2026-10-07
   cita: El presente decreto rige a partir del día siguiente publicación
   fuente: https://normativa.colpensiones.gov.co/colpens/compilacion/docs/decreto_1490_2026.htm
+ley 57 1887:
+  publicada: 1887-04-20
+  diario: '7.019'
+  rige: 1887-07-19
+  cita: Regirán en la República, noventa días después de la publicación de esta Ley, con las adiciones y reformas de que ella trata, los Códigos siguientes
+  computo: noventa días desde la publicación (Diario Oficial 7.019, del 20 de abril de 1887), la misma cuenta que se usa para el Código Civil
+  articulos:
+    63-65:
+      rige: 1887-04-20
+      cita: Desde la promulgación de la presente Ley regirán los artículos 63
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0057_1887.htm
+ley 28 1932:
+  publicada: 1932-11-17
+  diario: '22.139'
+  rige: 1933-01-01
+  cita: Esta ley entrará a regir el 1º de enero de 1933
+  fuente: https://www.corteconstitucional.gov.co/relatoria/2014/c-340-14.htm
+ley 45 1936:
+  publicada: 1936-03-30
+  diario: '23.147'
+  rige: 1936-05-30
+  cita: su observancia principia dos meses después de promulgada
+  computo: "la frase es del artículo 52 de la Ley 4 de 1913 (http://www.secretariasenado.gov.co/senado/basedoc/ley_0004_1913.html), que se aplica porque la Ley 45 de 1936 no fija el día: dos meses desde su publicación en el Diario Oficial 23.147, del 30 de marzo de 1936"
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0045_1936.htm
+ley 188 1959:
+  publicada: 1960-01-25
+  diario: '30.140'
+  rige: 1959-12-30
+  cita: Esta Ley regirá desde su sanción
+  fuente: https://normograma.sena.edu.co/compilacion/docs/ley_0188_1959.htm
+ley 140 1960:
+  publicada: 1960-12-30
+  diario: '30.432'
+  rige: 1960-12-30
+  cita: Esta Ley regirá desde su sanción
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0140_1960.htm
+ley 5 1975:
+  publicada: 1975-01-28
+  diario: '34.244'
+  rige: 1975-01-28
+  cita: La presente Ley comenzará a regir desde el día de su promulgación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0005_1975.htm
+ley 1 1976:
+  publicada: 1976-02-18
+  diario: '34.492'
+  rige: 1976-02-18
+  cita: Esta Ley rige desde el día de su promulgación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0001_1976.htm
+ley 27 1977:
+  publicada: 1977-11-04
+  diario: '34.902'
+  rige: 1977-11-04
+  cita: Esta Ley regirá desde su promulgación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0027_1977.htm
+ley 29 1982:
+  publicada: 1982-03-09
+  diario: '35.961'
+  rige: 1982-03-09
+  cita: Está Ley rige desde su promulgación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0029_1982.htm
+ley 11 1984:
+  publicada: 1984-04-30
+  diario: '36.517'
+  rige: 1984-02-24
+  cita: Esta Ley rige desde su sanción
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0011_1984.htm
+ley 39 1985:
+  publicada: 1985-02-21
+  diario: '36.867'
+  rige: 1985-02-05
+  cita: La presente ley rige a partir de la fecha de su sanción
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0039_1985.htm
 ley 45 1990:
   publicada: 1990-12-19
   diario: '39.607'
   rige: 1990-12-19
   cita: La presente Ley rige a partir de la fecha de su publicación
   fuente: https://gestornormativo.creg.gov.co/gestor/entorno/docs/ley_0045_1990.htm
+ley 49 1990:
+  publicada: 1990-12-30
+  diario: '36.615'
+  rige: 1990-12-30
+  cita: La presente Ley rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0049_1990.htm
+ley 50 1990:
+  publicada: 1991-01-01
+  diario: '39.618'
+  rige: 1991-01-01
+  cita: La presente Ley rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0050_1990.htm
 ley 69 1993:
   publicada: 1993-08-24
   diario: '41.003'

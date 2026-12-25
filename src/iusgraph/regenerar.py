@@ -139,7 +139,7 @@ def leer(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
         raise ValueError(f"no hay copia guardada de {direccion(cfg)}")
     texto = _texto(paginas)
     propias = {slug_numero(n.strip()): r for lista, r in (cfg.get("por_numero") or {}).items() for n in str(lista).split(",")}
-    reglas = [cfg, *(cfg.get("articulos") or {}).values(), *propias.values()]
+    reglas = [cfg, *(cfg.get("articulos") or {}).values(), *(r for r in propias.values() if r.get("rige"))]
     for r in reglas:
         if _solo_letras(r["cita"]) not in texto:
             raise ValueError(f"la frase de vigencia ya no está en la fuente: «{r['cita']}»")
@@ -194,8 +194,12 @@ def leer(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
                     raise ValueError(f"artículo {a['numero']}: ya no aparece el párrafo «{quita}»")
                 a["texto"] = "\n\n".join(p for p in parrafos if not p.startswith(quita))
                 duda = None
+            for mal, bien in (regla.get("corrige") or {}).items():  # errata de la copia que otra fuente oficial no tiene
+                if a["texto"].count(mal) != 1:
+                    raise ValueError(f"artículo {a['numero']}: ya no aparece «{mal}»")
+                a["texto"] = a["texto"].replace(mal, bien)
             a["desde"], duda = regla.get("rige") or a["desde"], regla.get("duda") or duda
-            notas = [f"«{regla['cita']}»."] if regla.get("rige") else notas
+            notas = [*([f"«{regla['cita']}»."] if regla.get("rige") else notas), regla.get("nota")]
         a["requiere_cotejo"] = bool(duda)
         a["nota_vigencia"] = " ".join(dict.fromkeys(x for x in [duda, *notas] if x)) or None
     if propias:

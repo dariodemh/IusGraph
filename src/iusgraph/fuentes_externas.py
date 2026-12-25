@@ -283,14 +283,20 @@ def _numerar_por_ancla(t: str) -> str:
 
 # «<empleadores> <S>amos</S>»: lo que quedó en lugar de lo tachado es texto, aunque vaya entre ángulos
 _HUECO_CO = r"(?:\s|&nbsp;|&#160;|</?(?:span|a|u|b|i)\b[^>]*>)*"
-_REEMPLAZO_CO = r"&lt;(?!sic\b|hoy |ver |contenido )([a-záéíóúñ](?:(?!&gt;|&lt;|<).){2,60}?)&gt;"
+_REEMPLAZO_CO = (r"&lt;(?!(?i:sic\b|hoy |ver |contenido |notas? |textos? |(?:&Iacute;|[íÍ])tem |numeral|literal|inciso|par(?:á|&aacute;)grafo|art(?:í|&iacute;)culo|nombre |partida |aparte|expresi)"
+                 r"|(?:(?!&gt;).){0,400}?(?i:INEXEQUIBLE|(?:modificad|adicionad|derogad|sustituid|eliminad|suprimid|corregid)[oa]s?\b))"
+                 r"((?i:[a-záéíóúñ]|&[a-z](?:acute|tilde);)(?:(?!&gt;|&lt;|<).){2,400}?)&gt;")
 _REEMPLAZO_ANTES_CO = re.compile(_REEMPLAZO_CO + rf"(?={_HUECO_CO}<(?i:s|strike)[\s>])")
-_REEMPLAZO_DESPUES_CO = re.compile(rf"((?i:</(?:s|strike)>){_HUECO_CO}(?:[,;]{_HUECO_CO})?)" + _REEMPLAZO_CO)
+_REEMPLAZO_DESPUES_CO = re.compile(rf"((?i:</(?:s|strike)>){_HUECO_CO})([,;]?)({_HUECO_CO})(?:\*{_HUECO_CO})?" + _REEMPLAZO_CO)
 
 
 def _erratas_de_angulos(t: str) -> str:
     """Cierra los «<…» que la página dejó abiertos y abre las notas que perdieron el «<»."""
-    t = _REEMPLAZO_DESPUES_CO.sub(r"\1\2", _REEMPLAZO_ANTES_CO.sub(r"\1", t))
+    t = _REEMPLAZO_DESPUES_CO.sub(r"\1\3\4\2", _REEMPLAZO_ANTES_CO.sub(r"\1", t))
+    # «la distribución de <estos>* a los departamentos»: palabra que el compilador completa
+    t = re.sub(r"&lt;([a-záéíóúñ]+(?: [a-záéíóúñ]+){0,4})&gt;(?=\*)(?<!sic&gt;)", r"\1", t)
+    # «<S>régimen común</S>*»: el asterisco llama a una nota del compilador sobre lo tachado
+    t = re.sub(rf"((?i:</(?:s|strike)>){_HUECO_CO})\*+", r"\1", t)
     # la llamada «<2>» de una nota quedó partida por lo tachado
     t = re.sub(r"(?i)<sup>&lt;</sup>(</(?:s|strike)>)<sup>\d{1,2}&gt;</sup>", r"\1", t)
     # «… &gt; Artículo incorporado en el Decreto 1818 de 1998, artículo 181>», sin el «<»
@@ -353,13 +359,14 @@ _FECHA_RIGE_CO = re.compile(
     r"\b(?:rige|regir|a partir del?)\b[^.]{0,20}?\b(\d{1,2})\s*[oº°]?\.?\s+de\s+(" + "|".join(_MESES_CO) + r")\s+de\s+(\d{4})",
     re.IGNORECASE,
 )
+_ANIO_GRAVABLE_CO = re.compile(r"(?i)\ba partir del (?:año|per[íi]odo) gravable (?:de )?(\d{4})\b(?!-)")
 _NOTA_CAMBIA_TEXTO_CO = re.compile(
-    r"^\s*(?:Valores calculados en UVT por\b|(?:Art[íi]culo|Numeral|Literal|Inciso|Par[áa]grafo|Ordinal|Apartes?|Expresi[óo]n)\b.*?"
+    r"^\s*(?:Valores calculados en UVT por\b|Ajuste de (?:las cifras|salarios)[^.]{0,80}\bUVT por\b|(?:Art[íi]culo|Numeral|Literal|Inciso|Par[áa]grafo|Ordinal|Apartes?|Expresi[óo]n)\b.*?"
     r"(?:modificad|adicionad|sustituid|subrogad|corregid|derogad|suprimid|INEXEQUIBLE))",
     re.IGNORECASE | re.DOTALL,
 )
 _NOTA_ART_FUERA_CO = re.compile(
-    r"^\s*(?:Art[íi]culo\s+(?:original\s+)?|(?=Derogado\s+por\b))(derogado|suprimido|reubicado(?=\s+(?:como|en|al?)\b)|(?:declarado\s+)?INEXEQUIBLE)\b(?![^.]{0,80}\bsalvo\b)", re.IGNORECASE
+    r"^\s*(?:Art[íi]culo\s+(?:original\s+)?|(?=Derogado\s+por\b)|Seguro colectivo\s+(?=derogado como consecuencia))(derogado|suprimido|reubicado(?=\s+(?:como|en|al?)\b)|(?:declarado\s+)?INEXEQUIBLE)\b(?![^.]{0,80}\bsalvo\b)", re.IGNORECASE
 )
 # derogación de todo un título o capítulo, repetida por el compilador al abrir cada uno de sus artículos
 # aviso al pie del título: la norma entera salió, aunque algún artículo no lo repita
@@ -379,7 +386,8 @@ _SIN_TEXTO_CO = re.compile(
 def _fecha_rige_co(nota: str) -> date | None:
     m = _FECHA_RIGE_CO.search(nota)
     if not m:
-        return None
+        gravable = _ANIO_GRAVABLE_CO.search(nota)  # el año gravable es el calendario: rige desde el 1 de enero
+        return date(int(gravable.group(1)), 1, 1) if gravable else None
     try:
         return date(int(m.group(3)), _MESES_CO.index(m.group(2).lower()) + 1, int(m.group(1)))
     except ValueError:
@@ -390,9 +398,9 @@ _PUBLICADA_CO = re.compile(
     r"\bpublicad[oa]s?\s+(?:en\s+)?(?:el\s+)?Diario\s+Oficial\b.{0,30}?\b(?:de|del)\s+(\d{1,2})\s*[oº°]?\.?\s+de\s+("
     + "|".join(_MESES_CO) + r")\s+(?:de|del)\s+(\d{4})", re.IGNORECASE)
 _NORMA_MOD_CO = re.compile(
-    r"\b(Acto Legislativo|Ley|Decreto(?:[- ]Ley)?)\s+(?:extraordinario\s+)?(?:n[úu]mero\s+|No\.?\s*)?(\d+)\s+(?:de\s+(?:\d{1,2} de \w+ de |\w+ \d{1,2} de )?|del\s+)(\d{4})", re.IGNORECASE)
+    r"\b(Acto Legislativo|Ley|Decreto(?:\s*-?\s*Ley|\s+Legislativo)?)\s+(?:extraordinario\s+)?(?:n[úu]mero\s+|No\.?\s*)?(\d+)(?:\s*(?:[ao]\b|[ºª°])\.?)?\s+(?:de\s+(?:\d{1,2} de \w+ de |\w+ \d{1,2} de )?|del\s+)(\d{4})", re.IGNORECASE)
 _CAMBIO_CO = re.compile(
-    r"^\s*(?:Valores calculados en UVT por\b|(?:Art[íi]culo|Numeral|Literal|Inciso|Par[áa]grafo|Ordinal|Apartes?|Expresi[óo]n|Ep[íi]grafe|T[íi]tulo|Cap[íi]tulo|Parte|Secci[óo]n|Libro|Vi[ñn]eta)e?s?\b[^'‘]*?"
+    r"^\s*\*?(?:Valores calculados en UVT por\b|Ajuste de (?:las cifras|salarios)[^.]{0,80}\bUVT por\b|(?:Art[íi]culo|Numeral|Literal|Inciso|Par[áa]grafo|Ordinal|Aparte|Texto(?=\s+(?:sustituid|adicionad|modificad|derogad|suprimid))|Expresi[óo]n|Ep[íi]grafe|T[íi]tulo|Cap[íi]tulo|Parte|Secci[óo]n|Libro|Vi[ñn]eta)e?s?\b[^'‘]*?"
     r"\b(?:modificad|adicionad|sustituid|subrogad|corregid|der?ogad|suprimid|reemplazad|reubicad)[oa]s?\b)", re.IGNORECASE)
 _RIGE_PUBLICADA_CO = re.compile(r"(?i)\brige a partir de (?:su|la fecha de su) (?:publicaci[óo]n|promulgaci[óo]n)")
 
@@ -417,12 +425,21 @@ def articulo_en(numero: int | None, lista: str) -> bool:
 _CAIDA_CO = re.compile(r"INEXEQUIBLE\.?\s*$")
 
 
+_DECRETADO_CO = re.compile(r"(?i),?\s*mientras dure el Estado de [^,]*?\d{4}\s*(?=,|\bpor\b)")
+
+
+def _norma_mod_co(nota: str) -> re.Match | None:
+    """La norma que hizo el cambio, y no la que declaró la emergencia durante la que rige."""
+    previa = _DECRETADO_CO.search(nota)
+    return _NORMA_MOD_CO.search(nota, previa.end()) if previa else _NORMA_MOD_CO.search(nota)
+
+
 def _clave_norma_co(m: re.Match) -> tuple[str, int, int]:
     tipo = m.group(1).lower()
     return ("acto" if tipo.startswith("acto") else "ley" if tipo == "ley" else "decreto"), int(m.group(2)), int(m.group(3))
 
 
-_ART_MOD_CO = re.compile(r"(?i)\bpor\s+(?:del?\s+)?(?:el\s+)?art[íi]culo\s+(\d+)")
+_ART_MOD_CO = re.compile(r"(?i)\b(?:por|seg[úu]n)\s+(?:del?\s+)?(?:el\s+)?art[íi]culo\s+(\d+)")
 _RIGE_SIGUIENTE_CO = re.compile(r"(?i)\brige a partir del d[íi]a siguiente (?:a |de )?(?:su |la )?publicaci[óo]n")
 _SENTENCIA_CO = re.compile(
     r"(?i)\bSentencia\s+(?:No\.?\s*)?([CSU]+-\d+[A-Z]?-?(?:\d{2,4})?(?:\s+de\s+\d{4})?)[^.]{0,40}?\b(?:de|del)\s+(\d{1,2})\s*[oº°]?\.?\s+de\s+("
@@ -450,7 +467,7 @@ def _sentencia_co(nota: str) -> tuple[date, str] | None:
 
 def _rige_co(nota: str, tabla: dict) -> dict[str, Any] | None:
     """Desde cuándo rige el cambio que anuncia una nota: lo que ella diga, la tabla de vigencias o su publicación."""
-    norma = _NORMA_MOD_CO.search(nota)
+    norma = _norma_mod_co(nota)
     if not norma:
         return None
     clave = _clave_norma_co(norma)
@@ -487,8 +504,12 @@ def _fechar_co(notas: list[str], tabla: dict, fuera: bool = False) -> dict[str, 
     fechados: dict[tuple, dict[str, Any]] = {}
     sin_fecha: list[tuple] = []
     for n in notas:
-        if not _CAMBIO_CO.match(n) or re.search(r"INEXEQUIBLE(?!.{0,80}\bsalvo\b)", n):
+        if not (_CAMBIO_CO.match(n) or (fuera and _NOTA_ART_FUERA_CO.match(n))) or re.search(r"INEXEQUIBLE(?!.{0,80}\bsalvo\b)", n):
             continue
+        if re.search(r"(?i)\bcondicional(?:mente)?\b[^.]{0,30}\bexequible|\bexequible[^.]{0,30}\bcondiciona", n) and not _NORMA_MOD_CO.search(n):
+            continue  # la Corte dijo cómo leer el texto, no lo cambió
+        if "derogado como consecuencia" in n:
+            continue  # la Corte dijo que una regulación posterior lo derogó, no desde qué día
         if not fuera and (_NOTA_ART_FUERA_CO.match(n) or _NOTA_UNIDAD_FUERA_CO.match(n)):
             continue  # derogar el artículo entero no cambia su texto
         r = _rige_co(n, tabla)
@@ -504,7 +525,7 @@ def _fechar_co(notas: list[str], tabla: dict, fuera: bool = False) -> dict[str, 
                 fechados[r["clave"]] = r
     if not fechados:
         return {}
-    ultimo = max(fechados.values(), key=lambda r: r["fecha"])
+    ultimo = max(fechados.values(), key=lambda r: (r["fecha"], r["clave"][2], r["clave"][1]))
     if any(c not in fechados and c[2] >= ultimo["fecha"].year for c in sin_fecha):
         return {}
     return ultimo
@@ -534,7 +555,7 @@ def _estado_fuera_co(palabra: str) -> str:
 
 def _hecho_co(nota: str, tabla: dict | None = None) -> str:
     """El hecho que cuenta la nota (qué cambió, qué norma o sentencia y cuándo se publicó), sin el comentario del editor."""
-    m = _NORMA_MOD_CO.search(nota) if not re.search(r"(?i)\bSentencia\b", nota[:200]) else None
+    m = _norma_mod_co(nota) if not re.search(r"(?i)\bSentencia\b", nota[:200]) else None
     if m:
         f = _PUBLICADA_CO.search(nota)
         no = re.search(r"Diario Oficial No\.? ?([\d.]+\d)", nota) if f else None
@@ -589,8 +610,10 @@ def _procesar_articulo_co(
         nota = re.sub(r"\s+", " ", m.group(0)[1:-1]).strip()
         # «Fuente original compilada: … Modificado por…» cuenta la historia de la norma compilada, no la de este artículo
         if len(nota) >= 3 and not re.match(r"(?i)Fuente original compilada", nota):
-            notas.append(nota)
-            posiciones.append((nota, len(re.sub(r"\W", "", antes))))
+            # «Ajuste… en términos de UVT por el artículo 51 de la Ley 1111 de 2006 (…). Artículo modificado por…»: son dos notas
+            for una in re.split(r"(?<=[.)])\s+(?=(?:Art[íi]culo|Numeral|Inciso|Par[áa]grafo|Literal) (?:modificad|adicionad|subrogad))", nota) if nota.startswith("Ajuste de") else [nota]:
+                notas.append(una)
+                posiciones.append((una, len(re.sub(r"\W", "", antes))))
 
     # «Nota Aclaratoria / Artículo corregido según Aclaración de la Secretaría General de la Asamblea Nacional Constituyente…»
     bruto = re.sub(r"(?m)^[^\S\n]*Nota Aclaratoria[^\S\n]*(?:\n[^\S\n]*|\n.*(?:Asamblea Nacional Constituyente|Gaceta (?:Constitucional )?No\.).*)*$", "", bruto)
@@ -605,8 +628,9 @@ def _procesar_articulo_co(
     texto = re.sub(r"(?<=[a-záéíóúñ])\*\d{1,2}(?=[\s,.;:)])", "", texto)  # «corporaciones de ahorro y vivienda*1»: llamada del compilador
     # «el carácter real* de la acción» remite a una nota del editor; si la norma trae su propia nota («*…»), se queda
     if not re.search(r"(?m)^\*", texto):
-        texto = re.sub(r"(?<=[A-Za-zÁÉÍÓÚÑáéíóúñ0-9.,%])(?<!/\w)\*(?=[\s,.;:)]|$)", "", texto)
+        texto = re.sub(r"(?:(?<=[A-Za-zÁÉÍÓÚÑáéíóúñ0-9.,%)\"”-])(?<!/\w)|(?<=[a-záéíóúñ])[ \t])\*{1,2}(?=[\s,.;:)]|$)(?![ \t]*[(\d])", "", texto)
     texto = re.sub(r"[ \t]+([,.;:])(?!\.)", r"\1", texto)
+    texto = re.sub(r",(?:\s?,)+", ",", texto)  # «según las leyes, <S>…</S>, y los menores»
     texto = re.sub(r"[ \t]+", " ", texto)
     texto = re.sub(r"(?m)^ | $", "", texto)
     texto = re.sub(r"(?m)^[.:;\-]$", "", texto)
@@ -633,10 +657,11 @@ def _procesar_articulo_co(
             # «derogado por … INEXEQUIBLE»: la norma que lo derogaba cayó y el artículo sigue
             if not m or ("INEXEQUIBLE" not in m.group(1).upper() and "INEXEQUIBLE" in nota):
                 continue
-            salida = _PUBLICADA_CO.search(nota)
-            anio = int(salida.group(3)) if salida else 9999
+            salida, por = _PUBLICADA_CO.search(nota), _NORMA_MOD_CO.search(nota)
+            # «derogado por el artículo 698 del C.P.C.»: el código es de 1970, y una ley de 1976 volvió a crear el artículo
+            anio = int(salida.group(3)) if salida else int(por.group(3)) if por else 1970 if re.search(r"\bC\.\s?P\.\s?C\.", nota) else 9999
             if any(_CAMBIO_CO.match(n) and re.match(r"(?i)\s*art[íi]culo\s+(modificad|adicionad|sustituid|subrogad)", n)
-                   and (f := _PUBLICADA_CO.search(n)) and int(f.group(3)) > anio for n in vigencia):
+                   and (f := _PUBLICADA_CO.search(n) or _NORMA_MOD_CO.search(n)) and int(f.group(3)) > anio for n in vigencia):
                 continue
             fecha = _fecha_rige_co(nota)
             if fecha:
@@ -703,7 +728,7 @@ def _procesar_articulo_co(
         cambio = {}  # «numeral derogado por…» de la misma ley que derogó el artículo: no introdujo ningún texto
     modificado = modificado or any(
         _CAMBIO_CO.match(n) and not _NOTA_ART_FUERA_CO.match(n) and not _NOTA_UNIDAD_FUERA_CO.match(n)
-        and not _CAIDA_CO.search(n) for n in vigencia
+        and not _CAIDA_CO.search(n) and not (_rige_co(n, tabla) or {}).get("sin_efecto") for n in vigencia
     )
     return {
         "retirados": retirados,
@@ -956,7 +981,7 @@ def segmentar_senado_co(
             {
                 "numero": a["numero"],
                 "slug": slug,
-                "titulo": re.sub(r" {2,}", " ", _retirar_tachado_co(a["titulo"])[0]).strip().lstrip("(").strip(),
+                "titulo": re.sub(r" {2,}", " ", re.sub(r"(?<=\w)\*{1,2}(?=\s|$)", "", _retirar_tachado_co(a["titulo"])[0])).strip().lstrip("(").strip(),
                 **p,
                 "ruta_estructural": a.get("ruta_estructural") or [],
                 "orden_documento": orden,

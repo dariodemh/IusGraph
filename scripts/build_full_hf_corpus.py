@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from iusgraph.compiler import compile_vault  # noqa: E402
+from iusgraph.textos_modificatorios import integrar as integrar_reformas_anotadas
 from iusgraph.consolidacion import Version, consolidar  # noqa: E402
 from iusgraph.fuentes_externas import (  # noqa: E402
     descargar_url_oficial,
@@ -70,7 +71,8 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-ds-004-2019-jus", norma_id="pe/ds/004-2019-jus", spij="H1226958", vig="2019-01-26", materias=["materia/administrativo", "materia/administrativo/procedimiento-sancionador"], cerrar_en="2026-04-30", tuo_de="pe/ley/27444"),
     dict(folder="pe-ds-006-2026-jus", norma_id="pe/ds/006-2026-jus", spij="H1437910", vig="2026-05-01", materias=["materia/administrativo", "materia/administrativo/procedimiento-sancionador"], tuo_de="pe/ley/27444"),
     dict(folder="pe-dl-861", norma_id="pe/dl/861", spij="H772545", vig="1996-12-06", materias=["materia/mercado-valores", "materia/mercado-valores/transparencia", "materia/administrativo/procedimiento-sancionador"],
-         vigencia_por_articulo={"dt-5": ("1996-10-23", "Vigésima Disposición Final: la Quinta Disposición Transitoria rige desde el día siguiente de la publicación (22-10-1996).")}),
+         vigencia_por_articulo={"16-b": ("2013-06-27", "Artículo incorporado por el artículo 8 de la Ley 30050, publicada el 26-06-2013, según la nota de la fuente.", "Ley N° 30050"),
+                                "dt-5": ("1996-10-23", "Vigésima Disposición Final: la Quinta Disposición Transitoria rige desde el día siguiente de la publicación (22-10-1996).")}),
     dict(folder="pe-ds-020-2023-ef", norma_id="pe/ds/020-2023-ef", spij="H1340226", vig="2023-02-11", materias=["materia/mercado-valores", "materia/mercado-valores/transparencia"], tuo_de="pe/dl/861"),
     dict(folder="pe-ley-26702", norma_id="pe/ley/26702", spij="H773064", vig="1996-12-10", materias=["materia/financiero/sistema-financiero"]),
     dict(folder="pe-ley-29571", norma_id="pe/ley/29571", spij="H682697", vig="2010-10-02", materias=["materia/consumidor"],
@@ -102,10 +104,6 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-ds-111-2024-pcm", norma_id="pe/ds/111-2024-pcm", spij="H1388506", vig="2024-10-13", materias=["materia/libre-competencia", "materia/libre-competencia/conductas-anticompetitivas"], tuo_de="pe/dl/1034", tuo_previo="pe-ds-030-2019-pcm",
          # El SPIJ avisa de estas reformas en el TUO, pero solo copia el texto nuevo en el Decreto Legislativo 1034
          reformas_anunciadas=[
-             ("24", "2026-02-13", "Decreto Legislativo N° 1728", [
-                 ("a) El pago de la tasa por derecho de trámite ascendente a media (1/2) Unidad Impositiva Tributaria;", ""),
-                 ("b) La verosimilitud", "(a) La verosimilitud"), ("c) El peligro", "(b) El peligro"), ("d) La posibilidad", "(c) La posibilidad"),
-             ], "Texto del artículo 24 del Decreto Legislativo 1034 según el Decreto Legislativo 1728 (art. 3), publicado el 12-02-2026; el SPIJ lo anota en este TUO sin copiarlo."),
              ("30", "2026-02-13", "Decreto Legislativo N° 1728", [
                  (" Los costos de aquellos que sean ordenados por la autoridad podrán ser distribuidos entre el imputado y quien haya presentado la denuncia de parte, de ser el caso, al finalizar el procedimiento y dependiendo de su resultado.", ""),
              ], "Texto del numeral 28.4 del Decreto Legislativo 1034, que aquí es el 30.4, según el Decreto Legislativo 1728 (art. 3), publicado el 12-02-2026; el SPIJ lo anota en este TUO sin copiarlo."),
@@ -248,19 +246,8 @@ FULL_PE_NORMS: list[dict] = [
          materias=["materia/financiero/sistema-financiero", "materia/societario"], tuo_de="pe/dl/85",
          vigencia_por_articulo={str(n): ("1991-01-08", "El decreto (publicado el 07-01-1991) no fija desde cuándo rige. Se registra el día siguiente; "
                                 "la Constitución de 1979, vigente entonces, preveía para las leyes el decimosexto día.", None, True) for n in range(1, 136)},
+         # Solo las que cambian una parte del artículo: las que lo cambian entero las toma el lector de la propia ley
          reformas_anunciadas=[
-             ("16", "2023-04-16", "Ley N° 31725", [
-                 ('Para ser socios de una organización cooperativa es necesario, según los casos y sin perjuicio de lo dispuesto en el artículo siguiente:\n\n1. Que las personas naturales tengan capacidad legal, salvo los casos de menores de edad que, por excepción, autorice el Reglamento;\n\n2. Que las personas jurídicas estén constituidas e inscritas con arreglo a Ley y sean autorizadas por su estatuto, o por su órgano competente, para integrar la organización cooperativa;\n\n3. Que en todo caso, reúnan los demás requisitos exigidos por el estatuto.',
-                  'Para ser socios de una organización cooperativa es necesario, según los casos y sin perjuicio de lo dispuesto en el artículo siguiente:\n\n1. Que las personas naturales tengan capacidad legal, salvo los casos de menores de edad que, por excepción, autorice el reglamento;\n\n2. Que las personas jurídicas estén constituidas e inscritas con arreglo a ley;\n\n3. Que, en todo caso, reúnan los demás requisitos exigidos por el estatuto.'),
-             ], 'Ley 31725, publicada el 15-04-2023, sin cláusula de vigencia: rige desde el día siguiente. Modifica el Decreto Legislativo 85 y el SPIJ anota que corresponde a este artículo del TUO, sin integrarla.'),
-             ("17", "2023-04-16", "Ley N° 31725", [
-                 ('Podrán ser socios de las cooperativas:\n\n1. Otras cooperativas, las comunidades campesinas o nativas, las entidades del Sector Público y otras personas jurídicas sin fines de lucro;\n\n2. Las pequeñas empresas, cualquiera fuere su naturaleza jurídica, siempre que reúnan los siguientes requisitos:\n\n2.1 Que no tengan más de 10 trabajadores dependientes a su servicio; y\n\n2.2 Que el valor contable de sus activos fijos no supere el equivalente de 10 remuneraciones mínimas vitales, anuales de Lima por cada uno de dichos trabajadores;\n\n3. Cuando se trate de cooperativas de usuarios los trabajadores de éstas no pueden ser socios de ellas; pero podrán hacer uso de todos los servicios de la cooperativa en igualdad de condiciones con los socios.',
-                  'Podrán ser socios de las cooperativas las personas naturales o personas jurídicas que reúnan los requisitos establecidos por el estatuto de la respectiva cooperativa. El ingreso es libre, supeditado a los requisitos o condiciones previstas en dicho estatuto, sin discriminación de ninguna naturaleza.\n\nEl número de socios persona jurídica no debe superar el tercio de socios persona natural, de la misma forma en los órganos de administración'),
-             ], 'Ley 31725, publicada el 15-04-2023, sin cláusula de vigencia: rige desde el día siguiente. Modifica el Decreto Legislativo 85 y el SPIJ anota que corresponde a este artículo del TUO, sin integrarla.'),
-             ("4", "2025-01-01", "Ley N° 32221", [
-                 ('Toda organización cooperativa adquirirá la calidad de persona jurídica, desde su inscripción en los Registros Públicos, sin necesidad de resolución administrativa previa de reconocimiento oficial y quedará obligada, en todo caso, al estricto cumplimiento de las disposiciones de la presente Ley.',
-                  '4.1. Toda cooperativa adquiere personería jurídica desde su inscripción en el Registro de Personas Jurídicas de la Superintendencia Nacional de los Registros Públicos (Sunarp) sin necesidad de resolución administrativa previa de reconocimiento oficial y la mantiene hasta que se inscribe su extinción.\n\n4.2. Las cooperativas y centrales cooperativas gozan de capacidad jurídica suficiente para establecer sucursales, agencias u otras dependencias en el exterior.\n\n4.3. En el caso de las Cooperativas de Ahorro y Crédito no autorizadas a captar recursos del público y sus centrales (COOPAC), deben solicitar la autorización previa de la Superintendencia de Banca, Seguros y Administradoras Privadas de Fondos de Pensiones (SBS) para la apertura, traslado y cierre definitivo de sucursales y oficinas fuera del departamento donde se encuentra ubicada su oficina principal. Así como también aprueba la legalidad del estatuto antes de su inscripción en el Registro de Personas Jurídicas.'),
-             ], 'Ley 32221, publicada el 31-12-2024, sin cláusula de vigencia: rige desde el día siguiente. Modifica el Decreto Legislativo 85; el SPIJ la anota en este TUO sin integrarla.'),
              ("5", "2025-01-01", "Ley N° 32221", [
                  ('2.5 Estar integrada por un número variable de socios y tener capital variable e ilimitado, no menores a los mínimos que, de acuerdo con su tipo o grado, le corresponda según el Reglamento.',
                   '2.5. Estar integrada por un número variable de socios, sin necesidad de tener un capital mínimo, salvo que así lo exija la presente Ley, la ley especial o el estatuto de la cooperativa o central. El capital de la cooperativa, cuando no resulte exigible el capital mínimo y todo monto por encima de este, cuando resulte exigible, será variable e ilimitado.'),
@@ -268,14 +255,6 @@ FULL_PE_NORMS: list[dict] = [
              ("11", "2025-01-01", "Ley N° 32221", [
                  ('1. La constitución de la organización cooperativa será acordada por la asamblea general de fundación, en la cual se aprobará su estatuto, se suscribirá su capital inicial, si se tratare de cooperativa primaria o de central cooperativa, y se elegirá a los miembros de sus órganos directivos;',
                   '1.- La constitución de la organización cooperativa será acordada por la asamblea general de fundación, en la cual se aprobará su estatuto, se suscribirá su capital inicial de acuerdo con la Ley, la ley especial o el estatuto, y se elegirá a los miembros de sus órganos directivos;'),
-             ], 'Ley 32221, publicada el 31-12-2024, sin cláusula de vigencia: rige desde el día siguiente. Modifica el Decreto Legislativo 85; el SPIJ la anota en este TUO sin integrarla.'),
-             ("17", "2025-01-01", "Ley N° 32221", [
-                 ('Podrán ser socios de las cooperativas las personas naturales o personas jurídicas que reúnan los requisitos establecidos por el estatuto de la respectiva cooperativa. El ingreso es libre, supeditado a los requisitos o condiciones previstas en dicho estatuto, sin discriminación de ninguna naturaleza.\n\nEl número de socios persona jurídica no debe superar el tercio de socios persona natural, de la misma forma en los órganos de administración',
-                  '17.1. Podrán ser socios de las cooperativas las personas naturales o personas jurídicas que reúnan los requisitos establecidos por el estatuto de la respectiva cooperativa. El ingreso es libre, supeditado a los requisitos o condiciones previstas en dicho estatuto, sin discriminación de ninguna naturaleza.\n\n17.2. Cuando se trate de cooperativas de usuarios, los trabajadores de estas no pueden ser socios de ellas, pero podrán hacer uso de todos los servicios de la cooperativa en igualdad de condiciones con los socios. Estas operaciones califican como actos cooperativos.'),
-             ], 'Ley 32221, publicada el 31-12-2024, sin cláusula de vigencia: rige desde el día siguiente. Modifica el Decreto Legislativo 85; el SPIJ la anota en este TUO sin integrarla.'),
-             ("22", "2025-01-01", "Ley N° 32221", [
-                 ('La inscripción de un socio será cancelada en los casos de renuncia, de exclusión por las causales que señale el estatuto de la organización cooperativa, de fallecimiento, de disolución si fuere persona jurídica.',
-                  'La inscripción de un socio será cancelada en los casos de renuncia, de exclusión por las causales que señale el estatuto de la organización cooperativa, de fallecimiento, de disolución si fuere persona jurídica. El estatuto contemplará los mecanismos necesarios para garantizar el derecho de defensa y/o el debido proceso de los socios, debiendo implementarse disposiciones referidas a plazos, procedimientos, recursos impugnatorios, entre otros.'),
              ], 'Ley 32221, publicada el 31-12-2024, sin cláusula de vigencia: rige desde el día siguiente. Modifica el Decreto Legislativo 85; el SPIJ la anota en este TUO sin integrarla.'),
              ("26", "2025-01-01", "Ley N° 32221", [
                  ('La asamblea o junta general es la autoridad suprema de la organización cooperativa. Sus acuerdos obligan a todos los socios presentes y ausentes, siempre que se hubieren tomado en conformidad con esta Ley y el estatuto.',
@@ -292,10 +271,6 @@ FULL_PE_NORMS: list[dict] = [
              ("42", "2025-01-01", "Ley N° 32221", [
                  ('2.4 Finalmente, los excedentes para los socios, en proporción a las operaciones que hubieran efectuado con la cooperativa, si ésta fuere de usuarios, o a su participación en el trabajo común, cuando se trate de cooperativa de trabajadores.',
                   '2.4. No menos del cinco por ciento para actividades exclusivas de Educación Cooperativa, cuya aplicación requiere la aprobación del plan anual de actividades del Comité de Educación y deberá ser informada anualmente en Asamblea General, bajo responsabilidad del Consejo de Administración y del Comité de Educación.\n\n2.5. Finalmente, los excedentes para los socios, en proporción a las operaciones que hubieren efectuado con la cooperativa, si esta fuere de usuarios, o a su participación en el trabajo común, cuando se trate de cooperativa de trabajadores.'),
-             ], 'Ley 32221, publicada el 31-12-2024, sin cláusula de vigencia: rige desde el día siguiente. Modifica el Decreto Legislativo 85; el SPIJ la anota en este TUO sin integrarla.'),
-             ("49", "2025-01-01", "Ley N° 32221", [
-                 ('La cooperativa podrá revalorizar sus activos, previa autorización del gobierno regional que corresponda, sin perjuicio de hacerlo en los casos que ordene la ley. La suma resultante de la revalorización incrementará la reserva cooperativa y el capital social, en las proporciones en que éstos integren el patrimonio neto de la cooperativa.',
-                  'La cooperativa podrá revalorizar sus activos, sin necesidad de autorización de ninguna autoridad administrativa. La suma resultante de la reevaluación incrementará la reserva cooperativa.'),
              ], 'Ley 32221, publicada el 31-12-2024, sin cláusula de vigencia: rige desde el día siguiente. Modifica el Decreto Legislativo 85; el SPIJ la anota en este TUO sin integrarla.'),
          ]),
     # TUO de Tributación Municipal (DL 776). El SPIJ anota las reformas de 2025 y 2026 sin integrarlas y copia al final su texto
@@ -330,7 +305,8 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-dl-957", norma_id="pe/dl/957", spij="H682695", vig="2006-07-01", materias=["materia/penal", "materia/procesal"],
          nota_vigencia="Fecha en que el Código empezó a regir en el primer distrito judicial (Primera Disposición Final, según la Ley 28671: «El día 1 de julio de 2006 se pondrá en vigencia este Código en el Distrito Judicial designado»). En los demás distritos empezó después, según un calendario oficial.",
          vigencia_por_articulo={str(n): ("2006-02-01", "Primera Disposición Final, numeral 4: «el día 1 de febrero de 2006 entrarán en vigencia en todo el país los artículos 468-471 y el Libro Sétimo».", "Ley N° 28671") for n in (*range(468, 472), *range(508, 567))}),
-    dict(folder="pe-rm-010-93-jus", norma_id="pe/rm/010-93-jus", spij="H682685", vig="1993-07-28", materias=["materia/civil", "materia/procesal"]),
+    dict(folder="pe-rm-010-93-jus", norma_id="pe/rm/010-93-jus", spij="H682685", vig="1993-07-28", materias=["materia/civil", "materia/procesal"],
+         vigencia_por_articulo={str(n): ("1999-05-21", "Subcapítulo 4 (Expropiación) «vigente de conformidad con la Única Disposición Modificatoria de la Ley Nº 27117, publicada el 20 mayo 1999». El texto anterior no se muestra aquí.", "Ley N° 27117") for n in range(519, 533)}),
     dict(folder="pe-ds-133-2013-ef", norma_id="pe/ds/133-2013-ef", spij="H682696", notas_al_pie=True, vig="2013-06-23", materias=["materia/tributario"]),
     dict(folder="pe-ley-31307", norma_id="pe/ley/31307", spij="H1288461", vig="2021-07-24", materias=["materia/constitucional", "materia/procesal"]),
     dict(folder="pe-ds-003-97-tr", norma_id="pe/ds/003-97-tr", spij="H774215", vig="1997-03-28", materias=["materia/laboral"]),
@@ -345,7 +321,7 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-dl-1071", norma_id="pe/dl/1071", spij="H967713", vig="2008-09-01", materias=["materia/civil", "materia/arbitraje"],
          nota_vigencia="Tercera Disposición Final: «entrará en vigencia el 1 de setiembre de 2008, salvo lo dispuesto en la Segunda Disposición Final, la que entrará en vigencia al día siguiente de la publicación».",
          vigencia_por_articulo={"df-2": ("2008-06-29", "Tercera Disposición Final: la Segunda «entrará en vigencia al día siguiente de la publicación de la presente norma» (28-06-2008).")}),
-    dict(folder="pe-ds-017-93-jus", norma_id="pe/ds/017-93-jus", spij="H759647", vig="1993-06-03", materias=["materia/procesal"],
+    dict(folder="pe-ds-017-93-jus", norma_id="pe/ds/017-93-jus", spij="H759647", sumilla_previa=True, vig="1993-06-03", materias=["materia/procesal"],
          nota_vigencia="Artículo 2 del Decreto Supremo 017-93-JUS: «entrará en vigencia al día siguiente de su publicación». El decreto salió el 02-06-1993 y este texto, que es su anexo, el 20-07-1993."),
     dict(folder="pe-ds-001-97-tr", norma_id="pe/ds/001-97-tr", spij="H773977", vig="1997-03-02", materias=["materia/laboral"]),
     dict(folder="pe-dl-713", norma_id="pe/dl/713", spij="H752413", vig="1991-12-08", materias=["materia/laboral"]),
@@ -358,10 +334,106 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-ley-26872", norma_id="pe/ley/26872", spij="H776930", vig="1998-01-12", materias=["materia/civil", "materia/procesal"]),
     dict(folder="pe-ds-021-2019-jus", norma_id="pe/ds/021-2019-jus", spij="H1250134", vig="2019-12-12", materias=["materia/administrativo"]),
     dict(folder="pe-ds-010-2003-tr", norma_id="pe/ds/010-2003-tr", spij="H852062", vig="2003-10-06", materias=["materia/laboral"]),
+    # --- v1.6, segunda tanda
+    dict(folder="pe-ds-179-2004-ef", norma_id="pe/ds/179-2004-ef", spij="H880428", vig="2004-12-09", notas_al_pie="2004-12-08", materias=["materia/tributario"]),
+    dict(folder="pe-ds-055-99-ef", norma_id="pe/ds/055-99-ef", spij="H784217", vig="1999-04-16", notas_al_pie="1999-04-15", marcador_fin=r"^AP[EÉ]NDICE I\b",  # las listas de partidas arancelarias de los Apéndices no se transcriben
+         materias=["materia/tributario"],
+         vigencia_por_version={("17", "32387"): ("2026-01-01", "La rebaja llega por etapas. Ley 32387, Cuarta Disposición Complementaria Final: los aspectos cuantitativos «rigen progresivamente de acuerdo al incremento a que se hace referencia en el artículo 2». "
+                                                 "Ese artículo sube el impuesto de promoción municipal «de forma gradual a partir del 1 de enero de 2026»: «0.5 % en el año fiscal 2026», y otro tanto en 2027, 2028 y 2029. El 14 % es la tasa a la que se llega al final.", True)}),
+    dict(folder="pe-ds-054-97-ef", norma_id="pe/ds/054-97-ef", spij="H774723", vig="1997-05-15", materias=["materia/laboral", "materia/financiero"]),
+    dict(folder="pe-dl-276", norma_id="pe/dl/276", spij="H730389", vig="1984-03-25", materias=["materia/laboral", "materia/administrativo"]),
+    dict(folder="pe-dl-1057", norma_id="pe/dl/1057", spij="H967699", vig="2008-06-29", materias=["materia/laboral", "materia/administrativo"]),
+    dict(folder="pe-ley-27942", norma_id="pe/ley/27942", spij="H841372", vig="2003-02-28", materias=["materia/laboral"]),
+    dict(folder="pe-ley-29973", norma_id="pe/ley/29973", spij="H1069864", vig="2012-12-25", materias=["materia/civil", "materia/laboral"]),
+    dict(folder="pe-ley-26842", norma_id="pe/ley/26842", spij="H775516", vig="1998-01-16", materias=["materia/administrativo"],
+         nota_vigencia="Sexta Disposición Complementaria: «entrará en vigencia a los ciento ochenta (180) días calendario de su publicación, con excepción de los Capítulos III y V del Título Segundo». La Ley se publicó el 20-07-1997.",
+         vigencia_por_articulo={str(n): ("1997-07-21", "Sexta Disposición Complementaria: los Capítulos III y V del Título Segundo «rigen desde el día siguiente a la publicación de esta Ley» (20-07-1997).") for n in (*range(49, 76), *range(88, 96))}),
+    dict(folder="pe-ley-29245", norma_id="pe/ley/29245", spij="H967354", vig="2008-06-25", materias=["materia/laboral"]),
+    dict(folder="pe-dl-1192", norma_id="pe/dl/1192", spij="H1134883", vig="2015-08-24", materias=["materia/administrativo", "materia/civil"]),
+    dict(folder="pe-ley-30077", norma_id="pe/ley/30077", spij="H1084545", vig="2014-07-01", materias=["materia/penal", "materia/procesal"],
+         nota_vigencia="Primera Disposición Complementaria Final, según la Ley 30133: «entra en vigencia el 1 de julio de 2014»."),
+    dict(folder="pe-ley-28976", norma_id="pe/ley/28976", spij="H937062", vig="2007-08-04", materias=["materia/administrativo"],
+         nota_vigencia="Disposición final: «entrará en vigencia a los ciento ochenta (180) días calendario, contados a partir del día siguiente de su publicación», que fue el 05-02-2007."),
+    dict(folder="pe-ley-27181", norma_id="pe/ley/27181", spij="H786969", vig="1999-10-09", materias=["materia/administrativo"]),
+    dict(folder="pe-dl-757", norma_id="pe/dl/757", spij="H752515", vig="1991-12-13", materias=["materia/administrativo", "materia/constitucional/regimen-economico"],
+         nota_vigencia="Decreto Supremo 040-92-PCM, artículo 1: «a partir del 13-12-91, fecha en que entró en vigencia el presente Decreto Legislativo»."),
+    dict(folder="pe-dl-662", norma_id="pe/dl/662", spij="H751653", vig="1991-10-02", materias=["materia/administrativo", "materia/constitucional/regimen-economico"],
+         nota_vigencia="Artículo 32: «entrará en vigencia a los treinta días siguientes a su publicación», que fue el 02-09-1991, «excepto el Título II».",
+         vigencia_por_articulo={str(n): ("1992-01-01", "Artículo 18: «El presente Título entrará en vigencia a partir del 01 de enero de 1992».") for n in range(10, 19)}),
+    dict(folder="pe-dley-19990", norma_id="pe/dley/19990", spij="H713949", vig="1973-05-01", materias=["materia/laboral"],
+         nota_vigencia="Primera Disposición Transitoria: «El Sistema Nacional de Pensiones entrará en vigencia a partir del primero de mayo de mil novecientos setentitrés»."),
+    dict(folder="pe-ley-26790", norma_id="pe/ley/26790", spij="H774770", vig="1997-05-18", materias=["materia/laboral"]),
+    dict(folder="pe-ley-29277", norma_id="pe/ley/29277", spij="H975680", vig="2009-05-06", materias=["materia/procesal", "materia/administrativo"],
+         nota_vigencia="Disposición final: «entra en vigencia en un plazo de ciento ochenta (180) días contados desde su publicación», que fue el 07-11-2008."),
+    dict(folder="pe-ds-019-2019-vivienda", norma_id="pe/ds/019-2019-vivienda", spij="H1239327", vig="2019-07-11", materias=["materia/administrativo"]),
+    dict(folder="pe-ds-006-2017-vivienda", norma_id="pe/ds/006-2017-vivienda", spij="H1175245", vig="2017-03-01", materias=["materia/administrativo"]),
+    dict(folder="pe-ds-014-92-em", norma_id="pe/ds/014-92-em", spij="H754834", vig="1992-06-05", materias=["materia/minero"]),
+    dict(folder="pe-ds-018-2008-jus", norma_id="pe/ds/018-2008-jus", spij="H977102", vig="2008-12-07", materias=["materia/administrativo", "materia/procesal"]),
+    dict(folder="pe-ley-27815", norma_id="pe/ley/27815", spij="H830514", vig="2002-08-14", materias=["materia/administrativo"]),
+    dict(folder="pe-ley-29824", norma_id="pe/ley/29824", spij="H1046519", vig="2012-04-03", materias=["materia/procesal"],
+         nota_vigencia="Disposición final: «entra en vigencia a los tres (3) meses de su publicación», que fue el 03-01-2012."),
+    dict(folder="pe-ley-26662", norma_id="pe/ley/26662", spij="H772236", vig="1996-11-21", materias=["materia/civil", "materia/procesal"],
+         nota_vigencia="Tercera Disposición: «entrará en vigencia a los sesenta días siguientes a su publicación», que fue el 22-09-1996."),
+    dict(folder="pe-ley-27157", norma_id="pe/ley/27157", spij="H785818", vig="1999-07-21", materias=["materia/civil"]),
+    dict(folder="pe-ley-30057", norma_id="pe/ley/30057", spij="H1081863", vig="2014-06-14", materias=["materia/laboral", "materia/administrativo"],
+         nota_vigencia="Novena Disposición Complementaria Final, literal c): entra en vigencia «al día siguiente de la publicación de los tres (3) reglamentos» (13-06-2014).",
+         vigencia_por_articulo={
+             **{s: ("2013-07-05", "Novena Disposición Complementaria Final, literales a) y b): rige desde el día siguiente de la publicación de la Ley (04-07-2013).") for s in ("iii", "4", "5", "6", "7", *map(str, range(40, 46)), "dcf-3", "dcf-9", "dcm-2", "dct-6")},
+             **{str(n): ("2014-09-14", "Novena Disposición Complementaria Final, literal a): se aplica «una vez que entren en vigencia las normas reglamentarias». El reglamento (DS 040-2014-PCM, publicado el 13-06-2014) dice que este título «entra en vigencia a los tres (3) meses de publicado».") for n in range(85, 99)},
+             **{n: ("2014-06-14", "Novena Disposición Complementaria Final, literal a): este artículo se aplica en cada entidad «una vez que se emita la resolución de inicio del proceso de implementación».") for n in ("17", "18")}}),
+    dict(folder="pe-ds-009-2025-ef", norma_id="pe/ds/009-2025-ef", spij="H1394934", vig="2025-04-22", materias=["materia/administrativo", "materia/contratacion-publica"]),
+    dict(folder="pe-ley-28806", norma_id="pe/ley/28806", spij="H921718", vig="2006-10-17", materias=["materia/laboral", "materia/administrativo"], fin_indice=r"^\s*TÍTULO I\s*$",
+         nota_vigencia="Novena Disposición Final y Transitoria: «entrará en vigor a los sesenta (60) días hábiles siguientes de la fecha de su publicación», que fue el 22-07-2006. La fecha sale de contar los días hábiles sin el 28 de julio ni el 30 de agosto; la prensa de esos días anunció el 18 de octubre.",
+         vigencia_por_articulo={"dft-5": ("2006-07-23", "Novena Disposición Final y Transitoria: la Quinta rige desde el día siguiente de la publicación (22-07-2006).")}),
+    dict(folder="pe-dl-1053", norma_id="pe/dl/1053", spij="H967619", vig="2009-03-17", materias=["materia/tributario", "materia/administrativo"],
+         nota_vigencia="Primera Disposición Complementaria Final: rige «a partir de la vigencia de su Reglamento». El artículo 2 del DS 010-2009-EF, publicado el 16-01-2009, la fija «a los sesenta (60) días calendario contados a partir del día siguiente de su publicación»; los capítulos sobre ingreso, salida y otros regímenes que ese artículo enumera empezaron entre el 22 de febrero y el 26 de abril de 2010, según la aduana.",
+         vigencia_por_articulo={"31": ("2008-06-28", "Primera Disposición Complementaria Final: el artículo 31 rige desde el día siguiente de la publicación (27-06-2008), salvo su literal d).")}),
+    dict(folder="pe-ds-015-2020-vivienda", norma_id="pe/ds/015-2020-vivienda", spij="H1269183", vig="2020-10-27", materias=["materia/administrativo", "materia/civil"], tuo_de="pe/dl/1192"),
+    dict(folder="pe-ds-163-2020-pcm", norma_id="pe/ds/163-2020-pcm", spij="H1267673", vig="2020-10-04", materias=["materia/administrativo"], tuo_de="pe/ley/28976"),
+    dict(folder="pe-ley-28008", norma_id="pe/ley/28008", spij="H846919", vig="2003-08-28", materias=["materia/penal", "materia/tributario"],
+         nota_vigencia="Cuarta Disposición Final: rige desde el día siguiente de la publicación de su Reglamento, que fue el 27-08-2003 (DS 121-2003-EF).",
+         vigencia_por_articulo={"df-1": ("2003-06-20", "Cuarta Disposición Final: la Primera no espera al Reglamento y rige desde el día siguiente de la publicación de la Ley (19-06-2003).")}),
 ]
 
 # Erratas del SPIJ que cambian el sentido del articulado. Cada una se busca literal; si la fuente la corrige, la carga avisa
 CORRECCIONES_FUENTE: dict[str, list[tuple[str, str]]] = {
+    "H682692": [  # Código Penal, art. 297: la nota de la Ley 32250 copia el numeral 7 y los tres párrafos que le siguen; solo el último es nuevo
+        ('(***) Numeral 7) del primer párrafo modificado e incorporando un último párrafo, dispuesto por el Artículo Único de la Ley Nº 32250 [H1394635], publicada el 19 enero 2025, quedando redactado el numeral de la siguiente manera: "7. La droga a comercializarse o comercializada excede las siguientes cantidades: veinte kilogramos de pasta básica de cocaína o sus derivados ilícitos, diez kilogramos de clorhidrato de cocaína, cinco kilogramos de látex de opio o quinientos gramos de sus derivados, y cien kilogramos de marihuana o dos kilogramos de sus derivados, o quince gramos de éxtasis, conteniendo Metilendioxianfetamina - MDA, Metilendioximetanfetamina - MDMA, Metanfetamina o sustancias análogas, o tres miligramos de fentanilo o sus análogos. La pena será privativa de libertad no menor de veinticinco ni mayor de treinta y cinco años cuando el agente actúa como jefe, dirigente o cabecilla de una organización dedicada al tráfico ilícito de drogas o insumos para su elaboración. Igual pena se aplicará al agente que se vale del tráfico ilícito de drogas para financiar actividades terroristas. El agente será reprimido con pena privativa de libertad no menor de veinticinco ni mayor de treinta y cinco años si, como resultado de la comisión de actividades delictivas relacionadas al tráfico ilícito de drogas, vulnera o pretende vulnerar la vida, la integridad física o psíquica, la libertad personal o colectiva y la propiedad de una o más personas."',
+         '(***) Numeral modificado por el Artículo Único de la Ley Nº 32250 [H1394635], publicada el 19 enero 2025, cuyo texto es el siguiente:\n"7. La droga a comercializarse o comercializada excede las siguientes cantidades: veinte kilogramos de pasta básica de cocaína o sus derivados ilícitos, diez kilogramos de clorhidrato de cocaína, cinco kilogramos de látex de opio o quinientos gramos de sus derivados, y cien kilogramos de marihuana o dos kilogramos de sus derivados, o quince gramos de éxtasis, conteniendo Metilendioxianfetamina - MDA, Metilendioximetanfetamina - MDMA, Metanfetamina o sustancias análogas, o tres miligramos de fentanilo o sus análogos."\n\n"El agente será reprimido con pena privativa de libertad no menor de veinticinco ni mayor de treinta y cinco años si, como resultado de la comisión de actividades delictivas relacionadas al tráfico ilícito de drogas, vulnera o pretende vulnerar la vida, la integridad física o psíquica, la libertad personal o colectiva y la propiedad de una o más personas." (*)\n(*) Párrafo incorporado por el Artículo Único de la Ley Nº 32250 [H1394635], publicada el 19 enero 2025.'),
+    ],
+    "H775516": [  # Ley General de Salud, art. 25: una sola nota cuenta dos reformas del literal h)
+        ("publicado el 29 diciembre 2016. Posteriormente, la citada Disposición fue modificada por el [H1177856] Artículo Único de la Ley N° 30546 , publicada el 05 abril 2017, quedando redactado el literal h) de la siguiente manera:",
+         "publicado el 29 diciembre 2016.\n(**) Literal modificado por el Artículo Único de la Ley N° 30546 [H1177856], publicada el 05 abril 2017, cuyo texto es el siguiente:"),
+    ],
+    "H784217": [  # la nota y el rótulo del Capítulo XII vienen partidos en varias líneas
+        ('DEL\n MECANISMO DE RECAUDACIÓN DEL IMPUESTO GENERAL A LAS VENTAS QUE GRAVA LA\n UTILIZACIÓN EN EL PAÍS DE SERVICIOS DIGITALES Y LA IMPORTACIÓN DE \nBIENES INTANGIBLES A TRAVÉS DE INTERNET \n \n (*)\n De conformidad con la Tercera Disposición Complementaria Final del Decreto Legislativo Nº 1623 [H1382233], publicado el 04 agosto \n2024, los sujetos no domiciliados a que se refiere el presente capítulo \nXII: 1. No están obligados a fijar domicilio en el país. 2. El \nrepresentante que designen para efecto de su inscripción en el Registro \nÚnico de Contribuyentes no requiere contar con domicilio en el país. 3. \nSu inscripción en el Registro Único de Contribuyentes no implica para \naquellos la constitución de un establecimiento permanente en el país. El\n citado decreto legislativo entra en vigencia [H1382233] en la misma\n fecha de entrada en vigencia de la norma reglamentaria a que se refiere\n la Cuarta Disposición Complementaria Final.\n \n \n ',
+         'DEL MECANISMO DE RECAUDACIÓN DEL IMPUESTO GENERAL A LAS VENTAS QUE GRAVA LA UTILIZACIÓN EN EL PAÍS DE SERVICIOS DIGITALES Y LA IMPORTACIÓN DE BIENES INTANGIBLES A TRAVÉS DE INTERNET\n (*) De conformidad con la Tercera Disposición Complementaria Final del Decreto Legislativo Nº 1623 [H1382233], publicado el 04 agosto 2024, los sujetos no domiciliados a que se refiere el presente capítulo XII: 1. No están obligados a fijar domicilio en el país. 2. El representante que designen para efecto de su inscripción en el Registro Único de Contribuyentes no requiere contar con domicilio en el país. 3. Su inscripción en el Registro Único de Contribuyentes no implica para aquellos la constitución de un establecimiento permanente en el país. El citado decreto legislativo entra en vigencia [H1382233] en la misma fecha de entrada en vigencia de la norma reglamentaria a que se refiere la Cuarta Disposición Complementaria Final.\n '),
+        # IGV, art. 17: la rebaja a 15% dependía de una condición que no se cumplió, y la de la Ley 32387 se anota sin su texto
+        ('(10) Artículo modificado por el Artículo Único del Decreto Legislativo N° 1347 [H1171666] , publicado el 07 enero 2017 , el mismo que entró en vigencia [H1171666] el 01 de julio de 2017 siempre que la recaudación anualizada, al 31 de mayo de 2017, del Impuesto General a las Ventas total neto de sus devoluciones internas alcance el 7,2% del PBI, cuyo texto es el siguiente: " Artículo 17.- Tasa del Impuesto La tasa del impuesto es 15%. " (*) (*) De conformidad con la Tercera Disposición Complementaria Transitoria de la Ley Nº 32387 [H1407808], publicada el 16 junio 2025, se modifica el artículo 17 del Decreto Legislativo 821, Nuevo Texto de la Ley del Impuesto General a las Ventas e Impuesto Selectivo al Consumo, conforme se detalla en la citada disposición. Los aspectos cuantitativos de la referida modificación, rigen progresivamente [H1407808] de acuerdo al incremento a que se hace referencia en el artículo 2 de la citada ley, correspondiendo al presente artículo en el Texto Único Ordenado de la Ley del Impuesto General a las Ventas e Impuesto Selectivo al Consumo. (*)',
+         '(10) De conformidad con el Artículo Único del Decreto Legislativo N° 1347 [H1171666], publicado el 07 enero 2017, la tasa sería de 15% desde el 01 de julio de 2017 siempre que la recaudación anualizada, al 31 de mayo de 2017, del Impuesto General a las Ventas total neto de sus devoluciones internas alcance el 7,2% del PBI. La SUNAT anota en su texto de esta ley: «no obstante, el referido nivel de recaudación no ha sido alcanzado».\n\n(*) Artículo modificado por la Tercera Disposición Complementaria Modificatoria de la Ley Nº 32387 [H1407808], publicada el 16 junio 2025, cuyo texto es el siguiente:\n\n“Artículo 17.- TASA DEL IMPUESTO\n\nLa tasa del impuesto es 14 %.”\n'),
+    ],
+    "H880428": [  # Impuesto a la Renta, art. 32-A: a la nota le falta «cuyo texto es el siguiente»
+        ("(*) Numeral 1 modificado por el Artículo 3 del Decreto Legislativo N° 1312 [H1171043] , publicado el 31 diciembre 2016 , el mismo que entró en vigencia [H1171043] el 1 de enero de 2017.",
+         "(*) Numeral 1 modificado por el Artículo 3 del Decreto Legislativo N° 1312 [H1171043], publicado el 31 diciembre 2016, el mismo que entró en vigencia el 1 de enero de 2017, cuyo texto es el siguiente:"),
+    ],
+    "H975680": [  # Ley de la Carrera Judicial: dos sentencias del Tribunal Constitucional quitaron palabras y el SPIJ copia cómo queda cada inciso
+        ("(*)  De conformidad con el Resolutivo A del Expediente Nº 0019-2009-PI-TC [H225] , publicado el 13 abril 2011 , se declara FUNDADA en parte la demanda y, en consecuencia, inconstitucional la expresión “en materias jurídicas” del artículo 40, inciso 3), de la presente Ley, de la Carrera Judicial, quedando subsistente la disposición con el siguiente contenido:",
+         "(*) Inciso modificado por el Resolutivo A del Expediente Nº 0019-2009-PI-TC [H225], publicado el 13 abril 2011, que declara inconstitucional la expresión “en materias jurídicas”, cuyo texto es el siguiente:"),
+        ("(*) De conformidad con el Numeral 2.2 del Expediente N° 00006-2009-PI-TC [H1006603] , publicado el 10 abril 2010, se declara inconstitucional el presente numeral en lo relativo a la frase “desde el punto de vista del razonamiento jurídico”, de conformidad al fundamento 49, supra, por afectar el principio de tipicidad previsto en el artículo 2, inciso 24), acápite “d” de la Constitución, quedando subsistente el inciso de la siguiente manera: \n       16. “Utilizar en resoluciones judiciales expresiones improcedentes o manifiestamente ofensivas”, e INTERPRETAR, de conformidad al fundamento 50, supra, que las palabras “improcedentes” y “manifiestamente ofensivas”, que especifican las expresiones prohibidas para las resoluciones judiciales, son condiciones concurrentes\".",
+         "(*) Numeral modificado por el Numeral 2.2 del Expediente N° 00006-2009-PI-TC [H1006603], publicado el 10 abril 2010, que declara inconstitucional la frase “desde el punto de vista del razonamiento jurídico” e interpreta que “improcedentes” y “manifiestamente ofensivas” son condiciones concurrentes, cuyo texto es el siguiente:\n       \"16. Utilizar en resoluciones judiciales expresiones improcedentes o manifiestamente ofensivas.\""),
+    ],
+    "H682695": [  # Código Procesal Penal, arts. 230 y 334: la nota nombra un párrafo, pero debajo se copia el numeral entero
+        ("(*) Párrafo 3 del numeral 3 modificado por el Artículo 3 del Decreto Legislativo Nº 1708 [H1429522], publicado el 30 enero 2026, quedando redactado de la siguiente manera.",
+         "(*) Numeral modificado por el Artículo 3 del Decreto Legislativo Nº 1708 [H1429522], publicado el 30 enero 2026, cuyo texto es el siguiente:"),
+        ("(*) Segundo párrafo incorporado por la Única Disposición Complementaria Modificatoria del Decreto Legislativo Nº 1743",
+         "(*) Numeral modificado por la Única Disposición Complementaria Modificatoria del Decreto Legislativo Nº 1743"),
+        ("(* *)\nNumeral", "(**) Numeral"),
+        # art. 261, literal a): derogado por la Ley 32181 y vuelto a poner, con otras palabras, por la Ley 32255
+        ("(*) Literal\nrestituido y modificado por el Artículo Único de la Ley Nº 32255 [H1398503] ,\npublicada el 10 marzo 2025, en los siguientes términos:",
+         "(*) Literal incorporado por el Artículo Único de la Ley Nº 32255 [H1398503], publicada el 10 marzo 2025, cuyo texto es el siguiente:"),
+        # art. 230, numeral 4: la Ley 30077 empezó a regir el 01-07-2014, cuando la Ley 30171 ya había dado al numeral ese mismo texto
+        ('(*) Numeral modificado por la Tercera Disposición Complementaria Modificatoria de la Ley Nº 30077 [H1084545], publicada el 20 agosto 2013, la misma que entró en vigencia [H1084545] el 1 de julio de 2014, cuyo texto es el siguiente: " 4. Los concesionarios de servicios públicos de telecomunicaciones deben facilitar, en forma inmediata, la geolocalización de teléfonos móviles y la diligencia de intervención, grabación o registro de las comunicaciones que haya sido dispuesta mediante resolución judicial, en tiempo real y en forma ininterrumpida, las 24 horas de los 365 días del año, bajo apercibimiento de ser pasible de las responsabilidades de ley en caso de incumplimiento. Los servidores de las indicadas empresas deberán guardar secreto acerca de las mismas, salvo que se les citare como testigo al procedimiento. Dichos concesionarios otorgarán el acceso, la compatibilidad y conexión de su tecnología con el Sistema de Intervención y Control de las Comunicaciones de la Policía Nacional del Perú. Asimismo, cuando por razones de innovación tecnológica los concesionarios renueven sus equipos y software, se encontrarán obligados a mantener la compatibilidad con el Sistema de Intervención y Control de las Comunicaciones de la Policía Naciona l. " (*)', ""),
+    ],
     "H1098297": [  # Res. SMV 005-2014-SMV-01: los anexos son piezas aparte de la última disposición
         ('\n ANEXO (*) \n (*) Título modificado por el Artículo 3 de la Resolución SMV N° 015-2016-SMV-01 [H1155953] , publicada el 18 junio 2016, cuyo texto es el siguiente: \n “ ANEXO 1"',
          '\n Artículo ANEXO-1.- '),
@@ -372,9 +444,11 @@ CORRECCIONES_FUENTE: dict[str, list[tuple[str, str]]] = {
         ('Procesal Civil, (2) modificado',
          'Procesal Civil, modificado'),
     ],
-    "H772545": [  # LMV, art. 209: la nota dice con otras palabras que el párrafo se incorporó en 2013
+    "H772545": [  # LMV, Tercera Disposición Final: la nota dice con otras palabras que se derogó; art. 209: la nota dice con otras palabras que el párrafo se incorporó en 2013
         ('(*) De conformidad con el Artículo 8 de la Ley Nº 30050 [H1081359], publicada el 26 junio 2013, se incorpora un párrafo final al artículo 209 del Texto Único Ordenado de la Ley del Mercado de Valores, aprobado por Decreto Supremo 093-2002-EF.',
          '(*) Párrafo incorporado por el Artículo 8 de la Ley Nº 30050 [H1081359], publicada el 26 junio 2013.'),
+        ('(*) De conformidad con la Primera Disposición Final de la Ley N° 28739 [H917385], publicada el 23 mayo 2006, se deroga la Tercera Disposición Final del TUO de la Ley del Mercado de Valores, Decreto Legislativo Nº 861, cuyo texto fue aprobado por Decreto Supremo Nº 093-2002-EF.',
+         '(*) Disposición derogada por la Primera Disposición Final de la Ley N° 28739 [H917385], publicada el 23 mayo 2006.'),
     ],
     "H1089323": [  # Res. SBS 6523-2013, art. 18: las notas de los dos últimos párrafos vienen juntas y se confundían
         ('PCI DSS o equivalentes. " (*)',
@@ -529,18 +603,56 @@ _MARCA_RECORTE_RE = re.compile(r"\n?\[\.\.\. recortado: \d+ caracteres más; con
 
 
 _NOTA_AL_PIE_RE = re.compile(
-    r"^\s*\(\d{1,3}\)\s*(?=(?:De conformidad|(?:[\w\-.]+\s+){0,6}?(?:modificad|sustituid|incorporad|derogad|agregad|adicionad|precisad|rectificad|eliminad|suprimid|dejad|inclu[ií]d)[oa]s?\b))", re.IGNORECASE)
+    r"^\s*\(\d{1,3}\)\s*(?=(?:De conformidad|(?:[\w\-.)]+\s+){0,6}?(?:modificad|sustituid|incorporad|derogad|agregad|adicionad|precisad|rectificad|eliminad|suprimid|dejad|inclu[ií]d)[oa]s?\b))", re.IGNORECASE)
 
 
-def _quitar_notas_al_pie(texto: str) -> str:
+_MESES_NOTA = {m: i + 1 for i, m in enumerate("enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split())} | {"setiembre": 9}
+
+
+def _fecha_de_nota(renglon: str) -> str:
+    """«…, publicado el 23 de diciembre de 2003» → «2003-12-23»; vacío si no la dice con el mes en letras."""
+    m = re.search(r"public\w+\s+el\s+(\d{1,2})\s*(?:de\s+)?([a-z]+)\s+(?:del?\s+)?(\d{4})", re.sub(r"\bd\s+e\b", "de", renglon), re.IGNORECASE)
+    return f"{m.group(3)}-{_MESES_NOTA[m.group(2).lower()]:02d}-{int(m.group(1)):02d}" if m and m.group(2).lower() in _MESES_NOTA else ""
+
+
+def _quitar_notas_al_pie(texto: str, hasta: str | None = None) -> str:
     """El TUO del Código Tributario se publicó con llamadas y notas al pie numeradas: «(10) Artículo 11.- …» y, al final,
     «(10) Artículo sustituido por el Artículo 5 del Decreto Legislativo Nº 953…». Cuentan reformas anteriores al TUO, que ya vienen en su texto."""
     out = []
     for renglon in texto.split("\n"):
         if _NOTA_AL_PIE_RE.match(renglon):
+            # con «hasta», las posteriores al TUO son notas del SPIJ sobre reformas verdaderas y se quedan
+            if hasta is None or "" < _fecha_de_nota(renglon) <= hasta:
+                continue
+            out.append(renglon)
             continue
-        out.append(re.sub(r"^(\s*[\"“]?\s*)\(\d{1,3}\)\s+(?=\S)", r"\1", renglon))
+        renglon = re.sub(r"^(\s*[\"“]?\s*)\(\d{1,3}\)\s+(?=\S)", r"\1", renglon)
+        out.append(re.sub(r"^(\s*[\"“]?\s*(?:\d{1,2}[.)]|[a-zñ]{1,2}\)))\s*\(\d{1,3}\)\s+(?=\S)", r"\1 ", renglon) if hasta else renglon)
     return "\n".join(out)
+
+
+def _sumilla_al_encabezado(texto: str) -> str:
+    """En la Ley Orgánica del Poder Judicial el título va encima del artículo, partido en renglones y con punto final:
+    «Apertura del Año Judicial.⏎⏎Artículo 123.- El año judicial…». Se pasa al encabezado para que no quede en el artículo anterior."""
+    lineas, salida = texto.split("\n"), []
+    for ln in lineas:
+        m = re.match(r"^([ \t]*)(Art[íi]culo[ \t]+\d+(?:-[A-Z])?[ \t]*\.[ \t]*-)[ \t]*(.*)$", ln)
+        if m:
+            k = len(salida)
+            while k and not salida[k - 1].strip():
+                k -= 1
+            j = k
+            while j and salida[j - 1].strip() and k - j < 6:
+                j -= 1
+            titulo = re.sub(r"\s+", " ", " ".join(salida[j:k])).strip()
+            comilla = "“" if re.match(r"[\"“]", titulo) else ""
+            titulo = titulo.strip("\"“ ").rstrip(" .-")
+            if titulo and len(titulo) <= 200 and re.match(r"[A-ZÁÉÍÓÚÑ]", titulo) and not titulo.isupper() and not re.search(r"\(\*+\)|\[H\d|[\"”]$", titulo):
+                del salida[j:]
+                salida += ["", f"{m.group(1)}{comilla}{m.group(2)} {titulo}", "", m.group(3)]
+                continue
+        salida.append(ln)
+    return "\n".join(salida)
 
 
 def texto_fuente(cfg: dict, leer) -> str:
@@ -549,13 +661,62 @@ def texto_fuente(cfg: dict, leer) -> str:
     for parte in cfg.get("spij_partes", []):  # el Código Penal está en dos documentos
         corte = re.search(r"\(VER SEGUNDA PARTE", texto)
         texto = (texto[: corte.start()] if corte else texto) + "\n" + leer(parte)
+    if cfg.get("fin_indice"):  # la ley publicó su propio índice y cada renglón parece un artículo
+        texto, n = re.subn(rf"(?ms)^\s*ÍNDICE\s*$.*?(?={cfg['fin_indice']})", "\n", texto, count=1)
+        if n != 1:
+            raise SystemExit(f"{cfg['norma_id']}: ya no se encuentra el índice")
     if cfg.get("notas_al_pie"):
-        texto = _quitar_notas_al_pie(texto)
-    for viejo, nuevo in CORRECCIONES_FUENTE.get(cfg["spij"], []):
-        if texto.count(viejo) != 1:
+        texto = _quitar_notas_al_pie(texto, None if cfg["notas_al_pie"] is True else cfg["notas_al_pie"])
+    if cfg.get("sumilla_previa"):
+        texto = _sumilla_al_encabezado(texto)
+    # «(3) Literal sustituído por…»: con tilde, la nota no se reconoce
+    texto = re.sub(r"(?m)^(\s*\((?:\*+|\d+)\)[^\n]*?(?:sustitu|inclu))íd", r"\1id", texto)
+    largas = [(x["viejo"], x["nuevo"]) for x in json.loads((ROOT / "fuentes" / "correcciones_spij.json").read_text(encoding="utf-8")).get(cfg["spij"], [])]
+    for viejo, nuevo in CORRECCIONES_FUENTE.get(cfg["spij"], []) + largas:
+        # primero tal cual; si no está, con los espacios comparados como uno solo (la copia trae dobles y de no separación)
+        patron = re.compile(re.escape(viejo) if texto.count(viejo) == 1 else r"\s+".join(re.escape(x) for x in re.split(r"\s+", viejo.strip())))
+        if len(patron.findall(texto)) != 1:
             raise SystemExit(f"{cfg['norma_id']}: la corrección ya no encaja en la fuente; revísala: {viejo[:80]}")
-        texto = texto.replace(viejo, nuevo)
-    return texto
+        texto = patron.sub(lambda _: nuevo if viejo == viejo.strip() else viejo[: len(viejo) - len(viejo.lstrip())] + nuevo.strip() + viejo[len(viejo.rstrip()):], texto)
+
+    def leer_ley(h: str) -> str | None:  # la ley que reforma, si ya se descargó
+        f = CACHE_DIR / f"{h}.txt"
+        return f.read_text(encoding="utf-8") if f.exists() else None
+
+    aparte = frozenset((slug.upper(), re.search(r"\d+", norma).group()) for slug, _, norma, *_ in cfg.get("reformas_anunciadas") or [])
+    return integrar_reformas_anotadas(texto, leer_ley, aparte)
+
+
+async def leer_documento_spij(session, spij_id: str) -> str:
+    """El documento entero, parte por parte, con una sesión ya abierta (abrirla tarda más que leer una ley)."""
+    chunks: list[str] = []
+    desde = 0
+    total = None
+    while total is None or desde < total:
+        res = await session.call_tool(
+            "obtener_documento",
+            {"id": spij_id, "desde": desde, "max_caracteres": 100000},
+        )
+        payload = json.loads(res.content[0].text)
+        chunk = payload.get("texto") or ""
+        total = int(payload.get("total_caracteres") or len(chunk))
+        if not chunk:
+            break
+        # El servidor cierra cada parte con "[... recortado: N caracteres más; continúa con desde=M]" tras
+        # recortar los espacios finales: se quita la marca y se continúa en M (sumar len(chunk) saltaba texto).
+        m = _MARCA_RECORTE_RE.search(chunk)
+        if m:
+            siguiente = int(m.group(1))
+            chunk = chunk[: m.start()].rstrip("\n")
+            if len(chunk) < siguiente - desde:
+                chunk += " "
+        else:
+            siguiente = desde + len(chunk)
+        chunks.append(chunk)
+        desde = siguiente
+        if desde >= total:
+            break
+    return "".join(chunks)
 
 
 async def fetch_spij_full_text(spij_id: str) -> str:
@@ -568,37 +729,10 @@ async def fetch_spij_full_text(spij_id: str) -> str:
     from mcp.client.stdio import stdio_client
 
     params = StdioServerParameters(command="node", args=[str(SPIJ_SERVER)])
-    chunks: list[str] = []
     async with stdio_client(params) as (read, write):
         async with ClientSession(read, write) as session:
             await session.initialize()
-            desde = 0
-            total = None
-            while total is None or desde < total:
-                res = await session.call_tool(
-                    "obtener_documento",
-                    {"id": spij_id, "desde": desde, "max_caracteres": 100000},
-                )
-                payload = json.loads(res.content[0].text)
-                chunk = payload.get("texto") or ""
-                total = int(payload.get("total_caracteres") or len(chunk))
-                if not chunk:
-                    break
-                # El servidor cierra cada parte con "[... recortado: N caracteres más; continúa con desde=M]" tras
-                # recortar los espacios finales: se quita la marca y se continúa en M (sumar len(chunk) saltaba texto).
-                m = _MARCA_RECORTE_RE.search(chunk)
-                if m:
-                    siguiente = int(m.group(1))
-                    chunk = chunk[: m.start()].rstrip("\n")
-                    if len(chunk) < siguiente - desde:
-                        chunk += " "
-                else:
-                    siguiente = desde + len(chunk)
-                chunks.append(chunk)
-                desde = siguiente
-                if desde >= total:
-                    break
-    full_text = "".join(chunks)
+            full_text = await leer_documento_spij(session, spij_id)
     cache_file.write_text(full_text, encoding="utf-8")
     return full_text
 

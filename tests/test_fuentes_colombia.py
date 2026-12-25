@@ -275,3 +275,63 @@ def test_un_cambio_antiguo_sin_dia_no_quita_la_fecha_de_una_sustitucion_posterio
     # si la nota sin día puede ser posterior o no trae año, la fecha sigue sin comprobarse
     assert _fechar_co([nueva, "Artículo modificado por el artículo 1o. de la Ley 9a. de 2026."], tabla) == {}
     assert _fechar_co([nueva, "Inciso modificado por la ley del presupuesto."], tabla) == {}
+
+
+def test_reemplazo_largo_de_lo_tachado_con_llamada_de_asterisco() -> None:
+    """Regresión Estatuto Tributario, arts. 437-2 y 574: la frase nueva se perdía y quedaba un «*» suelto."""
+    arts = _senado(
+        _art("437-2", "AGENTES. Las personas del <S>r&eacute;gimen com&uacute;n</S>* &lt;r&eacute;gimen de responsabilidad del Impuesto sobre las Ventas (IVA)&gt;, que contraten.")
+        + _art("44", "RECURSOS. La distribuci&oacute;n de &lt;estos&gt;* a los departamentos se hace por ley.")
+        + _art("45", "CAUSALES. Son causales: <S>la primera</S> &lt;Numeral INEXEQUIBLE&gt; la segunda.")
+    )
+    assert arts["437-2"]["texto"] == "Las personas del régimen de responsabilidad del Impuesto sobre las Ventas (IVA), que contraten."
+    assert arts["44"]["texto"] == "La distribución de estos a los departamentos se hace por ley."
+    assert "INEXEQUIBLE" not in arts["45"]["texto"]
+
+
+def test_a_partir_del_anio_gravable_rige_desde_el_1_de_enero() -> None:
+    """Regresión Estatuto Tributario, arts. 212 (derogación) y 387-1 (cifras en UVT)."""
+    arts = _senado(
+        _art("212", "RENTA. &lt;Artículo derogado a partir del año gravable 2007, por el artículo 13 de la Ley 1004 de 2005&gt;")
+        + _art("387-1", "BASE. &lt;Ajuste de salarios mínimos en términos de UVT por el artículo 51 de la Ley 1111 de 2006 (A partir del año gravable 2007). "
+               "Artículo modificado por el artículo 84 de la Ley 788 de 2002. El nuevo texto es el siguiente:&gt; Los pagos no exceden de 310 UVT.")
+    )
+    assert arts["212"]["vigente_hasta"] == date(2006, 12, 31)
+    assert (arts["387-1"]["vigente_desde"], arts["387-1"]["introducida_por"]) == (date(2007, 1, 1), "Ley 1111 de 2006")
+    assert arts["387-1"]["texto"] == "Los pagos no exceden de 310 UVT."
+
+
+def test_seguro_colectivo_derogado_por_regulacion_integral_no_figura_en_vigor() -> None:
+    """Regresión Código Sustantivo del Trabajo, arts. 290 a 305: la Corte no dijo desde qué día."""
+    arts = _senado(_art("290", "NOMINA. &lt;Seguro colectivo derogado como consecuencia de la regulación integral de la seguridad social efectuada por la Ley 100 de 1993. C-823-06&gt; Se toma el promedio."))
+    assert (arts["290"]["estado"], arts["290"]["vigente_hasta"]) == ("DEROGADO", None)
+
+
+def test_ley_con_ordinal_y_norma_que_solo_declaro_la_emergencia() -> None:
+    from iusgraph.fuentes_externas import _hecho_co, _rige_co
+
+    assert _rige_co("Artículo modificado por el artículo 21 de la Ley 1a. de 1976", {})["origen"] == "Ley 1 de 1976"
+    emergencia = "Parágrafo adicionado, mientras dure el Estado de Emergencia Social y Económica decretado por el Decreto Legislativo 150 de 2026, por el artículo 15 del Decreto 212 de 2026. El nuevo texto es el siguiente:"
+    assert _rige_co(emergencia, {})["origen"] == "Decreto 212 de 2026"
+    assert _hecho_co(emergencia).endswith("Decreto 212 de 2026")
+
+
+def test_derogado_en_el_codigo_viejo_y_creado_otra_vez_sigue_vigente() -> None:
+    """Regresión Código Civil, art. 200, y Código Sustantivo del Trabajo, art. 230."""
+    from iusgraph.fuentes_externas import _procesar_articulo_co
+
+    vuelto = "Artículo modificado por el artículo 21 de la Ley 1a. de 1976"
+    assert _procesar_articulo_co("Cualquiera podrá demandar.", [], [vuelto, "Artículo derogado por el artículo 698 del C.P.C."], {})["estado"] == "VIGENTE"
+    assert _procesar_articulo_co("Todo empleador.", [], [vuelto, "Artículo derogado por el artículo 4 de la Ley 3o. de 1969"], {})["estado"] == "VIGENTE"
+
+
+def test_coma_tras_lo_tachado_y_asterisco_de_una_formula() -> None:
+    """Regresión Código Procesal del Trabajo, art. 13, y Estatuto Tributario, art. 240 (tasa de tributación depurada)."""
+    arts = _senado(
+        _art("13", "CUANTIA. Conocer&aacute;n los <S>Jueces del Trabajo</S>, &lt;Jueces Laborales del Circuito&gt; salvo disposici&oacute;n en contrario.")
+        + _art("240", "TARIFA. VAA = (DE+ RE+ INCRNGO) * TRPJ + DT - 3%RLO")
+        + _art("499", "REGIMEN. Al r&eacute;gimen simplificado ** pertenecen los comerciantes.")
+    )
+    assert arts["13"]["texto"] == "Conocerán los Jueces Laborales del Circuito, salvo disposición en contrario."
+    assert "INCRNGO) * TRPJ" in arts["240"]["texto"]
+    assert arts["499"]["texto"] == "Al régimen simplificado pertenecen los comerciantes."

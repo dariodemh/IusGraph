@@ -54,8 +54,10 @@ def ultimas_versiones(db: Path, paises: list[str], hoy: str | None = None) -> di
     return por_pais
 
 
-def muestra(db: Path, paises: list[str], por_pais: int, semilla: int, salida: Path) -> dict:
+def muestra(db: Path, paises: list[str], por_pais: int, semilla: int, salida: Path, normas: set[str] | None = None) -> dict:
     universo = ultimas_versiones(db, paises)
+    if normas:
+        universo = {p: [a for a in universo[p] if a["norma_id"] in normas] for p in paises}
     azar = random.Random(semilla)
     elegidos = [a for p in paises for a in sorted(azar.sample(universo[p], min(por_pais, len(universo[p]))), key=lambda a: a["id"])]
     (salida / "articulos").mkdir(parents=True, exist_ok=True)
@@ -155,6 +157,7 @@ def main() -> None:
     m.add_argument("--db", type=Path, default=Path("dist_full/iusgraph.db"))
     m.add_argument("--paises", default="pe,co,cl")
     m.add_argument("--por-pais", type=int, default=100)
+    m.add_argument("--normas", type=Path, help="archivo con un identificador por renglón: la muestra sale solo de esas normas")
     m.add_argument("--semilla", type=int, required=True)
     m.add_argument("--salida", type=Path, required=True)
     c = sub.add_parser("cotejar")
@@ -168,7 +171,8 @@ def main() -> None:
     r.add_argument("--plantados", type=Path, help="lista de los errores puestos a propósito, guardada fuera de la carpeta")
     a = ap.parse_args()
     if a.orden == "muestra":
-        d = muestra(a.db, a.paises.split(","), a.por_pais, a.semilla, a.salida)
+        d = muestra(a.db, a.paises.split(","), a.por_pais, a.semilla, a.salida,
+                    set(a.normas.read_text(encoding="utf-8").split()) if a.normas else None)
         print(f"{len(d['muestra'])} artículos en {a.salida}; universo {d['universo']}")
     elif a.orden == "cotejar":
         print(cotejar(a.carpeta, a.n, a.fuente, a.desde, a.hasta))
