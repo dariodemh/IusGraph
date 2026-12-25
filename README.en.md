@@ -20,7 +20,7 @@ IusGraph helps you find your way to the official source; it does not replace a l
 
 ### How it is built
 
-A single source of truth, the human-auditable **Markdown vault (`vault/`)**, compiles to Parquet and SQLite FTS5 (`iusgraph.db`: **296 statutes**, **70,050 article versions**, **50,404 edges** and **41 legal domains**). The web viewer, the desktop app (Tauri v2) and the MCP server all come from it.
+A single source of truth, the human-auditable **Markdown vault (`vault/`)**, compiles to Parquet and SQLite FTS5 (`iusgraph.db`: **296 statutes**, **70,067 article versions**, **50,344 edges** and **41 legal domains**). The web viewer, the desktop app (Tauri v2) and the MCP server all come from it.
 
 ## Licenses
 
@@ -57,7 +57,7 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 
 ## Included Corpus
 
-**296 statutes**, **70,050 article versions** (with complementary provisions segmented), **50,404 traceable edges**, **41 legal domains**, **1,220 rulings**, **5 antinomies** and **6 wiki pages**.
+**296 statutes**, **70,067 article versions** (with complementary provisions segmented), **50,344 traceable edges**, **41 legal domains**, **1,220 rulings**, **5 antinomies** and **6 wiki pages**.
 
 | Jurisdiction | Statutes | Source |
 |---|---:|---|
