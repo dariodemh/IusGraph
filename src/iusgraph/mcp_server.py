@@ -1605,7 +1605,7 @@ def create_mcp_server(
             - `jerarquia` / `fundamento` (`nodo_id`, `params.profundidad`) · `vacios` (`norma_id`) · `tareas` (`norma_id`, `params.tipos`).
             - `observaciones` (`target_id`) · `pendientes` · `propuestas` (`params.estado`) · `proyecto_ley` (`params.proyecto_id`).
             - `tablero` (`params.obra`, `params.pieza`, `params.debate`): obras, piezas libres, debates y agentes de IusGraph.
-            - `buscar_norma_externa` / `obtener_norma_externa` (`pais='co'|'cl'|'es'`, `params.tipo`, `params.numero`, `params.anio`, `params.nombre`, `params.id_norma`): fuente oficial en vivo."""
+            - `buscar_norma_externa` / `obtener_norma_externa` (`pais='co'|'cl'|'es'`, `params.tipo`, `params.numero`, `params.anio`, `params.nombre`, `params.id_norma`): fuente oficial en vivo. Chile pide la clave del usuario: `params.bcn_api_key`."""
             import anyio
             from . import claves_personales
 
@@ -1923,15 +1923,18 @@ def create_mcp_server(
 
                 from . import claves_personales
 
-                clave_cl = claves_personales.clave_de(claves_personales.codigo_de_contexto(ctx))
-                if reemplazadas := await anyio.to_thread.run_sync(lambda: herramientas.reemplazadas_por_refundido(db_path, normas_externas or [], clave_cl)):
+                # Las propuestas son públicas: si el agente puso aquí la clave de LeyChile, sirve para comprobar y no sigue adelante
+                claves = [n.get("bcn_api_key") for n in normas_externas or [] if isinstance(n, dict)]
+                externas = [{k: v for k, v in n.items() if k != "bcn_api_key"} if isinstance(n, dict) else n for n in normas_externas or []] or None
+                clave_cl = next((c for c in claves if c), None) or claves_personales.clave_de(claves_personales.codigo_de_contexto(ctx))
+                if reemplazadas := await anyio.to_thread.run_sync(lambda: herramientas.reemplazadas_por_refundido(db_path, externas or [], clave_cl)):
                     return {"aceptada": False, "enviado": False, "errores": reemplazadas}
 
                 prep = await anyio.to_thread.run_sync(
                     lambda: herramientas.lote_preparar(
                         db_path, rev,
                         normas_spij=normas_spij,
-                        normas_externas=normas_externas,
+                        normas_externas=externas,
                         articulos=articulos,
                         norma=norma,
                         fuente_oficial=fuente_oficial,
@@ -1944,7 +1947,7 @@ def create_mcp_server(
                         propuesto_por=propuesto_por,
                     )
                 )
-                if any(str(n.get("pais") or "").strip().lower() in ("cl", "chile") for n in normas_externas or [] if isinstance(n, dict)):
+                if any(str(n.get("pais") or "").strip().lower() in ("cl", "chile") for n in externas or [] if isinstance(n, dict)):
                     from . import fuentes_vivo
 
                     if not clave_cl and not os.environ.get(fuentes_vivo.BCN_ENV, "").strip():

@@ -1,8 +1,8 @@
 """Claves personales de fuentes oficiales para el servidor MCP global: la URL personal del MCP.
 
 El servidor global es uno para todos, y los clientes web (Claude web, ChatGPT, Gemini) no le dicen quién llama. Para
-que cada usuario use su propia API-KEY de BCN LeyChile sin escribirla en el chat, la app de escritorio la registra
-una vez (`registrar`) y recibe un código aleatorio; el usuario agrega el conector con su URL personal
+que cada usuario use su propia API-KEY de BCN LeyChile, la escribe en el chat (`params.bcn_api_key`, no se guarda) o,
+si prefiere guardarla, la registra una vez en la web o en la app (`registrar`) y recibe un código aleatorio; el usuario agrega el conector con su URL personal
 `.../mcp?u=<código>` y el servidor resuelve la clave en cada consulta (`clave_de`).
 
 La clave queda solo en el volumen del servidor (`$IUSGRAPH_HOME/claves_personales.json`); la URL lleva el código,

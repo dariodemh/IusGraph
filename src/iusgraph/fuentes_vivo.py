@@ -310,16 +310,19 @@ def pedir_clave_cl() -> str:
     from .proyecto import actual
 
     s = actual()
-    final = (f"Péguela en {s.web_url.rstrip('/')}/participa/#leychile (o en «Conectar mi IA», si usa la app). Recibirá una dirección personal: póngala en su IA en lugar "
-             "de la dirección general." if s.web_url and s.mcp_url else f"Péguela en «Conectar mi IA», si usa la app, o en la variable {BCN_ENV} de su servidor.")
+    guardar = (f"péguela en {s.web_url.rstrip('/')}/participa/#leychile y use en su IA la dirección personal que recibirá"
+               if s.web_url and s.mcp_url else f"péguela en «Conectar mi IA», si usa la app, o en la variable {BCN_ENV} de su servidor")
     return ("Para traer normas de Chile, la Biblioteca del Congreso pide una clave gratuita y personal. 1) Entre con su cuenta a "
-            f"{_INFO_CLAVE['como_obtenerla']} y pida la «API KEY para servicios web». 2) {final} No la escriba en este chat.")
+            f"{_INFO_CLAVE['como_obtenerla']} y pida la «API KEY para servicios web». 2) Péguela en este chat. Se usa para esta consulta y {s.nombre} no la guarda, "
+            f"aunque queda escrita en la conversación. 3) Si prefiere guardarla para no repetirla, {guardar}.")
 
 
 def _sin_clave_cl() -> dict[str, Any]:
     return {"disponible": False, "falta_clave": True, "pide_al_usuario": pedir_clave_cl(), "fuente": "BCN LeyChile (Chile)",
             "motivo": ("La BCN exige una API-KEY personal para su servicio web y no hay ninguna configurada "
-                       "para este usuario. Explícale `pide_al_usuario` con tus palabras y no le pidas que escriba la clave en el chat."),
+                       "para este usuario. Explícale `pide_al_usuario` con tus palabras. Cuando te dé la clave, repite la llamada con "
+                       "params.bcn_api_key y ponla en cada consulta a LeyChile de esta conversación. No la repitas en tus respuestas "
+                       "ni la pongas en una propuesta, que es pública."),
             **_INFO_CLAVE}
 
 

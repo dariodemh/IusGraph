@@ -30,7 +30,7 @@ _SECCION = _obj("id titulo contenido_md")
 # Campos de cada objeto. Se listan para que el modelo sepa qué puede enviar
 CAMPOS: dict[str, dict[str, Any]] = {
     "consultar.params": _obj(
-        "norma_a_id norma_b_id antinomia_id estado tipo numero nombre id_norma fecha organo proyecto_id obra pieza debate expandir min_confianza", "tipos",
+        "norma_a_id norma_b_id antinomia_id estado tipo numero nombre id_norma fecha organo proyecto_id obra pieza debate expandir min_confianza bcn_api_key", "tipos",
         anio=_N, profundidad=_N, max_articulos=_N, incluir_historicas=_B, incluir_posibles=_B, incluir_linaje=_B, incluir_submaterias=_B, solo_vinculante=_B, solo_con_alertas=_B),
     "proponer.normas_spij": _obj("norma_id titulo tipo_dispositivo spij_id vigente_desde fuente_oficial tuo_de marcador_cuerpo justificacion", "materias"),
     "proponer.normas_externas": _obj("pais norma_id titulo nombre_corto tipo_dispositivo tipo numero nombre id_norma fecha vigente_desde fecha_publicacion justificacion", "materias", anio=_N),
