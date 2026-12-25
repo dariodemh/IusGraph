@@ -58,6 +58,8 @@ _CARDINALES |= {p: 10 * n for n, p in enumerate("treinta cuarenta cincuenta sese
 _CARDINALES |= {"cien": 100, "ciento": 100, "doscientos": 200, "trescientos": 300, "cuatrocientos": 400, "quinientos": 500}
 _PALABRA = rf"(?!{_SUFIJO}\b)[a-záéíóú]+"
 _EN_LETRAS = re.compile(rf"^Art[íi]culo\s+(?P<num>{_PALABRA}(?:\s+{_PALABRA}){{0,4}})(?:\s+(?P<suf>{_SUFIJO})\b{_TRAS_SUFIJO})?\s*(?=[.\-–]|$)", re.IGNORECASE)
+# «Artículo setenta y seis. a)»: artículo añadido que se distingue con una letra
+_EN_LETRAS_CON_LETRA = re.compile(rf"^Art[íi]culo\s*(?P<num>{_PALABRA}(?:\s+{_PALABRA}){{0,4}}?)\s*\.?\s*(?P<letra>[a-z])\)", re.IGNORECASE)
 _SERIE = ("bis", "ter", "quater", "quinquies", "sexies", "septies", "octies", "nonies", "decies")
 # «Artículos 163 bis a 163 quáter.»: un solo número y varias letras
 _RANGO_DE_SUFIJOS = re.compile(rf"^Art[íi]culos\s+(\d+)\s+({_SUFIJO})\s+a\s+\1\s+({_SUFIJO})(?=\s*(?:[.(]|$))", re.IGNORECASE)
@@ -195,6 +197,10 @@ def _identificar(rotulo: str, cabeza: str, contexto: str) -> tuple[str, str, str
             n, m, orden = 0, re.match(r"Disposici[óo]n(?:es)?\s+\w+", base, re.IGNORECASE), "única"  # «Disposición derogatoria. Quedan…»
         slug = f"d{tipo[0]}-{n or 'u'}" + (f"-{slug_numero(letra[1])}" if letra else "")
         return f"Disposición {tipo} {orden.lower()}", slug, base[m.end():]
+    # solo si el índice del BOE también lleva la letra: así no se confunde con un primer inciso «a)»
+    if (m := _EN_LETRAS_CON_LETRA.match(base)) and (n := en_letras(m["num"])) and rotulo.lower().rstrip(". ").endswith(f"{m['letra'].lower()})"):
+        numero = f"{n} {m['letra'].lower()}"
+        return numero, slug_numero(numero), base[m.end():]
     if m := _NUMERO.match(base):
         numero = re.sub(r"\s+", " ", re.sub(r"[.ºª]+$|[ºª]", "", m["num"])).strip()
         return numero, slug_numero(numero), base[m.end():]

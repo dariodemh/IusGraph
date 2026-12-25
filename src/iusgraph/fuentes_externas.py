@@ -349,6 +349,8 @@ def _lineas_senado(raw: str, pestanas: dict[int, list[str]] | None = None) -> li
             continue
         centrado = _CENTRADO in ln
         ln = re.sub(r"\s+", " ", ln.replace(_CENTRADO, "")).strip()
+        if re.fullmatch(r"(?i)l\d{4}_\d{2}\+\d+", ln):  # llave interna que quedó suelta como párrafo (Ley 1341, art. 72)
+            continue
         out.append(_CENTRADO + ln if centrado and ln else ln)
     return out
 

@@ -584,6 +584,8 @@ def proponer_solicitud_norma_externa(
     numero: str | int | None = None,
     anio: int | None = None,
     nombre: str | None = None,
+    nombre_corto: str | None = None,
+    fecha_publicacion: str | None = None,
     vigente_desde: str | None = None,
     fecha: str | None = None,
     fuente_oficial: str | None = None,
@@ -617,16 +619,12 @@ def proponer_solicitud_norma_externa(
         errores.append("Para Chile ('cl') indica id_norma (BCN LeyChile, ej. '1187323'), tipo+numero o nombre.")
     if p == "co" and not nombre and not (numero and anio):
         errores.append("Para Colombia ('co') indica numero+anio (ej. tipo='ley', numero='1676', anio=2013) o nombre.")
-    if vigente_desde:
-        try:
-            parse_iso_date(vigente_desde)
-        except ValueError:
-            errores.append(f"vigente_desde inválida: '{vigente_desde}' (esperado YYYY-MM-DD).")
-    if fecha:
-        try:
-            parse_iso_date(fecha)
-        except ValueError:
-            errores.append(f"fecha inválida: '{fecha}' (esperado YYYY-MM-DD).")
+    for campo, valor in (("vigente_desde", vigente_desde), ("fecha", fecha), ("fecha_publicacion", fecha_publicacion)):
+        if valor:
+            try:
+                parse_iso_date(valor)
+            except ValueError:
+                errores.append(f"{campo} inválida: '{valor}' (esperado YYYY-MM-DD).")
     if not titulo.strip():
         errores.append("titulo es obligatorio.")
 
@@ -659,6 +657,8 @@ def proponer_solicitud_norma_externa(
             "pais": p,
             "jurisdiccion": p,
             "titulo": titulo.strip(),
+            "nombre_corto": (nombre_corto or "").strip() or None,
+            "fecha_publicacion": fecha_publicacion,
             "tipo_dispositivo": tipo_dispositivo,
             "rango_jerarquico": piramide.get(tipo_dispositivo),
             "id_norma": str(id_norma).strip() if id_norma is not None else None,
