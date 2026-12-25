@@ -122,7 +122,7 @@ def _detect_materia_cycles(materias: list[dict[str, Any]], errors: list[str]) ->
             curr = parent_map.get(curr)
 
 
-_SOLO_DEROGADO = re.compile(r"(?i)(?:.*\()?\s*(?:derogad|suprimid|anulad)[oa]s?(?:\s+(?:por|según|mediante)\s[^\n]{5,260}?)?\s*\)?\s*\.?")
+_SOLO_DEROGADO = re.compile(r"(?i)(?:.*\()?\s*(?:art[íi]culo\s+)?(?:derogad|suprimid|anulad)[oa]s?(?:\s+(?:por|según|mediante)\s[^\n]{5,260}?)?\s*\)?\s*\.?")
 
 
 def dice_derogado(art: dict[str, Any]) -> bool:
@@ -130,7 +130,7 @@ def dice_derogado(art: dict[str, Any]) -> bool:
     if art.get("vigente_hasta") or str(art.get("estado") or "VIGENTE").upper() != "VIGENTE":
         return False
     lineas = [x.strip(" *_") for x in (art.get("contenido_md") or "").split("\n") if x.strip()]
-    sola = len(lineas) == 1 and ("(" in lineas[0] or re.match(r"(?i)derogad[oa] (?:por|según|mediante) .{0,120}\b(?:ley|decreto)\b", lineas[0]))
+    sola = len(lineas) == 1 and ("(" in lineas[0] or re.match(r"(?i)(?:art[íi]culo )?derogad[oa] (?:por|según|mediante) .{0,120}\b(?:ley|decreto)\b", lineas[0]))
     return (len(lineas) == 2 or bool(sola)) and bool(_SOLO_DEROGADO.fullmatch(lineas[-1]))
 
 
@@ -193,8 +193,13 @@ def validate_vault_data(data: VaultData, *, completo: bool = False) -> list[str]
             rango_actual = n.get("rango_jerarquico")
             if n.get("tuo_de") and n["tuo_de"] not in normas_por_id:
                 errors.append(f"Norma {nid}: tuo_de apunta a una norma inexistente '{n['tuo_de']}'.")
+            if externa := n.get("tuo_de_externa"):
+                if externa in normas_por_id:
+                    errors.append(f"Norma {nid}: la ley que ordena ({externa}) ya está en la base; use tuo_de en vez de tuo_de_externa.")
+                elif esperado is None:
+                    errors.append(f"Norma {nid}: tuo_de_externa debe ser el identificador de una ley, como pe/dl/728 (dice '{externa}').")
             if rango_actual is not None and esperado is not None and int(rango_actual) != esperado:
-                motivo = (f"el TUO tiene el rango de la norma que ordena ({n['tuo_de']})" if n.get("tuo_de")
+                motivo = (f"el TUO tiene el rango de la norma que ordena ({n.get('tuo_de') or n['tuo_de_externa']})" if n.get("tuo_de") or n.get("tuo_de_externa")
                           else f"tipo_dispositivo '{tipo}'")
                 errors.append(
                     f"Norma {nid}: rango_jerarquico ({rango_actual}) inconsistente con {motivo} (esperado {esperado})."

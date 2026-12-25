@@ -325,3 +325,97 @@ co-ley-2294-2023:
   cita: La presente ley rige a partir de su publicación
   articulos:
     "313": {rige: 2024-01-01, cita: El artículo 313 de la presente ley entrará en vigencia a partir del 1o de enero de 2024}
+co-decreto-2663-1950:
+  paginas: codigo_sustantivo_trabajo
+  publicada: 1950-09-09
+  rige: 1951-01-01
+  cita: El presente Código principia a regir el día primero (1o) de enero del año de mil novecientos cincuenta y uno (1951)
+co-ley-84-1873:
+  paginas: codigo_civil
+  publicada: 1873-05-31
+  rige: 1887-07-19
+  cita: Regirán en la República, noventa días despues de la publicación de esta ley, con las condiciones y reformas de que ella trata, los códigos siguientes
+  computo: noventa días desde la publicación de la Ley 57 de 1887 (Diario Oficial 7019, del 20 de abril de 1887)
+co-ley-599-2000:
+  paginas: ley_0599_2000
+  publicada: 2000-07-24
+  rige: 2001-07-24
+  cita: Este Código entrará a regir un (1) año después de su promulgación
+  computo: un año desde la promulgación
+co-ley-906-2004:
+  paginas: ley_0906_2004
+  publicada: 2004-09-01
+  rige: 2005-01-01
+  cita: El presente código regirá para los delitos cometidos con posterioridad al 1o. de enero del año 2005
+  nota: "Se aplica a los delitos cometidos desde el 1 de enero de 2005 (artículo 533) y se implantó por distritos judiciales entre 2005 y 2008 (artículo 530)."
+  articulos:
+    "531,532": {rige: 2004-09-01, cita: "Los artículos 531 y 532 del presente código, entrarán en vigencia a partir de su publicación"}
+co-ley-1564-2012:
+  # artículo 627. Los numerales que rigen antes que el resto de su artículo se anotan sin cambiar la fecha del artículo
+  paginas: ley_1564_2012
+  publicada: 2012-07-12
+  rige: 2014-01-01
+  cita: Los demás artículos de la presente ley entrarán en vigencia a partir del primero (1o) de enero de dos mil catorce (2014), en forma gradual
+  nota: "Entra en vigencia de forma gradual desde el 1 de enero de 2014, según lo determine el Consejo Superior de la Judicatura, en un plazo máximo de tres años (artículo 627, numeral 6)."
+  articulos:
+    "24,206,467,610-627":
+      rige: 2012-07-12
+      cita: Los artículos 24, 30 numeral 8 y parágrafo, 31 numeral 2, 33 numeral 2, 206, 467, 610 a 627 entrarán a regir a partir de la promulgación de esta ley
+    "25,94,95,317,351,398,531-576,590":
+      rige: 2012-10-01
+      cita: 94, 95, 317, 351, 398, 487 parágrafo, 531 a 576 y 590 entrarán a regir a partir del primero (1o) de octubre de dos mil doce (2012)
+  por_numero:
+    "17,18,20":
+      cita: Los artículos 17 numeral 1, 18 numeral 1, 20 numeral 1, 25
+      nota: "El numeral 1 rige desde el 1 de octubre de 2012 y el resto, de forma gradual desde el 1 de enero de 2014 (artículo 627)."
+    "30":
+      cita: 30 numeral 8 y parágrafo, 31 numeral 2
+      nota: "El numeral 8 y el parágrafo aparecen con dos fechas en el artículo 627 (la promulgación y el 1 de octubre de 2012); el resto rige de forma gradual desde el 1 de enero de 2014."
+    "31":
+      cita: 31 numeral 6 y parágrafo
+      nota: "El numeral 2 rige desde el 12 de julio de 2012, el numeral 6 y el parágrafo desde el 1 de octubre de 2012 y el resto, de forma gradual desde el 1 de enero de 2014 (artículo 627)."
+    "32":
+      cita: 32 numeral 5 y parágrafo
+      nota: "El numeral 5 y el parágrafo rigen desde el 1 de octubre de 2012 y el resto, de forma gradual desde el 1 de enero de 2014 (artículo 627)."
+    "33":
+      cita: 33 numeral 2
+      nota: "El numeral 2 rige desde el 12 de julio de 2012 y el resto, de forma gradual desde el 1 de enero de 2014 (artículo 627)."
+    "487":
+      cita: 487 parágrafo
+      nota: "El parágrafo rige desde el 1 de octubre de 2012 y el resto, de forma gradual desde el 1 de enero de 2014 (artículo 627)."
+co-dl-2158-1948:
+  paginas: codigo_procedimental_laboral
+  publicada: 1948-07-21
+  rige: 1948-06-29
+  cita: Este decreto regirá cinco días después de su expedición
+  computo: cinco días desde su expedición, el 24 de junio de 1948
+co-ley-1098-2006:
+  materias:
+    "139-191": [materia/penal, materia/civil]
+    resto: [materia/civil]
+  paginas: ley_1098_2006
+  publicada: 2006-11-08
+  rige: 2007-05-08
+  cita: La presente ley entrará en vigencia seis (6) meses después de su promulgación
+  computo: seis meses desde la promulgación
+  articulos:
+    "199": {rige: 2006-11-08, cita: "El artículo 199 relativo a los beneficios y mecanismos sustitutivos entrará en vigencia a partir de la promulgación de la presente ley"}
+  por_numero:
+    "139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191":
+      cita: se implementarán de manera gradual en el territorio nacional empezando el primero de enero de 2007
+      duda: "El artículo 216 manda implementar por etapas, desde el 1 de enero de 2007 hasta el 31 de diciembre de 2009, los artículos de ejecución del sistema penal para adolescentes, sin decir cuáles son ni la fecha de cada distrito."
+co-ley-1150-2007:
+  paginas: ley_1150_2007
+  publicada: 2007-07-16
+  rige: 2008-01-16
+  cita: La presente ley empieza a regir seis (6) meses después de su promulgación
+  computo: seis meses desde la promulgación
+  articulos:
+    "6": {rige: 2009-01-16, cita: "con excepción del artículo 6o que entrará a regir a los dieciocho (18) meses de su promulgación", computo: dieciocho meses desde la promulgación}
+    "9,17": {rige: 2007-07-16, cita: "Los artículos 9o y 17 entrarán a regir una vez se promulgue la presente ley"}
+co-decreto-624-1989:
+  paginas: estatuto_tributario
+  publicada: 1989-03-30
+  rige: 1989-05-30
+  cita: entrará en vigencia dos (2) meses después de la publicación de este Decreto
+  computo: dos meses desde la publicación del Decreto 624 de 1989

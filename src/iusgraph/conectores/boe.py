@@ -21,8 +21,10 @@ _ID = re.compile(r"^[A-Z]{3,5}-[A-Za-z]-\d{4}-\d+$")
 _FUERA = re.compile(r"^\(?\s*(derogad|suprimid|sin contenido|anulad)", re.IGNORECASE)
 _SOLO_FUERA = re.compile(r"\(?\s*(?:derogad[oa]s?|suprimid[oa]s?|sin contenido|anulad[oa]s?)\s*\)?\.?", re.IGNORECASE)  # «(Derogado)» y nada más
 _TITULO_FUERA = re.compile(r"\((?:derogad|suprimid|sin contenido|anulad)[^)]{0,12}\)\.?$", re.IGNORECASE)  # «Modificación de la Ley 22/2003 (Derogada).»
-_SUFIJO = r"(?:bis|ter|qu[aá]ter|quinquies|sexies|septies|octies|nonies|(?:un|duo|ter|quater|quin|sex|sept(?:en)?|octo|novo)?(?:decies|vicies|tricies))"
-_NUMERO = re.compile(rf"^Art(?:[íi]culos?|s?\.?)\s*(?P<num>\d+(?:\.\d+)*[.ºª]*(?:\s*{_SUFIJO}\b)?(?:\s+\d+(?!\d*\s*[.)]))?|[úu]nico)", re.IGNORECASE)
+_SUFIJO = r"(?:bis|ter|qu[aá]ter|quinquies|sexies|septies|octies|nonies|(?:un|duo|ter|quater|quin(?:quies)?|sex(?:ies)?|sept(?:ies|en)?|oct(?:o|ies)|nonies|novo)?(?:decies|vicies|tricies))"
+# tras «bis» puede venir una letra («283 bis a)», «588 bis a.») o una cifra («504 bis 2.»); «cuarter» y «quinque» son grafías del propio BOE
+_TRAS_SUFIJO = r"(?:\s+(?:\d{1,2}(?=\.(?:\s|$)|\s*$)|[a-z](?=\)|\.|\s*$)))?"
+_NUMERO = re.compile(rf"^Art(?:[íi]culos?|s?\.?)\s*(?P<num>\d+(?:\.\d+)*[.ºª]*(?:\s*(?:{_SUFIJO}|cuarter|quinque)\b{_TRAS_SUFIJO})?(?:\s+\d+(?!\d*\s*[.)]))?|[úu]nico)(?:(?<=\s[a-z])\))?", re.IGNORECASE)
 _RANGO = re.compile(r"^Art(?:[íi]culos?|s?\.?)\s*(\d+|[a-záéíóú]+(?:\s+[a-záéíóú]+){0,3}?)(\s+bis)?\s+(al?|y(?=\s+\d))\s+(\d+|[a-záéíóú]+(?:\s+[a-záéíóú]+){0,3})(\s+bis)?(?=\s*(?:[.(]|$))", re.IGNORECASE)
 _DIVISION = re.compile(r"^(?P<nivel>Libro|Parte|T[íi]tulo|Cap[íi]tulo|Subsecci[óo]n|Secci[óo]n)\s+(?P<id>[\wáéíóúÁÉÍÓÚ]+)[.ªº]*\s*(?P<rotulo>.*)$", re.IGNORECASE | re.DOTALL)
 _CLASES_DIVISION = {"libro_num", "libro", "titulo_num", "capitulo_num", "capitulo", "seccion", "subseccion", "anexo_num", "anexo"}
@@ -54,7 +56,11 @@ _CARDINALES = {p: n for n, p in enumerate(("cero uno dos tres cuatro cinco seis 
                                            "veintiuno veintidos veintitres veinticuatro veinticinco veintiseis veintisiete veintiocho veintinueve").split())}
 _CARDINALES |= {p: 10 * n for n, p in enumerate("treinta cuarenta cincuenta sesenta setenta ochenta noventa".split(), 3)}
 _CARDINALES |= {"cien": 100, "ciento": 100, "doscientos": 200, "trescientos": 300, "cuatrocientos": 400, "quinientos": 500}
-_EN_LETRAS = re.compile(r"^Art[íi]culo\s+(?P<num>[a-záéíóú]+(?:\s+[a-záéíóú]+){0,4})\s*(?=[.\-–]|$)", re.IGNORECASE)
+_PALABRA = rf"(?!{_SUFIJO}\b)[a-záéíóú]+"
+_EN_LETRAS = re.compile(rf"^Art[íi]culo\s+(?P<num>{_PALABRA}(?:\s+{_PALABRA}){{0,4}})(?:\s+(?P<suf>{_SUFIJO})\b{_TRAS_SUFIJO})?\s*(?=[.\-–]|$)", re.IGNORECASE)
+_SERIE = ("bis", "ter", "quater", "quinquies", "sexies", "septies", "octies", "nonies", "decies")
+# «Artículos 163 bis a 163 quáter.»: un solo número y varias letras
+_RANGO_DE_SUFIJOS = re.compile(rf"^Art[íi]culos\s+(\d+)\s+({_SUFIJO})\s+a\s+\1\s+({_SUFIJO})(?=\s*(?:[.(]|$))", re.IGNORECASE)
 
 
 def ordinal(texto: str) -> int | None:
@@ -126,6 +132,28 @@ def _parrafos(version: ET.Element) -> tuple[str, str, list[str]]:
     return cabeza, "\n\n".join(cuerpo), list(dict.fromkeys(notas))
 
 
+def _cabeza_de_anexo(version: ET.Element, cuerpo: str) -> tuple[str, str]:
+    """Los anexos no traen el encabezado de un artículo: «ANEXO III» y su título van en párrafos propios."""
+    ps = version.findall("p")
+    if not ps or ps[0].get("class") not in ("anexo", "anexo_num"):
+        return "", cuerpo
+    cabeza = [limpiar("".join(ps[0].itertext()))]
+    if len(ps) > 1 and ps[1].get("class") == "anexo_tit":
+        cabeza.append(limpiar("".join(ps[1].itertext())))
+    parrafos = cuerpo.split("\n\n")
+    if parrafos[: len(cabeza)] != cabeza:
+        return "", cuerpo
+    return ". ".join(x.rstrip(".") for x in cabeza), "\n\n".join(parrafos[len(cabeza) :])
+
+
+_DISPOSICION_SUELTA = re.compile(r"(?i)(disposici[óo]n (?:adicional|transitoria|derogatoria|final)[^\n]{0,80})\n\n(?=\S)")
+
+
+def _imagenes(version: ET.Element) -> int:
+    """Fórmulas y figuras que el BOE publica como imagen dentro del texto (no en sus notas)."""
+    return sum(len(list(h.iter("img"))) for h in version if h.tag != "blockquote" or (h.get("class") or "").startswith(("sangrado", "cita")))
+
+
 def nombre_norma(texto: str) -> str | None:
     """Última norma nombrada en un texto: «…por el art. 2 de la Ley 8/2021, de 2 de junio» → «Ley 8/2021»."""
     hallados = _NORMA.findall(texto or "")
@@ -155,6 +183,10 @@ def _identificar(rotulo: str, cabeza: str, contexto: str) -> tuple[str, str, str
     suelto = re.match(r"^([\wáéíóú]+)(?:\s+(bis|ter))?\s*[.\-–]*\s*", base)
     if not re.match(r"(?i)art|disposici", base) and contexto and suelto and ordinal(suelto[1]) is not None:
         base = f"{contexto} {suelto[1].lower()}. {base[suelto.end():]}"  # «Primera.» bajo «DISPOSICIONES TRANSITORIAS»
+    if "[sic]" in base.lower() and "[sic]" not in rotulo.lower() and (r := _DISPOSICION.match(rotulo)) and r["ord"] and ordinal(r["ord"]) is not None:
+        # el BOE avisa de que el encabezado numera mal («Disposición adicional nueva [sic]»): vale el número de su índice
+        resto = re.split(r"(?i)\[sic\]", base, maxsplit=1)[1]
+        return (*_identificar(rotulo, rotulo, "")[:2], resto)
     if m := _DISPOSICION.match(base):
         tipo, orden = m["tipo"].lower(), m["ord"] or "única"
         letra = re.search(r"\s+(" + _SUFIJO + r")$", orden, re.IGNORECASE)
@@ -167,7 +199,8 @@ def _identificar(rotulo: str, cabeza: str, contexto: str) -> tuple[str, str, str
         numero = re.sub(r"\s+", " ", re.sub(r"[.ºª]+$|[ºª]", "", m["num"])).strip()
         return numero, slug_numero(numero), base[m.end():]
     if (m := _EN_LETRAS.match(base)) and (n := en_letras(m["num"])):
-        return str(n), str(n), base[m.end():]
+        numero = f"{n} {m['suf'].lower()}" if m["suf"] else str(n)
+        return numero, slug_numero(numero), base[m.end():]
     if m := re.match(r"(?i)^anexo\b\s*([IVXLC]+|\d+|[úu]nico)?\b", base):
         return f"Anexo {m[1] or 'único'}", slug_numero(f"anexo {m[1] or 'unico'}"), base[m.end():]
     return None
@@ -182,11 +215,14 @@ def leer_consolidada(texto: ET.Element, publicada: str, rige: str, analisis: ET.
     hoy = hoy or date.today().isoformat()
     nombres = _nombres(texto, analisis)
     bloques = list(texto.iter("bloque"))
-    es_articulo = lambda b: any((p.get("class") == "articulo") for v in b.findall("version") for p in v.iter("p"))  # noqa: E731
+    es_articulo = lambda b: any((p.get("class") == "articulo") for v in b.findall("version") for p in v.iter("p")) or b.get("tipo") == "precepto" and any(_DISPOSICION_SUELTA.match(_parrafos(v)[1]) for v in b.findall("version"))  # noqa: E731
     firma = next((i for i, b in enumerate(bloques) if b.get("tipo") == "firma"), 0)
     # en un texto refundido, lo que va antes de la firma es el real decreto que lo aprueba
     aprobatorio = firma if sum(es_articulo(b) for b in bloques[firma:]) > 3 else 0
-    propia = next((v.get("id_norma") for v in texto.iter("version") if v.get("id_norma")), None)
+    # la norma que se lee es la que publicó sus propias primeras redacciones; el primer bloque puede ser una nota que añadió una reforma
+    # (si el BOE no conserva ninguna, como en los códigos del siglo XIX, vale la del primer bloque)
+    firmadas = [v for v in texto.iter("version") if v.get("id_norma")]
+    propia = next((v.get("id_norma") for v in [*(v for v in firmadas if iso(v.get("fecha_publicacion")) == publicada), *firmadas]), None)
     fechas_de: dict[str, set[str]] = {}
     for v in texto.iter("version"):
         if iso(v.get("fecha_vigencia")):
@@ -215,15 +251,29 @@ def leer_consolidada(texto: ET.Element, publicada: str, rige: str, analisis: ET.
                 pila.append({"nivel": nivel, "id": re.sub(r"[^a-z0-9]+", "-", _plano(m["id"])).strip("-"), "rotulo": m["rotulo"].strip(" .-–—") or f"{m['nivel'].capitalize()} {m['id']}"})
                 contexto = ""
             continue
+        es_anexo = not es_articulo(b) and re.match(r"(?i)anexo", rotulo)
+        if es_anexo:
+            pila, contexto = [], ""
         filas: list[dict[str, Any]] = []
         pendiente = None
         identidad = None
         for v in versiones:
             cabeza, cuerpo, notas = _parrafos(v)
+            if es_anexo and not cabeza:
+                cabeza, cuerpo = _cabeza_de_anexo(v, cuerpo)
+            if not cabeza and (m := _DISPOSICION_SUELTA.match(cuerpo)):
+                pila, contexto = [], " ".join(m[1].split()[:2]).capitalize()  # tras ella ya no hay libros ni capítulos
+                cabeza, cuerpo = m[1], cuerpo[m.end() :]  # «DISPOSICIÓN ADICIONAL» escrita con el estilo de un capítulo
             if not cabeza and not cuerpo:
                 continue
             if not cabeza and any((p.get("class") or "") in _CLASES_DIVISION for p in v.findall("p")):
                 continue  # el bloque guardó antes el rótulo de un título
+            if (m := _RANGO_DE_SUFIJOS.match(cabeza)) and (letras := [_plano(x) for x in m.group(2, 3)])[0] in _SERIE and letras[1] in _SERIE:
+                if not _FUERA.match(cabeza[m.end():].strip(" .") or cuerpo):
+                    raise FuenteNoDisponible(f"El BOE junta varios artículos en un bloque que no es de derogados: «{cabeza[:80]}».")
+                serie = _SERIE[_SERIE.index(letras[0]) : _SERIE.index(letras[1]) + 1]
+                rangos.append(([f"{m[1]}-{x}" for x in serie], "", iso(v.get("fecha_vigencia")), v.get("id_norma"), notas, k, [dict(x) for x in pila]))
+                continue
             if (m := _RANGO.match(cabeza)) and (ini := _cifra(m[1])) and (fin_r := _cifra(m[4])) and fin_r > ini:
                 if not _FUERA.match(cabeza[m.end():].strip(" .") or cuerpo):
                     raise FuenteNoDisponible(f"El BOE junta varios artículos en un bloque que no es de derogados: «{cabeza[:80]}».")
@@ -233,18 +283,29 @@ def leer_consolidada(texto: ET.Element, publicada: str, rige: str, analisis: ET.
             if esta is None:
                 raise FuenteNoDisponible(f"El BOE trae un bloque que el lector no reconoce: {b.get('id')} «{(cabeza or cuerpo)[:80]}».")
             numero, slug, resto = identidad = esta
-            resto = limpiar(resto).lstrip(" .-–—ºª").rstrip()
+            if "[sic]" in cabeza.lower() and re.match(r"(?i)disposici", cabeza):
+                notas = [f"El BOE marca «[sic]» en este encabezado: «{cabeza}». Se usa la numeración de su índice: «{rotulo}».", *notas]
+            resto = re.sub(r"(?i)^\[sic\]", "", limpiar(resto).lstrip(" .-–—ºª")).lstrip(" .-–—ºª").rstrip()
             solo = cuerpo if _SOLO_FUERA.fullmatch(cuerpo) else t[0].lstrip("(") if not cuerpo and (t := _TITULO_FUERA.search(resto)) else resto or cuerpo
             fuera = bool(_FUERA.match(solo)) and len(cuerpo) < 200
             if not cuerpo:  # disposiciones de una sola línea
                 cuerpo, resto = resto, ""
             f = {"numero": numero, "slug": slug, "titulo": "" if fuera else resto.rstrip("."), "texto": cuerpo, "notas": notas, "fuera": fuera, "anulado": bool(re.match(r"(?i)\(?\s*anulad", solo)),
-                 "desde": iso(v.get("fecha_vigencia")), "publicada": iso(v.get("fecha_publicacion")), "id_norma": v.get("id_norma")}
+                 "desde": iso(v.get("fecha_vigencia")), "publicada": iso(v.get("fecha_publicacion")), "id_norma": v.get("id_norma"), "imagenes": _imagenes(v)}
             if not f["desde"]:
                 pendiente = f
                 continue
             pendiente = None
-            f["desde"] = max(f["desde"], rige) if v is versiones[0] else f["desde"]
+            if v is not versiones[0] and f["desde"] < publicada:  # errata del BOE («09980101», «20061203» en una reforma de 2016)
+                dia = f["publicada"] or publicada
+                f["imposible"] = f"El BOE fecha esta redacción el {f['desde']}, antes de que existiera la norma. Se ordena por el día en que se publicó ({dia}); falta comprobar desde qué día rige."
+                f["desde"] = dia
+            # la primera redacción no rige antes que la norma, salvo que el BOE anote un día posterior a la publicación: hay partes que entran antes
+            f["desde"] = max(f["desde"], rige) if v is versiones[0] and not publicada < f["desde"] else f["desde"]
+            if filas and f["desde"] < rige and f["desde"] <= filas[0]["desde"] and (filas[0]["publicada"] or "") < (f["publicada"] or ""):
+                # se reformó antes de que la norma empezara a regir: el texto original nunca rigió
+                f["antes"] = f"El texto se reformó antes de que la norma empezara a regir (norma publicada el {f['publicada']}, con efectos desde el {f['desde']}); el original no llegó a aplicarse."
+                f["desde"] = filas[0]["desde"]
             filas = [x for x in filas if x["desde"] != f["desde"]] + [f]
         if identidad is None:
             continue
@@ -282,6 +343,23 @@ def leer_consolidada(texto: ET.Element, publicada: str, rige: str, analisis: ET.
                 fin["duda"] = f"El BOE indica que la norma que puso fin a este artículo se publicó el {caduca}; falta comprobar desde qué día dejó de regir."
         if salida and filas[0]["desde"] in comienzo:
             salida[0]["duda"] = _desde_el_archivo(filas[0]["desde"])
+        for f, e in ((f, e) for e in salida for f in filas if f["desde"] == e["desde"] and f.get("imposible")):
+            e["duda"] = f["imposible"]
+        for e in salida:  # efectos anteriores a la propia reforma: la nombra la nota, no el dato de quién la introdujo
+            anio = re.search(r"/(\d{4})$|\bde (\d{4})$", e["introducida_por"] or "")
+            if anio and int(anio[1] or anio[2]) > int(e["desde"][:4]):
+                e["nota"], e["introducida_por"] = f"Redacción dada por {e['introducida_por']}, con efectos anteriores a su publicación.", None
+        for f, e in ((f, e) for e in salida for f in filas if f["desde"] == e["desde"] and f.get("antes")):
+            e["nota"] = f["antes"]
+        # un texto que dejó de regir antes de empezar nunca rigió
+        salida = [e for e in salida if e["estado"] == "DEROGADO" and e["texto"] == "Derogado." or not e["vigente_hasta"] or e["vigente_hasta"] >= e["desde"]]
+        for f, e in ((f, e) for e in salida for f in filas if f["desde"] == e["desde"] and f["imagenes"] and f["texto"] == e["texto"]):
+            aviso = f"El texto oficial trae {f['imagenes']} fórmula(s) o figura(s) como imagen, que aquí no se ven; hay que leerlas en el BOE."
+            e["duda"] = f"{e['duda']} {aviso}" if e["duda"] else aviso
+        # la propia ley repite un número y el BOE lo marca en su índice («Disposición transitoria trigésima quinta [sic]»): son dos disposiciones
+        if "[sic]" in rotulo.lower() and salida and por_slug.get(salida[0]["slug"], k) != k:
+            for e in salida:
+                e["slug"], e["numero"] = f"{e['slug']}-sic", f"{e['numero']} [sic]"
         for e in salida:
             previa = next((p for p in reversed(out) if p["slug"] == e["slug"]), None) if por_slug.get(e["slug"], k) != k else None
             if previa and previa["desde"] < e["desde"]:  # una reforma dio ese número a un artículo nuevo y el BOE lo pone en otro bloque
@@ -294,7 +372,9 @@ def leer_consolidada(texto: ET.Element, publicada: str, rige: str, analisis: ET.
         out += salida
     for numeros, bis, desde, quien, notas, k, ruta in rangos:
         for n in numeros:
-            previas = [e for e in out if e["slug"] == f"{n}{bis}"]
+            todas = [e for e in out if e["slug"] == f"{n}{bis}"]
+            # si el número lo lleva ahora un artículo posterior a la derogación, la derogación sigue haciendo falta
+            previas = [e for e in todas if not desde or e["desde"] <= desde]
             if previas:
                 if previas[-1]["estado"] == "VIGENTE" and not previas[-1]["vigente_hasta"] and desde:
                     previas[-1].update(estado="DEROGADO", vigente_hasta=_vispera(desde), cerrado_por=nombres.get(quien or ""))

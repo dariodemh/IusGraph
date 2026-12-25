@@ -105,9 +105,7 @@ def diferencias(carpetas: set[str], ordenar: bool = False) -> list[str]:
             curadas = _fichas(nucleo)
             if not curadas:
                 continue
-            texto = fuente.read_text(encoding="utf-8")
-            for antes, despues in corpus.CORRECCIONES_FUENTE.get(cfg["spij"], []):
-                texto = texto.replace(antes, despues)
+            texto = corpus.texto_fuente(cfg, lambda h: (fuente.parent / f"{h}.txt").read_text(encoding="utf-8"))
             extra = {"marcador_fin": cfg["marcador_fin"]} if cfg.get("marcador_fin") else {}
             (Path(tmp) / "normas" / cfg["folder"]).mkdir(parents=True)
             corpus.escribir_norma_consolidada(cfg, consolidar(texto, date.fromisoformat(cfg["vig"]), cfg.get("marcador_cuerpo"), **extra), [])

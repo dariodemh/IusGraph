@@ -154,10 +154,15 @@ def bajar(l: LectorJurisprudencia, numero: str, carpeta: Path) -> dict[str, byte
 
 
 def decodificar(datos: bytes) -> str:
-    """UTF-8 y, si no lo es, windows-1252. Una página que mezcla los dos se lee letra por letra."""
+    """UTF-8 y, si no lo es, windows-1252. Una página que mezcla los dos se lee letra por letra.
+
+    La excepción son las páginas que declaran ``charset=macintosh``: con windows-1252 salen con los acentos rotos.
+    """
     try:
         return datos.decode("utf-8")
     except UnicodeDecodeError:
+        if re.search(rb"(?i)charset\s*=\s*[\"']?(?:x-mac-roman|macintosh)\b", datos[:5000]):
+            return datos.decode("mac_roman")
         return re.sub(r"[ÂÃâ][\x80-\xbf‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]{1,2}", _utf8_suelto, datos.decode("cp1252", "replace"))
 
 
@@ -251,11 +256,12 @@ def comprobar(r: Resolucion, copias: dict[str, bytes], hoy: date | None = None) 
     fuente, palabras = _letras(crudo), set(re.findall(r"\w+", crudo.lower()))
     try:
         f = date.fromisoformat(r.fecha)
+        mes = "sep?tiembre" if f.month == 9 else _MESES[f.month - 1]  # en el Perú se escribe «setiembre»
         if not date(1800, 1, 1) <= f <= (hoy or date.today()):
             fallas.append(f"La fecha {r.fecha} no puede ser: es futura o demasiado antigua.")
         # «ocho (8) de febrero de…», «agosto treinta (30) de…», «febrero cuatro de…», 20140513 o 13/05/2014
-        elif not re.search(rf"(?<!\d)0?{f.day}(?!\d)\D{{0,25}}{_MESES[f.month - 1]}|{_MESES[f.month - 1]}\D{{0,25}}0?{f.day}(?!\d)"
-                           rf"|{_en_letras(f.day)}(?:d[íi]as?)?(?:del?)?(?:mesde)?{_MESES[f.month - 1]}|{_MESES[f.month - 1]}{_en_letras(f.day)}"
+        elif not re.search(rf"(?<!\d)0?{f.day}(?!\d)\D{{0,25}}{mes}|{mes}\D{{0,25}}0?{f.day}(?!\d)"
+                           rf"|{_en_letras(f.day)}(?:d[íi]as?)?(?:del?)?(?:mesde)?{mes}|{mes}{_en_letras(f.day)}"
                            rf"|{f:%Y%m%d}|{f:%d%m%Y}|(?<!\d){f.day}{f.month}{f.year}", fuente):
             fallas.append(f"La fecha {r.fecha} no aparece en la fuente.")
     except ValueError:
@@ -350,11 +356,11 @@ _TRAMITE = re.compile(r"(?i)\b(?:rem[íi]t|comun[íi]|env[íi]|arch[íi]v|devolv
 
 
 def _lo_que_decide(p: str, pais: str = "co") -> str:
-    """El párrafo con lo demás en blanco: frases entre comillas, partes en que el tribunal no resuelve, trámites y la Constitución anterior."""
+    """El párrafo con lo demás en blanco: frases entre comillas, partes en que el tribunal no resuelve, trámites y las constituciones anteriores."""
     p = _sin_comillas(p)
     if pais == "co" and _TRAMITE.search(p) and not re.search(r"(?i)exequib|objeci|interpretarse", p):
         return " " * len(p)
-    p = re.sub(r"(?:art[íi]culos?\s(?:(?!art[íi]culo)[^.;]){0,60}?)?\b(?:Constituci[óo]n|Carta)\b[^.;,]{0,20}\bde 1886", _BLANCO, p)
+    p = re.sub(r"(?:art[íi]culos?\s(?:(?!art[íi]culo)[^.;]){0,60}?)?\b(?:Constituci[óo]n|Carta)\b[^.;,]{0,20}\bde (?:1886|1920|1933|1979)\b", _BLANCO, p)
     partes = re.split(r"(;\s|(?<=[^;]),?\s[ey]\s(?=(?:declar\w+\s)?INHIB))", p)
     return "".join(" " * len(x) if _NO_RESUELVE.search(x) else x for x in partes)
 

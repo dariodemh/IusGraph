@@ -147,7 +147,8 @@ def leer(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
     leidos = {slug_numero(a["numero"]) for a in arts}
     leidos |= {x.removeprefix("transitorio-") for x in leidos if re.fullmatch(r"transitorio-\d+-\d+", x)}  # anclado como «144-1»
     ausentes = [str(x) for x in (cfg.get("ausentes") or {})]
-    faltan = sorted(n for n in anunciados(paginas) - leidos if n not in ausentes
+    sin_guion = {re.sub(r"-(?=[a-z])", "", x) for x in leidos}  # el ancla dice «250A» y el encabezado «250-A»
+    faltan = sorted(n for n in anunciados(paginas) - leidos if n not in ausentes and re.sub(r"-(?=[a-z])", "", n) not in sin_guion
                     and not (n.isdigit() and any(articulo_en(int(n), x) for x in ausentes if x[0].isdigit() and not x[-1].isalpha())))
     if faltan:
         raise ValueError(f"la fuente anuncia {len(faltan)} artículos que el lector no encontró: {', '.join(faltan[:12])}")
@@ -234,7 +235,9 @@ def leer_es(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
         raise ValueError(f"el BOE no dice desde cuándo rige {cfg['id_boe']}")
     arts = boe.leer_consolidada(cuerpo, publicada, rige, analisis)
     literal = _solo_letras(" ".join(cuerpo.itertext()))
-    for n in cfg.get("aplicacion") or []:
+    if cfg.get("rige") and str(cfg["rige"]) != rige:
+        raise ValueError(f"{cfg['id_boe']}: el BOE dice que rige desde el {rige}, no desde el {cfg['rige']}")
+    for n in [*([cfg] if cfg.get("cita") else []), *(cfg.get("aplicacion") or [])]:
         if _solo_letras(n["cita"]) not in literal:
             raise ValueError(f"{cfg['id_boe']}: la ley no dice «{n['cita'][:90]}»")
     for a in arts:

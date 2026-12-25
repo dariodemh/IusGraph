@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import date, datetime
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -10,7 +11,7 @@ from typing import Any
 import yaml
 
 from .jurisdicciones import cargar_proyecto
-from .models import VaultData
+from .models import VaultData, hash_contenido
 
 
 _LECTOR = getattr(yaml, "CSafeLoader", yaml.SafeLoader)  # el mismo lector seguro, escrito en C: unas ocho veces más rápido
@@ -99,4 +100,23 @@ def load_vault(vault_dir: Path) -> VaultData:
                 {"entity_type": entity_type, "_source_file": rel_source, "id": record.get("id")}
             )
 
+    _aplicar_cotejos(data, vault_dir / COTEJOS)
     return data
+
+
+COTEJOS = "cotejos.jsonl"
+
+
+def _aplicar_cotejos(data: VaultData, ruta: Path) -> None:
+    """Quita el aviso «por comprobar» de los artículos que ya se compararon con la fuente.
+
+    Cada renglón guarda la huella del texto comparado: si el texto cambia, el cotejo deja de valer y el aviso vuelve.
+    """
+    if not ruta.exists():
+        return
+    hechos = {c["id"]: c for c in map(json.loads, filter(str.strip, ruta.read_text(encoding="utf-8").splitlines()))}
+    for a in data.articulos:
+        c = hechos.get(a.get("id"))
+        if c and a.get("requiere_cotejo") and c["huella"] == hash_contenido(a["contenido_md"]):
+            del a["requiere_cotejo"]
+            a["cotejado"] = c["fecha"]

@@ -34,6 +34,14 @@ python scripts/jurisprudencia.py lista
    Las materias se toman de las leyes citadas. Si la sentencia no nombra ninguna norma de la base, indícalas con `--materias materia/administrativo`. La lista está en [`vault/materias/`](../vault/materias/).
 5. Corre `iusgraph validate` y envía el Pull Request.
 
+Si ya tienes la página guardada, no hace falta volver a pedirla. Con `--pagina` se lee el archivo, con las mismas comprobaciones. Van un archivo por número y en el mismo orden:
+
+```bash
+python scripts/jurisprudencia.py leer pe_tribunal_constitucional 2008/00005-2007-AI.html --pagina guardada.html
+```
+
+El archivo tiene que ser la página oficial tal como la entrega el sitio: la ficha lleva su dirección.
+
 Una sentencia sirve más cuando resuelve sobre un artículo que ya está en IusGraph. No traigas resoluciones reservadas ni las que cuentan la salud, la familia o los datos de una persona, aunque estén publicadas.
 
 La ficha dice qué artículo nombra la decisión y con qué frase. No dice qué redacción del artículo se interpretó: eso lo agrega después una persona que haya leído la sentencia.
@@ -87,6 +95,7 @@ Reglas:
 - `temas` lleva los descriptores que pone el tribunal. Si no los pone, déjalo vacío.
 - Si algo no se encuentra, lanza un error que diga qué faltó. No devuelvas un dato aproximado. Haz lo mismo si la página se contradice, por ejemplo si trae dos fechas distintas.
 - Si la dirección lleva algo que no se deduce del número, como el año de publicación, inclúyelo en el número y escribe `identificador()` para que la ficha tenga un nombre limpio. [`pe_tribunal_constitucional.py`](../src/iusgraph/conectores/jurisprudencia/pe_tribunal_constitucional.py) es un ejemplo.
+- La página puede traer lo que resolvieron otras sentencias y lo que proponen los votos. La decisión es solo la de esta. En el Tribunal Constitucional del Perú, además, la votación puede dar un resultado distinto del «Ha resuelto» de la ponencia, y manda la votación.
 - El programa comprueba que lo leído esté en la página. No sabe si es lo correcto: que la fecha sea la de la decisión y el expediente sea el suyo lo comparas tú.
 - Si el sitio muestra una página normal cuando la sentencia no existe, detéctalo y lanza `FuenteNoDisponible`.
 

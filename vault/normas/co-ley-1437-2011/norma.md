@@ -22,6 +22,7 @@ nota_vigencia: Texto consolidado oficial (Secretaría del Senado (Colombia)) al 
 materias:
 - materia/administrativo
 - materia/administrativo/procedimiento-sancionador
+- materia/procesal
 fecha_auditoria_fuente: '2026-12-20'
 ---
 

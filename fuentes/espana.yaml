@@ -6,36 +6,87 @@ es-codigo-civil:
   id_boe: BOE-A-1889-4763
 es-codigo-comercio:
   id_boe: BOE-A-1885-6627
+es-codigo-enjuiciamiento-criminal:
+  id_boe: BOE-A-1882-6036
 es-const-1978:
   id_boe: BOE-A-1978-31229
+es-ley-1-2000:
+  id_boe: BOE-A-2000-323
+  rige: 2001-01-08
+  cita: La presente Ley entrará en vigor al año de su publicación en el "Boletín Oficial del Estado".
+es-ley-10-2010:
+  id_boe: BOE-A-2010-6737
+  rige: 2010-04-30
+  cita: La presente Ley entrará en vigor el día siguiente al de su publicación en el «Boletín Oficial del Estado».
 es-ley-10-2014:
   id_boe: BOE-A-2014-6726
+es-ley-15-2007:
+  id_boe: BOE-A-2007-12946
+  rige: 2007-09-01
+  cita: La presente Ley entrará en vigor el 1 de septiembre de 2007.
+es-ley-17-2001:
+  id_boe: BOE-A-2001-23093
+  rige: 2002-07-31
+  cita: La presente Ley entrará en vigor el 31 de julio de 2002
 es-ley-19-1985:
   id_boe: BOE-A-1985-14880
+es-ley-27-2014:
+  id_boe: BOE-A-2014-12328
+  rige: 2015-01-01
+  cita: La presente Ley entrará en vigor el día 1 de enero de 2015
 es-ley-29-1994:
   id_boe: BOE-A-1994-26003
+es-ley-29-1998:
+  id_boe: BOE-A-1998-16718
+  rige: 1998-12-14
+  cita: La presente Ley entrará en vigor a los cinco meses de su publicación en el «Boletín Oficial del Estado»
 es-ley-3-1991:
   id_boe: BOE-A-1991-628
 es-ley-31-1995:
   id_boe: BOE-A-1995-24292
+es-ley-35-2006:
+  id_boe: BOE-A-2006-20764
+  rige: 2007-01-01
+  cita: Esta Ley entrará en vigor el día 1 de enero de 2007.
 es-ley-36-2011:
   id_boe: BOE-A-2011-15936
+es-ley-37-1992:
+  id_boe: BOE-A-1992-28740
+  rige: 1993-01-01
+  cita: La presente Ley entrará en vigor el día 1 de enero de 1993.
 es-ley-39-2015:
   id_boe: BOE-A-2015-10565
 es-ley-40-2015:
   id_boe: BOE-A-2015-10566
+es-ley-49-1960:
+  id_boe: BOE-A-1960-10906
 es-ley-5-2015:
   id_boe: BOE-A-2015-4607
 es-ley-58-2003:
   id_boe: BOE-A-2003-23186
 es-ley-6-2023:
   id_boe: BOE-A-2023-7053
+es-ley-9-2017:
+  id_boe: BOE-A-2017-12902
+  rige: 2018-03-09
+  cita: La presente Ley entrará en vigor a los cuatro meses de su publicación en el «Boletín Oficial del Estado».
+es-ley-hipotecaria:
+  id_boe: BOE-A-1946-2453
+es-lo-1-2004:
+  id_boe: BOE-A-2004-21760
+  rige: 2005-01-28
+  cita: La presente Ley Orgánica entrará en vigor a los treinta días de su publicación en el «Boletín Oficial del Estado», salvo lo
+    dispuesto en los títulos IV y V, que lo hará a los seis meses.
 es-lo-10-1995:
   id_boe: BOE-A-1995-25444
 es-lo-2-2012:
   id_boe: BOE-A-2012-5730
 es-lo-3-2018:
   id_boe: BOE-A-2018-16673
+es-lo-6-1985:
+  id_boe: BOE-A-1985-12666
+  rige: 1985-07-03
+  cita: La presente Ley Orgánica entrará en vigor al siguiente día de su publicación en el «Boletín Oficial del Estado».
 es-rdl-19-2018:
   id_boe: BOE-A-2018-16036
   aplicacion:
@@ -45,9 +96,22 @@ es-rdl-19-2018:
       cita: >-
         las medidas de seguridad a que se refieren los artículos 37, 38, 39 y 68, serán de aplicación una vez hayan transcurrido 18 meses
         desde la entrada en vigor del Reglamento Delegado (UE) 2018/389 de la Comisión de 27 de noviembre de 2017
+es-rdleg-1-1996:
+  id_boe: BOE-A-1996-8930
+  rige: 1996-04-23
+  cita: Este Real Decreto legislativo entrará en vigor el día siguiente al de su publicación en el «Boletín Oficial del Estado».
 es-rdleg-1-2007:
   id_boe: BOE-A-2007-20555
 es-rdleg-1-2010:
   id_boe: BOE-A-2010-10544
+es-rdleg-1-2020:
+  id_boe: BOE-A-2020-4859
+  rige: 2020-09-01
+  cita: El presente real decreto legislativo y el texto refundido de la Ley Concursal que aprueba entrarán en vigor el 1 de septiembre
+    del año 2020.
 es-rdleg-2-2015:
   id_boe: BOE-A-2015-11430
+es-rdleg-8-2015:
+  id_boe: BOE-A-2015-11724
+  rige: 2016-01-02
+  cita: El presente real decreto legislativo y el texto refundido que aprueba entrarán en vigor el 2 de enero de 2016.

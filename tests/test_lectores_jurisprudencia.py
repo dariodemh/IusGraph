@@ -114,3 +114,62 @@ def test_solo_se_enlaza_lo_que_el_tribunal_decide(parrafo, queda, sale):
 def test_fuera_de_colombia_esas_palabras_no_son_un_tramite():
     p = "El artículo 7 se opone a que el juez remita el asunto para los efectos del artículo 9."
     assert J._lo_que_decide(p, "ue") == p
+
+
+def _pagina_tc(*renglones: str) -> dict[str, bytes]:
+    cuerpo = "".join(f"<p>{x}</p>" for x in ("EXP. N.° 00001-2020-PI/TC", "En Lima, a los 2 días del mes de setiembre de 2020, el Tribunal Constitucional", *renglones))
+    return {"sentencia.htm": f"<html><body>{cuerpo}</body></html>".encode()}
+
+
+_PROPIO = ("Por estos fundamentos, el Tribunal Constitucional, con la autoridad que le confiere la Constitución Política del Perú", "HA RESUELTO")
+
+
+def _leer_tc(*renglones: str):
+    return LECTORES["pe_tribunal_constitucional"].leer("2020/00001-2020-AI.htm", _pagina_tc(*renglones))
+
+
+@pytest.mark.parametrize("renglones", [
+    # solo el «Ha resuelto» citado de otra sentencia
+    ("(…)", "HA RESUELTO", "(…)", "Declarar FUNDADA la demanda.", "Publíquese y notifíquese."),
+    # la cita trae hasta la fórmula, pero está cortada con «(…)»
+    (*_PROPIO, "(…)", "Declarar FUNDADA la demanda.", "Publíquese y notifíquese."),
+    # solo el que propone un voto
+    ("VOTO SINGULAR DEL MAGISTRADO PÉREZ", *_PROPIO, "Declarar FUNDADA la demanda.", "S."),
+    # dos distintos: no se sabe cuál es el suyo
+    (*_PROPIO, "Declarar FUNDADA la demanda.", "SS.", *_PROPIO, "Declarar INFUNDADA la demanda.", "SS."),
+    # cuenta los votos y no dice qué salió
+    ("La votación fue la siguiente:", "Tres magistrados votaron por una cosa y tres por otra.", "SS.", *_PROPIO, "Declarar FUNDADA la demanda.", "SS."),
+])
+def test_tc_peru_prefiere_el_error_a_una_decision_ajena(renglones):
+    with pytest.raises(ValueError):
+        _leer_tc(*renglones)
+
+
+def test_tc_peru_toma_la_suya_y_no_la_que_cita():
+    r = _leer_tc("(…)", "HA RESUELTO", "(…)", "Declarar FUNDADA la otra demanda.", "(…)", *_PROPIO, "Declarar INFUNDADA la demanda.", "Publíquese y notifíquese.")
+    assert r.decision == ["Declarar INFUNDADA la demanda."] and r.fecha == "2020-09-02"
+    assert comprobar(r, _pagina_tc(*_PROPIO, "Declarar INFUNDADA la demanda.")) == []  # «setiembre» también es un mes
+
+
+def test_los_articulos_de_una_constitucion_anterior_no_se_enlazan():
+    p = "De conformidad con el artículo 186°, inciso 7), de la Constitución Política de 1979 y el artículo 102°, inciso 7), de la vigente Constitución."
+    t = J._lo_que_decide(p, "pe")
+    assert len(t) == len(p) and "186" not in t and "102" in t
+
+
+def test_se_lee_una_pagina_guardada_sin_bajar_nada(tmp_path, monkeypatch):
+    import importlib.util
+
+    ruta = Path(__file__).resolve().parents[1] / "scripts" / "jurisprudencia.py"
+    espec = importlib.util.spec_from_file_location("guion_jurisprudencia", ruta)
+    guion = importlib.util.module_from_spec(espec)
+    espec.loader.exec_module(guion)
+    monkeypatch.setattr(guion, "bajar", lambda *a: pytest.fail("con --pagina no se baja nada"))
+    monkeypatch.setattr(guion, "_base", lambda db: None)
+    pagina = tmp_path / "guardada.htm"
+    pagina.write_bytes(_copias(MUESTRAS / "pe_tribunal_constitucional" / "00001-2022-ai")["sentencia.htm"])
+    orden = ["leer", "pe_tribunal_constitucional", "2022/00001-2022-AI.htm", "--pagina", str(pagina)]
+    assert guion.main([*orden, "--escribir", "--materias", "materia/constitucional", "--destino", str(tmp_path)]) == 0
+    assert "fecha_resolucion: '2022-11-24'" in (tmp_path / "pe-tribunal-constitucional-00001-2022-ai.md").read_text(encoding="utf-8")
+    with pytest.raises(SystemExit):
+        guion.main([*orden, str(pagina)])  # dos archivos para un número

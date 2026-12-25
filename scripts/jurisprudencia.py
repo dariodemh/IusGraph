@@ -5,7 +5,8 @@
     python scripts/jurisprudencia.py leer co_corte_constitucional C-030-24 --escribir --materias materia/administrativo
     python scripts/jurisprudencia.py muestra co_corte_constitucional C-030-24
 
-``leer`` baja la resolución, enseña lo leído y comprueba que esté en la fuente. ``muestra`` guarda la página y crea un
+``leer`` baja la resolución, enseña lo leído y comprueba que esté en la fuente. Con ``--pagina archivo.html`` no baja nada
+y lee una página ya guardada, con las mismas comprobaciones. ``muestra`` guarda la página y crea un
 ``esperado.yaml`` vacío, que se completa a mano con la página oficial abierta. La guía es docs/SUMAR_JURISPRUDENCIA.md.
 """
 
@@ -56,6 +57,7 @@ def main(argv: list[str] | None = None) -> int:
             s.add_argument("--destino", type=Path, default=RAIZ / "vault" / "jurisprudencia")
             s.add_argument("--solo-con-citas", action="store_true", help="con --escribir: omite las que no nombran ninguna norma de la base")
             s.add_argument("--breve", action="store_true", help="un renglón por resolución")
+            s.add_argument("--pagina", type=Path, nargs="+", help="páginas ya guardadas, una por número y en el mismo orden: no se baja nada")
     a = p.parse_args(argv)
     if a.orden == "lista":
         for n, l in lectores().items():
@@ -75,10 +77,26 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Guardada en {carpeta.relative_to(RAIZ).as_posix()}. Completa esperado.yaml con {l.enlace(numero)}")
         return 0
 
+    paginas = {}
+    if a.pagina:
+        if len(a.pagina) != len(a.numeros) or len(set(a.numeros)) != len(a.numeros):
+            p.error("con --pagina va un archivo por número, en el mismo orden y sin números repetidos")
+        paginas = dict(zip(a.numeros, a.pagina))
+
+    def traer(numero: str) -> dict[str, bytes]:
+        if numero not in paginas:
+            return bajar(l, numero, a.copias)
+        nombres = list(l.direcciones(numero))
+        if len(nombres) != 1:
+            raise ValueError(f"El lector {l.nombre} necesita {len(nombres)} páginas por resolución: --pagina no sirve para él.")
+        if not paginas[numero].is_file():
+            raise ValueError(f"No existe el archivo {paginas[numero]}.")
+        return {nombres[0]: paginas[numero].read_bytes()}
+
     materias = [m.strip() for m in a.materias.split(",") if m.strip()]
     base, mal, escritas = _base(a.db), 0, 0
     with ThreadPoolExecutor(1) as cola:  # mientras se lee una se baja la siguiente; nunca dos a la vez
-        pedidos = [(n, cola.submit(bajar, l, n, a.copias)) for n in dict.fromkeys(a.numeros)]
+        pedidos = [(n, cola.submit(traer, n)) for n in dict.fromkeys(a.numeros)]
         for numero, pedido in pedidos:
             try:
                 copias = pedido.result()

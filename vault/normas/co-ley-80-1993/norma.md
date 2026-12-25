@@ -20,6 +20,7 @@ nota_vigencia: El artículo 81 la hace regir desde el 1 de enero de 1994, salvo 
   desde la promulgación y el registro de proponentes, un año después. Texto según la Secretaría del Senado.
 materias:
 - materia/administrativo
+- materia/contratacion-publica
 ---
 
 # Ley 80 de 1993 (Colombia) — Estatuto de Contratación Estatal

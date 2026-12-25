@@ -35,6 +35,10 @@ materias:
   materia/financiero/sistema-financiero: Regulation and supervision of the financial system (SBS)
   materia/financiero/sistemas-de-pago: Payment systems
   materia/financiero/titulos-valores: Negotiable instruments and credit security
+  materia/procesal: Procedural law
+  materia/contratacion-publica: Public procurement
+  materia/arbitraje: Arbitration
+  materia/ambiental: Environmental law
   materia/transformacion-digital: Digital transformation and artificial intelligence
   materia/mercado-valores/transparencia: Transparency and material disclosures
 preguntas:

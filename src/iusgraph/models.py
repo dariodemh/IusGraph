@@ -94,12 +94,18 @@ def nivel_normativo(norma: dict[str, Any]) -> str:
     return {1: "CONSTITUCIONAL", 2: "LEGAL", 3: "REGLAMENTARIO"}.get(rango, "ADMINISTRATIVO")
 
 
+_LEY_EXTERNA_RE = re.compile(r"pe/(?:ley|dl|dley)/\d+")
+
+
 def rango_esperado(norma: dict[str, Any], normas_por_id: dict[str, dict[str, Any]] | None = None) -> int | None:
     """Rango que corresponde a la norma. Un TUO (`tuo_de`) tiene el rango de la norma que ordena: el decreto
-    supremo solo aprueba el articulado; la fuerza normativa es la de la ley sistematizada."""
+    supremo solo aprueba el articulado; la fuerza normativa es la de la ley sistematizada. Si esa ley todavía no
+    está en la base, `tuo_de_externa` lleva su identificador («pe/dl/728») y el rango sale de su tipo."""
     if norma.get("tuo_de") and normas_por_id and norma["tuo_de"] in normas_por_id:
         base = normas_por_id[norma["tuo_de"]].get("rango_jerarquico")
         return int(base) if base is not None else None
+    if externa := norma.get("tuo_de_externa"):
+        return 2 if _LEY_EXTERNA_RE.fullmatch(str(externa)) else None
     jur = str(norma.get("jurisdiccion") or infer_jurisdiccion(str(norma.get("id") or "")))
     return get_piramide_for_jurisdiccion(jur).get(str(norma.get("tipo_dispositivo") or ""))
 

@@ -28,7 +28,7 @@ _ETIQUETAS_SENADO = re.compile(
     re.IGNORECASE,
 )
 _HEAD_SENADO = re.compile(
-    r"^[.\s]*(?:ART[IÍ]CULO\s+|(?=\d+(?:\.\d+){3,}\s+[A-ZÁÉÍÓÚÑ]{4}))(\d+(?:\.\d+)*(?:-[A-Z0-9]+|[A-Z])?(?!\.\d)|TRANSITORIO(?:\s+\d+(?:-\d+)?)?)"
+    r"^[.\s]*(?:ART[IÍ]CULO\s+|(?=\d+(?:\.\d+){3,}\s+[A-ZÁÉÍÓÚÑ]{4}))(\d+(?:\.\d+)*(?:-[A-ZÑ0-9]+|[A-ZÑ])?(?!\.\d)|TRANSITORIO(?:\s+\d+(?:-\d+)?)?)"
     r"(?:\s*[oº°]?\s*\.\s*|(?<=\.\d)\s+(?=\(?[A-ZÁÉÍÓÚÑ]{2})|(?<=\.\d\d)\s+(?=\(?[A-ZÁÉÍÓÚÑ]{2}))(.*)$"  # «5.2.4.1.1 OBLIGACIONES», sin punto
 )
 _HEAD_PLANO = re.compile(
@@ -252,6 +252,59 @@ def _sin_redacciones_anteriores(t: str) -> str:
     return t
 
 
+# encabezado anclado cuyo número está incompleto: el ancla dice cuál es
+_ENCABEZADO_ANCLADO_CO = re.compile(
+    r"(?is)(<a\b[^>]*name=[\"'](\d+(?:-?[A-Za-z0-9]+)?)[\"'][^>]*>(?:\s|<(?:span|b|a)\b[^>]*>|</a>)*)"
+    r"(ART(?:Í|&Iacute;|I)CULO)(S?)\b([^<]{0,400}?)(?=<|&lt;)((?:&lt;|<)(?:(?!</p>).){0,500})")
+
+
+def _numerar_por_ancla(t: str) -> str:
+    """«ARTICULOS 438.», «ARTICULO. DIRECTIVAS… <391-1.», «ARTICULO <185-A>.» y «623-2. <sic>» anclado como «623-2BIS»."""
+    def poner(m: re.Match) -> str:
+        inicio, ancla, palabra, plural, medio, cola = m.groups()
+        cifra = re.match(r"\s*(\d+(?:-[A-Z0-9]+|[A-Z])?)", medio)
+        if cifra:
+            if ancla.lower() in (cifra[1].lower() + "bis", cifra[1].lower() + "sic"):
+                medio = medio.replace(cifra[1], ancla.upper(), 1)
+            if ancla.upper() == cifra[1]:  # «296-3 TARIFA.», sin punto tras el número
+                medio = re.sub(rf"^(\s*{re.escape(cifra[1])})[ \t]+(?!BIS\b|TER\b)(?=(?:[A-ZÁÉÍÓÚÑ]|&[A-Z]acute;|&Ntilde;){{2}})", r"\1. ", medio)
+            return inicio + palabra + medio + cola
+        angulo = re.match(rf"(?i)&lt;{re.escape(ancla)}&gt;", cola) or re.match(rf"(?i)&lt;{re.escape(ancla[:-1])}-{re.escape(ancla[-1])}&gt;", cola)
+        if angulo and not medio.strip():
+            return f"{inicio}{palabra} {angulo[0][4:-4]}{cola[angulo.end():]}"
+        if not medio.lstrip().startswith("."):
+            return m.group(0)
+        cola = re.sub(rf"(?i)&lt;{re.escape(ancla)}&gt;", " ", cola)
+        cola = re.sub(rf"(?i)&lt;{re.escape(ancla)}\.\s+", "&lt;", cola)
+        return f"{inicio}{palabra} {ancla.upper()}{medio}{cola}"
+
+    return _ENCABEZADO_ANCLADO_CO.sub(poner, t)
+
+
+# «<empleadores> <S>amos</S>»: lo que quedó en lugar de lo tachado es texto, aunque vaya entre ángulos
+_HUECO_CO = r"(?:\s|&nbsp;|&#160;|</?(?:span|a|u|b|i)\b[^>]*>)*"
+_REEMPLAZO_CO = r"&lt;(?!sic\b|hoy |ver |contenido )([a-záéíóúñ](?:(?!&gt;|&lt;|<).){2,60}?)&gt;"
+_REEMPLAZO_ANTES_CO = re.compile(_REEMPLAZO_CO + rf"(?={_HUECO_CO}<(?i:s|strike)[\s>])")
+_REEMPLAZO_DESPUES_CO = re.compile(rf"((?i:</(?:s|strike)>){_HUECO_CO}(?:[,;]{_HUECO_CO})?)" + _REEMPLAZO_CO)
+
+
+def _erratas_de_angulos(t: str) -> str:
+    """Cierra los «<…» que la página dejó abiertos y abre las notas que perdieron el «<»."""
+    t = _REEMPLAZO_DESPUES_CO.sub(r"\1\2", _REEMPLAZO_ANTES_CO.sub(r"\1", t))
+    # la llamada «<2>» de una nota quedó partida por lo tachado
+    t = re.sub(r"(?i)<sup>&lt;</sup>(</(?:s|strike)>)<sup>\d{1,2}&gt;</sup>", r"\1", t)
+    # «… &gt; Artículo incorporado en el Decreto 1818 de 1998, artículo 181>», sin el «<»
+    t = re.sub(r"(&gt;(?:\s|</span>)*(?:&lt;Ver Notas del Editor&gt;\s*)?)(?=Art&iacute;culo incorporado (?:(?!&lt;|&gt;|</p>).){5,200}(?:<a\b[^>]*>[^<]*</a>)?&gt;)", r"\1&lt;", t)
+    # «-corregido por el artículo 3 del Decreto 207 de 2022-.», sin el «>»
+    t = re.sub(r"(-corregido por el art(?:[^<>]|<[^>]*>){0,120}?\d{4}-\.)(?!\s*(?:&gt;|El nuevo texto))", r"\1&gt;", t)
+    # «<DAÑOS CAUSADOS POR LOS <TRABAJADORES>.>»
+    t = re.sub(r"&lt;((?:[A-ZÑ ,]|&[A-Z](?:acute|tilde);)+)&lt;((?:[A-ZÑ ]|&[A-Z](?:acute|tilde);)+)&gt;", r"&lt;\1\2", t) if "&gt;.</A>" in t else t
+    # «ARTÍCULO 2378. <TRANSMISIBILIDAD DE LA FIANZA</A>»
+    t = re.sub(r"(?i)(ART(?:Í|&Iacute;|I)CULO [\w-]+\.\s*&lt;(?:(?!&gt;|&lt;|</p>|</a>).){3,200}?)(\s*</a>)", r"\1&gt;\2", t)
+    # «ARTÍCULO 535.</A> </B>Artículo adicionado por … El nuevo texto es el siguiente:>»
+    return re.sub(r"(?i)(</a>\s*(?:</(?:b|span)>\s*)*)(?=Art&iacute;culo (?:adicionado|modificado) por (?:(?!&lt;|&gt;|</p>).){10,400}?El nuevo texto es el siguiente:&gt;)", r"\1&lt;", t)
+
+
 def _lineas_senado(raw: str, pestanas: dict[int, list[str]] | None = None) -> list[str]:
     """Párrafos del documento de la Secretaría del Senado, sin navegación ni pestañas del compilador."""
     m = re.search(r"(?s)<!--\s*Inicio documento\s*-->(.*?)<!--\s*Fin documento\s*-->", raw)
@@ -260,6 +313,7 @@ def _lineas_senado(raw: str, pestanas: dict[int, list[str]] | None = None) -> li
     t = re.sub(r"\s+", " ", t)  # un salto dentro de un párrafo HTML es un espacio
     t = re.sub(r"(?i)<p\b[^>]*>(?:(?!</p>).)*?class=[\"']?antsig\b.*?</p>", " ", t)
     t = _sin_redacciones_anteriores(_PARRAFO_COMPILADOR_CO.sub(" ", t))
+    t = _erratas_de_angulos(_numerar_por_ancla(t))
     def pestana(m: re.Match) -> str:
         n = re.search(r"insRow(\d+)", m.group(0))
         tipo = re.search(r"(?i)(Notas de Vigencia|Jurisprudencia Vigencia)", m.group(0))
@@ -274,14 +328,14 @@ def _lineas_senado(raw: str, pestanas: dict[int, list[str]] | None = None) -> li
     t = re.sub(r"(?i)(?=<(?:p|div|tr|table|h\d|li)\b)|<br\s*/?>|</(?:p|div|tr|table|h\d|li)>", "\n", t)
     t = re.sub(r"(?i)<a\b[^>]*class=[\"']?bookmarkaj\b[^>]*name=[\"'](?!Nivel)[^>]*>", _ANCLADO, t)
     # una cifra o un signo suelto delante del encabezado («5ARTICULO 54», «+ARTICULO 52»)
-    t = re.sub(r"(?i)(<p\b[^>]*>)\s*[\d+]\s*(?=" + _ANCLADO + r"\s*ART)", r"\1", t)
+    t = re.sub(r"(?i)(<p\b[^>]*>)\s*[\d+|]\s*(?=" + _ANCLADO + r"\s*ART)", r"\1", t)
     t = _anclar_consecutivos(t)
     # las etiquetas de formato no separan palabras («<a>A</a>RTICULO»)
     t = re.sub(r"(?i)</?(?:a|span|u|i|b|s|strong|em|font|sup|sub|strike)\b[^>]*>", "", t)
     t = re.sub(r"<[^>]+>", " ", t)
     t = _html.unescape(t).replace("\xa0", " ")
     # «ARTÍCULO 258 SISTEMA Y MÉTODO»: el número quedó sin punto
-    t = re.sub(r"(" + _ANCLADO + r"\s*ART[IÍ]CULO\s+\d+[A-Z]?)[ \t]+(?!BIS\b|TER\b)(?=[A-ZÁÉÍÓÚÑ]{2})", r"\1. ", t)
+    t = re.sub(r"(" + _ANCLADO + r"\s*ART[IÍ]CULO\s+\d+(?:-\d+)?[A-Z]?)[ \t]+(?!BIS\b|TER\b)(?=[A-ZÁÉÍÓÚÑ]{2})", r"\1. ", t)
     out: list[str] = []
     for ln in t.split("\n"):
         if ln.startswith(_VIGENCIA):
@@ -305,14 +359,21 @@ _NOTA_CAMBIA_TEXTO_CO = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 _NOTA_ART_FUERA_CO = re.compile(
-    r"^\s*Art[íi]culo\s+(?:original\s+)?(derogado|suprimido|reubicado(?=\s+(?:como|en|al?)\b)|(?:declarado\s+)?INEXEQUIBLE)\b(?![^.]{0,80}\bsalvo\b)", re.IGNORECASE
+    r"^\s*(?:Art[íi]culo\s+(?:original\s+)?|(?=Derogado\s+por\b))(derogado|suprimido|reubicado(?=\s+(?:como|en|al?)\b)|(?:declarado\s+)?INEXEQUIBLE)\b(?![^.]{0,80}\bsalvo\b)", re.IGNORECASE
 )
 # derogación de todo un título o capítulo, repetida por el compilador al abrir cada uno de sus artículos
+# aviso al pie del título: la norma entera salió, aunque algún artículo no lo repita
+_CODIGO_FUERA_CO = re.compile(
+    r"(?i)NOTA DE VIGENCIA:(?:\s|<[^>]+>)*C(?:ó|&oacute;|o)digo derogado a partir del (\d{1,2}) de ([a-z]+) de (\d{4})")
 _NOTA_UNIDAD_FUERA_CO = re.compile(
-    r"^\s*(?:Libro|Parte|T[íi]tulo|Cap[íi]tulo|Secci[óo]n)(?:\s+[\w.]{1,8}?)?\.?\s+(der?ogad[oa]|INEXEQUIBLE)\b(?![^.]{0,80}\bsalvo\b)",
+    r"^\s*(?:Libro|Parte|T[íi]tulo|Cap[íi]tulo|Secci[óo]n|C[óo]digo)(?:\s+[\w.]{1,8}?)?\.?\s+(der?ogad[oa]|INEXEQUIBLE)\b(?![^.]{0,80}\bsalvo\b)",
     re.IGNORECASE,
 )
 _NORMA_CITADA_CO = re.compile(r"\b(Ley|Decreto(?:[- ]Ley)?)\s+(\d+)\s+de\s+(\d{4})", re.IGNORECASE)
+
+
+_SIN_TEXTO_CO = re.compile(
+    r"(?i)^\s*(?:(Art[íi]culo\s+(?:subrogado|modificado)\s+por\b(?!.*nuevo texto))|(?:Ley|Decreto)\s+\d+\s+de\s+\d{4}\s+declarad[oa]\s+INEXEQUIBLE)")
 
 
 def _fecha_rige_co(nota: str) -> date | None:
@@ -433,8 +494,8 @@ def _fechar_co(notas: list[str], tabla: dict, fuera: bool = False) -> dict[str, 
         r = _rige_co(n, tabla)
         if r and r.get("sin_efecto"):
             continue  # la Corte dejó sin efecto la norma que hizo el cambio
-        if not r:
-            sin_fecha.append(("", 0, 9999))
+        if not r:  # «artículo 1o. de la Ley 6a. del 13 de enero de 1981»: no se sabe qué día rige, pero sí que no es posterior a ese año
+            sin_fecha.append(("", 0, max((int(x) for x in re.findall(r"\b(?:1[89]|20)\d\d\b", n)), default=9999)))
         elif not r["fecha"]:
             sin_fecha.append(r["clave"])
         else:
@@ -513,6 +574,12 @@ def _procesar_articulo_co(
     # «<*en situación de discapacidad>»: lo que la Corte puso en lugar de lo tachado es texto; la nota «<*Texto corregido…>», no
     bruto = re.sub(r"<\*(?!Texto )([^<>*]{3,120})>", r"\1", bruto)
     bruto = re.sub(r"<sic\b,?(?![^<>]*>)", "", bruto)
+    # «queda adicionado entre <>»: los ángulos vacíos son parte de la nota
+    bruto = re.sub(r"<([^\S\n]*)>", "‹\\1›", bruto)
+    bruto = re.sub(r"<\*+[^\S\n]*(?=Ver )", "<", bruto)  # «<** Ver Notas del Editor>»
+    bruto = re.sub(r"(?m)^(<(?:Inciso|Numeral|Literal|Par[áa]grafo|Art[íi]culo) [^<>\n]*\bde \d{4}\.)$", r"\1>", bruto)
+    bruto = re.sub(r"(<Fuente original compilada:[^<>\n]{0,60}?Art\. ?\d+[oº°]?\.?)(?= [A-ZÁÉÍÓÚÑ][a-z]* )(?![^<\n]*>)", r"\1>", bruto)
+    bruto = re.sub(r"[^\S\n]?<\d{3}(?:-\d)?(?:[^\S\n]*[Cc]\.?[Ss]\.?[Tt]\.?)?>", "", bruto)  # «el artículo 20 <161>»: número que añade el editor
     fallos = [n[1:] for n in vigencia or [] if n.startswith(_FALLO)]
     vigencia = [n for n in vigencia or [] if not n.startswith(_FALLO)]
     notas = list(notas_extra)
@@ -549,7 +616,8 @@ def _procesar_articulo_co(
     estado, hasta = "VIGENTE", None
     for nota, previo in posiciones:
         m = _NOTA_ART_FUERA_CO.match(nota) or _NOTA_UNIDAD_FUERA_CO.match(nota)
-        if not m or (previo and re.search(r"\w", texto)):
+        # la derogación del código entero vale aunque la nota venga después de un subepígrafe («REMATE.»)
+        if not m or (previo and re.search(r"\w", texto) and not re.match(r"\s*C[óo]digo\b", nota)):
             continue
         fecha = _fecha_rige_co(nota)
         if fecha:
@@ -575,6 +643,13 @@ def _procesar_articulo_co(
                 hasta = fecha - timedelta(days=1)
             estado = _estado_fuera_co(m.group(1))
             break
+
+    # solo queda la nota: el artículo fue reemplazado o salió, y la fuente no muestra ningún texto
+    if estado == "VIGENTE" and not re.search(r"\w", texto):
+        for nota in notas:
+            if m := _SIN_TEXTO_CO.match(nota):
+                estado = "SUSTITUIDO" if m[1] else "INCONSTITUCIONAL"
+                break
 
     cambios = [n for n in notas if _NOTA_CAMBIA_TEXTO_CO.match(n) and not _NOTA_ART_FUERA_CO.match(n)
                and not _NOTA_UNIDAD_FUERA_CO.match(n)]
@@ -871,6 +946,8 @@ def segmentar_senado_co(
             p = _procesar_articulo_co(a["epigrafe"], [], *extra)
             a["titulo"] = ""
         slug = slug_numero(a["numero"])
+        if "Ñ" in a["numero"] and slug in vistos:  # «38-N» y «38-Ñ»
+            slug = f"{slug}-p2"
         if slug in vistos or (not p["texto"] and p["estado"] == "VIGENTE"):
             continue
         vistos.add(slug)
@@ -885,6 +962,12 @@ def segmentar_senado_co(
                 "orden_documento": orden,
             }
         )
+    if m := _CODIGO_FUERA_CO.search(paginas[0]):
+        salida = date(int(m[3]), _MESES_CO.index(m[2].lower()) + 1, int(m[1]))
+        if salida <= date.today():
+            for a in out:
+                if a["estado"] == "VIGENTE":
+                    a["estado"], a["vigente_hasta"] = "DEROGADO", salida - timedelta(days=1)
     return out
 
 

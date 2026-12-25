@@ -16,6 +16,8 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .parser import COTEJOS
+
 TABLAS_VIGILADAS = ("articulos", "normas", "aristas")
 
 
@@ -63,7 +65,7 @@ def _contenido_fusionado(origen: Path, destino: Path) -> str | None:
 def sincronizar_nucleo(nucleo: Path, completo: Path, *, aplicar: bool = True) -> Sincronizacion:
     """Copia al corpus completo los .md del núcleo que faltan o cambiaron."""
     res = Sincronizacion()
-    for origen in sorted(nucleo.rglob("*.md")):
+    for origen in sorted([*nucleo.rglob("*.md"), *nucleo.glob(COTEJOS)]):
         rel = origen.relative_to(nucleo)
         destino = completo / rel
         if not destino.exists():
@@ -73,6 +75,10 @@ def sincronizar_nucleo(nucleo: Path, completo: Path, *, aplicar: bool = True) ->
                 shutil.copyfile(origen, destino)
         elif _igual_sin_cr(origen, destino):
             continue
+        elif origen.suffix != ".md":
+            res.actualizados.append(rel.as_posix())
+            if aplicar:
+                shutil.copyfile(origen, destino)
         else:
             # Se evalúa igual en --dry-run, para no anunciar como cambio lo que solo difiere en campos derivados.
             contenido = _contenido_fusionado(origen, destino)

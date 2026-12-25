@@ -186,3 +186,92 @@ def test_articulos_numerados_con_puntos_sin_punto_final():
     html = _pagina('<p><a class="bookmarkaj" name="5.2.4.1.1">ARTÍCULO 5.2.4.1.1</a> OBLIGACIONES. Texto uno.</p>'
                    '<p><a class="bookmarkaj" name="5.2.4.1.2">5.2.4.1.2</a> INFORMACIÓN PERIÓDICA. Texto dos.</p>')
     assert [(a["numero"], a["texto"]) for a in segmentar_senado_co(html)] == [("5.2.4.1.1", "Texto uno."), ("5.2.4.1.2", "Texto dos.")]
+
+
+def _anclado(ancla: str, encabezado: str, resto: str) -> str:
+    return f'<p><a class="bookmarkaj" name="{ancla}">{encabezado}</a> {resto}</p>'
+
+
+def test_el_ancla_completa_el_numero_que_el_encabezado_no_trae() -> None:
+    """Regresión Código Sustantivo del Trabajo y Código Penal: artículos que no se leían."""
+    arts = _senado(
+        _anclado("437", "ARTICULO.", "DIRECTIVAS. Texto uno.")
+        + _anclado("438", "ARTICULOS 438.", "Texto dos.")
+        + _anclado("296-3", "ARTICULO 296-3", "TARIFA. Texto tres.")
+        + _anclado("185-A", "ARTICULO &lt;185-A&gt;.", "Texto cuatro.")
+    )
+    assert [a["numero"] for a in arts.values()] == ["437", "438", "296-3", "185-A"]
+
+
+def test_lo_que_reemplaza_a_lo_tachado_es_texto_de_la_ley() -> None:
+    """Regresión Código Sustantivo del Trabajo y Ley 100: se perdían palabras entre ángulos."""
+    arts = _senado(
+        _art("1", "DEBER. Los &lt;empleadores&gt; <s>amos</s> responden.")
+        + _art("2", "BIENES. De carácter <s>real</s> &lt;patrimonial&gt; siempre.")
+    )
+    assert arts["1"]["texto"] == "Los empleadores responden."
+    assert arts["2"]["texto"] == "De carácter patrimonial siempre."
+
+
+def test_nota_que_perdio_el_angulo_de_apertura_no_queda_en_el_texto() -> None:
+    """Regresión Código de Procedimiento Penal, arts. 535 y siguientes."""
+    arts = _senado(
+        _art("535", "Art&iacute;culo adicionado por el art&iacute;culo 1 de la Ley 1826 de 2017. "
+             "El nuevo texto es el siguiente:&gt; El procedimiento abreviado se rige por este libro.")
+    )
+    assert arts["535"]["texto"] == "El procedimiento abreviado se rige por este libro."
+
+
+def test_articulo_sin_texto_no_queda_como_vigente() -> None:
+    arts = _senado(
+        _art("10", "&lt;Artículo subrogado por el artículo 3 del Decreto 2351 de 1965&gt;")
+        + _art("11", "&lt;Ley 50 de 1990 declarada INEXEQUIBLE&gt;")
+        + _art("12", "&lt;Derogado por el artículo 9 de la Ley 75 de 1968&gt;")
+        + _art("13", "Sigue en vigor.")
+    )
+    assert [arts[n]["estado"] for n in ("10", "11", "12", "13")] == [
+        "SUSTITUIDO", "INCONSTITUCIONAL", "DEROGADO", "VIGENTE"]
+
+
+def test_numeros_con_ene_no_chocan_con_los_de_ene_llana() -> None:
+    arts = _senado(_art("38-N", "Texto uno.") + _art("38-Ñ", "Texto dos."))
+    assert [(a["numero"], a["texto"]) for a in arts.values()] == [("38-N", "Texto uno."), ("38-Ñ", "Texto dos.")]
+    assert len(arts) == 2
+
+
+def test_numero_del_editor_entre_angulos_no_es_texto() -> None:
+    arts = _senado(_art("20", "REMISION. Se aplica el artículo 20 &lt;161&gt; de este código."))
+    assert arts["20"]["texto"] == "Se aplica el artículo 20 de este código."
+
+
+def test_codigo_derogado_entero_alcanza_al_articulo_con_subepigrafe() -> None:
+    """Regresión Código Procesal del Trabajo, art. 104: el «REMATE.» previo dejaba el artículo como vigente."""
+    arts = _senado(
+        _art("104", "DESEMBARGO. REMATE. &lt;Código derogado a partir del 2 de abril de 2026 por el artículo 331 de la Ley 2452 de 2025&gt; Si el deudor pagare.")
+    )
+    assert arts["104"]["estado"] == "DEROGADO"
+    assert arts["104"]["vigente_hasta"] == date(2026, 4, 1)
+
+
+def test_aviso_de_codigo_derogado_entero_vale_para_los_que_no_lo_repiten() -> None:
+    """Regresión Código Procesal del Trabajo, art. 129: sin nota propia seguía como vigente."""
+    arts = _senado(
+        "<p>&lt;NOTA DE VIGENCIA: Código derogado a partir del 2 de abril de 2026 por el artículo 331 de la Ley 2452 de 2025&gt;</p>"
+        + _art("129", "CALIFICACION. Texto.")
+    )
+    assert (arts["129"]["estado"], arts["129"]["vigente_hasta"]) == ("DEROGADO", date(2026, 4, 1))
+
+
+def test_un_cambio_antiguo_sin_dia_no_quita_la_fecha_de_una_sustitucion_posterior():
+    # Código Sustantivo del Trabajo, artículo 161: la nota de 1981 no dice qué día rigió y la de 2025 sí
+    from datetime import date
+
+    from iusgraph.fuentes_externas import _fechar_co
+
+    tabla = {("ley", 2466, 2025): {"publicada": date(2025, 6, 25), "rige": date(2025, 6, 25), "cita": "La presente ley rige a partir de su promulgación"}}
+    nueva = "Artículo modificado por el artículo 11 de la Ley 2466 de 2025. El nuevo texto es el siguiente:"
+    vieja = "Artículo modificado por el artículo 1o. de la Ley 6a. del 13 de enero de 1981, publicada en el Diario Oficial No 35.687 de 1981."
+    assert _fechar_co([nueva, vieja], tabla)["fecha"] == date(2025, 6, 25)
+    # si la nota sin día puede ser posterior o no trae año, la fecha sigue sin comprobarse
+    assert _fechar_co([nueva, "Artículo modificado por el artículo 1o. de la Ley 9a. de 2026."], tabla) == {}
+    assert _fechar_co([nueva, "Inciso modificado por la ley del presupuesto."], tabla) == {}

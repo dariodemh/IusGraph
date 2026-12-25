@@ -187,7 +187,11 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-ley-29038", norma_id="pe/ley/29038", spij="H944396", vig="2007-06-13", materias=["materia/financiero/lavado-activos", "materia/financiero/sistema-financiero"]),
     dict(folder="pe-ds-020-2017-jus", norma_id="pe/ds/020-2017-jus", spij="H1190832", vig="2017-10-07", materias=["materia/financiero/lavado-activos"]),
     dict(folder="pe-circular-bcrp-0026-2026-bcrp", norma_id="pe/circular-bcrp/0026-2026-bcrp", spij="H1453766", vig="2027-01-01", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"]),
-    dict(folder="pe-circular-bcrp-0022-2025-bcrp", norma_id="pe/circular-bcrp/0022-2025-bcrp", spij="H1424013", vig="2026-04-01", materias=["materia/financiero/sistemas-de-pago", "materia/fintech", "materia/mercado-valores"]),
+    dict(folder="pe-circular-bcrp-0022-2025-bcrp", norma_id="pe/circular-bcrp/0022-2025-bcrp", spij="H1424013", vig="2026-04-01", materias=["materia/financiero/sistemas-de-pago", "materia/fintech", "materia/mercado-valores"],
+         reformas_anunciadas=[("2", "2026-11-07", "Circular N° 0028-2026-BCRP", [
+             ("la Billetera Digital escanea la información del código presentado por el Comercio, para que el Consumidor ordene el pago.",
+              "la Billetera Digital lee la información del código presentado por el Beneficiario para que el Ordenante instruya el pago."),
+         ], "Definición de «Billetera Digital» del artículo 2 de la Circular 0028-2026-BCRP, que la sustituyó aquí (Cuarta Disposición Final y Transitoria), publicada el 06-11-2026.")]),
     dict(folder="pe-circular-bcrp-0027-2022-bcrp", norma_id="pe/circular-bcrp/0027-2022-bcrp", spij="H1330231", vig="2023-01-01", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"]),
     dict(folder="pe-circular-bcrp-0028-2026-bcrp", norma_id="pe/circular-bcrp/0028-2026-bcrp", spij="H1456814", vig="2026-11-07", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"]),
     dict(folder="pe-circular-bcrp-0009-2024-bcrp", norma_id="pe/circular-bcrp/0009-2024-bcrp", spij="H1372843", vig="2024-03-27", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"],
@@ -321,10 +325,63 @@ FULL_PE_NORMS: list[dict] = [
              ], 'Ley 32515 (Octava DCM), publicada el 04-12-2025, en vigor desde el 1 de enero de 2026. El SPIJ la anota en este TUO sin integrarla.'),
          ],
          vigencia_por_version={(n, "32707"): ("2026-07-05", "Ley 32707, publicada el 04-07-2026, en vigor al día siguiente. El impuesto es anual: por la Norma X del Título Preliminar del Código Tributario el cambio se aplicaría desde el 01-01-2027.", True) for n in ("81", "85")}),
+    # --- v1.6: códigos y leyes de uso diario
+    dict(folder="pe-dl-635", norma_id="pe/dl/635", spij="H682692", spij_partes=["H1373649"], vig="1991-04-09", materias=["materia/penal"]),
+    dict(folder="pe-dl-957", norma_id="pe/dl/957", spij="H682695", vig="2006-07-01", materias=["materia/penal", "materia/procesal"],
+         nota_vigencia="Fecha en que el Código empezó a regir en el primer distrito judicial (Primera Disposición Final, según la Ley 28671: «El día 1 de julio de 2006 se pondrá en vigencia este Código en el Distrito Judicial designado»). En los demás distritos empezó después, según un calendario oficial.",
+         vigencia_por_articulo={str(n): ("2006-02-01", "Primera Disposición Final, numeral 4: «el día 1 de febrero de 2006 entrarán en vigencia en todo el país los artículos 468-471 y el Libro Sétimo».", "Ley N° 28671") for n in (*range(468, 472), *range(508, 567))}),
+    dict(folder="pe-rm-010-93-jus", norma_id="pe/rm/010-93-jus", spij="H682685", vig="1993-07-28", materias=["materia/civil", "materia/procesal"]),
+    dict(folder="pe-ds-133-2013-ef", norma_id="pe/ds/133-2013-ef", spij="H682696", notas_al_pie=True, vig="2013-06-23", materias=["materia/tributario"]),
+    dict(folder="pe-ley-31307", norma_id="pe/ley/31307", spij="H1288461", vig="2021-07-24", materias=["materia/constitucional", "materia/procesal"]),
+    dict(folder="pe-ds-003-97-tr", norma_id="pe/ds/003-97-tr", spij="H774215", vig="1997-03-28", materias=["materia/laboral"]),
+    dict(folder="pe-ley-29783", norma_id="pe/ley/29783", spij="H1038071", vig="2011-08-21", materias=["materia/laboral"]),
+    dict(folder="pe-ley-29497", norma_id="pe/ley/29497", spij="H1001319", vig="2010-07-15", materias=["materia/laboral", "materia/procesal"],
+         nota_vigencia="Novena Disposición Complementaria: «entra en vigencia a los seis (6) meses de publicada». Se aplica de forma progresiva, en los distritos judiciales que disponga el Consejo Ejecutivo del Poder Judicial.",
+         vigencia_por_articulo={f"dt-{n}": ("2010-01-16", "Novena Disposición Complementaria: las Disposiciones Transitorias «entran en vigencia al día siguiente de su publicación».") for n in range(1, 10)}),
+    dict(folder="pe-ley-27337", norma_id="pe/ley/27337", spij="H682689", vig="2000-08-08", materias=["materia/civil"]),
+    dict(folder="pe-ley-32069", norma_id="pe/ley/32069", spij="H1379381", vig="2025-04-22", materias=["materia/administrativo", "materia/contratacion-publica"],
+         nota_vigencia="Vigésima Novena Disposición Complementaria Final: «entra en vigor a los noventa días calendario contados a partir del día siguiente a la publicación de su reglamento», que salió el 22-01-2025.",
+         vigencia_por_articulo={s: ("2024-06-25", "Vigésima Novena Disposición Complementaria Final: rige desde el día siguiente de la publicación de la Ley (24-06-2024).") for s in ("dcf-13", "dcf-16", "dcf-19", "dcf-28", "dcm-u", "dcm-1")}),
+    dict(folder="pe-dl-1071", norma_id="pe/dl/1071", spij="H967713", vig="2008-09-01", materias=["materia/civil", "materia/arbitraje"],
+         nota_vigencia="Tercera Disposición Final: «entrará en vigencia el 1 de setiembre de 2008, salvo lo dispuesto en la Segunda Disposición Final, la que entrará en vigencia al día siguiente de la publicación».",
+         vigencia_por_articulo={"df-2": ("2008-06-29", "Tercera Disposición Final: la Segunda «entrará en vigencia al día siguiente de la publicación de la presente norma» (28-06-2008).")}),
+    dict(folder="pe-ds-017-93-jus", norma_id="pe/ds/017-93-jus", spij="H759647", vig="1993-06-03", materias=["materia/procesal"],
+         nota_vigencia="Artículo 2 del Decreto Supremo 017-93-JUS: «entrará en vigencia al día siguiente de su publicación». El decreto salió el 02-06-1993 y este texto, que es su anexo, el 20-07-1993."),
+    dict(folder="pe-ds-001-97-tr", norma_id="pe/ds/001-97-tr", spij="H773977", vig="1997-03-02", materias=["materia/laboral"]),
+    dict(folder="pe-dl-713", norma_id="pe/dl/713", spij="H752413", vig="1991-12-08", materias=["materia/laboral"]),
+    dict(folder="pe-ds-007-2002-tr", norma_id="pe/ds/007-2002-tr", spij="H828329", vig="2002-07-05", materias=["materia/laboral"]),
+    dict(folder="pe-ley-27735", norma_id="pe/ley/27735", spij="H826385", vig="2002-05-29", materias=["materia/laboral"]),
+    dict(folder="pe-ds-004-2020-mimp", norma_id="pe/ds/004-2020-mimp", spij="H1265883", vig="2020-09-07", materias=["materia/civil", "materia/penal"]),
+    dict(folder="pe-dl-1049", norma_id="pe/dl/1049", spij="H967542", vig="2008-06-27", materias=["materia/civil"]),
+    dict(folder="pe-ds-011-2019-jus", norma_id="pe/ds/011-2019-jus", spij="H1234787", vig="2019-05-05", materias=["materia/administrativo", "materia/procesal"]),
+    dict(folder="pe-ley-28611", norma_id="pe/ley/28611", spij="H901891", vig="2005-10-16", materias=["materia/administrativo", "materia/ambiental"]),
+    dict(folder="pe-ley-26872", norma_id="pe/ley/26872", spij="H776930", vig="1998-01-12", materias=["materia/civil", "materia/procesal"]),
+    dict(folder="pe-ds-021-2019-jus", norma_id="pe/ds/021-2019-jus", spij="H1250134", vig="2019-12-12", materias=["materia/administrativo"]),
+    dict(folder="pe-ds-010-2003-tr", norma_id="pe/ds/010-2003-tr", spij="H852062", vig="2003-10-06", materias=["materia/laboral"]),
 ]
 
 # Erratas del SPIJ que cambian el sentido del articulado. Cada una se busca literal; si la fuente la corrige, la carga avisa
 CORRECCIONES_FUENTE: dict[str, list[tuple[str, str]]] = {
+    "H1098297": [  # Res. SMV 005-2014-SMV-01: los anexos son piezas aparte de la última disposición
+        ('\n ANEXO (*) \n (*) Título modificado por el Artículo 3 de la Resolución SMV N° 015-2016-SMV-01 [H1155953] , publicada el 18 junio 2016, cuyo texto es el siguiente: \n “ ANEXO 1"',
+         '\n Artículo ANEXO-1.- '),
+        ('“ ANEXO 2 \n',
+         '“Artículo ANEXO-2.- '),
+    ],
+    "H805476": [  # Ley 27444, art. 194: llamada a una nota de los editores en medio de la frase
+        ('Procesal Civil, (2) modificado',
+         'Procesal Civil, modificado'),
+    ],
+    "H772545": [  # LMV, art. 209: la nota dice con otras palabras que el párrafo se incorporó en 2013
+        ('(*) De conformidad con el Artículo 8 de la Ley Nº 30050 [H1081359], publicada el 26 junio 2013, se incorpora un párrafo final al artículo 209 del Texto Único Ordenado de la Ley del Mercado de Valores, aprobado por Decreto Supremo 093-2002-EF.',
+         '(*) Párrafo incorporado por el Artículo 8 de la Ley Nº 30050 [H1081359], publicada el 26 junio 2013.'),
+    ],
+    "H1089323": [  # Res. SBS 6523-2013, art. 18: las notas de los dos últimos párrafos vienen juntas y se confundían
+        ('PCI DSS o equivalentes. " (*)',
+         'PCI DSS o equivalentes. " (*) \n (*) Tercer párrafo incorporado por el Numeral 2 del Artículo Primero de la Resolución SBS N° 5570-2019 [H1249120] , publicada el 28 noviembre 2019.\n'),
+        ('(**)(***) \n \n (*) Tercer párrafo incorporado',
+         '(**)(***) \n \n (*) NOTA SPIJ: Tercer párrafo incorporado'),
+    ],
     "H1025769": [  # DS 011-2011-PCM, art. 3: lo modificado es la frase que abre el artículo, no su epígrafe
         ("Para los efectos del presente Título, se entiende por: (*)\n \n (*) Epígrafe modificado por",
          "Para los efectos del presente Título, se entiende por: (*)\n \n (*) Primer párrafo modificado por"),
@@ -334,6 +391,11 @@ CORRECCIONES_FUENTE: dict[str, list[tuple[str, str]]] = {
          "aplicables a las pruebas piloto para AFOCAT y Cooperativas de Ahorro y Crédito no autorizadas a operar con terceros\n"),
     ],
     "H773064": [  # Ley 26702, art. 140: dice «Artículo modificado», pero solo transcribe el primer párrafo
+        # Ley 26702: el glosario es una pieza aparte de la última disposición transitoria
+        ('[H987643] \n ANEXO - GLOSARIO \n',
+         '[H987643] \n Artículo ANEXO.- Glosario \n'),
+        ('“ANEXO - GLOSARIO \n',
+         '“Artículo ANEXO.- Glosario \n'),
         # Ley 26702, art. 370: la derogación consta en dos notas que hay que leer juntas
         ('en el párrafo anterior. (1)(2) \n (1) Este artículo será derogado por el numeral 9 de la Primera Disposición Derogatoria\xa0 de la Ley Nº 27584, [H817703] publicada el 07-12-2001, al entrar en vigencia la Ley en mención a los 30 días naturales siguientes a su publicación en el Diario Oficial, de conformidad con la Tercera Disposición Final de la misma. De conformidad con el Artículo 1 del Decreto de Urgencia Nº 136-2001 publicado el 21-12-2001, se amplía el plazo de entrada en vigencia en 180 días. \n (2) De conformidad con el Artículos 4 de la Ley N° 27684, [H822858] publicada el 16-03-2002, se deroga el Decreto de Urgencia N° 136-2001, y conforme al Artículo 5 de la citada Ley [H822858], se dispone la vigencia de la Ley 27584, a los 30 días posteriores a la publicación de la Ley 27684, consiguientemente queda derogado el presente Artículo.',
          'en el párrafo anterior. (*)\n\n (*) Artículo derogado por el Numeral 9 de la Primera Disposición Derogatoria de la Ley Nº 27584, publicada el 07-12-2001, vigente a partir del 15 de abril de 2002, conforme al Artículo 5 de la Ley N° 27684, publicada el 16-03-2002, que dispuso la vigencia de la Ley 27584 a los 30 días de su publicación.'),
@@ -464,6 +526,36 @@ def clean_official_text(txt: str) -> str:
 
 
 _MARCA_RECORTE_RE = re.compile(r"\n?\[\.\.\. recortado: \d+ caracteres más; continúa con desde=(\d+)\]\s*$")
+
+
+_NOTA_AL_PIE_RE = re.compile(
+    r"^\s*\(\d{1,3}\)\s*(?=(?:De conformidad|(?:[\w\-.]+\s+){0,6}?(?:modificad|sustituid|incorporad|derogad|agregad|adicionad|precisad|rectificad|eliminad|suprimid|dejad|inclu[ií]d)[oa]s?\b))", re.IGNORECASE)
+
+
+def _quitar_notas_al_pie(texto: str) -> str:
+    """El TUO del Código Tributario se publicó con llamadas y notas al pie numeradas: «(10) Artículo 11.- …» y, al final,
+    «(10) Artículo sustituido por el Artículo 5 del Decreto Legislativo Nº 953…». Cuentan reformas anteriores al TUO, que ya vienen en su texto."""
+    out = []
+    for renglon in texto.split("\n"):
+        if _NOTA_AL_PIE_RE.match(renglon):
+            continue
+        out.append(re.sub(r"^(\s*[\"“]?\s*)\(\d{1,3}\)\s+(?=\S)", r"\1", renglon))
+    return "\n".join(out)
+
+
+def texto_fuente(cfg: dict, leer) -> str:
+    """El texto del SPIJ tal como lo lee el consolidador: con sus partes unidas y las erratas de la copia corregidas."""
+    texto = leer(cfg["spij"])
+    for parte in cfg.get("spij_partes", []):  # el Código Penal está en dos documentos
+        corte = re.search(r"\(VER SEGUNDA PARTE", texto)
+        texto = (texto[: corte.start()] if corte else texto) + "\n" + leer(parte)
+    if cfg.get("notas_al_pie"):
+        texto = _quitar_notas_al_pie(texto)
+    for viejo, nuevo in CORRECCIONES_FUENTE.get(cfg["spij"], []):
+        if texto.count(viejo) != 1:
+            raise SystemExit(f"{cfg['norma_id']}: la corrección ya no encaja en la fuente; revísala: {viejo[:80]}")
+        texto = texto.replace(viejo, nuevo)
+    return texto
 
 
 async def fetch_spij_full_text(spij_id: str) -> str:
@@ -641,13 +733,16 @@ def _aplicar_reformas_anunciadas(reformas: list, arts: list) -> None:
     for slug, desde, norma, cambios, nota in reformas:
         art, inicio = por_slug[slug], date.fromisoformat(desde)
         previa = art.versiones[-1]
-        if previa.desde >= inicio:
+        if previa.desde > inicio:
             raise ValueError(f"{slug}: la reforma de {desde} ya consta en la fuente")
         texto = previa.texto
         for antes, despues in cambios:
             if antes not in texto:
                 raise ValueError(f"{slug}: no está el texto que cambia: {antes[:80]}")
             texto = texto.replace(antes, despues)
+        if previa.desde == inicio:  # el SPIJ abrió la versión con su nota, pero dejó el texto anterior
+            previa.texto, previa.nota_vigencia, previa.requiere_cotejo = texto, nota, False
+            continue
         previa.hasta = inicio - timedelta(days=1)
         previa.estado = "VIGENTE" if previa.hasta >= date.today() else "SUSTITUIDO"
         if (previa.nota_vigencia or "").startswith("El texto conserva palabras anuladas"):
@@ -678,6 +773,8 @@ def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[
             for (slug, norma), (desde, nota, cotejo) in (cfg.get("vigencia_por_version") or {}).items():
                 if slug == art.slug and norma in (v.origen or ""):
                     v.desde, v.nota_vigencia, v.requiere_cotejo = date.fromisoformat(desde), nota, cotejo
+        if cfg.get("nota_vigencia") and not override and vs_in and vs_in[0].desde == vig:
+            vs_in[0].nota_vigencia = vs_in[0].nota_vigencia or cfg["nota_vigencia"]
         versiones = _normalizar_versiones(vs_in, vig_art, None if art.slug in cfg.get("no_derogados", ()) else cerrar)
         if not versiones:
             continue
@@ -985,12 +1082,9 @@ async def main() -> None:
     auditoria: list[dict] = []
     for cfg in FULL_PE_NORMS:
         print(f"Procesando {cfg['norma_id']} ({cfg['spij']})...", flush=True)
-        raw_text = await fetch_spij_full_text(cfg["spij"])
+        partes = {h: await fetch_spij_full_text(h) for h in (cfg["spij"], *cfg.get("spij_partes", []))}
+        raw_text = texto_fuente(cfg, partes.__getitem__)
         extra = {"marcador_fin": cfg["marcador_fin"]} if cfg.get("marcador_fin") else {}
-        for viejo, nuevo in CORRECCIONES_FUENTE.get(cfg["spij"], []):
-            if raw_text.count(viejo) != 1:
-                raise SystemExit(f"{cfg['norma_id']}: la corrección ya no encaja en la fuente; revísala: {viejo[:80]}")
-            raw_text = raw_text.replace(viejo, nuevo)
         arts = consolidar(raw_text, date.fromisoformat(cfg["vig"]), cfg.get("marcador_cuerpo"), **extra)
         n, fuentes = escribir_norma_consolidada(cfg, arts, auditoria)
         tuo_fuentes[cfg["folder"]] = fuentes
