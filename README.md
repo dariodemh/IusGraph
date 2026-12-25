@@ -22,7 +22,7 @@ IusGraph orienta y lleva a la fuente oficial; no reemplaza a un abogado.
 
 ### Cómo está hecho
 
-Una sola fuente de verdad, la **bóveda Markdown (`vault/`)**, auditable por personas, se compila a Parquet y a SQLite FTS5 (`iusgraph.db`: **214 normas**, **40.134 versiones de artículos**, **34.344 aristas** y **37 materias**). De ahí salen el visor web, la app de escritorio (Tauri v2) y el servidor MCP.
+Una sola fuente de verdad, la **bóveda Markdown (`vault/`)**, auditable por personas, se compila a Parquet y a SQLite FTS5 (`iusgraph.db`: **296 normas**, **70.050 versiones de artículos**, **50.404 aristas** y **41 materias**). De ahí salen el visor web, la app de escritorio (Tauri v2) y el servidor MCP.
 
 ## Licencias
 
@@ -59,14 +59,14 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 
 ## Corpus incluido
 
-**214 normas**, **40.134 versiones de artículos** (con disposiciones complementarias segmentadas), **34.344 aristas trazables**, **37 materias**, **1.178 resoluciones**, **5 antinomias** y **6 páginas wiki**.
+**296 normas**, **70.050 versiones de artículos** (con disposiciones complementarias segmentadas), **50.404 aristas trazables**, **41 materias**, **1.220 resoluciones**, **5 antinomias** y **6 páginas wiki**.
 
 | Jurisdicción | Normas | Fuente |
 |---|---:|---|
-| Perú | 91 | SPIJ |
-| Colombia | 40 | SUIN-Juriscol / Secretaría del Senado |
+| Perú | 146 | SPIJ |
+| Colombia | 50 | SUIN-Juriscol / Secretaría del Senado |
 | Chile | 21 | BCN LeyChile / CMF |
-| España | 21 | [Agencia Estatal Boletín Oficial del Estado](https://www.boe.es) |
+| España | 38 | [Agencia Estatal Boletín Oficial del Estado](https://www.boe.es) |
 | Unión Europea | 37 | [EUR-Lex, Oficina de Publicaciones de la Unión Europea](https://eur-lex.europa.eu) |
 | Comunidad Andina | 2 | Gaceta Oficial |
 | MILA | 2 | Acuerdos de supervisores y bolsas |
@@ -157,9 +157,10 @@ npm run tauri build  # instaladores nativos
 ## Historial de novedades
 
 ### v1.5.2 — España y la Unión Europea
-- **Dos jurisdicciones nuevas:** 21 leyes de España y 37 normas de la Unión Europea, con sus redacciones anteriores.
-- **Más de 1,100 sentencias** de la Corte Constitucional de Colombia y del Tribunal de Justicia de la Unión Europea, enlazadas a los artículos que resuelven.
-- **Errores medidos y publicados.** Artículos al azar se comparan con la fuente oficial: el error bajó de 17.3 % a 0.7 % en Perú, Colombia y Chile. [Cómo medimos](docs/PRECISION.md).
+- **Dos jurisdicciones nuevas:** 38 leyes de España y 37 normas de la Unión Europea, con sus redacciones anteriores.
+- **Más leyes de uso diario** de Perú y Colombia: Código Penal, Procesal Penal, Renta, IGV, Aduanas, Servicio Civil y pensiones del Perú, entre otras.
+- **Más de 1,100 sentencias** de la Corte Constitucional de Colombia, del Tribunal de Justicia de la Unión Europea y del Tribunal Constitucional del Perú, enlazadas a los artículos que resuelven.
+- **Errores medidos y publicados.** Artículos al azar se comparan con la fuente oficial: el error bajó de 17.3 % a 0.7 % en Perú, Colombia y Chile. En las 49 normas sumadas después fue de 5.0 % antes de corregirlas. [Cómo medimos](docs/PRECISION.md).
 - **Corregir un artículo desde el sitio**, sin cuenta. Cada aporte recibe una revisión automática que dice qué falta y cómo arreglarlo.
 - **Buscar por número:** «art. 1996 del Código Civil» lleva al artículo exacto.
 - **Recetas para sumar** [una ley](docs/SUMAR_LEYES.md) o [un tribunal](docs/SUMAR_JURISPRUDENCIA.md).

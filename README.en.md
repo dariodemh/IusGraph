@@ -20,7 +20,7 @@ IusGraph helps you find your way to the official source; it does not replace a l
 
 ### How it is built
 
-A single source of truth, the human-auditable **Markdown vault (`vault/`)**, compiles to Parquet and SQLite FTS5 (`iusgraph.db`: **214 statutes**, **40,134 article versions**, **34,344 edges** and **37 legal domains**). The web viewer, the desktop app (Tauri v2) and the MCP server all come from it.
+A single source of truth, the human-auditable **Markdown vault (`vault/`)**, compiles to Parquet and SQLite FTS5 (`iusgraph.db`: **296 statutes**, **70,050 article versions**, **50,404 edges** and **41 legal domains**). The web viewer, the desktop app (Tauri v2) and the MCP server all come from it.
 
 ## Licenses
 
@@ -57,14 +57,14 @@ aristas = load_dataset("dariodemh/iusgraph", "aristas", split="train")
 
 ## Included Corpus
 
-**214 statutes**, **40,134 article versions** (with complementary provisions segmented), **34,344 traceable edges**, **37 legal domains**, **1,178 rulings**, **5 antinomies** and **6 wiki pages**.
+**296 statutes**, **70,050 article versions** (with complementary provisions segmented), **50,404 traceable edges**, **41 legal domains**, **1,220 rulings**, **5 antinomies** and **6 wiki pages**.
 
 | Jurisdiction | Statutes | Source |
 |---|---:|---|
-| Peru | 91 | SPIJ |
-| Colombia | 40 | SUIN-Juriscol / Secretaría del Senado |
+| Peru | 146 | SPIJ |
+| Colombia | 50 | SUIN-Juriscol / Secretaría del Senado |
 | Chile | 21 | BCN LeyChile / CMF |
-| Spain | 21 | [Agencia Estatal Boletín Oficial del Estado](https://www.boe.es) |
+| Spain | 38 | [Agencia Estatal Boletín Oficial del Estado](https://www.boe.es) |
 | European Union | 37 | [EUR-Lex, Publications Office of the European Union](https://eur-lex.europa.eu) |
 | Andean Community | 2 | Official Gazette |
 | MILA | 2 | Supervisors' and exchanges' agreements |
@@ -152,9 +152,10 @@ npm run tauri build  # native installers
 ## Changelog Highlights
 
 ### v1.5.2 — Spain and the European Union
-- **Two new jurisdictions:** 21 Spanish laws and 37 European Union laws, with their earlier versions.
-- **More than 1,100 rulings** from the Constitutional Court of Colombia and the Court of Justice of the European Union, linked to the articles they decide on.
-- **Mistakes measured and published.** Random articles are compared with the official source: mistakes went down from 17.3% to 0.7% in Peru, Colombia and Chile. [How we measure](docs/PRECISION.en.md).
+- **Two new jurisdictions:** 38 Spanish laws and 37 European Union laws, with their earlier versions.
+- **More laws in everyday use** from Peru and Colombia, including Peru's Criminal Code, Criminal Procedure Code, income tax, VAT, customs, civil service and pension laws.
+- **More than 1,100 rulings** from the Constitutional Court of Colombia, the Court of Justice of the European Union and the Constitutional Court of Peru, linked to the articles they decide on.
+- **Mistakes measured and published.** Random articles are compared with the official source: mistakes went down from 17.3% to 0.7% in Peru, Colombia and Chile. In the 49 acts added later it was 5.0% before they were fixed. [How we measure](docs/PRECISION.en.md).
 - **Correct an article from the website**, with no account. Every contribution gets an automatic review that says what is missing and how to fix it.
 - **Search by number:** “art. 1996 del Código Civil” goes to the exact article.
 - **Recipes to add** [a law](docs/SUMAR_LEYES.md) or [a court](docs/SUMAR_JURISPRUDENCIA.md) (in Spanish).
