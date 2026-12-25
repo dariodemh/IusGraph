@@ -245,7 +245,7 @@ Comparativa vigente al trimestre octubre–diciembre 2026 (incluyendo el régime
 | **Seguro de depósitos** | FSD | No aplica | FSDC (solicitud en 30 d. desde registro) | FSD |
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:ab592ea753ba06c457914e94" -->
+<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:f7e03bccd83637d05add8b88" -->
 ## Marco normativo vigente
 
 ### Constitución Política del Perú de 1993 (`pe/const/1993`)
@@ -255,7 +255,7 @@ Comparativa vigente al trimestre octubre–diciembre 2026 (incluyendo el régime
 - [[normas/pe-ley-26702/art-011-2008|Art. 11 — Actividades que requieren autorización de la superintendencia]] · `pe/ley/26702/art/11@2008-06-28` · vigente desde 2008-06-28
 - [[normas/pe-ley-26702/full-art-12--1996-12-10|Art. 12 — Constitución de empresas]] · `pe/ley/26702/art/12@1996-12-10` · vigente desde 1996-12-10
 - [[normas/pe-ley-26702/full-art-13--1996-12-10|Art. 13 — Estatuto social]] · `pe/ley/26702/art/13@1996-12-10` · vigente desde 1996-12-10
-- [[normas/pe-ley-26702/full-art-16--2022-03-20|Art. 16 — Capital minimo]] · `pe/ley/26702/art/16@2022-03-20` · vigente desde 2022-03-20
+- [[normas/pe-ley-26702/full-art-16--2022-03-20|Art. 16 — Capital mínimo]] · `pe/ley/26702/art/16@2022-03-20` · vigente desde 2022-03-20
 - [[normas/pe-ley-26702/full-art-18--1996-12-10|Art. 18 — Actualización de los limites]] · `pe/ley/26702/art/18@1996-12-10` · vigente desde 1996-12-10
 - [[normas/pe-ley-26702/full-art-19--2013-01-18|Art. 19 — Organizadores de empresas]] · `pe/ley/26702/art/19@2013-01-18` · vigente desde 2013-01-18
 - [[normas/pe-ley-26702/art-001|Art. 1 — Alcances de la ley general]] · `pe/ley/26702/art/1@1996-12-10` · vigente desde 1996-12-10
