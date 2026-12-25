@@ -403,13 +403,14 @@ def _fuentes(sitio: Proyecto, por_pais: Counter[str]) -> str:
                         f"I want {n} to have the laws of Bolivia. Find out which official site publishes them and try it with three: a short one, a code and one with many amendments. Write a one-page report that answers, with links and literal sentences: who runs the site; whether the text includes the amendments; whether it says when each change took effect; what format it is in; whether its terms and its robots.txt allow a program to read it; and whether it asks for a key or a captcha. If you cannot check something, say so. Do not send anything: give me the report ready to copy.", borrador=False),
                 _si_programas("fc-pais", esquema, guia_conector)),
     ])
+    como = _pasos(
+        f"[[Conecta {n} a tu agente. <a href=\"@participa@#conectar\">Ver los pasos</a>.||Connect {n} to your agent. <a href=\"@participa@#conectar\">See the steps</a>.]]",
+        "[[Abre tu país, copia el texto y pégalo en una conversación nueva.||Open your country, copy the text and paste it into a new conversation.]]",
+        "[[Lee el resumen que te muestre. Si está bien, dile que lo envíe.||Read the summary it shows you. If it is right, tell it to send it.]]")
     return f"""
 <section class="losa"><h1 style="max-width:14ch">[[De dónde salen las leyes||Where the laws come from]]</h1>
 <p>[[Cada país publica sus leyes en su propia página. Aquí está cada fuente y un texto para que tu agente traiga una ley desde ella.||Every country publishes its laws on its own site. Here is each source, with a text for your agent to bring a law in from it.]]</p></section>
-<section><div class="tit"><h2>[[Cómo se usa||How to use it]]</h2></div><div class="tit" style="padding-top:0">{_pasos(
-        f"[[Conecta {n} a tu agente. <a href=\"@participa@#conectar\">Ver los pasos</a>.||Connect {n} to your agent. <a href=\"@participa@#conectar\">See the steps</a>.]]",
-        "[[Abre tu país, copia el texto y pégalo en una conversación nueva.||Open your country, copy the text and paste it into a new conversation.]]",
-        "[[Lee el resumen que te muestre. Si está bien, dile que lo envíe.||Read the summary it shows you. If it is right, tell it to send it.]]")}</div></section>
+<section><div class="tit"><h2>[[Cómo se usa||How to use it]]</h2></div><div class="tit" style="padding-top:0">{como}</div></section>
 <section>{filas}</section>
 {_tribunales(n)}
 <section class="oscura caja"><div><h2>[[Antes de traer nada||Before you bring anything in]]</h2></div><div><p style="max-width:62ch;font-size:17px">[[Usa siempre la página oficial. Si pide clave, usa la tuya. Si bloquea a los programas, se respeta y se busca otra fuente oficial.||Always use the official site. If it asks for a key, use your own. If it blocks programs, respect that and look for another official source.]]</p></div></section>
