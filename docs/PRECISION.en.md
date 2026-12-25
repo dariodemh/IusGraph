@@ -18,6 +18,7 @@ From time to time we draw articles at random from the published database and com
 | 2026-12-24 | European Union, first | 2 of 97 | 2.1% | 0.6 to 7.2% |
 | 2026-12-24 | Seventh (Peru, Colombia and Chile) | 2 of 291 | 0.7% | 0.2 to 2.5% |
 | 2026-12-25 | 49 new acts from Peru, Colombia and Spain, before fixes | 14 of 279 | 5.0% | 3.0 to 8.2% |
+| 2026-12-25 | Peru, with 33 new acts and newly corrected dates, before fixes | 19 of 300 | 6.3% | 4.1 to 9.7% |
 
 Each sample is different and is drawn at random from Peru, Colombia and Chile. Spain and the European Union were measured separately when they were added. After each measurement we correct the mistakes found, and every other article with the same problem.
 
@@ -26,6 +27,16 @@ In the fifth sample we planted 15 mistakes to see whether the agents would find 
 The seventh is the first one below the goal. With two mistakes in 291 articles, the real figure could be as high as 2.5%, so we keep measuring. The two mistakes were a Colombian paragraph that the Constitutional Court had struck down with a deadline that had already passed, and an editor's note left at the end of a Peruvian article. We looked for both across the whole database: the first problem appeared in 4 articles and the second in 26.
 
 In Spain, the two mistakes were repealed articles shown as being in force. There were 70 like that. All were corrected, and a test now prevents it in every country. The sample of 25 December was drawn only from the 49 acts that had just been added. The most frequent errors were editor's notes mixed with the text (7) and dates of entry into force (4). We fixed the cases found and those with the same cause, but no new sample has been measured since. The agents found all 12 errors planted on purpose. Another 9 articles could not be checked and are not counted.
+
+The latest sample was drawn only from Peru, from the database as prepared and before publishing it. It has three groups and does not represent the whole database evenly:
+
+| Group | Articles with a mistake | Percentage | 95% interval |
+|---|---:|---:|---|
+| All Peruvian articles (17,545) | 7 of 177 | 4.0% | 1.9 to 7.9% |
+| 33 new acts | 8 of 91 | 8.8% | 4.5 to 16.4% |
+| Articles whose date had been corrected | 4 of 32 | 12.5% | 5.0 to 28.1% |
+
+The most frequent mistakes were editor's notes mixed with the text (9), missing or extra text (7), wrong headings (6) and dates (6). One article can have several. The agents found 11 of the 12 planted mistakes. A second agent reviewed the flagged articles blind, and a third decided the two cases where they disagreed. The 19 mistakes, and the articles with the same cause, were corrected before publishing. No new sample has been measured since that correction.
 
 In the European Union, both mistakes were a line, «—————», that the source uses to mark deleted text and that appeared as part of the article. It was removed from all its laws.
 

@@ -10,6 +10,7 @@ import json
 import re
 import shutil
 import sys
+from dataclasses import replace
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -192,7 +193,7 @@ FULL_PE_NORMS: list[dict] = [
          ], "Definición de «Billetera Digital» del artículo 2 de la Circular 0028-2026-BCRP, que la sustituyó aquí (Cuarta Disposición Final y Transitoria), publicada el 06-11-2026.")]),
     dict(folder="pe-circular-bcrp-0027-2022-bcrp", norma_id="pe/circular-bcrp/0027-2022-bcrp", spij="H1330231", vig="2023-01-01", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"]),
     dict(folder="pe-circular-bcrp-0028-2026-bcrp", norma_id="pe/circular-bcrp/0028-2026-bcrp", spij="H1456814", vig="2026-11-07", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"]),
-    dict(folder="pe-circular-bcrp-0009-2024-bcrp", norma_id="pe/circular-bcrp/0009-2024-bcrp", spij="H1372843", vig="2024-03-27", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"],
+    dict(folder="pe-circular-bcrp-0009-2024-bcrp", norma_id="pe/circular-bcrp/0009-2024-bcrp", spij="H1372843", vig="2024-03-27", marcador_fin=r"^EDUARDO TORRES LLOSA", materias=["materia/financiero/sistemas-de-pago", "materia/fintech"],
          vigencia_por_articulo={"9-a": ("2026-03-01", "El propio artículo: «entrará en vigor el 1 de marzo de 2026».", "Circular N° 0005-2025-BCRP")}),
     dict(folder="pe-res-sbs-01747-2026", norma_id="pe/res-sbs/01747-2026", spij="H1444747", vig="2026-12-30", materias=["materia/fintech", "materia/financiero/sistema-financiero", "materia/financiero/sistemas-de-pago"]),
     dict(folder="pe-res-sbs-504-2021", norma_id="pe/res-sbs/504-2021", spij="H1277430", vig="2021-07-01", materias=["materia/fintech", "materia/financiero/sistema-financiero", "materia/financiero/sistemas-de-pago", "materia/datos-personales"], marcador_fin=r"^Artículo Segundo\.- Modificar el Reglamento de Auditoría Interna"),
@@ -307,7 +308,8 @@ FULL_PE_NORMS: list[dict] = [
          vigencia_por_articulo={str(n): ("2006-02-01", "Primera Disposición Final, numeral 4: «el día 1 de febrero de 2006 entrarán en vigencia en todo el país los artículos 468-471 y el Libro Sétimo».", "Ley N° 28671") for n in (*range(468, 472), *range(508, 567))}),
     dict(folder="pe-rm-010-93-jus", norma_id="pe/rm/010-93-jus", spij="H682685", vig="1993-07-28", materias=["materia/civil", "materia/procesal"],
          vigencia_por_articulo={str(n): ("1999-05-21", "Subcapítulo 4 (Expropiación) «vigente de conformidad con la Única Disposición Modificatoria de la Ley Nº 27117, publicada el 20 mayo 1999». El texto anterior no se muestra aquí.", "Ley N° 27117") for n in range(519, 533)}),
-    dict(folder="pe-ds-133-2013-ef", norma_id="pe/ds/133-2013-ef", spij="H682696", notas_al_pie=True, vig="2013-06-23", materias=["materia/tributario"]),
+    dict(folder="pe-ds-133-2013-ef", norma_id="pe/ds/133-2013-ef", spij="H682696", notas_al_pie=True, vig="2013-06-23",
+         ya_inconstitucionales={"dt-17": "El TUO la transcribe, pero ya estaba sin efecto: «Única Disposición Transitoria de la Ley Nº 28647 […] Declarada inconstitucional por el Resolutivo 01 del Expediente Nº 0002-2006-PI-TC, publicado el 12 de agosto de 2007»."}, materias=["materia/tributario"]),
     dict(folder="pe-ley-31307", norma_id="pe/ley/31307", spij="H1288461", vig="2021-07-24", materias=["materia/constitucional", "materia/procesal"]),
     dict(folder="pe-ds-003-97-tr", norma_id="pe/ds/003-97-tr", spij="H774215", vig="1997-03-28", materias=["materia/laboral"]),
     dict(folder="pe-ley-29783", norma_id="pe/ley/29783", spij="H1038071", vig="2011-08-21", materias=["materia/laboral"]),
@@ -335,9 +337,12 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-ds-021-2019-jus", norma_id="pe/ds/021-2019-jus", spij="H1250134", vig="2019-12-12", materias=["materia/administrativo"]),
     dict(folder="pe-ds-010-2003-tr", norma_id="pe/ds/010-2003-tr", spij="H852062", vig="2003-10-06", materias=["materia/laboral"]),
     # --- v1.6, segunda tanda
-    dict(folder="pe-ds-179-2004-ef", norma_id="pe/ds/179-2004-ef", spij="H880428", vig="2004-12-09", notas_al_pie="2004-12-08", materias=["materia/tributario"]),
+    dict(folder="pe-ds-179-2004-ef", norma_id="pe/ds/179-2004-ef", spij="H880428", vig="2004-12-09",
+         ya_inconstitucionales={"dft-30": "El TUO solo la menciona: ya estaba sin efecto. «De conformidad con la Sentencia del Tribunal Constitucional recaída en el Expediente Nº 033-2004-AI/TC, publicada el 13 de noviembre de 2004, dicha Disposición Transitoria y Final ha sido declarada inconstitucional»."}, notas_al_pie="2004-12-08", materias=["materia/tributario"]),
     dict(folder="pe-ds-055-99-ef", norma_id="pe/ds/055-99-ef", spij="H784217", vig="1999-04-16", notas_al_pie="1999-04-15", marcador_fin=r"^AP[EÉ]NDICE I\b",  # las listas de partidas arancelarias de los Apéndices no se transcriben
          materias=["materia/tributario"],
+         texto_sustituido=[("33", "2017-09-01", 'Las operaciones consideradas como exportación de servicios son las contenidas en el Apéndice V, el cual podrá ser modificado mediante decreto supremo refrendado por el Ministro de Economía y Finanzas. Tales servicios se consideran exportados cuando cumplan concurrentemente con los siguientes requisitos:\na) Se presten a título oneroso, lo que debe demostrarse con el comprobante de pago que corresponda, emitido de acuerdo con el reglamento de la materia y anotado en el Registro de Ventas e Ingresos.\n\nb) El exportador sea una persona domiciliada en el país.\n\nc) El usuario o beneficiario del servicio sea una persona no domiciliada en el país.\n\nd) El uso, explotación o el aprovechamiento de los servicios por parte del no domiciliado tengan lugar en el extranjero.\n\n',
+                            "Ley 30641, artículo 2: sustituye el quinto párrafo, que tenía estos literales")],
          vigencia_por_version={("17", "32387"): ("2026-01-01", "La rebaja llega por etapas. Ley 32387, Cuarta Disposición Complementaria Final: los aspectos cuantitativos «rigen progresivamente de acuerdo al incremento a que se hace referencia en el artículo 2». "
                                                  "Ese artículo sube el impuesto de promoción municipal «de forma gradual a partir del 1 de enero de 2026»: «0.5 % en el año fiscal 2026», y otro tanto en 2027, 2028 y 2029. El 14 % es la tasa a la que se llega al final.", True)}),
     dict(folder="pe-ds-054-97-ef", norma_id="pe/ds/054-97-ef", spij="H774723", vig="1997-05-15", materias=["materia/laboral", "materia/financiero"]),
@@ -349,7 +354,9 @@ FULL_PE_NORMS: list[dict] = [
          nota_vigencia="Sexta Disposición Complementaria: «entrará en vigencia a los ciento ochenta (180) días calendario de su publicación, con excepción de los Capítulos III y V del Título Segundo». La Ley se publicó el 20-07-1997.",
          vigencia_por_articulo={str(n): ("1997-07-21", "Sexta Disposición Complementaria: los Capítulos III y V del Título Segundo «rigen desde el día siguiente a la publicación de esta Ley» (20-07-1997).") for n in (*range(49, 76), *range(88, 96))}),
     dict(folder="pe-ley-29245", norma_id="pe/ley/29245", spij="H967354", vig="2008-06-25", materias=["materia/laboral"]),
-    dict(folder="pe-dl-1192", norma_id="pe/dl/1192", spij="H1134883", vig="2015-08-24", materias=["materia/administrativo", "materia/civil"]),
+    dict(folder="pe-dl-1192", norma_id="pe/dl/1192", spij="H1134883", vig="2015-08-24", materias=["materia/administrativo", "materia/civil"],
+         texto_sustituido=[("dcf-3", "2020-01-09", 'El Sujeto Activo, a fin de obtener la liberación del inmueble, en el marco de los procesos regulados en los títulos III, IV y VI, previa disponibilidad presupuestal respectiva, podrá reconocer las mejoras encontradas en el inmueble y reconocer los gastos de traslado a los ocupantes o poseedores que no cumplan con los requisitos establecidos en los artículos 6 y 7 del presente Decreto Legislativo.\nPara que procedan los pagos anteriores, el Sujeto Activo publicará un aviso por dos veces con intervalos de tres días calendario en el diario oficial El Peruano y en un diario de circulación nacional con la siguiente información:\n\ni. Nombre del Sujeto Activo y su domicilio legal.\n\nii. La ubicación exacta del inmueble objeto de mejoras, incluyendo su partida registral, de ser el caso.\n\niii. Nombre del poseedor u ocupante del bien inmueble.\n\niv. El plazo que tendrán aquellos que tengan legítimo interés para cuestionar el reconocimiento de las mejoras a favor del poseedor u ocupante del bien inmueble, que es de diez días hábiles contados a partir de la última publicación.\n\nSi dentro del plazo anterior no existieran oposiciones al reconocimiento de las mejoras, se procederá al pago de las mismas al poseedor u ocupante.\n\nEn caso se presenten uno o más terceros interesados fuera del plazo previsto, éstos podrán iniciar las acciones legales correspondientes únicamente contra el ocupante o poseedor al cual el Sujeto Activo pague el valor de las mejoras.\n\n',
+                            "la reforma de 2020 reescribió la disposición desde su primer párrafo")]),
     dict(folder="pe-ley-30077", norma_id="pe/ley/30077", spij="H1084545", vig="2014-07-01", materias=["materia/penal", "materia/procesal"],
          nota_vigencia="Primera Disposición Complementaria Final, según la Ley 30133: «entra en vigencia el 1 de julio de 2014»."),
     dict(folder="pe-ley-28976", norma_id="pe/ley/28976", spij="H937062", vig="2007-08-04", materias=["materia/administrativo"],
@@ -364,13 +371,14 @@ FULL_PE_NORMS: list[dict] = [
          nota_vigencia="Primera Disposición Transitoria: «El Sistema Nacional de Pensiones entrará en vigencia a partir del primero de mayo de mil novecientos setentitrés»."),
     dict(folder="pe-ley-26790", norma_id="pe/ley/26790", spij="H774770", vig="1997-05-18", materias=["materia/laboral"]),
     dict(folder="pe-ley-29277", norma_id="pe/ley/29277", spij="H975680", vig="2009-05-06", materias=["materia/procesal", "materia/administrativo"],
-         nota_vigencia="Disposición final: «entra en vigencia en un plazo de ciento ochenta (180) días contados desde su publicación», que fue el 07-11-2008."),
+         nota_vigencia="Disposición final: «entra en vigencia en un plazo de ciento ochenta (180) días contados desde su publicación», que fue el 07-11-2008.",
+         vigencia_por_articulo={str(n): ("2009-06-22", "Ley 29354, artículo único: «Desde el artículo 87 hasta el artículo 96 de la Ley Nº 29277, Ley de la Carrera Judicial, entran en vigor a los cuarenta y cinco (45) días de la vigencia de la presente Ley», que se publicó el 07-05-2009 y rigió desde el día siguiente.", "Ley N° 29354") for n in range(87, 97)}),
     dict(folder="pe-ds-019-2019-vivienda", norma_id="pe/ds/019-2019-vivienda", spij="H1239327", vig="2019-07-11", materias=["materia/administrativo"]),
     dict(folder="pe-ds-006-2017-vivienda", norma_id="pe/ds/006-2017-vivienda", spij="H1175245", vig="2017-03-01", materias=["materia/administrativo"]),
     dict(folder="pe-ds-014-92-em", norma_id="pe/ds/014-92-em", spij="H754834", vig="1992-06-05", materias=["materia/minero"]),
     dict(folder="pe-ds-018-2008-jus", norma_id="pe/ds/018-2008-jus", spij="H977102", vig="2008-12-07", materias=["materia/administrativo", "materia/procesal"]),
     dict(folder="pe-ley-27815", norma_id="pe/ley/27815", spij="H830514", vig="2002-08-14", materias=["materia/administrativo"]),
-    dict(folder="pe-ley-29824", norma_id="pe/ley/29824", spij="H1046519", vig="2012-04-03", materias=["materia/procesal"],
+    dict(folder="pe-ley-29824", norma_id="pe/ley/29824", spij="H1046519", vig="2012-04-03", marcador_fin=r"^ANEXO DE DEFINICIONES", materias=["materia/procesal"],
          nota_vigencia="Disposición final: «entra en vigencia a los tres (3) meses de su publicación», que fue el 03-01-2012."),
     dict(folder="pe-ley-26662", norma_id="pe/ley/26662", spij="H772236", vig="1996-11-21", materias=["materia/civil", "materia/procesal"],
          nota_vigencia="Tercera Disposición: «entrará en vigencia a los sesenta días siguientes a su publicación», que fue el 22-09-1996."),
@@ -387,9 +395,11 @@ FULL_PE_NORMS: list[dict] = [
          vigencia_por_articulo={"dft-5": ("2006-07-23", "Novena Disposición Final y Transitoria: la Quinta rige desde el día siguiente de la publicación (22-07-2006).")}),
     dict(folder="pe-dl-1053", norma_id="pe/dl/1053", spij="H967619", vig="2009-03-17", materias=["materia/tributario", "materia/administrativo"],
          nota_vigencia="Primera Disposición Complementaria Final: rige «a partir de la vigencia de su Reglamento». El artículo 2 del DS 010-2009-EF, publicado el 16-01-2009, la fija «a los sesenta (60) días calendario contados a partir del día siguiente de su publicación»; los capítulos sobre ingreso, salida y otros regímenes que ese artículo enumera empezaron entre el 22 de febrero y el 26 de abril de 2010, según la aduana.",
-         vigencia_por_articulo={"31": ("2008-06-28", "Primera Disposición Complementaria Final: el artículo 31 rige desde el día siguiente de la publicación (27-06-2008), salvo su literal d).")}),
-    dict(folder="pe-ds-015-2020-vivienda", norma_id="pe/ds/015-2020-vivienda", spij="H1269183", vig="2020-10-27", materias=["materia/administrativo", "materia/civil"], tuo_de="pe/dl/1192"),
-    dict(folder="pe-ds-163-2020-pcm", norma_id="pe/ds/163-2020-pcm", spij="H1267673", vig="2020-10-04", materias=["materia/administrativo"], tuo_de="pe/ley/28976"),
+         vigencia_por_articulo={"31": ("2008-06-28", "Primera Disposición Complementaria Final: el artículo 31 rige desde el día siguiente de la publicación (27-06-2008), salvo su literal d)."),
+                                "46": ("2009-03-17", "La ley tuvo a la vez dos artículos 46. El otro, «Administradores o concesionarios de los puertos, aeropuertos o terminales terrestres internacionales», estaba en el Capítulo IX que incorporó el Decreto Legislativo 1235, y no se transcribe aquí.")}),
+    dict(folder="pe-ds-015-2020-vivienda", norma_id="pe/ds/015-2020-vivienda", spij="H1269183", vig="2020-10-27",
+         sigue_a=("pe/dl/1192", {"6": "6", "7": "7", "11": "11", "15": "15", "16": "16", "45": "45@2026-02-12", "dcf-3": "dcf-3", "dcf-14": "dcf-15", "dcf-15": "dcf-16", "dcf-21": "dcf-22", "dcf-22": "dcf-23"}), materias=["materia/administrativo", "materia/civil"], tuo_de="pe/dl/1192"),
+    dict(folder="pe-ds-163-2020-pcm", norma_id="pe/ds/163-2020-pcm", spij="H1267673", vig="2020-10-04", sigue_a=("pe/ley/28976", {"2": "2", "9": "9"}), materias=["materia/administrativo"], tuo_de="pe/ley/28976"),
     dict(folder="pe-ley-28008", norma_id="pe/ley/28008", spij="H846919", vig="2003-08-28", materias=["materia/penal", "materia/tributario"],
          nota_vigencia="Cuarta Disposición Final: rige desde el día siguiente de la publicación de su Reglamento, que fue el 27-08-2003 (DS 121-2003-EF).",
          vigencia_por_articulo={"df-1": ("2003-06-20", "Cuarta Disposición Final: la Primera no espera al Reglamento y rige desde el día siguiente de la publicación de la Ley (19-06-2003).")}),
@@ -411,6 +421,12 @@ CORRECCIONES_FUENTE: dict[str, list[tuple[str, str]]] = {
         # IGV, art. 17: la rebaja a 15% dependía de una condición que no se cumplió, y la de la Ley 32387 se anota sin su texto
         ('(10) Artículo modificado por el Artículo Único del Decreto Legislativo N° 1347 [H1171666] , publicado el 07 enero 2017 , el mismo que entró en vigencia [H1171666] el 01 de julio de 2017 siempre que la recaudación anualizada, al 31 de mayo de 2017, del Impuesto General a las Ventas total neto de sus devoluciones internas alcance el 7,2% del PBI, cuyo texto es el siguiente: " Artículo 17.- Tasa del Impuesto La tasa del impuesto es 15%. " (*) (*) De conformidad con la Tercera Disposición Complementaria Transitoria de la Ley Nº 32387 [H1407808], publicada el 16 junio 2025, se modifica el artículo 17 del Decreto Legislativo 821, Nuevo Texto de la Ley del Impuesto General a las Ventas e Impuesto Selectivo al Consumo, conforme se detalla en la citada disposición. Los aspectos cuantitativos de la referida modificación, rigen progresivamente [H1407808] de acuerdo al incremento a que se hace referencia en el artículo 2 de la citada ley, correspondiendo al presente artículo en el Texto Único Ordenado de la Ley del Impuesto General a las Ventas e Impuesto Selectivo al Consumo. (*)',
          '(10) De conformidad con el Artículo Único del Decreto Legislativo N° 1347 [H1171666], publicado el 07 enero 2017, la tasa sería de 15% desde el 01 de julio de 2017 siempre que la recaudación anualizada, al 31 de mayo de 2017, del Impuesto General a las Ventas total neto de sus devoluciones internas alcance el 7,2% del PBI. La SUNAT anota en su texto de esta ley: «no obstante, el referido nivel de recaudación no ha sido alcanzado».\n\n(*) Artículo modificado por la Tercera Disposición Complementaria Modificatoria de la Ley Nº 32387 [H1407808], publicada el 16 junio 2025, cuyo texto es el siguiente:\n\n“Artículo 17.- TASA DEL IMPUESTO\n\nLa tasa del impuesto es 14 %.”\n'),
+    ],
+    "H846919": [  # Ley de los Delitos Aduaneros, art. 19: la reforma se copia sin su encabezado y su comilla se cierra dentro de una nota
+        ("“Artículo 19, Ley Nº 28008. Competencia del Ministerio Público.- Los delitos",
+         "“Artículo 19.- Competencia del Ministerio Público\n\nLos delitos"),
+        ('(*) De conformidad con el Numeral 4 de la Primera Disposición Complementaria y Final del Decreto Legislativo N° 957 [H682695] , publicado el 29-07-2004, modificado por el Artículo 1 de la Ley N° 28671, publicada el 31 enero 2006, se dispone las disposiciones modificatorias contenidas en los numerales 5, 6 y 7 de la Segunda Disposición Modificatoria, entrarán en vigencia el 1 de julio de 2006.”',
+         '(*) De conformidad con el Numeral 4 de la Primera Disposición Complementaria y Final del Decreto Legislativo N° 957 [H682695] , publicado el 29-07-2004, modificado por el Artículo 1 de la Ley N° 28671, publicada el 31 enero 2006, se dispone las disposiciones modificatorias contenidas en los numerales 5, 6 y 7 de la Segunda Disposición Modificatoria, entrarán en vigencia el 1 de julio de 2006.'),
     ],
     "H880428": [  # Impuesto a la Renta, art. 32-A: a la nota le falta «cuyo texto es el siguiente»
         ("(*) Numeral 1 modificado por el Artículo 3 del Decreto Legislativo N° 1312 [H1171043] , publicado el 31 diciembre 2016 , el mismo que entró en vigencia [H1171043] el 1 de enero de 2017.",
@@ -665,12 +681,13 @@ def texto_fuente(cfg: dict, leer) -> str:
         texto, n = re.subn(rf"(?ms)^\s*ÍNDICE\s*$.*?(?={cfg['fin_indice']})", "\n", texto, count=1)
         if n != 1:
             raise SystemExit(f"{cfg['norma_id']}: ya no se encuentra el índice")
+    # «(3) Literal sustituído por…»: con tilde, la nota no se reconoce
+    texto = re.sub(r"(?m)^(\s*\((?:\*+|\d+)\)[^\n]*?(?:sustitu|inclu))íd", r"\1id", texto)
+    texto = re.sub(r"[’‘']{2}(?=\s*\.?\s*$)", "”", texto, flags=re.MULTILINE)  # «…o norma que lo sustituya’’.»: sin esto la cita no se cierra
     if cfg.get("notas_al_pie"):
         texto = _quitar_notas_al_pie(texto, None if cfg["notas_al_pie"] is True else cfg["notas_al_pie"])
     if cfg.get("sumilla_previa"):
         texto = _sumilla_al_encabezado(texto)
-    # «(3) Literal sustituído por…»: con tilde, la nota no se reconoce
-    texto = re.sub(r"(?m)^(\s*\((?:\*+|\d+)\)[^\n]*?(?:sustitu|inclu))íd", r"\1id", texto)
     largas = [(x["viejo"], x["nuevo"]) for x in json.loads((ROOT / "fuentes" / "correcciones_spij.json").read_text(encoding="utf-8")).get(cfg["spij"], [])]
     for viejo, nuevo in CORRECCIONES_FUENTE.get(cfg["spij"], []) + largas:
         # primero tal cual; si no está, con los espacios comparados como uno solo (la copia trae dobles y de no separación)
@@ -884,6 +901,52 @@ def _aplicar_reformas_anunciadas(reformas: list, arts: list) -> None:
         art.versiones.append(Version(texto=texto, desde=inicio, origen=norma, nota_vigencia=nota))
 
 
+def _quitar_sustituidos(cfg: dict, arts: list) -> None:
+    """Párrafos que una reforma sustituyó y el lector conservó junto a los nuevos, porque la nota no dice dónde empezaban."""
+    for slug, desde, viejo, sustento in cfg.get("texto_sustituido") or []:
+        tocadas = [v for a in arts if a.slug == slug for v in a.versiones if v.desde >= date.fromisoformat(desde) and viejo in v.texto]
+        if not tocadas:
+            raise ValueError(f"{cfg['norma_id']} {slug}: no está el texto sustituido ({sustento})")
+        for v in tocadas:
+            v.texto = re.sub(r"\n{3,}", "\n\n", v.texto.replace(viejo, "", 1))
+
+
+def _seguir_ley_ordenada(cfg: dict, arts: list) -> None:
+    """Lleva a un TUO las reformas que después cambiaron la ley que recoge, si el SPIJ las anota sin copiar el texto.
+
+    El texto sale de esa misma ley, ya consolidada. Solo se aplica si en el momento de partida los dos artículos dicen lo mismo.
+    """
+    ley, pares = cfg["sigue_a"]
+    base = next(c for c in FULL_PE_NORMS if c["norma_id"] == ley)
+    texto = texto_fuente(base, lambda h: (CACHE_DIR / f"{h}.txt").read_text(encoding="utf-8"))
+    leidos = consolidar(texto, date.fromisoformat(base["vig"]), base.get("marcador_cuerpo"), norma=ley)
+    _quitar_sustituidos(base, leidos)
+    de_ley = {a.slug: a for a in leidos}
+    por_slug = {a.slug: a for a in arts}
+    palabras = lambda t: re.findall(r"\w+", _TEXTO_SEGUN_RE.sub("", t).lower())  # noqa: E731
+    for slug, suyo in pares.items():
+        suyo, _, reemplazar_desde = suyo.partition("@")  # «45@2026-02-12»: desde esa fecha manda la ley, porque la nota del TUO junta dos reformas
+        art, versiones = por_slug[slug], de_ley[suyo].versiones
+        if reemplazar_desde:
+            art.versiones = [v for v in art.versiones if v.desde < date.fromisoformat(reemplazar_desde)]
+        ultima = art.versiones[-1]
+        partida = [v for v in versiones if v.desde <= ultima.desde][-1]
+        parecido = difflib.SequenceMatcher(None, palabras(ultima.texto), palabras(partida.texto), autojunk=False).ratio()
+        nuevas = [v for v in versiones if v.desde > ultima.desde]
+        if parecido < 0.9:
+            raise ValueError(f"{cfg['norma_id']} {slug}: no sigue al artículo {suyo} de {ley} (parecido {parecido:.2f}, {len(nuevas)} cambios)")
+        if not nuevas:  # la nota del SPIJ era de otra disposición: la numeración del TUO va corrida
+            ultima.requiere_cotejo, ultima.nota_vigencia = False, None
+            continue
+        ultima.hasta, ultima.requiere_cotejo, ultima.nota_vigencia = nuevas[0].desde - timedelta(days=1), False, None
+        ultima.estado = "VIGENTE" if ultima.hasta >= date.today() else "SUSTITUIDO"
+        ultima.titulo = ultima.titulo or art.titulo
+        art.titulo = de_ley[suyo].titulo or art.titulo
+        for v in nuevas:
+            nota = f"Texto del {_rotulo(de_ley[suyo].numero)} de la norma que este TUO ordena ({ley}). El SPIJ anota aquí la reforma sin copiar el texto nuevo."
+            art.versiones.append(replace(v, nota_vigencia=" ".join(x for x in (nota, v.nota_vigencia) if x)))
+
+
 def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[int, dict[str, list[str]]]:
     norma_id, norm_dir = cfg["norma_id"], CORPUS_DIR / "normas" / cfg["folder"]
     vig = date.fromisoformat(cfg["vig"])
@@ -894,6 +957,9 @@ def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[
     n = 0
     vig_por_art = cfg.get("vigencia_por_articulo") or {}
     _aplicar_reformas_anunciadas(cfg.get("reformas_anunciadas") or [], arts)
+    _quitar_sustituidos(cfg, arts)
+    if cfg.get("sigue_a"):
+        _seguir_ley_ordenada(cfg, arts)
     for art in arts:
         override = vig_por_art.get(art.slug)
         vig_art = date.fromisoformat(override[0]) if override else vig
@@ -956,9 +1022,11 @@ def escribir_norma_consolidada(cfg: dict, arts: list, auditoria: list) -> tuple[
                 texto, v.estado, v.hasta = segun[0], "DEROGADO", v.desde
             elif v.hasta is None and dice_derogado({"estado": v.estado, "contenido_md": texto}):
                 v.estado, v.hasta = "DEROGADO", v.desde  # el texto ordenado ya nació con este artículo derogado
+            elif v.hasta is None and cfg.get("ya_inconstitucionales") and art.slug in cfg["ya_inconstitucionales"]:
+                v.estado, v.hasta, v.nota_vigencia = "INCONSTITUCIONAL", v.desde, cfg["ya_inconstitucionales"][art.slug]
             if not texto:
                 continue
-            titulo = v.titulo or art.titulo
+            titulo = re.sub(r"[\s\"”]*\(\s*\*+\s*\)\s*$", "", v.titulo or art.titulo or "")  # «…del bien incautado" (**)»
             aid = f"{norma_id}/art/{art.slug}@{v.desde.isoformat()}"
             fm = {
                 "entity_type": "articulo",

@@ -1,6 +1,7 @@
 # Desde cuándo rige el cambio que una norma peruana hizo a determinados artículos, cuando la nota de la fuente no da la fecha.
 # clave: número de la norma que reforma, sin ceros a la izquierda. norma y articulos: lo que cambió («todos»: los que no se nombran aparte).
 # rige: primer día. «no rige»: falta el acto del que depende, o la reforma quedó sin efecto antes. Sin «rige», se usa la fecha de la nota.
+# hasta: último día, si la ley fijó un plazo.
 # sustento: la frase literal que da la fecha, o lo que falta saber si está por_comprobar.
 '30050':
 - norma: pe/ds/179-2004-ef
@@ -186,7 +187,8 @@
 - norma: pe/ley/27735
   articulos: 8-a
   rige: 2009-05-02
-  sustento: «entra en vigencia el día siguiente de su publicación en el Diario Oficial El Peruano y rige hasta el 31 de diciembre de 2010». Se publicó el 01-05-2009
+  hasta: 2014-12-31
+  sustento: «entra en vigencia el día siguiente de su publicación en el diario oficial El Peruano y rige hasta el 31 de diciembre de 2014» (artículo 4 de la Ley 29351, que se publicó el 01-05-2009; el plazo es el que puso la Ley 29714). Desde el 25-06-2015, el artículo 1 de la Ley 30334 dispone lo mismo sin plazo
 '822':
 - norma: pe/dl/635
   articulos: 216 217 218 219 220 221
@@ -223,9 +225,13 @@
   rige: no rige
 '1644':
 - norma: pe/ds/055-99-ef
-  articulos: 50 53 61 63 63-a 63-b
+  articulos: 50 53 61 63 63-a
   rige: 2025-01-01
   sustento: '«entran en vigencia en la fecha de entrada en vigencia del Decreto Supremo a que se refiere la Segunda Disposición Complementaria Final»: el DS 254-2024-EF, publicado el 14-12-2024, que rige desde el primer día del mes siguiente'
+- norma: pe/ds/055-99-ef
+  articulos: 63-b
+  rige: no rige
+  sustento: '«salvo lo dispuesto en el artículo 63-B, incorporado por la presente norma, que entra en vigencia en la fecha de entrada en vigencia de la norma que lo reglamente». El DS 254-2024-EF no lo reglamenta y en el SPIJ no consta otra norma que lo haga'
 '27341':
 - norma: pe/ds/014-92-em
   articulos: '57'
@@ -359,3 +365,8 @@
   articulos: 8 dft-7
   sustento: sus artículos 7 y 8 «serán de aplicación una vez efectuada la Reestructuración del Sistema Nacional de Pensiones», y no consta qué día fue
   por_comprobar: true
+'29090':
+- norma: pe/ley/27157
+  articulos: 27 28 29 30 31 32 33 34 35
+  rige: 2008-09-28
+  sustento: '«A la entrada en vigencia de la presente Ley, quedan derogadas las Leyes Núms. 26878 y 27135, el Título II de la Ley Nº 27157», y esa ley «entra en vigencia al día siguiente de la publicación de los Reglamentos», que se publicaron el 27-09-2008 (DS 024-2008-VIVIENDA)'

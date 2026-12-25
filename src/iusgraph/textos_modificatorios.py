@@ -268,12 +268,15 @@ def integrar(texto: str, leer_ley: Callable[[str], str | None] | None = None, ap
         if (enc := _ENCABEZADO_RE.match(ln)) and not re.match(r"[ \t]*[\"“«]", ln):
             _al_final(salida, pendientes)
             actual = _clave(enc.group(1))
+        elif pendientes and re.match(r"[ \t]*(?:[ÚU]NICA[ \t]+)?DISPOSICI(?:[ÓO]N|ONES)[ \t]+[A-ZÁÉÍÓÚ, \t]+(?:\([*\d]+\)[ \t]*)*$", ln):
+            _al_final(salida, pendientes)  # las del último artículo no pueden acabar en las disposiciones finales
         if not _NOTA_RE.match(ln):
             salida.append(ln)
             i += 1
             continue
         j = i + 1
-        while j < len(lineas) and lineas[j].strip() and not lineas[j - 1].rstrip().endswith(":") and not re.match(r"[ \t]*\((?:\*+|\d{1,2})\)", lineas[j]) and not _ENCABEZADO_RE.match(lineas[j]):
+        while j < len(lineas) and lineas[j].strip() and not lineas[j - 1].rstrip().endswith(":") and not re.match(r"[ \t]*\((?:\*+|\d{1,2})\)", lineas[j]) and not _ENCABEZADO_RE.match(lineas[j]) and not (
+                _ESTRUCTURA_RE.match(lineas[j]) and lineas[j].isupper()):
             j += 1
         bloque = "\n".join(lineas[i:j])
         nota = _NOTA_RE.sub("", bloque, count=1)

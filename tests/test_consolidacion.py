@@ -1104,3 +1104,41 @@ def test_una_seccion_sustituida_llega_hasta_la_comilla_que_la_cierra():
     arts = _con_norma(texto, "")
     assert [str(v.desde) for v in arts["106"].versiones] == ["2009-03-17", "2013-03-15"] and "Nuevo ciento seis" in arts["106"].versiones[-1].texto
     assert [str(v.desde) for v in arts["111"].versiones] == ["2009-03-17"]
+
+
+def test_un_articulo_con_plazo_deja_de_regir_cuando_vence():
+    texto = ("Artículo 8.- Incompatibilidad\nOcho.\n“Artículo 8-A.- Inafectación de las gratificaciones\nNo se encuentran afectas.” (1)\n"
+             "(1) Artículo incorporado por el Artículo 1 de la Ley Nº 29351, publicada el 01 mayo 2009. La citada Ley entra en vigencia el día siguiente "
+             "de su publicación en el Diario Oficial El Peruano y rige hasta el 31 de diciembre de 2010, conforme a su Artículo 4.\n")
+    v = _con_norma(texto, "pe/ley/27735", "2002-05-29")["8-a"].versiones[-1]
+    assert (str(v.desde), str(v.hasta), v.estado) == ("2009-05-02", "2014-12-31", "DEROGADO") and "Ley 30334" in v.nota_vigencia
+
+
+def test_el_nombre_del_capitulo_no_es_el_titulo_del_articulo():
+    arts = _con_norma("Artículo 300.- Uso\nTrescientos.\n\nCAPÍTULO II\nCondiciones especiales de compra\n\nArtículo 301.- Negociación con una sola oferta\nSe negocia.\n", "")
+    assert arts["301"].titulo == "Negociación con una sola oferta" and arts["301"].ruta_estructural[-1]["rotulo"] == "Condiciones especiales de compra"
+    assert "Condiciones" not in arts["300"].versiones[0].texto
+
+
+def test_el_rotulo_de_un_capitulo_incorporado_no_es_texto_del_articulo_anterior():
+    """Ley General de Aduanas: el capítulo nuevo repite el número 46, que la ley ya tenía."""
+    texto = ("CAPÍTULO VIII\nCertificado\nArtículo 46.- Certificación\nSe certifica.\n\n\" CAPITULO IX\nDe los administradores de los puertos (*)\n\n"
+             "(*) Capítulo IX incorporado por el Artículo 2 del Decreto Legislativo N° 1330, publicado el 06 enero 2017.\n"
+             "Artículo 46.- Administradores\nDeben cooperar.”\nArtículo 47.- Otros\nOtros.\n")
+    v = _con_norma(texto, "")["46"].versiones[0]
+    assert v.texto.strip() == "Se certifica." and str(v.desde) == "2009-03-17" and not v.origen
+
+
+def test_una_disposicion_final_sin_ordinal_es_la_unica():
+    arts = _con_norma("Artículo 1.- Objeto\nUno.\n\nDISPOSICIÓN FINAL\n\nDerógase la Ley Nº 8433.\n", "")
+    assert "Derógase" in arts["df-u"].versiones[0].texto and "Derógase" not in arts["1"].versiones[0].texto
+
+
+def test_el_encabezado_con_guion_y_punto_abre_el_articulo_con_letra():
+    arts = _con_norma("Artículo 123.- Definición\nSon nulos.\n\nArtículo 123-.A.- Nulidad de escrituras\nSon nulas.\n", "")
+    assert arts["123"].titulo == "Definición" and arts["123-a"].titulo == "Nulidad de escrituras"
+
+
+def test_la_base_legal_que_anota_el_tuo_no_es_texto_del_articulo():
+    texto = "Artículo 9.- Bono\nEl bono se paga.\n\nBase legal:\nTexto original (Artículo 10)\n\nArtículo 10.- Aporte\nDiez.\n"
+    assert _con_norma(texto, "")["9"].versiones[0].texto.strip() == "El bono se paga."
