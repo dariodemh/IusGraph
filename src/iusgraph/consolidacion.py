@@ -173,6 +173,28 @@ _VIGENCIA_DECLARADA: dict[str, list[tuple[str, date, str]]] = {
     "100-2016-EF": [("", date(2016, 4, 25), "al día siguiente de su publicación, el 24-04-2016")],
     "465-2017": [("", date(2017, 4, 1), "«a partir del 1 de abril de 2017»")],
     "2891-2018": [("", date(2018, 10, 1), "«a partir del 1 de octubre de 2018»")],
+    # Dependían de un reglamento o de otra resolución: la fecha es la que resulta de la publicación de ese acto
+    "1010": [("Reglamento", date(2008, 10, 11), "?DS 054-2008-EM, que aprobó su reglamento, publicado el 10-10-2008; la ley dice «a partir de la aprobación de su Reglamento»")],
+    "1200": [("Inspecciones", date(2018, 1, 24), "DS 002-2018-PCM, art. 4: el reglamento nuevo de inspecciones rige «al día siguiente de la publicación de los instrumentos aprobados por el Cenepred», que fue el 23-01-2018 (R.J. 016-2018-CENEPRED-J)")],
+    "1271": [("Inspecciones", date(2018, 1, 24), "DS 002-2018-PCM, art. 4: el reglamento nuevo de inspecciones rige «al día siguiente de la publicación de los instrumentos aprobados por el Cenepred», que fue el 23-01-2018 (R.J. 016-2018-CENEPRED-J)")],
+    "1373": [("reglamento", date(2019, 2, 2), "DS 007-2019-JUS, que aprobó su reglamento, publicado el 01-02-2019")],
+    "1711": [("Decreto\\s+Supremo", date(2026, 5, 2), "DS 076-2026-EF, publicado el 01-05-2026: «entra en vigencia al día siguiente de su publicación»")],
+    "044-2019": [("segundo\\s+p[áa]rrafo\\s+de\\s+la\\s+Primera", date(2020, 2, 11), "DS 008-2020-TR, que adecuó el reglamento de la Ley 28806, publicado el 10-02-2020")],
+    "29037": [("normas\\s+reglamentarias", date(2007, 11, 20), "DS 092-2007-PCM, que aprobó sus normas reglamentarias, publicado el 19-11-2007")],
+    "29463": [("resoluci[óo]n\\s+SBS", date(2010, 10, 8), "Res. SBS 12321-2010, publicada el 07-10-2010")],
+    "29492": [("norma\\s+reglamentaria", date(2010, 1, 22), "DS 011-2010-EF, art. 3, que fijó ese plazo, publicado el 21-01-2010")],
+    "29903": [("120", date(2013, 8, 1), "?Res. SBS 4476-2013: los 120 días desde el reglamento se cumplen «a partir del 1 de agosto del presente año»; algunas reglas de la ley empezaron en otra fecha")],
+    "30230": [("norma\\s+que\\s+reglamente", date(2014, 8, 22), "DS 244-2014-EF, que reglamentó ese literal, publicado el 21-08-2014")],
+    "30296": [
+        ("Tabla\\s+de\\s+Sanciones\\s+aplicables", date(2016, 10, 29), "DS 295-2016-EF, que modificó la Tabla de Sanciones, publicado el 28-10-2016"),
+        (r"120\s+d[ií]as\s+h[áa]biles", date(2015, 6, 23), "?120 días hábiles desde el 01-01-2015, contados con el calendario de feriados"),
+    ],
+    "32123": [("reglamento", date(2025, 9, 6), "DS 189-2025-EF, que aprobó su reglamento, publicado el 05-09-2025")],
+    "32069": [("reglamento", date(2025, 4, 22), "DS 067-2025-EF: «tanto la ley como el reglamento inician su vigencia el 22 de abril de 2025»")],
+    "1439": [("reglamento", date(2019, 10, 13), "90 días calendario desde su reglamento, el DS 217-2019-EF, publicado el 15-07-2019")],
+    "1542": [("adec[úu]a\\s+el\\s+Reglamento", date(2022, 12, 4), "DS 278-2022-EF, publicado el 03-12-2022: «entra en vigencia al día siguiente de su publicación en el Diario Oficial El Peruano»")],
+    "1535": [("reglamento", date(2023, 12, 31), "DS 320-2023-EF, que aprobó su reglamento, publicado el 30-12-2023")],
+    "1499": [("normas\\s+reglamentaria", date(2021, 7, 5), "DS 014-2021-TR, que modificó el reglamento de la Ley 28806, publicado el 04-07-2021")],
     "013-2020": [
         (r"por\s+la\s+Primera\s", date(2020, 11, 23), "Título I (factura): diez meses desde su publicación, el 23-01-2020"),
         (r"por\s+la\s+(?:Segunda|Tercera)\s", date(2020, 4, 22), "Título IV (financiamiento participativo): noventa días desde su publicación, el 23-01-2020"),
@@ -181,13 +203,32 @@ _VIGENCIA_DECLARADA: dict[str, list[tuple[str, date, str]]] = {
     ],
 }
 
-# Reformas publicadas que todavía no rigen porque falta el decreto del que dependen. No cambian el texto: solo dejan su nota.
+# Fecha que llevan mientras se arma el artículo las reformas que no rigen; ninguna versión sale con ella (_quitar_sin_regir)
+SIN_REGIR = date(9000, 1, 1)
+# Reformas publicadas que todavía no rigen porque falta el decreto del que dependen, o que se derogaron antes de regir. No
+# cambian el texto: solo dejan su nota.
 # Clave: número de la ley que reforma; valor: lo que debe decir la nota. Se quitan de aquí cuando sale ese decreto.
 _REFORMAS_PENDIENTES: dict[str, str] = {
     # no consta ese reglamento: el SPIJ solo anota la publicación de su proyecto (RM 417-2024-VIVIENDA)
     "1533": r"publicaci[óo]n\s+en\s+el\s+diario\s+oficial\s+.El\s+Peruano.\s+del\s+decreto\s+supremo",
     "1595": r"siguientes\s+a\s+la\s+publicaci[óo]n\s+de\s+su\s+Reglamento",
     "1757": r"decreto\s+supremo\s+que\s+adec[úu]a\s+el\s+reglamento",
+    "1222": "",
+    "1236": "",
+    # buscados el 25-12-2026 en el SPIJ, El Peruano y las páginas de la SUNAT sin que conste el acto del que dependen
+    "1669": r"Resoluci[óo]n\s+de\s+Superintendencia",
+    "32329": "reglamento",
+    "32353": "reglamento",
+    "1568": "reglamento",
+    # el resto del DL 1542 ya rige; la derogación de los arts. 31 y 32 de la Ley 28008 espera el procedimiento de su art. 30
+    "1542": r"procedimiento\s+se[ñn]alado\s+en\s+el\s+art[íi]culo\s+30",
+}
+# De las anteriores, las que se derogaron sin haber regido, con su razón
+_NO_RIGIERON: dict[str, str] = {
+    # exposición de motivos del DL 1290: «no ha entrado en vigencia pues estaba condicionada al emisión de su reglamento (no promulgado)»
+    "1222": "el Decreto Legislativo 1222 dependía de unos reglamentos que no se publicaron, y el Decreto Legislativo 1290 lo derogó el 29-12-2016.",
+    # su Primera Disposición Complementaria Final lo ata a la publicación del reglamento; no consta que se publicara
+    "1236": "el Decreto Legislativo 1236 dependía de un reglamento que no consta publicado, y el Decreto Legislativo 1350 lo derogó desde el 01-03-2017.",
 }
 
 
@@ -388,8 +429,11 @@ def _info_nota(cuerpo: str) -> dict[str, Any]:
     propia = re.split(r"\(\*{2,}\)|texto\s+es\s+el\s+siguiente|\d{4}\s*\.\s*[“\"]", cuerpo, maxsplit=1, flags=re.IGNORECASE)[0]
     nm = _NORMA_RE.search(cuerpo)
     pendiente = _REFORMAS_PENDIENTES.get(nm.group(2)) if nm else None
+    pendiente = bool(pendiente is not None and re.search(pendiente, cuerpo, re.IGNORECASE))
+    if pendiente:
+        vig = SIN_REGIR
     info: dict[str, Any] = {
-        "pendiente": bool(pendiente and re.search(pendiente, cuerpo, re.IGNORECASE)),
+        "pendiente": pendiente,
         "tipo": "nota",
         "total": False,
         "estructura": bool(_ESTRUCTURA_RE.match(cuerpo)),
@@ -456,7 +500,7 @@ def _info_nota(cuerpo: str) -> dict[str, Any]:
     elif accion.startswith(("derog", "elimin", "suprim", "dejad", "declarad")):
         info["tipo"] = "derogacion"
         info["inconstitucional"] = accion.startswith("declarad")  # deja de regir al día siguiente de publicado el fallo
-        if alcance.startswith("frase") or info["pendiente"]:
+        if alcance.startswith("frase"):
             info["tipo"] = "nota"  # la fuente no dice qué frases: el texto se conserva con su nota
     else:
         info["tipo"] = "incorporacion"
@@ -467,6 +511,25 @@ _NOTA_PARCIAL_RE = re.compile(
     r"^(?:\(\*+\)|\(\d{1,2}\))\s*(?:P[áa]rrafo|Numeral|In(?:ic|c)iso|Literal|Extremo|Ac[áa]pite|Ep[íi]grafe|Sumilla|Encabezado|Texto\s+modificad\w+|Nombre\s+modificad\w+|(?:Primer|Segundo|Tercer|Cuarto|Quinto|[ÚU]ltimo)\w*(?:\s+y\s+\w+)?\s+p[áa]rrafos?)\b",
     re.IGNORECASE,
 )
+
+
+def _quitar_sin_regir(art: ArticuloConsolidado) -> None:
+    """Saca las versiones de reformas que no rigen, deja en su lugar la anterior y lo dice en la que queda."""
+    if not any(v.desde and v.desde >= SIN_REGIR or v.hasta and v.hasta >= SIN_REGIR - timedelta(days=1) for v in art.versiones):
+        return
+    art.versiones = [v for v in art.versiones if not (v.desde and v.desde >= SIN_REGIR)]
+    for v, sigue in zip(art.versiones, [*art.versiones[1:], None]):
+        if v.hasta and v.hasta >= SIN_REGIR - timedelta(days=1):
+            v.hasta = sigue.desde - timedelta(days=1) if sigue and sigue.desde else None
+            v.estado = "SUSTITUIDO" if sigue else "VIGENTE"
+    nota = next((n for n in reversed(art.notas) if _info_nota(n)["pendiente"]), None)
+    if art.versiones and nota:
+        razon = _NO_RIGIERON.get(_NORMA_RE.search(nota).group(2))
+        aviso = (f"Una reforma publicada nunca llegó a regir: {razon}" if razon else "Hay una reforma publicada que no mostramos como vigente: depende de un acto que no consta publicado.")
+        nota = re.sub(r",?\s*cuyo\s+texto\s+es\s+el\s+siguiente\s*:?.*$", "", nota, flags=re.DOTALL).strip()
+        aviso += f" Nota de la fuente: «{nota}»"
+        ult = art.versiones[-1]
+        ult.nota_vigencia = f"{ult.nota_vigencia.rstrip()} {aviso}" if ult.nota_vigencia else aviso
 
 
 def _anuncia_parte(lineas: list[str], i: int) -> bool:
@@ -1956,9 +2019,8 @@ def consolidar(
                     notas.append(f"[consolidación] texto nuevo sin cierre de comillas: {info['texto'][:100]}")
             else:
                 sigue, titulo_nuevo = False, ""
-            if info.get("pendiente") and nuevo and not sigue:
-                notas.append(info["texto"] + " " + " ".join(x.strip() for x in nuevo if x.strip()))
-                continue
+            if info["pendiente"] and nuevo and not sigue:  # el texto que todavía no rige se conserva en la nota
+                info = {**info, "texto": info["texto"] + " " + " ".join(x.strip() for x in nuevo if x.strip())}
             eventos.append({**info, "nuevo": nuevo, "titulo_nuevo": titulo_nuevo})
             (texto_lineas if abierto is None else eventos[abierto]["nuevo"]).append(f"\x00EVT{len(eventos) - 1}")
             if sigue:
@@ -1967,7 +2029,7 @@ def consolidar(
         if fin_mod and sumilla_sig:
             fin_mod["titulo"] = (fin_mod.get("titulo", "") + " " + sumilla_sig).strip()
             sumilla_pendiente = ""
-        fechas_bloque = [x for x in [*(e.get("fecha") for e in eventos), (derog or {}).get("fecha"), (incorp or {}).get("fecha")] if x]
+        fechas_bloque = [x for x in [*(e.get("fecha") for e in eventos), (derog or {}).get("fecha"), (incorp or {}).get("fecha")] if x and x < SIN_REGIR]
 
         def materializar(ls: list[str]) -> str:
             return _limpiar([x for x in ls if not x.startswith("\x00EVT")])
@@ -2353,6 +2415,9 @@ def consolidar(
             articulos[s].versiones[-1].requiere_cotejo = True
     ajenos = _articulos_ajenos(lineas)
     resultado = [articulos[s] for s in orden if articulos[s].versiones and not (s in ajenos and not any("incorporad" in x.lower() for x in articulos[s].notas))]
+    for art in resultado:
+        _quitar_sin_regir(art)
+    resultado = [art for art in resultado if art.versiones]  # se incorporó con una reforma que no rige: todavía no existe
     for art in resultado:
         _cerrar_version_temporal(art)
         if anulada := next((n for n in art.notas if _ANULA_FRASES_RE.search(n)), None):

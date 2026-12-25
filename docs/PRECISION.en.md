@@ -17,6 +17,7 @@ From time to time we draw articles at random from the published database and com
 | 2026-12-24 | Spain, first | 2 of 133 | 1.5% | 0.4 to 5.3% |
 | 2026-12-24 | European Union, first | 2 of 97 | 2.1% | 0.6 to 7.2% |
 | 2026-12-24 | Seventh (Peru, Colombia and Chile) | 2 of 291 | 0.7% | 0.2 to 2.5% |
+| 2026-12-25 | 49 new acts from Peru, Colombia and Spain, before fixes | 14 of 279 | 5.0% | 3.0 to 8.2% |
 
 Each sample is different and is drawn at random from Peru, Colombia and Chile. Spain and the European Union were measured separately when they were added. After each measurement we correct the mistakes found, and every other article with the same problem.
 
@@ -24,7 +25,9 @@ In the fifth sample we planted 15 mistakes to see whether the agents would find 
 
 The seventh is the first one below the goal. With two mistakes in 291 articles, the real figure could be as high as 2.5%, so we keep measuring. The two mistakes were a Colombian paragraph that the Constitutional Court had struck down with a deadline that had already passed, and an editor's note left at the end of a Peruvian article. We looked for both across the whole database: the first problem appeared in 4 articles and the second in 26.
 
-In Spain, the two mistakes were repealed articles shown as being in force. There were 70 like that. All were corrected, and a test now prevents it in every country. In the European Union, both mistakes were a line, «—————», that the source uses to mark deleted text and that appeared as part of the article. It was removed from all its laws.
+In Spain, the two mistakes were repealed articles shown as being in force. There were 70 like that. All were corrected, and a test now prevents it in every country. The sample of 25 December was drawn only from the 49 acts that had just been added. The most frequent errors were editor's notes mixed with the text (7) and dates of entry into force (4). We fixed the cases found and those with the same cause, but no new sample has been measured since. The agents found all 12 errors planted on purpose. Another 9 articles could not be checked and are not counted.
+
+In the European Union, both mistakes were a line, «—————», that the source uses to mark deleted text and that appeared as part of the article. It was removed from all its laws.
 
 ## Repeat the measurement
 

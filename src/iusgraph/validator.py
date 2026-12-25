@@ -55,6 +55,15 @@ def _check_duplicates_and_ids(
     return seen
 
 
+# Versiones cuyos párrafos parecidos están así en la ley que las aprobó. Cada una se comprobó en el texto de esa ley.
+_REPETIDOS_EN_LA_LEY = {
+    # DL 1623, incisos c) y g): «…la residencia habitual del usuario…» y «…la residencia habitual del adquirente…»
+    "pe/ds/055-99-ef/art/3@2024-08-05",
+    # DL 1559, literal e): «El plazo anterior puede ser incrementado…», una vez por el plazo general y otra por el de 90 días
+    "pe/dl/1192/art/20@2023-05-26",
+}
+
+
 def parrafos_mezclados(art: dict[str, Any]) -> bool:
     """¿El texto vigente trae juntos un párrafo y el que lo reemplazó?
 
@@ -67,7 +76,7 @@ def parrafos_mezclados(art: dict[str, Any]) -> bool:
     parrafos = [normalizar_texto(p).lower() for p in texto.split("\n") if p.strip()]
     if any(a == b and len(a) >= 80 for a, b in zip(parrafos, parrafos[1:])):
         return True
-    if "sin cierre de comillas" not in str(art.get("notas_fuente") or ""):
+    if "sin cierre de comillas" not in str(art.get("notas_fuente") or "") or art.get("id") in _REPETIDOS_EN_LA_LEY:
         return False
     inicios = [p[:45] for p in parrafos if len(p) > 25]
     return len(inicios) != len(set(inicios))

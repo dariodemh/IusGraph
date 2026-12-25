@@ -112,6 +112,38 @@ def test_reforma_que_espera_un_decreto_no_cambia_el_texto():
     assert any("virtual" in n for n in a.notas)
 
 
+def test_derogacion_que_espera_un_reglamento_no_deroga_y_lo_dice():
+    a = _idx("""
+ Artículo 13.- Del registro
+ El registro es público. (*)
+ (*) Artículo derogado por la Única Disposición Complementaria Derogatoria del Decreto Legislativo Nº 1568 , publicado el 28 mayo 2023, a partir de la vigencia del citado Decreto Legislativo. El citado Decreto Legislativo entra en vigencia a los ciento ochenta días calendario siguientes a la publicación de su Reglamento.
+""", "1999-07-21")["13"]
+    assert _fechas(a) == [("1999-07-21", None, "VIGENTE")]
+    assert "no mostramos como vigente" in a.versiones[0].nota_vigencia and "1568" in a.versiones[0].nota_vigencia
+
+
+def test_articulo_incorporado_por_una_ley_que_no_rige_no_aparece():
+    arts = _idx("""
+ Artículo 271.- Coacción
+ El que obliga a otro será reprimido.
+ "Artículo 271-A.- Otra figura
+ El que haga tal cosa será reprimido." (*)
+ (*) Artículo incorporado por la Única Disposición Complementaria Modificatoria de la Ley Nº 32329 , publicada el 10 mayo 2025. La citada ley entra en vigencia al día siguiente de la publicación de su reglamento.
+""", "1991-04-09")
+    assert "271" in arts and "271-a" not in arts
+
+
+def test_reforma_con_reglamento_publicado_lleva_su_fecha():
+    a = _idx("""
+ Artículo 102.- Decomiso
+ El juez resuelve el decomiso. (*)
+ (*) Artículo modificado por la Tercera Disposición Complementaria Modificatoria del Decreto Legislativo N° 1373 , publicado el 04 agosto 2018, el mismo que entró en vigencia al día siguiente de la publicación de su Reglamento en el diario oficial, cuyo texto es el siguiente:
+ "Artículo 102.- Decomiso
+ El juez dispone el decomiso de los instrumentos."
+""", "1991-04-09")["102"]
+    assert _fechas(a) == [("1991-04-09", "2019-02-01", "SUSTITUIDO"), ("2019-02-02", None, "VIGENTE")]
+
+
 def test_calendario_de_una_reforma_no_entra_en_el_texto():
     a = _idx("""
  Artículo 468.- El Juez fija día para la audiencia. (*)

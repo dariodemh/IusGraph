@@ -17,10 +17,13 @@ Cada cierto tiempo se sacan artículos al azar de la base publicada y se compara
 | 2026-12-24 | España, primera | 2 de 133 | 1.5 % | 0.4 a 5.3 % |
 | 2026-12-24 | Unión Europea, primera | 2 de 97 | 2.1 % | 0.6 a 7.2 % |
 | 2026-12-24 | Séptima (Perú, Colombia y Chile) | 2 de 291 | 0.7 % | 0.2 a 2.5 % |
+| 2026-12-25 | 49 normas nuevas de Perú, Colombia y España, antes de corregir | 14 de 279 | 5.0 % | 3.0 a 8.2 % |
 
 Cada muestra es distinta y se toma al azar entre Perú, Colombia y Chile. España se midió aparte al sumarla: los dos errores eran artículos derogados que figuraban en vigor. Había 70 con el mismo problema, se corrigieron todos y ahora una prueba lo impide en cualquier país. Después de cada una se corrigen los errores hallados y también los artículos con el mismo problema. En la quinta mezclamos 15 errores puestos a propósito para saber si los agentes los encontraban, y encontraron los 15. En la séptima pusimos 9 y encontraron 8: se les pasó una fecha cambiada. La meta es bajar de 1 %.
 
 La séptima es la primera por debajo de la meta. Con dos errores en 291 artículos, el error real puede llegar a 2.5 %, así que seguimos midiendo. Los dos errores fueron un parágrafo colombiano que la Corte anuló con un plazo que ya había vencido, y una nota del editor que quedó al final de un artículo peruano. Se buscó cada caso en toda la base: el primero aparecía en 4 artículos y el segundo en 26.
+
+La muestra del 25 de diciembre se tomó solo de las 49 normas recién sumadas. Los errores más repetidos fueron notas del editor mezcladas con el texto (7) y fechas de vigencia (4). Se corrigieron los casos hallados y los que tenían la misma causa, pero todavía no se ha medido otra muestra después de corregir. Los agentes encontraron los 12 errores puestos a propósito. Otros 9 artículos no se pudieron cotejar y no cuentan en el resultado.
 
 En la Unión Europea, los dos errores eran una línea «—————» que la fuente usa para señalar un texto suprimido y que aparecía como parte del artículo. Se quitó de todas sus normas.
 
