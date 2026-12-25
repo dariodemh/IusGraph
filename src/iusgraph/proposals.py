@@ -574,11 +574,11 @@ def proponer_solicitud_norma_externa(
     db_path: Path,
     proposals_dir: Path,
     *,
-    pais: str,
-    norma_id: str,
-    titulo: str,
-    tipo_dispositivo: str,
-    materias: list[str],
+    pais: str = "",
+    norma_id: str = "",
+    titulo: str = "",
+    tipo_dispositivo: str = "",
+    materias: list[str] | None = None,
     id_norma: str | int | None = None,
     tipo: str | None = None,
     numero: str | int | None = None,
@@ -599,6 +599,7 @@ def proponer_solicitud_norma_externa(
 
     errores: list[str] = []
     advertencias: list[str] = []
+    materias = materias or []
 
     from .conectores import conector_oficial
     from .fuentes_vivo import _codigo, paises_en_vivo

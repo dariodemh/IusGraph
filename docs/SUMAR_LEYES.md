@@ -69,8 +69,8 @@ Para enviar el cambio necesitas una cuenta de GitHub. Con el botón **Fork** de 
    python scripts/agregar_norma.py 32016R0679 --materias materia/datos-personales
    ```
 
-   Baja la norma, separa cada artículo con todas sus redacciones y fechas, y comprueba el resultado. Si algo no cuadra, se detiene y dice qué.
-4. Abre tres artículos de `corpus_full/vault/normas/<la-ley>/` y compáralos con la página oficial: uno sin reformas, uno reformado y uno derogado. El programa sugiere cuáles. Mira el texto completo, `vigente_desde` y `estado`. Si la ley no tiene artículos derogados enteros, elige uno con un párrafo derogado.
+   Baja la norma, separa cada artículo con todas sus redacciones y fechas, y comprueba el resultado. Si algo no cuadra, se detiene y dice qué. Si no reconoce desde cuándo rige la norma, busca la frase en el propio texto y repite el comando con `--rige 2009-01-11 --cita "la frase literal"`.
+4. Abre tres artículos de `corpus_full/vault/normas/<la-ley>/` y compáralos con la página oficial: uno sin reformas, uno reformado y uno derogado. El programa sugiere cuáles. Mira el texto completo, `vigente_desde` y `estado`. Si la ley no tiene artículos derogados enteros, elige uno con un párrafo derogado. Si nunca se reformó, compara tres artículos cualesquiera.
 5. Si el programa dice que hay artículos **por cotejar**, la fuente no permite saber con certeza desde cuándo rigen. Se publican con ese aviso. Míralos en la página oficial y cuenta en el Pull Request lo que viste; si encuentras la frase que da la fecha, cópiala.
 6. Corre las pruebas con `pytest -q`.
 7. Envía el Pull Request con estos archivos:

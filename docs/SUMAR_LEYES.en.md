@@ -69,8 +69,8 @@ To send your change you need a GitHub account. The **Fork** button on the projec
    python scripts/agregar_norma.py 32016R0679 --materias materia/datos-personales
    ```
 
-   It downloads the law, splits out each article with all its wordings and dates, and checks the result. If something does not add up, it stops and says what.
-4. Open three articles in `corpus_full/vault/normas/<la-ley>/` and compare them with the official page: one never amended, one amended and one repealed. The program suggests which. Look at the full text, `vigente_desde` and `estado`. If the law has no fully repealed articles, pick one with a repealed paragraph.
+   It downloads the law, splits out each article with all its wordings and dates, and checks the result. If something does not add up, it stops and says what. If it cannot tell from when the law applies, find the sentence in the text itself and run the command again with `--rige 2009-01-11 --cita "the literal sentence"`.
+4. Open three articles in `corpus_full/vault/normas/<la-ley>/` and compare them with the official page: one never amended, one amended and one repealed. The program suggests which. Look at the full text, `vigente_desde` and `estado`. If the law has no fully repealed articles, pick one with a repealed paragraph. If it was never amended, compare any three articles.
 5. The program may say some articles are **por cotejar** (to be checked). This means the source does not show for certain since when they apply. They are published with that notice. Look at them on the official page and say in the Pull Request what you saw. If you find the sentence that gives the date, copy it.
 6. Run the tests with `pytest -q`.
 7. Send the Pull Request with these files:

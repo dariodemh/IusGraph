@@ -40,3 +40,12 @@ def test_las_solicitudes_aceptan_todos_los_campos_que_se_anuncian():
 
     for bloque, funcion in (("proponer.normas_spij", proposals.proponer_solicitud_norma), ("proponer.normas_externas", proposals.proponer_solicitud_norma_externa)):
         assert set(CAMPOS[bloque]["properties"]) <= set(inspect.signature(funcion).parameters), bloque
+
+
+def test_una_solicitud_incompleta_dice_que_le_falta(tmp_path):
+    """Sin título o sin tipo, la llamada fallaba entera y el agente no sabía qué campo faltaba."""
+    from iusgraph.proposals import proponer_solicitud_norma_externa
+
+    vacio = {"normas": set(), "materias": set()}
+    r = proponer_solicitud_norma_externa(tmp_path / "x.db", tmp_path, pais="es", norma_id="es/ley/50-1980", persistir=False, existing_ids=vacio)
+    assert not r["aceptada"] and any("titulo" in e for e in r["errores"]) and any("tipo_dispositivo" in e for e in r["errores"])
