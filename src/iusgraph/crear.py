@@ -60,7 +60,7 @@ def _leeme(nombre: str, j: jurisdicciones.Jurisdiccion) -> str:
     oficial = conector_oficial(j.codigo)
     ejemplo = {"es": "iusgraph importar boe_es -o numero=39/2015 -o tipo=Ley --materias materia/administrativo",
                "co": "iusgraph importar senado_co -o tipo=ley -o numero=1480 -o anio=2011 --materias materia/consumidor",
-               "cl": "iusgraph importar bcn_cl -o tipo=ley -o numero=19496 --materias materia/consumidor"}.get(j.codigo)
+               "cl": "iusgraph importar bcn_cl -o tipo=ley -o numero=20009 --materias materia/consumidor/financiero"}.get(j.codigo)
     if not ejemplo:
         ejemplo = "iusgraph importar tabla -o mapeo=mapeo.yaml" if oficial is None else f"iusgraph importar {oficial.nombre} -o …"
     return f"""# {nombre}

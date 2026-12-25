@@ -1,6 +1,42 @@
 # Sumar una ley o un país
 
-Esta receta se escribió al sumar España y la Unión Europea, y se prueba con agentes que solo reciben esta página. Si te pierdes en un paso, el error es de la receta: abre un [issue](https://github.com/dariodemh/IusGraph/issues/new/choose).
+No hace falta saber programar. Pega uno de estos textos en tu agente y cambia la ley del ejemplo por la tuya.
+
+## Desde un chat
+
+Sirve para leyes de Perú, Colombia, Chile y España. Antes [conecta IusGraph a tu agente](https://iusgraph.dariomorales.com/participa/#conectar), una sola vez. Para el Perú conecta también el [SPIJ](https://iusgraph.dariomorales.com/participa/#spij), y para Chile usa tu [clave de LeyChile](https://iusgraph.dariomorales.com/participa/#leychile).
+
+```text
+Quiero sumar a IusGraph la Ley 50/1980 de España, de Contrato de Seguro. Mira primero si ya está. Si falta, búscala en su fuente oficial y comprueba que siga vigente. Prepara la propuesta para traerla completa desde esa fuente, sin copiar los artículos. Dime desde qué día rige y con qué frase lo sabes. Déjala en borrador, muéstrame un resumen y espera a que te diga que sí para enviarla.
+```
+
+La página [Fuentes](https://iusgraph.dariomorales.com/fuentes/) tiene el texto de cada país. También el de México y el de la Comunidad Andina, donde el agente copia los artículos.
+
+## Con un agente en tu computadora
+
+Hace falta para la Unión Europea, que todavía no se puede sumar desde un chat. Sirve un agente que trabaje con archivos, como Claude Code o Codex.
+
+1. Instala la app de Claude en tu computadora, ábrela y entra en «Code».
+2. Elige una carpeta vacía.
+3. Pega el texto. El agente instala lo que falte y te pide permiso para cada cosa.
+4. Para enviar el aporte hace falta una cuenta gratuita de [GitHub](https://github.com/signup).
+
+```text
+Quiero sumar a IusGraph el Reglamento (CE) 864/2007, Roma II. Sigue esta guía: https://github.com/dariodemh/IusGraph/blob/main/docs/SUMAR_LEYES.md. No sé programar: haz tú los pasos y explícame en una frase cada permiso que pidas. Compara tres artículos con EUR-Lex y cuéntame qué viste. Deja listo el aporte y espera a que te diga que sí para enviarlo.
+```
+
+## Un país que todavía no está
+
+Tu agente averigua si la fuente oficial sirve y escribe un informe. Pégalo en [este formulario](https://github.com/dariodemh/IusGraph/issues/new?template=fuente_de_un_pais.yml).
+
+```text
+Quiero que IusGraph tenga las leyes de Bolivia. Averigua en qué sitio oficial se publican y pruébalo con tres: una corta, un código y una con muchas reformas. Escribe un informe de una página que responda, con enlaces y frases literales: quién publica el sitio; si el texto trae incorporadas las reformas; si dice desde cuándo rige cada cambio; en qué formato está; si sus condiciones y su robots.txt permiten que lo lea un programa; y si pide clave o captcha. Lo que no puedas comprobar, dilo. No envíes nada: entrégame el informe listo para copiar.
+```
+
+Si te pierdes en un paso, el error es de esta página: abre un [issue](https://github.com/dariodemh/IusGraph/issues/new/choose).
+
+<details>
+<summary><b>Si programas</b> (y para el agente que trabaja en tu computadora)</summary>
 
 ## Preparar la computadora
 
@@ -88,3 +124,5 @@ Reglas que no cambian:
 ### 5. Por dónde empezar
 
 La Constitución y el Código Civil. Después, las normas que más se citan: `iusgraph tareas` las lista.
+
+</details>

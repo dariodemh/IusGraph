@@ -1,6 +1,23 @@
 # Conectar una base que ya existe
 
-Un conector trae normas de una fuente y las deja en `vault/`, siempre con el mismo formato.
+Sirve para montar tu propia colección con normas que ya tienes en una tabla o que publica un sitio oficial. Hace falta un agente que trabaje con archivos en tu computadora, como Claude Code o Codex.
+
+1. Instala la app de Claude, ábrela y entra en «Code».
+2. Elige la carpeta donde está tu tabla.
+3. Pega este texto. El agente instala lo que falte y te pide permiso para cada cosa.
+
+```text
+Tengo una tabla con normas en esta carpeta y quiero consultarla con IusGraph. Sigue esta guía: https://github.com/dariodemh/IusGraph/blob/main/docs/CONECTORES.md. No sé programar: haz tú los pasos y explícame en una frase cada permiso que pidas. Mira qué columnas tiene la tabla y pregúntame lo que no quede claro. Trabaja sobre una copia, sin cambiar mi archivo. Al terminar, compara tres artículos con la tabla, dime cuántas normas entraron y ábreme la colección en el navegador. No publiques ni envíes nada.
+```
+
+Para sumar una ley a IusGraph no necesitas esta página: usa [Sumar una ley](SUMAR_LEYES.md). Para traer las leyes de un país nuevo, empieza por [su fuente](SUMAR_LEYES.md#un-país-que-todavía-no-está).
+
+Revisa la licencia y las condiciones de uso de la fuente antes de publicar sus textos.
+
+<details>
+<summary><b>Si programas</b> (y para el agente que trabaja en tu computadora)</summary>
+
+Un conector trae normas de una fuente y las deja en `vault/`, siempre con el mismo formato. Para crear la colección, instalar el programa y verla en el navegador, empieza por [Monta el tuyo](MONTAR_EL_TUYO.md).
 
 | Conector | Qué lee | Historial de versiones |
 |---|---|---|
@@ -13,7 +30,7 @@ Un conector trae normas de una fuente y las deja en `vault/`, siempre con el mis
 
 ```bash
 iusgraph conectores
-iusgraph importar bcn_cl -o tipo=ley -o numero=19496 --materias materia/consumidor
+iusgraph importar bcn_cl -o tipo=ley -o numero=20009
 iusgraph importar boe_es --buscar -o nombre="protección de datos"     # solo busca
 iusgraph actualizar                                                   # trae los cambios de todo lo importado
 ```
@@ -27,8 +44,6 @@ iusgraph nocturno --db dist/iusgraph.db --informe informe.md
 ```
 
 Compara las normas publicadas con su fuente oficial, guarda la versión anterior de lo que cambió y trae las que se pidan en `recetas.yaml`. En GitHub lo ejecuta `.github/workflows/nocturno.yml`, que abre un pull request. Necesita que el repositorio permita a GitHub Actions crear pull requests. Las normas de Chile requieren el secreto `IUSGRAPH_BCN_API_KEY`, y las del SPIJ quedan fuera porque solo se consultan desde una computadora propia.
-
-Revisa siempre la licencia y las condiciones de uso de la fuente antes de publicar sus textos.
 
 ## Una tabla: CSV, JSON o SQL
 
@@ -131,3 +146,5 @@ gaceta_bo = "mi_paquete:GacetaBolivia"
 - Usa `descargar` y `leer_xml`: ponen límites de tamaño y rechazan XML peligroso.
 - Marca `oficial = True` solo si quien pregunta no puede elegir la dirección que se consulta. Esos conectores quedan disponibles para la IA a través de `consultar`; los demás solo funcionan desde la consola.
 - Si la fuente entrega versiones anteriores, devuélvelas todas y pon `con_historial=True`.
+
+</details>

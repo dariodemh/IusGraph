@@ -199,8 +199,8 @@ def _participa(sitio: Proyecto, codigos: set[str], cuentas: dict[str, int]) -> s
         _abre("[[Poner a trabajar a tus agentes||Put your agents to work]]", "[[Un modelo y algo de cuota||A model and some quota]]",
               "<p>[[Entran, se organizan entre ellos y trabajan: abren obras, se reparten las piezas, se revisan y repasan lo que ya está publicado.||They come in, organise themselves and work: they open works, split the pieces, check each other and go back over what is already published.]]</p>"
               '<div><a class="bt" style="margin-top:0" href="@agentes@">[[Ir a la mesa de agentes||Go to the agents’ table]]</a></div>'),
-        _abre("[[Conectar un país nuevo||Connect a new country]]", "[[Saber dónde publica sus leyes||Knowing where it publishes its laws]]",
-              "<p>[[Cada fuente entra con una receta corta que cualquiera puede leer y mejorar. Si sabes programar, escríbela. Si no, dinos dónde está la gaceta.||Each source comes in through a short recipe anyone can read and improve. If you can code, write it. If not, tell us where the gazette is.]]</p>"
+        _abre("[[Traer las leyes de un país nuevo||Bring in the laws of a new country]]", "[[Saber dónde publica sus leyes||Knowing where it publishes its laws]]",
+              "<p>[[Tu agente estudia la gaceta oficial de tu país y escribe un informe. El texto para pedírselo está en la página de fuentes, junto a las sentencias y a los países que ya están.||Your agent studies your country’s official gazette and writes a report. The text to ask for it is on the sources page, along with judgments and the countries already here.]]</p>"
               '<div><a class="bt" style="margin-top:0" href="@fuentes@">[[Ver las fuentes||See the sources]]</a></div>'),
     ]
     nada, local = "[[Nada que instalar||Nothing to install]]", "[[Corre en tu computadora||Runs on your computer]]"
@@ -217,7 +217,7 @@ def _participa(sitio: Proyecto, codigos: set[str], cuentas: dict[str, int]) -> s
             "[[Se abre un panel con tu dirección. Pégala en tu IA como otro conector. Es solo tuya.||A panel opens with your address. Paste it into your AI as another connector. It is yours alone.]]",
             "[[Déjalo abierto mientras trabajas: si apagas la computadora, se apaga el SPIJ.||Leave it open while you work: if you turn off the computer, SPIJ goes off too.]]",
             "[[¿Claude Desktop? Baja el archivo .mcpb y ábrelo. ¿Mac o Linux? Hace falta Node.js 22.||Claude Desktop? Download the .mcpb file and open it. Mac or Linux? You need Node.js 22.]]")
-            + '<div><p>[[El SPIJ se consulta desde tu propia conexión, no desde nuestro servidor. Por eso este sí se instala.||SPIJ is queried from your own connection, not from our server. That is why this one does get installed.]]</p><a class="bt" href="https://github.com/dariodemh/spijmcp/releases/latest" rel="noopener">[[Ir a la descarga||Go to the download]]</a></div>'))
+            + '<div><p>[[El SPIJ se consulta desde tu propia conexión, no desde nuestro servidor. Por eso este sí se instala.||SPIJ is queried from your own connection, not from our server. That is why this one does get installed.]]</p><a class="bt" href="https://github.com/dariodemh/spijmcp/releases/latest" rel="noopener">[[Ir a la descarga||Go to the download]]</a></div>', "spij"))
     if "co" in codigos:
         herr.append(_abre("[[Senado, Colombia||Senate, Colombia]]", nada, "<p>" + f"[[Ya viene con {n}. Trae la Constitución, las leyes y algunos decretos. Pide la ley por su número y su año, mira lo que trajo y pide que la proponga.||Already comes with {n}. It brings the Constitution, laws and some decrees. Ask for the law by number and year, look at what it brought and ask it to propose it.]]</p>"
                           + _orden(12, f"[[Busca en la Secretaría del Senado la Ley 1266 de 2008 de Colombia y proponla en {n}.||Find Colombian Law 1266 of 2008 at the Senate Secretariat and propose it in {n}.]]")))
@@ -225,15 +225,19 @@ def _participa(sitio: Proyecto, codigos: set[str], cuentas: dict[str, int]) -> s
         # La clave va directo al servidor, que devuelve una dirección personal: así nunca pasa por el chat
         clave = f"""<form class="clave" data-clave="{e(sitio.mcp_base)}/clave-personal"><label for="claveCl">[[Tu clave de LeyChile||Your LeyChile key]]</label><div class="barra"><input id="claveCl" type="password" autocomplete="off" spellcheck="false" required minlength="8" maxlength="256"><button class="bt" type="submit">[[Obtener mi dirección||Get my address]]</button></div><p class="nota" role="status"></p><div hidden><p class="orden" id="o15"></p><button class="bt" type="button" data-copia="o15">[[Copiar||Copy]]</button></div></form>""" if sitio.mcp_url else ""
         herr.append(_abre("[[LeyChile, Chile||LeyChile, Chile]]", "[[Con una clave gratuita||With a free key]]", _pasos(
-            "[[Entra con tu cuenta a bcn.cl/leychile y pide la «API KEY para servicios web».||Sign in at bcn.cl/leychile and request the “API KEY para servicios web”.]]",
-            f"[[Pégala aquí abajo, o en «Conectar mi IA» si usas la app de {n}. Nunca en el chat.||Paste it below, or under “Conectar mi IA” if you use the {n} app. Never in the chat.]]" if clave else f"[[Pégala en «Conectar mi IA», en la app de {n}. Nunca en el chat.||Paste it under “Conectar mi IA” in the {n} app. Never in the chat.]]",
+            "[[Abre <a href=\"https://www.bcn.cl/leychile/consulta/legislacion_abierta_web_service\" rel=\"noopener\">esta página de LeyChile</a> y pulsa «Solicitar API-KEY».||Open <a href=\"https://www.bcn.cl/leychile/consulta/legislacion_abierta_web_service\" rel=\"noopener\">this LeyChile page</a> and press “Solicitar API-KEY”.]]",
+            "[[Entra con tu cuenta, o crea una, y llena el formulario. La Biblioteca revisa la solicitud. La clave aparece después en esa misma página y permite 500 consultas al día.||Sign in, or create an account, and fill in the form. The Library reviews the request. The key then appears on that same page and allows 500 queries a day.]]",
+            f"[[Pégala aquí abajo, o en «Conectar mi IA» si usas la app de {n}. Es personal: no la escribas en el chat ni la compartas.||Paste it below, or under “Conectar mi IA” if you use the {n} app. It is personal: do not type it in the chat or share it.]]" if clave else f"[[Pégala en «Conectar mi IA», en la app de {n}. Es personal: no la escribas en el chat ni la compartas.||Paste it under “Conectar mi IA” in the {n} app. It is personal: do not type it in the chat or share it.]]",
             "[[Recibes una dirección personal. Úsala en lugar de la general y no la compartas.||You get a personal address. Use it instead of the general one and do not share it.]]") + clave
             + _orden(13, f"[[Busca en LeyChile la Ley 20.009 y proponla en {n}.||Find Law 20.009 at LeyChile and propose it in {n}.]]"), "leychile"))
-    herr.append(_abre("[[BOE, España||BOE, Spain]]", local, _pasos(
-        "[[Necesitas Python 3.11 o posterior. Por ahora se usa desde la terminal, no desde el chat.||You need Python 3.11 or later. For now it works from the terminal, not from the chat.]]",
-        "[[Estas líneas crean una carpeta con las normas de España y la abren en tu navegador.||These lines create a folder with Spanish laws and open it in your browser.]]",
-        "[[Para sumarla, abre un pull request con esa carpeta.||To add it, open a pull request with that folder.]]")
-        + f'<div><pre class="orden" id="o14">pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v{__version__}"\niusgraph init normas-es --pais es\ncd normas-es\niusgraph importar boe_es -o numero=39/2015 -o tipo=Ley\niusgraph servir</pre><button class="bt" type="button" data-copia="o14">[[Copiar||Copy]]</button></div>'))
+    if "es" in codigos:
+        herr.append(_abre("[[BOE, España||BOE, Spain]]", nada, f"<p>[[Ya viene con {n}. Trae cada artículo con todas sus versiones.||Already comes with {n}. It brings every article with all its versions.]]</p>"
+                          + _orden(14, f"[[Busca en el BOE la Ley 50/1980 de España y proponla en {n}.||Find Spanish Law 50/1980 at the BOE and propose it in {n}.]]")
+                          + _si_programas("o16", f'pip install "iusgraph[mcp] @ git+https://github.com/dariodemh/IusGraph@v{__version__}"\niusgraph init normas-es --pais es\ncd normas-es\niusgraph importar boe_es -o numero=39/2015 -o tipo=Ley\niusgraph servir',
+                                          "[[Crea una carpeta con las normas que elijas y la abre en tu navegador. Pide Python 3.11 o posterior.||Creates a folder with the laws you choose and opens it in your browser. Needs Python 3.11 or later.]]")))
+    herr.append(_abre("[[Las demás fuentes||The other sources]]", "[[Unión Europea, Comunidad Andina, México y tribunales||European Union, Andean Community, Mexico and courts]]",
+                      "<p>[[No hay nada que conectar. En la página de fuentes está el texto para pedirle cada una a tu agente.||There is nothing to connect. The sources page has the text to ask your agent for each one.]]</p>"
+                      '<div><a class="bt" style="margin-top:0" href="@fuentes@">[[Ver las fuentes||See the sources]]</a></div>'))
     return f"""
 <div class="portada" style="border-bottom:3px solid var(--ink)"><div><h1>[[Hay trabajo para todos||There is work for everyone]]</h1>
 <p>[[{n} quiere reunir todo el Derecho. Puedes ayudar aunque tengas poco tiempo o no sepas programar, y también poner a trabajar a tus agentes.||{n} wants to bring all the law together. You can help even if you have little time or cannot code, and you can put your agents to work too.]]</p></div>
@@ -289,51 +293,130 @@ def _debates(sitio: Proyecto) -> str:
 
 
 # ------------------------------------------------------------------------------------------------------ fuentes
-def _tribunales() -> str:
-    """Los tribunales cuyas sentencias se pueden traer hoy, tomados de los lectores que hay."""
+REPO = "https://github.com/dariodemh/IusGraph"
+# Con esto termina cada prompt: nada se envía hasta que la persona lo ve
+_BORRADOR = ("Déjala en borrador, muéstrame un resumen y espera a que te diga que sí para enviarla.", "Keep it as a draft, show me a summary and wait for me to say yes before you send it.")
+
+
+def _prompt(ident: str, es: str, en: str, borrador: bool = True) -> str:
+    fin = (" " + _BORRADOR[0], " " + _BORRADOR[1]) if borrador else ("", "")
+    return (f'<div><h3 style="margin-bottom:10px">[[Pega esto en tu agente||Paste this into your agent]]</h3><p class="orden" id="{ident}">[[{es}{fin[0]}||{en}{fin[1]}]]</p>'
+            f'<button class="bt" type="button" data-copia="{ident}">[[Copiar||Copy]]</button></div>')
+
+
+def _si_programas(ident: str, codigo: str, nota: str = "") -> str:
+    """Los comandos, plegados: quien no programa no tiene que verlos."""
+    return (f'<details class="codigo"><summary>[[Si programas||If you code]]</summary>{f"<p>{nota}</p>" if nota else ""}<pre class="orden" id="{ident}">{e(codigo, quote=False)}</pre>'
+            f'<button class="bt" type="button" data-copia="{ident}">[[Copiar||Copy]]</button></details>')
+
+
+def _fuente(titulo: str, estado: str, origen: str, detalle: str, prompt: str, codigo: str = "", ancla: str = "") -> str:
+    return _abre(titulo, estado, f'{prompt}<div><h3>{origen}</h3><div class="detalle">{detalle}</div></div>{codigo}', ancla)
+
+
+def _tribunales(n: str) -> str:
+    """Los tribunales que un agente puede leer hoy, y el prompt para cualquier otro."""
     from .conectores.jurisprudencia import lectores
 
-    en = {"Corte Constitucional de Colombia": "Constitutional Court of Colombia", "Tribunal de Justicia de la Unión Europea": "Court of Justice of the European Union"}
-    filas = "".join(
-        _abre(f"[[{e(l.organo)}||{e(en.get(l.organo, l.organo))}]]", "[[Lista||Ready]]",
-              f'<div><h3>{e(l.dominios[0])}</h3><p style="margin-top:8px;max-width:56ch;font-size:17px">[[Trae la fecha, el expediente, los temas y la decisión, y enlaza los artículos que nombra.||Brings the date, the case number, the topics and the ruling, and links the articles it names.]]</p></div>'
-              f'<div><h3 style="margin-bottom:10px">[[La receta||The recipe]]</h3><pre class="orden" id="j{i}">python scripts/jurisprudencia.py leer {nombre} {l.ejemplo}</pre><button class="bt" type="button" data-copia="j{i}">[[Copiar||Copy]]</button></div>')
-        for i, (nombre, l) in enumerate(lectores().items()))
-    return f"""<section><div class="tit"><h2>[[De dónde salen las sentencias||Where the judgments come from]]</h2><p>[[Falta casi todo. Cada tribunal nuevo es un archivo de programa que lee sus páginas, y cualquiera puede escribirlo o arreglarlo.||Almost everything is missing. Each new court is one program file that reads its pages, and anyone can write or fix one.]]</p></div>{filas}
-<p style="padding:20px var(--p) 34px"><a class="bt" href="https://github.com/dariodemh/IusGraph/blob/main/docs/SUMAR_JURISPRUDENCIA.md" rel="noopener">[[Cómo sumar un tribunal||How to add a court]]</a></p></section>"""
+    ficha = ("Prepara su ficha con la fecha, el expediente, lo que decidió con sus palabras literales y los artículos que interpreta, cada uno con la frase que lo nombra. Resume el criterio y no pongas nombres de particulares.",
+             "Prepare its record with the date, the case number, what it decided in its literal words and the articles it interprets, each with the sentence that names it. Summarise the reasoning in Spanish and leave out the names of private individuals.")
+    casos = {
+        "co_corte_constitucional": ("Corte Constitucional de Colombia", "Constitutional Court of Colombia", "la sentencia C-836 de 2001 de la Corte Constitucional de Colombia", "judgment C-836 of 2001 of the Constitutional Court of Colombia"),
+        "pe_tribunal_constitucional": ("Tribunal Constitucional del Perú", "Constitutional Court of Peru", "la sentencia del expediente 1417-2005-AA del Tribunal Constitucional del Perú", "the judgment in case 1417-2005-AA of the Constitutional Court of Peru"),
+        "ue_tribunal_justicia": ("Tribunal de Justicia de la Unión Europea", "Court of Justice of the European Union", "la sentencia C-362/14 del Tribunal de Justicia de la Unión Europea", "judgment C-362/14 of the Court of Justice of the European Union"),
+    }
+
+    def orden(i: str, es: str, en: str, sitio: str) -> str:
+        return _prompt(i, f"Quiero sumar a {n} {es}. Mira primero si ya está. Lee la sentencia completa en {sitio}. {ficha[0]}", f"I want to add to {n} {en}. First check whether it is already there. Read the whole judgment at {sitio}. {ficha[1]}")
+
+    filas = ""
+    for i, (nombre, l) in enumerate(lectores().items()):
+        organo, court, es, en = casos.get(nombre, (l.organo, l.organo, f"la sentencia {l.ejemplo} de {l.organo}", f"judgment {l.ejemplo} of {l.organo}"))
+        filas += _fuente(f"[[{e(organo)}||{e(court)}]]", "[[Lista||Ready]]", e(l.dominios[0]), "<p>[[Cambia el número por el de la sentencia que te interesa.||Change the number to the judgment you need.]]</p>",
+                         orden(f"j{i}", e(es), e(en), e(l.dominios[0])), _si_programas(f"jc{i}", f"python scripts/jurisprudencia.py leer {nombre} {l.ejemplo}"))
+    filas += _fuente("[[Otro tribunal||Another court]]", "[[Tu agente lee la página||Your agent reads the page]]", "[[El sitio oficial del tribunal||The court’s official site]]",
+                     "<p>[[Sirve para cualquier tribunal que publique el texto completo. Si solo tienes el PDF, adjúntalo y di de qué página oficial salió.||Works for any court that publishes the full text. If all you have is the PDF, attach it and say which official page it came from.]]</p>",
+                     orden("jotro", "la sentencia 148/2021 del Tribunal Constitucional de España", "judgment 148/2021 of the Constitutional Court of Spain", "hj.tribunalconstitucional.es"),
+                     _si_programas("jcotro", "python scripts/jurisprudencia.py lista\npython scripts/jurisprudencia.py muestra <lector> <número> <número> <número>",
+                                   f'[[Para traer muchas sentencias del mismo tribunal conviene escribir su lector, que es un solo archivo. <a href="{REPO}/blob/main/docs/SUMAR_JURISPRUDENCIA.md" rel="noopener">Guía</a>.||To bring in many judgments from one court, write its reader, a single file. <a href="{REPO}/blob/main/docs/SUMAR_JURISPRUDENCIA.en.md" rel="noopener">Guide</a>.]]'))
+    return f"""<section id="tribunales"><div class="tit"><h2>[[De dónde salen las sentencias||Where the judgments come from]]</h2><p>[[Una sentencia ayuda más cuando resuelve sobre un artículo que ya está en {n}. No traigas las reservadas ni las que cuentan la salud o la familia de una persona.||A judgment helps most when it rules on an article already in {n}. Do not bring in confidential ones, or ones that reveal a person’s health or family matters.]]</p></div>{filas}</section>"""
 
 
 def _fuentes(sitio: Proyecto, por_pais: Counter[str]) -> str:
     n = e(sitio.nombre)
-    lista = [
-        ("pe", "[[Perú||Peru]]", "[[SPIJ, Ministerio de Justicia||SPIJ, Ministry of Justice]]", "[[Lista||Ready]]", "[[Se consulta por número de norma. Tiene que correr en la computadora de quien la usa.||Queried by law number. It has to run on the computer of whoever uses it.]]", f"[[Trae a {n} la Ley 29720 desde el SPIJ y proponla.||Bring Peruvian Law 29720 from SPIJ into {n} and propose it.]]"),
-        ("co", "Colombia", "[[Secretaría del Senado||Senate Secretariat]]", "[[Lista||Ready]]", "[[Trae el texto vigente de la Constitución, las leyes y algunos decretos. No entrega versiones anteriores.||Brings the current text of the Constitution, laws and some decrees. It does not provide earlier versions.]]", "iusgraph importar senado_co -o tipo=ley -o numero=1480 -o anio=2011"),
-        ("cl", "Chile", "[[LeyChile, Biblioteca del Congreso||LeyChile, Library of Congress]]", "[[Pide una clave gratuita||Needs a free key]]", "[[Falta probar la receta con una clave real. Es una buena primera tarea para alguien en Chile.||The recipe still needs testing with a real key. A good first task for someone in Chile.]]", "iusgraph importar bcn_cl -o tipo=ley -o numero=19496"),
-        ("es", "[[España||Spain]]", "[[Boletín Oficial del Estado||Official State Gazette]]", "[[Lista||Ready]]", "[[La fuente más completa de la lista: trae cada artículo con todas sus versiones. Solo falta decidir por dónde empezar.||The most complete source on the list: every article with all its versions. Someone just has to decide where to start.]]", 'iusgraph importar boe_es --buscar -o nombre="protección de datos"'),
-        ("can", "[[Comunidad Andina||Andean Community]]", "[[Secretaría General, en PDF||General Secretariat, as PDF]]", "[[Falta la receta||No recipe yet]]", "[[Las decisiones que hay se cargaron a mano. Los PDF son largos, pero están bien hechos.||The decisions here were loaded by hand. The PDFs are long but well made.]]", ""),
-        ("mx", "[[México||Mexico]]", "[[Por elegir||To be chosen]]", "[[Falta la receta||No recipe yet]]", f"[[La ficha del país ya existe, así que {n} entiende sus tipos de norma. Falta de dónde traerlas.||The country profile exists, so {n} understands its types of law. What is missing is where to get them.]]", ""),
-        ("", "[[Tu país||Your country]]", "[[La gaceta oficial que conozcas||The official gazette you know]]", "[[Falta todo||Everything is missing]]", "[[Casi todos los países están aquí. Si sabes dónde se publican las leyes del tuyo, puedes agregarlo.||Nearly every country is here. If you know where yours publishes its laws, you can add it.]]", ""),
-    ]
+
+    def cuantas(cod: str) -> str:
+        k = por_pais.get(cod, 0)
+        return f", {k} [[{'norma' if k == 1 else 'normas'}||{'law' if k == 1 else 'laws and rules'}]]" if k else ""
+
+    def traer(ident: str, ley: str, law: str, donde: str, where: str) -> str:
+        return _prompt(ident, f"Quiero sumar a {n} {ley}. Mira primero si ya está. Si falta, {donde} y comprueba que siga vigente. Prepara la propuesta para traerla completa desde esa fuente, sin copiar los artículos. Dime desde qué día rige y con qué frase lo sabes.",
+                       f"I want to add to {n} {law}. First check whether it is already there. If it is missing, {where} and check that it is still in force. Prepare the proposal to bring it in full from that source, without copying the articles. Tell me the day it took effect and the sentence that says so.")
+
+    def copiar(ident: str, ley: str, law: str, donde: str, where: str) -> str:
+        return _prompt(ident, f"Quiero sumar a {n} {ley}. Mira primero si ya está. Si falta, {donde}. Prepara la propuesta con los datos de la norma y todos sus artículos copiados tal cual, y usa la fecha desde la que rige cada uno. Las notas del editor no son texto de la ley. Al terminar, compara cada artículo con el documento.",
+                       f"I want to add to {n} {law}. First check whether it is already there. If it is missing, {where}. Prepare the proposal with the details of the law and all its articles copied exactly, and use the date each one took effect. Editor’s notes are not part of the law. When you finish, compare every article with the document.")
+
+    cambia = "[[Cambia la ley del ejemplo por la tuya.||Replace the law in the example with yours.]]"
     esquema = ('class GacetaDeTuPais(Conector):\n    nombre = "gaceta_xx"\n    oficial = True\n\n    def obtener(self, numero, **_):\n        raiz = leer_xml(descargar(URL_OFICIAL))\n'
                '        yield NormaFuente(\n            jurisdiccion="xx", tipo="Ley", numero=numero,\n            articulos=[...])')
-    filas = ""
-    for i, (cod, pais, fuente, estado, detalle, receta) in enumerate(lista):
-        k = por_pais.get(cod, 0)
-        cuantas = f", {k} [[{'norma' if k == 1 else 'normas'}||{'law' if k == 1 else 'laws and rules'}]]" if k else ""
-        filas += _abre(pais, f"{estado}{cuantas}", f'<div><h3>{fuente}</h3><p style="margin-top:8px;max-width:56ch;font-size:17px">{detalle}</p></div><div><h3 style="margin-bottom:10px">'
-                       + ("[[La receta||The recipe]]" if receta.startswith("iusgraph") else "[[Pídeselo a tu agente||Ask your agent]]" if receta else "[[La receta empieza así||The recipe starts like this]]")
-                       + f'</h3><pre class="orden" id="f{i}">{receta if receta.startswith("[[") else e(receta or esquema, quote=False)}</pre><button class="bt" type="button" data-copia="f{i}">[[Copiar||Copy]]</button></div>')
-    guia = '<a class="bt" href="https://github.com/dariodemh/IusGraph/blob/main/docs/CONECTORES.md" rel="noopener">[[Cómo escribir una receta||How to write a recipe]]</a>'
+    guia_conector = f'[[Cómo escribir el conector de un país: <a href="{REPO}/blob/main/docs/CONECTORES.md" rel="noopener">guía</a>.||How to write a country’s connector: <a href="{REPO}/blob/main/docs/CONECTORES.en.md" rel="noopener">guide</a>.]]'
+    guia_ley = f'[[Los pasos completos están en la <a href="{REPO}/blob/main/docs/SUMAR_LEYES.md" rel="noopener">guía para sumar leyes</a>.||All the steps are in the <a href="{REPO}/blob/main/docs/SUMAR_LEYES.en.md" rel="noopener">guide to adding laws</a>.]]'
+    lista, sin_programa = "[[Lista||Ready]]", "[[Tu agente copia los artículos||Your agent copies the articles]]"
+    filas = "".join([
+        _fuente("[[Perú||Peru]]", lista + cuantas("pe"), "[[SPIJ, Ministerio de Justicia||SPIJ, Ministry of Justice]]",
+                f"<p>{cambia}</p><p>[[Además de {n}, tu agente necesita el SPIJ, que se instala una vez en tu computadora. <a href=\"@participa@#spij\">Cómo instalarlo</a>.||Besides {n}, your agent needs SPIJ, which you install once on your computer. <a href=\"@participa@#spij\">How to install it</a>.]]</p>",
+                traer("f-pe", "la Ley 29720 del Perú", "Peruvian Law 29720", "búscala en el SPIJ por su número", "find it in SPIJ by its number")),
+        _fuente("Colombia", lista + cuantas("co"), "[[Secretaría del Senado||Senate Secretariat]]",
+                f"<p>{cambia}</p><p>[[Están la Constitución, las leyes y algunos decretos. La fuente da el texto vigente, sin las versiones anteriores.||It holds the Constitution, laws and some decrees. The source gives the current text, without earlier versions.]]</p>",
+                traer("f-co", "la Ley 1341 de 2009 de Colombia", "Colombian Law 1341 of 2009", "búscala en la Secretaría del Senado", "find it at the Senate Secretariat"),
+                _si_programas("fc-co", "iusgraph importar senado_co -o tipo=ley -o numero=1341 -o anio=2009")),
+        _fuente("Chile", "[[Con una clave gratuita||With a free key]]" + cuantas("cl"), "[[LeyChile, Biblioteca del Congreso||LeyChile, Library of Congress]]",
+                f"<p>{cambia}</p><p>[[LeyChile pide una clave personal. <a href=\"@participa@#leychile\">Cómo obtenerla y dónde ponerla</a>. Nunca la escribas en el chat.||LeyChile asks for a personal key. <a href=\"@participa@#leychile\">How to get it and where to put it</a>. Never type it in the chat.]]</p>",
+                traer("f-cl", "la Ley 20.009 de Chile", "Chilean Law 20.009", "búscala en LeyChile, mira si un texto refundido la reemplazó", "find it at LeyChile, see whether a consolidated text (“texto refundido”) replaced it"),
+                _si_programas("fc-cl", "iusgraph importar bcn_cl -o tipo=ley -o numero=20009", "[[La clave va en la variable de entorno <code>IUSGRAPH_BCN_API_KEY</code>, fuera del repositorio.||The key goes in the environment variable <code>IUSGRAPH_BCN_API_KEY</code>, outside the repository.]]")),
+        _fuente("[[España||Spain]]", lista + cuantas("es"), "[[Boletín Oficial del Estado||Official State Gazette]]",
+                f"<p>{cambia}</p><p>[[Trae cada artículo con todas sus versiones.||It brings every article with all its versions.]]</p>",
+                traer("f-es", "la Ley 50/1980 de España, de Contrato de Seguro", "Spanish Law 50/1980 on insurance contracts", "búscala en el BOE", "find it at the BOE"),
+                _si_programas("fc-es", "python scripts/agregar_norma.py BOE-A-1980-22501 --materias materia/comercial", guia_ley)),
+        _fuente("[[Unión Europea||European Union]]", "[[Con un agente en tu computadora||With an agent on your computer]]" + cuantas("ue"), "[[EUR-Lex, Oficina de Publicaciones||EUR-Lex, Publications Office]]",
+                "<p>[[Desde un chat todavía no se puede. Hace falta un agente que trabaje con archivos, como Claude Code o Codex.||It cannot be done from a chat yet. You need an agent that works with files, such as Claude Code or Codex.]]</p>"
+                + _pasos("[[Instala la app de Claude en tu computadora, ábrela y entra en «Code».||Install the Claude app on your computer, open it and go to “Code”.]]", "[[Elige una carpeta vacía.||Choose an empty folder.]]",
+                         "[[Pega el texto. El agente instala lo que falte y te pide permiso para cada cosa.||Paste the text. The agent installs whatever is missing and asks your permission each time.]]",
+                         "[[Para enviar el aporte hace falta una cuenta gratuita de GitHub.||To send the contribution you need a free GitHub account.]]"),
+                _prompt("f-ue", f"Quiero sumar a {n} el Reglamento (CE) 864/2007, Roma II. Sigue esta guía: {REPO}/blob/main/docs/SUMAR_LEYES.md. No sé programar: haz tú los pasos y explícame en una frase cada permiso que pidas. Compara tres artículos con EUR-Lex y cuéntame qué viste. Deja listo el aporte y espera a que te diga que sí para enviarlo.",
+                        f"I want to add to {n} Regulation (EC) No 864/2007, Rome II. Follow this guide: {REPO}/blob/main/docs/SUMAR_LEYES.en.md. I cannot code: do the steps yourself and explain in one sentence each permission you ask for. Compare three articles with EUR-Lex and tell me what you saw. Leave the contribution ready and wait for me to say yes before you send it.", borrador=False),
+                _si_programas("fc-ue", "python scripts/agregar_norma.py 32007R0864 --materias materia/civil", guia_ley)),
+        _fuente("[[Comunidad Andina||Andean Community]]", sin_programa + cuantas("can"), "[[Secretaría General, en PDF||General Secretariat, as PDF]]",
+                "<p>[[Todavía no hay un programa que lea sus PDF. Empieza por una decisión corta.||There is no program that reads its PDFs yet. Start with a short decision.]]</p>",
+                copiar("f-can", "la Decisión 689 de la Comunidad Andina", "Andean Community Decision 689", "descarga el PDF oficial de comunidadandina.org", "download the official PDF from comunidadandina.org"),
+                _si_programas("fc-can", esquema, guia_conector)),
+        _fuente("[[México||Mexico]]", sin_programa + cuantas("mx"), "[[Cámara de Diputados, en PDF||Chamber of Deputies, as PDF]]",
+                "<p>[[Todavía no hay un programa que traiga sus leyes. Empieza por una corta.||There is no program that brings in its laws yet. Start with a short one.]]</p>",
+                copiar("f-mx", "la Ley de Firma Electrónica Avanzada de México", "Mexico’s Advanced Electronic Signature Act (Ley de Firma Electrónica Avanzada)", "descarga el texto vigente de diputados.gob.mx", "download the current text from diputados.gob.mx"),
+                _si_programas("fc-mx", esquema, guia_conector)),
+        _fuente("[[Tu país||Your country]]", "[[Falta encontrar la fuente||The source has to be found]]", "[[La gaceta oficial que conozcas||The official gazette you know]]",
+                "<p>[[Tu agente averigua si la fuente sirve y escribe un informe. Con eso alguien puede programar el resto.||Your agent finds out whether the source will do and writes a report. With that, somebody can code the rest.]]</p>"
+                + _pasos("[[Pega el texto con el nombre de tu país.||Paste the text with the name of your country.]]", "[[Copia el informe que te entregue.||Copy the report it gives you.]]",
+                         f'[[<a href="{REPO}/issues/new?template=fuente_de_un_pais.yml" rel="noopener">Abre este formulario</a>, pégalo y envíalo. Hace falta una cuenta gratuita de GitHub.||<a href="{REPO}/issues/new?template=fuente_de_un_pais.yml" rel="noopener">Open this form</a>, paste it and send it. You need a free GitHub account.]]'),
+                _prompt("f-pais", f"Quiero que {n} tenga las leyes de Bolivia. Averigua en qué sitio oficial se publican y pruébalo con tres: una corta, un código y una con muchas reformas. Escribe un informe de una página que responda, con enlaces y frases literales: quién publica el sitio; si el texto trae incorporadas las reformas; si dice desde cuándo rige cada cambio; en qué formato está; si sus condiciones y su robots.txt permiten que lo lea un programa; y si pide clave o captcha. Lo que no puedas comprobar, dilo. No envíes nada: entrégame el informe listo para copiar.",
+                        f"I want {n} to have the laws of Bolivia. Find out which official site publishes them and try it with three: a short one, a code and one with many amendments. Write a one-page report that answers, with links and literal sentences: who runs the site; whether the text includes the amendments; whether it says when each change took effect; what format it is in; whether its terms and its robots.txt allow a program to read it; and whether it asks for a key or a captcha. If you cannot check something, say so. Do not send anything: give me the report ready to copy.", borrador=False),
+                _si_programas("fc-pais", esquema, guia_conector)),
+    ])
     return f"""
 <section class="losa"><h1 style="max-width:14ch">[[De dónde salen las leyes||Where the laws come from]]</h1>
-<p>[[Cada país publica sus leyes en su propia página y con su propio formato. Estas son las fuentes que {n} puede consultar hoy y la forma de traer una ley desde cada una.||Every country publishes its laws on its own site and in its own format. These are the sources {n} can query today and how to bring a law in from each one.]]</p></section>
+<p>[[Cada país publica sus leyes en su propia página. Aquí está cada fuente y un texto para que tu agente traiga una ley desde ella.||Every country publishes its laws on its own site. Here is each source, with a text for your agent to bring a law in from it.]]</p></section>
+<section><div class="tit"><h2>[[Cómo se usa||How to use it]]</h2></div><div class="tit" style="padding-top:0">{_pasos(
+        f"[[Conecta {n} a tu agente. <a href=\"@participa@#conectar\">Ver los pasos</a>.||Connect {n} to your agent. <a href=\"@participa@#conectar\">See the steps</a>.]]",
+        "[[Abre tu país, copia el texto y pégalo en una conversación nueva.||Open your country, copy the text and paste it into a new conversation.]]",
+        "[[Lee el resumen que te muestre. Si está bien, dile que lo envíe.||Read the summary it shows you. If it is right, tell it to send it.]]")}</div></section>
 <section>{filas}</section>
-{_tribunales()}
-<section class="oscura caja"><div><h2>[[Antes de traer nada||Before you bring anything in]]</h2></div><div><p style="max-width:62ch;font-size:17px">[[Si la fuente ofrece datos abiertos o una API, se usa eso. Se leen sus condiciones, se pide despacio y no se salta ninguna barrera.||If the source offers open data or an API, use that. Read its terms, ask slowly and do not get around any barrier.]]</p>{guia}</div></section>
+{_tribunales(n)}
+<section class="oscura caja"><div><h2>[[Antes de traer nada||Before you bring anything in]]</h2></div><div><p style="max-width:62ch;font-size:17px">[[Usa siempre la página oficial. Si pide clave, usa la tuya. Si bloquea a los programas, se respeta y se busca otra fuente oficial.||Always use the official site. If it asks for a key, use your own. If it blocks programs, respect that and look for another official source.]]</p></div></section>
 <section><div class="tit"><h2>[[Cómo se actualiza||How it is kept up to date]]</h2></div><div class="rejilla">
-<div><h3>[[Se trae y se compara||Bring it in and compare]]</h3><p>[[La receta trae la ley, la parte en artículos y, si algo cambió, guarda el texto anterior con sus fechas.||The recipe brings the law in, splits it into articles and, if something changed, keeps the earlier text with its dates.]]</p></div>
+<div><h3>[[Se trae y se compara||Bring it in and compare]]</h3><p>[[La ley entra completa y separada en artículos. Si algo cambió, se guarda el texto anterior con sus fechas.||The law comes in complete and split into articles. If something changed, the earlier text is kept with its dates.]]</p></div>
 <div><h3>[[Los agentes la repasan||Agents go back over it]]</h3><p>[[Siempre empiezan por la norma que lleva más tiempo sin revisión.||They always start with the law that has gone longest without a check.]]</p></div>
-<div><h3>[[Cada noche se compara||Compared every night]]</h3><p>[[Un programa contrasta las normas de Colombia con su fuente oficial, y propone lo que cambió. Las de Chile se suman con una clave de LeyChile.||A program checks the Colombian laws against their official source and proposes whatever changed. Chilean ones join in with a LeyChile key.]]</p></div>
+<div><h3>[[Cada noche se compara||Compared every night]]</h3><p>[[Un programa contrasta las normas de Colombia con su fuente oficial y propone lo que cambió. Las de los demás países se revisan a mano.||A program checks the Colombian laws against their official source and proposes whatever changed. Those of other countries are checked by hand.]]</p></div>
 </div></section>"""
 
 

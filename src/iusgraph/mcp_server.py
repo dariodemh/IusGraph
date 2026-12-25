@@ -1921,6 +1921,12 @@ def create_mcp_server(
                         "errores": [f"Acción desconocida '{accion}'. Usa 'lote', 'confirmar', 'rechazar', 'diferir' o 'publicar_observacion'."],
                     }
 
+                from . import claves_personales
+
+                clave_cl = claves_personales.clave_de(claves_personales.codigo_de_contexto(ctx))
+                if reemplazadas := await anyio.to_thread.run_sync(lambda: herramientas.reemplazadas_por_refundido(db_path, normas_externas or [], clave_cl)):
+                    return {"aceptada": False, "enviado": False, "errores": reemplazadas}
+
                 prep = await anyio.to_thread.run_sync(
                     lambda: herramientas.lote_preparar(
                         db_path, rev,
@@ -1939,9 +1945,9 @@ def create_mcp_server(
                     )
                 )
                 if any(str(n.get("pais") or "").strip().lower() in ("cl", "chile") for n in normas_externas or [] if isinstance(n, dict)):
-                    from . import claves_personales, fuentes_vivo
+                    from . import fuentes_vivo
 
-                    if not claves_personales.clave_de(claves_personales.codigo_de_contexto(ctx)) and not os.environ.get(fuentes_vivo.BCN_ENV, "").strip():
+                    if not clave_cl and not os.environ.get(fuentes_vivo.BCN_ENV, "").strip():
                         prep["falta_clave_chile"] = "La solicitud vale, pero nadie la ha comparado todavía con LeyChile. " + fuentes_vivo.pedir_clave_cl()
                 nuevas_ids = [r["revision_id"] for r in (prep.get("revisiones_creadas") or []) if r.get("revision_id")]
                 # `revision_ids` en un lote = las que quedaron listas en un intento anterior con errores: van en el mismo PR

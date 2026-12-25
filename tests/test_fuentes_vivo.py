@@ -164,3 +164,68 @@ def test_lo_que_trae_el_senado_rige_desde_que_se_publico_la_ley(tmp_path, monkey
     # Del artículo modificado no se sabe desde cuándo rige su texto de hoy: no se le inventa la fecha de la ley
     assert sorted(x.name for x in carpeta.glob("art-*")) == ["art-1-2008-12-31.md", "art-13-2026-12-15.md", "art-19a-2008-12-31.md"]
     assert "Artículo 19A.- Objeto" in (carpeta / "art-19a-2008-12-31.md").read_text(encoding="utf-8")
+
+
+def _norma_cl(idn, tipo, num, titulo, pub, version):
+    return (f"<Norma><IdNorma>{idn}</IdNorma><TiposNumeros><TipoNumero><Descripcion>{tipo}</Descripcion><Numero>{num}</Numero></TipoNumero></TiposNumeros>"
+            f"<TituloNorma>{titulo}</TituloNorma><FechaPublicacion>{pub}</FechaPublicacion><InicioDeVigencia>{version}</InicioDeVigencia><Url>https://www.leychile.cl/Navegar?idNorma={idn}</Url></Norma>")
+
+
+def _leychile_con_refundido(monkeypatch):
+    """La Ley 19.496 como la da LeyChile: «no derogado» y detenida en 2021, con el DFL que la refundió aparte."""
+    vieja = _norma_cl(61438, "Ley", "19496", "ESTABLECE NORMAS SOBRE PROTECCION DE LOS DERECHOS DE LOS CONSUMIDORES", "07-MAR-1997", "2021-04-20")
+    nueva = _norma_cl(1160403, "Decreto Con Fuerza De Ley", "3", "FIJA TEXTO REFUNDIDO, COORDINADO Y SISTEMATIZADO DE LA LEY N° 19.496, QUE ESTABLECE NORMAS", "31-MAY-2021", "2025-07-11")
+    texto = ('<Norma xmlns="http://www.leychile.cl/esquemas" normaId="61438" fechaVersion="2021-04-20" derogado="no derogado"><Identificador fechaPublicacion="1997-03-07"><TiposNumeros><TipoNumero>'
+             "<Tipo>Ley</Tipo><Numero>19496</Numero></TipoNumero></TiposNumeros></Identificador><Metadatos><TituloNorma>T</TituloNorma></Metadatos><EstructurasFuncionales>"
+             '<EstructuraFuncional tipoParte="Artículo" transitorio="no transitorio" derogado="no derogado" fechaVersion="1997-03-07" idParte="9"><Texto>Artículo 1.- Uno.</Texto>'
+             "<Metadatos><NombreParte>1</NombreParte></Metadatos></EstructuraFuncional></EstructurasFuncionales></Norma>").encode()
+    monkeypatch.setenv("IUSGRAPH_BCN_API_KEY", "x")
+    f.olvidar_respuestas()
+    monkeypatch.setattr(f, "_get_bcn", lambda q: texto if "servicio/7/" in q else f"<Normas total='1'>{nueva if 'refundido' in q else vieja}</Normas>".encode())
+
+
+def test_leychile_avisa_si_un_texto_refundido_reemplazo_la_ley(monkeypatch):
+    import pytest
+
+    from iusgraph.conectores import conector
+
+    _leychile_con_refundido(monkeypatch)
+    x = f.buscar_norma_externa("cl", tipo="ley", numero="19496")["resultados"][0]
+    assert x["texto_refundido"]["norma_id_sugerido"] == "cl/dfl/3-2021" and "no es el texto vigente" in x["aviso"]
+    r = f.obtener_norma_externa("cl", id_norma="61438")
+    assert r["norma_reemplazada"] and r["articulos"][0]["estado"] == "SUSTITUIDO" and "id_norma=1160403" in r["aviso"]
+    # Con una fecha se pide a propósito el texto de entonces: se entrega, y la norma queda como ya no vigente
+    assert f.obtener_norma_externa("cl", id_norma="61438", fecha="2010-01-01")["articulos"][0]["estado"] == "VIGENTE"
+    with pytest.raises(f.FuenteNoDisponible, match="texto refundido"):
+        list(conector("bcn_cl").obtener(id_norma="61438"))
+    assert next(iter(conector("bcn_cl").obtener(id_norma="61438", fecha="2010-01-01"))).derogada
+
+
+def test_no_se_propone_una_ley_chilena_ya_refundida(monkeypatch, tmp_path):
+    import sqlite3
+
+    from iusgraph.herramientas import reemplazadas_por_refundido
+
+    _leychile_con_refundido(monkeypatch)
+    db = tmp_path / "b.db"
+    c = sqlite3.connect(db)
+    c.execute("CREATE TABLE normas (id TEXT, titulo TEXT, jurisdiccion TEXT)")
+    c.commit()
+    pedida = [{"pais": "cl", "norma_id": "cl/ley/19496"}]
+    assert "id_norma=1160403" in reemplazadas_por_refundido(db, pedida)[0]  # lo dice LeyChile
+    c.execute("INSERT INTO normas VALUES ('cl/dfl/3-2021', 'DFL Nº 3 (2021) — Fija texto refundido, coordinado y sistematizado de la Ley Nº 19.496', 'cl')")
+    c.commit()
+    c.close()
+    assert "ya está en la base" in reemplazadas_por_refundido(db, pedida)[0]
+    assert reemplazadas_por_refundido(db, [{"pais": "cl", "norma_id": "cl/ley/19496", "fecha": "2010-01-01"}]) == []
+
+
+def test_que_titulos_refunden_una_ley():
+    dfl = "FIJA EL TEXTO REFUNDIDO, COORDINADO Y SISTEMATIZADO DE LA LEY "
+    assert f.refunde(dfl + "Nº 18.695, ORGANICA CONSTITUCIONAL DE MUNICIPALIDADES", "Ley", "18695")
+    assert f.refunde(dfl + "DE TRÁNSITO", "Ley", "18290", "LEY DE TRANSITO") and not f.refunde(dfl + "DE TRÁNSITO", "Ley", "18290", "LEY DE BANCOS Y OTROS")
+    assert f.refunde("FIJA EL TEXTO REFUNDIDO DEL DECRETO LEY Nº 211, DE 1973", "Decreto Ley", "211", anio="1973")
+    assert not f.refunde("FIJA EL TEXTO REFUNDIDO DEL DECRETO LEY Nº 211, DE 1973", "Decreto Ley", "211", anio="1925")  # los decretos leyes repiten número
+    assert not f.refunde("FIJA EL TEXTO REFUNDIDO DEL DECRETO LEY Nº 211, DE 1973", "Ley", "211")
+    assert not f.refunde("MODIFICA EL DFL 3, QUE FIJA TEXTO REFUNDIDO DE LA LEY N° 19.496", "Ley", "19496")
+    assert not f.refunde(dfl + "Nº20.370 CON LAS NORMAS NO DEROGADAS DEL DECRETO LEY Nº 1", "Decreto Ley", "1")

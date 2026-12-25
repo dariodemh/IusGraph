@@ -80,7 +80,7 @@ iusgraph importar boe_es -o numero=39/2015 -o tipo=Ley
 iusgraph servir      # viewer at http://localhost:8000 and MCP at http://localhost:8000/mcp
 ```
 
-The interface is in Spanish. Statutes can be in any language; cross-references are detected automatically in Spanish, Portuguese and English. Guides, in Spanish: [full setup, Docker included](docs/MONTAR_EL_TUYO.md) · [add a law or a country](docs/SUMAR_LEYES.md) · [connect an existing database](docs/CONECTORES.md)
+The interface is in Spanish. Statutes can be in any language; cross-references are detected automatically in Spanish, Portuguese and English. Guides: [full setup, Docker included](docs/MONTAR_EL_TUYO.md) (in Spanish) · [add a law or a country](docs/SUMAR_LEYES.en.md) · [connect an existing database](docs/CONECTORES.en.md)
 
 ## Quickstart (Developers)
 
@@ -158,7 +158,7 @@ npm run tauri build  # native installers
 - **Mistakes measured and published.** Random articles are compared with the official source: mistakes went down from 17.3% to 0.7% in Peru, Colombia and Chile. In the 49 acts added later it was 5.0% before they were fixed. [How we measure](docs/PRECISION.en.md).
 - **Correct an article from the website**, with no account. Every contribution gets an automatic review that says what is missing and how to fix it.
 - **Search by number:** “art. 1996 del Código Civil” goes to the exact article.
-- **Recipes to add** [a law](docs/SUMAR_LEYES.md) or [a court](docs/SUMAR_JURISPRUDENCIA.md) (in Spanish).
+- **Recipes to add** [a law](docs/SUMAR_LEYES.en.md) or [a court](docs/SUMAR_JURISPRUDENCIA.en.md).
 
 ### v1.5.1 — Sources in plain sight
 - **SPIJ with one button:** the desktop app downloads the Peruvian connector and its Node, checks they are the published files and turns it on. No separate installer or Node.js needed, on Mac and Linux too.

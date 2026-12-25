@@ -1,0 +1,25 @@
+name: Fuente de las leyes de un país / A country's source of laws
+description: Dónde publica sus leyes un país que todavía no está. / Where a country not yet here publishes its laws.
+title: "Fuente: "
+body:
+  - type: input
+    id: pais
+    attributes:
+      label: "País / Country"
+      description: ""
+    validations:
+      required: true
+  - type: input
+    id: enlace
+    attributes:
+      label: "Enlace al sitio oficial / Link to the official site"
+      description: ""
+    validations:
+      required: true
+  - type: textarea
+    id: informe
+    attributes:
+      label: "Informe / Report"
+      description: "Pega aquí lo que escribió tu agente / Paste here what your agent wrote"
+    validations:
+      required: true

@@ -6,6 +6,7 @@ IusGraph valida lo verificable de forma determinista (IDs, vigencia, citas liter
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import re
@@ -265,6 +266,34 @@ def solicitar_norma_spij(db_path: Path, rev: Revisiones, **kw: Any) -> dict[str,
         puntos_de_revision=puntos,
         objetos=[ent["norma_id"]],
     )
+
+
+def reemplazadas_por_refundido(db_path: Path, normas: list[dict[str, Any]], clave_cl: str | None = None) -> list[str]:
+    """Avisos de las normas chilenas pedidas que un texto refundido ya reemplazó. Con `fecha` se pide a propósito el texto antiguo.
+
+    Mira primero la base y, si hay clave, también LeyChile. Sin clave ni red se sigue: la solicitud se vuelve a comprobar al traer el texto.
+    """
+    from . import fuentes_vivo as fv
+
+    avisos = []
+    for n in normas:
+        if not isinstance(n, dict) or n.get("fecha") or not (m := re.fullmatch(r"cl/(ley|dl)/(\d+)", str(n.get("norma_id") or "").strip())):
+            continue
+        tipo, numero = {"ley": "ley", "dl": "decreto ley"}[m[1]], m[2]
+        with contextlib.closing(sqlite3.connect(db_path)) as c:
+            en_base = next((f"{m[0]}: la reemplazó un texto refundido que ya está en la base, {i} ({t}). No hace falta sumarla."
+                            for i, t in c.execute("SELECT id, titulo FROM normas WHERE jurisdiccion = 'cl'") if i != m[0] and fv.refunde(t or "", tipo, numero)), None)
+        if en_base:
+            avisos.append(en_base)
+            continue
+        try:
+            r = fv.buscar_norma_externa("cl", tipo=tipo, numero=numero, **({"bcn_api_key": clave_cl} if clave_cl else {}))
+        except fv.FuenteNoDisponible:
+            continue
+        x = next((x for x in r.get("resultados") or [] if x["norma_id_sugerido"] == m[0]), None)
+        if x and (x.get("texto_refundido") or {}).get("reemplaza"):
+            avisos.append(f"{x['aviso']} Propón esa en su lugar, con norma_id '{x['texto_refundido']['norma_id_sugerido']}'.")
+    return avisos
 
 
 def solicitar_norma_externa(db_path: Path, rev: Revisiones, **kw: Any) -> dict[str, Any]:

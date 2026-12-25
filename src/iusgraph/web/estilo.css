@@ -44,6 +44,12 @@ summary span{flex:0 1 320px;font-weight:600}
 .dentro{display:flex;flex-wrap:wrap;gap:18px 48px;padding:2px var(--p) 32px}
 .dentro>*{flex:1 1 340px;min-width:0}
 .dentro>p{max-width:56ch;font-size:17px}
+.detalle p{max-width:56ch;margin-top:8px;font-size:17px}
+.detalle .pasos{margin-top:10px}
+/* lo que solo usa quien programa */
+.dentro>.codigo{flex:1 1 100%;border-top:1px solid var(--raya)}
+.codigo summary{min-height:48px;padding:0;font-size:16.5px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.codigo>p{margin-bottom:12px;font-size:16.5px}
 .oscura details{border-top:1px solid rgba(221,219,213,.35)}
 .oscura details[open]{background:var(--panel);color:var(--ink)}
 .oscura summary:hover{background:#4F4D48}

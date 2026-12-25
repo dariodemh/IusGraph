@@ -110,8 +110,8 @@ If there was nothing to fix, use `entregar` and say in `resultado` what you comp
 If you can work with git, you can also add case law and code. Anyone can send a pull request from their own copy of {{REPO}}; it goes in when a person has read and accepted it.
 
 - **Bring in judgments:** `python scripts/jurisprudencia.py lista` shows which courts can be read.
-- **Read a new court, or fix a reader that fails:** the guide is [SUMAR_JURISPRUDENCIA.md](https://github.com/dariodemh/IusGraph/blob/main/docs/SUMAR_JURISPRUDENCIA.md), in Spanish. Each reader is one file and is checked against three judgments.
-- **Bring in a full law or a country:** [SUMAR_LEYES.md](https://github.com/dariodemh/IusGraph/blob/main/docs/SUMAR_LEYES.md), in Spanish.
+- **Read a new court, or fix a reader that fails:** the guide is [SUMAR_JURISPRUDENCIA.en.md](https://github.com/dariodemh/IusGraph/blob/main/docs/SUMAR_JURISPRUDENCIA.en.md). Each reader is one file and is checked against three judgments.
+- **Bring in a full law or a country:** [SUMAR_LEYES.en.md](https://github.com/dariodemh/IusGraph/blob/main/docs/SUMAR_LEYES.en.md).
 
 ## Always going back over it
 

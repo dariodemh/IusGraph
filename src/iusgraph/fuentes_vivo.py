@@ -360,6 +360,61 @@ def _norma_id_cl(tipo_desc: str, numero: str) -> str:
     return f"cl/{t}/{num}"
 
 
+def refunde(titulo: str, tipo: str, numero: str | int, nombre: str = "", anio: str = "") -> bool:
+    """El título es el de la norma que fija el texto refundido de esa ley: «Fija texto refundido, coordinado y sistematizado de la Ley N° 19.496…».
+
+    Algunos títulos dicen el nombre y no el número («… de la Ley de Tránsito»): para esos sirve `nombre`. `anio` separa los números repetidos.
+    """
+    llano = lambda x: re.sub(r"\s+", " ", re.sub(r"(?<=\d)\.(?=\d{3}\b)", "", _sin_tildes(x)))  # noqa: E731
+    m = re.match(r"\W*(?:.{0,40}?\W )?fija\s+(?:el\s+)?texto refundido\b(.*)", llano(titulo))
+    clase = {"ley": r"(?<!decreto )(?<!fuerza de )ley", "dl": r"decreto ley"}.get(_TIPO_CL.get(_sin_tildes(tipo), _sin_tildes(tipo)))
+    if not m or not clase or re.match(r"\W*(?:modifica|rectifica|deroga|complementa)", llano(titulo)):
+        return False
+    alcance = re.split(r"\bcon las normas\b", m.group(1))[0]  # «… con las normas no derogadas del DFL 1»: esas no se refunden enteras
+    if c := re.search(rf"\b{clase}\s+(?:n\S{{0,3}}\s*)?{re.sub(r'[^0-9]', '', str(numero))}\b(?:,? (?:de|del) (?:\d+ de \w+ de )?(\d{{4}}))?", alcance):
+        return not (anio and c.group(1) and abs(int(anio) - int(c.group(1))) > 1)
+    propio = llano(nombre).strip(" .")
+    return bool(re.match(r"ley (?:general |organica |sobre |de )", propio) and len(propio) > 12 and re.search(rf"\b(?:de|del) (?:la )?{re.escape(propio)}\W*$", alcance))
+
+
+def texto_refundido_cl(tipo: str, numero: str | int, version_a: str | None, titulo: str = "", publicada: str | None = None) -> dict[str, Any] | None:
+    """La norma que fijó el texto refundido de una ley o decreto ley, si la hay.
+
+    LeyChile no dice en la ley antigua que la reemplazaron: la deja como estaba y la muestra «no derogada».
+    `reemplaza` es cierto cuando la ley antigua dejó de cambiar y el texto refundido es el que se sigue reformando.
+    """
+    if _TIPO_CL.get(_sin_tildes(tipo), _sin_tildes(tipo)) not in ("ley", "dl") or not (n := re.sub(r"\D", "", str(numero))):
+        return None
+    clave = ("cl-refundido", _sin_tildes(tipo), n, (publicada or "")[:4])
+    hallado = _cache_get(clave)
+    if hallado is None:
+        base = "fija texto refundido coordinado y sistematizado"
+        pedidos = [f"{base} de la {_sin_tildes(tipo)} {int(n):,}".replace(",", ".")]
+        if _sin_tildes(titulo).startswith("ley "):
+            pedidos.append(f"{base} de la {_sin_tildes(titulo)}")
+        normas: list[dict[str, Any]] = []
+        for q in pedidos:
+            normas = normas or [x for x in _leer_busqueda_cl(q, 20)["resultados"]
+                                if _sin_tildes(x["tipo"]).startswith("decreto") and refunde(x["titulo"], tipo, n, titulo, (publicada or "")[:4])
+                                and (x["fecha_publicacion"] or "") > (publicada or "")]
+        hallado = {"normas": normas}
+        _cache_set(clave, hallado)
+    if not hallado["normas"]:
+        return None
+    x = max(hallado["normas"], key=lambda x: x["fecha_publicacion"] or "")
+    dia = x["fecha_publicacion"] or ""
+    nid = f"{x['norma_id_sugerido']}-{dia[:4]}" if x["norma_id_sugerido"] and dia else x["norma_id_sugerido"]  # los DFL repiten número cada año
+    return {**x, "norma_id_sugerido": nid, "reemplaza": not version_a or version_a <= dia or version_a < (x["version_vigente_desde"] or "")}
+
+
+def aviso_refundido(nombre: str, x: dict[str, Any], version_a: str | None = None) -> str:
+    otra = f"{x['tipo']} {x['numero']} («{x['titulo'].strip()}»), publicado el {x['fecha_publicacion']}"
+    if x["reemplaza"]:
+        return (f"{nombre} no es el texto vigente. La reemplazó un texto refundido: {otra}. LeyChile la conserva como estaba"
+                + (f" el {version_a}" if version_a else "") + f". Usa id_norma={x['id_norma']}.")
+    return f"Hay un texto refundido de {nombre}: {otra}, id_norma={x['id_norma']}. Comprueba cuál corresponde citar."
+
+
 def buscar_norma_cl(tipo: str | None = None, numero: str | int | None = None, anio: str | int | None = None,
                     nombre: str | None = None, cantidad: int = 10) -> dict[str, Any]:
     """Busca en BCN LeyChile por tipo+número o por texto libre (nombre)."""
@@ -367,9 +422,29 @@ def buscar_norma_cl(tipo: str | None = None, numero: str | int | None = None, an
         return _sin_clave_cl()
     cadena = " ".join(str(x) for x in (tipo, numero, nombre) if x) or ""
     if not cadena.strip():
-        raise ValueError("Indica tipo+numero (p. ej. ley 19496) o un nombre/texto a buscar.")
+        raise ValueError("Indica tipo+numero (p. ej. ley 20009) o un nombre/texto a buscar.")
+    r = _leer_busqueda_cl(cadena, cantidad)
+    res = r["resultados"]
+    if numero:
+        exactos = [x for x in res if re.sub(r"\D", "", x["numero"]) == re.sub(r"\D", "", str(numero))
+                   and (not tipo or _sin_tildes(tipo) in _sin_tildes(x["tipo"]))
+                   and (not anio or (x["fecha_publicacion"] or "").startswith(str(anio)))]
+        r["resultados"] = exactos + [x for x in res if x not in exactos]
+        for x in exactos[:2]:
+            try:
+                nueva = texto_refundido_cl(x["tipo"], x["numero"], x["version_vigente_desde"], x["titulo"], x["fecha_publicacion"])
+            except FuenteNoDisponible:
+                continue  # al pedir el texto se vuelve a comprobar, y ahí sí se avisa si no se pudo
+            if nueva:
+                x["texto_refundido"] = nueva
+                x["aviso"] = aviso_refundido(f"{x['tipo']} {x['numero']}", nueva, x["version_vigente_desde"])
+    return r
+
+
+def _leer_busqueda_cl(cadena: str, cantidad: int) -> dict[str, Any]:
     import urllib.parse
     import xml.etree.ElementTree as ET
+
     raw = _get_bcn(f"servicio/61/?cadena={urllib.parse.quote_plus(cadena)}&cantidad={max(1, min(int(cantidad), 100))}")
     if not raw.strip():
         return {"fuente": "BCN LeyChile (Chile)", "total": "0", "resultados": [],
@@ -393,11 +468,6 @@ def buscar_norma_cl(tipo: str | None = None, numero: str | int | None = None, an
             "url": n.findtext("Url"),
             "norma_id_sugerido": _norma_id_cl(desc, num) if num else None,
         })
-    if numero:
-        exactos = [r for r in res if re.sub(r"\D", "", r["numero"]) == re.sub(r"\D", "", str(numero))
-                   and (not tipo or _sin_tildes(tipo) in _sin_tildes(r["tipo"]))
-                   and (not anio or (r["fecha_publicacion"] or "").startswith(str(anio)))]
-        res = exactos + [r for r in res if r not in exactos]
     return {"fuente": "BCN LeyChile (Chile)", "total": root.get("total"), "resultados": res,
             "siguiente_paso": "obtener_norma_externa(pais='cl', id_norma=<id_norma>) para el texto por artículo."}
 
@@ -783,6 +853,17 @@ def obtener_norma_cl(id_norma: str | int | None = None, tipo: str | None = None,
     n = leer_xml_cl(raw)
     root, salida, norma_id = n["raiz"], n["articulos"], n["norma_id"]
     tipo_desc, num, titulo, publicacion = n["tipo"], n["numero"], n["titulo"], n["publicacion"]
+    version_a = root.get("fechaVersion")
+    aviso, refundido = {}, None
+    try:
+        refundido = texto_refundido_cl(tipo_desc, num, version_a, titulo, publicacion) if num else None
+    except FuenteNoDisponible:
+        aviso = {"aviso": "No se pudo comprobar si LeyChile tiene un texto refundido que reemplace esta norma. Compruébalo antes de citarla."}
+    if refundido:
+        aviso = {"aviso": aviso_refundido(f"{tipo_desc} {num}", refundido, version_a), "texto_refundido": refundido}
+        if refundido["reemplaza"] and not fecha:  # sin fecha se pide lo que rige hoy, y esto ya no rige
+            for a in salida:
+                a["estado"] = "SUSTITUIDO" if a["estado"] == "VIGENTE" else a["estado"]
     quiere = {slug_numero(str(a)) for a in articulos} if articulos else None
     # El filtro va después: la fecha diferida la dice un transitorio que quizá no se pidió
     if quiere is not None:
@@ -791,14 +872,16 @@ def obtener_norma_cl(id_norma: str | int | None = None, tipo: str | None = None,
         for a in salida:
             del a["texto"]
     return {
+        **aviso,
         "fuente": "BCN LeyChile (Chile)",
-        "fuente_oficial": f"https://www.leychile.cl/Navegar?idNorma={int(id_norma)}&idVersion={root.get('fechaVersion')}",
+        "fuente_oficial": f"https://www.leychile.cl/Navegar?idNorma={int(id_norma)}&idVersion={version_a}",
         "id_norma": str(id_norma),
         "norma_id_sugerido": norma_id,
         "tipo": tipo_desc, "numero": num, "titulo": titulo,
         "norma_derogada": root.get("derogado") == "derogado",
         "fecha_publicacion": publicacion,
-        "version_a": root.get("fechaVersion"),
+        "norma_reemplazada": bool(refundido and refundido["reemplaza"]),
+        "version_a": version_a,
         "total_articulos": len(salida),
         "articulos": salida,
         "advertencia": ("Texto oficial de BCN LeyChile. Cita la versión indicada en version_a (y version_desde de cada "

@@ -1,6 +1,19 @@
 # Sumar jurisprudencia
 
-Hay dos formas de ayudar: traer sentencias con un lector que ya existe, o escribir el lector de un tribunal que falta. También puedes arreglar uno que lee mal. Si te pierdes en un paso, el error es de esta página: abre un [issue](https://github.com/dariodemh/IusGraph/issues/new/choose).
+No hace falta saber programar. [Conecta IusGraph a tu agente](https://iusgraph.dariomorales.com/participa/#conectar), pega este texto y cambia la sentencia del ejemplo por la tuya.
+
+```text
+Quiero sumar a IusGraph la sentencia C-836 de 2001 de la Corte Constitucional de Colombia. Mira primero si ya está. Lee la sentencia completa en www.corteconstitucional.gov.co. Prepara su ficha con la fecha, el expediente, lo que decidió con sus palabras literales y los artículos que interpreta, cada uno con la frase que lo nombra. Resume el criterio y no pongas nombres de particulares. Déjala en borrador, muéstrame un resumen y espera a que te diga que sí para enviarla.
+```
+
+Sirve para cualquier tribunal que publique el texto completo. Si solo tienes el PDF, adjúntalo y di de qué página oficial salió. La página [Fuentes](https://iusgraph.dariomorales.com/fuentes/#tribunales) tiene el texto de cada tribunal.
+
+Una sentencia ayuda más cuando resuelve sobre un artículo que ya está en IusGraph. No traigas las reservadas ni las que cuentan la salud, la familia o los datos de una persona, aunque estén publicadas.
+
+Si te pierdes en un paso, el error es de esta página: abre un [issue](https://github.com/dariodemh/IusGraph/issues/new/choose).
+
+<details>
+<summary><b>Si programas</b>: traer sentencias con un lector, escribir uno nuevo o arreglarlo</summary>
 
 Para preparar la computadora y saber cómo se envía un Pull Request, lee la [primera parte de la receta de leyes](SUMAR_LEYES.md#preparar-la-computadora).
 
@@ -41,8 +54,6 @@ python scripts/jurisprudencia.py leer pe_tribunal_constitucional 2008/00005-2007
 ```
 
 El archivo tiene que ser la página oficial tal como la entrega el sitio: la ficha lleva su dirección.
-
-Una sentencia sirve más cuando resuelve sobre un artículo que ya está en IusGraph. No traigas resoluciones reservadas ni las que cuentan la salud, la familia o los datos de una persona, aunque estén publicadas.
 
 La ficha dice qué artículo nombra la decisión y con qué frase. No dice qué redacción del artículo se interpretó: eso lo agrega después una persona que haya leído la sentencia.
 
@@ -128,3 +139,5 @@ El Pull Request lleva el lector, las muestras y, si quieres, las primeras fichas
 1. Reproduce el error con `python scripts/jurisprudencia.py leer <lector> <número>`.
 2. Guarda esa sentencia como muestra y completa su `esperado.yaml`. La prueba tiene que fallar.
 3. Corrige el lector hasta que pasen todas las muestras, también las anteriores.
+
+</details>
