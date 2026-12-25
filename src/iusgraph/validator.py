@@ -58,7 +58,7 @@ def _check_duplicates_and_ids(
 # Versiones cuyos párrafos parecidos están así en la ley que las aprobó. Cada una se comprobó en el texto de esa ley.
 _REPETIDOS_EN_LA_LEY = {
     # DL 1623, incisos c) y g): «…la residencia habitual del usuario…» y «…la residencia habitual del adquirente…»
-    "pe/ds/055-99-ef/art/3@2024-08-05",
+    "pe/ds/055-99-ef/art/3@2024-08-25",
     # DL 1559, literal e): «El plazo anterior puede ser incrementado…», una vez por el plazo general y otra por el de 90 días
     "pe/dl/1192/art/20@2023-05-26",
 }
