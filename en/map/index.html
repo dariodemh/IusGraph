@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The full graph · IusGraph</title>
+<meta name="description" content="Every law in IusGraph by topic and how they cite each other.">
+<link rel="alternate" hreflang="es" href="https://iusgraph.dariomorales.com/mapa/"><link rel="alternate" hreflang="en" href="https://iusgraph.dariomorales.com/en/map/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../estilo.css">
+</head>
+<body data-raiz="../../" data-buscar="../../en/search/" data-tablero="https://mcp.iusgraph.dariomorales.com/tablero">
+<header class="cab"><a class="marca" href="../../en/"><svg width="24" height="24" viewBox="0 0 16 16" aria-hidden="true"><rect x="0" y="1" width="16" height="3"/><rect x="2" y="5" width="12" height="3"/><rect x="4.5" y="9" width="7" height="2.5"/><rect x="7" y="12" width="2" height="4"/></svg><span>IusGraph</span></a><nav aria-label="Sections"><a href="../../en/">Home</a><a href="../../en/search/">Search</a><a href="../../en/search/#wiki">Wiki</a><a href="../../en/map/" aria-current="page">Full graph</a><a href="../../en/debates/">Debates</a><a href="../../en/sources/">Sources</a><a href="../../en/contribute/">Contribute</a></nav>
+<a class="idioma" href="../../mapa/" lang="es" hreflang="es">Español</a></header>
+
+<div class="barra"><h1>The full graph</h1>
+<input id="q" type="search" aria-label="Find a law" placeholder="Find a law" autocomplete="off">
+<div id="vista" class="seg" role="group" aria-label="How to view it"></div></div>
+<div class="mapa"><aside><div id="sel" aria-live="polite"><h2></h2><p></p>
+<div id="dir" class="seg" role="group" aria-label="Which citations to light up"></div>
+<div id="vecinas"></div><p id="mas" style="margin-top:16px"></p>
+<a class="bt" id="leer" href="#">Read this law</a><a class="bt" id="dentro" href="#">See its articles connected</a></div></aside>
+<div class="lienzo"><div id="muro" class="muro"></div><div id="red" class="red" hidden></div></div></div>
+<div class="leyenda"><div id="paises" role="group" aria-label="Countries"></div><p id="nota"></p></div>
+
+<script src="../../mapa.js"></script>
+</body>
+</html>

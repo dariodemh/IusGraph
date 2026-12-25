@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El grafo completo · IusGraph</title>
+<meta name="description" content="Todas las normas de IusGraph por tema y cómo se citan entre ellas.">
+<link rel="alternate" hreflang="es" href="https://iusgraph.dariomorales.com/mapa/"><link rel="alternate" hreflang="en" href="https://iusgraph.dariomorales.com/en/map/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body data-raiz="../" data-buscar="../buscar/" data-tablero="https://mcp.iusgraph.dariomorales.com/tablero">
+<header class="cab"><a class="marca" href="../"><svg width="24" height="24" viewBox="0 0 16 16" aria-hidden="true"><rect x="0" y="1" width="16" height="3"/><rect x="2" y="5" width="12" height="3"/><rect x="4.5" y="9" width="7" height="2.5"/><rect x="7" y="12" width="2" height="4"/></svg><span>IusGraph</span></a><nav aria-label="Secciones"><a href="../">Inicio</a><a href="../buscar/">Buscar</a><a href="../buscar/#wiki">Wiki</a><a href="../mapa/" aria-current="page">El grafo completo</a><a href="../debates/">Debates</a><a href="../fuentes/">Fuentes</a><a href="../participa/">Participa</a></nav>
+<a class="idioma" href="../en/map/" lang="en" hreflang="en">English</a></header>
+
+<div class="barra"><h1>El grafo completo</h1>
+<input id="q" type="search" aria-label="Buscar una norma" placeholder="Buscar una norma" autocomplete="off">
+<div id="vista" class="seg" role="group" aria-label="Cómo verlo"></div></div>
+<div class="mapa"><aside><div id="sel" aria-live="polite"><h2></h2><p></p>
+<div id="dir" class="seg" role="group" aria-label="Qué citas encender"></div>
+<div id="vecinas"></div><p id="mas" style="margin-top:16px"></p>
+<a class="bt" id="leer" href="#">Leer la norma</a><a class="bt" id="dentro" href="#">Ver sus artículos conectados</a></div></aside>
+<div class="lienzo"><div id="muro" class="muro"></div><div id="red" class="red" hidden></div></div></div>
+<div class="leyenda"><div id="paises" role="group" aria-label="Países"></div><p id="nota"></p></div>
+
+<script src="../mapa.js"></script>
+</body>
+</html>
