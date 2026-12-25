@@ -33,7 +33,7 @@ CAMPOS: dict[str, dict[str, Any]] = {
         "norma_a_id norma_b_id antinomia_id estado tipo numero nombre id_norma fecha organo proyecto_id obra pieza debate expandir min_confianza", "tipos",
         anio=_N, profundidad=_N, max_articulos=_N, incluir_historicas=_B, incluir_posibles=_B, incluir_linaje=_B, incluir_submaterias=_B, solo_vinculante=_B, solo_con_alertas=_B),
     "proponer.normas_spij": _obj("norma_id titulo tipo_dispositivo spij_id vigente_desde fuente_oficial tuo_de marcador_cuerpo justificacion", "materias"),
-    "proponer.normas_externas": _obj("pais norma_id titulo nombre_corto tipo_dispositivo tipo numero nombre id_norma fecha vigente_desde fecha_publicacion", "materias", anio=_N),
+    "proponer.normas_externas": _obj("pais norma_id titulo nombre_corto tipo_dispositivo tipo numero nombre id_norma fecha vigente_desde fecha_publicacion justificacion", "materias", anio=_N),
     "proponer.articulos": _obj("articulo_id norma_id numero_articulo titulo_articulo vigente_desde vigente_hasta contenido_md fuente_oficial estado id_fuente justificacion linaje_id origen_texto", "materias"),
     "proponer.norma": _obj("id titulo nombre_corto tipo_dispositivo numero fecha_publicacion vigente_desde estado fuente_oficial sector", "materias"),
     "proponer.jurisprudencia": _obj(

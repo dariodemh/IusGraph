@@ -121,6 +121,21 @@ def test_numeros_con_letra_cifra_o_sufijo(cabeza: str, numero: str, slug: str, t
     assert (a["numero"], a["slug"], a["titulo"]) == (numero, slug, titulo)
 
 
+@pytest.mark.parametrize("cabeza, indice, numero, slug", [
+    ("Artículo treinta y tres a).", "Artículo treinta y tres.a)", "33 a", "33-a"),
+    ("Artículo setenta y seis. a)", "Artículo setenta y seis. a)", "76 a", "76-a"),
+    ("Artículoochenta y tres. a)", "Artículo ochenta y tres. a)", "83 a", "83-a"),
+])
+def test_articulo_en_letras_que_se_distingue_con_una_letra(cabeza: str, indice: str, numero: str, slug: str):
+    a, = _lee(_nuevo(cabeza, titulo=indice))
+    assert (a["numero"], a["slug"]) == (numero, slug)
+
+
+def test_un_primer_inciso_no_se_toma_por_la_letra_del_articulo():
+    a, = _lee(_nuevo("Artículo cinco. a) El asegurador.", titulo="Artículo cinco"))
+    assert a["numero"] == "5"
+
+
 def test_derogados_de_un_numero_con_varias_letras():
     leidos = _lee(_nuevo("Artículos 163 bis a 163 quáter.", texto="(Suprimidos)"))
     assert [(a["slug"], a["estado"]) for a in leidos] == [(f"163-{x}", "DEROGADO") for x in ("bis", "ter", "quater")]

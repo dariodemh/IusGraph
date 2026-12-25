@@ -36,6 +36,11 @@ def test_llave_interna_recuadro_y_resaltado_del_compilador():
     assert arts["1"]["texto"] == "Texto del artículo.\n\nPARÁGRAFO. Sigue vigente."
 
 
+def test_llave_interna_suelta_como_parrafo():
+    arts = _senado(_art("72", "Proceso de selección objetiva.") + "<p>l0222_95+36</p>" + _art("73", "Vigencia."))
+    assert arts["72"]["texto"] == "Proceso de selección objetiva."
+
+
 def test_marcas_del_compilador():
     arts = _senado(
         _art("1", "Los artículos 365 a 370 &lt;366, 367, 368, 369&gt; de la Constitución.")

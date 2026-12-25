@@ -29,3 +29,14 @@ def test_expresiones_dentro_de_un_texto_validas_en_python_3_11():
                     if any(resto.startswith(c) for c in abiertos) or "\\" in t.string:
                         malos.append(f"{p.relative_to(RAIZ)}:{t.start[0]}: {t.string[:40]}")
     assert not malos, "Python 3.11 no acepta esto; sáquelo a una variable:\n" + "\n".join(malos)
+
+
+def test_las_solicitudes_aceptan_todos_los_campos_que_se_anuncian():
+    """El modelo solo ve la lista de CAMPOS: un campo anunciado que la función no conoce hacía fallar la propuesta entera."""
+    import inspect
+
+    from iusgraph import proposals
+    from iusgraph.compatibilidad import CAMPOS
+
+    for bloque, funcion in (("proponer.normas_spij", proposals.proponer_solicitud_norma), ("proponer.normas_externas", proposals.proponer_solicitud_norma_externa)):
+        assert set(CAMPOS[bloque]["properties"]) <= set(inspect.signature(funcion).parameters), bloque
