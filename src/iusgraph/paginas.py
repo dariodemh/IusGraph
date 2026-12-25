@@ -378,8 +378,10 @@ def _inicio(sitio: Proyecto, mapa: dict[str, Any], por_pais: Counter[str], cuent
     orden = sorted(mapa["paises"], key=lambda p: -por_pais[p["codigo"]])
 
     suyas, regionales = [p for p in orden if p["codigo"] not in REGIONALES], [p for p in orden if p["codigo"] in REGIONALES]
+    ue = any(p["codigo"] == "ue" for p in regionales)  # se nombra aparte: muchos no la buscarían entre los acuerdos regionales
     donde = [_lista([e(p[k]) for p in suyas], y) + (f", {extra}" if suyas and regionales else extra * bool(regionales))
-             for k, y, extra in (("nombre", "y", "además de acuerdos regionales,"), ("en", "and", "plus regional agreements,"))] if orden else ["varios países", "several countries"]
+             for k, y, extra in (("nombre", "y", "además de " + "la Unión Europea y " * ue + "acuerdos regionales,"),
+                                 ("en", "and", "plus " + "the European Union and " * ue + "regional agreements,"))] if orden else ["varios países", "several countries"]
 
     def cuantas(p: dict[str, Any]) -> str:
         k, a = por_pais[p["codigo"]], arts[p["codigo"]]
