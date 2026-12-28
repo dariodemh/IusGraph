@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import sqlite3
 from pathlib import Path
@@ -119,3 +120,26 @@ def test_parrafo_repetido_y_articulo_tragado():
     assert articulo_tragado({**base, "contenido_md": "Artículo 47\n\nTexto.\n\nA rtículo 48.- Otro"}) == "48"
     assert articulo_tragado({**base, "contenido_md": "Artículo 47\n\nTexto.\n\nArtículo 47 B.- Otro"}) == "47-B"
     assert articulo_tragado({**base, "contenido_md": "Artículo 47\n\nSegún el artículo 48.- nada."}) is None
+
+
+def test_lo_escrito_a_mano_no_se_pierde_ni_descarta_en_silencio(db, tmp_path):
+    """El agente se entera de que la sección la editó una persona, y puede reemplazarla si lo dice."""
+    vault = tmp_path / "vault"
+    (vault / "wiki").mkdir(parents=True)
+    ruta = vault / "wiki" / "pagare-pe.md"
+    ruta.write_text((VAULT / "wiki" / "pagare-pe.md").read_text(encoding="utf-8"), encoding="utf-8")
+    rev = Revisiones(vault, tmp_path / "proposals", LocalStore(tmp_path / "local"))
+    sub = [{"id": "consumo-financiero-y-transparencia", "contenido_md": "Texto corregido por un agente."}]
+    r = herramientas.wiki_preparar(db, rev, slug="pagare-pe", subcapitulos=sub)
+    assert not r["aceptada"] and "reemplazar" in r["errores"][0]
+    r = herramientas.wiki_preparar(db, rev, slug="pagare-pe", subcapitulos=sub, reemplazar=["consumo-financiero-y-transparencia"])
+    assert "Texto corregido por un agente." in _enviado(tmp_path, r)
+    r = herramientas.wiki_preparar(db, rev, slug="pagare-pe", sintesis={"contenido_md": "Síntesis corregida por un agente."})
+    pagina = _enviado(tmp_path, r)
+    assert "## Síntesis\n\nSíntesis corregida por un agente." in pagina and "Contenido md" not in pagina
+
+
+def _enviado(tmp_path, r) -> str:
+    hallados = [f.read_text(encoding="utf-8") for f in tmp_path.rglob("*.json") if r["revision_id"] in f.name]
+    assert len(hallados) == 1, r
+    return json.loads(hallados[0])["acciones"][0]["contenido"]

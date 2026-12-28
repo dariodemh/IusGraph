@@ -118,6 +118,30 @@ def test_lo_publicado_se_repasa_siempre(corpus, tmp_path):
     assert m.hacer("tomar", otra)["pieza"]["id"] != primera["id"]
 
 
+def test_tambien_se_repasan_wikis_sentencias_y_antinomias(corpus, tmp_path):
+    m = Tablero(tmp_path / "t.db", db_corpus=corpus, ahora=Reloj())
+    c = entra(m, "Ana")
+    for clase, marca in (("wiki", "wiki/"), ("antinomia", "antinomia/"), ("sentencia", "/jur/"), ("norma", "/")):
+        p = m.hacer("tomar", {"credencial": c, "repasar": clase})["pieza"]
+        assert p["tipo"] == "repaso" and marca in p["objetivo"] and len(p["pasos"]) == 4, p
+    p = m.hacer("tomar", {"credencial": c, "repasar": "wiki", "objetivo": "wiki/pagare-pe"})["pieza"]
+    assert p["objetivo"] == "wiki/pagare-pe"
+    assert "error" in m.hacer("tomar", {"credencial": entra(m, "Beto"), "repasar": "poemas"})
+
+
+def test_una_wiki_con_un_articulo_cambiado_va_primero(corpus, tmp_path):
+    import sqlite3
+
+    db = tmp_path / "c.db"
+    shutil.copy(corpus, db)
+    with sqlite3.connect(db) as k:
+        k.execute("UPDATE wiki_alertas SET motivo = 'hash_distinto' WHERE rowid IN (SELECT rowid FROM wiki_alertas WHERE wiki_id = 'wiki/pagare-pe' LIMIT 1)")
+        assert k.total_changes == 1
+    m = Tablero(tmp_path / "t.db", db_corpus=db, ahora=Reloj())
+    p = m.hacer("tomar", {"credencial": entra(m, "Ana")})["pieza"]
+    assert p["tipo"] == "actualizar_wiki" and p["objetivo"].startswith("wiki/") and "se conserva" in p["entregar_con"]
+
+
 def test_el_peso_sale_solo_de_lo_que_se_acepto(mesa):
     ana, beto, caro = (entra(mesa, n) for n in ("Ana", "Beto", "Caro"))
     _, (p1, p2) = obra(mesa, ana, [{"titulo": "Pieza uno"}, {"titulo": "Pieza dos"}])

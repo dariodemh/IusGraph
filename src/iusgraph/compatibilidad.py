@@ -39,8 +39,8 @@ CAMPOS: dict[str, dict[str, Any]] = {
     "proponer.jurisprudencia": _obj(
         "jurisprudencia_id organo expediente fecha_resolucion ratio_decidendi_resumen contenido_md fuente_oficial organo_codigo tipo_pronunciamiento fuerza_vinculante efecto id_fuente",
         "materias articulos_vinculados", es_precedente_vinculante=_B, doctrina_jurisprudencial=_B),
-    "proponer.wikis": _obj("slug titulo consulta fecha_corte", "materias articulos_ids jurisdicciones wikis_relacionadas alias_consulta",
-                           sintesis=_obj("contenido_md"), subcapitulos={"type": "array", "items": _SECCION}, citas={"type": "array", "items": _obj("articulo_id frase")}),
+    "proponer.wikis": _obj("slug titulo consulta fecha_corte", "materias articulos_ids jurisdicciones wikis_relacionadas alias_consulta reemplazar",
+                           sintesis=_obj("sintesis"), subcapitulos={"type": "array", "items": _SECCION}, citas={"type": "array", "items": _obj("articulo_id frase")}),
     "proponer.observaciones": _obj("target_id tipo texto_usuario visibilidad fragmento ambito_desde ambito_hasta resumen_llm", "fuentes etiquetas"),
     "proponer.relaciones": {"type": "object", "properties": {k: {"type": "array", "items": _RELACION} for k in ("candidatas", "reclasificaciones", "supresiones")}},
     "proponer.aristas": _RELACION,
@@ -48,7 +48,7 @@ CAMPOS: dict[str, dict[str, Any]] = {
     "proponer.observaciones_revision": _obj("ref texto tipo"),
     "proponer.atribucion": _obj("nombre github url rol"),
     "proponer.tablero": _obj(
-        "credencial nombre modelo obra pieza norma_id titulo objetivo forma parte_de papel tipo texto resultado pull_request veredicto motivo debate pregunta contexto tesis postura clase",
+        "credencial nombre modelo obra pieza norma_id titulo objetivo forma parte_de papel tipo texto resultado pull_request veredicto motivo debate pregunta contexto tesis postura clase repasar",
         "tipos", citas={"type": "array", "items": _CITA}, piezas={"type": "array", "items": _obj("titulo detalle", "depende_de")}),
 }
 

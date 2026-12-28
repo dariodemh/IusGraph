@@ -632,9 +632,12 @@ def wiki_preparar(
     alias_consulta: list[str] | None = None,
     colaborador: Any = None,
     citas: list[dict[str, Any]] | None = None,
+    reemplazar: list[str] | None = None,
 ) -> dict[str, Any]:
-    from .wiki import _split_frontmatter, articulos_afirmados, revisar_citas
+    from .wiki import _hash, _slug_seccion, _split_frontmatter, articulos_afirmados, parsear_secciones, revisar_citas
 
+    if sintesis and "contenido_md" in sintesis:  # así lo pedía el esquema de la herramienta
+        sintesis = {"sintesis": sintesis["contenido_md"], **{k: v for k, v in sintesis.items() if k != "contenido_md"}}
     slug = slugify(slug)
     if not CANONICAL_ID_PATTERNS["wiki"].match(f"wiki/{slug}"):
         return {"aceptada": False, "errores": [f"slug inválido '{slug}'."]}
@@ -669,6 +672,21 @@ def wiki_preparar(
     en_disco = destino.exists()
     existente = destino.read_text(encoding="utf-8") if en_disco else _wiki_md_desde_db(db_path, slug)
     meta_prev, _ = _split_frontmatter(existente) if existente else ({}, "")
+
+    # Una sección escrita a mano no se pisa sin querer, y quien la envía tiene que enterarse: antes su texto se descartaba en silencio
+    enviadas = {k if k == "sintesis" else _slug_seccion(k) for k, v in (sintesis or {}).items() if v}
+    enviadas |= {_slug_seccion(str(sc.get("id") or sc.get("titulo") or "")) for sc in subcapitulos or []}
+    amano = []
+    for sid, sec in parsear_secciones(_split_frontmatter(existente)[1]).items() if existente else ():
+        at = sec["attrs"]
+        if sid in enviadas and at.get("managed") == "false":
+            errores.append(f"la sección '{sid}' la escribe solo una persona. Envía el cambio como observación.")
+        elif sid in enviadas and sid not in (reemplazar or []) and at.get("hash") and at["hash"] != _hash(sec["body"]):
+            amano.append(sid)
+    if amano:
+        errores.append(f"una persona editó a mano: {', '.join(amano)}. Lee su texto actual, conserva lo que siga siendo correcto y repite el envío con `reemplazar`: {json.dumps(amano, ensure_ascii=False)}.")
+    if errores:
+        return {"aceptada": False, "errores": errores}
 
     # En actualizaciones parciales (p. ej. solo agregar un subcapítulo), heredar metadatos y artículos previos
     materias_eff = materias if materias is not None else list(meta_prev.get("materias") or [])
@@ -710,6 +728,7 @@ def wiki_preparar(
         hashes_dependencias=hashes,
         colaboradores=colaborador,
         citas=citas,
+        reemplazar=reemplazar,
         meta_extra={"fecha_corte": esq["fecha_corte"], "jurisdicciones": jurisdicciones_eff, "materias": materias_eff,
                     "alias_consulta": alias_eff},
     )
@@ -731,6 +750,7 @@ def wiki_preparar(
             hashes_dependencias=hashes,
             colaboradores=colaborador,
             citas=citas,
+            reemplazar=reemplazar,
             meta_extra={"fecha_corte": esq["fecha_corte"], "jurisdicciones": jurisdicciones_eff, "materias": materias_eff,
                         "alias_consulta": alias_eff},
         )

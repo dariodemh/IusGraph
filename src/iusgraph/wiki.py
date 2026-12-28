@@ -553,6 +553,7 @@ def componer_pagina(
     hashes_dependencias: dict[str, str] | None = None,
     colaboradores: Any = None,
     citas: Any = None,
+    reemplazar: list[str] | None = None,
 ) -> dict[str, Any]:
     """Devuelve {'contenido', 'conflictos', 'capturas_observaciones', 'dependencias', 'wikis_relacionadas'} sin escribir nada."""
     sintesis = sintesis or {}
@@ -614,7 +615,7 @@ def componer_pagina(
                 return
             if editada and pa.get("managed") == "render":
                 capturas.append(prev["body"])  # texto humano escrito dentro del render: se convierte en observación
-            elif editada:
+            elif editada and sid not in (reemplazar or []):
                 conflictos.append({"seccion": sid, "actual": prev["body"], "propuesta": cuerpo})
                 bloques.append(_reconstruir(pa, prev["body"]))
                 return

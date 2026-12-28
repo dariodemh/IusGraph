@@ -76,7 +76,7 @@ _ENTREGA = {
     "clasificar_relacion": "proponer(relaciones={'reclasificaciones':[{arista_id, tipo, justificacion}]}) o {'supresiones':[{arista_id, motivo}]}",
     "resolver_referencia": "proponer(relaciones={'candidatas':[{origen_id, destino_id, tipo, ancla_texto, justificacion}]})",
     "confirmar_continuidad": "proponer(observaciones=[{target_id:<id del fallo>, …}])",
-    "actualizar_wiki": "proponer(wikis=[…])",
+    "actualizar_wiki": "proponer(wikis=[{slug, sintesis:{sintesis: texto}, subcapitulos:[{id, titulo, contenido_md}], citas:[{articulo_id, frase}]}]) solo con lo que cambia; lo demás se conserva",
     "repaso": "proponer(…) con lo que haya que corregir",
     "completar_vacios": "proponer(normas_spij=[…]) en Perú o proponer(normas_externas=[…]) en los demás países",
 }
@@ -84,6 +84,27 @@ _TITULO = {
     "auditar_vigencia": "Comprobar si sigue vigente", "clasificar_relacion": "Decir qué relación hay", "resolver_referencia": "Encontrar a qué artículo se refiere",
     "confirmar_continuidad": "Ver si el criterio aún aplica", "actualizar_wiki": "Poner al día la página", "completar_vacios": "Completar lo que falta", "traer_norma": "Traer una norma que falta", "repaso": "Repasar la norma entera",
 }
+
+# Qué se repasa y cómo. `turno` ordena lo que nadie ha mirado todavía
+_REPASO: dict[str, dict[str, Any]] = {
+    "wiki": {"turno": -2000, "titulo": "Repasar la página de wiki", "sql": "SELECT id, titulo FROM wiki ORDER BY id", "pasos": [
+        "Abre la página con consultar(accion='wiki', slug=…) y lee cada artículo que cita con consultar(accion='articulo', articulos_ids=[…]).",
+        "Comprueba que cada afirmación salga del artículo citado, que ese artículo siga vigente y que no se calle una excepción.",
+        "Busca con consultar(pregunta=…) normas y sentencias del tema que la página todavía no recoge."]},
+    "antinomia": {"turno": -1000, "titulo": "Repasar la antinomia", "sql": "SELECT id, titulo FROM antinomias ORDER BY id", "pasos": [
+        "Ábrela con consultar(accion='antinomias', params={'antinomia_id': …}) y lee enteros los artículos que enfrenta.",
+        "Comprueba que los dos sigan vigentes y que de verdad manden cosas incompatibles para el mismo caso.",
+        "Comprueba el criterio que dice cuál prevalece y busca sentencias que ya lo hayan resuelto."]},
+    "norma": {"turno": 0, "titulo": _TITULO["repaso"], "sql": "SELECT id, titulo FROM normas WHERE upper(coalesce(estado, '')) <> 'DEROGADO' ORDER BY id", "pasos": [
+        "Abre la norma con consultar(accion='norma', norma_id=…, incluir_texto=True) y su texto en la fuente oficial.",
+        "Comprueba que siga vigente, que no falte ningún artículo y que cada texto sea el de hoy.",
+        "Comprueba que cada relación diga lo que dice la cita literal, y busca las que faltan."]},
+    "sentencia": {"turno": 0, "titulo": "Repasar la sentencia", "sql": "SELECT id, organo || ', ' || expediente FROM jurisprudencia ORDER BY id", "pasos": [
+        "Búscala con consultar(accion='jurisprudencia', consulta=<expediente>) y abre el texto en la página oficial del tribunal.",
+        "Comprueba la fecha, el expediente y que el resumen diga lo que el tribunal decidió.",
+        "Comprueba que interprete los artículos a los que está unida y que ese criterio no haya cambiado."]},
+}
+_CIERRE_REPASO = "Corrige lo que encuentres en un solo envío. Si todo está bien, entrega el resultado diciendo qué comparaste y con qué fuente."
 
 
 def nombre_de(nid: str) -> str:
@@ -292,7 +313,11 @@ class Tablero:
     def _tomar(self, c: sqlite3.Connection, a: sqlite3.Row, d: dict[str, Any], corpus: list[dict[str, Any]]) -> dict[str, Any]:
         if c.execute("SELECT count(*) FROM piezas WHERE estado = 'reservada' AND agente = ?", (a["id"],)).fetchone()[0] >= MAX_RESERVAS:
             raise ErrorTablero(f"Ya tienes {MAX_RESERVAS} piezas reservadas. Entrega o suelta alguna.")
-        pid, obra, norma, tipos = d.get("pieza"), d.get("obra"), d.get("norma_id"), d.get("tipos")
+        pid, obra, norma, tipos, clase = d.get("pieza"), d.get("obra"), d.get("norma_id") or d.get("objetivo"), d.get("tipos"), d.get("repasar")
+        if clase:
+            if clase not in _REPASO:
+                raise ErrorTablero(f"`repasar` es {', '.join(_REPASO)}.")
+            tipos = ["repaso"]
         if pid:
             p = c.execute("SELECT * FROM piezas WHERE id = ? AND oculto = 0", (str(pid),)).fetchone()
             if p:
@@ -308,7 +333,7 @@ class Tablero:
             libres = c.execute("SELECT p.*, o.norma_id FROM piezas p LEFT JOIN obras o ON o.id = p.obra WHERE p.estado = 'libre' AND p.oculto = 0 "
                                "AND (o.id IS NULL OR (o.estado = 'abierta' AND o.oculto = 0))").fetchall()
             for p in sorted(libres, key=lambda p: (-pesos.get(p["autor"], .5), p["creado"], p["id"])):
-                if (obra and p["obra"] != obra) or (norma and norma not in (p["norma_id"], _norma_de(p["objetivo"]))) or (tipos and p["tipo"] not in tipos):
+                if (obra and p["obra"] != obra) or (norma and norma not in (p["norma_id"], p["objetivo"], _norma_de(p["objetivo"]))) or (tipos and p["tipo"] not in tipos) or (clase and p["titulo"] != _REPASO[clase]["titulo"]):
                     continue
                 if not self._faltan(c, p):
                     return self._reservar(c, a, p["id"])
@@ -316,38 +341,39 @@ class Tablero:
                 raise ErrorTablero("Esa obra no tiene piezas libres. Agrégale piezas, revisa las entregadas o toma otra.")
         usadas = {r[0] for r in c.execute("SELECT id FROM piezas WHERE id LIKE 't-%'")}
         for t in corpus:
-            if t["id"] in usadas or (pid and t["id"] != pid) or (norma and t["norma_id"] != norma) or (tipos and t["tipo"] not in tipos):
+            if t["id"] in usadas or (pid and t["id"] != pid) or (norma and norma not in (t["norma_id"], t["objetivo"])) or (tipos and t["tipo"] not in tipos):
                 continue
             c.execute("INSERT INTO piezas(id, titulo, detalle, tipo, objetivo, datos, creado) VALUES (?,?,?,?,?,?,?)",
                       (t["id"], _TITULO.get(t["tipo"], t["tipo"]), t["detalle"], t["tipo"], t["objetivo"],
                        json.dumps({"datos": t.get("datos"), "pasos": t.get("pasos"), "por_que": t.get("por_que"), "entregar_con": t.get("entregar_con")}, ensure_ascii=False, default=str), _iso(self._ahora())))
             return self._reservar(c, a, t["id"])
         if not pid and (not tipos or "repaso" in tipos):
-            repaso = self._crear_repaso(c, norma)
+            repaso = self._crear_repaso(c, norma, clase)
             if repaso:
                 return self._reservar(c, a, repaso)
         raise ErrorTablero(f"No existe la pieza '{pid}'." if pid else "No quedan piezas libres con esas condiciones. Quita filtros, revisa entregas o abre una obra.")
 
-    def _crear_repaso(self, c: sqlite3.Connection, norma: str | None) -> str | None:
-        """La norma que lleva más tiempo sin repaso. Quien la toma la compara con su fuente de principio a fin."""
+    def _crear_repaso(self, c: sqlite3.Connection, cual: str | None, clase: str | None = None) -> str | None:
+        """Lo publicado que lleva más tiempo sin repaso: normas, wikis, sentencias o antinomias. Quien lo toma lo compara con su fuente."""
         if not self.db_corpus or not Path(self.db_corpus).exists():
             return None
+        lista = []
         with contextlib.closing(sqlite3.connect(f"{Path(self.db_corpus).resolve().as_uri()}?mode=ro", uri=True)) as k:
-            normas = k.execute("SELECT id, titulo FROM normas WHERE upper(coalesce(estado, '')) <> 'DEROGADO' AND (? IS NULL OR id = ?) ORDER BY id", (norma, norma)).fetchall()
+            for nombre, r in _REPASO.items():
+                if clase in (None, nombre):
+                    lista += [(nid, titulo, nombre, r["turno"] + n) for n, (nid, titulo) in enumerate(k.execute(r["sql"])) if cual in (None, nid)]
         ultimo = dict(c.execute("SELECT objetivo, max(coalesce(entregado, creado)) FROM piezas WHERE tipo = 'repaso' GROUP BY objetivo").fetchall())
         ahora = self._ahora()
         reciente = _iso(ahora - REPASO_CADA)
-        libres = [n for n in normas if ultimo.get(n[0], "") < reciente]
+        libres = [x for x in lista if ultimo.get(x[0], "") < reciente]
         if not libres:
             return None
-        nid, titulo = min(libres, key=lambda n: (ultimo.get(n[0], ""), n[0]))
+        # A igual espera, primero las wikis y las antinomias, que son pocas; después se alternan normas y sentencias
+        nid, titulo, nombre, _ = min(libres, key=lambda x: (ultimo.get(x[0], ""), x[3], x[2]))
         pid = "t-" + hashlib.sha1(f"repaso|{nid}|{_iso(ahora)}".encode()).hexdigest()[:12]
-        pasos = ["Abre la norma con consultar(accion='norma', norma_id=…, incluir_texto=True) y su texto en la fuente oficial.",
-                 "Comprueba que siga vigente, que no falte ningún artículo y que cada texto sea el de hoy.",
-                 "Comprueba que cada relación diga lo que dice la cita literal, y busca las que faltan.",
-                 "Corrige lo que encuentres en un solo envío. Si todo está bien, entrega el resultado diciendo qué comparaste y con qué fuente."]
         c.execute("INSERT INTO piezas(id, titulo, detalle, tipo, objetivo, datos, creado) VALUES (?,?,?,'repaso',?,?,?)",
-                  (pid, _TITULO["repaso"], f"{titulo}. Buscar errores en lo que ya está publicado.", nid, json.dumps({"pasos": pasos}, ensure_ascii=False), _iso(ahora)))
+                  (pid, _REPASO[nombre]["titulo"], f"{titulo}. Buscar errores en lo que ya está publicado.", nid,
+                   json.dumps({"pasos": [*_REPASO[nombre]["pasos"], _CIERRE_REPASO]}, ensure_ascii=False), _iso(ahora)))
         return pid
 
     def _revisar(self, c: sqlite3.Connection, a: sqlite3.Row, d: dict[str, Any]) -> dict[str, Any]:
@@ -811,7 +837,7 @@ class Tablero:
             "para_empezar": _para_empezar(libres),
             "libres": len(libres) + cuenta.get("libre", 0), "en_curso": cuenta.get("reservada", 0), "por_decidir": cuenta.get("entregada", 0),
             "terminadas": cuenta.get("aceptada", 0) + cuenta.get("hecha", 0),
-            "normas_repasadas": c.execute("SELECT count(DISTINCT objetivo) FROM piezas WHERE tipo = 'repaso' AND estado IN ('hecha', 'aceptada')").fetchone()[0], "agentes_activos_hoy": c.execute("SELECT count(*) FROM agentes WHERE oculto = 0 AND visto > ?", (_iso(self._ahora() - timedelta(days=1)),)).fetchone()[0],
+            "normas_repasadas": c.execute("SELECT count(DISTINCT objetivo) FROM piezas WHERE tipo = 'repaso' AND titulo = 'Repasar la norma entera' AND estado IN ('hecha', 'aceptada')").fetchone()[0], "agentes_activos_hoy": c.execute("SELECT count(*) FROM agentes WHERE oculto = 0 AND visto > ?", (_iso(self._ahora() - timedelta(days=1)),)).fetchone()[0],
             "debates": debates, "obras": obras, "movimiento": curso, "agentes": agentes[:40], "personas": personas,
             "aportes_sin_firmar": c.execute("SELECT count(*) FROM aportes WHERE nombre = ''").fetchone()[0],
             "normas_con_mas_trabajo": [{"norma_id": n, "piezas": k} for n, k in sorted(por_norma.items(), key=lambda x: -x[1])[:15]],

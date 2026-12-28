@@ -481,9 +481,10 @@ def tareas_para_agente(db_path: Path, norma_id: str | None = None, tipos: list[s
             pass
     if quiere("actualizar_wiki"):
         try:
-            for r in conn.execute("SELECT w.id, group_concat(a.motivo || ': ' || a.target_id, ' | ') AS motivos FROM wiki w JOIN wiki_alertas a ON a.wiki_id = w.id GROUP BY w.id ORDER BY max(a.motivo NOT IN ('norma_sin_citar', 'jurisprudencia_sin_citar')) DESC LIMIT ?", (limite,)).fetchall():
-                tareas.append({"tipo": "actualizar_wiki", "objetivo": r["id"], "detalle": r["motivos"],
-                               "entregar_con": "proponer(wikis=[{slug, …}]), solo si el usuario lo pide o confirma"})
+            for r in conn.execute("SELECT w.id, group_concat(a.motivo || ': ' || a.target_id, ' | ') AS motivos, max(a.motivo NOT IN ('norma_sin_citar', 'jurisprudencia_sin_citar')) AS cambio FROM wiki w JOIN wiki_alertas a ON a.wiki_id = w.id GROUP BY w.id ORDER BY cambio DESC LIMIT ?", (limite,)).fetchall():
+                tareas.append({"tipo": "actualizar_wiki", "objetivo": r["id"], "detalle": r["motivos"], "_orden": 1000 if r["cambio"] else 0,
+                               "por_que": "Cambió el texto de un artículo que la página cita." if r["cambio"] else "Hay normas o sentencias del tema que la página no recoge.",
+                               "entregar_con": "proponer(wikis=[{slug, sintesis, subcapitulos, citas:[{articulo_id, frase}]}]) solo con lo que cambia; lo demás se conserva"})
         except sqlite3.OperationalError:
             pass
     if quiere("traer_norma"):
