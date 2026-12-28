@@ -41,13 +41,7 @@ dependencias:
 - pe/rm/010-93-jus/art/721@1993-07-28
 - pe/dl/295/art/1122@1984-11-14
 - pe/dl/295
-- pe/dl/295/art/1105@1984-11-14
-- pe/dl/295/art/1108@1984-11-14
-- pe/dl/295/art/1109@1984-11-14
-- pe/dl/295/art/1116@1984-11-14
-- pe/dl/295/art/1121@1984-11-14
-- pe/ds/014-92-em
-- pe/ds/014-92-em/art/172@1992-06-05
+- pe/rm/010-93-jus
 dependencias_hash:
 - target_id: pe/dl/295/art/1097@1984-11-14
   hash: sha256:bdec9a253fe20d0c77c600d2c13b522d30c4a3d9a5270026eecc8bddb07962e7
@@ -87,18 +81,6 @@ dependencias_hash:
   hash: sha256:6c32b276d1450e6a65db825928c197b583cfb822eac1c49699aba7801eccc8cb
 - target_id: pe/dl/295/art/1122@1984-11-14
   hash: sha256:74ab5b8ac3af4779938c86637ca923252199f193b5b58e07e5a2e47c4008818a
-- target_id: pe/dl/295/art/1105@1984-11-14
-  hash: sha256:3321bec5969888a677be7ce9fe58b92c60c33c78cb04a9923d95b93af7563c53
-- target_id: pe/dl/295/art/1108@1984-11-14
-  hash: sha256:be8d437a712bc8d84bda98ce01a3a3f5e7b1097e5fb0957e9ac67c7e80987318
-- target_id: pe/dl/295/art/1109@1984-11-14
-  hash: sha256:5037f386d439d297afe1561f9aa66c4c961fd5cc8d9deb0e37f1c684d9ac9f27
-- target_id: pe/dl/295/art/1116@1984-11-14
-  hash: sha256:1f094e1094fb6735b745184ccf16f4bbdd64c4cf30538f5a50ca57df09c1da56
-- target_id: pe/dl/295/art/1121@1984-11-14
-  hash: sha256:cb335352e3a29ae2d94186003d3f4914888231781d58bf635997e22a8121263f
-- target_id: pe/ds/014-92-em/art/172@1992-06-05
-  hash: sha256:f31abebdd40a9a76d516164ef8854f3cc9511123c670b329c9cfa5e74f99fd60
 citas:
 - articulo_id: pe/dl/295/art/1097@1984-11-14
   frase: Por la hipoteca se afecta un inmueble en garantía del cumplimiento de cualquier
@@ -197,7 +179,7 @@ La preferencia entre hipotecas depende de la fecha de registro, salvo cesión de
 La hipoteca termina por extinción, anulación, rescisión o resolución de la obligación garantizada, renuncia escrita del acreedor, destrucción total del inmueble o consolidación (`pe/dl/295/art/1122@1984-11-14`).
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:c07f433a67cd6907ce160862" -->
+<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:f2b9e818a6bb192efb2c4d5c" -->
 ## Marco normativo vigente
 
 ### Código Civil (Decreto Legislativo Nº 295) (`pe/dl/295`)
@@ -207,20 +189,24 @@ La hipoteca termina por extinción, anulación, rescisión o resolución de la o
 - [[normas/pe-dl-295/full-art-1100--1984-11-14|Art. 1100 — Carácter inmobiliario de la hipoteca]] · `pe/dl/295/art/1100@1984-11-14` · vigente desde 1984-11-14
 - [[normas/pe-dl-295/full-art-1101--1984-11-14|Art. 1101 — Extensión de la hipoteca]] · `pe/dl/295/art/1101@1984-11-14` · vigente desde 1984-11-14
 - [[normas/pe-dl-295/full-art-1102--1984-11-14|Art. 1102 — Indivisibilidad de la hipoteca]] · `pe/dl/295/art/1102@1984-11-14` · vigente desde 1984-11-14
-- [[normas/pe-dl-295/full-art-1105--1984-11-14|Art. 1105 — Hipoteca sujeta a modalidad]] · `pe/dl/295/art/1105@1984-11-14` · vigente desde 1984-11-14
+- [[normas/pe-dl-295/full-art-1104--1984-11-14|Art. 1104 — Garantía de obligación futura o eventual]] · `pe/dl/295/art/1104@1984-11-14` · vigente desde 1984-11-14
+- [[normas/pe-dl-295/full-art-1106--1984-11-14|Art. 1106 — Prohibición de hipotecar bienes futuros]] · `pe/dl/295/art/1106@1984-11-14` · vigente desde 1984-11-14
 - [[normas/pe-dl-295/full-art-1107--1984-11-14|Art. 1107 — Cobertura de la hipoteca]] · `pe/dl/295/art/1107@1984-11-14` · vigente desde 1984-11-14
-- [[normas/pe-dl-295/full-art-1108--1984-11-14|Art. 1108 — Garantía de títulos transmisibles]] · `pe/dl/295/art/1108@1984-11-14` · vigente desde 1984-11-14
-- [[normas/pe-dl-295/full-art-1109--1984-11-14|Art. 1109 — Hipoteca de varios inmuebles]] · `pe/dl/295/art/1109@1984-11-14` · vigente desde 1984-11-14
+- [[normas/pe-dl-295/full-art-1111--1984-11-14|Art. 1111 — Nulidad del pacto comisorio]] · `pe/dl/295/art/1111@1984-11-14` · vigente desde 1984-11-14
+- [[normas/pe-dl-295/full-art-1112--1984-11-14|Art. 1112 — Preferencia de hipotecas]] · `pe/dl/295/art/1112@1984-11-14` · vigente desde 1984-11-14
+- [[normas/pe-dl-295/full-art-1113--1984-11-14|Art. 1113 — Hipotecas ulteriores]] · `pe/dl/295/art/1113@1984-11-14` · vigente desde 1984-11-14
 - [[normas/pe-dl-295/full-art-1115--1984-11-14|Art. 1115 — Reducción del monto de la hipoteca]] · `pe/dl/295/art/1115@1984-11-14` · vigente desde 1984-11-14
-- [[normas/pe-dl-295/full-art-1116--1984-11-14|Art. 1116 — Reducción judicial del monto de la hipoteca]] · `pe/dl/295/art/1116@1984-11-14` · vigente desde 1984-11-14
-- [[normas/pe-dl-295/full-art-1121--1984-11-14|Art. 1121 — Normas aplicables a la hipoteca legal]] · `pe/dl/295/art/1121@1984-11-14` · vigente desde 1984-11-14
+- [[normas/pe-dl-295/full-art-1117--1984-11-14|Art. 1117 — Acción personal y acción real del acreedor]] · `pe/dl/295/art/1117@1984-11-14` · vigente desde 1984-11-14
 - [[normas/pe-dl-295/full-art-1122--1984-11-14|Art. 1122 — Causas de extinción de la hipoteca]] · `pe/dl/295/art/1122@1984-11-14` · vigente desde 1984-11-14
+- [[normas/pe-dl-295/full-art-315--1984-11-14|Art. 315 — Disposición de los bienes sociales]] · `pe/dl/295/art/315@1984-11-14` · vigente desde 1984-11-14
 
-### Texto Único Ordenado de la Ley General de Minería (Decreto Supremo N° 014-92-EM) (`pe/ds/014-92-em`)
-- [[normas/pe-ds-014-92-em/full-art-172--1992-06-05|Art. 172 — Artículo 172]] · `pe/ds/014-92-em/art/172@1992-06-05` · vigente desde 1992-06-05
+### Texto Único Ordenado del Código Procesal Civil (Resolución Ministerial N° 010-93-JUS) (`pe/rm/010-93-jus`)
+- [[normas/pe-rm-010-93-jus/full-art-688--2008-06-29|Art. 688 — Títulos ejecutivos]] · `pe/rm/010-93-jus/art/688@2008-06-29` · vigente desde 2008-06-29
+- [[normas/pe-rm-010-93-jus/full-art-720--2008-06-29|Art. 720 — Procedencia]] · `pe/rm/010-93-jus/art/720@2008-06-29` · vigente desde 2008-06-29
+- [[normas/pe-rm-010-93-jus/full-art-721--1993-07-28|Art. 721 — Mandato de ejecución.-]] · `pe/rm/010-93-jus/art/721@1993-07-28` · vigente desde 1993-07-28
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:826acd39bfb504c9225264a6" -->
+<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:6976e26e21e27d6a8f4a79ab" -->
 ## Evolución normativa
 
 | Fecha | Hito | ID |
@@ -231,15 +217,22 @@ La hipoteca termina por extinción, anulación, rescisión o resolución de la o
 | 1984-11-14 | Versión del art. 1100 (VIGENTE) | `pe/dl/295/art/1100@1984-11-14` |
 | 1984-11-14 | Versión del art. 1101 (VIGENTE) | `pe/dl/295/art/1101@1984-11-14` |
 | 1984-11-14 | Versión del art. 1102 (VIGENTE) | `pe/dl/295/art/1102@1984-11-14` |
-| 1984-11-14 | Versión del art. 1105 (VIGENTE) | `pe/dl/295/art/1105@1984-11-14` |
+| 1984-11-14 | Versión del art. 1104 (VIGENTE) | `pe/dl/295/art/1104@1984-11-14` |
+| 1984-11-14 | Versión del art. 1106 (VIGENTE) | `pe/dl/295/art/1106@1984-11-14` |
 | 1984-11-14 | Versión del art. 1107 (VIGENTE) | `pe/dl/295/art/1107@1984-11-14` |
-| 1984-11-14 | Versión del art. 1108 (VIGENTE) | `pe/dl/295/art/1108@1984-11-14` |
-| 1984-11-14 | Versión del art. 1109 (VIGENTE) | `pe/dl/295/art/1109@1984-11-14` |
+| 1984-11-14 | Versión del art. 1111 (VIGENTE) | `pe/dl/295/art/1111@1984-11-14` |
+| 1984-11-14 | Versión del art. 1112 (VIGENTE) | `pe/dl/295/art/1112@1984-11-14` |
+| 1984-11-14 | Versión del art. 1113 (VIGENTE) | `pe/dl/295/art/1113@1984-11-14` |
 | 1984-11-14 | Versión del art. 1115 (VIGENTE) | `pe/dl/295/art/1115@1984-11-14` |
-| 1984-11-14 | Versión del art. 1116 (VIGENTE) | `pe/dl/295/art/1116@1984-11-14` |
-| 1984-11-14 | Versión del art. 1121 (VIGENTE) | `pe/dl/295/art/1121@1984-11-14` |
+| 1984-11-14 | Versión del art. 1117 (VIGENTE) | `pe/dl/295/art/1117@1984-11-14` |
 | 1984-11-14 | Versión del art. 1122 (VIGENTE) | `pe/dl/295/art/1122@1984-11-14` |
-| 1992-06-05 | Versión del art. 172 (VIGENTE) | `pe/ds/014-92-em/art/172@1992-06-05` |
+| 1984-11-14 | Versión del art. 315 (VIGENTE) | `pe/dl/295/art/315@1984-11-14` |
+| 1993-07-28 | Versión del art. 688 (SUSTITUIDO), vigente hasta 2008-06-28 | `pe/rm/010-93-jus/art/688@1993-07-28` |
+| 1993-07-28 | Versión del art. 720 (SUSTITUIDO), vigente hasta 1997-05-17 | `pe/rm/010-93-jus/art/720@1993-07-28` |
+| 1993-07-28 | Versión del art. 721 (VIGENTE) | `pe/rm/010-93-jus/art/721@1993-07-28` |
+| 1997-05-18 | Versión del art. 720 (SUSTITUIDO), vigente hasta 2008-06-28 | `pe/rm/010-93-jus/art/720@1997-05-18` |
+| 2008-06-29 | Versión del art. 688 (VIGENTE) | `pe/rm/010-93-jus/art/688@2008-06-29` |
+| 2008-06-29 | Versión del art. 720 (VIGENTE) | `pe/rm/010-93-jus/art/720@2008-06-29` |
 | 2018-09-10 | MODIFICA: Vínculo intra-Perú: las Disposiciones Complementarias Modificatorias 1ª, 2ª y 3ª del Decreto Legislativo Nº 1400 modifican expresamente los arts. 885, 886 y 1130 del Código Civil (DL Nº 295) para articular el régimen unitario de garantía mobiliaria con los derechos reales civiles. | `pe/dl/1400` |
 <!-- /iusgraph:section -->
 
