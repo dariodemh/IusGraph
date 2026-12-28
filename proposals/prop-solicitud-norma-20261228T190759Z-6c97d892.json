@@ -1,0 +1,28 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261228T190759Z-6c97d892",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-28T19:07:59.686665+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Reglamento del D.L. 1400, ya incluido en el grafo. Vigencia: el SPIJ precisa, por el artículo 2 de la Resolución 00011-2025-SUNARP/SN, que rige desde el 3 de marzo de 2025. Modificado por el D.S. 098-2026-EF.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/ds/243-2019-ef",
+    "folder": "pe-ds-243-2019-ef",
+    "norma_id": "pe/ds/243-2019-ef",
+    "jurisdiccion": "pe",
+    "titulo": "Reglamento del Decreto Legislativo Nº 1400, Régimen de Garantía Mobiliaria (Decreto Supremo Nº 243-2019-EF)",
+    "tipo_dispositivo": "DECRETO_SUPREMO",
+    "rango_jerarquico": 3,
+    "spij_id": "H1240878",
+    "vigente_desde": "2025-03-03",
+    "materias": [
+      "materia/civil",
+      "materia/financiero/titulos-valores"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": "REGLAMENTO DEL DECRETO LEGISLATIVO Nº 1400, DECRETO LEGISLATIVO QUE APRUEBA EL RÉGIMEN DE GARANTÍA MOBILIARIA"
+  }
+}

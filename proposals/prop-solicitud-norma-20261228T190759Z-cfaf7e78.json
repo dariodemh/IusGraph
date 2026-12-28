@@ -1,0 +1,28 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261228T190759Z-cfaf7e78",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-28T19:07:59.689789+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Su artículo 3 regula la extinción de las inscripciones de hipotecas y gravámenes. Vigencia calculada: el artículo 4 fija noventa días después de la publicación (27 de junio de 1996).",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/ley/26639",
+    "folder": "pe-ley-26639",
+    "norma_id": "pe/ley/26639",
+    "jurisdiccion": "pe",
+    "titulo": "Ley que precisa la aplicación del plazo de caducidad del artículo 625 del Código Procesal Civil (Ley Nº 26639)",
+    "tipo_dispositivo": "LEY",
+    "rango_jerarquico": 2,
+    "spij_id": "H771410",
+    "vigente_desde": "1996-09-25",
+    "materias": [
+      "materia/civil",
+      "materia/procesal"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": null
+  }
+}

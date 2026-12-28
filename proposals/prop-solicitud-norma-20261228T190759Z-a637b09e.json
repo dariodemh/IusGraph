@@ -1,0 +1,27 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261228T190759Z-a637b09e",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-28T19:07:59.690444+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Régimen del bloqueo registral, con las sustituciones de la Ley 26481. Publicado el 20 de mayo de 1970, sin fecha especial de vigencia: rige desde el día siguiente.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/dley/18278",
+    "folder": "pe-dley-18278",
+    "norma_id": "pe/dley/18278",
+    "jurisdiccion": "pe",
+    "titulo": "Decreto Ley que establece el bloqueo de partidas registrales (Decreto Ley Nº 18278)",
+    "tipo_dispositivo": "DECRETO_LEY",
+    "rango_jerarquico": 2,
+    "spij_id": "H711635",
+    "vigente_desde": "1970-05-21",
+    "materias": [
+      "materia/civil"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": null
+  }
+}

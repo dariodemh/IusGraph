@@ -1,0 +1,27 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261228T190759Z-a72c3152",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-28T19:07:59.689111+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Reglas de inscripción de la hipoteca y demás actos sobre predios. Vigencia calculada: el artículo primero fija treinta días hábiles desde la publicación (4 de mayo de 2013); el revisor debe confirmar la fecha.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/res-sunarp/097-2013-sunarp-sn",
+    "folder": "pe-res-sunarp-097-2013-sunarp-sn",
+    "norma_id": "pe/res-sunarp/097-2013-sunarp-sn",
+    "jurisdiccion": "pe",
+    "titulo": "Reglamento de Inscripciones del Registro de Predios (Resolución Nº 097-2013-SUNARP-SN)",
+    "tipo_dispositivo": "RESOLUCION_SUNARP",
+    "rango_jerarquico": 5,
+    "spij_id": "H1078050",
+    "vigente_desde": "2013-06-14",
+    "materias": [
+      "materia/civil"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": "REGLAMENTO DE INSCRIPCIONES DEL REGISTRO DE PREDIOS"
+  }
+}

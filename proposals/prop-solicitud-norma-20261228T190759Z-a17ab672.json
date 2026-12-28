@@ -1,0 +1,27 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261228T190759Z-a17ab672",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-28T19:07:59.688220+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Norma base de la firma electrónica y digital. Publicada el 28 de mayo de 2000, sin fecha especial de vigencia: rige desde el día siguiente.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/ley/27269",
+    "folder": "pe-ley-27269",
+    "norma_id": "pe/ley/27269",
+    "jurisdiccion": "pe",
+    "titulo": "Ley de Firmas y Certificados Digitales (Ley Nº 27269)",
+    "tipo_dispositivo": "LEY",
+    "rango_jerarquico": 2,
+    "spij_id": "H791142",
+    "vigente_desde": "2000-05-29",
+    "materias": [
+      "materia/civil"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": null
+  }
+}
