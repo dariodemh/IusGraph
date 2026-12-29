@@ -1,0 +1,28 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261228T190759Z-bd5c6ddf",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-28T19:07:59.687640+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Modifica e incorpora artículos del Reglamento de Garantía Mobiliaria. Publicado el 10 de junio de 2026, sin fecha especial de vigencia: rige desde el día siguiente.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/ds/098-2026-ef",
+    "folder": "pe-ds-098-2026-ef",
+    "norma_id": "pe/ds/098-2026-ef",
+    "jurisdiccion": "pe",
+    "titulo": "Decreto Supremo que modifica el Reglamento del Decreto Legislativo Nº 1400 (Decreto Supremo Nº 098-2026-EF)",
+    "tipo_dispositivo": "DECRETO_SUPREMO",
+    "rango_jerarquico": 3,
+    "spij_id": "H1441803",
+    "vigente_desde": "2026-06-11",
+    "materias": [
+      "materia/civil",
+      "materia/financiero/titulos-valores"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": null
+  }
+}

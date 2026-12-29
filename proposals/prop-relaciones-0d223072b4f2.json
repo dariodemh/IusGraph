@@ -1,0 +1,28 @@
+{
+  "proposal_id": "prop-relaciones-0d223072b4f2",
+  "tipo_propuesta": "lote_aristas",
+  "estado": "pendiente",
+  "propuesto_por": "agente-mcp",
+  "acciones": [
+    {
+      "tipo": "lote_aristas",
+      "ruta": "aristas/aristas-agente.md",
+      "entradas": [
+        {
+          "id": "arista/agente/df0faf16b7",
+          "origen_id": "pe/dl/1400/art/51@2025-03-03",
+          "destino_id": "pe/dl/295/art/153@1984-11-14",
+          "tipo": "EXCEPCIONA",
+          "subtipo": null,
+          "fuerza": null,
+          "ancla_en": "origen",
+          "ancla_texto": "No son aplicables las disposiciones del segundo párrafo del artículo 153 ni del artículo 156 del Código Civil.",
+          "nivel_confianza": "llm",
+          "propuesto_por": "agente-mcp",
+          "justificacion": "El párrafo 51.4 del Decreto Legislativo Nº 1400 excluye el segundo párrafo del artículo 153 del Código Civil, que limita a un año el plazo del poder irrevocable.",
+          "alcance_declarado": "inter_norma"
+        }
+      ]
+    }
+  ]
+}

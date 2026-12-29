@@ -1,0 +1,27 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261228T190759Z-75af91f2",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-28T19:07:59.688564+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Reglamento de la Ley 27269. Publicado el 19 de julio de 2008, sin fecha especial de vigencia en el decreto aprobatorio: rige desde el día siguiente.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/ds/052-2008-pcm",
+    "folder": "pe-ds-052-2008-pcm",
+    "norma_id": "pe/ds/052-2008-pcm",
+    "jurisdiccion": "pe",
+    "titulo": "Reglamento de la Ley de Firmas y Certificados Digitales (Decreto Supremo Nº 052-2008-PCM)",
+    "tipo_dispositivo": "DECRETO_SUPREMO",
+    "rango_jerarquico": 3,
+    "spij_id": "H969081",
+    "vigente_desde": "2008-07-20",
+    "materias": [
+      "materia/civil"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": "REGLAMENTO DE LA LEY DE FIRMAS Y CERTIFICADOS DIGITALES"
+  }
+}
