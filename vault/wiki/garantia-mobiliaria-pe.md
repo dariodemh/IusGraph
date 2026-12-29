@@ -10,7 +10,9 @@ revision_id: null
 fecha_corte: '2026-12-28'
 jurisdicciones:
 - pe
-materias: []
+materias:
+- materia/civil
+- materia/financiero/titulos-valores
 alias_consulta:
 - garantía mobiliaria
 - prenda
@@ -104,6 +106,8 @@ citas:
   frase: solicitar al Juez, en la vía del proceso sumarísimo, la incautación del bien
     afectado en garantía
 - articulo_id: pe/dl/1400/art/58@2025-03-03
+  frase: Es requisito de validez para efectos de transferir la propiedad del bien en garantía
+- articulo_id: pe/dl/1400/art/58@2025-03-03
   frase: Las partes pueden acordar que el acreedor garantizado se adjudique la propiedad
     del bien afectado en garantía mobiliaria.
 - articulo_id: pe/dl/295/art/1111@1984-11-14
@@ -120,10 +124,10 @@ La **garantía mobiliaria** afecta bienes muebles para asegurar una obligación.
 Hay que separar dos momentos. La garantía **nace** entre las partes con el acto constitutivo, que debe constar por escrito y formalizarse de alguna de las maneras que la ley enumera (`pe/dl/1400/art/6@2025-03-03`). Frente a **terceros**, en cambio, vale desde que se publicita (`pe/dl/1400/art/34@2025-03-03`), lo que en la garantía sin posesión se hace con un aviso electrónico en el Sistema Informativo de Garantías Mobiliarias (SIGM). Si el deudor incumple, el acreedor puede ejecutarla dentro o fuera del Poder Judicial (`pe/dl/1400/art/48@2025-03-03`).
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="constitucion-y-contenido" titulo="Constitución y contenido mínimo" managed="true" origen="llm" hash="sha256:784e28a5b02880cf82978d29" -->
+<!-- iusgraph:section id="constitucion-y-contenido" titulo="Constitución y contenido mínimo" managed="true" origen="llm" hash="sha256:015af4175474d289e5419b48" -->
 ## Constitución y contenido mínimo
 
-- **Forma (`pe/dl/1400/art/6@2025-03-03`):** la garantía sin posesión se constituye por escrito, bajo sanción de nulidad, y se formaliza por escritura pública, firmas legalizadas, firmas digitales o firmas manuscritas, a elección de las partes (num. 6.3). La posesoria nace con la entrega del bien, pero también exige constancia escrita (num. 6.2).
+- **Forma (`pe/dl/1400/art/6@2025-03-03`):** la garantía sin posesión se constituye por escrito, bajo sanción de nulidad, y se formaliza por escritura pública, firmas legalizadas, firmas digitales o firmas manuscritas, a elección de las partes (num. 6.3). Si se firma por medios electrónicos, la norma solo menciona la firma digital, no la electrónica en general. La posesoria nace con la entrega del bien, pero también exige constancia escrita (num. 6.2).
 - **Contenido (`pe/dl/1400/art/9@2025-03-03`):** datos de las partes y de la obligación, descripción específica o genérica del bien, voluntad expresa de constituir la garantía, declaración de legitimidad y monto máximo garantizado en números y letras. Todo ello puede estar en el propio contrato de crédito, en un anexo o en un documento separado (num. 9.2).
 - **Valor del bien:** si es variable por una causa distinta de la depreciación usual, el acto debe fijar cómo se valorizará en la ejecución (num. 9.4).
 <!-- /iusgraph:section -->
@@ -145,20 +149,20 @@ Hay que separar dos momentos. La garantía **nace** entre las partes con el acto
 - **Cancelación:** cumplida la obligación, puede pedir que el acreedor presente el aviso electrónico de cancelación (num. 46.2).
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="ejecucion" titulo="Ejecución extrajudicial y judicial" managed="true" origen="llm" hash="sha256:210dfa3c96fd7a997410d0d7" -->
+<!-- iusgraph:section id="ejecucion" titulo="Ejecución extrajudicial y judicial" managed="true" origen="llm" hash="sha256:f50a9983cdf3b68e8d7f8df4" -->
 ## Ejecución extrajudicial y judicial
 
 1. **Vía (`pe/dl/1400/art/51@2025-03-03`):** a falta de pacto de ejecución judicial, la venta se hace extrajudicialmente (num. 51.6).
 2. **Aviso de ejecución (`pe/dl/1400/art/50@2025-03-03`):** quien inicia la ejecución debe ingresar un aviso en el SIGM que indique, entre otros datos, el número único del aviso de constitución. En la práctica, una garantía que nunca se inscribió tendrá que ingresarse al SIGM antes de poder cumplir este paso.
 3. **Representante:** si se otorga poder a un tercero para transferir el bien, ese representante no puede ser el propio acreedor. El poder surte efectos con su inclusión en el SIGM, sin otra formalidad (num. 51.4).
-4. **Toma de posesión (`pe/dl/1400/art/49@2025-03-03`):** puede ser directa, según lo pactado. Tomar el bien contra lo pactado o contra la ley acarrea una penalidad mínima de dos veces su valor (num. 49.4).
+4. **Toma de posesión (`pe/dl/1400/art/49@2025-03-03`):** puede ser directa, según lo pactado. Tomar el bien contra lo pactado o contra la ley acarrea una penalidad mínima de dos veces el valor que tenía al constituirse la garantía (num. 49.4).
 5. **Apoyo judicial (`pe/dl/1400/art/56@2025-03-03`):** si no se entrega el bien, el juez puede ordenar la incautación en la vía sumarísima. Elegir la ejecución extrajudicial no impide pedirla (num. 49.5).
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="adjudicacion" titulo="Adjudicación al acreedor" managed="true" origen="llm" hash="sha256:4272e11c7b640f5b033af701" -->
+<!-- iusgraph:section id="adjudicacion" titulo="Adjudicación al acreedor" managed="true" origen="llm" hash="sha256:7581d7eb4b0ae74c6110dbf1" -->
 ## Adjudicación al acreedor
 
-Las partes pueden acordar que el acreedor se quede con el bien (`pe/dl/1400/art/58@2025-03-03`), a diferencia de lo que ocurre en la hipoteca (`pe/dl/295/art/1111@1984-11-14`). Hacen falta un representante común con poder específico e irrevocable, que no puede ser el acreedor (num. 58.8), y una comunicación con el monto de la deuda y el valor del bien (num. 58.3). Si el bien vale más que la deuda, el acreedor debe devolver la diferencia; si no lo hace a tiempo, el deudor garante puede exigir una penalidad de cinco veces ese monto (num. 58.5).
+Las partes pueden acordar que el acreedor se quede con el bien (`pe/dl/1400/art/58@2025-03-03`), a diferencia de lo que ocurre en la hipoteca (`pe/dl/295/art/1111@1984-11-14`). Hacen falta un representante común con poder específico e irrevocable, que no puede ser el acreedor (num. 58.8), y una comunicación con el monto de la deuda y el valor del bien (num. 58.3). Si el bien vale más que la deuda, el acreedor debe entregar la diferencia al representante dentro de los diez días de recibida la comunicación por el deudor garante; vencido ese plazo, este puede exigir una penalidad de cinco veces ese monto, más gastos e intereses (num. 58.5). La propiedad no se transfiere válidamente mientras no se pague la diferencia o la penalidad (num. 58.8).
 <!-- /iusgraph:section -->
 
 <!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:aedea59e6ee05752bcc012f3" -->

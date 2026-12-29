@@ -10,7 +10,8 @@ revision_id: null
 fecha_corte: '2026-12-28'
 jurisdicciones:
 - pe
-materias: []
+materias:
+- materia/civil
 alias_consulta:
 - hipoteca
 - garantía hipotecaria

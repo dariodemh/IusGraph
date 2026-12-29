@@ -1,4 +1,4 @@
-<!-- origen: f27acb935689c3f2 -->
+<!-- origen: 6cb0a17a3c085ae9 -->
 # Security interests over movable property (Peru)
 
 ## Summary
@@ -9,7 +9,7 @@ Two moments must be kept apart. Between the parties, the security interest **is 
 
 ## Creation and minimum contents
 
-- **Form (`pe/dl/1400/art/6@2025-03-03`):** a non-possessory security interest is created in writing, on pain of nullity, and formalised by public deed, notarised signatures, digital signatures or handwritten signatures, as the parties choose (para. 6.3). A possessory one arises when the asset is handed over, but it also requires a written record (para. 6.2).
+- **Form (`pe/dl/1400/art/6@2025-03-03`):** a non-possessory security interest is created in writing, on pain of nullity, and formalised by public deed, notarised signatures, digital signatures or handwritten signatures, as the parties choose (para. 6.3). For signing by electronic means, the law mentions only digital signatures, not electronic signatures in general. A possessory one arises when the asset is handed over, but it also requires a written record (para. 6.2).
 - **Contents (`pe/dl/1400/art/9@2025-03-03`):** details of the parties and of the obligation, a specific or generic description of the asset, the express intent to create the security interest, a declaration of entitlement and the maximum secured amount in figures and words. All of this may appear in the loan agreement itself, in an annex or in a separate document (para. 9.2).
 - **Value of the asset:** if it varies for a reason other than ordinary depreciation, the act must state how the asset will be valued on enforcement (para. 9.4).
 
@@ -31,12 +31,12 @@ Two moments must be kept apart. Between the parties, the security interest **is 
 1. **Route (`pe/dl/1400/art/51@2025-03-03`):** unless court enforcement has been agreed, the sale takes place out of court (para. 51.6).
 2. **Notice of enforcement (`pe/dl/1400/art/50@2025-03-03`):** whoever starts enforcement must file a notice in the SIGM stating, among other details, the unique number of the notice of creation. In practice, a security interest that was never registered will have to be entered in the SIGM before this step can be completed.
 3. **Representative:** if a third party is given power to transfer the asset, that representative cannot be the creditor. The power takes effect once included in the SIGM, with no further formality (para. 51.4).
-4. **Taking possession (`pe/dl/1400/art/49@2025-03-03`):** it may be direct, as agreed. Taking the asset contrary to the agreement or the law carries a minimum penalty of twice its value (para. 49.4).
+4. **Taking possession (`pe/dl/1400/art/49@2025-03-03`):** it may be direct, as agreed. Taking the asset contrary to the agreement or the law carries a minimum penalty of twice the value it had when the security interest was created (para. 49.4).
 5. **Court support (`pe/dl/1400/art/56@2025-03-03`):** if the asset is not handed over, the judge may order its seizure in summary proceedings. Choosing out-of-court enforcement does not prevent the creditor from asking for this (para. 49.5).
 
 ## Appropriation by the creditor
 
-The parties may agree that the creditor will keep the asset (`pe/dl/1400/art/58@2025-03-03`), unlike what happens with a mortgage (`pe/dl/295/art/1111@1984-11-14`). This requires a common representative with a specific and irrevocable power, who cannot be the creditor (para. 58.8), and a notice stating the amount of the debt and the value of the asset (para. 58.3). If the asset is worth more than the debt, the creditor must return the difference; if this is not done in time, the grantor may claim a penalty of five times that amount (para. 58.5).
+The parties may agree that the creditor will keep the asset (`pe/dl/1400/art/58@2025-03-03`), unlike what happens with a mortgage (`pe/dl/295/art/1111@1984-11-14`). This requires a common representative with a specific and irrevocable power, who cannot be the creditor (para. 58.8), and a notice stating the amount of the debt and the value of the asset (para. 58.3). If the asset is worth more than the debt, the creditor must pay the difference to the representative within ten days after the grantor receives the notice; once that period has passed, the grantor may claim a penalty of five times that amount, plus expenses and interest (para. 58.5). Ownership is not validly transferred until the difference or the penalty has been paid (para. 58.8).
 
 ## Laws in force
 
