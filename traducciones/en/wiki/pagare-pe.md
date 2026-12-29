@@ -1,4 +1,4 @@
-<!-- origen: 0ceceeb726ca205f -->
+<!-- origen: e84cd7095608a79e -->
 # Promissory note (Peru)
 
 ## Summary
@@ -47,8 +47,8 @@ This conflict sets the special nature of negotiable instrument law (`lex special
 ## Aval and suretyship on the promissory note
 
 - **Who may give an aval (`pe/ley/27287/art/57@2000-10-17`):** a third party or any of those who take part in the instrument, except the principal obligor. An aval is a guarantee given on the instrument itself.
-- **Formality (`pe/ley/27287/art/58@2000-10-17`):** the aval appears on the instrument or on a sheet attached to it, with the person guaranteed and the name, identity document, address and signature of the guarantor (avalista). If no amount is stated, it is presumed to cover the full amount (para. 58.6); anyone who wants a cap must write it on the instrument.
-- **Scope (`pe/ley/27287/art/59@2000-10-17`):** the avalista is liable in the same way as the person guaranteed, even if the underlying obligation is void, and cannot raise that person's personal defences. An indefinite or permanent aval removes the need for the avalista to take part in renewals (para. 59.3).
+- **Formality (`pe/ley/27287/art/58@2000-10-17`):** the aval appears on the instrument or on a sheet attached to it, with the clause "aval" or "por aval", the person guaranteed and the name, identity document, address and signature of the guarantor (avalista) (paras. 58.1 and 58.2). The law makes up for some omissions: the clause is not needed if the aval appears on the front (para. 58.3); if no person guaranteed is named, it is taken to be given for the principal obligor or, where applicable, the drawer (para. 58.4); if no address is given, it is presumed to be that of the person guaranteed or, where applicable, the place of payment (para. 58.5). If no amount is stated, it is presumed to cover the full amount (para. 58.6); anyone who wants a cap must write it on the instrument.
+- **Scope (`pe/ley/27287/art/59@2000-10-17`):** the avalista is liable in the same way as the person guaranteed, even if the underlying obligation is void, except in the case of a formal defect in the instrument (para. 59.1). The avalista cannot raise the personal defences of the person guaranteed (para. 59.2). An indefinite or permanent aval removes the need for the avalista to take part in renewals (para. 59.3).
 - **Difference from suretyship (`pe/ley/27287/art/61@2000-10-17`):** suretyship (fianza) stated on the instrument is joint and several and without the benefit of prior enforcement against the debtor unless expressly stated otherwise, but the surety may raise the personal defences of the person guaranteed (para. 61.3).
 - **If the avalista pays (`pe/ley/27287/art/60@2000-10-17`):** the avalista acquires the rights under the instrument against the person guaranteed and those liable to that person.
 
@@ -61,7 +61,8 @@ This conflict sets the special nature of negotiable instrument law (`lex special
 ## Waiver of protest and limitation periods
 
 - **No protest (`pe/ley/27287/art/81@2000-10-17`):** the clause allows the action on the instrument to be brought once the due date has passed. The holder may still protest the instrument, but bears the cost (para. 81.2).
-- **Time limits (`pe/ley/27287/art/96@2000-10-17`):** the direct action against the principal obligor and their guarantors expires three years after the due date; the action of recourse, after one year. These periods cannot be interrupted or suspended (para. 96.3).
+- **Time limits (`pe/ley/27287/art/96@2000-10-17`):** the direct action against the principal obligor and their guarantors expires three years after the due date; the action of recourse, one year after the due date; the action of further recourse, six months after payment by way of recourse (para. 96.1). These periods cannot be interrupted or suspended (para. 96.3), but their expiry during the proceedings does not affect a claim filed in time, unless the proceedings are declared abandoned (`pe/ley/27287/art/95@2000-10-17`, para. 95.2).
+- **Promissory note payable at sight:** the three-year and one-year periods run from its presentation for payment. If there is no record of presentation, they run from the protest or the formality that replaces it; if the instrument is not subject to protest, from the last day for presenting it for payment (para. 96.2).
 
 ## Laws in force
 
@@ -89,6 +90,7 @@ This conflict sets the special nature of negotiable instrument law (`lex special
 - [[normas/pe-ley-27287/full-art-61--2000-10-17|Art. 61 — Liability of the surety]] · `pe/ley/27287/art/61@2000-10-17` · in force since 2000-10-17
 - [[normas/pe-ley-27287/full-art-6--2000-10-17|Art. 6 — Signatures and official identity document in securities instruments]] · `pe/ley/27287/art/6@2000-10-17` · in force since 2000-10-17
 - [[normas/pe-ley-27287/full-art-81--2000-10-17|Art. 81 — Agreement to waive the protest]] · `pe/ley/27287/art/81@2000-10-17` · in force since 2000-10-17
+- [[normas/pe-ley-27287/full-art-95--2000-10-17|Art. 95 — Bringing actions on the instrument]] · `pe/ley/27287/art/95@2000-10-17` · in force since 2000-10-17
 - [[normas/pe-ley-27287/full-art-96--2000-10-17|Art. 96 — Limitation periods for actions on the instrument]] · `pe/ley/27287/art/96@2000-10-17` · in force since 2000-10-17
 
 ### Law Supplementing the Consumer Protection Law on Financial Services (Ley Complementaria a la Ley de Protección al Consumidor en Materia de Servicios Financieros, Law Nº 28587) (`pe/ley/28587`)
@@ -132,6 +134,7 @@ This conflict sets the special nature of negotiable instrument law (`lex special
 | 2000-10-17 | Version of art. 60 (IN FORCE) | `pe/ley/27287/art/60@2000-10-17` |
 | 2000-10-17 | Version of art. 61 (IN FORCE) | `pe/ley/27287/art/61@2000-10-17` |
 | 2000-10-17 | Version of art. 81 (IN FORCE) | `pe/ley/27287/art/81@2000-10-17` |
+| 2000-10-17 | Version of art. 95 (IN FORCE) | `pe/ley/27287/art/95@2000-10-17` |
 | 2000-10-17 | Version of art. 96 (IN FORCE) | `pe/ley/27287/art/96@2000-10-17` |
 | 2001-01-19 | Version of the sole article (IN FORCE) | `pe/circular-sbs/g-0090-2001/art/unico@2001-01-19` |
 | 2005-08-20 | Version of art. 11 (REPLACED), in force until 2021-03-18 | `pe/ley/28587/art/11@2005-08-20` |

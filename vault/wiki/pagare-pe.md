@@ -64,6 +64,7 @@ dependencias:
 - pe/rm/010-93-jus/art/688@2008-06-29
 - pe/ley/27287/art/81@2000-10-17
 - pe/ley/27287/art/96@2000-10-17
+- pe/ley/27287/art/95@2000-10-17
 - pe/circular-sbs/g-0090-2001
 - pe/ley/27287
 - pe/ley/28587
@@ -131,6 +132,8 @@ dependencias_hash:
   hash: sha256:b2194b8dc57d0d202e6f9584a6345439fd540811b2917b05a29f1d5e5f7ab8ce
 - target_id: pe/ley/27287/art/96@2000-10-17
   hash: sha256:b5f882f3078e8ffb7bff9976167be4a1a5dbc8e4667b8040312db8f14da23fdc
+- target_id: pe/ley/27287/art/95@2000-10-17
+  hash: sha256:2d7fdb25d28bc522d9a37248d084df4ae194bbeee6f39d1415291a249ea474b5
 citas:
 - articulo_id: pe/ley/27287/art/1@2000-10-17
   frase: tendrán la calidad y los efectos de Título Valor, cuando estén destinados
@@ -241,8 +244,12 @@ citas:
   frase: Con excepción del obligado principal, el aval puede ser otorgado por cualquiera
     de los que intervienen en el título valor o por un tercero.
 - articulo_id: pe/ley/27287/art/58@2000-10-17
+  frase: Si no se señala a la persona avalada, se entiende otorgado en favor del obligado principal
+- articulo_id: pe/ley/27287/art/58@2000-10-17
   frase: Si no se señala el monto avalado, se presume que es por el importe total
     del título valor.
+- articulo_id: pe/ley/27287/art/59@2000-10-17
+  frase: excepto si se trata de defecto de forma de dicho título
 - articulo_id: pe/ley/27287/art/59@2000-10-17
   frase: El avalista no puede oponer al tenedor del título valor los medios de defensa
     personales de su avalado.
@@ -264,8 +271,12 @@ citas:
   frase: la acción cambiaria se ejercitará por el solo mérito de haber vencido el
     plazo señalado en el título valor
 - articulo_id: pe/ley/27287/art/96@2000-10-17
+  frase: el cómputo se hará a partir del día de su presentación a cobro
+- articulo_id: pe/ley/27287/art/96@2000-10-17
   frase: A los tres años, a partir de la fecha de su respectivo vencimiento, la acción
     directa contra el obligado principal y/o sus garantes
+- articulo_id: pe/ley/27287/art/95@2000-10-17
+  frase: antes que venzan los plazos de prescripción no será afectado por la conclusión de dichos plazos en el curso del respectivo proceso
 ---
 
 # Pagaré (Perú)
@@ -325,12 +336,12 @@ Esta antinomia enfrenta la especialidad cambiaria (`lex specialis`) con la espec
 - **Pago, devolución y no adeudo:** El tenedor debe devolver el título a quien cumpla totalmente la prestación (`pe/ley/27287/art/17@2000-10-17`). Las partes pueden acordar que se destruya, y una empresa del sistema financiero puede sustituirlo por microformas y entregar una constancia de pago total. Cuando el cliente cancela todas sus obligaciones, el artículo 41-A del Reglamento de Gestión de Conducta de Mercado (`pe/res-sbs/3274-2017/art/41-a@2021-12-16`, con una modificación que rige desde el 28/06/2027) obliga además a entregarle o poner a su disposición, sin costo y en un máximo de siete días hábiles, el documento que lo acredita. Si había una garantía vehicular o hipotecaria, debe incluirse la declaración unilateral que la libera.
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="aval-y-fianza" titulo="Aval y fianza en el pagaré" managed="true" origen="llm" hash="sha256:e8b419510d6cacb102c85b3d" -->
+<!-- iusgraph:section id="aval-y-fianza" titulo="Aval y fianza en el pagaré" managed="true" origen="llm" hash="sha256:fcbe444d5864dcf4347ddb5c" -->
 ## Aval y fianza en el pagaré
 
 - **Quién puede avalar (`pe/ley/27287/art/57@2000-10-17`):** un tercero o cualquiera de los intervinientes, menos el obligado principal.
-- **Formalidad (`pe/ley/27287/art/58@2000-10-17`):** el aval consta en el título o en hoja adherida, con la persona avalada y el nombre, documento, domicilio y firma del avalista. Si no se indica el monto, se presume por el importe total (num. 58.6); quien quiera un tope debe escribirlo en el título.
-- **Alcance (`pe/ley/27287/art/59@2000-10-17`):** el avalista responde igual que su avalado, incluso si la obligación causal fuera nula, y no puede oponer las defensas personales de este. El aval indefinido o permanente evita su intervención en las renovaciones (num. 59.3).
+- **Formalidad (`pe/ley/27287/art/58@2000-10-17`):** el aval consta en el título o en hoja adherida, con la cláusula «aval» o «por aval», la persona avalada y el nombre, documento, domicilio y firma del avalista (nums. 58.1 y 58.2). La ley suple algunas omisiones: la cláusula no hace falta si el aval consta en el anverso (num. 58.3); sin avalado, se entiende dado a favor del obligado principal o, de ser el caso, del girador (num. 58.4); sin domicilio, se presume el del avalado o, en su caso, el lugar de pago (num. 58.5). Si no se indica el monto, se presume por el importe total (num. 58.6); quien quiera un tope debe escribirlo en el título.
+- **Alcance (`pe/ley/27287/art/59@2000-10-17`):** el avalista responde igual que su avalado, incluso si la obligación causal fuera nula, salvo que se trate de un defecto de forma del título (num. 59.1). No puede oponer las defensas personales de su avalado (num. 59.2). El aval indefinido o permanente evita su intervención en las renovaciones (num. 59.3).
 - **Diferencia con la fianza (`pe/ley/27287/art/61@2000-10-17`):** la fianza que consta en el título es solidaria y sin excusión salvo indicación expresa, pero el fiador sí puede oponer las defensas personales de su afianzado (num. 61.3).
 - **Si el avalista paga (`pe/ley/27287/art/60@2000-10-17`):** adquiere los derechos del título contra el avalado y los obligados en favor de este.
 <!-- /iusgraph:section -->
@@ -343,14 +354,15 @@ Esta antinomia enfrenta la especialidad cambiaria (`lex specialis`) con la espec
 - **Título para ejecutar (`pe/ley/27287/art/18@2000-10-17`):** el mérito ejecutivo recae en la constancia de inscripción y titularidad que expide esa institución (num. 18.3). El Código Procesal Civil también la reconoce como título ejecutivo (`pe/rm/010-93-jus/art/688@2008-06-29`, inc. 5).
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="protesto-y-prescripcion" titulo="Cláusula sin protesto y prescripción" managed="true" origen="llm" hash="sha256:70ffc53b30f9e2b1f6667669" -->
+<!-- iusgraph:section id="protesto-y-prescripcion" titulo="Cláusula sin protesto y prescripción" managed="true" origen="llm" hash="sha256:6ccfff4ee0afcfa06e1b6aef" -->
 ## Cláusula sin protesto y prescripción
 
 - **Sin protesto (`pe/ley/27287/art/81@2000-10-17`):** la cláusula permite ejercer la acción cambiaria por el solo vencimiento. El tenedor puede protestar de todos modos, pero asume el gasto (num. 81.2).
-- **Plazos (`pe/ley/27287/art/96@2000-10-17`):** la acción directa contra el obligado principal y sus garantes prescribe a los tres años del vencimiento; la de regreso, al año. No admiten interrupción ni suspensión (num. 96.3).
+- **Plazos (`pe/ley/27287/art/96@2000-10-17`):** la acción directa contra el obligado principal y sus garantes prescribe a los tres años del vencimiento; la de regreso, al año del vencimiento; la de ulterior regreso, a los seis meses del pago en vía de regreso (num. 96.1). Los plazos no admiten interrupción ni suspensión (num. 96.3), pero su vencimiento durante el proceso no afecta la demanda presentada a tiempo, salvo abandono (`pe/ley/27287/art/95@2000-10-17`, num. 95.2).
+- **Pagaré a la vista:** los plazos de tres años y de un año se cuentan desde su presentación a cobro. Si no quedó constancia de ella, desde el protesto o la formalidad sustitutoria; si el título no está sujeto a protesto, desde el último día para presentarlo al pago (num. 96.2).
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:6590b12413026c85bd9021df" -->
+<!-- iusgraph:section id="marco-normativo" managed="true" origen="parser" hash="sha256:855aa1ddd7ff955e4db33988" -->
 ## Marco normativo vigente
 
 ### Circular SBS Nº G-0090-2001 — Título valor emitido en forma incompleta (`pe/circular-sbs/g-0090-2001`)
@@ -377,6 +389,7 @@ Esta antinomia enfrenta la especialidad cambiaria (`lex specialis`) con la espec
 - [[normas/pe-ley-27287/full-art-61--2000-10-17|Art. 61 — Responsabilidad del fiador]] · `pe/ley/27287/art/61@2000-10-17` · vigente desde 2000-10-17
 - [[normas/pe-ley-27287/full-art-6--2000-10-17|Art. 6 — Firmas y documento oficial de identidad en los títulos valores]] · `pe/ley/27287/art/6@2000-10-17` · vigente desde 2000-10-17
 - [[normas/pe-ley-27287/full-art-81--2000-10-17|Art. 81 — Pacto de no protesto]] · `pe/ley/27287/art/81@2000-10-17` · vigente desde 2000-10-17
+- [[normas/pe-ley-27287/full-art-95--2000-10-17|Art. 95 — Ejercicio de las acciones cambiarias]] · `pe/ley/27287/art/95@2000-10-17` · vigente desde 2000-10-17
 - [[normas/pe-ley-27287/full-art-96--2000-10-17|Art. 96 — Plazos de prescripción de las acciones cambiarias]] · `pe/ley/27287/art/96@2000-10-17` · vigente desde 2000-10-17
 
 ### Ley Complementaria a la Ley de Protección al Consumidor en Materia de Servicios Financieros (Ley Nº 28587) (`pe/ley/28587`)
@@ -396,7 +409,7 @@ Esta antinomia enfrenta la especialidad cambiaria (`lex specialis`) con la espec
 - [[normas/pe-rm-010-93-jus/full-art-688--2008-06-29|Art. 688 — Títulos ejecutivos]] · `pe/rm/010-93-jus/art/688@2008-06-29` · vigente desde 2008-06-29
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:4a6bde7cd83bf5dd2cbecdf6" -->
+<!-- iusgraph:section id="evolucion" managed="true" origen="parser" hash="sha256:64c8af35d7e15b24a64b1cd7" -->
 ## Evolución normativa
 
 | Fecha | Hito | ID |
@@ -422,6 +435,7 @@ Esta antinomia enfrenta la especialidad cambiaria (`lex specialis`) con la espec
 | 2000-10-17 | Versión del art. 60 (VIGENTE) | `pe/ley/27287/art/60@2000-10-17` |
 | 2000-10-17 | Versión del art. 61 (VIGENTE) | `pe/ley/27287/art/61@2000-10-17` |
 | 2000-10-17 | Versión del art. 81 (VIGENTE) | `pe/ley/27287/art/81@2000-10-17` |
+| 2000-10-17 | Versión del art. 95 (VIGENTE) | `pe/ley/27287/art/95@2000-10-17` |
 | 2000-10-17 | Versión del art. 96 (VIGENTE) | `pe/ley/27287/art/96@2000-10-17` |
 | 2001-01-19 | Versión del art. unico (VIGENTE) | `pe/circular-sbs/g-0090-2001/art/unico@2001-01-19` |
 | 2005-08-20 | Versión del art. 11 (SUSTITUIDO), vigente hasta 2021-03-18 | `pe/ley/28587/art/11@2005-08-20` |
