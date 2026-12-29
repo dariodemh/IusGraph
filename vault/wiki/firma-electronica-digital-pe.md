@@ -10,7 +10,9 @@ revision_id: null
 fecha_corte: '2026-12-28'
 jurisdicciones:
 - pe
-materias: []
+materias:
+- materia/civil
+- materia/transformacion-digital
 alias_consulta:
 - firma electrónica
 - firma digital
@@ -63,32 +65,45 @@ citas:
 
 # Firma electrónica y firma digital (Perú)
 
-<!-- iusgraph:section id="sintesis" managed="true" origen="llm" hash="sha256:fa4bbbe7743543b7adf51c30" -->
+<!-- iusgraph:section id="sintesis" managed="true" origen="llm" hash="sha256:3c1702fa05a91049b1042690" -->
 ## Síntesis
 
-La **firma electrónica** es el género y la **firma digital**, una especie que usa criptografía asimétrica y un certificado digital. Las regulan la Ley Nº 27269, Ley de Firmas y Certificados Digitales, y su reglamento, el Decreto Supremo Nº 052-2008-PCM. Ambas normas están propuestas para su carga en IusGraph; cuando entren, deben enlazarse aquí sus artículos.
+La **firma electrónica** es el género y la **firma digital**, una especie que usa criptografía asimétrica y un certificado digital. Las regulan la Ley Nº 27269, Ley de Firmas y Certificados Digitales, y su reglamento, el Decreto Supremo Nº 052-2008-PCM. La ley da a la firma electrónica la misma validez y eficacia jurídica que a la manuscrita (Ley Nº 27269, art. 1).
 
 El Código Civil acepta que la voluntad se exprese por medios digitales o electrónicos (`pe/dl/295/art/141@2018-09-05`). La pregunta práctica es si la ley del acto pide una forma determinada, porque hay casos en que no basta cualquier firma electrónica.
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="validez-de-la-firma-electronica" titulo="Validez de la firma electrónica" managed="true" origen="llm" hash="sha256:504ad3df17d81f046c50e522" -->
+<!-- iusgraph:section id="validez-de-la-firma-electronica" titulo="Validez de la firma electrónica" managed="true" origen="llm" hash="sha256:dfe20370de1f34ecf89bd6b0" -->
 ## Validez de la firma electrónica
 
+- **Equivalencia con la firma manuscrita:** la reconoce el art. 1 de la Ley Nº 27269 para la firma electrónica. Cuando la ley exige la firma de una persona, el requisito se cumple en un documento electrónico con una firma digital generada dentro de la Infraestructura Oficial de Firma Electrónica (IOFE), sin perjuicio de las formalidades específicas de cada acto (Reglamento, art. 3).
 - **Manifestación de voluntad (`pe/dl/295/art/141@2018-09-05`):** es expresa también cuando se realiza por un medio digital o electrónico.
 - **Cuando la ley exige firma o formalidad (`pe/dl/295/art/141-a@2000-06-25`):** puede generarse o comunicarse por medios electrónicos, ópticos o análogos. Si se trata de instrumentos públicos, la autoridad debe dejar constancia del medio y conservar una versión íntegra.
 - **Si la forma no se exige bajo nulidad (`pe/dl/295/art/144@1984-11-14`):** solo sirve como prueba de la existencia del acto.
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="firma-digital-y-otras-firmas" titulo="Firma digital y otras firmas electrónicas" managed="true" origen="llm" hash="sha256:98bcc1d05d0dac65d6006420" -->
+<!-- iusgraph:section id="firma-digital-y-otras-firmas" titulo="Firma digital y otras firmas electrónicas" managed="true" origen="llm" hash="sha256:f6ea153f015d5d8694b505b0" -->
 ## Firma digital y otras firmas electrónicas
 
-Toda firma digital es electrónica, pero no toda firma electrónica es digital. La digital se apoya en un par de claves y en un certificado emitido por una entidad de certificación, que vincula las claves con una persona. Pegar la imagen de una firma o aceptar con un código no equivale, por sí solo, a firmar digitalmente. La distinción importa cuando la ley menciona expresamente la firma digital, como ocurre en la garantía mobiliaria (`pe/dl/1400/art/6@2025-03-03`).
+Toda firma digital es electrónica, pero no toda firma electrónica es digital. La digital usa criptografía asimétrica y un par de claves (Ley Nº 27269, art. 3). El certificado digital, emitido por una entidad de certificación, vincula esas claves con una persona (Ley Nº 27269, art. 6).
+
+El Reglamento, desde la modificación del Decreto Supremo Nº 029-2021-PCM, reconoce tres modalidades (art. 1A) y reparte la carga de la prueba según cuál se use (art. 2A):
+
+| Modalidad | En qué consiste | Si se discute la autoría |
+|---|---|---|
+| Simple | Datos electrónicos que el firmante usa para firmar | Prueba quien la invoca como auténtica |
+| Avanzada | Vinculada solo al firmante, lo identifica, está bajo su control y permite detectar cambios posteriores | Prueba quien la invoca como auténtica |
+| Cualificada o digital | Firma avanzada que cumple el capítulo II del Reglamento | Prueba quien niega haber firmado |
+
+La firma digital generada fuera de la IOFE también puede usarse, y su validez depende de lo que acuerden las partes (Reglamento, art. 2).
+
+Pegar la imagen de una firma o aceptar con un código no equivale, por sí solo, a firmar digitalmente. La distinción importa cuando la ley menciona expresamente la firma digital, como ocurre en la garantía mobiliaria (`pe/dl/1400/art/6@2025-03-03`).
 <!-- /iusgraph:section -->
 
-<!-- iusgraph:section id="actos-con-forma-especial" titulo="Actos que piden una forma determinada" managed="true" origen="llm" hash="sha256:936b39218e92bd5cbadafce8" -->
+<!-- iusgraph:section id="actos-con-forma-especial" titulo="Actos que piden una forma determinada" managed="true" origen="llm" hash="sha256:0daf493515da6cda80316137" -->
 ## Actos que piden una forma determinada
 
-- **Garantía mobiliaria (`pe/dl/1400/art/6@2025-03-03`):** la ley enumera escritura pública, firmas legalizadas, firmas digitales o firmas manuscritas. No menciona otras firmas electrónicas, por lo que lo prudente es usar una de las cuatro.
+- **Garantía mobiliaria (`pe/dl/1400/art/6@2025-03-03`):** la ley enumera escritura pública, firmas legalizadas, firmas digitales o firmas manuscritas. Las partes eligen entre las cuatro (nums. 6.2 y 6.3). Si firman por medios electrónicos, deben usar la firma digital para ajustarse a esa lista, que no menciona la firma electrónica simple ni la avanzada.
 - **Hipoteca (`pe/dl/295/art/1098@1984-11-14`):** requiere escritura pública, salvo disposición legal diferente.
 - **Títulos valores (`pe/ley/27287/art/6@2000-10-17`):** los medios electrónicos pueden sustituir la firma autógrafa si hay acuerdo expreso previo o así se estableció como condición de la emisión (num. 6.2).
 <!-- /iusgraph:section -->
