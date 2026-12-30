@@ -43,7 +43,7 @@ Al actualizar, un artículo que cambió guarda su texto anterior con la fecha en
 iusgraph nocturno --db dist/iusgraph.db --informe informe.md
 ```
 
-Compara las normas publicadas con su fuente oficial, guarda la versión anterior de lo que cambió y trae las que se pidan en `recetas.yaml`. En GitHub lo ejecuta `.github/workflows/nocturno.yml`, que abre un pull request. Necesita que el repositorio permita a GitHub Actions crear pull requests. Las normas de Chile requieren el secreto `IUSGRAPH_BCN_API_KEY`, y las del SPIJ quedan fuera porque solo se consultan desde una computadora propia.
+Compara las normas publicadas con su fuente oficial, guarda la versión anterior de lo que cambió y trae las que se pidan en `recetas.yaml`. En GitHub lo ejecuta `.github/workflows/nocturno.yml`, que abre un pull request. Con `--minutos` se detiene a tiempo y la noche siguiente empieza por otras normas. Necesita que el repositorio permita a GitHub Actions crear pull requests. Las normas de Chile requieren el secreto `IUSGRAPH_BCN_API_KEY`, y las del SPIJ quedan fuera porque solo se consultan desde una computadora propia.
 
 ## Una tabla: CSV, JSON o SQL
 

@@ -116,3 +116,36 @@ def test_sin_fecha_en_las_notas_avisa_y_no_escribe(mundo):
     inf = ejecutar(db, nucleo, pausa=0)
     assert not inf.cambios and "no dicen desde cuándo" in inf.avisos[0]
     assert not list((nucleo / "normas").rglob("*.md"))
+
+
+def test_si_la_pagina_no_responde_deja_de_preguntarle(mundo, monkeypatch):
+    """El BOE no contesta a los servidores de GitHub: esperar un minuto por cada una de sus normas agotaba la noche."""
+    _, nucleo, db, fuente = mundo
+    with sqlite3.connect(db) as c:
+        ficha = c.execute("SELECT payload_json FROM normas").fetchone()[0]
+        columnas = [f[1] for f in c.execute("PRAGMA table_info(normas)")]
+        for i in range(5):
+            copia = ", ".join("?" if x in ("id", "payload_json") else x for x in columnas)
+            nid = f"co/ley/{i}-2020"
+            valores = [nid if x == "id" else ficha.replace("co/ley/9999-2011", nid) for x in columnas if x in ("id", "payload_json")]
+            c.execute(f"INSERT INTO normas ({', '.join(columnas)}) SELECT {copia} FROM normas WHERE id = 'co/ley/9999-2011'", valores)
+    caida = RuntimeError("caída")
+    caida.__cause__ = TimeoutError("timed out")
+    fuente["norma"] = caida
+    inf = ejecutar(db, nucleo, pausa=0)
+    assert len(inf.avisos) == nocturno.FALLOS_SEGUIDOS + 1 and "4 normas más" in inf.avisos[-1]
+    fuente["norma"] = RuntimeError("respondió 404")  # una página que contesta no se da por caída
+    assert len(ejecutar(db, nucleo, pausa=0).avisos) == 6
+
+
+def test_al_acabarse_el_tiempo_termina_y_dice_cuantas_faltaron(mundo):
+    _, nucleo, db, fuente = mundo
+    fuente["norma"] = _norma(TEXTOS)
+    inf = ejecutar(db, nucleo, pausa=0, minutos=0)
+    assert not inf.revisadas and inf.avisos == ["No alcanzó el tiempo para 1 normas. Las próximas noches empiezan por otras, así que les llegará su turno."]
+
+
+def test_en_tres_noches_se_empieza_por_toda_la_lista():
+    normas = [{"id": str(i)} for i in range(10)]
+    vistas = {n["id"] for d in range(3) for n in nocturno._en_turno(normas, d)[:4]}
+    assert len(vistas) == 10 and len(nocturno._en_turno(normas, 7)) == 10
