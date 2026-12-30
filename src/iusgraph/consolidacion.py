@@ -433,7 +433,8 @@ def _info_nota(cuerpo: str) -> dict[str, Any]:
     cuerpo = re.sub(r"^De conformidad al\b", "De conformidad con el", cuerpo)
     # «Artículo modificado al agregarse párrafo final de conformidad con el Artículo 2 de la Ley N° 28730»: se transcribe entero
     cuerpo = re.sub(r"^(Art[íi]culo\s+modificado)\s+al\s+agregarse\s+.{3,60}?\s+de\s+conformidad\s+con\b", r"\1 por", cuerpo, flags=re.IGNORECASE)
-    m = _ACCION_RE.match(cuerpo)
+    # «Epígrafe precisado por el Artículo 56…, cuyo texto es el siguiente»: trae el nombre nuevo, es un cambio como los demás
+    m = _ACCION_RE.match(re.sub(r"^(Ep[íi]grafe\s+)precisado(?=.*\btexto\s+es\s+el\s+siguiente\s*:?\s*$)", r"\1modificado", cuerpo, flags=re.IGNORECASE))
     fecha_pub = _fecha(_FECHA_PUB_RE.search(cuerpo))
     fecha_vig = _fecha(_FECHA_PRECISADA_RE.search(cuerpo) or _FECHA_VIG_RE.search(cuerpo))
     plazo = _PLAZO_VIG_RE.search(cuerpo)

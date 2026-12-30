@@ -93,7 +93,12 @@ def test_decreto_que_repite_los_numeros_de_la_ley_que_aprueba(ley) -> None:
 def test_encabezado_con_guion_y_derogacion_de_la_tabla_oficial(ley) -> None:
     cfg = {**CFG, "articulos": {"2": {"derogado": date(2020, 1, 1)}}}
     arts = {a["numero"]: a for a in leer(cfg, ley(_parte("18 A", "2014-01-09", "Artículo 18-A.- La demanda monitoria."),
-                                                  _parte("2", "2020-03-01", "Artículo 2º.- Derogado.", derogado="derogado"), FINAL))}
+                                                  _parte("2", "2020-03-01", "Artículo 2º.- Derogado.", derogado="derogado"),
+                                                  _parte("3", "2014-01-09", "Artículo 3.o Los contratos."), _parte("4", "2014-01-09", "Art.4.o Son contrarios."),
+                                                  _parte("5", "2014-01-09", "Art. 5. - Las prácticas."), _parte("6", "2014-01-09", "DEROGADO.-"),
+                                                  _parte("211 A", "2014-01-09", "Art. 211-A.- Las personas."), FINAL))}
+    assert [arts[n]["texto"] for n in ("3", "4", "5", "211 A")] == ["Los contratos.", "Son contrarios.", "Las prácticas.", "Las personas."]
+    assert arts["6"]["estado"] == "DEROGADO"
     assert arts["18 A"]["texto"] == "La demanda monitoria."
     assert arts["2"]["desde"] == arts["2"]["vigente_hasta"] == date(2020, 1, 1) and not arts["2"]["requiere_cotejo"]
 

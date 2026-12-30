@@ -473,7 +473,7 @@ cl-dfl-251-1931:
     2027-04-01: {rige: 2025-03-26}
   articulos:
     "57": {rige: 2022-06-12, nota: "El texto aparece en la versión oficial que rige desde el 12 de junio de 2022."}
-    "52": {derogado: 1994-03-19}
+    "52": {derogado: 1994-03-19, nota: "Así lo muestra la tabla oficial de versiones de LeyChile."}
 cl-dl-3500-1980:
   id_bcn: 7147
   publicada: 1980-11-13
@@ -539,15 +539,15 @@ cl-dl-3500-1980:
     "95": {rige: 1980-11-13, duda: "LeyChile anota una reforma del 25 de enero de 1999, pero su página muestra las mismas palabras desde la versión del 13 de noviembre de 1980; falta comprobar qué cambió."}
     "96": {rige: 1980-11-13, duda: "LeyChile anota una reforma del 25 de enero de 1999, pero su página muestra las mismas palabras desde la versión del 13 de noviembre de 1980; falta comprobar qué cambió."}
     "14": {rige: 2002-03-01, duda: "LeyChile anota una reforma del 17 de marzo de 2008, pero su página muestra las mismas palabras desde la versión del 1 de marzo de 2002; falta comprobar qué cambió."}
-    "36": {derogado: 1999-10-28}
-    "37": {derogado: 2008-10-01}
-    "107": {derogado: 2008-10-01}
-    "130": {derogado: 2008-10-01}
-    "131": {derogado: 2008-10-01}
-    "132": {derogado: 2008-10-01}
-    "133": {derogado: 2008-10-01}
-    "134": {derogado: 2008-10-01}
-    "135": {derogado: 2008-10-01}
+    "36": {derogado: 1999-10-28, nota: "Así lo muestra la tabla oficial de versiones de LeyChile."}
+    "37": {derogado: 2008-10-01, nota: "Así lo muestra la tabla oficial de versiones de LeyChile."}
+    "107": {derogado: 2008-10-01, nota: "Así lo muestra la tabla oficial de versiones de LeyChile."}
+    "130": {derogado: 2008-10-01, nota: "Así lo muestra la tabla oficial de versiones de LeyChile."}
+    "131": {derogado: 2008-10-01, nota: "Así lo muestra la tabla oficial de versiones de LeyChile."}
+    "132": {derogado: 2008-10-01, nota: "Así lo muestra la tabla oficial de versiones de LeyChile."}
+    "133": {derogado: 2008-10-01, nota: "Así lo muestra la tabla oficial de versiones de LeyChile."}
+    "134": {derogado: 2008-10-01, nota: "Así lo muestra la tabla oficial de versiones de LeyChile."}
+    "135": {derogado: 2008-10-01, nota: "Así lo muestra la tabla oficial de versiones de LeyChile."}
 cl-dl-3538-1980:
   id_bcn: 7168
   publicada: 1980-12-23
@@ -595,23 +595,23 @@ cl-dl-824-1974:
     "33 BIS": {rige: 2023-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2023."}
     "41 G": {rige: 2025-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2025."}
     "41 H": {rige: 2025-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2025."}
-    "4 del decreto ley": {rige: 1974-12-31}
-    "5 del decreto ley": {rige: 1974-12-31}
-    "6 del decreto ley": {rige: 1974-12-31}
-    "7 del decreto ley": {rige: 1974-12-31}
-    "8 del decreto ley": {rige: 1974-12-31}
-    "10 del decreto ley": {rige: 1974-12-31}
-    "11 del decreto ley": {rige: 1974-12-31}
-    "12 del decreto ley": {rige: 1974-12-31}
-    "13 del decreto ley": {rige: 1974-12-31}
-    "14 del decreto ley": {rige: 1974-12-31}
-    "15 del decreto ley": {rige: 1974-12-31}
-    "16 del decreto ley": {rige: 1974-12-31}
+    "4 del decreto ley": {rige: 1974-12-31, nota: "Es del propio decreto ley, publicado el 31 de diciembre de 1974, y no de la ley que aprueba."}
+    "5 del decreto ley": {rige: 1974-12-31, nota: "Es del propio decreto ley, publicado el 31 de diciembre de 1974, y no de la ley que aprueba."}
+    "6 del decreto ley": {rige: 1974-12-31, nota: "Es del propio decreto ley, publicado el 31 de diciembre de 1974, y no de la ley que aprueba."}
+    "7 del decreto ley": {rige: 1974-12-31, nota: "Es del propio decreto ley, publicado el 31 de diciembre de 1974, y no de la ley que aprueba."}
+    "8 del decreto ley": {rige: 1974-12-31, nota: "Es del propio decreto ley, publicado el 31 de diciembre de 1974, y no de la ley que aprueba."}
+    "10 del decreto ley": {rige: 1974-12-31, nota: "Es del propio decreto ley, publicado el 31 de diciembre de 1974, y no de la ley que aprueba."}
+    "11 del decreto ley": {rige: 1974-12-31, nota: "Es del propio decreto ley, publicado el 31 de diciembre de 1974, y no de la ley que aprueba."}
+    "12 del decreto ley": {rige: 1974-12-31, nota: "Es del propio decreto ley, publicado el 31 de diciembre de 1974, y no de la ley que aprueba."}
+    "13 del decreto ley": {rige: 1974-12-31, nota: "Es del propio decreto ley, publicado el 31 de diciembre de 1974, y no de la ley que aprueba."}
+    "14 del decreto ley": {rige: 1974-12-31, nota: "Es del propio decreto ley, publicado el 31 de diciembre de 1974, y no de la ley que aprueba."}
+    "15 del decreto ley": {rige: 1974-12-31, nota: "Es del propio decreto ley, publicado el 31 de diciembre de 1974, y no de la ley que aprueba."}
+    "16 del decreto ley": {rige: 1974-12-31, nota: "Es del propio decreto ley, publicado el 31 de diciembre de 1974, y no de la ley que aprueba."}
     "19": {rige: 1975-01-01, duda: "LeyChile anota una reforma del 28 de junio de 1990, pero su página muestra las mismas palabras desde la versión del 31 de diciembre de 1974; falta comprobar qué cambió."}
     "3 del decreto ley": {rige: 1974-12-31, duda: "LeyChile anota una reforma del 14 de julio de 1996, pero su página muestra las mismas palabras desde la versión del 31 de diciembre de 1974; falta comprobar qué cambió."}
     "78": {rige: 1989-12-30, duda: "LeyChile anota una reforma del 12 de octubre de 2006, pero su página muestra las mismas palabras desde la versión del 30 de diciembre de 1989; falta comprobar qué cambió."}
     "14": {rige: 2020-09-02, duda: "LeyChile anota una reforma del 1 de julio de 2024, pero su página muestra las mismas palabras desde la versión del 2 de septiembre de 2020; falta comprobar qué cambió."}
-    "14 TER": {derogado: 2020-01-01}
+    "14 TER": {derogado: 2020-01-01, nota: "Así lo muestra la tabla oficial de versiones de LeyChile."}
   revisados:
     15 transitorio: Es la regla del artículo 17 del decreto ley, sobre cooperativas.
 cl-ley-18101:

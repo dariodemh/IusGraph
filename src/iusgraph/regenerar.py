@@ -424,7 +424,8 @@ def leer_cl(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
             notas.append(f"La fuente oficial muestra el artículo como derogado desde el {_dia(desde)}.")
         titulo, oficial = "", huella_texto(texto)
         guion = re.escape(suyo).replace("\\ ", r"[\s-]+")  # «Artículo 18-A.-», que la página también deja dentro del texto
-        texto = re.sub(rf"^\s*Art[íi]culo\s+{guion}\s*[.\-–—°º]+[\s.\-–—]*", "", texto, flags=re.I)
+        texto = re.sub(rf"^\s*Art(?:[íi]culo\s+|\.\s*){guion}\s*[.\-–—°º]+(?:\s*o\b)?[\s.\-–—]*", "", texto, flags=re.I)
+        texto = re.sub(r"^(?:o\s+|[\-–—]\s*)(?=[A-ZÁÉÍÓÚÑ])", "", texto)  # restos de «Artículo 1.o» y de «Art. 292.- - Las…»
         if cfg.get("epigrafes") and not transitorio and not derogado:
             titulo, texto = _epigrafe_cl(texto)
         dudas = [duda, *(x for x in a.get("notas_vigencia") or [] if "notas al margen" in x and not huellas)]
