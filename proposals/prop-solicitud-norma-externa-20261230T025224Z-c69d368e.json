@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-solicitud-norma-externa-20261230T025224Z-c69d368e",
+  "tipo_propuesta": "solicitud_norma_externa",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-30T02:52:24.659146+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "BCN LeyChile",
+  "justificacion": "Ya lo citan normas del grafo. Id y fecha de publicación tomados de LeyChile; la entrada en vigencia queda por comprobar.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma_externa",
+    "id": "cl/dl/824-1974",
+    "folder": "cl-dl-824-1974",
+    "norma_id": "cl/dl/824-1974",
+    "pais": "cl",
+    "jurisdiccion": "cl",
+    "titulo": "Decreto Ley Nº 824 de 1974 — Aprueba texto que indica de la Ley sobre Impuesto a la Renta",
+    "nombre_corto": "Ley sobre Impuesto a la Renta",
+    "fecha_publicacion": "1974-12-31",
+    "tipo_dispositivo": "DECRETO_LEY",
+    "rango_jerarquico": 2,
+    "id_norma": "6368",
+    "tipo": "decreto ley",
+    "numero": "824",
+    "anio": 1974,
+    "nombre": null,
+    "vigente_desde": null,
+    "fecha": null,
+    "materias": [
+      "materia/tributario"
+    ]
+  }
+}

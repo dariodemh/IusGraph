@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-solicitud-norma-externa-20261230T025224Z-48bffd2d",
+  "tipo_propuesta": "solicitud_norma_externa",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-30T02:52:24.662980+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "BCN LeyChile",
+  "justificacion": "Contraparte chilena de la Ley 820 de 2003 de Colombia. Id y fecha de publicación tomados de LeyChile; la entrada en vigencia queda por comprobar.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma_externa",
+    "id": "cl/ley/18101",
+    "folder": "cl-ley-18101",
+    "norma_id": "cl/ley/18101",
+    "pais": "cl",
+    "jurisdiccion": "cl",
+    "titulo": "Ley Nº 18.101 — Normas especiales sobre arrendamiento de predios urbanos",
+    "nombre_corto": "Ley de arrendamiento de predios urbanos",
+    "fecha_publicacion": "1982-01-29",
+    "tipo_dispositivo": "LEY",
+    "rango_jerarquico": 2,
+    "id_norma": "29526",
+    "tipo": "ley",
+    "numero": "18101",
+    "anio": null,
+    "nombre": null,
+    "vigente_desde": null,
+    "fecha": null,
+    "materias": [
+      "materia/civil"
+    ]
+  }
+}

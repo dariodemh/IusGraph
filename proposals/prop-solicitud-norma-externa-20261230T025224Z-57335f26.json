@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-solicitud-norma-externa-20261230T025224Z-57335f26",
+  "tipo_propuesta": "solicitud_norma_externa",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-30T02:52:24.660023+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "BCN LeyChile",
+  "justificacion": "Ya la citan normas del grafo. Id y fecha de publicación tomados de LeyChile; la entrada en vigencia queda por comprobar.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma_externa",
+    "id": "cl/ley/18876",
+    "folder": "cl-ley-18876",
+    "norma_id": "cl/ley/18876",
+    "pais": "cl",
+    "jurisdiccion": "cl",
+    "titulo": "Ley Nº 18.876 — Marco legal para la constitución y operación de entidades privadas de depósito y custodia de valores",
+    "nombre_corto": "Ley de depósito y custodia de valores",
+    "fecha_publicacion": "1989-12-21",
+    "tipo_dispositivo": "LEY",
+    "rango_jerarquico": 2,
+    "id_norma": "30249",
+    "tipo": "ley",
+    "numero": "18876",
+    "anio": null,
+    "nombre": null,
+    "vigente_desde": null,
+    "fecha": null,
+    "materias": [
+      "materia/mercado-valores"
+    ]
+  }
+}
