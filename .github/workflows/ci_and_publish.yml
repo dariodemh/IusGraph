@@ -2,7 +2,7 @@ name: Validar y Compilar Dataset
 
 on:
   pull_request:
-    branches: [ main ]
+    branches: [ main, ensayo-agentes ]
   push:
     branches: [ main, "release/**" ]
 
