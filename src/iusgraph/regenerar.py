@@ -328,6 +328,9 @@ def leer_cl(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
         arts = _pagina_cl(pagina)
     else:
         raise ValueError(f"no hay copia guardada de la norma {cfg['id_bcn']} de LeyChile")
+    if cambia := cfg.get("renombrar"):  # los artículos del decreto que aprueba una ley repiten los números de la ley
+        for a in arts:
+            a["numero"] = re.sub(cambia[0], cambia[1], a["numero"])
     if solo := cfg.get("solo_del_numero"):  # un decreto que refunde varias leyes, de las que se toma una
         arts = [a for a in arts if re.search(solo, a["numero"])]
     enteros = {}
@@ -413,11 +416,16 @@ def leer_cl(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
         derogado = a["estado"] == "DEROGADO"
         if derogado:
             texto = texto or "Derogado."
-            if a.get("derogado_desde"):
+            if regla.get("derogado"):  # el XML da otra fecha que la tabla oficial de versiones
+                desde, notas, duda = regla["derogado"], [], regla.get("duda")
+            elif a.get("derogado_desde"):
                 desde, notas = date.fromisoformat(a["derogado_desde"]), []
                 duda = (cfg.get("dudas") or {}).get(desde)  # salvo que ya se sepa que esa fecha está por comprobar
             notas.append(f"La fuente oficial muestra el artículo como derogado desde el {_dia(desde)}.")
         titulo, oficial = "", huella_texto(texto)
+        guion = re.escape(suyo).replace("\\ ", r"[\s-]+")  # «Artículo 18-A.-», que la página también deja dentro del texto
+        texto = re.sub(rf"^\s*Art(?:[íi]culo\s+|\.\s*){guion}\s*[.\-–—°º]+(?:\s*o\b)?[\s.\-–—]*", "", texto, flags=re.I)
+        texto = re.sub(r"^(?:o\s+|[\-–—]\s*)(?=[A-ZÁÉÍÓÚÑ])", "", texto)  # restos de «Artículo 1.o» y de «Art. 292.- - Las…»
         if cfg.get("epigrafes") and not transitorio and not derogado:
             titulo, texto = _epigrafe_cl(texto)
         dudas = [duda, *(x for x in a.get("notas_vigencia") or [] if "notas al margen" in x and not huellas)]

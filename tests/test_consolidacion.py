@@ -1142,3 +1142,22 @@ def test_el_encabezado_con_guion_y_punto_abre_el_articulo_con_letra():
 def test_la_base_legal_que_anota_el_tuo_no_es_texto_del_articulo():
     texto = "Artículo 9.- Bono\nEl bono se paga.\n\nBase legal:\nTexto original (Artículo 10)\n\nArtículo 10.- Aporte\nDiez.\n"
     assert _con_norma(texto, "")["9"].versiones[0].texto.strip() == "El bono se paga."
+
+
+def test_el_epigrafe_precisado_no_queda_dentro_del_texto_anterior():
+    """Decreto Legislativo 1278, art. 17: el nombre que puso la reforma de 2018 aparecía repetido en la versión de 2017."""
+    texto = ("Artículo 1.- Servicio de Certificación (SENACE) (*)\\n"
+             "(*) Epígrafe precisado por el Artículo 56 del Decreto Legislativo N° 1451, publicado el 16 septiembre 2018, cuyo texto es el siguiente:\\n"
+             "“ Artículo 1.- Servicio Nacional de Certificación (SENACE)”\\n\\nEl SENACE evalúa los estudios.\\n\\nArtículo 2.- Otro\\nTexto.").replace("\\n", "\n")
+    art = next(a for a in consolidar(texto, date(2017, 12, 22)) if a.numero == "1")
+    assert art.titulo == "Servicio Nacional de Certificación (SENACE)"
+    assert [(v.titulo, v.texto) for v in art.versiones][0] == ("Servicio de Certificación (SENACE)", "El SENACE evalúa los estudios.")
+    assert {v.texto for v in art.versiones} == {"El SENACE evalúa los estudios."}
+
+
+def test_la_ley_31801_rige_desde_que_se_publico_su_reglamento():
+    texto = ("Artículo 27.- Finalidad\nTexto anterior. (*)\n(*) Artículo modificado por la Única Disposición Complementaria Modificatoria de la Ley Nº 31801, "
+             "publicada el 24 junio 2023. La citada ley entra en vigencia al día siguiente de la publicación de su reglamento, cuyo texto es el siguiente:\n"
+             "“Artículo 27. Finalidad\nTexto nuevo.”\nArtículo 28.- Otro\nTexto.")
+    antes, despues = next(a for a in consolidar(texto, date(2009, 4, 1), norma="pe/ley/29338") if a.numero == "27").versiones
+    assert (antes.hasta, despues.desde) == (date(2024, 6, 26), date(2024, 6, 27))
