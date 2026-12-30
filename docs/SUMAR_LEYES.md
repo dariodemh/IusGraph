@@ -4,13 +4,13 @@ No hace falta saber programar. Pega uno de estos textos en tu agente y cambia la
 
 ## Desde un chat
 
-Sirve para leyes de Perú, Colombia, Chile y España. Antes [conecta IusGraph a tu agente](https://iusgraph.dariomorales.com/participa/#conectar), una sola vez. Para el Perú conecta también el [SPIJ](https://iusgraph.dariomorales.com/participa/#spij), y para Chile usa tu [clave de LeyChile](https://iusgraph.dariomorales.com/participa/#leychile).
+Sirve para leyes de Perú, Colombia, Chile y España. Antes [conecta IusGraph a tu agente](https://iusgraph.dariomorales.com/es/participa/#conectar), una sola vez. Para el Perú conecta también el [SPIJ](https://iusgraph.dariomorales.com/es/participa/#spij), y para Chile usa tu [clave de LeyChile](https://iusgraph.dariomorales.com/es/participa/#leychile).
 
 ```text
 Quiero sumar a IusGraph la Ley 50/1980 de España, de Contrato de Seguro. Mira primero si ya está. Si falta, búscala en su fuente oficial y comprueba que siga vigente. Prepara la propuesta para traerla completa desde esa fuente, sin copiar los artículos. Dime desde qué día rige y con qué frase lo sabes. Déjala en borrador, muéstrame un resumen y espera a que te diga que sí para enviarla.
 ```
 
-La página [Fuentes](https://iusgraph.dariomorales.com/fuentes/) tiene el texto de cada país. También el de México y el de la Comunidad Andina, donde el agente copia los artículos.
+La página [Fuentes](https://iusgraph.dariomorales.com/es/fuentes/) tiene el texto de cada país. También el de México y el de la Comunidad Andina, donde el agente copia los artículos.
 
 ## Con un agente en tu computadora
 

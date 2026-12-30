@@ -20,11 +20,13 @@ from .proyecto import Proyecto
 from .proyecto import temas as temas_de
 
 WEB = Path(__file__).parent / "web"
-# clave: (ruta en español, ruta en inglés)
+# clave: (ruta en español, ruta en inglés). La portada sin idioma (`/`) elige una de las dos: ver `_ENTRADA`
 RUTAS = {
-    "inicio": ("", "en/"), "buscar": ("buscar/", "en/search/"), "mapa": ("mapa/", "en/map/"), "participa": ("participa/", "en/contribute/"),
-    "agentes": ("participa/agentes/", "en/contribute/agents/"), "debates": ("debates/", "en/debates/"), "fuentes": ("fuentes/", "en/sources/"), "reglas": ("agentes.md", "en/agents.md"),
+    "inicio": ("es/", "en/"), "buscar": ("es/buscar/", "en/search/"), "mapa": ("es/mapa/", "en/map/"), "participa": ("es/participa/", "en/contribute/"),
+    "agentes": ("es/participa/agentes/", "en/contribute/agents/"), "debates": ("es/debates/", "en/debates/"), "fuentes": ("es/fuentes/", "en/sources/"), "reglas": ("agentes.md", "en/agents.md"),
 }
+# Hasta la 1.5.2 el español no llevaba prefijo: esas direcciones, ya repartidas, llevan a la misma página en `es/`
+ANTERIORES = ("buscar", "mapa", "participa", "agentes", "debates", "fuentes")
 REGIONALES = {"can", "mila", "ue", "int"}
 EN_PAIS = {"pe": "Peru", "es": "Spain", "mx": "Mexico", "can": "Andean Community", "ue": "European Union", "br": "Brazil", "int": "International", "do": "Dominican Republic", "pa": "Panama"}
 LOGO = ('<svg width="24" height="24" viewBox="0 0 16 16" aria-hidden="true"><rect x="0" y="1" width="16" height="3"/><rect x="2" y="5" width="12" height="3"/>'
@@ -108,6 +110,46 @@ _ENLACES_VIEJOS = """<script>(function(){function va(){if(/^#(?:[anxwjgtq]=|wiki
 """
 
 
+# `/`: vale lo que la persona eligió con el botón; si no eligió, el primer idioma de su navegador que tengamos; si no hay, inglés
+_ENTRADA = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{nombre}</title>
+<script>(function(){{var v=null;try{{v=localStorage.getItem('idioma')}}catch(_){{}}
+if(v!=='es'&&v!=='en'){{var x=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];v='en';
+for(var i=0;i<x.length;i++){{var c=String(x[i]).toLowerCase().split('-')[0];if(c==='es'||c==='en'){{v=c;break}}}}}}
+location.replace(v+'/'+location.search+location.hash)}})()</script>
+<meta name="description" content="{descripcion}">
+{alternas}</head>
+<body><p><a href="es/" lang="es" hreflang="es">Español</a></p><p><a href="en/" lang="en" hreflang="en">English</a></p></body>
+</html>
+"""
+_MUDADA = """<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><title>{nombre}</title>
+<script>location.replace('{destino}'+location.search+location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0;url={destino}"></noscript>
+{canonica}</head>
+<body><p><a href="{destino}">Esta página está ahora aquí</a></p></body>
+</html>
+"""
+
+
+def _alternas(sitio: Proyecto, clave: str) -> str:
+    base = e(sitio.web_url.rstrip("/"))
+    if not base:
+        return ""
+    xs = [*zip(("es", "en"), RUTAS[clave], strict=True), *([("x-default", "")] if clave == "inicio" else [])]
+    return "".join(f'<link rel="alternate" hreflang="{h}" href="{base}/{r}">' for h, r in xs)
+
+
+def al_otro_idioma(en: bool) -> str:
+    """Lo que hace el botón de idioma: recuerda la elección y conserva el lugar de la página."""
+    return f"""onclick="this.hash=location.hash;try{{localStorage.setItem('idioma','{('en', 'es')[en]}')}}catch(_){{}}\""""
+
+
 def _pagina(clave: str, en: bool, titulo: str, descripcion: str, cuerpo: str, sitio: Proyecto, script: str = "") -> str:
     ruta = RUTAS[clave][en]
     raiz = "../" * ruta.count("/")
@@ -116,8 +158,6 @@ def _pagina(clave: str, en: bool, titulo: str, descripcion: str, cuerpo: str, si
     menu = "".join(
         f'<a href="{ir("buscar") + "#wiki" if k == "wiki" else ir(k)}"{actual if k == clave or (k == "participa" and clave == "agentes") else ""}>[[{t}]]</a>'
         for k, t in (("inicio", "Inicio||Home"), ("buscar", "Buscar||Search"), ("wiki", "Wiki||Wiki"), ("mapa", "El grafo completo||Full graph"), ("debates", "Debates||Debates"), ("fuentes", "Fuentes||Sources"), ("participa", "Participa||Contribute")))
-    base = sitio.web_url.rstrip("/")
-    canon = "".join(f'<link rel="alternate" hreflang="{h}" href="{e(base)}/{RUTAS[clave][i]}">' for i, h in enumerate(("es", "en"))) if base else ""
     tablero = f"{sitio.mcp_base}/tablero" if sitio.mcp_url else raiz + "tablero"
     doc = f"""<!DOCTYPE html>
 <html lang="{'en' if en else 'es'}">
@@ -125,14 +165,14 @@ def _pagina(clave: str, en: bool, titulo: str, descripcion: str, cuerpo: str, si
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{titulo} · {e(sitio.nombre)}</title>
 {_ENLACES_VIEJOS if clave == "inicio" else ""}<meta name="description" content="{descripcion}">
-{canon}
+{_alternas(sitio, clave)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{raiz}estilo.css">
 </head>
 <body data-raiz="{raiz}" data-buscar="{ir('buscar')}" data-tablero="{e(tablero)}">
 <header class="cab"><a class="marca" href="{ir('inicio')}">{LOGO}<span>{e(sitio.nombre)}</span></a><nav aria-label="[[Secciones||Sections]]">{menu}</nav>
-<a class="idioma" href="{ir(clave, not en)}" lang="{'es' if en else 'en'}" hreflang="{'es' if en else 'en'}">{'Español' if en else 'English'}</a></header>
+<a class="idioma" href="{ir(clave, not en)}" lang="{'es' if en else 'en'}" hreflang="{'es' if en else 'en'}" {al_otro_idioma(en)}>{'Español' if en else 'English'}</a></header>
 {cuerpo.replace('@raiz@', raiz)}
 {f'<script src="{raiz}{script}"></script>' if script else ''}
 </body>
@@ -573,6 +613,15 @@ def exportar_paginas(db_path: Path, out: Path, sitio: Proyecto, indice: dict[str
             carpeta.mkdir(parents=True, exist_ok=True)
             (carpeta / "index.html").write_text(_pagina(clave, en, titulo, desc, cuerpo, sitio, script), encoding="utf-8")
             hechas.append(RUTAS[clave][en] + "index.html")
+    base = e(sitio.web_url.rstrip("/"))
+    (out / "index.html").write_text(_ENTRADA.format(nombre=n, descripcion=e(sitio.descripcion), alternas=_alternas(sitio, "inicio")), encoding="utf-8")
+    for clave in ANTERIORES:
+        ruta = RUTAS[clave][False]
+        vieja = ruta.removeprefix("es/")
+        (out / vieja).mkdir(parents=True, exist_ok=True)
+        (out / vieja / "index.html").write_text(_MUDADA.format(
+            nombre=n, destino="../" * vieja.count("/") + ruta, canonica=f'<link rel="canonical" href="{base}/{ruta}">' if base else ""), encoding="utf-8")
+        hechas.append(vieja + "index.html")
     for en in (False, True):
         (out / RUTAS["reglas"][en]).write_text(reglas_para_agentes(sitio, en), encoding="utf-8")
     return [*hechas, *RUTAS["reglas"]]

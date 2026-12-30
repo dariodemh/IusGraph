@@ -403,6 +403,24 @@ FULL_PE_NORMS: list[dict] = [
     dict(folder="pe-ley-28008", norma_id="pe/ley/28008", spij="H846919", vig="2003-08-28", materias=["materia/penal", "materia/tributario"],
          nota_vigencia="Cuarta Disposición Final: rige desde el día siguiente de la publicación de su Reglamento, que fue el 27-08-2003 (DS 121-2003-EF).",
          vigencia_por_articulo={"df-1": ("2003-06-20", "Cuarta Disposición Final: la Primera no espera al Reglamento y rige desde el día siguiente de la publicación de la Ley (19-06-2003).")}),
+    # --- Laboral, ambiental, digital y patrimonio cultural
+    dict(folder="pe-ley-31572", norma_id="pe/ley/31572", spij="H1324583", vig="2022-09-12", materias=["materia/laboral"]),
+    dict(folder="pe-ley-30709", norma_id="pe/ley/30709", spij="H1196832", vig="2017-12-28", materias=["materia/laboral"]),
+    dict(folder="pe-ley-31110", norma_id="pe/ley/31110", spij="H1273686", vig="2021-01-01", materias=["materia/laboral", "materia/tributario"]),
+    dict(folder="pe-dl-688", norma_id="pe/dl/688", spij="H752355", vig="1991-12-05", materias=["materia/laboral"]),
+    dict(folder="pe-dl-892", norma_id="pe/dl/892", spij="H772779", vig="1997-01-01", materias=["materia/laboral"]),
+    dict(folder="pe-ley-28296", norma_id="pe/ley/28296", spij="H870717", vig="2004-07-23", materias=["materia/administrativo"]),
+    dict(folder="pe-dl-1278", norma_id="pe/dl/1278", spij="H1170361", vig="2017-12-22", materias=["materia/ambiental"],
+         vigencia_por_articulo={n: ("2016-12-24", "La Tercera Disposición Final la exceptúa de esperar al reglamento, sin decir desde cuándo rige. Se usa el día siguiente de la publicación (23-12-2016).", None, True)
+                                for n in ("dcf-5", "dcf-6", "dcf-7", "dct-4", "dcm-1", "dcm-2")}),
+    # Sin marcador, la fe de erratas del final, que repite un «Artículo 1», parece el inicio de la ley
+    dict(folder="pe-ley-27446", norma_id="pe/ley/27446", spij="H806054", vig="2001-04-24", materias=["materia/ambiental"], marcador_cuerpo=r"^\s*LEY DEL SISTEMA NACIONAL DE EVALUACI[OÓ]N DEL IMPACTO AMBIENTAL\s*$"),
+    dict(folder="pe-ley-29338", norma_id="pe/ley/29338", spij="H984116", vig="2009-04-01", materias=["materia/ambiental", "materia/administrativo"]),
+    dict(folder="pe-ley-30096", norma_id="pe/ley/30096", spij="H1088463", vig="2013-10-23", materias=["materia/penal", "materia/transformacion-digital"]),
+    dict(folder="pe-dl-1412", norma_id="pe/dl/1412", spij="H1216097", vig="2018-09-14", materias=["materia/transformacion-digital", "materia/administrativo"],
+         vigencia_por_articulo={n: ("2021-02-20", "Quinta Disposición Final: rige con el reglamento, el DS 029-2021-PCM, publicado el 19-02-2021.")
+                                for n in ("11", "12", "14", "15", "19", "20", "21", "22", "25", "27", "31")}
+         | {"18": ("2018-09-14", "Quinta Disposición Final: los numerales 18.1, 18.5, 18.6 y 18.8 rigen desde el reglamento (DS 029-2021-PCM, publicado el 19-02-2021).", None, True)}),
 ]
 
 # Erratas del SPIJ que cambian el sentido del articulado. Cada una se busca literal; si la fuente la corrige, la carga avisa
@@ -1258,6 +1276,34 @@ def escribir_norma_externa(cfg: dict) -> int:
     return n
 
 
+async def sumar(carpetas: list[str]) -> None:
+    """Escribe solo esas normas del SPIJ en `corpus_full/vault/`, sin borrar ni regenerar las demás."""
+    cfgs = [c for c in FULL_PE_NORMS if c["folder"] in carpetas]
+    if faltan := set(carpetas) - {c["folder"] for c in cfgs}:
+        raise SystemExit(f"No están en FULL_PE_NORMS: {', '.join(sorted(faltan))}")
+    if con_tuo := [c["folder"] for c in cfgs if c.get("tuo_de") or c.get("sigue_a")]:
+        raise SystemExit(f"Estas dependen de otra ley y necesitan la construcción completa: {', '.join(con_tuo)}")
+    if not (CORPUS_DIR / "normas").exists():
+        raise SystemExit(f"No existe {CORPUS_DIR}. Ejecuta primero el programa sin --solo.")
+    listas = []
+    for cfg in cfgs:  # primero se leen todas: si una falla, no se escribió nada
+        partes = {h: await fetch_spij_full_text(h) for h in (cfg["spij"], *cfg.get("spij_partes", []))}
+        extra = {"marcador_fin": cfg["marcador_fin"]} if cfg.get("marcador_fin") else {}
+        listas.append((cfg, consolidar(texto_fuente(cfg, partes.__getitem__), date.fromisoformat(cfg["vig"]), cfg.get("marcador_cuerpo"), norma=cfg["norma_id"], **extra)))
+    auditoria: list[dict] = []
+    for cfg, arts in listas:
+        destino = CORPUS_DIR / "normas" / cfg["folder"]
+        if destino.exists():
+            shutil.rmtree(destino)
+        shutil.copytree(ROOT / "vault" / "normas" / cfg["folder"], destino)
+        n, _ = escribir_norma_consolidada(cfg, arts, auditoria)
+        print(f"{cfg['norma_id']}: {len(arts)} artículos, {n} versiones escritas.", flush=True)
+    if errores := validate_vault(CORPUS_DIR, completo=True):
+        print("\n".join(errores[:20]), file=sys.stderr)
+        raise SystemExit(f"{len(errores)} errores de validación.")
+    print("Listo. Falta compilar: iusgraph compile --vault corpus_full/vault")
+
+
 async def main() -> None:
     # 1. Copiar núcleo curado de `vault/` a `corpus_full/vault/`
     if CORPUS_DIR.exists():
@@ -1322,4 +1368,9 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    if sys.argv[1:2] == ["--solo"] and sys.argv[2:]:
+        asyncio.run(sumar(sys.argv[2:]))
+    elif sys.argv[1:]:
+        raise SystemExit("Uso: python scripts/build_full_hf_corpus.py [--solo carpeta…]")
+    else:
+        asyncio.run(main())

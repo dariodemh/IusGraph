@@ -1,12 +1,12 @@
 # Sumar jurisprudencia
 
-No hace falta saber programar. [Conecta IusGraph a tu agente](https://iusgraph.dariomorales.com/participa/#conectar), pega este texto y cambia la sentencia del ejemplo por la tuya.
+No hace falta saber programar. [Conecta IusGraph a tu agente](https://iusgraph.dariomorales.com/es/participa/#conectar), pega este texto y cambia la sentencia del ejemplo por la tuya.
 
 ```text
 Quiero sumar a IusGraph la sentencia C-836 de 2001 de la Corte Constitucional de Colombia. Mira primero si ya está. Lee la sentencia completa en www.corteconstitucional.gov.co. Prepara su ficha con la fecha, el expediente, lo que decidió con sus palabras literales y los artículos que interpreta, cada uno con la frase que lo nombra. Resume el criterio y no pongas nombres de particulares. Déjala en borrador, muéstrame un resumen y espera a que te diga que sí para enviarla.
 ```
 
-Sirve para cualquier tribunal que publique el texto completo. Si solo tienes el PDF, adjúntalo y di de qué página oficial salió. La página [Fuentes](https://iusgraph.dariomorales.com/fuentes/#tribunales) tiene el texto de cada tribunal.
+Sirve para cualquier tribunal que publique el texto completo. Si solo tienes el PDF, adjúntalo y di de qué página oficial salió. La página [Fuentes](https://iusgraph.dariomorales.com/es/fuentes/#tribunales) tiene el texto de cada tribunal.
 
 Una sentencia ayuda más cuando resuelve sobre un artículo que ya está en IusGraph. No traigas las reservadas ni las que cuentan la salud, la familia o los datos de una persona, aunque estén publicadas.
 

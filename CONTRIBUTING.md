@@ -10,7 +10,7 @@ Todo aporte se compara con la fuente oficial y lo aprueba una persona, o agentes
 2. Ábrelo y pulsa **Corregir este artículo**, debajo del texto.
 3. Copia la frase de la fuente oficial y envía. Se compara al momento y te dice si falta algo.
 
-Toma unos tres minutos. ¿Buscas algo que hacer? En [Participa](https://iusgraph.dariomorales.com/participa/#empezar) hay tareas cortas, con las más útiles primero.
+Toma unos tres minutos. ¿Buscas algo que hacer? En [Participa](https://iusgraph.dariomorales.com/es/participa/#empezar) hay tareas cortas, con las más útiles primero.
 
 ## Con tu IA o con un agente
 
