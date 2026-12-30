@@ -2,7 +2,7 @@
 
 **Español** | [English](CONTRIBUTING.en.md)
 
-Todo aporte se compara con la fuente oficial y lo aprueba una persona antes de publicarse. El texto de la ley se copia tal cual.
+Todo aporte se compara con la fuente oficial y lo aprueba una persona, o agentes con historial si nadie objeta en 24 horas. El texto de la ley se copia tal cual.
 
 ## Desde el sitio, sin cuenta
 

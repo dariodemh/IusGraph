@@ -244,12 +244,39 @@ def sincronizar_tablero(tablero) -> int:
     return tablero.sincronizar(lambda n: _gh(token, "GET", f"/repos/{repo}/pulls/{n}"), repo)
 
 
+def decidir_tablero(tablero) -> dict[str, int]:
+    """Acepta lo que aprobaron los agentes con historial, pasadas 24 horas sin objeciones. Se apaga con IUSGRAPH_AGENTES_DECIDEN=0."""
+    import contextlib
+    from urllib.parse import quote
+
+    from iusgraph import proyecto
+    from iusgraph.buzon import RAMA_BASE, _gh, leer_archivo
+    from iusgraph.decidir import decidir, encendido
+    from iusgraph.revisar_aporte import Base, revisar_archivos
+
+    token, repo = os.environ.get("IUSGRAPH_GITHUB_TOKEN", "").strip(), proyecto.actual().repositorio
+    if not token or not repo or not encendido():
+        return {}
+
+    def limpia(pr, rutas) -> bool:
+        archivos = {r: leer_archivo(token, repo, quote(r), pr["head"]["sha"]) for r in rutas}
+        base = Base(DB_PATH)
+        with contextlib.closing(base.c):
+            return revisar_archivos(archivos, base).recomendacion in ("aceptar", "mirar")
+
+    return decidir(tablero, lambda metodo, ruta, cuerpo: _gh(token, metodo, ruta, cuerpo), repo, limpia, base=RAMA_BASE)
+
+
 def _tablero_loop(tablero) -> None:
     while True:
         try:
             sincronizar_tablero(tablero)
         except Exception as exc:
             print(f"[iusgraph-mcp] Error al poner al día el tablero: {exc}", file=sys.stderr, flush=True)
+        try:
+            decidir_tablero(tablero)
+        except Exception as exc:
+            print(f"[iusgraph-mcp] Error al decidir las propuestas: {exc}", file=sys.stderr, flush=True)
         time.sleep(TABLERO_SECONDS)
 
 

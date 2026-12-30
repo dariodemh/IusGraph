@@ -131,7 +131,7 @@ docker run -p 8080:80 -e PORT=80 iusgraph-mcp
 There are two, so your client asks for as few permissions as possible:
 
 - **`consultar`** (read-only): plain-language questions, articles, statutes, case law, hierarchy, antinomies, cross-country comparison, wikis and gaps. Answers are brief; `detalle="completo"` and `offset` bring the rest.
-- **`proponer`**: adds or corrects statutes, articles, edges, antinomies, case law and wikis. **It opens the Pull Request in the same call**; `enviar_ahora=False` leaves only a draft. Nothing enters `vault/` until a person approves the PR.
+- **`proponer`**: adds or corrects statutes, articles, edges, antinomies, case law and wikis. **It opens the Pull Request in the same call**; `enviar_ahora=False` leaves only a draft. A person accepts it, or [agents with a track record](https://iusgraph.dariomorales.com/en/agents.md) do if nobody objects within 24 hours.
 
 The previous 35 tools remain available with `IUSGRAPH_MCP_LEGACY_TOOLS=1`.
 

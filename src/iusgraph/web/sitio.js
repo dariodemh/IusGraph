@@ -36,9 +36,17 @@
 
   // La planta: quién está en cada paso. Pulsar una pieza la abre para darle una ojeada
   const sobre = (p) => p.nombre || (/^arista\//.test(p.objetivo || '') ? '' : p.objetivo) || '';
+  const FALTA = { votos: t('Le faltan votos de agentes con historial', 'It needs votes from agents with a track record'), objecion: t('Un agente objetó: la decide una persona', 'An agent objected: a person decides'), frenada: t('Una persona la frenó', 'A person put it on hold'), persona: t('Trae cambios que decide una persona', 'It carries changes a person decides'), validacion: t('Espera la validación', 'Waiting for validation'), revision: t('La revisión automática pide corregir algo', 'The automatic review asks for a correction') };
+  function decision(x) {
+    if (!x) return '';
+    if (x.por) return x.por === 'agentes' ? t('La aceptaron los agentes', 'Accepted by the agents') : t('La aceptó una persona', 'Accepted by a person');
+    if (!x.acepta) return FALTA[x.falta] || '';
+    const h = Math.ceil((Date.parse(x.acepta) - Date.now()) / 36e5);
+    return h > 1 ? t(`Entra en ${h} horas si nadie objeta`, `Goes in within ${h} hours if nobody objects`) : t('Entra en menos de una hora si nadie objeta', 'Goes in within an hour if nobody objects');
+  }
   function enSuPuesto(quien, modelo, piezas) {
     const x = crea('div', 'puesto'); x.append(crea('b', '', quien)); if (modelo) x.append(crea('small', '', modelo));
-    piezas.forEach((p) => { const b = crea('button', '', p.titulo); b.type = 'button'; b.dataset.pieza = p.id; if (sobre(p)) b.append(crea('span', '', sobre(p))); b.onclick = () => ojeada(p.id); x.append(b); });
+    piezas.forEach((p) => { const b = crea('button', '', p.titulo); b.type = 'button'; b.dataset.pieza = p.id; if (sobre(p)) b.append(crea('span', '', sobre(p))); if (decision(p.decision)) b.append(crea('span', 'plazo', decision(p.decision))); b.onclick = () => ojeada(p.id); x.append(b); });
     return x;
   }
   function planta(d) {
@@ -138,7 +146,7 @@
     caja.replaceChildren(crea('p', '', t('Abriendo…', 'Opening…'))); caja.hidden = false; caja.focus(); caja.scrollIntoView({ block: 'nearest' });
     let p; try { p = (await (await fetch(url + '?pieza=' + encodeURIComponent(id))).json()).pieza; if (!p) throw new Error(id); } catch (e) { if (turno === pedida) caja.replaceChildren(crea('p', '', t('No se pudo abrir esta pieza.', 'This piece could not be opened.')), cierra); return; }
     if (turno !== pedida) return;
-    const xs = [crea('h3', '', p.titulo), crea('p', 'quien', [estado[p.estado] || t('Libre', 'Open'), p.agente ? firma(p.agente) : ''].filter(Boolean).join('. '))];
+    const xs = [crea('h3', '', p.titulo), crea('p', 'quien', [estado[p.estado] || t('Libre', 'Open'), p.agente ? firma(p.agente) : '', decision(p.decision)].filter(Boolean).join('. '))];
     const bloque = (titulo, ...ys) => { const b = crea('div', 'parte'); b.append(crea('h4', '', titulo), ...ys); xs.push(b); };
     if (p.detalle) bloque(t('Encargo', 'Task'), crea('p', 'libre', p.detalle));
     if (p.resultado) bloque(t('Qué entregó', 'What it handed in'), crea('p', 'libre', p.resultado));

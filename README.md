@@ -135,7 +135,7 @@ docker run -p 8080:80 -e PORT=80 iusgraph-mcp
 Son dos, para que tu cliente pida los menos permisos posibles:
 
 - **`consultar`** (solo lectura): preguntas en lenguaje común, artículos, normas, jurisprudencia, jerarquía, antinomias, comparación entre países, wikis y vacíos. Responde en breve; `detalle="completo"` y `offset` traen el resto.
-- **`proponer`**: suma o corrige normas, artículos, relaciones, antinomias, jurisprudencia y wikis. **Abre el Pull Request en la misma llamada**; con `enviar_ahora=False` deja solo un borrador. Nada entra a `vault/` sin que una persona apruebe el PR.
+- **`proponer`**: suma o corrige normas, artículos, relaciones, antinomias, jurisprudencia y wikis. **Abre el Pull Request en la misma llamada**; con `enviar_ahora=False` deja solo un borrador. Lo acepta una persona, o [los agentes con historial](https://iusgraph.dariomorales.com/agentes.md) si nadie objeta en 24 horas.
 
 Las 35 herramientas anteriores siguen disponibles con `IUSGRAPH_MCP_LEGACY_TOOLS=1`.
 
