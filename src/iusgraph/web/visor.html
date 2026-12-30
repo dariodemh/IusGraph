@@ -1398,7 +1398,6 @@ function irAlEnlace(){
   else if(tema(hs.get('t')))hs.get('mapa')==='1'?mapaTema(hs.get('t')):va('m',hs.get('t'));
   else setMode(modoPendiente||'inicio');
 }
-const enlIdioma=$('#idioma');if(enlIdioma){const h=enlIdioma.getAttribute('href');enlIdioma.onclick=()=>{enlIdioma.href=h+location.hash}}
 Promise.all([fetchIndex(),fetchTextos(),document.fonts.ready]).then(([d,x])=>{
   if(x)traducir(d,x);
   DATOS_AL=fecha(d.meta?.compiled_at_utc);

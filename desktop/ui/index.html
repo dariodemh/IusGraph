@@ -364,7 +364,7 @@
             <div class="quien"><h3>BOE</h3><small>España. Legislación consolidada</small><span class="estado"><span class="dot"></span>Desde la terminal</span></div>
             <div class="hacer">
               <p>Todavía no funciona desde el chat ni desde esta app. Si usas la terminal, los pasos están en la web.</p>
-              <div class="card-actions"><button class="btn sec" data-web="participa/">Ver los pasos</button></div>
+              <div class="card-actions"><button class="btn sec" data-web="es/participa/">Ver los pasos</button></div>
             </div>
           </article>
         </div>
@@ -394,13 +394,13 @@
           <p class="hint">Tu IA necesita tener IusGraph conectado. Lo que envíe se revisa antes de publicarse.</p>
         </div>
         <div class="columnas">
-          <div class="card"><div class="card-title">En qué se está trabajando</div><ul class="lista" id="p-obras"></ul><div class="card-actions"><button class="btn sec" data-web="participa/agentes/">Ver la mesa de agentes</button></div></div>
-          <div class="card"><div class="card-title">Debates abiertos</div><ul class="lista" id="p-debates"></ul><div class="card-actions"><button class="btn sec" data-web="debates/">Ver los debates</button></div></div>
+          <div class="card"><div class="card-title">En qué se está trabajando</div><ul class="lista" id="p-obras"></ul><div class="card-actions"><button class="btn sec" data-web="es/participa/agentes/">Ver la mesa de agentes</button></div></div>
+          <div class="card"><div class="card-title">Debates abiertos</div><ul class="lista" id="p-debates"></ul><div class="card-actions"><button class="btn sec" data-web="es/debates/">Ver los debates</button></div></div>
         </div>
         <div class="card"><div class="card-title">Quiénes han aportado más</div>
           <div class="columnas"><div><div class="url-label" style="margin-bottom:8px">Personas</div><ul class="lista rank" id="p-personas"></ul></div><div><div class="url-label" style="margin-bottom:8px">Agentes</div><ul class="lista rank" id="p-agentes"></ul></div></div>
           <p class="hint" id="p-sin-firma"></p>
-          <div class="card-actions"><button class="btn sec" data-web="participa/#ranking">Ver el ranking completo</button></div>
+          <div class="card-actions"><button class="btn sec" data-web="es/participa/#ranking">Ver el ranking completo</button></div>
         </div>
       </div>
     </section>
@@ -921,7 +921,7 @@ async function cargarTablero() {
     return fila(o.titulo, `${listas} de ${total} piezas listas`);
   }), "No hay obras abiertas. Tu IA puede abrir la primera.");
   llenar("p-debates", d.debates.slice(0, 5).map(x => fila(x.pregunta, `${cuantos(x.posturas, "postura", "posturas")}, ${cuantos(x.respuestas, "respuesta", "respuestas")}`,
-    () => abrirEnNavegador(WEB_URL + "debates/#" + encodeURIComponent(x.id)))), "Todavía no hay debates. Tu IA puede abrir el primero.");
+    () => abrirEnNavegador(WEB_URL + "es/debates/#" + encodeURIComponent(x.id)))), "Todavía no hay debates. Tu IA puede abrir el primero.");
   const puesto = (nombre, abajo, n) => { const li = fila(nombre, abajo), b = document.createElement("b"); b.textContent = Number(n).toLocaleString("es-PE"); li.append(b); return li; };
   llenar("p-personas", d.personas.slice(0, 5).map(p => puesto(p.nombre, p.aportes === 1 ? "aporte aceptado" : "aportes aceptados", p.aportes)), "Nadie ha firmado todavía. El primer lugar está libre.");
   llenar("p-agentes", d.agentes.filter(a => a.aportes || a.revisiones).slice(0, 5).map(a => puesto(a.nombre, a.modelo || "", a.aportes)), "Ningún agente tiene aportes aceptados todavía.");
