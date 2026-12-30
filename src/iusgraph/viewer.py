@@ -7,7 +7,7 @@ Arquitectura ligera (GitHub ligero + Hugging Face pesado):
 - `wiki/<slug>.json`: página completa de UNA wiki jurídica viva, cargada bajo demanda.
 - `en/`: lo mismo traducido, para el buscador en inglés (`textos.json`, `wiki/` y `jur/`).
 
-En el sitio el visor vive en `buscar/` y `en/search/`; en la app y en `iusgraph ui` es la página principal.
+En el sitio el visor vive en `es/buscar/` y `en/search/`; en la app y en `iusgraph ui` es la página principal.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ from typing import Any
 from .antinomias import candidatas
 from .jurisdicciones import todas as todas_jurisdicciones
 from .models import enlace_oficial, nivel_normativo
-from .paginas import EN_PAIS, RUTAS, WEB, exportar_paginas
+from .paginas import EN_PAIS, RUTAS, WEB, al_otro_idioma, exportar_paginas
 from .proyecto import OFICIAL, Proyecto, desde_datos
 from .traducciones import de_base, textos, traducir_jur, traducir_wiki
 from .wiki import MOTIVOS_SUGERENCIA, extraer_enlaces_wiki, extraer_subcapitulos
@@ -522,7 +522,7 @@ def _enlaces(clave: str, en: bool) -> str:
     otros = "".join(f'<a href="{raiz}{RUTAS[k][en]}">{(a, b)[en]}</a>' for k, a, b in (
         ("inicio", "Inicio", "Home"), ("mapa", "El grafo completo", "Full graph"), ("debates", "Debates", "Debates"), ("fuentes", "Fuentes", "Sources"), ("participa", "Participa", "Contribute")))
     return (f'<nav class="masPag" aria-label="{("Más páginas", "More pages")[en]}">{otros}<a id="idioma" href="{raiz}{RUTAS[clave][not en]}" lang="{("en", "es")[en]}" '
-            f'hreflang="{("en", "es")[en]}">{("English", "Español")[en]}</a></nav>')
+            f'hreflang="{("en", "es")[en]}" {al_otro_idioma(en)}>{("English", "Español")[en]}</a></nav>')
 
 
 def html_del_visor(sitio: Proyecto = OFICIAL, con_paginas: bool = False, en: bool = False) -> str:
