@@ -1276,6 +1276,34 @@ def escribir_norma_externa(cfg: dict) -> int:
     return n
 
 
+async def sumar(carpetas: list[str]) -> None:
+    """Escribe solo esas normas del SPIJ en `corpus_full/vault/`, sin borrar ni regenerar las demás."""
+    cfgs = [c for c in FULL_PE_NORMS if c["folder"] in carpetas]
+    if faltan := set(carpetas) - {c["folder"] for c in cfgs}:
+        raise SystemExit(f"No están en FULL_PE_NORMS: {', '.join(sorted(faltan))}")
+    if con_tuo := [c["folder"] for c in cfgs if c.get("tuo_de") or c.get("sigue_a")]:
+        raise SystemExit(f"Estas dependen de otra ley y necesitan la construcción completa: {', '.join(con_tuo)}")
+    if not (CORPUS_DIR / "normas").exists():
+        raise SystemExit(f"No existe {CORPUS_DIR}. Ejecuta primero el programa sin --solo.")
+    listas = []
+    for cfg in cfgs:  # primero se leen todas: si una falla, no se escribió nada
+        partes = {h: await fetch_spij_full_text(h) for h in (cfg["spij"], *cfg.get("spij_partes", []))}
+        extra = {"marcador_fin": cfg["marcador_fin"]} if cfg.get("marcador_fin") else {}
+        listas.append((cfg, consolidar(texto_fuente(cfg, partes.__getitem__), date.fromisoformat(cfg["vig"]), cfg.get("marcador_cuerpo"), norma=cfg["norma_id"], **extra)))
+    auditoria: list[dict] = []
+    for cfg, arts in listas:
+        destino = CORPUS_DIR / "normas" / cfg["folder"]
+        if destino.exists():
+            shutil.rmtree(destino)
+        shutil.copytree(ROOT / "vault" / "normas" / cfg["folder"], destino)
+        n, _ = escribir_norma_consolidada(cfg, arts, auditoria)
+        print(f"{cfg['norma_id']}: {len(arts)} artículos, {n} versiones escritas.", flush=True)
+    if errores := validate_vault(CORPUS_DIR, completo=True):
+        print("\n".join(errores[:20]), file=sys.stderr)
+        raise SystemExit(f"{len(errores)} errores de validación.")
+    print("Listo. Falta compilar: iusgraph compile --vault corpus_full/vault")
+
+
 async def main() -> None:
     # 1. Copiar núcleo curado de `vault/` a `corpus_full/vault/`
     if CORPUS_DIR.exists():
@@ -1340,4 +1368,9 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    if sys.argv[1:2] == ["--solo"] and sys.argv[2:]:
+        asyncio.run(sumar(sys.argv[2:]))
+    elif sys.argv[1:]:
+        raise SystemExit("Uso: python scripts/build_full_hf_corpus.py [--solo carpeta…]")
+    else:
+        asyncio.run(main())
