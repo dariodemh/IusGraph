@@ -6,12 +6,14 @@
 # reformas: fecha de publicación de una reforma → primer día de la versión que la incorpora, según esa tabla.
 # dudas: fechas de reforma que la tabla no permite convertir en fecha de vigencia; esos artículos quedan por cotejar.
 # estructura y articulos: partes de la ley con otra fecha de inicio (rige y cita) o cuya fecha falta comprobar (duda).
+# derogado (en articulos): día en que la tabla de versiones deja de mostrar el artículo, cuando el XML anota otro.
 # epigrafes: los artículos empiezan con su título («Definiciones. Para efectos de esta ley…»).
 # correcciones: restos de las notas al margen que el XML mezcla con el texto de un artículo (lo que dice, lo que debe decir).
 # transitorios: fecha de los artículos transitorios cuando LeyChile no los muestra vigentes desde la publicación.
 # revisados: artículos con frases de vigencia que se leyeron y no cambian la fecha de los demás.
 # columna_de_notas: el XML trae las notas del editor en una columna a la derecha y se cortan por su lugar en la línea.
 # palabras_partidas: palabras que el XML corta con un espacio («tribunale s»); se unen sin cambiar ninguna letra.
+# renombrar: [patrón, reemplazo] para los artículos propios del decreto que aprueba una ley y repiten sus números.
 # solo_del_numero: decreto que refunde varias leyes, de las que se carga una; se toman los artículos cuyo número coincide.
 cl-dfl-3-1997:
   id_bcn: 83135
@@ -385,3 +387,338 @@ cl-ley-18840:
     2 transitorio: Remite a la vigencia general del artículo cuarto.
     5 transitorio: Trata de las operaciones autorizadas antes de la vigencia del párrafo octavo; no la aplaza.
     8 transitorio: Aplaza solo la obligación del artículo 80, no el artículo.
+# Las catorce normas que siguen se fecharon comparando el texto de cada artículo reformado en la página de LeyChile, versión por versión:
+# «rige» es el primer día de la versión desde la que se muestra, sin cambios, el texto de hoy. En «versiones» y «reformas» va el caso de la
+# mayoría de los artículos con esa fecha anotada y en «articulos», las excepciones.
+cl-dfl-1-2003:
+  id_bcn: 207436
+  columna_de_notas: true
+  publicada: 2003-01-16
+  rige: 2003-01-16
+  versiones: [2003-01-16, 2003-12-20, 2004-12-18, 2005-02-05, 2005-03-18, 2005-09-23, 2005-09-26, 2006-08-25, 2006-10-16, 2007-02-14, 2007-04-25, 2007-09-14, 2008-07-12, 2008-07-21, 2008-12-27, 2009-02-05, 2009-06-19, 2009-11-23, 2010-02-03, 2011-04-28, 2011-10-17, 2012-08-08, 2014-07-22, 2014-08-12, 2014-09-04, 2014-09-17, 2014-10-30, 2015-04-07, 2015-04-18, 2016-04-01, 2016-05-30, 2016-12-03, 2017-04-28, 2017-06-09, 2017-06-20, 2017-07-07, 2017-11-08, 2017-12-30, 2018-11-28, 2020-11-09, 2021-06-03, 2021-10-21, 2021-11-24, 2022-11-15, 2023-03-10, 2023-08-21, 2024-08-24, 2026-02-07, 2026-07-01, 2026-07-23]
+  reformas:
+    2003-09-24: {rige: 2003-11-01, norma: Ley 19.889}
+    2006-01-03: {rige: 2009-10-30, norma: Ley 20.087}
+    2008-03-29: {rige: 2009-10-30, norma: Ley 20.260}
+    2014-01-09: {rige: 2014-10-10, norma: Ley 20.720}
+    2014-10-27: {rige: 2015-01-01, norma: Ley 20.786}
+    2015-04-21: {rige: 2015-10-22, norma: Ley 20.830}
+    2015-05-05: {rige: 2016-05-01, norma: Ley 20.832}
+    2016-02-08: {rige: 2016-01-01, norma: Ley 20.899}
+    2016-09-08: {rige: 2017-04-01, norma: Ley 20.940}
+    2016-09-17: {rige: 2017-09-18, norma: Ley 20.949}
+    2017-06-15: {rige: 2018-04-01, norma: Ley 21.015}
+    2019-03-01: {rige: 2019-09-01, norma: Ley 21.142}
+    2019-07-26: {rige: 2019-09-01, norma: Ley 21.165}
+    2020-02-24: {rige: 2020-03-01, norma: Ley 21.210}
+    2020-03-26: {rige: 2020-04-01, norma: Ley 21.220}
+    2020-09-02: {rige: 2020-10-03, norma: Ley 21.258}
+    2020-09-21: {rige: 2020-10-01, norma: Ley 21.269}
+    2020-10-06: {rige: 2021-06-01, norma: Ley 21.271}
+    2021-04-30: {rige: 2021-10-01, norma: Ley 21.327}
+    2021-07-27: {rige: 2021-11-12, norma: Ley 21.361}
+    2021-10-01: {rige: 2022-04-01, norma: Ley 21.376}
+    2021-11-30: {rige: 2021-12-11, norma: Ley 21.394}
+    2021-12-10: {rige: 2022-03-10, norma: Ley 21.400}
+    2022-03-11: {rige: 2022-09-01, norma: Ley 21.431}
+    2022-04-09: {rige: 2022-10-10, norma: Ley 21.436}
+    2023-04-26: {rige: 2024-04-26, norma: Ley 21.561}
+    2023-10-31: {rige: 2024-05-01, norma: Ley 21.628}
+    2023-12-29: {rige: 2024-01-29, norma: Ley 21.645}
+    2024-01-15: {rige: 2024-08-01, norma: Ley 21.643}
+  articulos:
+    "35": {rige: 2003-01-16, duda: "LeyChile anota una reforma del 27 de marzo de 2003, pero su página muestra las mismas palabras desde la versión del 16 de enero de 2003; falta comprobar qué cambió."}
+    "100": {rige: 2003-01-16, duda: "LeyChile anota una reforma del 27 de marzo de 2003, pero su página muestra las mismas palabras desde la versión del 16 de enero de 2003; falta comprobar qué cambió."}
+    "193": {rige: 2003-01-16, duda: "LeyChile anota una reforma del 27 de marzo de 2003, pero su página muestra las mismas palabras desde la versión del 16 de enero de 2003; falta comprobar qué cambió."}
+    "1": {rige: 2003-01-16, duda: "LeyChile anota una reforma del 25 de mayo de 2004, pero su página muestra las mismas palabras desde la versión del 16 de enero de 2003; falta comprobar qué cambió."}
+    "432": {rige: 2008-03-29, nota: "El texto aparece en la versión oficial que rige desde el 29 de marzo de 2008."}
+    "438": {rige: 2008-03-29, nota: "El mismo texto figuraba antes como artículo 432; lleva este número desde la versión del 29 de marzo de 2008."}
+    "510": {rige: 2009-10-30, nota: "El mismo texto figuraba antes como artículo 480; lleva este número desde la versión del 30 de octubre de 2009."}
+    "513": {rige: 2009-10-30, nota: "El mismo texto figuraba antes como artículo 483; lleva este número desde la versión del 30 de octubre de 2009."}
+    "439 BIS": {rige: 2008-09-17, nota: "El texto aparece en la versión oficial que rige desde el 17 de septiembre de 2008."}
+    "446": {rige: 2008-09-17, nota: "El texto aparece en la versión oficial que rige desde el 17 de septiembre de 2008."}
+    "153": {rige: 2017-04-01, duda: "LeyChile anota una reforma del 15 de junio de 2017, pero su página muestra las mismas palabras desde la versión del 1 de abril de 2017; falta comprobar qué cambió."}
+    "155": {rige: 2003-01-16, duda: "LeyChile anota una reforma del 15 de junio de 2017, pero su página muestra las mismas palabras desde la versión del 16 de enero de 2003; falta comprobar qué cambió."}
+    "156": {rige: 2017-04-01, duda: "LeyChile anota una reforma del 15 de junio de 2017, pero su página muestra las mismas palabras desde la versión del 1 de abril de 2017; falta comprobar qué cambió."}
+    "157": {rige: 2003-01-16, duda: "LeyChile anota una reforma del 15 de junio de 2017, pero su página muestra las mismas palabras desde la versión del 16 de enero de 2003; falta comprobar qué cambió."}
+    "415": {rige: 2019-07-08, nota: "El texto aparece en la versión oficial que rige desde el 8 de julio de 2019."}
+    "66 QUÁTER": {rige: 2021-06-03, nota: "El mismo texto figuraba antes como artículo 66 ter; lleva este número desde la versión del 3 de junio de 2021."}
+    "197 BIS": {rige: 2011-10-17, duda: "LeyChile anota una reforma del 24 de noviembre de 2022, pero su página muestra las mismas palabras desde la versión del 17 de octubre de 2011; falta comprobar qué cambió."}
+    "22 BIS": {rige: 2023-04-26, nota: "El texto aparece en la versión oficial que rige desde el 26 de abril de 2023."}
+    "23": {rige: 2023-04-26, nota: "El texto aparece en la versión oficial que rige desde el 26 de abril de 2023."}
+    "28": {rige: 2023-04-26, nota: "El texto aparece en la versión oficial que rige desde el 26 de abril de 2023."}
+    "31": {rige: 2023-04-26, nota: "El texto aparece en la versión oficial que rige desde el 26 de abril de 2023."}
+    "106": {rige: 2023-04-26, nota: "El texto aparece en la versión oficial que rige desde el 26 de abril de 2023."}
+    "152 TER D": {rige: 2023-04-26, nota: "El texto aparece en la versión oficial que rige desde el 26 de abril de 2023."}
+    "152 quáter Y": {rige: 2023-04-26, nota: "El texto aparece en la versión oficial que rige desde el 26 de abril de 2023."}
+    "157 SEXIES": {rige: 2025-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2025."}
+  revisados:
+    13 transitorio: Aplaza reformas de la Ley 19.250, anteriores al texto refundido.
+    15 transitorio: Aplaza hasta 1996 una reforma anterior al texto refundido.
+    19 transitorio: Aplaza hasta 2005 reformas de la Ley 19.759; el texto vigente de esos artículos es posterior.
+    20 transitorio: Aplaza hasta el 1 de enero de 2003 una reforma anterior al texto refundido.
+cl-dfl-251-1931:
+  id_bcn: 5201
+  columna_de_notas: true
+  publicada: 1931-05-22
+  rige: 1931-05-22
+  cita: Esta Ley comenzará a regir desde la fecha de su publicación en el Diario Oficial
+  versiones: [1931-05-22, 1938-01-13, 1980-01-10, 1981-10-22, 1987-10-20, 1989-07-28, 1994-03-19, 2000-12-20, 2001-11-07, 2002-05-31, 2004-02-21, 2007-06-05, 2008-03-17, 2016-10-26, 2019-01-12, 2020-10-19, 2023-02-03, 2023-10-20, 2024-05-30]
+  reformas:
+    2011-12-17: {rige: 2012-02-01, norma: Ley 20.552}
+    2013-05-09: {rige: 2013-12-01, norma: Ley 20.667}
+    2014-01-09: {rige: 2014-10-10, norma: Ley 20.720}
+    2021-04-13: {rige: 2022-06-07, norma: Ley 21.314}
+    2023-01-04: {rige: 2023-02-03, norma: Ley 21.521}
+    2027-04-01: {rige: 2025-03-26}
+  articulos:
+    "57": {rige: 2022-06-12, nota: "El texto aparece en la versión oficial que rige desde el 12 de junio de 2022."}
+    "52": {derogado: 1994-03-19}
+cl-dl-3500-1980:
+  id_bcn: 7147
+  publicada: 1980-11-13
+  rige: 1980-11-13
+  versiones: [1980-11-13, 1981-02-21, 1981-12-01, 1981-12-31, 1983-01-26, 1987-08-29, 1990-03-10, 1994-03-19, 1995-05-18, 1995-08-21, 1999-01-25, 1999-10-28, 2004-02-21, 2007-06-05, 2012-07-01, 2019-02-02, 2020-10-19, 2020-12-31, 2022-06-13, 2023-08-17, 2024-06-14, 2026-09-01]
+  reformas:
+    1985-01-24: {rige: 1989-05-23, norma: Ley 18.398}
+    1985-07-05: {rige: 1989-05-23, norma: Ley 18.420}
+    2001-11-07: {rige: 2002-03-01, norma: Ley 19.768}
+    2002-02-28: {rige: 2002-09-01}
+    2008-03-17: {rige: 2008-10-01}
+    2010-07-31: {rige: 2011-01-01, norma: Ley 20.455}
+    2011-12-17: {rige: 2012-07-01, norma: Ley 20.552}
+    2014-01-09: {rige: 2014-10-10, norma: Ley 20.720}
+    2015-04-21: {rige: 2015-10-22, norma: Ley 20.830}
+    2016-10-26: {rige: 2017-11-01, norma: Ley 20.956}
+    2021-02-01: {rige: 2021-07-01, norma: Ley 21.309}
+    2021-04-13: {rige: 2021-07-01, norma: Ley 21.314}
+    2022-01-29: {rige: 2022-02-01, norma: Ley 21.419}
+    2027-04-01: {rige: 2025-03-26}
+  articulos:
+    "70": {rige: 1990-08-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de agosto de 1990."}
+    "11 BIS": {rige: 1990-08-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de agosto de 1990."}
+    "52": {rige: 1990-08-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de agosto de 1990."}
+    "86": {rige: 1988-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 1988."}
+    "87": {rige: 1988-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 1988."}
+    "115": {rige: 1989-05-23, nota: "El texto aparece en la versión oficial que rige desde el 23 de mayo de 1989."}
+    "116": {rige: 1989-05-23, nota: "El texto aparece en la versión oficial que rige desde el 23 de mayo de 1989."}
+    "136": {rige: 1995-05-18, nota: "El texto aparece en la versión oficial que rige desde el 18 de mayo de 1995."}
+    "137": {rige: 1995-05-18, nota: "El texto aparece en la versión oficial que rige desde el 18 de mayo de 1995."}
+    "140": {rige: 1995-05-18, nota: "El texto aparece en la versión oficial que rige desde el 18 de mayo de 1995."}
+    "141": {rige: 1995-05-18, nota: "El texto aparece en la versión oficial que rige desde el 18 de mayo de 1995."}
+    "142": {rige: 1995-05-18, nota: "El texto aparece en la versión oficial que rige desde el 18 de mayo de 1995."}
+    "143": {rige: 1995-05-18, nota: "El texto aparece en la versión oficial que rige desde el 18 de mayo de 1995."}
+    "144": {rige: 1995-05-18, nota: "El texto aparece en la versión oficial que rige desde el 18 de mayo de 1995."}
+    "146": {rige: 1995-05-18, nota: "El texto aparece en la versión oficial que rige desde el 18 de mayo de 1995."}
+    "1": {rige: 2008-07-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de julio de 2008."}
+    "73": {rige: 2008-07-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de julio de 2008."}
+    "74": {rige: 2008-07-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de julio de 2008."}
+    "75": {rige: 2008-07-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de julio de 2008."}
+    "76": {rige: 2008-07-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de julio de 2008."}
+    "77": {rige: 2008-07-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de julio de 2008."}
+    "78": {rige: 2008-07-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de julio de 2008."}
+    "79": {rige: 2008-07-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de julio de 2008."}
+    "80": {rige: 2008-07-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de julio de 2008."}
+    "81": {rige: 2008-07-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de julio de 2008."}
+    "2": {rige: 2012-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2012."}
+    "16": {rige: 2012-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2012."}
+    "54": {rige: 2012-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2012."}
+    "89": {rige: 2012-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2012."}
+    "91": {rige: 2012-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2012."}
+    "92 C": {rige: 2012-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2012."}
+    "92 I": {rige: 2012-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2012."}
+    "17 BIS": {rige: 2009-03-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de marzo de 2009."}
+    "92 E": {rige: 2020-07-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de julio de 2020."}
+    "62 BIS": {rige: 2025-09-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de septiembre de 2025."}
+    "65": {rige: 2025-09-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de septiembre de 2025."}
+    "61 BIS": {rige: 2025-09-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de septiembre de 2025."}
+    "62": {rige: 2025-09-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de septiembre de 2025."}
+    "64": {rige: 2025-09-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de septiembre de 2025."}
+    "19": {rige: 2026-06-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de junio de 2026."}
+    "168": {rige: 2025-06-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de junio de 2025."}
+    "95": {rige: 1980-11-13, duda: "LeyChile anota una reforma del 25 de enero de 1999, pero su página muestra las mismas palabras desde la versión del 13 de noviembre de 1980; falta comprobar qué cambió."}
+    "96": {rige: 1980-11-13, duda: "LeyChile anota una reforma del 25 de enero de 1999, pero su página muestra las mismas palabras desde la versión del 13 de noviembre de 1980; falta comprobar qué cambió."}
+    "14": {rige: 2002-03-01, duda: "LeyChile anota una reforma del 17 de marzo de 2008, pero su página muestra las mismas palabras desde la versión del 1 de marzo de 2002; falta comprobar qué cambió."}
+    "36": {derogado: 1999-10-28}
+    "37": {derogado: 2008-10-01}
+    "107": {derogado: 2008-10-01}
+    "130": {derogado: 2008-10-01}
+    "131": {derogado: 2008-10-01}
+    "132": {derogado: 2008-10-01}
+    "133": {derogado: 2008-10-01}
+    "134": {derogado: 2008-10-01}
+    "135": {derogado: 2008-10-01}
+cl-dl-3538-1980:
+  id_bcn: 7168
+  publicada: 1980-12-23
+  rige: 1980-12-23
+  versiones: [2019-01-12, 2021-04-13, 2025-07-11]
+  reformas:
+    2017-02-23: {rige: 2017-12-14, norma: Ley 21.000}
+    2023-01-04: {rige: 2023-02-03, norma: Ley 21.521}
+  articulos:
+    "30": {rige: 2017-12-14, duda: "LeyChile anota una reforma del 12 de enero de 2019, pero su página muestra las mismas palabras desde la versión del 14 de diciembre de 2017; falta comprobar qué cambió."}
+cl-dl-824-1974:
+  id_bcn: 6368
+  renombrar: ['^([1-9]|1[0-8])$', '\1 del decreto ley']
+  quitar_del_numero: (?i)\s*\(del art\.? 1\)
+  publicada: 1974-12-31
+  rige: 1975-01-01
+  cita: regirá a contar del 1° de enero de 1975
+  versiones: [1974-12-31, 1975-02-18, 1975-03-01, 1975-05-15, 1975-11-08, 1976-07-29, 1976-12-03, 1977-03-02, 1978-08-31, 1978-12-01, 1980-07-25, 1981-06-27, 1981-09-25, 1984-01-31, 1990-01-09, 1990-03-10, 1990-06-28, 1996-07-13, 1997-07-30, 2001-06-19, 2001-09-28, 2009-04-28, 2010-07-31, 2019-02-02, 2023-02-15, 2026-03-27]
+  reformas:
+    2010-08-13: {rige: 2010-10-01, norma: Ley 20.448}
+    2012-09-27: {rige: 2013-01-01, norma: Ley 20.630}
+    2014-01-07: {rige: 2014-05-01, norma: Ley 20.712}
+    2014-09-29: {rige: 2017-01-01, norma: Ley 20.780}
+    2017-11-23: {rige: 2022-01-01, norma: Ley 21.047}
+    2020-02-24: {rige: 2020-01-01, norma: Ley 21.210}
+    2020-06-24: {rige: 2021-06-25, norma: Ley 21.242}
+    2022-02-04: {rige: 2022-09-02, norma: Ley 21.420}
+    2023-08-10: {rige: 2024-01-01, norma: Ley 21.591}
+    2024-10-24: {rige: 2024-11-01, norma: Ley 21.713}
+    2026-10-17: {rige: 2026-11-01, norma: Ley 21.850}
+  articulos:
+    "12": {rige: 2016-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2016."}
+    "34 BIS": {rige: 2016-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2016."}
+    "14 BIS": {rige: 2015-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2015."}
+    "14 QUÁTER": {rige: 2015-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2015."}
+    "91": {rige: 2015-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2015."}
+    "22": {rige: 2014-10-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de octubre de 2014."}
+    "37": {rige: 2014-10-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de octubre de 2014."}
+    "55 BIS": {rige: 2014-10-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de octubre de 2014."}
+    "70": {rige: 2014-10-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de octubre de 2014."}
+    "17 del decreto ley": {rige: 2014-10-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de octubre de 2014."}
+    "31": {rige: 2024-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2024."}
+    "97": {rige: 2024-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2024."}
+    "59 bis": {rige: 2020-05-25, nota: "El texto aparece en la versión oficial que rige desde el 25 de mayo de 2020."}
+    "33 BIS": {rige: 2023-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2023."}
+    "41 G": {rige: 2025-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2025."}
+    "41 H": {rige: 2025-01-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de enero de 2025."}
+    "4 del decreto ley": {rige: 1974-12-31}
+    "5 del decreto ley": {rige: 1974-12-31}
+    "6 del decreto ley": {rige: 1974-12-31}
+    "7 del decreto ley": {rige: 1974-12-31}
+    "8 del decreto ley": {rige: 1974-12-31}
+    "10 del decreto ley": {rige: 1974-12-31}
+    "11 del decreto ley": {rige: 1974-12-31}
+    "12 del decreto ley": {rige: 1974-12-31}
+    "13 del decreto ley": {rige: 1974-12-31}
+    "14 del decreto ley": {rige: 1974-12-31}
+    "15 del decreto ley": {rige: 1974-12-31}
+    "16 del decreto ley": {rige: 1974-12-31}
+    "19": {rige: 1975-01-01, duda: "LeyChile anota una reforma del 28 de junio de 1990, pero su página muestra las mismas palabras desde la versión del 31 de diciembre de 1974; falta comprobar qué cambió."}
+    "3 del decreto ley": {rige: 1974-12-31, duda: "LeyChile anota una reforma del 14 de julio de 1996, pero su página muestra las mismas palabras desde la versión del 31 de diciembre de 1974; falta comprobar qué cambió."}
+    "78": {rige: 1989-12-30, duda: "LeyChile anota una reforma del 12 de octubre de 2006, pero su página muestra las mismas palabras desde la versión del 30 de diciembre de 1989; falta comprobar qué cambió."}
+    "14": {rige: 2020-09-02, duda: "LeyChile anota una reforma del 1 de julio de 2024, pero su página muestra las mismas palabras desde la versión del 2 de septiembre de 2020; falta comprobar qué cambió."}
+    "14 TER": {derogado: 2020-01-01}
+  revisados:
+    15 transitorio: Es la regla del artículo 17 del decreto ley, sobre cooperativas.
+cl-ley-18101:
+  id_bcn: 29526
+  publicada: 1982-01-29
+  rige: 1982-01-29
+  versiones: [1982-01-29, 1982-02-04, 1989-12-31, 2003-04-11, 2022-06-30]
+  reformas:
+    2021-04-20: {rige: 2022-02-12, norma: Ley 21.325}
+  articulos:
+    "12": {rige: 1982-01-29, duda: "LeyChile anota una reforma del 4 de febrero de 1982, pero su página muestra las mismas palabras desde la versión del 29 de enero de 1982; falta comprobar qué cambió."}
+cl-ley-18876:
+  id_bcn: 30249
+  publicada: 1989-12-21
+  rige: 1989-12-21
+  versiones: [1989-12-21, 2000-12-20, 2007-06-05, 2009-06-06, 2016-10-26, 2023-12-30]
+  reformas:
+    2014-01-09: {rige: 2014-10-10, norma: Ley 20.720}
+    2023-01-04: {rige: 2023-02-03, norma: Ley 21.521}
+  articulos:
+    "46": {rige: 2014-10-10, duda: "LeyChile anota una reforma del 30 de diciembre de 2023, pero su página muestra las mismas palabras desde la versión del 10 de octubre de 2014; falta comprobar qué cambió."}
+cl-ley-19300:
+  id_bcn: 30667
+  publicada: 1994-03-09
+  rige: 1994-03-09
+  versiones: [1994-03-09, 2010-01-26, 2019-07-15, 2021-08-13, 2022-06-13, 2023-05-29, 2023-09-06]
+  reformas:
+    2026-10-17: {rige: 2026-11-01, norma: Ley 21.850}
+  articulos:
+    "12": {rige: 2024-02-01, nota: "El texto aparece en la versión oficial que rige desde el 1 de febrero de 2024."}
+    "86": {rige: 2010-01-26, duda: "LeyChile anota una reforma del 13 de noviembre de 2010, pero su página muestra las mismas palabras desde la versión del 26 de enero de 2010; falta comprobar qué cambió."}
+    "3": {rige: 1994-06-07, cita: "se aplicará a contar de los noventa días siguientes a la publicación de la presente ley", computo: "noventa días desde el 9 de marzo de 1994"}
+  revisados:
+    1 transitorio: Aplaza el sistema de evaluación de impacto ambiental, cuyos artículos tienen hoy un texto posterior.
+    2 transitorio: Aplaza el artículo 84, que tiene hoy un texto posterior.
+    6 transitorio: Es la regla del artículo 3.
+cl-ley-19886:
+  id_bcn: 213004
+  publicada: 2003-07-30
+  rige: 2003-08-29
+  cita: La presente ley entrará en vigencia 30 días después de la fecha de su publicación
+  computo: treinta días desde el 30 de julio de 2003
+  versiones: [2003-07-30, 2025-07-11, 2026-02-05]
+  reformas:
+    2023-12-11: {rige: 2024-12-12, norma: Ley 21.634}
+    2026-10-17: {rige: 2026-11-01, norma: Ley 21.850}
+  articulos:
+    "35 BIS": {rige: 2023-12-11, nota: "El texto aparece en la versión oficial que rige desde el 11 de diciembre de 2023."}
+    "35 TER": {rige: 2023-12-11, nota: "El texto aparece en la versión oficial que rige desde el 11 de diciembre de 2023."}
+    "35 QUÁTER": {rige: 2023-12-11, nota: "El texto aparece en la versión oficial que rige desde el 11 de diciembre de 2023."}
+    "35 QUINQUIES": {rige: 2023-12-11, nota: "El texto aparece en la versión oficial que rige desde el 11 de diciembre de 2023."}
+    "35 SEXIES": {rige: 2023-12-11, nota: "El texto aparece en la versión oficial que rige desde el 11 de diciembre de 2023."}
+    "35 SEPTIES": {rige: 2023-12-11, nota: "El texto aparece en la versión oficial que rige desde el 11 de diciembre de 2023."}
+    "35 OCTIES": {rige: 2023-12-11, nota: "El texto aparece en la versión oficial que rige desde el 11 de diciembre de 2023."}
+    "35 NONIES": {rige: 2023-12-11, nota: "El texto aparece en la versión oficial que rige desde el 11 de diciembre de 2023."}
+    "35 DECIES": {rige: 2023-12-11, nota: "El texto aparece en la versión oficial que rige desde el 11 de diciembre de 2023."}
+    "36": {rige: 2003-08-29, duda: "LeyChile anota una reforma del 11 de diciembre de 2023, pero su página muestra las mismas palabras desde la versión del 30 de julio de 2003; falta comprobar qué cambió."}
+    "37": {rige: 2003-08-29, duda: "LeyChile anota una reforma del 11 de diciembre de 2023, pero su página muestra las mismas palabras desde la versión del 30 de julio de 2003; falta comprobar qué cambió."}
+    "38": {rige: 2003-08-29, duda: "LeyChile anota una reforma del 11 de diciembre de 2023, pero su página muestra las mismas palabras desde la versión del 30 de julio de 2003; falta comprobar qué cambió."}
+    "39": {rige: 2003-08-29, duda: "LeyChile anota una reforma del 11 de diciembre de 2023, pero su página muestra las mismas palabras desde la versión del 30 de julio de 2003; falta comprobar qué cambió."}
+cl-ley-19971:
+  id_bcn: 230697
+  epigrafes: true
+  publicada: 2004-09-29
+  rige: 2004-09-29
+  versiones: [2004-09-29]
+cl-ley-20285:
+  id_bcn: 276363
+  quitar_del_numero: (?i)\s*\(del art\.? primero\)
+  publicada: 2008-08-20
+  transitorios: 2009-04-20
+  rige: 2009-04-20
+  cita: La presente ley entrará en vigencia ocho meses después de publicada en el Diario Oficial
+  computo: ocho meses desde el 20 de agosto de 2008
+  versiones: [2008-08-20, 2016-01-05, 2025-07-11]
+  reformas:
+    2020-02-24: {rige: 2020-03-01, norma: Ley 21.210}
+  articulos:
+    "2 transitorio": {rige: 2008-08-20, cita: "que regirá desde su publicación en el Diario Oficial"}
+cl-ley-20345:
+  id_bcn: 1003124
+  publicada: 2009-06-06
+  rige: 2009-06-06
+  cita: Esta ley entrará en vigencia a contar de su publicación en el Diario Oficial
+  versiones: [2009-06-06, 2023-12-30]
+  reformas:
+    2014-01-09: {rige: 2014-10-10, norma: Ley 20.720}
+  articulos:
+    "43": {rige: 2010-09-07, cita: "lo dispuesto en los artículos 43 y 44 entrará en vigencia después de quince meses contados desde la fecha de publicación", computo: "el día siguiente a cumplirse quince meses desde el 6 de junio de 2009"}
+    "44": {rige: 2010-09-07, cita: "lo dispuesto en los artículos 43 y 44 entrará en vigencia después de quince meses contados desde la fecha de publicación", computo: "el día siguiente a cumplirse quince meses desde el 6 de junio de 2009"}
+cl-ley-21000:
+  id_bcn: 1100517
+  solo_del_numero: (?i)^(segundo|tercero|cuarto)$|transitorio
+  publicada: 2017-02-23
+  rige: 2017-12-14
+  cita: entrará en vigencia dieciocho meses después de la publicación de esta ley o cuando entre en funcionamiento la Comisión para el Mercado Financiero si esto ocurriere con anterioridad
+  computo: el 14 de diciembre de 2017, día en que el DFL 10 de 2017, del Ministerio de Hacienda, puso en funcionamiento la Comisión
+  versiones: [2017-02-23, 2019-01-12]
+  articulos:
+    "CUARTO": {duda: "«Entrará en vigencia una vez dictado el reglamento respectivo». Falta comprobar cuándo se dictó."}
+cl-ley-21442:
+  id_bcn: 1174663
+  publicada: 2022-04-13
+  rige: 2022-04-13
+  versiones: [2022-04-13, 2022-11-10, 2023-04-25, 2024-01-30, 2025-04-29, 2026-02-16, 2026-09-23, 2026-12-30]
+  reformas:
+    2025-01-14: {rige: 2025-05-30}
+  articulos:
+    "100": {rige: 2022-04-13, duda: "LeyChile anota una reforma del 10 de noviembre de 2022, pero su página muestra las mismas palabras desde la versión del 13 de abril de 2022; falta comprobar qué cambió."}
+    "43": {duda: "«Será exigible una vez transcurridos seis meses desde la publicación del reglamento de esta ley. En el tiempo intermedio, seguirá vigente lo dispuesto en el artículo 36 de la ley N° 19.537». Falta comprobar desde qué día es exigible."}
