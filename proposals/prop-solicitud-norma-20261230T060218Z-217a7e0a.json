@@ -1,0 +1,27 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261230T060218Z-217a7e0a",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-30T06:02:18.125685+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Seguro de vida ley. Octava disposición: «entra en vigencia 30 días después de su publicación». Publicado el 5 de noviembre de 1991; fecha de inicio calculada. Su Capítulo II está derogado.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/dl/688",
+    "folder": "pe-dl-688",
+    "norma_id": "pe/dl/688",
+    "jurisdiccion": "pe",
+    "titulo": "Ley de Consolidación de Beneficios Sociales (Decreto Legislativo N° 688)",
+    "tipo_dispositivo": "DECRETO_LEGISLATIVO",
+    "rango_jerarquico": 2,
+    "spij_id": "H752355",
+    "vigente_desde": "1991-12-05",
+    "materias": [
+      "materia/laboral"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": null
+  }
+}

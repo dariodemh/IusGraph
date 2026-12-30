@@ -1,0 +1,27 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261230T060218Z-45ab90a6",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-30T06:02:18.126687+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Tercera disposición final: rige «a partir del día siguiente de la publicación de su Reglamento» (D.S. 014-2017-MINAM, publicado el 21 de diciembre de 2017). Por comprobar: exceptúa la quinta, sexta y séptima disposiciones finales, la cuarta transitoria y la primera y segunda modificatorias, sin decir su fecha; el decreto se publicó el 23 de diciembre de 2016.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/dl/1278",
+    "folder": "pe-dl-1278",
+    "norma_id": "pe/dl/1278",
+    "jurisdiccion": "pe",
+    "titulo": "Ley de Gestión Integral de Residuos Sólidos (Decreto Legislativo N° 1278)",
+    "tipo_dispositivo": "DECRETO_LEGISLATIVO",
+    "rango_jerarquico": 2,
+    "spij_id": "H1170361",
+    "vigente_desde": "2017-12-22",
+    "materias": [
+      "materia/ambiental"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": null
+  }
+}

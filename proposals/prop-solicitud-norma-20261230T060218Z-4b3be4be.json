@@ -1,0 +1,27 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261230T060218Z-4b3be4be",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-30T06:02:18.125989+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Reparto de utilidades. Tercera disposición: «El presente Decreto Legislativo entra en vigencia el 1 de enero de 1997».",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/dl/892",
+    "folder": "pe-dl-892",
+    "norma_id": "pe/dl/892",
+    "jurisdiccion": "pe",
+    "titulo": "Decreto Legislativo que regula el derecho de los trabajadores a participar en las utilidades de las empresas (Decreto Legislativo N° 892)",
+    "tipo_dispositivo": "DECRETO_LEGISLATIVO",
+    "rango_jerarquico": 2,
+    "spij_id": "H772779",
+    "vigente_desde": "1997-01-01",
+    "materias": [
+      "materia/laboral"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": null
+  }
+}

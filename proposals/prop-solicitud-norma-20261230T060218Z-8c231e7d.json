@@ -1,0 +1,27 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261230T060218Z-8c231e7d",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-30T06:02:18.128313+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Bancarización e ITF. Es el TUO de la Ley 28194, que ya citan normas del grafo y no está en él: corresponde tuo_de_externa pe/ley/28194. Publicado el 23 de septiembre de 2007, sin fecha especial de vigencia en el decreto aprobatorio: rige desde el día siguiente.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/ds/150-2007-ef",
+    "folder": "pe-ds-150-2007-ef",
+    "norma_id": "pe/ds/150-2007-ef",
+    "jurisdiccion": "pe",
+    "titulo": "Texto Único Ordenado de la Ley para la Lucha contra la Evasión y para la Formalización de la Economía (Decreto Supremo N° 150-2007-EF)",
+    "tipo_dispositivo": "DECRETO_SUPREMO",
+    "rango_jerarquico": 3,
+    "spij_id": "H950605",
+    "vigente_desde": "2007-09-24",
+    "materias": [
+      "materia/tributario"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": "^\\s*LEY PARA LA LUCHA CONTRA LA EVASIÓN Y PARA LA FORMALIZACIÓN DE LA ECONOMÍA"
+  }
+}
