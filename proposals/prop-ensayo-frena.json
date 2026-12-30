@@ -1,0 +1,39 @@
+{
+  "proposal_id": "prop-ensayo-frena",
+  "tipo_propuesta": "observacion",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-30T18:28:14.107942+00:00",
+  "propuesto_por": "ensayo",
+  "fuente_oficial": "",
+  "justificacion": "Ensayo",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "observacion",
+    "id": "obs/01MB43BJ3EK6VKD9DBGB7BCPR2",
+    "target_id": "can/decision/608/art/7@2005-04-04",
+    "target_tipo": "articulo",
+    "linaje_id": null,
+    "target_fragmento": null,
+    "target_hash": null,
+    "tipo": "nota_personal",
+    "autor": "usuario-local",
+    "fecha": "2026-12-30T18:28:17+00:00",
+    "nivel_confianza": "observacion_humana",
+    "vigente": true,
+    "visibilidad": "publica",
+    "origen": "propuesta_comunitaria",
+    "proposal_id": null,
+    "sustituye_a": null,
+    "ambito_temporal": {
+      "desde": null,
+      "hasta": null
+    },
+    "proceso_id": null,
+    "fuentes": [],
+    "accion_solicitada": null,
+    "etiquetas": [],
+    "texto_literal_usuario": true,
+    "resumen_llm": null,
+    "contenido_md": "Texto de ensayo (frena). No es un aporte y no se publica."
+  }
+}
