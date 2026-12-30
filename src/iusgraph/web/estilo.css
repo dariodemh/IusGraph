@@ -83,9 +83,6 @@ pre.orden{font:14.5px/1.6 var(--code);white-space:pre-wrap}
 .seg button{flex:1 0 auto;min-height:46px;padding:6px 14px;border:0;background:none;font-size:15px;font-weight:700}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--onslab)}
 .oscura .seg button[aria-pressed=true]{background:var(--onslab);color:var(--ink)}
-.cifras{display:flex;flex-wrap:wrap;gap:3px;background:var(--ink);border-top:3px solid var(--ink)}
-.cifras div{flex:1 1 170px;padding:20px 24px;background:var(--panel);font-weight:600}
-.cifras b{display:block;font-size:38px;line-height:1.05;font-weight:900;font-stretch:112%}
 .fila{display:flex;flex-wrap:wrap;gap:4px 28px;padding:16px var(--p);border-top:1px solid var(--raya)}
 .fila>div:first-child{flex:1 1 380px;min-width:0}
 .fila p{max-width:74ch;color:var(--sec)}
@@ -107,6 +104,32 @@ a.fila:hover{background:var(--act)}
 .respuesta:last-child{border:0}
 .respuesta .quien{margin:4px 0 10px}
 footer{padding:26px var(--p);border-bottom:0;font-size:15px}
+/* la planta: el recorrido de una pieza y quién está en cada paso */
+#pulso.vivo::before{content:"";display:inline-block;width:12px;height:12px;margin-right:10px;background:var(--ink);animation:pulso 1.6s steps(2,jump-none) infinite}
+@keyframes pulso{to{opacity:.2}}
+@media(prefers-reduced-motion:reduce){#pulso.vivo::before{animation:none}}
+.planta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:0;list-style:none;background:var(--ink);border-block:3px solid var(--ink)}
+.planta>li{position:relative;min-width:0;padding:24px 22px 28px 30px;background:var(--panel)}
+.planta>li:first-child{padding-left:var(--p)}
+.planta>li+li::before{content:"";position:absolute;left:0;top:26px;border:11px solid transparent;border-left:14px solid var(--ink);border-right:0}
+.planta p{margin-top:8px;font-size:16px}
+.planta .cuanto{margin-top:16px;font-weight:600}
+.cuanto b{display:block;font-size:38px;line-height:1.05;font-weight:900;font-stretch:112%}
+.origen{margin-top:14px;padding:0;list-style:none}
+.origen li{padding:9px 0;border-top:1px solid var(--raya);font-size:15.5px}
+.puesto{margin-top:12px;padding:12px 14px;background:var(--slab);color:var(--onslab);overflow-wrap:anywhere}
+.puesto>b{display:block;font-size:17px;font-weight:800}
+.puesto small{font-size:14px;color:var(--tenue)}
+.puesto button{display:block;width:100%;min-height:44px;margin-top:8px;padding:8px 0 0;border:0;border-top:1px solid rgba(221,219,213,.35);background:none;text-align:left;font-size:15.5px;font-weight:700}
+.puesto button:hover{text-decoration:underline}
+.puesto button span{display:block;font-size:14.5px;font-weight:500;color:var(--tenue)}
+.vuelta{padding:16px var(--p);background:var(--act);font-size:16px;font-weight:600}
+.ojeada{padding:28px var(--p) 34px;background:var(--panel);border-top:3px solid var(--ink)}
+.ojeada .quien{margin-top:6px;font-weight:600;color:var(--sec)}
+.ojeada .parte{margin-top:20px}
+.ojeada h4{margin:0 0 4px;font-size:16px;font-weight:800}
+.ojeada .libre+.libre{margin-top:10px}
+@media(max-width:980px){.planta{grid-template-columns:minmax(0,1fr)}.planta>li,.planta>li:first-child{padding-inline:var(--p)}.planta>li+li::before{left:var(--p);top:0;border:11px solid transparent;border-top:14px solid var(--ink);border-bottom:0}}
 /* mapa completo */
 .barra{display:flex;flex-wrap:wrap;align-items:center;gap:16px 36px;padding:22px var(--p);background:var(--panel);border-bottom:3px solid var(--ink)}
 .barra h1{flex:1 1 300px;font-size:clamp(30px,3.6vw,46px)}

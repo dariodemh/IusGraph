@@ -28,6 +28,9 @@ def test_sitio_completo_en_dos_idiomas(tmp_path):
     assert sorted(k for t in mapa["temas"] for k in t[2]) == list(range(len(mapa["normas"])))  # cada norma, una vez
     for p in ("participa", "en/contribute"):  # a donde manda la IA cuando falta la clave de LeyChile
         assert '<details id="leychile">' in (out / p / "index.html").read_text(encoding="utf-8")
+    for p in ("participa/agentes", "en/contribute/agents"):
+        h = (out / p / "index.html").read_text(encoding="utf-8")
+        assert all(f'data-cuenta="{k}"' in h for k in ("libres", "en_curso", "por_decidir", "terminadas"))
     assert "{{" not in (out / "agentes.md").read_text(encoding="utf-8")
 
 
