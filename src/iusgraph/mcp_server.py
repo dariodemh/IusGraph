@@ -454,7 +454,7 @@ def create_mcp_server(
             return {"error": str(e)}
 
         # Evita respuestas gigantes (>25 artículos con texto completo) que los clientes web truncan:
-        # devuelve una página con texto 100% íntegro + índice del resto, y orienta a usar `normas_externas`.
+        # devuelve una página con el texto tal como lo entrega la fuente + índice del resto, y orienta a usar `normas_externas`.
         arts_all = res.get("articulos") if isinstance(res, dict) else None
         if incluir_texto and not articulos and isinstance(arts_all, list):
             max_page = max(1, min(int(limite) if limite else 25, 40))
@@ -472,7 +472,7 @@ def create_mcp_server(
                     "restantes": max(0, len(arts_all) - (off + len(pagina))),
                     "siguiente_offset": off + len(pagina) if off + len(pagina) < len(arts_all) else None,
                     "nota": (
-                        "Respuesta paginada con texto 100% íntegro para evitar recortes del chat. "
+                        "Respuesta en páginas, para que el chat no recorte el texto. Si un artículo trae `notas_vigencia`, avísalo. "
                         "Pide artículos concretos con `articulos=[...]` o la siguiente página con `params={'offset': ..., 'limite': ...}` (instantáneo desde caché). "
                         "Para incorporar la norma COMPLETA a IusGraph SIN copiar artículos, usa `proponer(normas_externas=[...])`."
                     ),

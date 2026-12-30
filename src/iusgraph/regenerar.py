@@ -319,7 +319,7 @@ def leer_cl(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
     El XML anota en cada artículo cuándo se publicó la ley que lo reformó. ``versiones`` y ``reformas`` lo convierten en
     el primer día de vigencia, y lo que no se puede convertir queda por cotejar.
     """
-    from .fuentes_vivo import leer_xml_cl
+    from .fuentes_vivo import leer_xml_cl, parece_cortado
 
     xml, pagina = carpeta / f"{cfg['id_bcn']}.xml", carpeta / "pagina" / f"leychile_{cfg['id_bcn']}.json"
     if xml.exists():
@@ -421,6 +421,8 @@ def leer_cl(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
         if cfg.get("epigrafes") and not transitorio and not derogado:
             titulo, texto = _epigrafe_cl(texto)
         dudas = [duda, *(x for x in a.get("notas_vigencia") or [] if "notas al margen" in x and not huellas)]
+        if not huellas and not derogado and parece_cortado(texto):
+            dudas.append("LeyChile parece haber entregado este artículo cortado; falta completarlo.")
         if huellas and not derogado and oficial not in huellas:
             dudas.append("El texto no coincide con el que muestra la página de LeyChile; falta cotejarlo.")
         out.append({
