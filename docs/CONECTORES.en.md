@@ -43,7 +43,7 @@ On update, an article that changed keeps its earlier text with the date it stopp
 iusgraph nocturno --db dist/iusgraph.db --informe informe.md
 ```
 
-It compares the published laws with their official source, keeps the earlier version of whatever changed and brings in the ones requested in `recetas.yaml`. On GitHub it is run by `.github/workflows/nocturno.yml`, which opens a pull request. The repository must allow GitHub Actions to create pull requests. Laws of Chile need the `IUSGRAPH_BCN_API_KEY` secret. SPIJ laws are left out because they can only be queried from your own computer.
+It compares the published laws with their official source, keeps the earlier version of whatever changed and brings in the ones requested in `recetas.yaml`. On GitHub it is run by `.github/workflows/nocturno.yml`, which opens a pull request. With `--minutos` it stops in time and starts with other laws the next night. The repository must allow GitHub Actions to create pull requests. Laws of Chile need the `IUSGRAPH_BCN_API_KEY` secret. SPIJ laws are left out because they can only be queried from your own computer.
 
 ## A table: CSV, JSON or SQL
 

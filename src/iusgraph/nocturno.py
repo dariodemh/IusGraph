@@ -17,11 +17,14 @@ import re
 import sqlite3
 import tempfile
 import time
+import urllib.error
+from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import yaml
 
@@ -35,6 +38,7 @@ from .regenerar import ARCHIVOS, _lecturas, cargar, descargar, direccion, fichas
 
 MAX_CAMBIOS = .4  # si difiere más que esto, lo que cambió es la página y no la ley: se avisa y no se escribe nada
 MAX_NUEVAS = 3  # normas nuevas por noche
+FALLOS_SEGUIDOS = 2  # si una página deja de responder tantas veces seguidas, esa noche no se le pregunta más
 _MESES = {m: i for i, m in enumerate("enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(), 1)}
 _DERIVADOS = ("_source_file", "linaje_id", "hash_contenido", "contenido_md", "notas_fuente", "jurisprudencia")
 
@@ -215,6 +219,23 @@ def _comparar_receta(conn: sqlite3.Connection, vault: Path, nombre: str, cfg: di
         inf.cambios.append({"articulo_id": fm["id"].split("@")[0], "que": que, "fuente": direccion(cfg)})
 
 
+def _no_responde(e: BaseException | None) -> bool:
+    """La página no contestó (tiempo agotado o conexión rechazada). Un 404 o un 401 sí es una respuesta."""
+    while e is not None:
+        if isinstance(e, urllib.error.HTTPError):
+            return False
+        if isinstance(e, (urllib.error.URLError, TimeoutError, ConnectionError)):
+            return True
+        e = e.__cause__ or e.__context__
+    return False
+
+
+def _en_turno(normas: list[dict[str, Any]], dia: int) -> list[dict[str, Any]]:
+    """Cada noche se empieza un tercio más adelante, para que lo que no alcance hoy se compare en las siguientes."""
+    inicio = dia * (len(normas) // 3 + 1) % len(normas) if normas else 0
+    return normas[inicio:] + normas[:inicio]
+
+
 def conector_de(norma: dict[str, Any]) -> str:
     o = origen_de(norma)
     return o[0] if o else "conector"
@@ -230,9 +251,19 @@ def _pendientes(recetas: Path | None) -> list[dict[str, Any]]:
 
 
 def ejecutar(db: Path, vault: Path, recetas: Path | None = None, pausa: float = 1.5, solo: str | None = None, aviso: Callable[[str], None] = lambda s: None,
-             fuentes: Path | None = None, copias: Path | None = None) -> Informe:
-    """`fuentes` es la carpeta con un archivo por país (`colombia.yaml`); `copias`, dónde guardar las páginas que se bajan (una carpeta temporal si no se dice)."""
+             fuentes: Path | None = None, copias: Path | None = None, minutos: float | None = None, dia: int | None = None) -> Informe:
+    """`fuentes` es la carpeta con un archivo por país (`colombia.yaml`); `copias`, dónde guardar las páginas que se bajan (una carpeta temporal si no se dice).
+
+    Con `minutos`, pasado ese tiempo no empieza otra norma y el informe dice cuántas faltaron; `dia` decide por cuál se empieza."""
     inf = Informe()
+    limite = time.monotonic() + minutos * 60 if minutos is not None else None
+    fallos: Counter[str] = Counter()
+    saltadas: Counter[str] = Counter()
+    sin_tiempo = 0
+
+    def anotar(sitio: str, e: BaseException | None = None) -> None:
+        fallos[sitio] = fallos[sitio] + 1 if _no_responde(e) else 0
+
     con_receta: dict[str, dict[str, Any]] = {}
     for pais in ARCHIVOS if fuentes else ():
         if (fuentes / f"{pais}.yaml").exists():
@@ -241,9 +272,23 @@ def ejecutar(db: Path, vault: Path, recetas: Path | None = None, pausa: float = 
     try:
         normas = [json.loads(p) for (p,) in conn.execute("SELECT payload_json FROM normas ORDER BY id")]
         sin_clave = 0
-        for n in normas:
+        for n in _en_turno(normas, date.today().toordinal() if dia is None else dia) if minutos is not None and not solo else normas:
             nombre = n["id"].replace("/", "-")
-            if nombre in con_receta and (not solo or n["id"] == solo):
+            receta = con_receta.get(nombre) if not solo or n["id"] == solo else None
+            o = origen_de(n) if not receta and (not solo or n["id"] == solo) else None
+            if not receta and not o:
+                continue
+            if (receta and "id_bcn" in receta or o and o[0] == "bcn_cl") and not _bcn_key():
+                sin_clave += 1
+                continue
+            sitio = urlsplit(direccion(receta)).netloc if receta else o[0]
+            if fallos[sitio] >= FALLOS_SEGUIDOS:
+                saltadas[sitio] += 1
+                continue
+            if limite is not None and time.monotonic() >= limite:
+                sin_tiempo += 1
+                continue
+            if receta:
                 aviso(n["id"])
                 with tempfile.TemporaryDirectory() as tmp:
                     carpeta = copias / nombre if copias else Path(tmp)
@@ -251,25 +296,26 @@ def ejecutar(db: Path, vault: Path, recetas: Path | None = None, pausa: float = 
                         descargar(con_receta[nombre], carpeta, pausa)
                         _comparar_receta(conn, vault, nombre, con_receta[nombre], n, carpeta, inf)
                         inf.revisadas.append(n["id"])
+                        anotar(sitio)
                     except (RuntimeError, ValueError, OSError) as e:
+                        anotar(sitio, e)
                         inf.avisos.append(f"`{n['id']}`: no se pudo comparar ({str(e)[:300]}).")
-                continue
-            o = origen_de(n) if not solo or n["id"] == solo else None
-            if not o:
-                continue
-            if o[0] == "bcn_cl" and not _bcn_key():
-                sin_clave += 1
                 continue
             aviso(n["id"])
             try:
                 for fuente in conector(o[0]).obtener(**o[1]):
                     _comparar(conn, vault, n, fuente, inf)
                     inf.revisadas.append(n["id"])
+                anotar(sitio)
             except (RuntimeError, ValueError, OSError) as e:
+                anotar(sitio, e)
                 inf.avisos.append(f"`{n['id']}`: no se pudo consultar ({str(e)[:160]}).")
             time.sleep(pausa)  # las fuentes son de todos
         if sin_clave:
             inf.avisos.append(f"{sin_clave} normas de Chile no se compararon: falta la clave gratuita de LeyChile (secreto `{BCN_ENV}` del repositorio).")
+        inf.avisos += [f"{sitio} no responde desde este servidor: {k} normas más quedaron sin comparar." for sitio, k in saltadas.items()]
+        if sin_tiempo:
+            inf.avisos.append(f"No alcanzó el tiempo para {sin_tiempo} normas. Las próximas noches empiezan por otras, así que les llegará su turno.")
     finally:
         conn.close()
     hay = {n["id"] for n in normas}

@@ -16,7 +16,7 @@ permissions:
 jobs:
   extraer:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,7 +32,7 @@ jobs:
           # Opcional: clave gratuita de LeyChile, para normas chilenas que no están en fuentes/chile.yaml.
           IUSGRAPH_BCN_API_KEY: ${{ secrets.IUSGRAPH_BCN_API_KEY }}
         run: |
-          iusgraph nocturno --informe informe.md | tee salida.txt
+          iusgraph nocturno --minutos 50 --informe informe.md | tee salida.txt
           sed -n '/^Se compararon/,$p' salida.txt >> "$GITHUB_STEP_SUMMARY"
         shell: bash
       - name: Validar lo que se trajo
