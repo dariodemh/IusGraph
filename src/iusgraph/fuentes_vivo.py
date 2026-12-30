@@ -548,8 +548,8 @@ def quitar_ordinal_repetido(texto: str, numero: str) -> str:
 
 
 def es_texto_derogado(texto: str) -> bool:
-    """El artículo entero es «Derogado.», «Suprimido.» o «Eliminado.», lo diga o no el atributo del XML."""
-    return bool(re.fullmatch(r"\s*(?:Art[íi]culo\s+)?(?:Derogad|Suprimid|Eliminad)[oa][\s.\-–—]*", texto, re.IGNORECASE))
+    """El artículo entero es «Derogado.», «Suprimido.» o «Eliminado.», lo diga o no el atributo del XML. Puede conservar su encabezado («Artículo 145-L. Eliminado.»)."""
+    return bool(re.fullmatch(r"\s*(?:Art[íi]culo\s+(?:\d+(?:[\s\-–—]+[A-Z])?\s*[.°º\-–—]+\s*)?)?(?:Derogad|Suprimid|Eliminad)[oa][\s.\-–—]*", texto, re.IGNORECASE))
 
 
 def parece_cortado(texto: str) -> bool:
