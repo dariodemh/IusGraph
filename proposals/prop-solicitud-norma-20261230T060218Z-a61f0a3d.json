@@ -1,0 +1,28 @@
+{
+  "proposal_id": "prop-solicitud-norma-20261230T060218Z-a61f0a3d",
+  "tipo_propuesta": "solicitud_norma",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-30T06:02:18.125373+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "SPIJ",
+  "justificacion": "Régimen laboral agrario. Publicada el 31 de diciembre de 2020, sin fecha especial de vigencia en sus disposiciones finales: rige desde el día siguiente.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma",
+    "id": "pe/ley/31110",
+    "folder": "pe-ley-31110",
+    "norma_id": "pe/ley/31110",
+    "jurisdiccion": "pe",
+    "titulo": "Ley del Régimen Laboral Agrario y de Incentivos para el Sector Agrario y Riego, Agroexportador y Agroindustrial (Ley N° 31110)",
+    "tipo_dispositivo": "LEY",
+    "rango_jerarquico": 2,
+    "spij_id": "H1273686",
+    "vigente_desde": "2021-01-01",
+    "materias": [
+      "materia/laboral",
+      "materia/tributario"
+    ],
+    "tuo_de": null,
+    "marcador_cuerpo": null
+  }
+}
