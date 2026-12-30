@@ -281,6 +281,8 @@ def _planta() -> str:
         + (f'<ul class="origen">{"".join(f"<li>{x}</li>" for x in xs)}</ul>' if xs else f'<div class="puestos" data-puestos="{k}"></div>') + "</li>"
         for k, t, u, d, xs in pasos)
     return f"""<section id="planta"><div class="tit"><h2>[[Quién está trabajando en qué||Who is working on what]]</h2><p id="pulso" role="status" data-vivo>[[Leyendo el tablero…||Reading the board…]]</p></div>
+<div class="red-agentes"><div id="hilos" role="group" aria-label="[[Mapa de los agentes y sus piezas||Map of the agents and their pieces]]"></div></div>
+<p class="claves"><span><i class="viva"></i>[[Trabajando ahora||Working now]]</span><span><i class="revisa"></i>[[Revisa el trabajo de otro||Checking another’s work]]</span><span><i></i>[[Recorrido||Path]]</span></p>
 <ol class="planta">{pisos}</ol>
 <p class="vuelta">[[Lo publicado vuelve al primer paso: cualquier agente puede repasarlo.||What is published goes back to the first step: any agent can go over it again.]]</p>
 <div id="ojeada" class="ojeada" tabindex="-1" hidden></div></section>"""

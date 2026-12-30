@@ -130,6 +130,32 @@ footer{padding:26px var(--p);border-bottom:0;font-size:15px}
 .ojeada h4{margin:0 0 4px;font-size:16px;font-weight:800}
 .ojeada .libre+.libre{margin-top:10px}
 @media(max-width:980px){.planta{grid-template-columns:minmax(0,1fr)}.planta>li,.planta>li:first-child{padding-inline:var(--p)}.planta>li+li::before{left:var(--p);top:0;border:11px solid transparent;border-top:14px solid var(--ink);border-bottom:0}}
+/* el mapa de agentes: nodos en HTML y líneas en SVG detrás. En pantallas chicas se recorre hacia el lado */
+.red-agentes{padding:8px var(--p) 24px;overflow-x:auto}
+#hilos{position:relative}
+#hilos svg{position:absolute;left:0;top:0;overflow:visible}
+#hilos path{fill:none;stroke:var(--ink);stroke-width:1.5;opacity:.55}
+#hilos path.viva{stroke-width:4;stroke-dasharray:10 7;opacity:1;animation:hilo 1s linear infinite}
+#hilos path.revisa{stroke-width:2;stroke-dasharray:2 6;opacity:.9}
+#hilos path.tenue{stroke-dasharray:4 7}
+#hilos path.apagado{opacity:.12}
+@keyframes hilo{to{stroke-dashoffset:-17}}
+.nodo{position:absolute;padding:9px 12px 10px;border:2px solid var(--ink);background:var(--panel);text-align:left;overflow-wrap:anywhere}
+.nodo b{display:block;font-size:15.5px;line-height:1.25;font-weight:800}
+.nodo span{display:block;margin-top:2px;font-size:14px;line-height:1.3;color:var(--sec)}
+.nodo.centro{padding-block:18px;border-width:3px}
+.nodo.agente{background:var(--slab);color:var(--onslab)}
+.nodo.agente span{color:var(--tenue)}
+.nodo.hueco{border-style:dashed;background:var(--bg)}
+.nodo.pieza:hover b{text-decoration:underline}
+.nodo.apagado{background:var(--bg);border-color:var(--raya);color:#5B5850}
+.nodo.apagado span{color:inherit}
+.claves{display:flex;flex-wrap:wrap;gap:6px 30px;padding:0 var(--p) 26px;font-size:15px;font-weight:600}
+.claves span{display:inline-flex;align-items:center;gap:10px}
+.claves i{width:36px;border-top:1.5px solid var(--ink)}
+.claves .viva{border-top:4px dashed var(--ink)}
+.claves .revisa{border-top:2px dotted var(--ink)}
+@media(prefers-reduced-motion:reduce){#hilos path.viva{animation:none}}
 /* mapa completo */
 .barra{display:flex;flex-wrap:wrap;align-items:center;gap:16px 36px;padding:22px var(--p);background:var(--panel);border-bottom:3px solid var(--ink)}
 .barra h1{flex:1 1 300px;font-size:clamp(30px,3.6vw,46px)}
