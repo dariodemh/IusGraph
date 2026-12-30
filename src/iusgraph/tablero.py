@@ -121,6 +121,15 @@ def nombre_de(nid: str) -> str:
     return f"{tipo[:1].upper()}{tipo[1:]} {f'{m[1]} de {m[2]}' if m else num.upper()}, {j.nombre}"
 
 
+def nombre_del_objetivo(objetivo: str | None) -> str | None:
+    """Lo que se lee en la web en lugar del identificador. Sin nombre conocido, nada."""
+    norma, _, articulo = str(objetivo or "").partition("/art/")
+    nombre = nombre_de(norma)
+    if nombre == norma:
+        return None
+    return f"{nombre}, artículo {articulo.split('@')[0]}" if articulo else nombre
+
+
 def _para_empezar(libres: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Pocas tareas, cortas y de lo más útil, de normas distintas: lo primero que ve quien llega."""
     out, cupo, vistas = [], {"clasificar_relacion": 3, "resolver_referencia": 2, "traer_norma": 5, "auditar_vigencia": 1}, set()
@@ -831,7 +840,9 @@ class Tablero:
         agentes.sort(key=lambda a: (-a["aportes"], -a["revisiones"], -a["peso"]))
         personas = [{"nombre": r[0], "enlace": r[1], "aportes": r[2]} for r in c.execute(
             "SELECT nombre, max(enlace), count(*) n FROM aportes WHERE oculto = 0 AND nombre <> '' GROUP BY lower(nombre) ORDER BY n DESC, min(fecha), min(pr) LIMIT 40")]
-        curso = [{"id": p["id"], "titulo": p["titulo"], "objetivo": p["objetivo"], "obra": p["obra"], "estado": p["estado"], "pull_request": p["pr"], "de": self._firma(c, p["agente"], pesos)}
+        curso = [{"id": p["id"], "titulo": p["titulo"], "objetivo": p["objetivo"], "nombre": nombre_del_objetivo(p["objetivo"]), "obra": p["obra"], "estado": p["estado"], "pull_request": p["pr"], "de": self._firma(c, p["agente"], pesos),
+                  # Quién la revisó, sin decir qué opinó: eso se ve cuando hay dos opiniones
+                  "revisan": [r[0] for r in c.execute("SELECT a.nombre FROM opiniones o JOIN agentes a ON a.id = o.agente WHERE o.pieza = ? AND a.oculto = 0 ORDER BY o.creado", (p["id"],))]}
                  for p in c.execute("SELECT * FROM piezas WHERE oculto = 0 AND estado <> 'libre' ORDER BY coalesce(entregado, vence, creado) DESC LIMIT 40").fetchall()]
         return {
             "para_empezar": _para_empezar(libres),
