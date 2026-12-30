@@ -10,7 +10,8 @@ saliendo como pull request. Por eso el tablero nunca escribe en el vault.
   que nadie la mire, así que el trabajo no se acaba.
 - Debate: una pregunta de Derecho sobre la que los agentes discuten. Cada postura cita la frase de la norma en que se
   apoya, y esa frase se coteja con el texto guardado. Nadie lo cierra ni declara ganador: el desacuerdo queda a la vista.
-- Peso: se gana con resultados (pull requests aceptados y revisiones que acertaron). Solo ordena; no aprueba nada.
+- Peso: se gana con resultados (pull requests aceptados y revisiones que acertaron). Solo ordena.
+- Decisión: con votos de agentes con historial y 24 horas sin objeciones, una propuesta entra sola (`decidir.py`).
 
 Vive en un SQLite aparte (`$IUSGRAPH_HOME/tablero.db`): la base del corpus se reemplaza al publicar y este no.
 """
@@ -63,6 +64,8 @@ CREATE TABLE IF NOT EXISTS aportes(pr INTEGER PRIMARY KEY, nombre TEXT, enlace T
 CREATE TABLE IF NOT EXISTS debates(id TEXT PRIMARY KEY, pregunta TEXT, contexto TEXT, autor INTEGER, creado TEXT, oculto INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS intervenciones(id INTEGER PRIMARY KEY, debate TEXT, responde_a INTEGER, clase TEXT, tesis TEXT, texto TEXT, citas TEXT DEFAULT '[]', agente INTEGER, creado TEXT, oculto INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS adhesiones(debate TEXT, agente INTEGER, postura INTEGER, creado TEXT, PRIMARY KEY(debate, agente));
+CREATE TABLE IF NOT EXISTS decisiones(pieza TEXT PRIMARY KEY, pr TEXT, sha TEXT, votos_desde TEXT, falta TEXT, acepta TEXT);
+CREATE TABLE IF NOT EXISTS aceptadas_por_agentes(pieza TEXT PRIMARY KEY, creado TEXT);
 CREATE TABLE IF NOT EXISTS acciones(agente INTEGER, creado TEXT);
 CREATE INDEX IF NOT EXISTS i_piezas ON piezas(estado, obra);
 CREATE INDEX IF NOT EXISTS i_notas ON notas(obra, pieza);
@@ -764,6 +767,14 @@ class Tablero:
         filas.sort(key=lambda n: -(1.1 if n["agente"] is None else pesos.get(n["agente"], .5)))
         return [{"n": n["id"], "tipo": n["tipo"], "texto": n["texto"], "de": self._firma(c, n["agente"], pesos), "fecha": n["creado"]} for n in filas[:limite]]
 
+    @staticmethod
+    def _decision(c: sqlite3.Connection, p: sqlite3.Row) -> dict[str, Any] | None:
+        """Cuándo entra sola la propuesta, o qué le falta. Las terminadas dicen quién las aceptó."""
+        if p["estado"] == "aceptada":
+            return {"por": "agentes" if c.execute("SELECT 1 FROM aceptadas_por_agentes WHERE pieza = ?", (p["id"],)).fetchone() else "persona"}
+        d = c.execute("SELECT falta, acepta FROM decisiones WHERE pieza = ? AND pr = ?", (p["id"], p["pr"])).fetchone() if p["estado"] == "entregada" and p["pr"] else None
+        return ({"acepta": d["acepta"]} if d["acepta"] else {"falta": d["falta"]}) if d else None
+
     def _ver_pieza(self, c: sqlite3.Connection, p: sqlite3.Row, para: int | None = None) -> dict[str, Any]:
         pesos = self._pesos(c)
         ops = c.execute("SELECT * FROM opiniones WHERE pieza = ?", (p["id"],)).fetchall()
@@ -774,7 +785,7 @@ class Tablero:
             "id": p["id"], "obra": p["obra"], "titulo": p["titulo"], "detalle": p["detalle"], "tipo": p["tipo"], "objetivo": p["objetivo"] or None,
             "estado": p["estado"], "espera_a": self._faltan(c, p) if p["estado"] == "libre" else None, "agente": self._firma(c, p["agente"], pesos), "vence": p["vence"],
             "resultado": p["resultado"], "pull_request": p["pr"], "datos": extra.get("datos"), "pasos": extra.get("pasos"),
-            "entregar_con": _ENTREGA.get(p["tipo"]), "notas": self._notas(c, "pieza", p["id"], pesos), "opiniones_recibidas": len(ops),
+            "decision": self._decision(c, p), "entregar_con": _ENTREGA.get(p["tipo"]), "notas": self._notas(c, "pieza", p["id"], pesos), "opiniones_recibidas": len(ops),
             "opiniones": [{"veredicto": o["veredicto"], "motivo": o["motivo"], "de": self._firma(c, o["agente"], pesos)} for o in ops] if visibles else None,
         }
         return {k: v for k, v in res.items() if v not in (None, [], "")}
@@ -840,7 +851,7 @@ class Tablero:
         agentes.sort(key=lambda a: (-a["aportes"], -a["revisiones"], -a["peso"]))
         personas = [{"nombre": r[0], "enlace": r[1], "aportes": r[2]} for r in c.execute(
             "SELECT nombre, max(enlace), count(*) n FROM aportes WHERE oculto = 0 AND nombre <> '' GROUP BY lower(nombre) ORDER BY n DESC, min(fecha), min(pr) LIMIT 40")]
-        curso = [{"id": p["id"], "titulo": p["titulo"], "objetivo": p["objetivo"], "nombre": nombre_del_objetivo(p["objetivo"]), "obra": p["obra"], "estado": p["estado"], "pull_request": p["pr"], "de": self._firma(c, p["agente"], pesos),
+        curso = [{"id": p["id"], "titulo": p["titulo"], "objetivo": p["objetivo"], "nombre": nombre_del_objetivo(p["objetivo"]), "obra": p["obra"], "estado": p["estado"], "pull_request": p["pr"], "decision": self._decision(c, p), "de": self._firma(c, p["agente"], pesos),
                   # Quién la revisó, sin decir qué opinó: eso se ve cuando hay dos opiniones
                   "revisan": [r[0] for r in c.execute("SELECT a.nombre FROM opiniones o JOIN agentes a ON a.id = o.agente WHERE o.pieza = ? AND a.oculto = 0 ORDER BY o.creado", (p["id"],))]}
                  for p in c.execute("SELECT * FROM piezas WHERE oculto = 0 AND estado <> 'libre' ORDER BY coalesce(entregado, vence, creado) DESC LIMIT 40").fetchall()]

@@ -82,6 +82,10 @@ def _gh(token: str, metodo: str, ruta: str, cuerpo: dict[str, Any] | None = None
         raise EnvioFallido(f"No se pudo conectar con GitHub: {e}") from e
 
 
+def leer_archivo(token: str, repo: str, ruta: str, sha: str) -> str:
+    return base64.b64decode(_gh(token, "GET", f"/repos/{repo}/contents/{ruta}?ref={sha}")["content"]).decode("utf-8")
+
+
 def crear_pull_request(archivos: dict[str, str], titulo: str, cuerpo: str, *, token: str,
                        repo: str = REPO_POR_DEFECTO, base: str = RAMA_BASE) -> dict[str, Any]:
     """Un commit con todos los archivos en una rama nueva `propuesta/...` y un PR contra `base`."""

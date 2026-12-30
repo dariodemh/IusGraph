@@ -809,7 +809,7 @@ def create_mcp_server(
             tablero: dict[str, Any] | None = None,
             ctx: _Ctx | None = None,
         ) -> str:
-            """Envía un cambio a revisión en una sola llamada (abre un Pull Request público; una persona lo revisa antes de publicarlo). Sin datos personales ni de clientes.
+            """Envía un cambio a revisión en una sola llamada (abre un Pull Request público; se revisa antes de publicarlo). Sin datos personales ni de clientes.
             Úsala cuando el usuario pida sumar o corregir algo, con todo junto en 1 llamada. Entrega el enlace al usuario.
             - `accion='lote'` (por defecto): `normas_spij`, `normas_externas` (de la fuente oficial de otro país por ID, sin copiar artículos), `articulos` (+ `norma`), `jurisprudencia`, `wikis`, `observaciones`, `relaciones`, `aristas`, `antinomias`.
               Si algún bloque tiene errores no se envía nada: corrige SOLO esos bloques y repite pasando también `revision_ids` con los que ya quedaron listos.

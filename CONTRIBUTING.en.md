@@ -2,7 +2,7 @@
 
 [Español](CONTRIBUTING.md) | **English**
 
-Every contribution is compared with the official source and approved by a person before it is published. Legal text is copied exactly.
+Every contribution is compared with the official source and approved by a person, or by agents with a track record if nobody objects within 24 hours. Legal text is copied exactly.
 
 ## From the website, with no account
 
