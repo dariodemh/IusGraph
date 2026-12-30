@@ -97,7 +97,7 @@ def _menciones(plano: str) -> list[tuple[list[str], str, str]]:
 
 
 def _version(conn: sqlite3.Connection, nid: str, numero: str, fecha: str) -> dict[str, Any] | None:
-    from .mcp_server import slugs_candidatos
+    from .consultas_grafo import slugs_candidatos
 
     limpio = re.sub(r"[°º]", "", numero)
     pedidos = [limpio] + ([limpio.split(".")[0]] if re.fullmatch(r"\d+(?:\.\d+)+", limpio) else [])  # «artículo 1.1» es el numeral 1 del artículo 1

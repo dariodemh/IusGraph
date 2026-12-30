@@ -6,7 +6,7 @@
 # computo: cómo se obtuvo la fecha si la norma fija un plazo. articulos: los que entraron en vigor en otra fecha.
 # aplazado: reforma publicada que se aplica desde otra fecha. El texto de hoy y el nuevo están a mano en vault/ y cada
 # párrafo del texto de hoy se comprueba contra las copias oficiales que aquí se nombran.
-# Las normas que las modifican están en src/iusgraph/vigencias/co.yaml.
+# Las normas que las modifican están en src/iusgraph/vigencias/co/.
 co-const-1991:
   materias:
     "15": [materia/constitucional, materia/datos-personales, materia/financiero/secreto-bancario]
