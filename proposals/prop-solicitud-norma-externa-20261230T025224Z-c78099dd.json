@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-solicitud-norma-externa-20261230T025224Z-c78099dd",
+  "tipo_propuesta": "solicitud_norma_externa",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-30T02:52:24.660435+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "BCN LeyChile",
+  "justificacion": "Ya lo citan normas del grafo. Id y fecha de publicación tomados de LeyChile; la entrada en vigencia queda por comprobar.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma_externa",
+    "id": "cl/dfl/251-1931",
+    "folder": "cl-dfl-251-1931",
+    "norma_id": "cl/dfl/251-1931",
+    "pais": "cl",
+    "jurisdiccion": "cl",
+    "titulo": "DFL Nº 251 de 1931 — Compañías de seguros, sociedades anónimas y bolsas de comercio",
+    "nombre_corto": "Ley de Seguros (DFL 251)",
+    "fecha_publicacion": "1931-05-22",
+    "tipo_dispositivo": "DECRETO_CON_FUERZA_DE_LEY",
+    "rango_jerarquico": 2,
+    "id_norma": "5201",
+    "tipo": "decreto con fuerza de ley",
+    "numero": "251",
+    "anio": 1931,
+    "nombre": null,
+    "vigente_desde": null,
+    "fecha": null,
+    "materias": [
+      "materia/financiero"
+    ]
+  }
+}

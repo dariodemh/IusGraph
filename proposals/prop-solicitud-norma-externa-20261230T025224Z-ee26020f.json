@@ -1,0 +1,34 @@
+{
+  "proposal_id": "prop-solicitud-norma-externa-20261230T025224Z-ee26020f",
+  "tipo_propuesta": "solicitud_norma_externa",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-30T02:52:24.658649+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "BCN LeyChile",
+  "justificacion": "Ya lo citan normas del grafo. Id y fecha de publicación tomados de LeyChile; la entrada en vigencia queda por comprobar.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma_externa",
+    "id": "cl/dl/3500-1980",
+    "folder": "cl-dl-3500-1980",
+    "norma_id": "cl/dl/3500-1980",
+    "pais": "cl",
+    "jurisdiccion": "cl",
+    "titulo": "Decreto Ley Nº 3.500 de 1980 — Establece nuevo sistema de pensiones",
+    "nombre_corto": "Ley de pensiones (DL 3.500)",
+    "fecha_publicacion": "1980-11-13",
+    "tipo_dispositivo": "DECRETO_LEY",
+    "rango_jerarquico": 2,
+    "id_norma": "7147",
+    "tipo": "decreto ley",
+    "numero": "3500",
+    "anio": 1980,
+    "nombre": null,
+    "vigente_desde": null,
+    "fecha": null,
+    "materias": [
+      "materia/laboral",
+      "materia/financiero"
+    ]
+  }
+}

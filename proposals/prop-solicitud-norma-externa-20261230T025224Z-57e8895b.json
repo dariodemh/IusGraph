@@ -1,0 +1,34 @@
+{
+  "proposal_id": "prop-solicitud-norma-externa-20261230T025224Z-57e8895b",
+  "tipo_propuesta": "solicitud_norma_externa",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-30T02:52:24.659498+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "BCN LeyChile",
+  "justificacion": "Ya la citan normas del grafo. Id y fecha de publicación tomados de LeyChile; la entrada en vigencia queda por comprobar.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma_externa",
+    "id": "cl/ley/20345",
+    "folder": "cl-ley-20345",
+    "norma_id": "cl/ley/20345",
+    "pais": "cl",
+    "jurisdiccion": "cl",
+    "titulo": "Ley Nº 20.345 — Sobre sistemas de compensación y liquidación de instrumentos financieros",
+    "nombre_corto": "Ley de compensación y liquidación",
+    "fecha_publicacion": "2009-06-06",
+    "tipo_dispositivo": "LEY",
+    "rango_jerarquico": 2,
+    "id_norma": "1003124",
+    "tipo": "ley",
+    "numero": "20345",
+    "anio": null,
+    "nombre": null,
+    "vigente_desde": null,
+    "fecha": null,
+    "materias": [
+      "materia/mercado-valores",
+      "materia/financiero/sistemas-de-pago"
+    ]
+  }
+}

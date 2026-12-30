@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-solicitud-norma-externa-20261230T025224Z-00cf7da5",
+  "tipo_propuesta": "solicitud_norma_externa",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-30T02:52:24.660877+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "BCN LeyChile",
+  "justificacion": "Norma laboral básica de Chile, ausente del grafo. El año del ID es el de publicación, como en cl/dfl/3-2021. Id y fecha tomados de LeyChile; la entrada en vigencia queda por comprobar.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma_externa",
+    "id": "cl/dfl/1-2003",
+    "folder": "cl-dfl-1-2003",
+    "norma_id": "cl/dfl/1-2003",
+    "pais": "cl",
+    "jurisdiccion": "cl",
+    "titulo": "DFL Nº 1 (2003) — Texto refundido, coordinado y sistematizado del Código del Trabajo",
+    "nombre_corto": "Código del Trabajo",
+    "fecha_publicacion": "2003-01-16",
+    "tipo_dispositivo": "DECRETO_CON_FUERZA_DE_LEY",
+    "rango_jerarquico": 2,
+    "id_norma": "207436",
+    "tipo": "decreto con fuerza de ley",
+    "numero": "1",
+    "anio": 2003,
+    "nombre": null,
+    "vigente_desde": null,
+    "fecha": null,
+    "materias": [
+      "materia/laboral"
+    ]
+  }
+}

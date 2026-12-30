@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-solicitud-norma-externa-20261230T025224Z-b665c6fb",
+  "tipo_propuesta": "solicitud_norma_externa",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-30T02:52:24.651040+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "Secretaría del Senado (Colombia)",
+  "justificacion": "Art. 63: «rige a partir de su promulgación». El Gestor Normativo de Función Pública da el 26 de agosto de 2019 como fecha de expedición. Por comprobar: la fecha del Diario Oficial, que la fuente no muestra. El art. 52 difiere veinticuatro meses el Capítulo V.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma_externa",
+    "id": "co/ley/1996-2019",
+    "folder": "co-ley-1996-2019",
+    "norma_id": "co/ley/1996-2019",
+    "pais": "co",
+    "jurisdiccion": "co",
+    "titulo": "Ley 1996 de 2019 — Régimen para el ejercicio de la capacidad legal de las personas con discapacidad mayores de edad",
+    "nombre_corto": "Ley de capacidad legal",
+    "fecha_publicacion": null,
+    "tipo_dispositivo": "LEY",
+    "rango_jerarquico": 2,
+    "id_norma": null,
+    "tipo": "ley",
+    "numero": "1996",
+    "anio": 2019,
+    "nombre": null,
+    "vigente_desde": "2019-08-26",
+    "fecha": null,
+    "materias": [
+      "materia/civil"
+    ]
+  }
+}

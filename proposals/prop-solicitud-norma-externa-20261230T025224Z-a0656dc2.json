@@ -1,0 +1,33 @@
+{
+  "proposal_id": "prop-solicitud-norma-externa-20261230T025224Z-a0656dc2",
+  "tipo_propuesta": "solicitud_norma_externa",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-30T02:52:24.661393+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "BCN LeyChile",
+  "justificacion": "Ley ambiental marco de Chile, ausente del grafo. Id y fecha de publicación tomados de LeyChile; la entrada en vigencia queda por comprobar.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma_externa",
+    "id": "cl/ley/19300",
+    "folder": "cl-ley-19300",
+    "norma_id": "cl/ley/19300",
+    "pais": "cl",
+    "jurisdiccion": "cl",
+    "titulo": "Ley Nº 19.300 — Ley sobre Bases Generales del Medio Ambiente",
+    "nombre_corto": "Ley de Bases del Medio Ambiente",
+    "fecha_publicacion": "1994-03-09",
+    "tipo_dispositivo": "LEY",
+    "rango_jerarquico": 2,
+    "id_norma": "30667",
+    "tipo": "ley",
+    "numero": "19300",
+    "anio": null,
+    "nombre": null,
+    "vigente_desde": null,
+    "fecha": null,
+    "materias": [
+      "materia/ambiental"
+    ]
+  }
+}

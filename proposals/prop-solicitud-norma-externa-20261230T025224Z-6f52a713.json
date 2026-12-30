@@ -1,0 +1,34 @@
+{
+  "proposal_id": "prop-solicitud-norma-externa-20261230T025224Z-6f52a713",
+  "tipo_propuesta": "solicitud_norma_externa",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-30T02:52:24.650342+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "Secretaría del Senado (Colombia)",
+  "justificacion": "El art. 73 la hace regir desde su promulgación, salvo los arts. 10 a 15, 36 y 68 (excepto el inciso 1 de este), que rigen seis meses después.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma_externa",
+    "id": "co/ley/1341-2009",
+    "folder": "co-ley-1341-2009",
+    "norma_id": "co/ley/1341-2009",
+    "pais": "co",
+    "jurisdiccion": "co",
+    "titulo": "Ley 1341 de 2009 — Principios y conceptos sobre la sociedad de la información y la organización de las TIC",
+    "nombre_corto": "Ley TIC",
+    "fecha_publicacion": "2009-07-30",
+    "tipo_dispositivo": "LEY",
+    "rango_jerarquico": 2,
+    "id_norma": null,
+    "tipo": "ley",
+    "numero": "1341",
+    "anio": 2009,
+    "nombre": null,
+    "vigente_desde": "2009-07-30",
+    "fecha": null,
+    "materias": [
+      "materia/administrativo",
+      "materia/transformacion-digital"
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "proposal_id": "prop-solicitud-norma-externa-20261230T025224Z-c43a4896",
+  "tipo_propuesta": "solicitud_norma_externa",
+  "estado": "pendiente",
+  "timestamp_utc": "2026-12-30T02:52:24.652560+00:00",
+  "propuesto_por": "agente-mcp",
+  "fuente_oficial": "Secretaría del Senado (Colombia)",
+  "justificacion": "El art. 10 fija la entrada en vigencia tres meses después. Fecha de inicio calculada.",
+  "advertencias": [],
+  "entidad": {
+    "entity_type": "solicitud_norma_externa",
+    "id": "co/ley/2300-2023",
+    "folder": "co-ley-2300-2023",
+    "norma_id": "co/ley/2300-2023",
+    "pais": "co",
+    "jurisdiccion": "co",
+    "titulo": "Ley 2300 de 2023 — Medidas que protegen el derecho a la intimidad de los consumidores",
+    "nombre_corto": "Ley «Dejen de fregar»",
+    "fecha_publicacion": "2023-07-10",
+    "tipo_dispositivo": "LEY",
+    "rango_jerarquico": 2,
+    "id_norma": null,
+    "tipo": "ley",
+    "numero": "2300",
+    "anio": 2023,
+    "nombre": null,
+    "vigente_desde": "2023-10-10",
+    "fecha": null,
+    "materias": [
+      "materia/consumidor",
+      "materia/datos-personales"
+    ]
+  }
+}
