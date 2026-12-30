@@ -1,0 +1,642 @@
+# Cuándo empezó a regir cada norma que modifica o deroga normas colombianas de la base.
+# clave: «ley|decreto|acto número año». publicada: Diario Oficial. rige: primer día de vigencia, según la cita.
+# cita: frase literal de la norma. computo: cómo se obtuvo la fecha cuando la norma fija un plazo.
+# articulos: reglas distintas para algunos artículos de la norma modificatoria. Sin «rige», la fecha queda por cotejar.
+ley 57 1887:
+  publicada: 1887-04-20
+  diario: '7.019'
+  rige: 1887-07-19
+  cita: Regirán en la República, noventa días después de la publicación de esta Ley, con las adiciones y reformas de que ella trata, los Códigos siguientes
+  computo: noventa días desde la publicación (Diario Oficial 7.019, del 20 de abril de 1887), la misma cuenta que se usa para el Código Civil
+  articulos:
+    63-65:
+      rige: 1887-04-20
+      cita: Desde la promulgación de la presente Ley regirán los artículos 63
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0057_1887.htm
+ley 28 1932:
+  publicada: 1932-11-17
+  diario: '22.139'
+  rige: 1933-01-01
+  cita: Esta ley entrará a regir el 1º de enero de 1933
+  fuente: https://www.corteconstitucional.gov.co/relatoria/2014/c-340-14.htm
+ley 45 1936:
+  publicada: 1936-03-30
+  diario: '23.147'
+  rige: 1936-05-30
+  cita: su observancia principia dos meses después de promulgada
+  computo: "la frase es del artículo 52 de la Ley 4 de 1913 (http://www.secretariasenado.gov.co/senado/basedoc/ley_0004_1913.html), que se aplica porque la Ley 45 de 1936 no fija el día: dos meses desde su publicación en el Diario Oficial 23.147, del 30 de marzo de 1936"
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0045_1936.htm
+ley 188 1959:
+  publicada: 1960-01-25
+  diario: '30.140'
+  rige: 1959-12-30
+  cita: Esta Ley regirá desde su sanción
+  fuente: https://normograma.sena.edu.co/compilacion/docs/ley_0188_1959.htm
+ley 140 1960:
+  publicada: 1960-12-30
+  diario: '30.432'
+  rige: 1960-12-30
+  cita: Esta Ley regirá desde su sanción
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0140_1960.htm
+ley 5 1975:
+  publicada: 1975-01-28
+  diario: '34.244'
+  rige: 1975-01-28
+  cita: La presente Ley comenzará a regir desde el día de su promulgación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0005_1975.htm
+ley 1 1976:
+  publicada: 1976-02-18
+  diario: '34.492'
+  rige: 1976-02-18
+  cita: Esta Ley rige desde el día de su promulgación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0001_1976.htm
+ley 27 1977:
+  publicada: 1977-11-04
+  diario: '34.902'
+  rige: 1977-11-04
+  cita: Esta Ley regirá desde su promulgación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0027_1977.htm
+ley 29 1982:
+  publicada: 1982-03-09
+  diario: '35.961'
+  rige: 1982-03-09
+  cita: Está Ley rige desde su promulgación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0029_1982.htm
+ley 11 1984:
+  publicada: 1984-04-30
+  diario: '36.517'
+  rige: 1984-02-24
+  cita: Esta Ley rige desde su sanción
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0011_1984.htm
+ley 39 1985:
+  publicada: 1985-02-21
+  diario: '36.867'
+  rige: 1985-02-05
+  cita: La presente ley rige a partir de la fecha de su sanción
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0039_1985.htm
+ley 45 1990:
+  publicada: 1990-12-19
+  diario: '39.607'
+  rige: 1990-12-19
+  cita: La presente Ley rige a partir de la fecha de su publicación
+  fuente: https://gestornormativo.creg.gov.co/gestor/entorno/docs/ley_0045_1990.htm
+ley 49 1990:
+  publicada: 1990-12-30
+  diario: '36.615'
+  rige: 1990-12-30
+  cita: La presente Ley rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0049_1990.htm
+ley 50 1990:
+  publicada: 1991-01-01
+  diario: '39.618'
+  rige: 1991-01-01
+  cita: La presente Ley rige a partir de la fecha de su publicación
+  fuente: https://normativa.colpensiones.gov.co/colpens/docs/ley_0050_1990.htm
+ley 69 1993:
+  publicada: 1993-08-24
+  diario: '41.003'
+  rige: 1993-08-24
+  cita: La presente Ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0069_1993.html
+ley 100 1993:
+  publicada: 1993-12-23
+  diario: '41.148'
+  rige: 1993-12-23
+  cita: La presente Ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0100_1993.html
+ley 101 1993:
+  publicada: 1993-12-23
+  diario: '41.149'
+  rige: 1993-12-23
+  cita: Esta ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0101_1993.html
+ley 222 1995:
+  publicada: 1995-12-20
+  diario: '42.156'
+  rige: 1996-06-20
+  cita: Esta ley empezará a regir al vencimiento de los seis meses contados a partir de su promulgación
+  computo: seis meses desde la promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0222_1995.html
+ley 226 1995:
+  publicada: 1995-12-21
+  diario: '42.159'
+  rige: 1995-12-21
+  cita: La presente Ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0226_1995.html
+ley 256 1996:
+  publicada: 1996-01-18
+  diario: '42.692'
+  rige: 1996-01-18
+  cita: La presente Ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0256_1996.html
+ley 365 1997:
+  publicada: 1997-02-21
+  diario: '42.987'
+  rige: 1997-02-21
+  cita: La presente Ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0365_1997.html
+ley 389 1997:
+  publicada: 1997-07-24
+  diario: '43.091'
+  articulos:
+    1-3:
+      rige: 1998-01-24
+      cita: regirán a partir de los seis meses siguientes a su promulgación
+      computo: seis meses desde la promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0389_1997.html
+ley 446 1998:
+  publicada: 1998-07-08
+  diario: '43.335'
+  rige: 1998-07-08
+  cita: Esta ley rige desde su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0446_1998.html
+ley 454 1998:
+  publicada: 1998-08-06
+  diario: '43.357'
+  rige: 1998-08-06
+  cita: La presente ley empezará a regir a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0454_1998.html
+ley 510 1999:
+  publicada: 1999-08-04
+  diario: '43.654'
+  rige: 1999-08-04
+  cita: La presente ley rige a partir de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0510_1999.html
+ley 526 1999:
+  publicada: 1999-08-15
+  diario: '43.667'
+  rige: 1999-08-15
+  cita: La presente ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0526_1999.html
+ley 590 2000:
+  publicada: 2000-07-12
+  diario: '44.078'
+  rige: 2000-07-12
+  cita: La presente ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0590_2000.html
+ley 603 2000:
+  publicada: 2000-07-31
+  diario: '44.108'
+  rige: 2000-07-31
+  cita: Esta ley rige a partir de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0603_2000.html
+ley 640 2001:
+  publicada: 2001-01-24
+  diario: '44.303'
+  rige: 2002-01-24
+  cita: esta ley empezará a regir un (1) año después de su publicación
+  computo: un año desde la publicación
+  articulos:
+    '47':
+      rige: 2001-01-24
+      cita: Salvo el artículo 47, que regirá inmediatamente
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0640_2001.html
+ley 795 2003:
+  publicada: 2003-01-15
+  diario: '45.064'
+  rige: 2003-01-15
+  cita: La presente ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0795_2003.html
+ley 964 2005:
+  publicada: 2005-07-08
+  diario: '45.963'
+  rige: 2005-07-08
+  cita: La presente ley entrará a regir a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0964_2005.html
+ley 1002 2005:
+  publicada: 2005-12-30
+  diario: '46.137'
+  rige: 2005-12-30
+  cita: La presente ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1002_2005.html
+ley 1094 2006:
+  publicada: 2006-10-24
+  diario: '46.431'
+  rige: 2006-10-24
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1094_2006.html
+ley 1116 2006:
+  publicada: 2006-12-27
+  diario: '46.494'
+  rige: 2007-06-28
+  cita: la presente ley comenzará a regir seis (6) meses después de su promulgación
+  computo: el día siguiente a que se cumplieron seis meses desde la promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1116_2006.html
+ley 1121 2006:
+  publicada: 2006-12-30
+  diario: '46.497'
+  rige: 2006-12-30
+  cita: La presente ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1121_2006.html
+ley 1150 2007:
+  publicada: 2007-07-16
+  diario: '46.691'
+  rige: 2008-01-16
+  cita: La presente ley empieza a regir seis (6) meses después de su promulgación
+  computo: seis meses desde la promulgación
+  articulos:
+    '6':
+      rige: 2009-01-16
+      cita: con excepción del artículo 6o que entrará a regir a los dieciocho (18) meses de su promulgación
+      computo: dieciocho meses desde la promulgación
+    9,17:
+      rige: 2007-07-16
+      cita: entrarán a regir una vez se promulgue la presente ley
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1150_2007.html
+ley 1173 2007:
+  publicada: 2007-12-27
+  diario: '46.854'
+  rige: 2007-12-27
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1173_2007.html
+ley 1231 2008:
+  publicada: 2008-07-17
+  diario: '47.053'
+  rige: 2008-10-17
+  cita: La presente ley comenzará a regir tres meses después de su promulgación
+  computo: tres meses desde la promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1231_2008.html
+ley 1328 2009:
+  publicada: 2009-07-15
+  diario: '47.411'
+  rige: 2009-07-15
+  cita: La presente ley rige a partir de su promulgación con excepción de las reglas especiales de vigencia en ella contempladas
+  articulos:
+    1-22:
+      rige: 2010-07-01
+      cita: los cuales regirán a partir del 1o de julio de 2010
+    '35':
+      rige: 2009-10-15
+      cita: el cual regirá tres (3) meses después de la promulgación de la presente ley
+      computo: tres meses desde la promulgación
+    47-53,55,56,60:
+      cita: entrarán en vigencia catorce (14) meses después de la promulgación de la presente ley
+      nota: La fecha es la de publicación; el artículo transitorio 2 difiere catorce meses parte de estas disposiciones.
+    61-66:
+      rige: 2013-07-15
+      cita: los cuales regirán cuatro (4) años después de la promulgación de la presente ley
+      computo: cuatro años desde la promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1328_2009.html
+ley 1340 2009:
+  publicada: 2009-07-24
+  diario: '47.420'
+  rige: 2009-07-24
+  cita: Esta ley rige a partir de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1340_2009.html
+ley 1364 2009:
+  publicada: 2009-12-21
+  diario: '47.570'
+  rige: 2009-12-21
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1364_2009.html
+ley 238 1995:
+  publicada: 1995-12-26
+  diario: '42.162'
+  rige: 1995-12-26
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0238_1995.html
+ley 344 1996:
+  publicada: 1996-12-31
+  diario: '42.951'
+  rige: 1996-12-31
+  cita: La presente Ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0344_1996.html
+ley 715 2001:
+  publicada: 2001-12-21
+  diario: '44.654'
+  rige: 2001-12-21
+  cita: La presente Ley rige a partir de la fecha de su sanción
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0715_2001.html
+ley 797 2003:
+  publicada: 2003-01-29
+  diario: '45.079'
+  rige: 2003-01-29
+  cita: La presente ley rige al momento de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0797_2003.html
+ley 905 2004:
+  publicada: 2004-08-02
+  diario: '45.628'
+  rige: 2004-08-02
+  cita: La presente ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0905_2004.html
+ley 1250 2008:
+  publicada: 2008-11-27
+  diario: '47.186'
+  rige: 2008-11-27
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1250_2008.html
+ley 1114 2006:
+  publicada: 2006-12-27
+  diario: '46.494'
+  rige: 2006-12-27
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1114_2006.html
+ley 890 2004:
+  publicada: 2004-07-07
+  diario: '45.602'
+  rige: 2005-01-01
+  cita: La presente ley rige a partir del 1o. de enero de 2005
+  articulos:
+    7-13:
+      rige: 2004-07-07
+      cita: con excepción de los artículos 7o. a 13, los que entrarán en vigencia en forma inmediata
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0890_2004.html
+ley 1306 2009:
+  publicada: 2009-06-05
+  diario: '47.371'
+  rige: 2009-06-05
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1306_2009.html
+ley 6 1992:
+  publicada: 1992-06-30
+  diario: '40.490'
+  rige: 1992-06-30
+  cita: La presente Ley rige a partir de la fecha de su publicación
+  articulos:
+    32-44,130:
+      rige: 1993-01-01
+      cita: Las disposiciones contenidas en el Capítulo IV del título I y en el artículo 130 de la presente Ley sólo entrarán a regir a partir del primero de enero de 1993
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0006_1992.html
+ley 223 1995:
+  publicada: 1995-12-22
+  diario: '42.160'
+  rige: 1995-12-22
+  cita: La presente Ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0223_1995.html
+ley 1111 2006:
+  publicada: 2006-12-27
+  diario: '46.494'
+  rige: 2006-12-27
+  cita: La presente Ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1111_2006.html
+ley 633 2000:
+  publicada: 2000-12-29
+  diario: '44.275'
+  rige: 2000-12-29
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0633_2000.html
+ley 488 1998:
+  publicada: 1998-12-28
+  diario: '43.460'
+  rige: 1998-12-28
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0488_1998.html
+ley 1142 2007:
+  publicada: 2007-07-28
+  diario: '46.673'
+  rige: 2007-07-28
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1142_2007.html
+ley 788 2002:
+  publicada: 2002-12-27
+  diario: '45.046'
+  rige: 2002-12-27
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0788_2002.html
+ley 863 2003:
+  publicada: 2003-12-29
+  diario: '45.415'
+  rige: 2003-12-29
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0863_2003.html
+ley 383 1997:
+  publicada: 1997-07-14
+  diario: '43.083'
+  rige: 1997-07-14
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0383_1997.html
+ley 584 2000:
+  publicada: 2000-06-14
+  diario: '44.043'
+  rige: 2000-06-14
+  cita: Esta ley rige desde la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0584_2000.html
+ley 712 2001:
+  publicada: 2001-12-08
+  diario: '44.640'
+  rige: 2002-06-08
+  cita: La presente ley entrará en vigencia seis (6) meses después de su publicación
+  computo: seis meses desde la publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0712_2001.html
+ley 791 2002:
+  publicada: 2002-12-27
+  diario: '45.046'
+  rige: 2002-12-27
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0791_2002.html
+ley 1060 2006:
+  publicada: 2006-07-26
+  diario: '46.341'
+  rige: 2006-07-26
+  cita: La presente ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1060_2006.html
+ley 1236 2008:
+  publicada: 2008-07-23
+  diario: '47.059'
+  rige: 2008-07-23
+  cita: La presente ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1236_2008.html
+ley 1273 2009:
+  publicada: 2009-01-05
+  diario: '47.223'
+  rige: 2009-01-05
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1273_2009.html
+ley 25 1992:
+  publicada: 1992-12-18
+  diario: '40.693'
+  rige: 1992-12-18
+  cita: La presente Ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0025_1992.html
+ley 1257 2008:
+  publicada: 2008-12-04
+  diario: '47.193'
+  rige: 2008-12-04
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1257_2008.html
+ley 962 2005:
+  publicada: 2005-09-06
+  diario: '46.023'
+  rige: 2005-09-06
+  cita: La presente ley rige a partir de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0962_2005.html
+ley 789 2002:
+  publicada: 2002-12-27
+  diario: '45.046'
+  rige: 2002-12-27
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0789_2002.html
+ley 1028 2006:
+  publicada: 2006-06-13
+  diario: '46.298'
+  rige: 2006-06-13
+  cita: La presente ley entrará en vigencia a partir de su publicación en el Diario Oficial
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1028_2006.html
+ley 1370 2009:
+  publicada: 2009-12-30
+  diario: '47.578'
+  rige: 2009-12-30
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1370_2009.html
+ley 1288 2009:
+  publicada: 2009-03-05
+  diario: '47.282'
+  rige: 2009-03-05
+  cita: La presente ley rige a partir de la fecha de su promulgación
+  sin_efecto: Declarada INEXEQUIBLE por la Corte Constitucional, Sentencia C-913-10
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1288_2009.html
+ley 1032 2006:
+  publicada: 2006-06-22
+  diario: '46.307'
+  rige: 2006-06-22
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1032_2006.html
+ley 733 2002:
+  publicada: 2002-01-31
+  diario: '44.693'
+  rige: 2002-01-31
+  cita: La presente ley entrará a regir a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0733_2002.html
+ley 1329 2009:
+  publicada: 2009-07-17
+  diario: '47.413'
+  rige: 2009-07-17
+  cita: La presente ley rige a partir de la fecha de su publicación en el Diario Oficial
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1329_2009.html
+ley 1357 2009:
+  publicada: 2009-11-12
+  diario: '47.531'
+  rige: 2009-11-12
+  cita: La presente ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1357_2009.html
+ley 1220 2008:
+  publicada: 2008-07-16
+  diario: '47.052'
+  rige: 2008-07-16
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1220_2008.html
+ley 1312 2009:
+  publicada: 2009-07-09
+  diario: '47.405'
+  rige: 2009-07-09
+  cita: La presente ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1312_2009.html
+ley 1004 2005:
+  publicada: 2005-12-31
+  diario: '46.138'
+  rige: 2005-12-31
+  cita: La presente ley rige a partir de la fecha de su publicación
+  articulos:
+    5,9,10:
+      cita: salvo lo dispuesto en los artículos 5o, 9o y 10
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1004_2005.html
+ley 716 2001:
+  publicada: 2001-12-29
+  diario: '44.661'
+  rige: 2001-12-29
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0716_2001.html
+ley 1066 2006:
+  publicada: 2006-07-29
+  diario: '46.344'
+  rige: 2006-07-29
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1066_2006.html
+ley 747 2002:
+  publicada: 2002-07-19
+  diario: '44.872'
+  rige: 2002-07-19
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0747_2002.html
+ley 1210 2008:
+  publicada: 2008-07-14
+  diario: '47.050'
+  rige: 2008-07-14
+  cita: rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1210_2008.html
+ley 1309 2009:
+  publicada: 2009-06-26
+  diario: '47.392'
+  rige: 2009-06-26
+  cita: La presente ley rige a partir de la fecha de su sanción
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1309_2009.html
+ley 1336 2009:
+  publicada: 2009-07-21
+  diario: '47.417'
+  rige: 2009-07-21
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1336_2009.html
+ley 1149 2007:
+  publicada: 2007-07-13
+  diario: '46.688'
+  rige: 2007-07-13
+  cita: La presente ley entrará en vigencia con su promulgación
+  nota: Se aplica de forma gradual (artículos 15 y 17).
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1149_2007.html
+ley 1311 2009:
+  publicada: 2009-07-09
+  diario: '47.405'
+  rige: 2009-07-09
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1311_2009.html
+ley 181 1995:
+  publicada: 1995-01-18
+  diario: '41.679'
+  rige: 1995-01-18
+  cita: La presente Ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0181_1995.html
+ley 174 1994:
+  publicada: 1994-12-22
+  diario: '41.643'
+  rige: 1994-12-22
+  cita: La presente Ley rige desde su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0174_1994.html
+ley 278 1996:
+  publicada: 1996-05-10
+  diario: '42.783'
+  rige: 1996-05-10
+  cita: rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0278_1996.html
+ley 1098 2006:
+  publicada: 2006-11-08
+  diario: '46.446'
+  rige: 2007-05-08
+  cita: La presente ley entrará en vigencia seis (6) meses después de su promulgación
+  articulos:
+    '199':
+      rige: 2006-11-08
+      cita: El artículo 199 relativo a los beneficios y mecanismos sustitutivos entrará en vigencia a partir de la promulgación de la presente ley
+    139-191:
+      cita: los cuales se implementarán de manera gradual en el territorio nacional empezando el primero de enero de 2007
+  computo: seis meses desde la promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1098_2006.html
+ley 820 2003:
+  publicada: 2003-07-10
+  diario: '45.244'
+  rige: 2003-07-10
+  cita: Esta ley rige a partir del momento de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0820_2003.html
+ley 1326 2009:
+  publicada: 2009-07-15
+  diario: '47.411'
+  rige: 2009-07-15
+  cita: La presente ley rige a partir de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1326_2009.html
+ley 1200 2008:
+  publicada: 2008-06-23
+  diario: '47.029'
+  rige: 2008-06-23
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1200_2008.html
+ley 1181 2007:
+  publicada: 2007-12-31
+  diario: '46.858'
+  rige: 2007-12-31
+  cita: La presente ley rige a partir de su sanción y promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1181_2007.html
+ley 975 2005:
+  publicada: 2005-07-25
+  diario: '45.980'
+  rige: 2005-07-25
+  cita: rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_0975_2005.html

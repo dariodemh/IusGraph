@@ -641,7 +641,7 @@ def subgrafo_norma(
     if articulos:
         import fnmatch
 
-        from .mcp_server import slugs_candidatos
+        from .consultas_grafo import slugs_candidatos
 
         elegidos: list[dict[str, Any]] = []
         for pedido in [str(x).strip() for x in articulos if str(x).strip()]:

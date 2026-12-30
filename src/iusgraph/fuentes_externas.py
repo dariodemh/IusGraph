@@ -409,8 +409,15 @@ _RIGE_PUBLICADA_CO = re.compile(r"(?i)\brige a partir de (?:su|la fecha de su) (
 
 @lru_cache(maxsize=None)
 def tabla_vigencias(pais: str) -> dict[tuple[str, int, int], dict[str, Any]]:
-    """Cuándo empezó a regir cada norma modificatoria, con la frase que lo dice (``vigencias/<pais>.yaml``)."""
-    datos = yaml.safe_load((Path(__file__).parent / "vigencias" / f"{pais}.yaml").read_text(encoding="utf-8")) or {}
+    """Cuándo empezó a regir cada norma modificatoria, con la frase que lo dice (``vigencias/<pais>/*.yaml``)."""
+    datos: dict[str, dict[str, Any]] = {}
+    for ruta in sorted((Path(__file__).parent / "vigencias" / pais).glob("*.yaml")):
+        parte = yaml.safe_load(ruta.read_text(encoding="utf-8")) or {}
+        if repetidas := datos.keys() & parte.keys():
+            raise ValueError(f"{ruta.name} repite normas que ya están en otro archivo: {', '.join(sorted(repetidas))}.")
+        datos |= parte
+    if not datos:
+        raise FileNotFoundError(f"No hay tablas de vigencia para «{pais}».")
     return {(t, int(n), int(a)): v for (t, n, a), v in ((k.split(), v) for k, v in datos.items())}
 
 

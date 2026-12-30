@@ -1,0 +1,354 @@
+# Cuándo empezó a regir cada norma que modifica o deroga normas colombianas de la base.
+# clave: «ley|decreto|acto número año». publicada: Diario Oficial. rige: primer día de vigencia, según la cita.
+# cita: frase literal de la norma. computo: cómo se obtuvo la fecha cuando la norma fija un plazo.
+# articulos: reglas distintas para algunos artículos de la norma modificatoria. Sin «rige», la fecha queda por cotejar.
+acto 1 1993:
+  publicada: 1993-08-17
+  diario: '40.995'
+  rige: 1993-08-17
+  cita: Este Acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_1993.html
+acto 2 1993:
+  publicada: 1993-11-24
+  diario: '41.117'
+  rige: 1993-11-24
+  cita: El Acto legislativo, rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_1993.html
+acto 3 1993:
+  publicada: 1993-12-16
+  diario: '41.140'
+  rige: 1993-12-16
+  cita: Este Acto rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_03_1993.html
+acto 1 1995:
+  publicada: 1995-12-01
+  diario: '42.132'
+  rige: 1995-12-01
+  cita: Este Acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_1995.html
+acto 2 1995:
+  publicada: 1995-12-21
+  diario: '42.159'
+  rige: 1995-12-21
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_1995.html
+acto 1 1996:
+  publicada: 1996-01-17
+  diario: '42.688'
+  rige: 1996-01-17
+  cita: El presente Acto Legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_1996.html
+acto 1 1997:
+  publicada: 1997-12-17
+  diario: '43.195'
+  rige: 1997-12-17
+  cita: El presente acto legislativo regirá a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_1997.html
+acto 1 1999:
+  publicada: 1999-08-10
+  diario: '43.662'
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_1999.html
+acto 1 2000:
+  publicada: 2000-08-23
+  diario: '44.138'
+  rige: 2000-08-23
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2000.html
+acto 2 2000:
+  publicada: 2000-08-18
+  diario: '44.133'
+  rige: 2000-08-18
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2000.html
+acto 1 2001:
+  publicada: 2001-08-01
+  diario: '44.506'
+  rige: 2002-01-01
+  cita: El presente Acto Legislativo rige a partir del 1o. de enero del año 2002
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2001.html
+acto 2 2001:
+  publicada: 2001-12-31
+  diario: '44.663'
+  rige: 2001-12-31
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2001.html
+acto 1 2002:
+  publicada: 2002-01-31
+  diario: '44.693'
+  rige: 2002-01-31
+  cita: Este acto legislativo rige a partir de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2002.html
+acto 2 2002:
+  publicada: 2002-08-07
+  diario: '44.893'
+  rige: 2002-08-07
+  cita: El presente Acto Legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2002.html
+acto 3 2002:
+  publicada: 2002-12-20
+  diario: '45.040'
+  cita: El presente Acto Legislativo rige a partir de su aprobación, pero se aplicará de acuerdo con la gradualidad que determine la ley
+  nota: La fecha es la de publicación; el acto legislativo rige desde su aprobación y se aplica de forma gradual.
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_03_2002.html
+acto 1 2003:
+  publicada: 2003-07-03
+  diario: '45.237'
+  rige: 2003-07-03
+  cita: El presente Acto Legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2003.html
+acto 2 2003:
+  publicada: 2003-12-19
+  diario: '45.406'
+  rige: 2003-12-19
+  cita: empezarán a regir a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2003.html
+acto 1 2004:
+  publicada: 2004-01-08
+  diario: '45.424'
+  rige: 2004-01-08
+  cita: El presente Referendo Constitucional rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2004.html
+acto 2 2004:
+  publicada: 2004-12-28
+  diario: '45.775'
+  rige: 2004-12-28
+  cita: El presente Acto Legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2004.html
+acto 1 2005:
+  publicada: 2005-07-25
+  diario: '45.980'
+  rige: 2005-07-25
+  cita: El presente acto legislativo rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2005.html
+acto 2 2005:
+  publicada: 2005-07-25
+  diario: '45.980'
+  cita: El presente acto legislativo entrará en vigencia a partir de las elecciones a realizarse en el año 2006
+  nota: La fecha es la de publicación; el acto legislativo se aplica desde las elecciones de 2006, sin decir el día.
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2005.html
+acto 3 2005:
+  publicada: 2005-12-29
+  diario: '46.136'
+  cita: regirá a partir de las elecciones que se celebren en el año 2010
+  nota: La fecha es la de publicación; el acto legislativo se aplica desde las elecciones de 2010, sin decir el día.
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_03_2005.html
+acto 1 2007:
+  publicada: 2007-06-27
+  diario: '46.672'
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2007.html
+acto 2 2007:
+  publicada: 2007-07-06
+  diario: '46.681'
+  rige: 2007-07-06
+  cita: Este acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2007.html
+acto 3 2007:
+  publicada: 2007-07-10
+  diario: '46.685'
+  cita: regirá a partir de las elecciones que se celebren en el año 2007
+  nota: La fecha es la de publicación; el acto legislativo se aplica desde las elecciones de 2007, sin decir el día.
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_03_2007.html
+acto 4 2007:
+  publicada: 2007-07-11
+  diario: '46.686'
+  rige: 2008-01-01
+  cita: El presente acto legislativo rige a partir del 1o de enero de 2008
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_04_2007.html
+acto 1 2008:
+  publicada: 2008-12-26
+  diario: '47.214'
+  rige: 2008-12-26
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2008.html
+acto 1 2009:
+  publicada: 2009-07-14
+  diario: '47.410'
+  rige: 2009-07-14
+  cita: El presente acto legislativo regirá a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2009.html
+acto 2 2009:
+  publicada: 2009-12-21
+  diario: '47.570'
+  rige: 2009-12-21
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2009.html
+acto 1 2011:
+  publicada: 2011-05-31
+  diario: '48.086'
+  rige: 2011-05-31
+  cita: El presente acto legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2011.html
+acto 2 2011:
+  publicada: 2011-06-21
+  diario: '48.107'
+  rige: 2011-06-21
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2011.html
+acto 3 2011:
+  publicada: 2011-07-01
+  diario: '48.117'
+  rige: 2011-07-01
+  cita: El presente acto legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_03_2011.html
+acto 5 2011:
+  publicada: 2011-07-18
+  diario: '48.134'
+  rige: 2011-07-18
+  cita: El presente acto legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_05_2011.html
+acto 6 2011:
+  publicada: 2011-11-24
+  diario: '48.263'
+  rige: 2011-11-24
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_06_2011.html
+acto 1 2012:
+  publicada: 2012-07-31
+  diario: '48.508'
+  rige: 2012-07-31
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2012.html
+acto 2 2012:
+  publicada: 2012-12-28
+  diario: '48.657'
+  rige: 2012-12-28
+  cita: El presente acto legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2012.html
+acto 1 2013:
+  publicada: 2013-07-15
+  diario: '48.852'
+  rige: 2013-07-15
+  cita: El presente acto legislativo rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2013.html
+acto 1 2015:
+  publicada: 2015-06-25
+  diario: '49.554'
+  rige: 2015-06-25
+  cita: El presente acto legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2015.html
+acto 2 2015:
+  publicada: 2015-07-01
+  diario: '49.560'
+  rige: 2015-07-01
+  cita: El presente Acto Legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2015.html
+acto 1 2017:
+  publicada: 2017-04-04
+  diario: '50.196'
+  rige: 2017-04-04
+  cita: El presente Acto Legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2017.html
+acto 4 2017:
+  publicada: 2017-09-08
+  diario: '50.350'
+  rige: 2017-09-08
+  cita: El presente acto legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_04_2017.html
+acto 5 2017:
+  publicada: 2017-11-29
+  diario: '50.432'
+  rige: 2017-11-29
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_05_2017.html
+acto 1 2018:
+  publicada: 2018-01-18
+  diario: '50.480'
+  rige: 2018-01-18
+  cita: El presente acto legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2018.html
+acto 2 2018:
+  publicada: 2018-07-17
+  diario: '50.657'
+  rige: 2018-07-17
+  cita: Este acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2018.html
+acto 1 2019:
+  publicada: 2019-07-11
+  diario: '51.011'
+  rige: 2019-07-11
+  cita: Este acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2019.html
+acto 2 2019:
+  publicada: 2019-07-15
+  diario: '51.015'
+  rige: 2019-07-15
+  cita: El presente Acto Legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2019.html
+acto 3 2019:
+  publicada: 2019-07-25
+  diario: '51.025'
+  rige: 2023-01-01
+  cita: El presente Acto Legislativo comenzará a regir a partir del 2023
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_03_2019.html
+acto 4 2019:
+  publicada: 2019-09-18
+  diario: '51.080'
+  rige: 2019-09-18
+  cita: El presente Acto Legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_04_2019.html
+acto 5 2019:
+  publicada: 2019-12-26
+  diario: '51.178'
+  rige: 2019-12-26
+  cita: El presente acto legislativo rige a partir de la promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_05_2019.html
+acto 1 2020:
+  publicada: 2020-07-22
+  diario: '51.383'
+  rige: 2020-07-22
+  cita: El presente acto legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2020.html
+acto 2 2020:
+  publicada: 2020-07-22
+  diario: '51.383'
+  rige: 2020-07-22
+  cita: El presente acto legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2020.html
+acto 1 2021:
+  publicada: 2021-07-14
+  diario: '51.735'
+  rige: 2021-07-14
+  cita: Este Acto Legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2021.html
+acto 1 2023:
+  publicada: 2023-07-05
+  diario: '52.447'
+  rige: 2023-07-05
+  cita: El presente Acto Legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2023.html
+acto 2 2023:
+  publicada: 2023-07-06
+  diario: '52.448'
+  rige: 2023-07-06
+  cita: El acto legislativo entra en vigencia a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2023.html
+acto 3 2023:
+  publicada: 2023-07-24
+  diario: '52.466'
+  rige: 2023-07-24
+  cita: El presente acto legislativo entrará en vigencia en la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_03_2023.html
+acto 1 2024:
+  publicada: 2024-07-16
+  diario: '52.819'
+  rige: 2024-07-16
+  cita: El presente Acto Legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2024.html
+acto 2 2024:
+  publicada: 2024-11-08
+  diario: '52.934'
+  rige: 2024-11-08
+  cita: El presente Acto Legislativo rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_02_2024.html
+acto 3 2024:
+  publicada: 2024-12-27
+  diario: '52.982'
+  rige: 2024-12-27
+  cita: El presente acto legislativo rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_03_2024.html
+acto 1 2025:
+  publicada: 2025-02-06
+  diario: '53.022'
+  rige: 2025-02-06
+  cita: El presente Acto Legislativo entrará en vigencia a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/acto_legislativo_01_2025.html
