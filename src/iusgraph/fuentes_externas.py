@@ -602,7 +602,7 @@ def _procesar_articulo_co(
     # «<Superintendencia Financiera><1>»: nombre que el compilador pone en lugar del que una norma cambió
     bruto = re.sub(r"<([^<>]{3,120})>\s*<\d{1,2}>", r"\1", bruto).strip()
     # «<*en situación de discapacidad>»: lo que la Corte puso en lugar de lo tachado es texto; la nota «<*Texto corregido…>», no
-    bruto = re.sub(r"<\*(?!Texto )([^<>*]{3,120})>", r"\1", bruto)
+    bruto = re.sub(r"<\*(?!Texto |Ver )([^<>*]{3,120})>", r"\1", bruto)
     bruto = re.sub(r"<sic\b,?(?![^<>]*>)", "", bruto)
     # «queda adicionado entre <>»: los ángulos vacíos son parte de la nota
     bruto = re.sub(r"<([^\S\n]*)>", "‹\\1›", bruto)

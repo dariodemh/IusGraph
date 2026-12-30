@@ -48,12 +48,14 @@ def test_marcas_del_compilador():
         + _art("3", "Para la <S>población minusválida</S> &lt;*en situación de discapacidad&gt;.")
         + _art("4", "Las entidades &lt;sic, serán vigiladas.")
         + _art("5", "Una tasa &lt; 5% y el carácter real* de la acción.")
+        + _art("6", "&lt;*Ver Notas de Vigencia, en relación con los textos subrayados&gt; Esta ley se aplica a todos.")
     )
     assert arts["1"]["texto"] == "Los artículos 365 a 370 de la Constitución."
     assert arts["2"]["texto"] == "Las cooperativas vigiladas siguen."
     assert arts["3"]["texto"] == "Para la en situación de discapacidad."
     assert arts["4"]["texto"] == "Las entidades serán vigiladas."
     assert arts["5"]["texto"] == "Una tasa < 5% y el carácter real de la acción."
+    assert arts["6"]["texto"] == "Esta ley se aplica a todos."
 
 
 def test_asterisco_propio_de_la_norma_se_queda():

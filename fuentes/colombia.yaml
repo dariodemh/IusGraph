@@ -432,3 +432,109 @@ co-decreto-624-1989:
   rige: 1989-05-30
   cita: entrará en vigencia dos (2) meses después de la publicación de este Decreto
   computo: dos meses desde la publicación del Decreto 624 de 1989
+co-ley-99-1993:
+  paginas: ley_0099_1993
+  publicada: 1993-12-22
+  rige: 1993-12-22
+  cita: La presente Ley rige a partir de la fecha de su promulgación
+co-ley-142-1994:
+  paginas: ley_0142_1994
+  publicada: 1994-07-11
+  rige: 1994-07-11
+  cita: esta Ley rige a partir de la fecha de su publicación en el Diario Oficial
+co-ley-675-2001:
+  paginas: ley_0675_2001
+  publicada: 2001-08-04
+  rige: 2001-08-04
+  cita: La presente ley rige a partir de su publicación
+co-ley-789-2002:
+  paginas: ley_0789_2002
+  publicada: 2002-12-27
+  rige: 2002-12-27
+  cita: La presente ley rige a partir de la fecha de su publicación
+co-ley-820-2003:
+  paginas: ley_0820_2003
+  publicada: 2003-07-10
+  rige: 2003-07-10
+  cita: Esta ley rige a partir del momento de su promulgación
+  por_numero:
+    "15":
+      nota: "Las reglas sobre los servicios públicos de este artículo rigen desde un año después de la promulgación, el 10 de julio de 2004 (parágrafo 3)."
+co-ley-1010-2006:
+  paginas: ley_1010_2006
+  publicada: 2006-01-23
+  rige: 2006-01-23
+  cita: La presente ley rige a partir de su promulgación
+co-ley-1341-2009:
+  paginas: ley_1341_2009
+  publicada: 2009-07-30
+  rige: 2009-07-30
+  cita: La presente ley rige a partir de la fecha de su promulgación, con excepción de los artículos 10
+  articulos:
+    "10-15,36": {rige: 2010-01-30, cita: los cuales empezarán a regir a partir de los seis meses siguientes a su promulgación, computo: seis meses desde la promulgación}
+    "68":
+      rige: 2010-01-30
+      cita: los cuales empezarán a regir a partir de los seis meses siguientes a su promulgación
+      nota: "El inciso 1 rige desde la promulgación, el 30 de julio de 2009, y el resto, desde seis meses después (artículo 73)."
+co-ley-1563-2012:
+  paginas: ley_1563_2012
+  publicada: 2012-07-12
+  rige: 2012-10-12
+  cita: empezará a regir tres (3) meses después de su promulgación
+  computo: tres meses desde la promulgación
+co-ley-1712-2014:
+  paginas: ley_1712_2014
+  publicada: 2014-03-06
+  rige: 2014-09-06
+  cita: La presente ley rige a los seis (6) meses de la fecha de su promulgación para todos los sujetos obligados del orden nacional
+  computo: seis meses desde la promulgación
+  nota: "Para los entes territoriales rige desde un año después de la promulgación, el 6 de marzo de 2015 (artículo 33)."
+co-ley-1952-2019:
+  # el artículo 265, según la Ley 2094 de 2021, aplazó su entrada en vigor hasta nueve meses después de promulgarse esa ley
+  paginas: ley_1952_2019
+  publicada: 2019-01-28
+  rige: 2022-03-29
+  cita: que no son objeto de reforma, entrarán a regir nueve (9) meses después de su promulgación
+  computo: nueve meses desde la promulgación de la Ley 2094 de 2021, el 29 de junio de 2021
+  por_numero:
+    "2":
+      cita: relativo a las funciones jurisdiccionales entrará a regir a partir de su promulgación
+      nota: "Lo relativo a las funciones jurisdiccionales rige desde la promulgación de la Ley 2094 de 2021 y el resto del artículo, desde el 29 de marzo de 2022 (artículo 265)."
+co-ley-1996-2019:
+  paginas: ley_1996_2019
+  publicada: 2019-08-26
+  rige: 2019-08-26
+  cita: Las disposiciones establecidas en esta ley entrarán en vigencia desde su promulgación, con excepción de aquellos artículos
+  articulos:
+    "16,17": {rige: 2020-08-26, cita: "Cumplido el anterior plazo, el presente artículo entrará en vigencia", computo: "un año desde la promulgación, el plazo máximo para el plan de formación"}
+    "32-43": {rige: 2021-08-26, cita: los cuales entrarán en vigencia veinticuatro (24) meses después de la promulgación de la presente ley, computo: veinticuatro meses desde la promulgación}
+co-ley-2213-2022:
+  paginas: ley_2213_2022
+  publicada: 2022-06-13
+  rige: 2022-06-13
+  cita: rige a partir de la fecha de su promulgación
+co-ley-2220-2022:
+  paginas: ley_2220_2022
+  publicada: 2022-06-30
+  rige: 2022-12-30
+  cita: entra en vigencia seis (6) meses después de su promulgación
+  computo: seis meses desde la promulgación
+co-ley-2300-2023:
+  paginas: ley_2300_2023
+  publicada: 2023-07-10
+  rige: 2023-10-10
+  cita: La presente ley entrará en vigor en un plazo de tres (3) meses contados a partir de su promulgación
+  computo: tres meses desde la promulgación
+co-ley-2466-2025:
+  paginas: ley_2466_2025
+  publicada: 2025-06-25
+  rige: 2025-06-25
+  cita: La presente ley rige a partir de su promulgación
+  por_numero:
+    "10":
+      rige: 2025-12-25
+      cita: Lo dispuesto en el presente artículo entrará en vigencia seis (6) meses después de la sanción de la presente Ley
+      nota: "Fecha calculada: seis meses desde la sanción."
+    "24,25,26,27,28,29,30":
+      duda: "Rige doce meses después de que el Gobierno cumpla la reglamentación y la implementación que ordena (artículo 67); falta comprobar desde qué día."
+      cita: comenzarán a regir doce (12) meses después de que el Gobierno nacional cumpla con las obligaciones de reglamentación e implementación

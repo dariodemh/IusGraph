@@ -815,3 +815,72 @@ ley 1816 2016:
   rige: 2017-01-01
   cita: La presente ley entra a regir el 1o de enero del año 2017
   fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1816_2016.html
+ley 1622 2013:
+  publicada: 2013-04-29
+  diario: '48.776'
+  rige: 2013-04-29
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1622_2013.html
+ley 1636 2013:
+  publicada: 2013-06-18
+  diario: '48.825'
+  rige: 2013-06-18
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1636_2013.html
+ley 1930 2018:
+  publicada: 2018-07-27
+  diario: '50.667'
+  rige: 2018-07-27
+  cita: La presente ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1930_2018.html
+ley 1938 2018:
+  publicada: 2018-09-21
+  diario: '50.723'
+  rige: 2018-09-21
+  cita: La presente ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1938_2018.html
+ley 1978 2019:
+  publicada: 2019-07-25
+  diario: '51.025'
+  rige: 2019-07-25
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_1978_2019.html
+ley 2108 2021:
+  publicada: 2021-07-29
+  diario: '51.750'
+  rige: 2021-07-29
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2108_2021.html
+ley 2199 2022:
+  publicada: 2022-02-08
+  diario: '51.942'
+  rige: 2022-02-08
+  cita: La presente ley rige a partir de la fecha de su publicación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2199_2022.html
+ley 2209 2022:
+  publicada: 2022-05-23
+  diario: '52.043'
+  rige: 2022-05-23
+  cita: La presente ley rige a partir de la fecha de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2209_2022.html
+ley 2365 2024:
+  publicada: 2024-06-20
+  diario: '52.793'
+  rige: 2024-06-20
+  cita: La presente ley rige a partir de su promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2365_2024.html
+ley 2094 2021:
+  publicada: 2021-06-29
+  diario: '51.720'
+  rige: 2022-03-29
+  cita: que no son objeto de reforma, entrarán a regir nueve (9) meses después de su promulgación
+  computo: nueve meses desde la promulgación
+  articulos:
+    '1':
+      rige: 2021-06-29
+      cita: relativo a las funciones jurisdiccionales entrará a regir a partir de su promulgación
+    '7':
+      rige: 2023-12-29
+      cita: de la presente ley entrará a regir treinta meses (30) después de su promulgación
+      computo: treinta meses desde la promulgación
+  fuente: http://www.secretariasenado.gov.co/senado/basedoc/ley_2094_2021.html
