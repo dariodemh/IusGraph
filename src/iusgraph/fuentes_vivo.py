@@ -552,6 +552,11 @@ def es_texto_derogado(texto: str) -> bool:
     return bool(re.fullmatch(r"\s*(?:Art[íi]culo\s+)?(?:Derogad|Suprimid)[oa]\s*\.?\s*", texto, re.IGNORECASE))
 
 
+def parece_cortado(texto: str) -> bool:
+    """El servicio de LeyChile corta algunos artículos a mitad de palabra, casi siempre tras una tilde («en el artí»)."""
+    return bool(re.search(r"[a-záéíóúüñ,]$", texto.rstrip()))
+
+
 # --- Notas al margen de BCN («Ley N° 19.496 Art. 10 D.O. 07.03.1997») intercaladas en el texto ----------------------
 _HAY_NOTAS = re.compile(r"D\.O\. ?\d{2}\.\d{2}\.\d{4}|D\.F\.L\.? ?\d{3}\b|\bART\. ?\d|\bD\.L\. \d\.\d{3}")
 _NOTA_FIRME = re.compile(
@@ -820,6 +825,8 @@ def leer_xml_cl(raw: bytes, columna: bool = False) -> dict[str, Any]:
         }
         if dudoso:
             item["notas_vigencia"] = ["Cotejar: el texto trae notas al margen de BCN que no se pudieron separar con certeza."]
+        if not derogado and parece_cortado(texto):
+            item.setdefault("notas_vigencia", []).append("Cotejar: LeyChile parece haber entregado este artículo cortado; el texto completo está en la página de fuente_oficial.")
         salida.append(item)
     titulo = (root.findtext(f"{ns}Metadatos/{ns}TituloNorma") or "").strip()
     ident = root.find(f"{ns}Identificador")

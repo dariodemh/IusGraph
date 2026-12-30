@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from iusgraph.fuentes_vivo import leer_xml_cl
 from iusgraph.regenerar import huella_texto, leer
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -70,6 +71,16 @@ def test_el_texto_debe_coincidir_con_la_pagina(ley) -> None:
     assert arts["2"]["requiere_cotejo"] and "no coincide" in arts["2"]["nota_vigencia"]
     (copia / "completos.json").write_text(json.dumps([{"idNorma": 7, "articulo": "2", "texto": "Artículo 2º.- Otra. Las multas prescriben."}]), encoding="utf-8")
     assert not {a["numero"]: a for a in leer(CFG, copia)}["2"]["requiere_cotejo"]
+
+
+def test_articulo_que_la_fuente_entrega_cortado(ley) -> None:
+    """El servicio de LeyChile deja a medias algunos artículos (Ley 19.971, art. 14: «conforme a lo dispuesto en este artí»)."""
+    copia = ley(_parte("1", "2014-01-09", "Artículo 1º.- Uno. Si renuncia conforme a este artí"), _parte("2", "2014-01-09", "Artículo 2º.- Dos. Rige."), FINAL)
+    arts = {a["numero"]: a for a in leer(CFG, copia)}
+    assert arts["1"]["requiere_cotejo"] and "cortado" in arts["1"]["nota_vigencia"]
+    assert not arts["2"]["requiere_cotejo"]
+    vivo = {a["numero"]: a for a in leer_xml_cl((copia / "7.xml").read_bytes())["articulos"]}
+    assert "cortado" in vivo["1"]["notas_vigencia"][0] and "notas_vigencia" not in vivo["2"]
 
 
 def test_transitorios_con_fecha_propia(ley) -> None:
