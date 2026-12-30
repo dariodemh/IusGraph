@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from .fundamentos import cadena_de_fundamento
+from .jurisdicciones import obtener as obtener_jurisdiccion
 from .models import infer_jurisdiccion, is_active_at_date, nivel_normativo, resolver_antinomia_heuristica, separar_notas_editoriales
 
 
@@ -341,6 +342,8 @@ def _resolver_norma_id(cur: sqlite3.Cursor, norma_ref: str) -> tuple[str | None,
     ref_low = ref.lower().strip("/")
     if cur.execute("SELECT 1 FROM normas WHERE lower(id) = ?", (ref_low,)).fetchone():
         return cur.execute("SELECT id FROM normas WHERE lower(id) = ?", (ref_low,)).fetchone()[0], []
+    import re as _re
+
     # Aceptar formato carpeta 'pe-ley-29733' o 'pe-res-sbs-789-2018'
     cand_slash = ref_low.replace("-", "/")
     todas = [json.loads(r[0]) for r in cur.execute("SELECT payload_json FROM normas ORDER BY id").fetchall()]
@@ -348,9 +351,14 @@ def _resolver_norma_id(cur: sqlite3.Cursor, norma_ref: str) -> tuple[str | None,
         nid = str(n["id"])
         if nid.replace("/", "-") == ref_low or nid.lower() == cand_slash:
             return nid, []
+    # «cl/dfl/1-2003» nombra un país y un tipo: si no está, no vale la norma de otro país que tenga el mismo número
+    partes = _re.split(r"[/-]", ref_low, maxsplit=1)
+    if len(partes) == 2 and obtener_jurisdiccion(partes[0]):
+        todas = [n for n in todas if str(n["id"]).split("/")[0] == partes[0]]
+        tipo = ref_low.split("/")[1] if "/" in ref_low else ""
+        if any(str(n["id"]).split("/")[1] == tipo for n in todas):
+            todas = [n for n in todas if str(n["id"]).split("/")[1] == tipo]
     # Match por número exacto o sufijo del ID (p. ej. "29733", "789-2018", "016-2024-jus", "Ley 29733")
-    import re as _re
-
     tokens_num = _re.findall(r"\d+(?:-[a-z0-9]+)*", ref_low)
     exactas: list[str] = []
     parciales: list[str] = []
