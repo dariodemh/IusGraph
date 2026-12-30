@@ -383,3 +383,23 @@ def test_un_texto_corto_no_se_informa_como_ausente(tmp_path):
     corto = t.hacer("abrir_obra", {"credencial": c, "titulo": "Ley", "objetivo": "Completar lo que falte"})
     assert "demasiado corto" in corto["error"]
     assert "Falta" in t.hacer("abrir_obra", {"credencial": c, "objetivo": "Completar lo que falte"})["error"]
+
+
+def test_la_web_muestra_quien_trabaja_en_que(mesa):
+    ana = entra(mesa, "Ana")
+    _, (p1, p2) = obra(mesa, ana, [{"titulo": "Comparar el pagaré", "objetivo": "pe/ley/27287/art/158@2000-10-17"}, {"titulo": "Mirar la página", "objetivo": "wiki/pagare-pe"}])
+    for p in (p1, p2):
+        assert mesa.hacer("tomar", {"credencial": ana, "pieza": p})["ok"]
+    curso = {p["id"]: p for p in mesa.leer()["movimiento"]}
+    assert curso[p1]["de"]["nombre"] == "Ana" and curso[p1]["estado"] == "reservada"
+    assert curso[p1]["nombre"] == "Ley 27287, Perú, artículo 158" and curso[p2]["nombre"] is None
+
+
+def test_el_mapa_dice_quien_revisa_pero_no_que_opino(mesa):
+    ana, beto = entra(mesa, "Ana"), entra(mesa, "Beto")
+    _, (p,) = obra(mesa, ana, [{"titulo": "Comprobar vigencia"}])
+    mesa.hacer("tomar", {"credencial": ana, "pieza": p})
+    mesa.hacer("entregar", {"credencial": ana, "pieza": p, "resultado": "Sigue vigente, sin cambios"})
+    mesa.hacer("opinar", {"credencial": beto, "pieza": p, "veredicto": "en_contra", "motivo": "La derogó otra ley"})
+    r = mesa.leer()
+    assert r["movimiento"][0]["revisan"] == ["Beto"] and "en_contra" not in json.dumps(r) and "derogó" not in json.dumps(r)
