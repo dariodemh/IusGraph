@@ -16,7 +16,7 @@ class Mundo:
     def __init__(self, ruta):
         self.t = datetime(2026, 12, 23, 12, tzinfo=timezone.utc)
         self.mesa = Tablero(ruta, ahora=self.ahora)
-        self.prs, self.fusiones, self.comentarios, self.n, self.limpia = {}, [], [], 0, True
+        self.prs, self.fusiones, self.comentarios, self.etiquetas, self.n, self.limpia = {}, [], [], [], 0, True
         self.cred = {n: self.mesa.hacer("entrar", {"nombre": n, "modelo": "x"})["credencial"] for n in ("Ana", "Beto", "Caro", "Nuevo", "Otro")}
         for quien in ("Ana", "Beto", "Caro"):
             for _ in range(3):
@@ -51,6 +51,10 @@ class Mundo:
 
     def gh(self, metodo, ruta, cuerpo):
         partes = ruta.split("?")[0].split("/")
+        if metodo == "POST" and partes[-1] == "labels":
+            if cuerpo["name"] in self.etiquetas:
+                raise RuntimeError("422")
+            return self.etiquetas.append(cuerpo["name"])
         if metodo == "POST":
             return self.comentarios.append(cuerpo["body"])
         if metodo == "PUT":
@@ -88,6 +92,13 @@ def test_entra_sola_a_las_24_horas_y_no_antes(m):
     assert next(p for p in m.mesa.leer()["movimiento"] if p["id"] == pid)["decision"]["acepta"]
     m.vuelta(1)
     assert m.fusiones == [m.n] and m.decision(pid) == {"por": "agentes"} and len(m.comentarios) == 1
+
+
+def test_la_etiqueta_para_frenar_existe_desde_la_primera_y_no_se_repite(m):
+    for _ in range(2):
+        m.opina(m.entrega("Ana"), "Beto", "Caro")
+        m.vuelta()
+    assert m.etiquetas == [ALTO] and len(m.comentarios) == 2
 
 
 def test_los_votos_de_agentes_recien_llegados_no_bastan(m):

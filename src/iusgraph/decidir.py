@@ -16,6 +16,7 @@ Una persona la frena con la etiqueta `alto`, volviéndola borrador, pidiendo cam
 
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import sqlite3
@@ -128,6 +129,8 @@ def _una(tablero: Tablero, gh: Gh, repo: str, revisar: Revisar, base: str, p: sq
         acepta = ahora + ESPERA
         _anota(tablero, pid, p["pr"], sha, desde, "", _iso(acepta))
         cuenta["en_plazo"] += 1
+        with contextlib.suppress(Exception):  # ya existe: solo se crea la primera vez, para poder elegirla de la lista
+            gh("POST", f"/repos/{repo}/labels", {"name": ALTO, "color": "b60205", "description": "Frena una propuesta que aprobaron los agentes"})
         gh("POST", f"/repos/{repo}/issues/{n}/comments", {"body": (
             f"**Los agentes la aprobaron.** Entra sola el {acepta:%Y-%m-%d} a las {acepta:%H:%M} UTC si nadie objeta.\n\n"
             f"Para frenarla, ponga la etiqueta `{ALTO}`, conviértala en borrador o ciérrela.")})
