@@ -107,6 +107,10 @@
   rige: 2024-04-01
   sustento: «Las disposiciones complementarias modificatorias entran en vigencia el primer día calendario del mes subsiguiente de la vigencia de la Ley», que rige desde el 10-02-2024, a los ciento veinte días del DS 005-2023-MINCETUR
 '1451':
+- norma: pe/ley/30220
+  articulos: todos
+  rige: 2018-09-17
+  sustento: publicado el 16-09-2018, sin regla propia de vigencia (Constitución, artículo 109). Las notas del SPIJ en esta ley dicen 20-09-2018, pero la ficha del decreto está en la edición del 16
 - norma: pe/ley/27181
   articulos: '15'
   rige: 2018-09-17
@@ -398,25 +402,129 @@
 '30688':
 - norma: pe/ley/26859
   articulos: '88'
-  sustento: &un_ano_antes la ley se publicó menos de un año antes de unas elecciones regionales y municipales. Para esos casos, el artículo 4 de la Ley 26859 (según la Ley 30682) aplazaba la vigencia hasta el día siguiente de publicarse la resolución que declara culminado el proceso, y la ley no se exceptúa
-  por_comprobar: true
+  rige: 2017-11-30
+  sustento: &antes_de_convocar 'Ley 30682, segunda disposición transitoria: «Las normas con rango de ley, para que resulten aplicables a los procesos de elecciones regionales y municipales 2018, deben publicarse hasta un día antes de la convocatoria», que fue el 10-01-2018 (DS 004-2018-PCM)'
 - norma: pe/ley/28094
   articulos: '17'
-  sustento: *un_ano_antes
-  por_comprobar: true
+  rige: 2017-11-30
+  sustento: *antes_de_convocar
 '30689':
 - norma: pe/ley/28094
   articulos: 29 30 30-a 30-b 31 34 36 36-a 36-b 36-c 40 40-a 42
-  sustento: *un_ano_antes
-  por_comprobar: true
+  rige: 2017-12-01
+  sustento: *antes_de_convocar
 '30717':
 - norma: pe/ley/26859
   articulos: 107 113
-  sustento: *un_ano_antes
-  por_comprobar: true
+  rige: 2018-01-10
+  sustento: *antes_de_convocar
+'30682':
+- norma: pe/ley/26859
+  articulos: '4'
+  rige: 2018-12-29
+  sustento: «entra en vigencia el día siguiente de la culminación de los procesos de elecciones regionales y municipales 2018». Las resoluciones 3591-2018-JNE y 3594-2018-JNE los declararon concluidos y se publicaron el 28-12-2018
+'30995':
+- norma: pe/ley/26859
+  articulos: todos
+  rige: 2020-03-11
+  sustento: &tras_congresales La Resolución 0155-2019-JNE precisó que, por el artículo 4 de la Ley 26859, esta ley solo regía al terminar las Elecciones Congresales Extraordinarias 2020. La resolución que las declaró concluidas (0134-2020-JNE) se publicó el 10-03-2020
+- norma: pe/ley/28094
+  articulos: todos
+  rige: 2020-03-11
+  sustento: *tras_congresales
+'30996':
+- norma: pe/ley/26859
+  articulos: todos
+  rige: 2020-03-11
+  sustento: *tras_congresales
+- norma: pe/ley/28094
+  articulos: todos
+  rige: 2020-03-11
+  sustento: *tras_congresales
+'30998':
+- norma: pe/ley/26859
+  articulos: todos
+  rige: 2020-03-11
+  sustento: *tras_congresales
+- norma: pe/ley/28094
+  articulos: todos
+  rige: 2020-03-11
+  sustento: *tras_congresales
+'31030':
+- norma: pe/ley/26859
+  articulos: todos
+  rige: 2020-07-24
+  sustento: 'se publicó el 23-07-2020 con la disposición «Vigencia inmediata de la presente norma para las Elecciones Generales 2021»'
+- norma: pe/ley/28094
+  articulos: todos
+  rige: 2020-07-24
+  sustento: 'se publicó el 23-07-2020 con la disposición «Vigencia inmediata de la presente norma para las Elecciones Generales 2021»'
 '31504':
 - norma: pe/ley/28094
   articulos: 32 36-b 42
+  sustento: &un_ano_antes la ley se publicó menos de un año antes de una elección. Para esos casos, el artículo 4 de la Ley 26859 (según la Ley 30682) aplazaba la vigencia hasta el día siguiente de publicarse la resolución que declara culminado el proceso, y la ley no dice expresamente que se exceptúa
+  por_comprobar: true
+'31028':
+- norma: pe/ley/26859
+  articulos: todos
+  sustento: *un_ano_antes
+  por_comprobar: true
+- norma: pe/ley/28094
+  articulos: todos
+  sustento: *un_ano_antes
+  por_comprobar: true
+'31032':
+- norma: pe/ley/26859
+  articulos: todos
+  sustento: *un_ano_antes
+  por_comprobar: true
+- norma: pe/ley/28094
+  articulos: todos
+  sustento: *un_ano_antes
+  por_comprobar: true
+'31038':
+- norma: pe/ley/26859
+  articulos: todos
+  sustento: *un_ano_antes
+  por_comprobar: true
+- norma: pe/ley/28094
+  articulos: todos
+  sustento: *un_ano_antes
+  por_comprobar: true
+'31046':
+- norma: pe/ley/26859
+  articulos: todos
+  sustento: *un_ano_antes
+  por_comprobar: true
+- norma: pe/ley/28094
+  articulos: todos
+  sustento: *un_ano_antes
+  por_comprobar: true
+'31155':
+- norma: pe/ley/26859
+  articulos: todos
+  sustento: *un_ano_antes
+  por_comprobar: true
+- norma: pe/ley/28094
+  articulos: todos
+  sustento: *un_ano_antes
+  por_comprobar: true
+'31357':
+- norma: pe/ley/26859
+  articulos: todos
+  sustento: *un_ano_antes
+  por_comprobar: true
+- norma: pe/ley/28094
+  articulos: todos
+  sustento: *un_ano_antes
+  por_comprobar: true
+'31437':
+- norma: pe/ley/26859
+  articulos: todos
+  sustento: *un_ano_antes
+  por_comprobar: true
+- norma: pe/ley/28094
+  articulos: todos
   sustento: *un_ano_antes
   por_comprobar: true
 '29490':
@@ -424,3 +532,8 @@
   articulos: 5 17
   sustento: el inciso que cambió «entró en vigencia una vez concluidos los procesos electorales del año 2011», y no consta qué día se declararon concluidos
   por_comprobar: true
+'1687':
+- norma: pe/dl/1350
+  articulos: 36 53 53-a 54-b 56-a
+  rige: no rige
+  sustento: El Decreto Legislativo 1687 dejó este cambio para «el día siguiente de publicado el Decreto Supremo a que se refiere la Segunda Disposición Complementaria Final», que debe adecuar el Reglamento de Migraciones. En el SPIJ no consta. El DS 011-2024-IN, del 22-10-2024, cambió ese reglamento, pero no menciona el Decreto Legislativo 1687 ni trata esta materia
