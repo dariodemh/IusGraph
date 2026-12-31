@@ -6,6 +6,7 @@ name: Publicar el corpus
 # Está APAGADO: sin la variable PUBLICAR_HF solo ensaya y muestra qué cambiaría.
 #   PUBLICAR_HF=visto-bueno   todo espera la aprobación de una persona (entorno `hf-visto-bueno`)
 #   PUBLICAR_HF=solo          lo chico que solo suma sale solo; lo demás espera la aprobación
+#   PUBLICAR_HF=automatico    sale solo todo lo aceptado en `main`, salvo lo que parece un error (ver FRENOS en robot.py)
 #
 # No hay clave de Hugging Face guardada: GitHub se identifica ante Hugging Face, que solo reconoce este flujo en `main`.
 on:
@@ -14,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       volver_a:
-        description: "Volver a una versión anterior: escribe `anterior` o una marca `antes-de-…`. Vacío: publicar"
+        description: "Volver a una versión anterior: escribe `anterior` o un commit de Hugging Face. Vacío: publicar"
         default: ""
   pull_request:
     paths:
@@ -88,15 +89,43 @@ jobs:
           previa=$(python -c 'import os; from huggingface_hub import HfApi; print(HfApi().list_repo_commits(os.environ["DATASET"], repo_type="dataset")[5].commit_id)')
           python -m iusgraph.volver --a "$previa"
 
+  # Prueba que Hugging Face deja escribir, sin subir ni cambiar nada. Así un permiso mal puesto se ve antes de aprobar
+  permiso:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.PUBLICAR_HF != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install "huggingface-hub>=1.19"
+      - env:
+          HF_OIDC_RESOURCE: datasets/${{ env.DATASET }}
+        run: |
+          python - <<'PY'
+          import os
+          from huggingface_hub import CommitOperationAdd, HfApi
+          from huggingface_hub.utils import build_hf_headers, get_session, hf_raise_for_status
+          repo = os.environ["DATASET"]
+          # Lo primero que pide una subida: cómo se guardaría el archivo. No crea ningún commit
+          HfApi().preupload_lfs_files(repo, [CommitOperationAdd("README.md", b"prueba")], repo_type="dataset")
+          # Y el permiso para subir archivos grandes, que se descarta
+          hf_raise_for_status(get_session().get(f"https://huggingface.co/api/datasets/{repo}/xet-write-token/main", headers=build_hf_headers()))
+          print("Hugging Face deja escribir en", repo)
+          PY
+
   publicar:
-    needs: ensayar
+    needs: [ensayar, permiso]
     if: >-
       github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-      && (needs.ensayar.outputs.destino == 'solo' || needs.ensayar.outputs.destino == 'persona')
-      && (vars.PUBLICAR_HF == 'visto-bueno' || vars.PUBLICAR_HF == 'solo')
+      && contains(fromJSON('["solo", "automatico", "persona"]'), needs.ensayar.outputs.destino)
+      && contains(fromJSON('["visto-bueno", "solo", "automatico"]'), vars.PUBLICAR_HF)
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    environment: ${{ vars.PUBLICAR_HF == 'solo' && needs.ensayar.outputs.destino == 'solo' && 'hf-automatico' || 'hf-visto-bueno' }}
+    environment: ${{ (needs.ensayar.outputs.destino == 'solo' && vars.PUBLICAR_HF != 'visto-bueno' || needs.ensayar.outputs.destino == 'automatico' && vars.PUBLICAR_HF == 'automatico') && 'hf-automatico' || 'hf-visto-bueno' }}
     permissions:
       contents: read
       id-token: write   # para identificarse ante Hugging Face
@@ -117,13 +146,13 @@ jobs:
             echo "::error::Alguien publicó después del ensayo. Vuelve a ejecutar este flujo."; exit 1
           fi
           mkdir -p corpus_full && mv publicado/vault corpus_full/vault && rm -rf publicado
-      - name: Marcar la versión actual y publicar
+      - name: Publicar
         env:
           HF_OIDC_RESOURCE: datasets/${{ env.DATASET }}
           REVISION: ${{ needs.ensayar.outputs.revision }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          python -c 'import os; from huggingface_hub import HfApi; HfApi().create_tag(os.environ["DATASET"], tag="antes-de-" + os.environ["GITHUB_RUN_ID"], revision=os.environ["REVISION"], repo_type="dataset", exist_ok=True)'
+          echo "Para deshacer: volver_a = \`$REVISION\` (o \`anterior\`)" >> "$GITHUB_STEP_SUMMARY"
           iusgraph publish-hf
 
   # El botón para deshacer: Actions → Publicar el corpus → Run workflow → volver_a. Sin PUBLICAR_HF solo muestra qué cambiaría.
@@ -145,7 +174,7 @@ jobs:
 
   volver:
     needs: ver-vuelta
-    if: github.ref == 'refs/heads/main' && (vars.PUBLICAR_HF == 'visto-bueno' || vars.PUBLICAR_HF == 'solo')
+    if: github.ref == 'refs/heads/main' && contains(fromJSON('["visto-bueno", "solo", "automatico"]'), vars.PUBLICAR_HF)
     runs-on: ubuntu-latest
     timeout-minutes: 60
     environment: hf-visto-bueno
@@ -165,5 +194,5 @@ jobs:
           VOLVER_A: ${{ inputs.volver_a }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          python -m iusgraph.volver --a "$VOLVER_A" --aplicar --marca "antes-de-$GITHUB_RUN_ID"
+          python -m iusgraph.volver --a "$VOLVER_A" --aplicar
           gh workflow run deploy-web.yml --repo "$GITHUB_REPOSITORY"
