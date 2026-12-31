@@ -421,10 +421,33 @@ FULL_PE_NORMS: list[dict] = [
          vigencia_por_articulo={n: ("2021-02-20", "Quinta Disposición Final: rige con el reglamento, el DS 029-2021-PCM, publicado el 19-02-2021.")
                                 for n in ("11", "12", "14", "15", "19", "20", "21", "22", "25", "27", "31")}
          | {"18": ("2018-09-14", "Quinta Disposición Final: los numerales 18.1, 18.5, 18.6 y 18.8 rigen desde el reglamento (DS 029-2021-PCM, publicado el 19-02-2021).", None, True)}),
+    # --- Elecciones, educación, control, migraciones y presupuesto
+    dict(folder="pe-ley-26859", norma_id="pe/ley/26859", spij="H776259", vig="1997-10-02", materias=["materia/constitucional", "materia/administrativo"], disposiciones_con_nombre=True),
+    dict(folder="pe-ley-28094", norma_id="pe/ley/28094", spij="H853479", vig="2003-11-02", materias=["materia/constitucional", "materia/administrativo"]),
+    dict(folder="pe-ley-30220", norma_id="pe/ley/30220", spij="H1105565", vig="2014-07-10", materias=["materia/administrativo"]),
+    dict(folder="pe-ley-28044", norma_id="pe/ley/28044", spij="H848903", vig="2003-07-30", materias=["materia/administrativo"]),
+    dict(folder="pe-ley-29944", norma_id="pe/ley/29944", spij="H1067993", vig="2012-11-26", materias=["materia/laboral", "materia/administrativo"]),
+    dict(folder="pe-ley-27785", norma_id="pe/ley/27785", spij="H829340", vig="2002-07-24", materias=["materia/administrativo", "materia/administrativo/procedimiento-sancionador"]),
+    dict(folder="pe-ley-27658", norma_id="pe/ley/27658", spij="H820537", vig="2002-01-31", materias=["materia/administrativo"]),
+    dict(folder="pe-dl-1350", norma_id="pe/dl/1350", spij="H1171669", vig="2017-03-01", materias=["materia/administrativo", "materia/administrativo/procedimiento-sancionador"],
+         nota_vigencia="Primera Disposición Complementaria Final: «entran en vigencia el 1 de marzo de 2017, excepto el Título Preliminar y el Título I».",
+         vigencia_por_articulo={n: ("2017-01-08", "Primera Disposición Complementaria Final: el Título Preliminar y el Título I «entran en vigencia al día siguiente de su publicación» (07-01-2017).")
+                                for n in ("i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", *map(str, range(1, 12)))}),
+    dict(folder="pe-dl-1440", norma_id="pe/dl/1440", spij="H1216408", vig="2019-01-01", materias=["materia/administrativo"],
+         nota_vigencia="Novena Disposición Complementaria Final: «entra en vigencia a partir del 01 de enero de 2019», salvo quince artículos que se implementan de manera progresiva.",
+         vigencia_por_articulo={str(n): ("2019-01-01", "Novena Disposición Complementaria Final: este artículo se implementa «de manera progresiva, conforme lo determine la Dirección General de Presupuesto Público». "
+                                         "Se registra la fecha en que empezó a regir el resto; hay que ver qué resolución lo implementó.", None, True)
+                                for n in (16, 17, 21, 24, 25, 26, 27, 47, 50, 51, 58, 59, 60, 64, 77)}),
+    dict(folder="pe-ley-29227", norma_id="pe/ley/29227", spij="H965101", vig="2008-05-17", materias=["materia/civil"]),
+    dict(folder="pe-dl-1269", norma_id="pe/dl/1269", spij="H1170133", vig="2017-01-01", materias=["materia/tributario"],
+         nota_vigencia="Primera Disposición Complementaria Final: «entra en vigencia el 1 de enero de 2017»."),
 ]
 
 # Erratas del SPIJ que cambian el sentido del articulado. Cada una se busca literal; si la fuente la corrige, la carga avisa
 CORRECCIONES_FUENTE: dict[str, list[tuple[str, str]]] = {
+    # Ley 26859, art. 113: la nota de los dos últimos párrafos lleva «(1)» y no se leía como una reforma
+    "H776259": [("(1) Dos últimos párrafos incorporados por", "(*) Últimos párrafos incorporados por")],
+    "H1067993": [("Ley N° 31395 [H1302236], publicada el 18 enero 202, cuyo", "Ley N° 31395 [H1302236], publicada el 18 enero 2022, cuyo")],  # Ley 29944, art. 19: al año le falta una cifra
     "H682692": [  # Código Penal, art. 297: la nota de la Ley 32250 copia el numeral 7 y los tres párrafos que le siguen; solo el último es nuevo
         ('(***) Numeral 7) del primer párrafo modificado e incorporando un último párrafo, dispuesto por el Artículo Único de la Ley Nº 32250 [H1394635], publicada el 19 enero 2025, quedando redactado el numeral de la siguiente manera: "7. La droga a comercializarse o comercializada excede las siguientes cantidades: veinte kilogramos de pasta básica de cocaína o sus derivados ilícitos, diez kilogramos de clorhidrato de cocaína, cinco kilogramos de látex de opio o quinientos gramos de sus derivados, y cien kilogramos de marihuana o dos kilogramos de sus derivados, o quince gramos de éxtasis, conteniendo Metilendioxianfetamina - MDA, Metilendioximetanfetamina - MDMA, Metanfetamina o sustancias análogas, o tres miligramos de fentanilo o sus análogos. La pena será privativa de libertad no menor de veinticinco ni mayor de treinta y cinco años cuando el agente actúa como jefe, dirigente o cabecilla de una organización dedicada al tráfico ilícito de drogas o insumos para su elaboración. Igual pena se aplicará al agente que se vale del tráfico ilícito de drogas para financiar actividades terroristas. El agente será reprimido con pena privativa de libertad no menor de veinticinco ni mayor de treinta y cinco años si, como resultado de la comisión de actividades delictivas relacionadas al tráfico ilícito de drogas, vulnera o pretende vulnerar la vida, la integridad física o psíquica, la libertad personal o colectiva y la propiedad de una o más personas."',
          '(***) Numeral modificado por el Artículo Único de la Ley Nº 32250 [H1394635], publicada el 19 enero 2025, cuyo texto es el siguiente:\n"7. La droga a comercializarse o comercializada excede las siguientes cantidades: veinte kilogramos de pasta básica de cocaína o sus derivados ilícitos, diez kilogramos de clorhidrato de cocaína, cinco kilogramos de látex de opio o quinientos gramos de sus derivados, y cien kilogramos de marihuana o dos kilogramos de sus derivados, o quince gramos de éxtasis, conteniendo Metilendioxianfetamina - MDA, Metilendioximetanfetamina - MDMA, Metanfetamina o sustancias análogas, o tres miligramos de fentanilo o sus análogos."\n\n"El agente será reprimido con pena privativa de libertad no menor de veinticinco ni mayor de treinta y cinco años si, como resultado de la comisión de actividades delictivas relacionadas al tráfico ilícito de drogas, vulnera o pretende vulnerar la vida, la integridad física o psíquica, la libertad personal o colectiva y la propiedad de una o más personas." (*)\n(*) Párrafo incorporado por el Artículo Único de la Ley Nº 32250 [H1394635], publicada el 19 enero 2025.'),
@@ -689,6 +712,28 @@ def _sumilla_al_encabezado(texto: str) -> str:
     return "\n".join(salida)
 
 
+def _disposiciones_con_nombre(texto: str) -> str:
+    """La Ley Orgánica de Elecciones titula «Decimotercera Disposición Transitoria» en un renglón aparte. Se pasa a la forma de las demás leyes:
+    el encabezado de la sección, una vez, y «DÉCIMO TERCERA.-» en cada una."""
+    from iusgraph.consolidacion import _ORD_NOMBRE, _ordinal_a_numero
+
+    salida, seccion = [], None
+    for ln in texto.split("\n"):
+        if re.match(r"^\s*DISPOSICIONES TRANSITORIAS Y FINALES\s*$", ln):
+            continue  # la sección sale del nombre de cada una
+        m = re.match(r"^(\s*[\"“]?)\s*([A-ZÁÉÍÓÚ][a-záéíóú]+) Disposici[óo]n (Transitoria|Final)\s*$", ln)
+        n = _ordinal_a_numero(m.group(2)) if m else 0
+        if not n:
+            salida.append(ln)
+            continue
+        if m.group(3) != seccion:
+            seccion = m.group(3)
+            salida += ["", {"Transitoria": "DISPOSICIONES TRANSITORIAS", "Final": "DISPOSICIONES FINALES"}[seccion], ""]
+        nombre = _ORD_NOMBRE.get(n) or f"{ {1: 'Décimo', 2: 'Vigésimo'}[n // 10]} {_ORD_NOMBRE[n % 10]}"
+        salida.append(f"{m.group(1)}{nombre.upper()}.-")
+    return "\n".join(salida)
+
+
 def texto_fuente(cfg: dict, leer) -> str:
     """El texto del SPIJ tal como lo lee el consolidador: con sus partes unidas y las erratas de la copia corregidas."""
     texto = leer(cfg["spij"])
@@ -702,10 +747,13 @@ def texto_fuente(cfg: dict, leer) -> str:
     # «(3) Literal sustituído por…»: con tilde, la nota no se reconoce
     texto = re.sub(r"(?m)^(\s*\((?:\*+|\d+)\)[^\n]*?(?:sustitu|inclu))íd", r"\1id", texto)
     texto = re.sub(r"[’‘']{2}(?=\s*\.?\s*$)", "”", texto, flags=re.MULTILINE)  # «…o norma que lo sustituya’’.»: sin esto la cita no se cierra
+    texto = re.sub(r"(?m)^(\s*\(\*+\)\s*(?:Art[íi]culo|Disposici[óo]n) incorporad[oa]) (?=el Art[íi]culo)", r"\1 por ", texto)  # «Disposición incorporada el Artículo 2 de la Ley…»
     if cfg.get("notas_al_pie"):
         texto = _quitar_notas_al_pie(texto, None if cfg["notas_al_pie"] is True else cfg["notas_al_pie"])
     if cfg.get("sumilla_previa"):
         texto = _sumilla_al_encabezado(texto)
+    if cfg.get("disposiciones_con_nombre"):
+        texto = _disposiciones_con_nombre(texto)
     largas = [(x["viejo"], x["nuevo"]) for x in json.loads((ROOT / "fuentes" / "correcciones_spij.json").read_text(encoding="utf-8")).get(cfg["spij"], [])]
     for viejo, nuevo in CORRECCIONES_FUENTE.get(cfg["spij"], []) + largas:
         # primero tal cual; si no está, con los espacios comparados como uno solo (la copia trae dobles y de no separación)

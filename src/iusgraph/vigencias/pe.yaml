@@ -375,3 +375,52 @@
   articulos: '27'
   rige: 2024-06-27
   sustento: «al día siguiente de la publicación de su reglamento», y el reglamento (DS 007-2024-MIDAGRI) se publicó el 26-06-2024
+'1375':
+- norma: pe/ley/28044
+  articulos: 40 40-a 41 41-a 41-b 42 42-a 42-b 44 45 45-a 45-b 45-c 45-d 45-e 45-f
+  rige: 2019-03-13
+  sustento: «entró en vigencia a partir de la modificación del Reglamento de la Ley Nº 28044», que hizo el DS 004-2019-MINEDU, publicado el 12-03-2019
+'32354':
+- norma: pe/ley/28094
+  articulos: 7 8-a
+  rige: 2026-08-02
+  sustento: la ley se publicó el 27-05-2025, menos de un año antes de las elecciones del 12-04-2026, y no se exceptúa. El artículo XIII del Título Preliminar de la Ley 26859 aplaza esos casos hasta «el día siguiente de la publicación de la resolución que declara la culminación del proceso», la 2181-2026-JNE, publicada el 01-08-2026
+'32245':
+- norma: pe/ley/26859
+  articulos: '21'
+  sustento: «Lo dispuesto en el párrafo cuarto del artículo 21, entra en vigor luego de culminado el proceso de Elecciones Generales 2026», que se declaró concluido con la Resolución 2181-2026-JNE, publicada el 01-08-2026. El resto del artículo rige desde la fecha indicada
+  por_comprobar: true
+'29688':
+- norma: pe/ley/26859
+  articulos: 45 46 47 57 115 213 258 265 301 310
+  sustento: «entró en vigencia a partir del día siguiente de la culminación de las elecciones municipales complementarias del 3 de julio del año 2011», y no consta qué día se declararon concluidas
+  por_comprobar: true
+'30688':
+- norma: pe/ley/26859
+  articulos: '88'
+  sustento: &un_ano_antes la ley se publicó menos de un año antes de unas elecciones regionales y municipales. Para esos casos, el artículo 4 de la Ley 26859 (según la Ley 30682) aplazaba la vigencia hasta el día siguiente de publicarse la resolución que declara culminado el proceso, y la ley no se exceptúa
+  por_comprobar: true
+- norma: pe/ley/28094
+  articulos: '17'
+  sustento: *un_ano_antes
+  por_comprobar: true
+'30689':
+- norma: pe/ley/28094
+  articulos: 29 30 30-a 30-b 31 34 36 36-a 36-b 36-c 40 40-a 42
+  sustento: *un_ano_antes
+  por_comprobar: true
+'30717':
+- norma: pe/ley/26859
+  articulos: 107 113
+  sustento: *un_ano_antes
+  por_comprobar: true
+'31504':
+- norma: pe/ley/28094
+  articulos: 32 36-b 42
+  sustento: *un_ano_antes
+  por_comprobar: true
+'29490':
+- norma: pe/ley/28094
+  articulos: 5 17
+  sustento: el inciso que cambió «entró en vigencia una vez concluidos los procesos electorales del año 2011», y no consta qué día se declararon concluidos
+  por_comprobar: true

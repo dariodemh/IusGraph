@@ -1161,3 +1161,43 @@ def test_la_ley_31801_rige_desde_que_se_publico_su_reglamento():
              "“Artículo 27. Finalidad\nTexto nuevo.”\nArtículo 28.- Otro\nTexto.")
     antes, despues = next(a for a in consolidar(texto, date(2009, 4, 1), norma="pe/ley/29338") if a.numero == "27").versiones
     assert (antes.hasta, despues.desde) == (date(2024, 6, 26), date(2024, 6, 27))
+
+
+def test_disposiciones_con_nombre_y_articulo_romano_con_letra() -> None:
+    """Ley 26859: «Decimotercera Disposición Transitoria» va sola en su renglón. DL 1350: el Artículo II-A pisaba al II."""
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location("corpus_pe", Path(__file__).parents[1] / "scripts" / "build_full_hf_corpus.py")
+    corpus = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(corpus)
+    _disposiciones_con_nombre = corpus._disposiciones_con_nombre
+
+    texto = """LEY DE PRUEBA
+
+Artículo II.- Soberanía
+El Estado ejerce soberanía.
+
+“ Artículo II-A.- Seguridad
+El Estado garantiza el orden interno.” (*)
+(*) Artículo incorporado por el Artículo 4 del Decreto Legislativo N° 1582, publicado el 14 noviembre 2023.
+
+Artículo 1.- Objeto
+La ley regula las elecciones.
+
+DISPOSICIONES TRANSITORIAS Y FINALES
+
+Primera Disposición Transitoria
+Hay tantas mesas como libros.
+
+"Decimotercera Disposición Transitoria
+El voto es por mesas.” (*)
+(*) Disposición incorporada por el Artículo 1 de la Ley N° 31357, publicada el 31 octubre 2021.
+
+Primera Disposición Final
+Se derogan las normas que se opongan.
+"""
+    arts = {a.slug: a for a in consolidar(_disposiciones_con_nombre(texto), date(1997, 10, 2))}
+    assert list(arts) == ["ii", "ii-a", "1", "dt-1", "dt-13", "df-1"]
+    assert arts["ii"].versiones[-1].texto == "El Estado ejerce soberanía." and arts["ii-a"].versiones[0].desde == date(2023, 11, 15)
+    assert arts["1"].versiones[-1].texto == "La ley regula las elecciones." and arts["dt-13"].versiones[0].desde == date(2021, 11, 1)
