@@ -23,7 +23,7 @@ durante e el ella ellas ellos en entonces entre era eran eres es esa esas ese es
 fueron gracias ha haber habia hace hacen hacer hacia hacerme han hasta hay hola la las le les ley leyes lo los mas me mediante mi mientras mis misma mismo mucho muy nada
 necesita necesitan necesito ni no norma normas nos nosotros o otra otras otro otros para parte pero poco poder podria por porque posible pueda puede pueden puedo pues que
 quien quienes quiere quiero regula regulan respecto sabe saber se sea sean segun ser si sido siempre sin sino sobre solo son soy su sucede sus tal tambien tan tanto te
-tenemos tener tengo tenga tiene tienen toda todas todo todos tras tu tus un una unas uno unos usted va valido vez vigente vigentes voy y ya yo pasa toca tocan articulo articulos
+tenemos tener tengo tenga tiene tienen toda todas todo todos tras tu tus un una unas uno unos usted va valido vez vigente vigentes voy y ya yo pasa toca tocan hago hice salio articulo articulos
 derecho legal legales juridico juridica obligatorio""".split())
 
 # Palabras comunes (separadas por |) -> cómo lo escriben las normas. Las frases se buscan juntas.
@@ -65,7 +65,8 @@ _GRUPOS: dict[str, tuple[str, ...]] = {
     "vence|vencer|vencio": ("vencimiento", "caducidad"),
     "caduca|caducar": ("caducidad",),
     "sueldo|salario": ("remuneracion", "salario"),
-    "despedir|despido|despidieron|botar": ("despido", "extincion del contrato de trabajo"),
+    "no me pagan el sueldo|no me pagan mi sueldo|no me pagaron el sueldo|no me paga el sueldo": ("falta de pago de la remuneracion", "pago de la remuneracion"),
+    "despedir|despido|despidieron|despiden|despidio|despidan|despide|despedido|despedida|botar|botaron": ("despido", "extincion del contrato de trabajo"),
     "sin motivo|sin causa|sin razon|sin justificacion": ("despido arbitrario", "causa justa", "sin justa causa", "injustificado"),
     "horas extras|hora extra|horas extra": ("sobretiempo", "horas extraordinarias", "trabajo suplementario"),
     "maternidad|embarazo|embarazada": ("maternidad", "prenatal", "pre natal", "postnatal", "post natal", "gestante", "embarazo"),

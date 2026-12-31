@@ -113,3 +113,11 @@ def test_las_preguntas_reales_apuntan_a_articulos_bien_escritos():
     for c in casos:
         for x in c["espera"]:
             assert CANONICAL_ID_PATTERNS["articulo"].match(f"{x}@2020-01-01"), c
+
+
+def test_las_palabras_de_relleno_no_pesan():
+    # «hago» y «salió» casi no aparecen en las leyes: contarlas dejaba fuera la respuesta
+    from iusgraph.busqueda import conceptos
+
+    assert conceptos("¿Qué hago si el producto salió fallado?") == conceptos("producto fallado")
+    assert conceptos("¿qué hago si me despiden?") and "extincion del contrato de trabajo" in conceptos("me despiden")[0]
