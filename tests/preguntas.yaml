@@ -36,4 +36,13 @@
 - {pregunta: "liquidación voluntaria de una empresa deudora en Chile", espera: [cl/ley/20720/art/115]}
 - {pregunta: "derecho de petición plazo para responder en Colombia", espera: [co/ley/1437-2011/art/14]}
 - {pregunta: "derecho de retracto en Colombia", espera: [co/ley/1480-2011/art/47]}
+# Como las escribe alguien que no es abogado
+- {pregunta: "cuántos días de vacaciones me tocan", espera: [pe/dl/713/art/10]}
+- {pregunta: "me despidieron sin motivo", espera: [pe/ds/003-97-tr/art/34, pe/ds/003-97-tr/art/38]}
+- {pregunta: "cuánto es la indemnización por despido", espera: [pe/ds/003-97-tr/art/38]}
+- {pregunta: "me pueden desalojar por no pagar el alquiler", espera: [pe/dl/295/art/1697, pe/dl/295/art/1698]}
+- {pregunta: "me vendieron un producto fallado", espera: [pe/ley/29571/art/97]}
+- {pregunta: "cuántas horas extras me pueden pedir", espera: [pe/ds/007-2002-tr/art/9]}
+- {pregunta: "cuándo me pagan la gratificación", espera: [pe/ley/27735/art/5]}
+- {pregunta: "cuánto dura el periodo de prueba en el trabajo", espera: [pe/ds/003-97-tr/art/10]}
 - {pregunta: "garantía mobiliaria sobre bienes futuros en Colombia", espera: [co/ley/1676-2013/art/6]}

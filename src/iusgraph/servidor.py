@@ -135,11 +135,13 @@ def servir(raiz: Path, host: str = "127.0.0.1", port: int = 8000, vigilar: float
         if not (trabajo / "iusgraph.db").exists():
             return 1
         _aviso("Se muestra la última versión sin errores.")
+    from .buscar_web import registrar_buscador
     from .tablero import Tablero, registrar_rutas
 
     tablero = Tablero(trabajo / "tablero.db", db_corpus=trabajo / "iusgraph.db")
     servidor = create_mcp_server(trabajo / "iusgraph.db", proposals_dir=raiz / "proposals", vault_dir=raiz / "vault", tablero=tablero)
     registrar_rutas(servidor, tablero)
+    registrar_buscador(servidor, trabajo / "iusgraph.db")
     registrar_web(servidor, trabajo / "web")
     if vigilar > 0:
         threading.Thread(target=_vigilar, args=(raiz, trabajo, vigilar, previa), daemon=True).start()

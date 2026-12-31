@@ -14,6 +14,7 @@ import urllib.request
 from pathlib import Path
 
 from iusgraph.avisos import registrar_ruta
+from iusgraph.buscar_web import limite_por_hora, registrar_buscador
 from iusgraph.mcp_server import create_mcp_server
 from iusgraph.tablero import Tablero, registrar_rutas
 
@@ -324,6 +325,7 @@ def main() -> None:
         threading.Thread(target=_tablero_loop, args=(tablero,), daemon=True).start()
     _registrar_buzon(server)
     registrar_ruta(server, DB_PATH, _enviar_aviso, _permitido_aviso)
+    registrar_buscador(server, DB_PATH, limite_por_hora(int(os.environ.get("IUSGRAPH_BUSCAR_LIMITE_HORA", "1200"))))
     _registrar_claves(server)
     _registrar_refresh(server)
     print(f"[iusgraph-mcp] Sirviendo Streamable HTTP público en http://{HOST}:{PORT}/mcp", file=sys.stderr, flush=True)

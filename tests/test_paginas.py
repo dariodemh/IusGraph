@@ -15,8 +15,8 @@ def test_sitio_completo_en_dos_idiomas(tmp_path):
     export_static_web(tmp_path / "iusgraph.db", out)
     paginas = list(out.rglob("index.html"))
     con_idioma = [p for p in paginas if p.relative_to(out).parts[0] in ("es", "en")]
-    assert len(con_idioma) == 14  # siete páginas, cada una en los dos idiomas
-    assert len(paginas) == 21  # y la entrada, más las seis direcciones de antes
+    assert len(con_idioma) == 16  # ocho páginas, cada una en los dos idiomas
+    assert len(paginas) == 23  # y la entrada, más las seis direcciones de antes
     for p in paginas:
         h = p.read_text(encoding="utf-8")
         assert not re.search(r"@\w+@|[‹›¦]|__[A-Z_]+__", h), p
