@@ -166,3 +166,40 @@ def test_un_cambio_aplazado_no_se_adelanta(mundo, tmp_path, monkeypatch):
     assert cambian() == ["co/ley/9999-2011/art/5"]
     cfg["aplazado"]["desde"] = "2012-01-01"  # llegado el día, la página ya manda
     assert "co/ley/9999-2011/art/4" in cambian()
+
+
+def test_suma_dos_normas_chilenas_citadas_que_faltan(tmp_path, monkeypatch):
+    from iusgraph.fuentes_vivo import BCN_ENV
+
+    v = tmp_path / "nucleo"
+    db = tmp_path / "x.db"
+    with sqlite3.connect(db) as c:
+        c.execute("CREATE TABLE normas(id, payload_json)")
+        c.execute("CREATE TABLE referencias_no_resueltas(origen_id, norma_destino_id, motivo)")
+        c.executemany("INSERT INTO normas VALUES (?,?)", [("cl/ley/1", '{"id": "cl/ley/1", "materias": ["materia/civil"]}'), ("pe/ley/1", '{"id": "pe/ley/1"}')])
+        citas = {"cl/ley/10": 5, "cl/ley/20": 4, "cl/dl/30-1974": 3, "cl/ley/40": 2, "cl/dfl/50": 9, "cl/ley/60": 8}
+        c.executemany("INSERT INTO referencias_no_resueltas VALUES (?,?,'norma_no_ingestada')", [(f"cl/ley/1/art/{i}@2020-01-01", n) for n, k in citas.items() for i in range(k)] + [("pe/ley/1/art/1@2020-01-01", "cl/ley/70")])
+    pedidas = []
+
+    def obtener(pais, **o):
+        assert pais == "cl" and o["bcn_api_key"] == "x"
+        pedidas.append(o["id_norma"])
+        return {"titulo": f"Ley {o['id_norma']}", "id_norma": o["id_norma"], "norma_id_sugerido": "cl/dl/30" if o["id_norma"] == "30" else f"cl/ley/{o['id_norma']}", "tipo": "Ley", "numero": o["id_norma"],
+                "fecha_publicacion": "1974-05-02", "version_a": "2026-01-01", "fuente": "BCN", "fuente_oficial": f"https://www.leychile.cl/Navegar?idNorma={o['id_norma']}",
+                "articulos": [{"numero": "1", "texto": "Las partes deben cumplir lo que acordaron de buena fe.", "modificado": False}]}
+
+    monkeypatch.setattr("iusgraph.fuentes_vivo.obtener_norma_externa", obtener)
+
+    # El buscador pone primero otra ley que la menciona, y la 10 no la encuentra
+    monkeypatch.setattr(nocturno, "buscar_norma_cl", lambda tipo, numero, anio: {"resultados": [
+        {"norma_id_sugerido": "cl/ley/999", "id_norma": "mal", "fecha_publicacion": None},
+        *([] if numero == "10" else [{"norma_id_sugerido": f"cl/{'dl' if tipo == 'decreto ley' else tipo}/{numero}", "id_norma": numero, "fecha_publicacion": "1974-05-02"}])]})
+    monkeypatch.delenv(BCN_ENV, raising=False)
+    assert not ejecutar(db, v, pausa=0, dia=0, propuestas=set()).nuevas and not pedidas  # sin clave se salta
+    monkeypatch.setenv(BCN_ENV, "x")
+    assert not ejecutar(db, v, pausa=0, dia=0).nuevas
+    inf = ejecutar(db, v, pausa=0, dia=0, propuestas={"cl/ley/60"})
+    assert pedidas == ["20", "30"] and [n["norma_id"] for n in inf.nuevas] == ["cl/ley/20", "cl/dl/30-1974"], inf.avisos
+    assert validate_vault(v) == [] and "materia/civil" in (v / "normas/cl-dl-30-1974/norma.md").read_text(encoding="utf-8")
+    assert "`cl/ley/20`" in inf.markdown()
+    assert any("cl/ley/10" in a for a in inf.avisos)

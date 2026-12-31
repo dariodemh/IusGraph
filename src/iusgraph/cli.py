@@ -466,6 +466,7 @@ def main(argv: list[str] | None = None) -> int:
     p_noc.add_argument("--fuentes", type=Path, default=Path("fuentes"), help="Carpeta que dice de dónde sale cada norma y desde cuándo rige")
     p_noc.add_argument("--copias", type=Path, default=None, help="Dónde guardar las páginas que se bajan. Si no se indica, no se guardan")
     p_noc.add_argument("--minutos", type=float, default=None, help="Tiempo máximo. Al cumplirse no empieza otra norma, y la noche siguiente sigue por otras")
+    p_noc.add_argument("--propuestas", type=Path, default=None, help="Texto con las normas que ya se propusieron. Con él, trae además normas chilenas citadas que faltan (necesita la clave de LeyChile)")
     p_tab = sub.add_parser("tablero", help="Tablero de agentes: verlo u ocultar algo que no debe estar")
     p_tab.add_argument("--ruta", type=Path, default=None, help="Archivo del tablero (por defecto, el de esta instalación)")
     p_tab.add_argument("--ocultar", help="agente:<nombre>, obra:<id>, pieza:<id>, nota:<n> o persona:<nombre>")
@@ -802,7 +803,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "nocturno":
         from .nocturno import ejecutar
 
-        inf = ejecutar(args.db, args.vault, args.recetas, solo=args.norma, fuentes=args.fuentes, copias=args.copias, minutos=args.minutos, aviso=lambda s: print(f"  {s}", flush=True))
+        inf = ejecutar(args.db, args.vault, args.recetas, solo=args.norma, fuentes=args.fuentes, copias=args.copias, minutos=args.minutos, aviso=lambda s: print(f"  {s}", flush=True),
+                       propuestas=set(re.findall(r"`([a-z]+/[a-z-]+/[\w-]+)`", args.propuestas.read_text(encoding="utf-8"))) if args.propuestas else None)
         print(inf.markdown())
         if args.informe and inf.hay_que_enviar:
             args.informe.write_text(inf.markdown(), encoding="utf-8")
