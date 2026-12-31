@@ -76,7 +76,8 @@ def main() -> None:
         raise SystemExit(1)
 
     api = HfApi()
-    api.create_repo(repo_id=args.repo_id, repo_type="dataset", exist_ok=True)
+    if not api.repo_exists(args.repo_id, repo_type="dataset"):  # el permiso de GitHub sirve para subir, no para crear
+        api.create_repo(repo_id=args.repo_id, repo_type="dataset", exist_ok=True)
     api.upload_folder(
         folder_path=str(args.dist_dir),
         repo_id=args.repo_id,

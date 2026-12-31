@@ -90,7 +90,7 @@ def _publicar_hf(args: argparse.Namespace) -> int:
             print(f"[ERROR] Las tablas de {ruta.as_posix()} no coinciden con las fechas de la base.", file=sys.stderr)
         print(f"Ponlas al día con `iusgraph wiki tablas --db {db.as_posix()} --aplicar` y vuelve a publicar.", file=sys.stderr)
         return 1
-    if args.dry_run:
+    if args.dry_run or args.sin_subir:
         return 0
     from .publicar import poner_cifras
 
@@ -301,6 +301,7 @@ def main(argv: list[str] | None = None) -> int:
     p_pub.add_argument("--full", type=Path, default=Path("corpus_full/vault"), help="Corpus completo (fuera de git)")
     p_pub.add_argument("--dist", type=Path, default=Path("dist_full"))
     p_pub.add_argument("--dry-run", action="store_true", help="Solo muestra qué sincronizaría y compila; no sube")
+    p_pub.add_argument("--sin-subir", action="store_true", help="Sincroniza y compila de verdad, pero no sube nada (para comparar con lo publicado)")
     p_pub.add_argument("--permitir-reduccion", action="store_true")
     p_pub.add_argument("--retirar", nargs="*", default=[], metavar="LINAJE", help="artículos que dejan de existir con ese identificador")
     p_pub.add_argument("--no-sync-local-db", dest="sync_local_db", action="store_false", help="No copia dist_full/iusgraph.db hacia dist/iusgraph.db")

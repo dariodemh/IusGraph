@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
 import shutil
 import sys
@@ -802,18 +803,31 @@ async def leer_documento_spij(session, spij_id: str) -> str:
     return "".join(chunks)
 
 
+def conexion_spij():
+    """El conector del SPIJ. Con IUSGRAPH_SPIJ_URL se usa el que esté en marcha en cualquier equipo conectado; si no, el de esta PC.
+
+    El SPIJ no responde a los servidores de GitHub, así que esa dirección tiene que ser la de un equipo que sí llegue."""
+    if url := os.environ.get("IUSGRAPH_SPIJ_URL", "").strip():
+        from mcp.client.streamable_http import create_mcp_http_client, streamable_http_client
+
+        clave = os.environ.get("IUSGRAPH_SPIJ_TOKEN", "").strip()
+        return streamable_http_client(url, http_client=create_mcp_http_client(headers={"Authorization": f"Bearer {clave}"} if clave else None))
+    from mcp import StdioServerParameters
+    from mcp.client.stdio import stdio_client
+
+    return stdio_client(StdioServerParameters(command="node", args=[str(SPIJ_SERVER)]))
+
+
 async def fetch_spij_full_text(spij_id: str) -> str:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     cache_file = CACHE_DIR / f"{spij_id}.txt"
     if cache_file.exists() and cache_file.stat().st_size > 1000:
         return cache_file.read_text(encoding="utf-8")
 
-    from mcp import ClientSession, StdioServerParameters
-    from mcp.client.stdio import stdio_client
+    from mcp import ClientSession
 
-    params = StdioServerParameters(command="node", args=[str(SPIJ_SERVER)])
-    async with stdio_client(params) as (read, write):
-        async with ClientSession(read, write) as session:
+    async with conexion_spij() as canales:
+        async with ClientSession(canales[0], canales[1]) as session:
             await session.initialize()
             full_text = await leer_documento_spij(session, spij_id)
     cache_file.write_text(full_text, encoding="utf-8")

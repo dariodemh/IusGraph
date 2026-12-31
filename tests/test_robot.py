@@ -1,0 +1,37 @@
+import json
+import sqlite3
+from pathlib import Path
+
+from iusgraph.compiler import SCHEMA
+from iusgraph.robot import TOPES, comparar
+
+
+def _base(ruta: Path, aristas=("a1",), texto="h1", estado="VIGENTE", wiki=("w1",), jur=("j1",), extra=None) -> Path:
+    c = sqlite3.connect(ruta)
+    c.executescript(SCHEMA)
+    c.execute("INSERT INTO normas (id, payload_json) VALUES ('pe/ley/1', ?)", (json.dumps({"id": "pe/ley/1", "fecha_auditoria_fuente": str(ruta)}),))
+    c.execute("INSERT INTO articulos (id, estado, hash_contenido, payload_json) VALUES ('pe/ley/1/art/1@2020-01-01', ?, ?, ?)", (estado, texto, json.dumps({"_source_file": str(ruta), **(extra or {})})))
+    c.executemany("INSERT INTO aristas (id, payload_json) VALUES (?, '{}')", [(a,) for a in aristas])
+    c.executemany("INSERT INTO wiki (id, contenido_md, payload_json) VALUES (?, 'x', '{}')", [(w,) for w in wiki])
+    c.executemany("INSERT INTO jurisprudencia (id, payload_json) VALUES (?, '{}')", [(j,) for j in jur])
+    c.commit()
+    c.close()
+    return ruta
+
+
+def test_sin_cambios_no_hay_nada_que_publicar(tmp_path):
+    assert comparar(_base(tmp_path / "a.db"), _base(tmp_path / "b.db")).clases == {}
+
+
+def test_relaciones_y_wikis_nuevas_salen_solas_hasta_el_tope(tmp_path):
+    antes = _base(tmp_path / "a.db")
+    chico = comparar(antes, _base(tmp_path / "b.db", aristas=("a1", "a2"), wiki=("w1", "w2")))
+    assert chico.clases == {"relaciones nuevas": ["a2"], "páginas wiki": ["w2"]} and not chico.motivos()
+    muchas = tuple(f"a{i}" for i in range(1, TOPES["relaciones nuevas"] + 3))
+    assert comparar(antes, _base(tmp_path / "c.db", aristas=muchas)).motivos()
+
+
+def test_lo_que_toca_la_ley_o_quita_algo_espera_a_una_persona(tmp_path):
+    antes = _base(tmp_path / "a.db")
+    for i, cambio in enumerate(({"texto": "h2"}, {"estado": "DEROGADO"}, {"aristas": ()}, {"wiki": ()}, {"jur": ("j1", "j2")}, {"extra": {"titulo_articulo": "Otro"}})):
+        assert comparar(antes, _base(tmp_path / f"n{i}.db", **cambio)).motivos(), cambio
