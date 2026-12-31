@@ -2,7 +2,9 @@
 # paginas: nombre de la página en el Senado, sin extensión, o dirección completa si es otra fuente oficial.
 # rige: primer día de vigencia. cita: frase literal de la propia norma que lo dice (se comprueba al regenerar).
 # por_numero: artículos con una regla propia, escritos como en la fuente; `duda` deja el artículo por cotejar y dice por qué;
-#   `sin` es el comienzo de un párrafo que la fuente conserva aunque ya no rige.
+#   `introducida_por: null` quita la reforma que la fuente nombra cuando ya no es la que da el texto;
+#   `hasta` es el último día en que rigió, cuando la cita da la fecha y no una norma; `sin` es el comienzo de un párrafo que la fuente conserva aunque ya no rige.
+# tachado: la sentencia que explica, en una nota al pie, las palabras que la fuente tacha en toda la norma.
 # computo: cómo se obtuvo la fecha si la norma fija un plazo. articulos: los que entraron en vigor en otra fecha.
 # aplazado: reforma publicada que se aplica desde otra fecha. El texto de hoy y el nuevo están a mano en vault/ y cada
 # párrafo del texto de hoy se comprueba contra las copias oficiales que aquí se nombran.
@@ -538,3 +540,103 @@ co-ley-2466-2025:
     "24,25,26,27,28,29,30":
       duda: "Rige doce meses después de que el Gobierno cumpla la reglamentación y la implementación que ordena (artículo 67); falta comprobar desde qué día."
       cita: comenzarán a regir doce (12) meses después de que el Gobierno nacional cumpla con las obligaciones de reglamentación e implementación
+co-ley-1801-2016:
+  paginas: ley_1801_2016
+  publicada: 2016-07-29
+  rige: 2017-01-29
+  cita: La presente ley regirá seis (6) meses después de su promulgación
+  computo: seis meses desde la promulgación
+  por_numero:
+    "47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75":
+      hasta: 2019-06-19
+      cita: Efectos diferidos por un término no mayor al agotamiento de las siguientes dos legislaturas, es decir, hasta antes del 20 de junio de 2019
+      nota: "Inexequible con efectos aplazados «hasta antes del 20 de junio de 2019»: dejó de regir desde ese día."
+co-ley-1448-2011:
+  paginas: ley_1448_2011
+  publicada: 2011-06-10
+  rige: 2011-06-10
+  cita: La presente ley rige a partir de su promulgación
+  nota: "Tiene plazo: rige hasta el 10 de junio de 2031 (artículo 208, modificado por la Ley 2078 de 2021)."
+co-ley-472-1998:
+  paginas: ley_0472_1998
+  publicada: 1998-08-06
+  rige: 1999-08-06
+  cita: La presente ley rige un año después de su promulgación
+  computo: un año desde la promulgación
+co-ley-393-1997:
+  paginas: ley_0393_1997
+  publicada: 1997-07-30
+  rige: 1997-07-30
+  cita: La presente Ley rige a partir de la fecha de su publicación en el Diario Oficial
+co-decreto-2591-1991:
+  paginas: decreto_2591_1991
+  publicada: 1991-11-19
+  rige: 1991-11-19
+  cita: El presente Decreto rige a partir de la fecha de su publicación
+co-ley-1333-2009:
+  paginas: ley_1333_2009
+  publicada: 2009-07-21
+  rige: 2009-07-21
+  cita: La presente ley rige a partir de su promulgación
+co-ley-115-1994:
+  paginas: ley_0115_1994
+  publicada: 1994-02-08
+  rige: 1994-02-08
+  cita: Esta Ley rige a partir de su promulgación
+co-ley-30-1992:
+  paginas: ley_0030_1992
+  publicada: 1992-12-29
+  rige: 1992-12-29
+  cita: Esta Ley rige a partir de su promulgación
+  por_numero:
+    "20,21,22,25,47,58,99,101":
+      duda: "La fuente aplica el Decreto 1122 de 1999, que ella misma anota como declarado inexequible; falta comprobar si volvió a regir el texto anterior."
+co-ley-1751-2015:
+  paginas: ley_1751_2015
+  publicada: 2015-02-16
+  rige: 2015-02-16
+  cita: La presente ley rige a partir de su publicación
+co-ley-270-1996:
+  paginas: ley_0270_1996
+  publicada: 1996-03-15
+  rige: 1996-03-15
+  cita: La presente ley tiene vigencia a partir de su promulgación
+  ausentes:
+    192-sic: "La fuente repite el número 192: el primero es el declarado inexequible, y el segundo, el que rige hoy. Se lee como artículo 192."
+co-ley-1618-2013:
+  paginas: ley_1618_2013
+  publicada: 2013-02-27
+  rige: 2013-02-27
+  cita: La presente ley rige a partir de su publicación
+co-ley-361-1997:
+  paginas: ley_0361_1997
+  publicada: 1997-02-11
+  rige: 1997-02-11
+  cita: La presente Ley rige a partir de la fecha de su publicación
+  tachado:
+    rige: 2015-07-23
+    cita: En orden a la exequibilidad condicionada declarada por la Corte Constitucional mediante Sentencia C-458-15 de 22 de julio de 2015
+    nota: "Sentencia C-458-15, del 22 de julio de 2015: las expresiones sobre «limitación» se reemplazan por «discapacidad» o «en situación de discapacidad», y el texto se muestra así desde el día siguiente."
+  por_numero:
+    "26":
+      rige: 2015-07-23
+      cita: En orden a la exequibilidad condicionada declarada por la Corte Constitucional mediante Sentencia C-458-15 de 22 de julio de 2015
+      introducida_por: null
+      nota: "La Sentencia C-458-15 reemplazó «limitación» por «discapacidad» o «en situación de discapacidad». El Decreto 19 de 2012 había modificado este artículo, pero esa reforma fue declarada inexequible y el texto es el de la ley."
+co-ley-610-2000:
+  paginas: ley_0610_2000
+  publicada: 2000-08-18
+  rige: 2000-08-18
+  cita: La presente ley rige a partir de su publicación
+co-ley-1257-2008:
+  paginas: ley_1257_2008
+  publicada: 2008-12-04
+  rige: 2008-12-04
+  cita: La presente ley rige a partir de su promulgación
+co-ley-769-2002:
+  paginas: ley_0769_2002
+  publicada: 2002-08-07
+  rige: 2002-11-08
+  cita: El presente código empezará a regir transcurridos tres (3) meses contados a partir de su promulgación
+  computo: tres meses desde la promulgación, en el Diario Oficial 44.893, del 7 de agosto de 2002
+  nota: "Se volvió a publicar en el Diario Oficial 44.932, del 13 de septiembre de 2002. El Régimen Legal de Bogotá da como inicio de vigencia el 8 de noviembre de 2002."
