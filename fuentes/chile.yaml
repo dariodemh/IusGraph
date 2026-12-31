@@ -14,6 +14,7 @@
 # columna_de_notas: el XML trae las notas del editor en una columna a la derecha y se cortan por su lugar en la línea.
 # palabras_partidas: palabras que el XML corta con un espacio («tribunale s»); se unen sin cambiar ninguna letra.
 # renombrar: [patrón, reemplazo] para los artículos propios del decreto que aprueba una ley y repiten sus números.
+# sin_partes: partes de la estructura que son otra ley y no se cargan (la Ley de Quiebras, en el Libro IV del Código de Comercio).
 # solo_del_numero: decreto que refunde varias leyes, de las que se carga una; se toman los artículos cuyo número coincide.
 cl-dfl-3-1997:
   id_bcn: 83135

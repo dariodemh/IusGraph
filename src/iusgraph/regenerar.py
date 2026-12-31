@@ -341,6 +341,11 @@ def leer_cl(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
             a["numero"] = re.sub(cambia[0], cambia[1], a["numero"])
     if solo := cfg.get("solo_del_numero"):  # un decreto que refunde varias leyes, de las que se toma una
         arts = [a for a in arts if re.search(solo, a["numero"])]
+    for parte in cfg.get("sin_partes") or []:  # otra ley que LeyChile muestra dentro de esta
+        quedan = [a for a in arts if not f"{'/'.join(x['nivel'] + '-' + x['id'] for x in a['ruta_estructural'])}/".startswith(f"{parte}/")]
+        if len(quedan) == len(arts):
+            raise ValueError(f"la parte {parte} ya no está en la fuente")
+        arts = quedan
     enteros = {}
     if (ruta := _apoyo_cl(carpeta, "completos.json")).exists():  # artículos que el XML entrega cortados o mezclados, copiados de la página o de otra versión oficial
         enteros = {slug_numero(x["articulo"]): x for x in json.loads(ruta.read_text(encoding="utf-8")) if x["idNorma"] == cfg["id_bcn"]}
