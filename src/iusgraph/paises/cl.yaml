@@ -52,6 +52,16 @@ alias:
   ley sobre mercado de valores: cl/ley/18045
   ley sobre sociedades anonimas: cl/ley/18046
   ley fintec: cl/ley/21521
+  ley sobre impuesto a las ventas y servicios: cl/dl/825-1974
+  ley organica constitucional de bases generales de la administracion del estado: cl/dfl/1-2001
+  ley de bases generales de la administracion del estado: cl/dfl/1-2001
+
+# Leyes que se citan por su número aunque su texto lo fija otra norma, que es la que está en el corpus.
+refundidas:
+  cl/ley/18290: cl/dfl/1-2009
+  cl/ley/18575: cl/dfl/1-2001
+  cl/ley/19039: cl/dfl/3-2006
+  cl/ley/19496: cl/dfl/3-2021
 
 siglas:
   lgb: cl/dfl/3-1997
@@ -61,6 +71,12 @@ siglas:
   ley 19496: cl/dfl/3-2021
   ley de datos personales: cl/ley/21719
   ley concursal: cl/ley/20720
+  ley del iva: cl/dl/825-1974
+  ley 18290: cl/dfl/1-2009
+  ley 18575: cl/dfl/1-2001
+  ley 19039: cl/dfl/3-2006
+  ley antidiscriminacion: cl/ley/20609
+  ley zamudio: cl/ley/20609
 
 fuentes:
   - {conector: bcn_cl, nombre: BCN LeyChile, url: "https://www.bcn.cl/leychile"}
