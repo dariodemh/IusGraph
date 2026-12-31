@@ -722,3 +722,435 @@ cl-ley-21442:
   articulos:
     "100": {rige: 2022-04-13, duda: "LeyChile anota una reforma del 10 de noviembre de 2022, pero su página muestra las mismas palabras desde la versión del 13 de abril de 2022; falta comprobar qué cambió."}
     "43": {duda: "«Será exigible una vez transcurridos seis meses desde la publicación del reglamento de esta ley. En el tiempo intermedio, seguirá vigente lo dispuesto en el artículo 36 de la ley N° 19.537». Falta comprobar desde qué día es exigible."}
+cl-codigo-penal:
+  id_bcn: 1984
+  columna_de_notas: true
+  correcciones:
+    32 BIS: [["ART. 32. BIS\n\nLa", "La"]]
+    49 QUÁRTER: [["Art. 49 quáter.\n\nEn", "En"]]
+    297 BIS: [["ART. 297. BIS\n\nCuando", "Cuando"]]
+    313 C: [["Artículo 313° c Las", "Las"]]
+    403 QUÁRTER: [["ART. 403 quáter.-\n\nEl", "El"]]
+    483 a): [["ART. 483. a)\n\nEl", "El"]]
+    483 b): [["ART. 483. b)\n\nA", "A"]]
+    319 A: [["ART. 319 a). Derogado.", "Derogado."]]
+    319 B: [["ART. 319 b). Derogado.", "Derogado."]]
+    319 C: [["ART. 319 c). Derogado.", "Derogado."]]
+    319 D: [["ART. 319 d). Derogado.", "Derogado."]]
+    319 E: [["ART. 319 e). Derogado.", "Derogado."]]
+    319 F: [["ART. 319 f). Derogado.", "Derogado."]]
+    319 G: [["ART. 319 g). Derogado.", "Derogado."]]
+  publicada: 1874-11-12
+  rige: 1875-03-01
+  cita: El presente Código comenzará a regir el primero de marzo de mil ochocientos setenta y cinco
+  versiones: [1927-10-12, 1937-02-12, 1943-11-06, 1953-06-10, 1954-11-03, 1959-03-31, 1962-12-18, 1969-06-11, 1970-01-06, 1971-06-09, 1972-09-27, 1973-02-15, 1973-05-16, 1988-12-09, 1989-12-06, 1991-01-23, 1991-02-14, 1993-08-28, 1995-11-20, 1996-03-08, 1999-07-12, 1999-12-11, 1999-12-27, 2001-06-04, 2001-06-05, 2002-05-31, 2002-10-04, 2004-01-14, 2004-05-17, 2004-06-05, 2004-10-05, 2005-08-31, 2005-11-14, 2005-12-10, 2006-01-05, 2006-01-11, 2006-12-30, 2007-12-27, 2008-03-14, 2009-04-22, 2010-12-18, 2011-04-08, 2012-06-08, 2012-07-04, 2012-07-14, 2015-02-06, 2015-06-10, 2016-07-05, 2016-11-22, 2017-06-06, 2017-08-02, 2017-09-23, 2018-01-27, 2018-11-20, 2019-05-03, 2019-07-18, 2019-07-26, 2019-12-13, 2020-01-30, 2020-03-04, 2020-06-20, 2020-07-21, 2021-02-03, 2021-12-24, 2022-02-01, 2022-02-05, 2022-04-09, 2022-07-30, 2022-08-24, 2022-09-27, 2022-10-12, 2022-12-30, 2022-12-31, 2023-04-10, 2023-05-11, 2023-05-23, 2023-06-15, 2023-08-17, 2023-08-21, 2023-10-25, 2023-11-24, 2024-06-14, 2024-09-04, 2025-05-24, 2025-09-17, 2026-08-12, 2026-08-20, 2026-12-18]
+  reformas:
+    1996-03-18: {rige: 1997-05-17}
+    1997-05-15: {rige: 1997-05-17, norma: Ley 19.501}
+    2015-04-21: {rige: 2015-10-21, norma: Ley 20.830}
+    2021-04-20: {rige: 2022-02-12}
+    2023-05-10: {rige: 2023-08-11, norma: Ley 21.563}
+    2023-12-26: {rige: 2025-03-07, norma: Ley 21.638}
+    2024-01-26: {rige: 2025-01-27, norma: Ley 21.646}
+    2222-02-02: {rige: 2025-05-28}
+  articulos:
+    '9': &codigopenal_1 {rige: 1875-03-01, duda: 'LeyChile anota una reforma del 12 de octubre de 1927, pero su página muestra las mismas palabras desde la versión del 1 de marzo de 1875; falta comprobar qué cambió.'}
+    '14': *codigopenal_1
+    '16': *codigopenal_1
+    '54': *codigopenal_1
+    '57': *codigopenal_1
+    '64': *codigopenal_1
+    '79': *codigopenal_1
+    '88': *codigopenal_1
+    '95': *codigopenal_1
+    '98': *codigopenal_1
+    '110': *codigopenal_1
+    '112': *codigopenal_1
+    '117': *codigopenal_1
+    '130': *codigopenal_1
+    '132': *codigopenal_1
+    '138': *codigopenal_1
+    '160': *codigopenal_1
+    '167': *codigopenal_1
+    '169': *codigopenal_1
+    '175': *codigopenal_1
+    '177': *codigopenal_1
+    '180': *codigopenal_1
+    '191': *codigopenal_1
+    '194': *codigopenal_1
+    '195': *codigopenal_1
+    '196': *codigopenal_1
+    '198': *codigopenal_1
+    '205': *codigopenal_1
+    '237': *codigopenal_1
+    '283': *codigopenal_1
+    '287': *codigopenal_1
+    '300': *codigopenal_1
+    '302': *codigopenal_1
+    '323': *codigopenal_1
+    '324': *codigopenal_1
+    '325': *codigopenal_1
+    '326': *codigopenal_1
+    '332': *codigopenal_1
+    '336': *codigopenal_1
+    '342': *codigopenal_1
+    '343': *codigopenal_1
+    '345': *codigopenal_1
+    '346': *codigopenal_1
+    '349': *codigopenal_1
+    '350': *codigopenal_1
+    '382': *codigopenal_1
+    '395': *codigopenal_1
+    '396': *codigopenal_1
+    '398': *codigopenal_1
+    '404': *codigopenal_1
+    '405': *codigopenal_1
+    '407': *codigopenal_1
+    '408': *codigopenal_1
+    '411': *codigopenal_1
+    '415': *codigopenal_1
+    '421': *codigopenal_1
+    '430': *codigopenal_1
+    '444': *codigopenal_1
+    '452': *codigopenal_1
+    '453': *codigopenal_1
+    '455': *codigopenal_1
+    '479': *codigopenal_1
+    '488': *codigopenal_1
+    '493': *codigopenal_1
+    '498': *codigopenal_1
+    '215': {derogado: 1969-06-11, duda: 'Lo derogó la Ley 17.155, publicada el 11 de junio de 1969, pero la tabla de versiones de LeyChile lo muestra derogado desde el 15 de diciembre de 1977; falta comprobar desde qué día.'}
+    '22': &codigopenal_2 {rige: 1992-09-01, nota: El texto aparece en la versión oficial que rige desde el 1 de septiembre de 1992.}
+    '80': *codigopenal_2
+    '61': {rige: 1927-10-12, duda: 'LeyChile anota una reforma del 17 de mayo de 1997, pero su página muestra las mismas palabras desde la versión del 12 de octubre de 1927; falta comprobar qué cambió.'}
+    '370': {rige: 1999-09-17, nota: El texto aparece en la versión oficial que rige desde el 17 de septiembre de 1999.}
+    '392': &codigopenal_3 {rige: 1927-10-12, duda: 'LeyChile anota una reforma del 4 de marzo de 2020, pero su página muestra las mismas palabras desde la versión del 12 de octubre de 1927; falta comprobar qué cambió.'}
+    '393': *codigopenal_3
+    '376': &codigopenal_4 {derogado: 1994-09-23, duda: 'La Ley 19.335 se publicó el 23 de septiembre de 1994, pero la tabla de versiones de LeyChile dice que rige desde el 24 de diciembre de 1993, antes de publicarse; falta comprobar desde qué día.'}
+    '377': *codigopenal_4
+    '378': *codigopenal_4
+    '379': *codigopenal_4
+    '380': *codigopenal_4
+    '381': *codigopenal_4
+cl-ley-19696:
+  id_bcn: 176595
+  correcciones:
+    '29': [["Notificaci\uFFFDnes", "Notificaciones"]]
+    '30': [["Notificaci\uFFFDnes", "Notificaciones"]]
+    '87': [["Instrucci\uFFFDnes", "Instrucciones"]]
+    '320': [["Instrucci\uFFFDnes", "Instrucciones"]]
+    '364': [["Resoluci\uFFFDnes", "Resoluciones"]]
+    '370': [["Resoluci\uFFFDnes", "Resoluciones"]]
+    '225': [["como Ley 21459 medios", "como medios"]]
+  publicada: 2000-10-12
+  rige: 2000-12-16
+  cita: regirá para las regiones de Coquimbo y de la Araucanía, desde el 16 de diciembre de 2000
+  versiones: [2001-10-13, 2002-01-30, 2002-05-31, 2003-12-20, 2004-10-06, 2005-11-14, 2007-11-15, 2008-03-14, 2011-04-08, 2012-05-11, 2012-06-02, 2016-07-05, 2017-03-29, 2018-01-27, 2020-03-04, 2021-11-30, 2022-12-30, 2022-12-31, 2023-04-10, 2023-05-23, 2023-06-15, 2023-11-09, 2023-11-23, 2023-11-24, 2023-12-16, 2024-06-21, 2024-09-04, 2025-02-12, 2026-04-02, 2026-07-22, 2026-10-10, 2026-10-16]
+  reformas:
+    2012-06-27: {rige: 2013-12-27}
+    2015-04-21: {rige: 2015-10-22, norma: Ley 20.830}
+    2018-01-20: {rige: 2022-10-03}
+    2022-06-20: {rige: 2024-06-21}
+    2023-08-21: {rige: 2023-11-22, norma: Ley 21.592}
+    2023-12-26: {rige: 2025-03-07}
+    2024-03-21: {rige: 2025-11-28}
+  articulos:
+    '423': {rige: 2018-02-15, duda: 'LeyChile anota una reforma del 22 de febrero de 2018, pero su página muestra las mismas palabras desde la versión del 15 de febrero de 2018; falta comprobar qué cambió.'}
+    '280': {rige: 2022-10-03, duda: 'LeyChile anota una reforma del 31 de diciembre de 2022, pero su página muestra las mismas palabras desde la versión del 3 de octubre de 2022; falta comprobar qué cambió.'}
+    '224': {rige: 2000-12-16, duda: 'LeyChile anota una reforma del 15 de junio de 2023, pero su página muestra las mismas palabras desde la versión del 12 de octubre de 2000; falta comprobar qué cambió.'}
+    '223': {rige: 2023-06-15, duda: 'LeyChile anota una reforma del 21 de junio de 2024, pero su página muestra las mismas palabras desde la versión del 15 de junio de 2023; falta comprobar qué cambió.'}
+    191 BIS: {derogado: 2022-12-30, duda: 'El XML de LeyChile lo da por derogado desde el 3 de octubre de 2022 y su tabla de versiones, desde el 30 de diciembre de 2022; falta comprobar desde qué día.'}
+cl-ley-1552:
+  id_bcn: 22740
+  renombrar: [^$, de la ley aprobatoria]
+  publicada: 1902-08-30
+  rige: 1903-03-01
+  cita: comenzará a rejir desde el 1.° de Marzo de 1903
+  versiones: [1952-04-02, 1976-04-29, 1978-10-28, 1980-11-18, 1985-01-09, 1988-05-24, 1989-01-18, 1989-06-10, 1989-12-20, 1991-02-14, 1994-08-08, 1994-10-07, 1995-02-18, 1995-05-24, 1995-09-20, 1995-12-16, 1996-03-19, 1998-12-01, 2001-08-08, 2002-05-31, 2003-10-03, 2003-10-10, 2004-05-17, 2004-08-30, 2007-06-26, 2007-11-12, 2014-09-04, 2019-05-14, 2022-06-30]
+  reformas:
+    2014-01-02: {rige: 2016-08-30}
+    2014-01-09: {rige: 2014-10-10, norma: Ley 20.720}
+    2015-04-21: {rige: 2015-10-22, norma: Ley 20.830}
+    2016-12-19: {rige: 2016-06-19, norma: Ley 20.886}
+    2018-02-22: {rige: 2018-03-01, norma: Ley 21.073}
+    2021-11-30: {rige: 2021-12-11, norma: Ley 21.394}
+  articulos:
+    '709': &ley1552_1 {rige: 1989-12-20, nota: El texto aparece en la versión oficial que rige desde el 20 de diciembre de 1989.}
+    '715': *ley1552_1
+    '722': *ley1552_1
+    '735': *ley1552_1
+    '434': &ley1552_2 {rige: 1988-05-24, duda: 'LeyChile anota una reforma del 19 de marzo de 1996, pero su página muestra las mismas palabras desde la versión del 24 de mayo de 1988; falta comprobar qué cambió.'}
+    '748': *ley1552_2
+    '497': {rige: 2022-09-15, nota: El texto aparece en la versión oficial que rige desde el 15 de septiembre de 2022.}
+    '617': &ley1552_3 {derogado: 1988-05-24, duda: 'LeyChile anota al margen que lo derogó la Ley 14.550, publicada el 3 de marzo de 1961, pero su tabla de versiones lo muestra derogado solo desde el 24 de mayo de 1988; falta comprobar desde qué día.'}
+    '618': *ley1552_3
+    '619': *ley1552_3
+    '620': *ley1552_3
+    '621': *ley1552_3
+    '622': *ley1552_3
+    '623': *ley1552_3
+    '624': *ley1552_3
+    '625': *ley1552_3
+    '626': *ley1552_3
+    '627': *ley1552_3
+    '667': &ley1552_4 {derogado: 1988-05-24, duda: 'LeyChile anota al margen que lo derogó la Ley 9.909, publicada el 28 de mayo de 1951, pero su tabla de versiones lo muestra derogado solo desde el 24 de mayo de 1988; falta comprobar desde qué día.'}
+    '668': *ley1552_4
+    '669': *ley1552_4
+    '670': *ley1552_4
+    '671': *ley1552_4
+    '672': *ley1552_4
+    '673': *ley1552_4
+    '674': *ley1552_4
+    '675': *ley1552_4
+    '676': *ley1552_4
+    '677': *ley1552_4
+    '678': *ley1552_4
+    '679': *ley1552_4
+    '740': &ley1552_5 {derogado: 1996-03-19, duda: 'LeyChile anota al margen que lo derogó la Ley 18.680, publicada el 11 de enero de 1988, pero su tabla de versiones lo muestra derogado solo desde el 19 de marzo de 1996; falta comprobar desde qué día.'}
+    '741': *ley1552_5
+    '742': *ley1552_5
+    '743': *ley1552_5
+    '744': *ley1552_5
+    '745': *ley1552_5
+    '746': *ley1552_5
+    '747': *ley1552_5
+# publicada: LeyChile no da fecha de publicación de este código; es la fecha de promulgación que anota.
+cl-codigo-comercio:
+  id_bcn: 1974
+  publicada: 1865-11-23
+  rige: 1867-01-01
+  cita: El presente Código comenzará a regir desde el 1° de Enero de 1867
+  versiones: [1865-11-24, 1924-01-02, 1934-12-19, 1938-01-13, 1943-10-21, 1952-04-02, 1957-10-21, 1968-10-01, 1971-12-20, 1974-12-31, 1982-01-14, 1982-05-25, 1988-01-11, 1988-01-20, 1988-10-20, 1989-06-09, 1991-02-14, 1993-06-01, 1997-04-11, 1998-04-16, 2001-09-27, 2004-03-23, 2007-06-05, 2021-04-13, 2023-09-23]
+  reformas:
+    2009-10-20: {rige: 2010-01-01, norma: Ley 20.382}
+    2013-05-09: {rige: 2013-12-01, norma: Ley 20.667}
+    2014-01-09: {rige: 2014-10-10, norma: Ley 20.720}
+    2023-01-04: {rige: 2023-02-03, norma: Ley 21.521}
+  articulos:
+    '822': {rige: 1867-01-01, duda: 'LeyChile anota una reforma del 1 de octubre de 1968, pero su página muestra las mismas palabras desde la versión del 24 de noviembre de 1865; falta comprobar qué cambió.'}
+    '1220': &codigocomercio_1 {rige: 2014-10-10, nota: El texto aparece en la versión oficial que rige desde el 10 de octubre de 2014.}
+    '1224': *codigocomercio_1
+    '451': &codigocomercio_2 {derogado: 1981-10-22, nota: Así lo muestra la tabla oficial de versiones de LeyChile.}
+    '452': *codigocomercio_2
+    '453': *codigocomercio_2
+    '454': *codigocomercio_2
+    '455': *codigocomercio_2
+    '456': *codigocomercio_2
+    '457': *codigocomercio_2
+    '458': *codigocomercio_2
+    '459': *codigocomercio_2
+    '460': *codigocomercio_2
+    '461': *codigocomercio_2
+    '462': *codigocomercio_2
+    '463': *codigocomercio_2
+    '464': *codigocomercio_2
+    '465': *codigocomercio_2
+    '466': *codigocomercio_2
+    '467': *codigocomercio_2
+    '468': *codigocomercio_2
+    '469': *codigocomercio_2
+    '559': {rige: 2013-12-01, duda: 'LeyChile anota una reforma del 9 de enero de 2014, pero su página muestra las mismas palabras desde la versión del 1 de diciembre de 2013; falta comprobar qué cambió.'}
+    538 BIS: {rige: 2022-06-07, nota: El texto aparece en la versión oficial que rige desde el 7 de junio de 2022.}
+cl-dl-830-1974:
+  id_bcn: 6374
+  quitar_del_numero: (?i)\(del art\.? ?1\)
+  publicada: 1974-12-31
+  transitorios: 1975-01-01
+  rige: 1975-01-01
+  cita: El presente Código empezará a regir desde el 1° de Enero de 1975
+  versiones: [1975-02-18, 1975-03-01, 1976-12-03, 1980-07-02, 1981-02-12, 1982-03-26, 1982-10-28, 1990-06-28, 1997-07-30, 1998-07-29, 2001-06-19, 2002-05-31, 2003-10-10, 2005-07-01, 2008-05-02, 2010-04-30, 2013-02-01, 2014-01-31, 2014-05-28, 2016-02-08, 2023-12-30, 2025-07-11]
+  reformas:
+    1978-12-22: {rige: 1979-01-01}
+    1982-11-26: {rige: 1983-01-01}
+    2009-01-27: {rige: 2013-02-01, norma: Ley 20.322}
+    2014-01-09: {rige: 2014-10-10, norma: Ley 20.720}
+    2014-09-29: {rige: 2015-09-30}
+    2017-10-20: {rige: 2017-11-01, norma: Ley 21.039}
+    2017-11-23: {rige: 2017-12-01, norma: Ley 21.047}
+    2020-02-24: {rige: 2020-03-01, norma: Ley 21.210}
+    2024-10-24: {rige: 2024-11-01}
+    2026-10-17: {rige: 2026-11-01, norma: Ley 21.850}
+  articulos:
+    '22': &dl8301974_1 {rige: 1975-01-01, duda: 'LeyChile anota una reforma del 27 de enero de 2009, pero su página muestra las mismas palabras desde la versión del 1 de enero de 1975; falta comprobar qué cambió.'}
+    '27': *dl8301974_1
+    '131': {rige: 2013-02-01, duda: 'LeyChile anota una reforma del 4 de septiembre de 2014, pero su página muestra las mismas palabras desde la versión del 1 de febrero de 2013; falta comprobar qué cambió.'}
+    '3': &dl8301974_2 {rige: 2025-01-01, nota: El texto aparece en la versión oficial que rige desde el 1 de enero de 2025.}
+    6 BIS: &dl8301974_3 {rige: 2025-05-01, nota: El texto aparece en la versión oficial que rige desde el 1 de mayo de 2025.}
+    '9': *dl8301974_3
+    '11': *dl8301974_3
+    '53': *dl8301974_2
+    '55': *dl8301974_2
+    '89': {rige: 2025-07-01, nota: El texto aparece en la versión oficial que rige desde el 1 de julio de 2025.}
+    92 TER: *dl8301974_2
+    100 TER: &dl8301974_4 {rige: 2025-04-25, nota: El texto aparece en la versión oficial que rige desde el 25 de abril de 2025.}
+    100 QUÁTER: *dl8301974_4
+    100 QUINQUIES: *dl8301974_4
+    '130': *dl8301974_2
+    131 BIS: *dl8301974_2
+    '161': *dl8301974_2
+    '169': *dl8301974_2
+    '170': *dl8301974_2
+    '171': &dl8301974_5 {rige: 2025-01-24, nota: El texto aparece en la versión oficial que rige desde el 24 de enero de 2025.}
+    '174': *dl8301974_5
+    '175': *dl8301974_2
+    '176': *dl8301974_2
+    '178': *dl8301974_5
+    '179': *dl8301974_5
+    '180': *dl8301974_2
+    '185': *dl8301974_5
+    197 BIS: *dl8301974_2
+cl-dl-825-1974:
+  id_bcn: 6369
+  publicada: 1974-12-31
+  rige: 1975-03-01
+  cita: Las disposiciones de la Ley sobre Impuesto a las Ventas y Servicios regirán a contar del 1° de Marzo de 1975
+  versiones: [1975-03-01, 1976-12-03, 1979-07-31, 1984-12-28, 1985-12-28, 1987-07-23, 1987-12-31, 1988-12-29, 1989-01-14, 1989-10-20, 1997-07-30, 1998-12-30, 2001-07-28, 2003-11-19, 2014-01-31, 2017-03-13, 2025-08-01]
+  reformas:
+    1978-08-25: {rige: 1985-12-28}
+    1980-07-25: {rige: 1985-12-28}
+    1981-02-12: {rige: 1988-06-21}
+    2012-09-27: {rige: 2013-01-01, norma: Ley 20.630}
+    2014-09-29: {rige: 2016-01-01}
+    2016-02-08: {rige: 2016-01-01, norma: Ley 20.899}
+    2020-02-24: {rige: 2020-03-01, norma: Ley 21.210}
+    2021-12-24: {rige: 2022-03-25}
+    2022-02-04: {rige: 2023-01-01}
+    2022-07-26: {rige: 2025-01-01, norma: Ley 21.462}
+    2024-10-24: {rige: 2024-11-01}
+    2026-02-05: {rige: 2026-03-01}
+  articulos:
+    '1': &dl8251974_1 {rige: 1975-03-01, duda: 'LeyChile anota una reforma del 3 de diciembre de 1976, pero su página muestra las mismas palabras desde la versión del 1 de marzo de 1975; falta comprobar qué cambió.'}
+    '7': *dl8251974_1
+    '25': &dl8251974_2 {rige: 1985-12-28, nota: El texto aparece en la versión oficial que rige desde el 28 de diciembre de 1985.}
+    '26': *dl8251974_2
+    '27': *dl8251974_2
+    '38': &dl8251974_3 {rige: 1987-12-31, nota: El texto aparece en la versión oficial que rige desde el 31 de diciembre de 1987.}
+    '39': *dl8251974_3
+    '51': {rige: 1979-07-31, nota: El mismo texto figuraba antes como artículo 61; lleva este número desde la versión del 31 de julio de 1979.}
+    '52': &dl8251974_4 {rige: 1979-07-31, nota: El texto aparece en la versión oficial que rige desde el 31 de julio de 1979.}
+    '58': *dl8251974_4
+    '60': *dl8251974_4
+    '68': &dl8251974_5 {rige: 1988-06-21, nota: El texto aparece en la versión oficial que rige desde el 21 de junio de 1988.}
+    '72': {rige: 1979-07-31, nota: El mismo texto figuraba antes como artículo 84; lleva este número desde la versión del 31 de julio de 1979.}
+    '66': *dl8251974_5
+    '67': *dl8251974_5
+    '43': *dl8251974_2
+    '57': {rige: 1980-07-25, nota: El texto aparece en la versión oficial que rige desde el 25 de julio de 1980.}
+    '46': {rige: 2007-01-01, nota: El texto aparece en la versión oficial que rige desde el 1 de enero de 2007.}
+    '14': {rige: 2003-08-13, duda: 'LeyChile anota una reforma del 28 de abril de 2006, pero su página muestra las mismas palabras desde la versión del 13 de agosto de 2003; falta comprobar qué cambió.'}
+    '42': {rige: 2014-10-01, nota: El texto aparece en la versión oficial que rige desde el 1 de octubre de 2014.}
+    '11': &dl8251974_6 {rige: 2020-05-25, nota: El texto aparece en la versión oficial que rige desde el 25 de mayo de 2020.}
+    27 BIS: *dl8251974_6
+    35 B: *dl8251974_6
+    35 C: *dl8251974_6
+    35 E: *dl8251974_6
+    35 F: *dl8251974_6
+    35 H: *dl8251974_6
+    '54': &dl8251974_7 {rige: 2020-08-25, duda: 'LeyChile anota una reforma del 2 de septiembre de 2020, pero su página muestra las mismas palabras desde la versión del 25 de agosto de 2020; falta comprobar qué cambió.'}
+    '64': {rige: 2020-03-01, duda: 'LeyChile anota una reforma del 2 de septiembre de 2020, pero su página muestra las mismas palabras desde la versión del 1 de marzo de 2020; falta comprobar qué cambió.'}
+    '69': *dl8251974_7
+    3 BIS: &dl8251974_8 {rige: 2025-10-25, nota: El texto aparece en la versión oficial que rige desde el 25 de octubre de 2025.}
+    '4': *dl8251974_8
+cl-ley-19968:
+  id_bcn: 229557
+  correcciones:
+    '23': [["Notificaci\uFFFDnes", "Notificaciones"]]
+  publicada: 2004-08-30
+  rige: 2005-10-01
+  cita: Esta ley empezará a regir el día 1 de octubre de 2005
+  versiones: [2005-10-07, 2005-12-07, 2005-12-15, 2007-06-02, 2007-09-29, 2008-09-15, 2020-08-14, 2021-10-04, 2022-03-15, 2024-06-14, 2026-07-22]
+  reformas:
+    2017-07-07: {rige: 2019-07-08, norma: Ley 21.017}
+    2021-11-30: {rige: 2021-12-11, norma: Ley 21.394}
+  articulos:
+    '65': {rige: 2005-10-01, duda: 'LeyChile anota una reforma del 30 de noviembre de 2021, pero su página muestra las mismas palabras desde la versión del 1 de octubre de 2005; falta comprobar qué cambió.'}
+    '127': &ley19968_1 {rige: 2005-01-01, cita: Lo dispuesto en los artículos 127 y 128 regirá a partir del día 1 de enero de 2005}
+    '128': *ley19968_1
+cl-ley-19947:
+  id_bcn: 225128
+  quitar_del_numero: (?i)\(del art\. primero\)
+  publicada: 2004-05-17
+  rige: 2004-11-18
+  cita: Esta ley entrará en vigencia seis meses después de su publicación en el Diario Oficial
+  computo: el día siguiente a cumplirse seis meses desde el 17 de mayo de 2004
+  versiones: [2008-09-15, 2013-06-21, 2021-08-16, 2022-12-28, 2024-06-19]
+  reformas:
+    2021-12-10: {rige: 2022-03-10, norma: Ley 21.400}
+cl-dfl-1-2009:
+  id_bcn: 1007469
+  columna_de_notas: true
+  correcciones:
+    '85': [["Artículos 85.- Los", "Los"]]
+  palabras_partidas:
+    '2': [Sobrepas ar, pa ra, trán sito, exclusi va]
+    '4': [s e, interme dio, in formación]
+    '13': [Acredi tar, algun a, obtene r, cur so, requis ito, po nerla, conduci r, esc ribir]
+    '16': [c onducir]
+    '39': [oto rgarse, artí culo]
+    '41': [inscri tos]
+    '53': [cont ener]
+    '75': [cumpl an, q ue, vehícul os, l os]
+    '96': [cas os, infrac ción, dispue sto]
+    '146': [e n, a proxime]
+    '148': [M unicipalidades]
+    '160': [servi cios, l os, De stinar, genera l, autorizac ión, mol este, tráns ito, cal zadas, d e, ma ntener]
+    '200': [excepció n, d e, e n, autorizad o, autorizad os]
+    '201': [reglament o, es colares, artí culo, Transita r, licenci a, al quiler, l a, ese nciales, contravenc ión, circuns tancias]
+    '211': [informaci ón]
+  publicada: 2009-10-29
+  rige: 2009-10-29
+  versiones: [2012-03-15, 2012-07-11, 2012-10-29, 2014-09-16, 2015-11-25, 2015-11-30, 2016-07-05, 2018-08-04, 2019-03-01, 2019-05-30, 2022-02-14, 2022-10-04, 2023-02-13, 2023-03-30, 2023-06-16, 2023-08-05, 2023-09-11, 2025-04-05, 2026-01-14, 2026-06-02, 2026-08-12, 2026-08-27, 2026-10-16, 2026-10-22]
+  reformas:
+    2016-11-17: {rige: 2017-02-15, norma: Ley 20.967}
+    2018-04-05: {rige: 2018-06-04, norma: Ley 21.083}
+    2018-05-10: {rige: 2018-11-11, norma: Ley 21.088}
+    2019-11-11: {rige: 2021-05-22}
+    2022-02-15: {rige: 2022-08-14, norma: Ley 21.425}
+    2024-03-21: {rige: 2025-11-28}
+  articulos:
+    5 transitorio: {rige: 2011-06-23, duda: 'LeyChile anota una reforma del 9 de julio de 2011, pero su página muestra las mismas palabras desde la versión del 23 de junio de 2011; falta comprobar qué cambió.'}
+    '91': {rige: 2009-10-29, duda: 'LeyChile anota una reforma del 15 de marzo de 2012, pero su página muestra las mismas palabras desde la versión del 29 de octubre de 2009; falta comprobar qué cambió.'}
+    39 BIS: {rige: 2023-11-10, nota: El texto aparece en la versión oficial que rige desde el 10 de noviembre de 2023.}
+    87 TER: {rige: 2025-04-05, nota: El mismo texto figuraba antes como artículo 87 bis; lleva este número desde la versión del 5 de abril de 2025.}
+cl-dfl-3-2006:
+  id_bcn: 250708
+  columna_de_notas: true
+  quitar_del_numero: (?i)\(del art\. [uú]nico\)
+  palabras_partidas:
+    '49': [E l]
+  publicada: 2006-06-20
+  rige: 2006-06-20
+  versiones: [2007-01-26, 2012-02-06]
+  reformas:
+    2021-07-05: {rige: 2022-05-09}
+  articulos:
+    17 BIS D: {rige: 2006-06-20, duda: 'LeyChile anota una reforma del 25 de julio de 2006, pero su página muestra las mismas palabras desde la versión del 20 de junio de 2006; falta comprobar qué cambió.'}
+    '31': {rige: 2006-06-20, duda: 'LeyChile anota una reforma del 26 de enero de 2007, pero su página muestra las mismas palabras desde la versión del 20 de junio de 2006; falta comprobar qué cambió.'}
+    '62': &dfl32006_1 {rige: 2006-06-20, duda: 'LeyChile anota una reforma del 5 de julio de 2021, pero su página muestra las mismas palabras desde la versión del 20 de junio de 2006; falta comprobar qué cambió.'}
+    62 BIS: *dfl32006_1
+    62 TER: *dfl32006_1
+    '63': *dfl32006_1
+    '64': *dfl32006_1
+    '66': *dfl32006_1
+    '67': *dfl32006_1
+cl-ley-17336:
+  id_bcn: 28933
+  publicada: 1970-10-02
+  rige: 1970-10-02
+  versiones: [1992-09-17, 2003-11-04, 2003-11-19, 2004-01-31, 2010-05-04, 2014-05-29, 2016-10-29, 2017-11-03]
+cl-dfl-1-2001:
+  id_bcn: 191865
+  columna_de_notas: true
+  palabras_partidas:
+    '1': [Segur idad]
+  publicada: 2001-11-17
+  rige: 2001-11-17
+  versiones: [2003-06-23, 2005-02-16, 2006-01-05, 2011-02-16, 2016-01-05, 2018-02-15]
+  reformas:
+    2008-08-20: {rige: 2009-04-20}
+    2024-01-15: {rige: 2024-08-01, norma: Ley 21.643}
+cl-ley-20609:
+  id_bcn: 1042092
+  publicada: 2012-07-24
+  rige: 2012-07-24
+  versiones: [2022-05-07, 2024-06-14]
