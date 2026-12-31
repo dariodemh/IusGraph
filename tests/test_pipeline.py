@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
-from iusgraph.bill_evaluator import evaluate_bill, evaluate_bill_payload
+from iusgraph.bill_evaluator import evaluate_bill_payload
 from iusgraph.cli import main as cli_main
 from iusgraph.compiler import compile_parquet_to_sqlite, compile_vault
 from iusgraph.proposals import (

@@ -38,10 +38,6 @@ def _idioma(texto: str, en: bool) -> str:
     return re.sub(r"\[\[(.*?)\|\|(.*?)\]\]", lambda m: m.group(2 if en else 1), texto, flags=re.S)
 
 
-def _json_en_html(x: Any) -> str:
-    return json.dumps(x, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-
-
 def _sobre(color: str) -> str:
     """Texto negro o blanco, el que más contraste con ese color."""
     try:

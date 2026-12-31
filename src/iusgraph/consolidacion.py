@@ -2538,30 +2538,3 @@ def consolidar(
                 aviso = f"El inciso «{repetido}» aparece dos veces seguidas: uno puede ser el texto anterior a una reforma."
                 v.nota_vigencia = f"{v.nota_vigencia.rstrip()} {aviso}" if v.nota_vigencia else aviso
     return resultado
-
-
-def a_registros(arts: list[ArticuloConsolidado]) -> list[dict[str, Any]]:
-    """Convierte a dicts serializables (fechas ISO)."""
-    out = []
-    for a in arts:
-        out.append(
-            {
-                "numero": a.numero,
-                "slug": a.slug,
-                "titulo": a.titulo,
-                "notas": a.notas,
-                "advertencias": a.advertencias,
-                "versiones": [
-                    {
-                        "texto": v.texto,
-                        "desde": v.desde.isoformat() if v.desde else None,
-                        "hasta": v.hasta.isoformat() if v.hasta else None,
-                        "estado": v.estado,
-                        "origen": v.origen,
-                        "requiere_cotejo": v.requiere_cotejo,
-                    }
-                    for v in a.versiones
-                ],
-            }
-        )
-    return out

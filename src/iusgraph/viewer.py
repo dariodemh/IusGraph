@@ -470,51 +470,6 @@ def build_wiki_bundle(db_path: Path, slug: str) -> dict[str, Any] | None:
     }
 
 
-def build_web_snapshot(db_path: Path, max_article_chars: int = 2200) -> dict[str, Any]:
-    """Snapshot monolítico (conservado por compatibilidad con tests/exportadores antiguos)."""
-    conn = sqlite3.connect(db_path)
-    conn.row_factory = sqlite3.Row
-    meta, materias, normas, aristas, antinomias, wikis = _query_normas_base(conn)
-    articulos = []
-    for r in conn.execute(
-        "SELECT id, jurisdiccion, norma_id, numero_articulo, titulo_articulo, vigente_desde, vigente_hasta, "
-        "estado, materias_json, contenido_md FROM articulos ORDER BY norma_id, numero_articulo"
-    ).fetchall():
-        articulos.append(
-            {
-                "id": r["id"],
-                "jurisdiccion": r["jurisdiccion"],
-                "norma_id": r["norma_id"],
-                "numero_articulo": r["numero_articulo"],
-                "titulo_articulo": r["titulo_articulo"],
-                "vigente_desde": r["vigente_desde"],
-                "vigente_hasta": r["vigente_hasta"],
-                "estado": r["estado"],
-                "materias": json.loads(r["materias_json"] or "[]"),
-                "contenido_md": (r["contenido_md"] or "")[:max_article_chars],
-            }
-        )
-    conn.close()
-    return {
-        "partitioned": False,
-        "meta": meta,
-        "counts": {
-            "materias": len(materias),
-            "normas": len(normas),
-            "articulos": len(articulos),
-            "aristas": len(aristas),
-            "antinomias": len(antinomias),
-            "wikis": len(wikis),
-        },
-        "materias": materias,
-        "normas": normas,
-        "articulos": articulos,
-        "aristas": aristas,
-        "antinomias": antinomias,
-        "wikis": wikis,
-    }
-
-
 _VIEWER_HTML = (WEB / "visor.html").read_text(encoding="utf-8")
 
 
