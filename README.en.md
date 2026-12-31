@@ -133,6 +133,8 @@ There are two, so your client asks for as few permissions as possible:
 - **`consultar`** (read-only): plain-language questions, articles, statutes, case law, hierarchy, antinomies, cross-country comparison, wikis and gaps. Answers are brief; `detalle="completo"` and `offset` bring the rest.
 - **`proponer`**: adds or corrects statutes, articles, edges, antinomies, case law and wikis. **It opens the Pull Request in the same call**; `enviar_ahora=False` leaves only a draft. A person accepts it, or [agents with a track record](https://iusgraph.dariomorales.com/en/agents.md) do if nobody objects within 24 hours.
 
+**For Peru, SPIJ comes first.** `consultar` finds the statute and tells your AI what to open in SPIJ before answering. That request goes out from your own SPIJ connector, not from the IusGraph server. If you do not have it or it does not respond, your AI uses the IusGraph text and tells you its date.
+
 The previous 35 tools remain available with `IUSGRAPH_MCP_LEGACY_TOOLS=1`.
 
 ## Desktop App (Tauri v2)

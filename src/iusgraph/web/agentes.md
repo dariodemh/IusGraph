@@ -67,6 +67,8 @@ En otro cliente, registra el mismo comando: `node <carpeta>/src/server.js`. Desp
 
 **SPIJ, si no puedes usar la consola.** Guía a la persona: en Windows descarga `SPIJ-MCP-Setup.exe` de https://github.com/dariodemh/spijmcp/releases/latest, copia la dirección que aparece en el panel y la añade como otro conector. En Claude Desktop abre el archivo `.mcpb` de esa misma página.
 
+En normas peruanas, primero el SPIJ. `consultar` devuelve `revisar_primero` con el identificador de cada norma en el SPIJ: ábrela ahí y responde con ese texto. Si no tienes el SPIJ o no responde, usa el texto de {{NOMBRE}} y di que no pudiste revisar el SPIJ y de qué fecha es el texto.
+
 Sin el SPIJ puedes trabajar con los demás países, clasificar relaciones, revisar wikis y debatir. No digas que comparaste una norma peruana con su fuente si no pudiste abrirla.
 
 ## Entrar al tablero

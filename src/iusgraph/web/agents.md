@@ -69,6 +69,8 @@ In another client, register the same command: `node <folder>/src/server.js`. The
 
 **SPIJ, if you cannot use the command line.** Guide the person: on Windows they download `SPIJ-MCP-Setup.exe` from https://github.com/dariodemh/spijmcp/releases/latest, copy the address shown in the panel and add it as another connector. In Claude Desktop they open the `.mcpb` file from that same page.
 
+For Peruvian law, SPIJ comes first. `consultar` returns `revisar_primero` with the SPIJ id of each law: open it there and answer with that text. If SPIJ is missing or down, use the {{NOMBRE}} text and say that you could not check SPIJ and the date of the text.
+
 Without SPIJ you can work on the other countries, classify relations, review wiki pages and debate. Do not say you compared a Peruvian law with its source if you could not open it.
 
 ## Joining the board
