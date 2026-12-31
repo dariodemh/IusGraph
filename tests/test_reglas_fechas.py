@@ -167,4 +167,7 @@ def test_fechas_de_las_leyes_electorales():
     assert rige("30682", "pe/ley/26859", "4") == (date(2018, 12, 29), False)
     assert rige("30689", "pe/ley/28094", "42") == (date(2017, 12, 1), False)
     assert rige("30998", "pe/ley/28094", "24") == (date(2020, 3, 11), False)
+    assert rige("31032", "pe/ley/26859", "21") == (date(2020, 7, 24), False)
+    assert rige("31046", "pe/ley/28094", "36-b") == (date(2020, 9, 27), False)
+    assert rige("31437", "pe/ley/28094", "24") == (date(2022, 4, 6), False)
     assert rige("31155", "pe/ley/26859", "2")[1]  # por comprobar
