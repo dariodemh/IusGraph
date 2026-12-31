@@ -84,6 +84,16 @@ def test_lista_de_conceptos_al_final():
     assert arts["1"]["texto"] == "Las empresas se sujetan a la ley."
 
 
+def test_lista_de_resoluciones_y_doctrina_al_final():
+    """Ley 1753 de 2015, art. 59."""
+    lista = "".join(f"<p>{x}</p>" for x in (
+        "Resolución MINEDUCACIÓN 10281 de 2016", "Secretaría Distrital de Hacienda", "2024:",
+        "Concepto SDHBOG 2024EE181138 de 2024 - Propiedades, planta y equipo - Otros activos. Reconocimiento con el FFIE"))
+    arts = _senado(_art("1", "El Ministerio establecerá los mecanismos.") + lista + _art("2", "Recauda:") + "<p>Secretaría Distrital de Hacienda</p>")
+    assert arts["1"]["texto"] == "El Ministerio establecerá los mecanismos."
+    assert arts["2"]["texto"].endswith("Secretaría Distrital de Hacienda")
+
+
 def test_redaccion_anterior_a_la_vista():
     pestana = '<div><a href="javascript:insRow3()">Legislación Anterior</a></div><table id="Table3"></table>'
     anterior = '<p><span class="b_aj">Texto original de la Ley 1708 de 2014:</span></p><p>Los bienes viejos.</p>'
