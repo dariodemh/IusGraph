@@ -1,0 +1,28 @@
+name: Validación en Windows y macOS
+
+# La validación de cada aporte corre en Linux. Aquí se prueba que el mismo comando funcione en las otras computadoras,
+# solo cuando cambia el comando o lo que instala.
+on:
+  pull_request:
+    paths: ["scripts/comprobar.py", "pyproject.toml", ".github/workflows/probar-computadoras.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  comprobar:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: python scripts/comprobar.py
+      - name: La segunda vez reutiliza lo instalado
+        run: python scripts/comprobar.py --rapido

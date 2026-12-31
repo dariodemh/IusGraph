@@ -104,8 +104,8 @@ iusgraph search "informacion relevante" --jurisdiccion co
 # Abrir visor local interactivo en http://127.0.0.1:8766 (otro puerto: --port 8770)
 iusgraph ui --db dist/iusgraph.db
 
-# Ejecutar pruebas
-pytest
+# Correr la misma validación que GitHub (instala sola lo que falte)
+python scripts/comprobar.py
 ```
 
 ## Servidor MCP (local, relay HTTPS y Docker público)
