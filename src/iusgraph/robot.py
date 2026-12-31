@@ -31,10 +31,11 @@ class Cambios:
     """Identificadores por clase de cambio; las listas vacías no se guardan."""
 
     clases: dict[str, list[str]] = field(default_factory=dict)
+    recien_vuelto: bool = False  # alguien volvió a una versión anterior: publicar solo traería de nuevo lo que quitó
 
     def motivos(self) -> list[str]:
         """Por qué tiene que mirarla una persona. Vacío si puede salir sola."""
-        return [f"{len(ids)} {clase}" + (f" (el tope es {TOPES[clase]})" if clase in TOPES else "")
+        return ["alguien volvió a una versión anterior"] * self.recien_vuelto + [f"{len(ids)} {clase}" + (f" (el tope es {TOPES[clase]})" if clase in TOPES else "")
                 for clase, ids in self.clases.items() if len(ids) > TOPES.get(clase, 0)]
 
     def destino(self) -> str:
@@ -110,8 +111,10 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--antes", type=Path, required=True, help="base publicada")
     p.add_argument("--despues", type=Path, required=True, help="base por publicar")
+    p.add_argument("--recien-vuelto", action="store_true", help="lo publicado es una vuelta atrás (ver `iusgraph.volver`)")
     a = p.parse_args()
     cambios = comparar(a.antes, a.despues)
+    cambios.recien_vuelto = a.recien_vuelto
     print(cambios.markdown())
     destino = cambios.destino()
     if salida := os.environ.get("GITHUB_OUTPUT"):

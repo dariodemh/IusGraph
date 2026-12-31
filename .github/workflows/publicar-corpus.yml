@@ -9,16 +9,25 @@ name: Publicar el corpus
 #
 # No hay clave de Hugging Face guardada: GitHub se identifica ante Hugging Face, que solo reconoce este flujo en `main`.
 on:
+  schedule:
+    - cron: "0 8 * * *"  # solo corre si PUBLICAR_HF existe; la web se rehace a las 09:00
   workflow_dispatch:
+    inputs:
+      volver_a:
+        description: "Volver a una versión anterior: escribe `anterior` o una marca `antes-de-…`. Vacío: publicar"
+        default: ""
   pull_request:
     paths:
       - .github/workflows/publicar-corpus.yml
       - src/iusgraph/robot.py
       - src/iusgraph/publicar.py
+      - src/iusgraph/volver.py
+      - src/iusgraph/proposals.py
       - scripts/push_to_hf.py
 
 concurrency:
-  group: publicar-corpus-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  # Volver no espera detrás de una publicación por aprobar; si algo se publicó entretanto, Hugging Face rechaza la vuelta
+  group: publicar-corpus-${{ github.event_name == 'pull_request' && github.ref || inputs.volver_a && 'volver' || 'main' }}
 
 permissions:
   contents: read
@@ -29,6 +38,7 @@ env:
 
 jobs:
   ensayar:
+    if: ${{ !inputs.volver_a && (github.event_name != 'schedule' || vars.PUBLICAR_HF != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     outputs:
@@ -55,7 +65,8 @@ jobs:
       - id: comparar
         name: Comparar con lo publicado
         run: |
-          python -m iusgraph.robot --antes publicada.db --despues dist_full/iusgraph.db | tee cambios.md
+          vuelto=$(python -c 'import os; from huggingface_hub import HfApi; from iusgraph.volver import recien_vuelto; print("--recien-vuelto" if recien_vuelto(HfApi(), os.environ["DATASET"]) else "")')
+          python -m iusgraph.robot --antes publicada.db --despues dist_full/iusgraph.db $vuelto | tee cambios.md
           cat cambios.md >> "$GITHUB_STEP_SUMMARY"
         shell: bash
       - name: Comprobar que no se pierde nada
@@ -71,6 +82,11 @@ jobs:
           print("Tablas con menos filas:", menos or "ninguna", "| artículos que se perderían:", fuera[:20] or "ninguno")
           sys.exit(bool(menos or fuera))
           PY
+      - name: Ensayar la vuelta a la versión anterior, sin cambiar nada
+        if: github.event_name == 'pull_request'
+        run: |
+          previa=$(python -c 'import os; from huggingface_hub import HfApi; print(HfApi().list_repo_commits(os.environ["DATASET"], repo_type="dataset")[5].commit_id)')
+          python -m iusgraph.volver --a "$previa"
 
   publicar:
     needs: ensayar
@@ -109,3 +125,45 @@ jobs:
         run: |
           python -c 'import os; from huggingface_hub import HfApi; HfApi().create_tag(os.environ["DATASET"], tag="antes-de-" + os.environ["GITHUB_RUN_ID"], revision=os.environ["REVISION"], repo_type="dataset", exist_ok=True)'
           iusgraph publish-hf
+
+  # El botón para deshacer: Actions → Publicar el corpus → Run workflow → volver_a. Sin PUBLICAR_HF solo muestra qué cambiaría.
+  ver-vuelta:
+    if: ${{ inputs.volver_a }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e ".[hf]"
+      - env:
+          VOLVER_A: ${{ inputs.volver_a }}
+        run: python -m iusgraph.volver --a "$VOLVER_A" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
+  volver:
+    needs: ver-vuelta
+    if: github.ref == 'refs/heads/main' && (vars.PUBLICAR_HF == 'visto-bueno' || vars.PUBLICAR_HF == 'solo')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: hf-visto-bueno
+    permissions:
+      contents: read
+      id-token: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e ".[hf]" "huggingface-hub>=1.19"
+      - env:
+          HF_OIDC_RESOURCE: datasets/${{ env.DATASET }}
+          VOLVER_A: ${{ inputs.volver_a }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m iusgraph.volver --a "$VOLVER_A" --aplicar --marca "antes-de-$GITHUB_RUN_ID"
+          gh workflow run deploy-web.yml --repo "$GITHUB_REPOSITORY"

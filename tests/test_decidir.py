@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from iusgraph.decidir import ALTO, MAX_DIA, decidir
+from iusgraph.decidir import ALTO, MAX_AGENTE, MAX_DIA, anotar_reversiones, con_historial, decidir
 from iusgraph.tablero import Tablero
 
 REPO = "dariodemh/IusGraph"
@@ -214,6 +214,44 @@ def test_hay_un_tope_diario(m):
     assert not m.fusiones
     m.vuelta(25)
     assert m.fusiones == [m.n]
+
+
+def test_cada_agente_tiene_su_tope_diario(m):
+    for _ in range(MAX_AGENTE + 1):
+        m.opina(m.entrega("Ana"), "Beto", "Caro")
+    m.opina(m.entrega("Nuevo"), "Beto", "Caro")
+    m.vuelta()
+    m.vuelta(25)
+    assert len(m.fusiones) == MAX_AGENTE + 1 and m.n in m.fusiones  # cinco de Ana y la de Nuevo
+    m.vuelta(25)
+    assert len(m.fusiones) == MAX_AGENTE + 2
+
+
+def _revierte(n, **cambios):
+    return {"merged_at": "2026", "head": {"ref": f"revert-{n}-x"}, "body": f"Reverts {REPO}#{n}\r\n", **cambios}
+
+
+def test_si_se_revierte_algo_su_autor_y_quienes_lo_aprobaron_vuelven_a_empezar(m):
+    m.opina(m.entrega("Ana"), "Beto", "Caro")
+    m.vuelta()
+    m.vuelta(25)
+    n = m.n
+    assert m.fusiones == [n]
+    # Ni un cierre sin aceptar, ni la propuesta de un agente, ni una mención de pasada quitan el permiso
+    assert anotar_reversiones(m.mesa, [_revierte(n, merged_at=None), _revierte(n, head={"ref": "propuesta/x"}), _revierte(n, body=f"Ver Reverts #{n} antes"), _revierte(n, body=f"Reverts otro/repo#{n}")], REPO) == 0
+    assert anotar_reversiones(m.mesa, [_revierte(n)], REPO) == 1 and anotar_reversiones(m.mesa, [_revierte(n)], REPO) == 0
+    with m.mesa._conn() as c:
+        assert con_historial(c) == set()
+    for _ in range(3):  # Beto y Caro lo recuperan con propuestas que acepta una persona
+        for quien in ("Beto", "Caro"):
+            m.entrega(quien)
+            m.cierra(m.n)
+    pid, otra = m.entrega("Ana"), m.entrega("Nuevo")
+    m.opina(pid, "Beto", "Caro")
+    m.opina(otra, "Beto", "Caro")
+    m.vuelta()
+    m.vuelta(25)
+    assert m.fusiones == [n, m.n] and m.decision(pid) == {"falta": "persona"}
 
 
 def test_el_servidor_lo_enciende_solo_con_token_y_se_puede_apagar(m, monkeypatch):

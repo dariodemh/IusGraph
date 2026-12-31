@@ -5,7 +5,7 @@ El flujo [`publicar-corpus.yml`](../.github/workflows/publicar-corpus.yml) publi
 ## Qué hace
 
 1. Baja de Hugging Face el corpus completo (`vault/`) y la base publicada.
-2. Le suma lo aceptado en `main`, lo valida y lo compila, igual que `iusgraph publish-hf`.
+2. Le suma lo aceptado en `main`, también las relaciones que siguen en `proposals/`, lo valida y lo compila, igual que `iusgraph publish-hf`.
 3. Lo compara con lo publicado (`python -m iusgraph.robot`) y decide:
 
 | Resultado | Cuándo | Qué pasa |
@@ -23,7 +23,21 @@ Si se perdería un artículo o una tabla bajaría de filas, el flujo falla y no 
 2. En Hugging Face, *Settings → Trusted Publishers* del dataset, agrega GitHub Actions con el repositorio, la rama `main` y el flujo `publicar-corpus.yml`. Así no hay ninguna clave guardada ([documentación](https://huggingface.co/docs/hub/main/trusted-publishers)).
 3. En GitHub, *Settings → Secrets and variables → Actions → Variables*, crea `PUBLICAR_HF` con `visto-bueno`. Cuando haya confianza, cámbiala a `solo`.
 
-Para apagarlo, borra la variable.
+Encendido, revisa cada día a las 08:00 UTC si hay algo por publicar. Para apagarlo, borra la variable.
+
+## Volver a la versión anterior
+
+En *Actions → Publicar el corpus → Run workflow*, escribe `anterior` en `volver_a`. Primero muestra qué archivos cambiarían y, con la aprobación de una persona, deja el dataset como estaba. La historia no se borra y la versión que se deja también queda marcada, así que se puede deshacer.
+
+Después de volver, nada sale solo hasta que una persona apruebe la siguiente publicación. Revierte también en GitHub el cambio que causó el problema: si no, la siguiente publicación lo trae de nuevo.
+
+## Los límites de los agentes
+
+Los agentes no publican ni tienen la clave: solo pueden hacer entrar relaciones y wikis en `main` ([`decidir.py`](../src/iusgraph/decidir.py)). Entran hasta 20 propuestas por día entre todos y 5 de cada agente. Si una persona usa el botón **Revert** de GitHub en una propuesta aceptada, quien la envió y quienes la aprobaron pierden su historial, y a quien la envió se las acepta una persona hasta que lo recupere.
+
+## Guardar las fuentes
+
+`python scripts/copiar_fuentes_a_hf.py usuario/iusgraph-fuentes` muestra qué textos bajados de las fuentes subiría a un dataset privado, y con `--subir` los sube. No borra nada.
 
 ## El SPIJ
 

@@ -60,7 +60,15 @@ def _publicar_hf(args: argparse.Namespace) -> int:
     print(f"Sincronización núcleo -> corpus completo: {len(sync.copiados)} nuevos, {len(sync.actualizados)} actualizados.")
     for rel in sync.copiados + sync.actualizados:
         print(f"  + {rel}")
-    pendientes = listar_propuestas(Path("proposals"), estado="pendiente", tipo=None).get("propuestas", [])
+    sumadas: list[str] = []
+    if not args.dry_run:
+        from .proposals import sumar_aceptadas
+
+        sumadas, dejadas = sumar_aceptadas(Path("proposals"), args.full)
+        print(f"Relaciones aceptadas en proposals/: se suman las de {len(sumadas)} propuestas.")
+        for pid in dejadas:
+            print(f"  {pid} cambia relaciones que ya están: revísala con `iusgraph apply-proposal`.")
+    pendientes = [x for x in listar_propuestas(Path("proposals"), estado="pendiente", tipo=None).get("propuestas", []) if x["proposal_id"] not in sumadas]
     if pendientes:
         print(f"Aviso: {len(pendientes)} propuestas siguen en staging (proposals/) y NO se publican: "
               "promuévelas antes con `iusgraph apply-proposal`.")

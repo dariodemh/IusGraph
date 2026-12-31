@@ -9,6 +9,10 @@ El programa solo cuenta y espera; no juzga. Para que una propuesta entre sin que
   el resto del vault y los flujos de trabajo los sigue aceptando una persona.
 - Pasa la validación del repositorio y la revisión automática no encuentra nada que corregir.
 - Pasan 24 horas así. Si algo cambia en el camino, el plazo vuelve a empezar.
+- Quien la envió no pasó su tope del día.
+
+Si una persona revierte en GitHub algo que entró, quien lo envió y quienes lo aprobaron vuelven a empezar: su historial
+anterior deja de contar. Mientras quien la envió no lo recupere, sus propuestas las acepta una persona.
 
 Una persona la frena con la etiqueta `alto`, volviéndola borrador, pidiendo cambios o cerrándola.
 `IUSGRAPH_AGENTES_DECIDEN=0` lo apaga todo.
@@ -30,10 +34,12 @@ VOTOS = 2
 MIN_ACEPTADAS = 3  # propuestas propias que aceptó una persona
 MIN_ACIERTO = 0.8
 MAX_DIA = 20
+MAX_AGENTE = 5  # propuestas de un mismo agente que entran solas por día
 MAX_ARCHIVOS = 60
 ALTO = "alto"
 VALIDACION = "validate-and-test"
 _PROPUESTA = re.compile(r"proposals/[\w.\-]+\.json")
+_REVIERTE = re.compile(r"^Reverts (?:([\w.\-]+/[\w.\-]+))?#(\d+)\s*$", re.MULTILINE)  # lo escribe el botón «Revert» de GitHub
 _WIKI = re.compile(r"vault/wiki/[\w\-]+\.md")
 
 Gh = Callable[[str, str, "dict[str, Any] | None"], Any]
@@ -45,10 +51,36 @@ def encendido() -> bool:
 
 
 def con_historial(c: sqlite3.Connection) -> set[int]:
-    """Lo que aceptaron los propios agentes no da historial; lo que se rechazó siempre cuenta."""
+    """Lo que aceptaron los propios agentes no da historial; lo que se rechazó siempre cuenta. Tras una reversión se empieza de cero."""
     return {r[0] for r in c.execute(
         "SELECT r.agente FROM resultados r JOIN agentes a ON a.id = r.agente WHERE a.oculto = 0 AND r.papel = 'autor' "
-        "AND r.pieza NOT IN (SELECT pieza FROM aceptadas_por_agentes) GROUP BY r.agente HAVING sum(r.acierto) >= ? AND avg(r.acierto) >= ?", (MIN_ACEPTADAS, MIN_ACIERTO))}
+        "AND r.pieza NOT IN (SELECT pieza FROM aceptadas_por_agentes) AND r.creado > coalesce((SELECT max(v.creado) FROM reversiones v WHERE v.agente = r.agente), '') GROUP BY r.agente HAVING sum(r.acierto) >= ? AND avg(r.acierto) >= ?", (MIN_ACEPTADAS, MIN_ACIERTO))}
+
+
+def anotar_reversiones(tablero: Tablero, prs: list[dict[str, Any]], repo: str) -> int:
+    """De los pull requests aceptados, los que revierten una propuesta del tablero. Los de los agentes no cuentan: nadie puede quitarle el permiso a otro."""
+    n = 0
+    for pr in prs:
+        if not pr.get("merged_at") or str((pr.get("head") or {}).get("ref") or "").startswith("propuesta/"):
+            continue
+        for de, numero in _REVIERTE.findall(str(pr.get("body") or "").replace("\r", "")):
+            if de and de.lower() != repo.lower():
+                continue
+            with tablero._conn(escribir=True) as c:
+                p = c.execute("SELECT id, agente FROM piezas WHERE lower(pr) = ? AND estado = 'aceptada'", (f"https://github.com/{repo}/pull/{numero}".lower(),)).fetchone()
+                if not p or c.execute("SELECT 1 FROM reversiones WHERE pieza = ?", (p["id"],)).fetchone():
+                    continue
+                a_favor = {o["agente"] for o in c.execute("SELECT agente FROM opiniones WHERE pieza = ? AND veredicto = 'a_favor'", (p["id"],))}
+                c.executemany("INSERT INTO reversiones VALUES (?,?,?)", [(p["id"], a, _iso(tablero._ahora())) for a in sorted({p["agente"]} | a_favor)])
+                c.execute("UPDATE resultados SET acierto = 0 WHERE pieza = ? AND papel = 'autor'", (p["id"],))
+                c.execute("UPDATE resultados SET acierto = 1 - acierto WHERE pieza = ? AND papel = 'revisor'", (p["id"],))
+                n += 1
+    return n
+
+
+def _a_prueba(c: sqlite3.Connection, agente: int) -> bool:
+    """Se le revirtió algo y todavía no recuperó su historial."""
+    return bool(c.execute("SELECT 1 FROM reversiones WHERE agente = ?", (agente,)).fetchone()) and agente not in con_historial(c)
 
 
 def _votos(c: sqlite3.Connection, pieza: str, desde: str) -> str:
@@ -82,7 +114,7 @@ def decidir(tablero: Tablero, gh: Gh, repo: str, revisar: Revisar, base: str = "
     """Una vuelta: empieza, reinicia o cumple el plazo de cada propuesta entregada."""
     cuenta = {"en_plazo": 0, "aceptadas": 0}
     with tablero._conn() as c:
-        piezas = c.execute("SELECT id, pr, entregado FROM piezas WHERE estado = 'entregada' AND oculto = 0 AND pr IS NOT NULL ORDER BY entregado LIMIT 100").fetchall()
+        piezas = c.execute("SELECT id, pr, entregado, agente FROM piezas WHERE estado = 'entregada' AND oculto = 0 AND pr IS NOT NULL ORDER BY entregado LIMIT 100").fetchall()
     prefijo = f"https://github.com/{repo}/pull/".lower()
     for p in piezas:
         if not p["pr"].lower().startswith(prefijo):
@@ -98,7 +130,7 @@ def _una(tablero: Tablero, gh: Gh, repo: str, revisar: Revisar, base: str, p: sq
     n, pid = p["pr"].rsplit("/", 1)[-1], p["id"]
     with tablero._conn() as c:
         d = c.execute("SELECT * FROM decisiones WHERE pieza = ? AND pr = ? AND votos_desde >= ?", (pid, p["pr"], p["entregado"])).fetchone()
-        falta = _votos(c, pid, d["votos_desde"] if d else p["entregado"])
+        falta = _votos(c, pid, d["votos_desde"] if d else p["entregado"]) or ("persona" if _a_prueba(c, p["agente"]) else "")
     if falta:
         return _anota(tablero, pid, p["pr"], d["sha"] if d else "", d["votos_desde"] if d else p["entregado"], falta)
     pr = gh("GET", f"/repos/{repo}/pulls/{n}", None)
@@ -140,13 +172,15 @@ def _una(tablero: Tablero, gh: Gh, repo: str, revisar: Revisar, base: str, p: sq
         return None
     # Los votos se cuentan otra vez en la misma transacción que reserva el cupo: una objeción de último momento la frena
     with tablero._conn(escribir=True) as c:
-        falta = _votos(c, pid, desde)
-        hoy = c.execute("SELECT count(*) FROM aceptadas_por_agentes WHERE creado > ?", (_iso(ahora - timedelta(days=1)),)).fetchone()[0]
-        if not falta and hoy < MAX_DIA:
+        falta = _votos(c, pid, desde) or ("persona" if _a_prueba(c, p["agente"]) else "")
+        hoy, suyas = c.execute("SELECT count(*), coalesce(sum(p.agente = ?), 0) FROM aceptadas_por_agentes a LEFT JOIN piezas p ON p.id = a.pieza WHERE a.creado > ?",
+                               (p["agente"], _iso(ahora - timedelta(days=1)))).fetchone()
+        lleno = hoy >= MAX_DIA or suyas >= MAX_AGENTE
+        if not falta and not lleno:
             c.execute("INSERT OR REPLACE INTO aceptadas_por_agentes VALUES (?,?)", (pid, _iso(ahora)))
     if falta:
         return _anota(tablero, pid, p["pr"], sha, desde, falta)
-    if hoy >= MAX_DIA:
+    if lleno:
         return None  # espera su turno mañana
     try:
         gh("PUT", f"/repos/{repo}/pulls/{n}/merge", {"sha": sha, "merge_method": "squash"})

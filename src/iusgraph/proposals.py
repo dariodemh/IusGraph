@@ -744,6 +744,43 @@ def fusionar_lote(target_file: Path, entradas: list[dict[str, Any]], alcance: st
     return target_file
 
 
+ACEPTADAS = Path("aristas/aceptadas")
+_ID_ARISTA = re.compile(r"^\s*(?:- )?id:\s*['\"]?(arista/[^\s'\"]+)", re.MULTILINE)
+
+
+def sumar_aceptadas(proposals_dir: Path, vault_dir: Path) -> tuple[list[str], list[str]]:
+    """Lleva al corpus completo las relaciones aceptadas que siguen en `proposals/`, sin tocar la propuesta.
+
+    Quedan en su propia carpeta, un archivo por propuesta, y se rehacen cada vez: si en GitHub se revierte una
+    propuesta, sus relaciones salen del corpus. Solo suma: no reemplaza una relación que ya está ni da por verificada
+    ninguna. Devuelve las propuestas que sumó y las que dejó para que las vea una persona.
+    """
+    destino = vault_dir / ACEPTADAS
+    for viejo in destino.glob("*.md"):
+        viejo.unlink()
+    ya = {i for f in (vault_dir / "aristas").rglob("*.md") for i in _ID_ARISTA.findall(f.read_text(encoding="utf-8"))}
+    sumadas: list[str] = []
+    dejadas: list[str] = []
+    for ruta in sorted(proposals_dir.glob("prop-*.json")):
+        rec = json.loads(ruta.read_text(encoding="utf-8"))
+        tipo = rec.get("tipo_propuesta")
+        if rec.get("estado") != "pendiente" or tipo not in ("lote_aristas", "arista", "supresion"):
+            continue
+        acciones = [{"entradas": [rec["entidad"]]}] if tipo != "lote_aristas" else rec.get("acciones") or [rec]
+        entradas = [{**({"alcance_declarado": a["alcance"]} if a.get("alcance") else {}), **e} for a in acciones for e in a.get("entradas") or []]
+        ids = {e["id"] for e in entradas}
+        if not ids or len(ids) < len(entradas) or ya & ids:
+            dejadas.append(ruta.stem)
+            continue
+        ya |= ids
+        for e in entradas:
+            if e.get("estado") != "suprimida":
+                e["nivel_confianza"] = "llm"
+        fusionar_lote(destino / f"{_slugify(ruta.stem)}.md", entradas)
+        sumadas.append(ruta.stem)
+    return sumadas, dejadas
+
+
 def aplicar_propuesta(
     proposal_id: str,
     vault_dir: Path,

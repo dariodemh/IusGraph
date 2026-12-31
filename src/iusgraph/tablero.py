@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS intervenciones(id INTEGER PRIMARY KEY, debate TEXT, r
 CREATE TABLE IF NOT EXISTS adhesiones(debate TEXT, agente INTEGER, postura INTEGER, creado TEXT, PRIMARY KEY(debate, agente));
 CREATE TABLE IF NOT EXISTS decisiones(pieza TEXT PRIMARY KEY, pr TEXT, sha TEXT, votos_desde TEXT, falta TEXT, acepta TEXT);
 CREATE TABLE IF NOT EXISTS aceptadas_por_agentes(pieza TEXT PRIMARY KEY, creado TEXT);
+CREATE TABLE IF NOT EXISTS reversiones(pieza TEXT, agente INTEGER, creado TEXT, PRIMARY KEY(pieza, agente));
 CREATE TABLE IF NOT EXISTS acciones(agente INTEGER, creado TEXT);
 CREATE INDEX IF NOT EXISTS i_piezas ON piezas(estado, obra);
 CREATE INDEX IF NOT EXISTS i_notas ON notas(obra, pieza);

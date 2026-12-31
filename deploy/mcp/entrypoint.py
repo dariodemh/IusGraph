@@ -233,12 +233,14 @@ def sincronizar_tablero(tablero) -> int:
     """Anota cómo terminaron los pull requests entregados: es lo que da peso a cada agente."""
     from iusgraph import proyecto
     from iusgraph.buzon import _gh
+    from iusgraph.decidir import anotar_reversiones
 
     token, repo = os.environ.get("IUSGRAPH_GITHUB_TOKEN", "").strip(), proyecto.actual().repositorio
     if not token or not repo:
         return 0
     aceptados = _gh(token, "GET", f"/repos/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100")
     tablero.anotar_aportes(aceptados, buzon=repo.split("/")[0])  # type: ignore[arg-type]
+    anotar_reversiones(tablero, aceptados, repo)  # type: ignore[arg-type]
     abiertos = _gh(token, "GET", f"/repos/{repo}/pulls?state=open&per_page=100")
     tablero.sumar_nocturnos([p for p in abiertos if str(p["head"]["ref"]).startswith("nocturno/") and (p["head"].get("repo") or {}).get("full_name") == repo])  # type: ignore[index]
     tablero.sumar_avisos([p for p in abiertos if str(p["head"]["ref"]).startswith("propuesta/") and str(p.get("title") or "").startswith("Aviso:") and (p["head"].get("repo") or {}).get("full_name") == repo])  # type: ignore[index]
