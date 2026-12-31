@@ -145,6 +145,9 @@ def escribir_norma(
         raise ValueError(f"Falta un norma_id válido para '{n.titulo[:80]}' (recibido: '{nid}'). Formato: {j.codigo}/<tipo>/<número>.")
     if not n.articulos:
         raise RuntimeError(f"La fuente no devolvió artículos para {nid}.")
+    # Antes de tocar la carpeta: una ley derogada por completo dejaría una norma vacía, y eso frena la publicación
+    if not any(a.texto.strip() and (a.estado.upper() != "DEROGADO" or incluir_derogados or n.con_historial) for a in n.articulos):
+        raise RuntimeError(f"{nid} {'está derogada y ' if n.derogada else ''}no tiene ningún artículo vigente con texto en la fuente")
     # El segmento del ID manda sobre lo que escribe la fuente: el BOE llama "Real Decreto" al Código Civil
     seg = nid.split("/")[1]
     tipo_disp = tipo_dispositivo or j.segmentos.get(seg) or j.tipo_desde(n.tipo, nid)
