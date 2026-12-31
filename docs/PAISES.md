@@ -31,6 +31,7 @@ Con eso, el Decreto Supremo 4000 de 2019 se identifica como `bo/ds/4000-2019`.
 | `citas` | Cómo se citan las normas en los textos |
 | `alias` | Nombres propios: `codigo civil: bo/dl/12760` |
 | `siglas` | Cómo la llama la gente: `lpag: pe/ley/27444`. Solo sirve para buscar |
+| `refundidas` | Leyes que se citan por su número aunque su texto lo fija otra norma: `cl/ley/18290: cl/dfl/1-2009` |
 | `miembros` | En un sistema supranacional, los países donde sus normas también rigen: `[bo, co, ec, pe]` |
 | `gramatica` | Cómo se numeran los artículos, si difiere de lo habitual |
 | `fuentes` | De dónde salen los textos |
