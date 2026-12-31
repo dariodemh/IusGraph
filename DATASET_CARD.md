@@ -61,11 +61,11 @@ Este repositorio en Hugging Face Hub actúa como almacenamiento escalable del or
 
 | Métrica | Cantidad |
 |---|---:|
-| Normas (`normas`) | 375 |
-| Versiones de artículos y disposiciones complementarias (`articulos`) | 82.340 |
-| Relaciones jurídicas trazables (`aristas`) | 57.845 |
+| Normas (`normas`) | 378 |
+| Versiones de artículos y disposiciones complementarias (`articulos`) | 82.452 |
+| Relaciones jurídicas trazables (`aristas`) | 57.937 |
 | Materias (`materias`) | 41 |
-| Jurisdicciones | 7 (`pe`: 168, `co`: 80, `es`: 38, `ue`: 37, `cl`: 48, `mila`: 2, `can`: 2) |
+| Jurisdicciones | 7 (`pe`: 168, `co`: 80, `es`: 38, `ue`: 37, `cl`: 51, `mila`: 2, `can`: 2) |
 
 ## Corpus completo en Markdown (`vault/`)
 
