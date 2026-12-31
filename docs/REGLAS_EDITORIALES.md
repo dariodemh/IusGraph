@@ -80,6 +80,7 @@ Es **opt-in**: solo se crea o actualiza si el usuario lo pide o acepta la oferta
 - Cada artículo citado en lo redactado lleva en `citas` del frontmatter una frase suya, copiada tal cual (`- articulo_id: …` / `frase: …`), que diga lo que la página afirma. Sin ella, `iusgraph validate` falla. El programa comprueba que la frase esté en la ley; que la explicación la entienda bien lo comprueba quien revisa.
 - Las tablas de marco normativo y evolución salen de la base: `iusgraph wiki tablas --aplicar` las pone al día, y `publish-hf` no publica si están atrasadas.
 - Las fichas peruanas del núcleo se comparan con el texto oficial guardado del SPIJ: `python scripts/comprobar_nucleo.py` (lo usa quien mantiene el proyecto, porque necesita las copias de las fuentes, que no están en GitHub) lista las que difieren en palabras, fechas, estado o lugar en la norma (`--ordenar` corrige el lugar), y `publish-hf` no publica si queda alguna.
+- Una página puede reunir varios países: pon todos en `jurisdicciones` y el marco normativo sale agrupado por país. Úsala para comparar una misma institución (por ejemplo, `clausulas-abusivas-consumo`), con una tabla que diga en cada casilla de qué artículo sale. Su `slug` no lleva código de país; las páginas nacionales sí (`pagare-pe`). Si un país no regula un punto en los artículos citados, dilo así en vez de dejarlo en blanco o suponerlo.
 - `iusgraph wiki check` lista las páginas cuyas normas citadas cambiaron; `--marcar` escribe `estado: requiere_revision`.
 
 ## 7. Publicar

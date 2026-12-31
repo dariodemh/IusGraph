@@ -791,7 +791,7 @@ Orden elegido: HITL primero, porque los otros tres pilares dependen de `confirma
 ### Fase 4 — Evolución
 
 - Tiempo de transacción explícito (`registrado_desde` o `registrado_hasta`, derivados de `git log` al compilar) para consultas del tipo "¿qué sabía IusGraph el día X sobre la vigencia el día Y?". Hoy el modelo es de tiempo válido más `fecha_auditoria_fuente`, que solo aproxima la bitemporalidad.
-- Wikis comparadas multi-jurisdicción (reutilizando `EQUIVALENTE_FUNCIONAL`).
+- Wikis comparadas multi-jurisdicción: ya se pueden escribir (`clausulas-abusivas-consumo` es la primera); falta que el esqueleto use `EQUIVALENTE_FUNCIONAL` para proponer los artículos.
 - Métricas de calidad del grafo: tasa de supresiones humanas por regla del parser, que sirve para priorizar mejoras.
 
 ---
