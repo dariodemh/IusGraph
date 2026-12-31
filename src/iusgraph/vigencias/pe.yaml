@@ -467,66 +467,66 @@
 '31028':
 - norma: pe/ley/26859
   articulos: todos
-  sustento: *un_ano_antes
-  por_comprobar: true
+  rige: 2020-07-15
+  sustento: 'se publicó el 14-07-2020 y no se aplazó: la Resolución 0330-2020-JNE (considerando 10) la cita entre las reglas del proceso de Elecciones Generales 2021, para el que la propia ley dejó sin aplicar las primarias'
 - norma: pe/ley/28094
   articulos: todos
-  sustento: *un_ano_antes
-  por_comprobar: true
+  rige: 2020-07-15
+  sustento: 'se publicó el 14-07-2020 y no se aplazó: la Resolución 0330-2020-JNE (considerando 10) la cita entre las reglas del proceso de Elecciones Generales 2021, para el que la propia ley dejó sin aplicar las primarias'
 '31032':
 - norma: pe/ley/26859
   articulos: todos
-  sustento: *un_ano_antes
-  por_comprobar: true
+  rige: 2020-07-24
+  sustento: 'se publicó el 23-07-2020 y no se aplazó: la Resolución 0330-2020-JNE (considerando 10 y anexo 1) la usó en las Elecciones Generales 2021, con dos escaños para «PERUANOS RESIDENTES EN EL EXTRANJERO»'
 - norma: pe/ley/28094
   articulos: todos
-  sustento: *un_ano_antes
-  por_comprobar: true
+  rige: 2020-07-24
+  sustento: 'se publicó el 23-07-2020 y no se aplazó: la Resolución 0330-2020-JNE (considerando 10 y anexo 1) la usó en las Elecciones Generales 2021, con dos escaños para «PERUANOS RESIDENTES EN EL EXTRANJERO»'
 '31038':
 - norma: pe/ley/26859
   articulos: todos
-  sustento: *un_ano_antes
-  por_comprobar: true
+  rige: 2020-08-23
+  sustento: 'se publicó el 22-08-2020 y no se aplazó: la Resolución 0331-2020-JNE (considerando 12) la aplicó a ese proceso, porque sus reglas son «para su aplicación exclusiva en las Elecciones Generales 2021»'
 - norma: pe/ley/28094
   articulos: todos
-  sustento: *un_ano_antes
-  por_comprobar: true
+  rige: 2020-08-23
+  sustento: 'se publicó el 22-08-2020 y no se aplazó: la Resolución 0331-2020-JNE (considerando 12) la aplicó a ese proceso, porque sus reglas son «para su aplicación exclusiva en las Elecciones Generales 2021»'
 '31046':
 - norma: pe/ley/26859
   articulos: todos
-  sustento: *un_ano_antes
-  por_comprobar: true
+  rige: 2020-09-27
+  sustento: 'se publicó el 26-09-2020 y no se aplazó: la Resolución Jefatural 002985-2022-JN/ONPE, sobre una candidatura de las Elecciones Generales 2021, dice que «resulta aplicable la modificación efectuada por la Ley N° 31046»'
 - norma: pe/ley/28094
   articulos: todos
-  sustento: *un_ano_antes
-  por_comprobar: true
+  rige: 2020-09-27
+  sustento: 'se publicó el 26-09-2020 y no se aplazó: la Resolución Jefatural 002985-2022-JN/ONPE, sobre una candidatura de las Elecciones Generales 2021, dice que «resulta aplicable la modificación efectuada por la Ley N° 31046»'
 '31155':
 - norma: pe/ley/26859
   articulos: todos
-  sustento: *un_ano_antes
+  sustento: 'la ley se publicó el 07-04-2021, cuatro días antes de las Elecciones Generales 2021. El artículo 4 de la Ley 26859 (según la Ley 30682) aplazaba en ese caso la vigencia hasta el día siguiente de publicarse la Resolución 0777-2021-JNE, que sería el 11-08-2021, pero la ley no trae cláusula de vigencia y no se halló una fuente oficial que diga si se aplazó'
   por_comprobar: true
 - norma: pe/ley/28094
   articulos: todos
-  sustento: *un_ano_antes
+  sustento: 'la ley se publicó el 07-04-2021, cuatro días antes de las Elecciones Generales 2021. El artículo 4 de la Ley 26859 (según la Ley 30682) aplazaba en ese caso la vigencia hasta el día siguiente de publicarse la Resolución 0777-2021-JNE, que sería el 11-08-2021, pero la ley no trae cláusula de vigencia y no se halló una fuente oficial que diga si se aplazó'
   por_comprobar: true
 '31357':
 - norma: pe/ley/26859
   articulos: todos
-  sustento: *un_ano_antes
-  por_comprobar: true
+  rige: 2021-11-01
+  sustento: 'se publicó el 31-10-2021 y no se aplazó: la Resolución 0928-2021-JNE la aplicó a las internas de las Elecciones Regionales y Municipales 2022, con la disposición transitoria que «fue incorporada por la Ley N.° 31357»'
 - norma: pe/ley/28094
   articulos: todos
-  sustento: *un_ano_antes
-  por_comprobar: true
+  rige: 2021-11-01
+  sustento: 'se publicó el 31-10-2021 y no se aplazó: la Resolución 0928-2021-JNE la aplicó a las internas de las Elecciones Regionales y Municipales 2022, con la disposición transitoria que «fue incorporada por la Ley N.° 31357»'
 '31437':
 - norma: pe/ley/26859
   articulos: todos
-  sustento: *un_ano_antes
-  por_comprobar: true
+  rige: 2022-04-06
+  sustento: 'se publicó el 05-04-2022 y no se aplazó: la Resolución 0388-2022-JNE la aplicó a las Elecciones Regionales y Municipales 2022, aunque se publicó «en plena ejecución del calendario electoral de las elecciones internas»'
 - norma: pe/ley/28094
   articulos: todos
-  sustento: *un_ano_antes
-  por_comprobar: true
+  rige: 2022-04-06
+  sustento: 'se publicó el 05-04-2022 y no se aplazó: la Resolución 0388-2022-JNE la aplicó a las Elecciones Regionales y Municipales 2022, aunque se publicó «en plena ejecución del calendario electoral de las elecciones internas»'
 '29490':
 - norma: pe/ley/28094
   articulos: 5 17
