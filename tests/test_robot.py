@@ -3,7 +3,7 @@ import sqlite3
 from pathlib import Path
 
 from iusgraph.compiler import SCHEMA
-from iusgraph.robot import TOPES, comparar
+from iusgraph.robot import FRENOS, TOPES, Cambios, comparar
 
 
 def _base(ruta: Path, aristas=("a1",), texto="h1", estado="VIGENTE", wiki=("w1",), jur=("j1",), extra=None) -> Path:
@@ -46,4 +46,16 @@ def test_no_se_publica_una_norma_nueva_sin_su_texto(tmp_path):
     c.execute("INSERT INTO articulos (id, norma_id, payload_json) VALUES ('pe/ley/2/art/1@2020-01-01', 'pe/ley/2', '{}')")
     c.commit()
     c.close()
-    assert comparar(antes, despues).destino() == "persona"
+    assert comparar(antes, despues).destino() == "automatico"
+
+
+def test_el_modo_automatico_se_detiene_si_algo_se_retira_o_cambia_demasiado(tmp_path):
+    antes = _base(tmp_path / "a.db")
+    assert comparar(antes, _base(tmp_path / "b.db", texto="h2")).destino() == "automatico"
+    assert comparar(antes, _base(tmp_path / "c.db", wiki=())).destino() == "persona"
+    for clase in ("artículos retirados", "normas retiradas", "tablas que aparecen o desaparecen: x"):
+        assert Cambios({clase: ["x"]}).destino() == "persona"
+    assert Cambios({"artículos con otro texto": ["x"] * (FRENOS["artículos con otro texto"] + 1)}).destino() == "persona"
+    assert Cambios({"cambios en jurisprudencia": ["x"] * 101}).destino() == "persona"
+    vuelto = Cambios({"artículos con otro texto": ["x"]}, recien_vuelto=True)
+    assert vuelto.destino() == "persona"

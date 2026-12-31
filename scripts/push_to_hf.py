@@ -50,6 +50,7 @@ def main() -> None:
     from huggingface_hub import HfApi
 
     from iusgraph.publicar import comparar_conteos, contar_filas, contar_filas_hf, linajes_de, linajes_perdidos
+    from iusgraph.volver import PUBLICA
 
     perdidas = comparar_conteos(contar_filas(args.dist_dir), contar_filas_hf(args.repo_id))
     if perdidas and not args.permitir_reduccion:
@@ -83,7 +84,7 @@ def main() -> None:
         repo_id=args.repo_id,
         repo_type="dataset",
         path_in_repo="data",
-        commit_message="Actualización automática del grafo multijurisdicción IusGraph",
+        commit_message=f"{PUBLICA} multijurisdicción IusGraph",
     )
     if args.include_db and args.db.exists():
         api.upload_file(

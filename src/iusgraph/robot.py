@@ -4,6 +4,9 @@ Los agentes nunca publican: solo hacen entrar propuestas en `main` (ver `decidir
 completo, no quién lo propuso. Lo chico y que solo suma sale solo; lo demás espera el visto bueno de una persona:
 textos de leyes, vigencias, retiros, relaciones que desaparecen y cualquier cambio más grande que los topes.
 
+En modo automático (`PUBLICAR_HF=automatico`) también salen solos los textos y las normas ya aceptados en `main`. Se
+detiene lo que parece un error: algo que se retira o un cambio más grande que `FRENOS`.
+
     python -m iusgraph.robot --antes publicada.db --despues dist_full/iusgraph.db
 """
 
@@ -20,6 +23,10 @@ from pathlib import Path
 
 # Lo que puede cambiar una publicación sin que nadie la mire
 TOPES = {"relaciones nuevas": 200, "páginas wiki": 10}
+# Lo que puede cambiar en modo automático. Lo que no figura aquí (retirar normas, artículos o wikis, tablas que aparecen o desaparecen) lo detiene siempre
+FRENOS = {"relaciones nuevas": 5000, "relaciones retiradas": 50, "relaciones cambiadas": 500, "páginas wiki": 50, "normas nuevas": 20, "normas cambiadas": 50,
+          "artículos nuevos": 5000, "artículos con otro texto": 100, "artículos con otra vigencia o estado": 100, "artículos con otros datos": 1000}
+FRENO_TABLAS = 100  # jurisprudencia, antinomias, materias, observaciones…
 MUESTRA = 15
 VACIAS = "normas nuevas sin ningún artículo"  # en `main` está su ficha, pero su texto todavía no se trajo de la fuente
 # Tablas que cambian solo porque cambió otra, o que no son datos (índices de búsqueda, alertas calculadas)
@@ -38,15 +45,20 @@ class Cambios:
         return ["alguien volvió a una versión anterior"] * self.recien_vuelto + [f"{len(ids)} {clase}" + (f" (el tope es {TOPES[clase]})" if clase in TOPES else "")
                 for clase, ids in self.clases.items() if len(ids) > TOPES.get(clase, 0)]
 
+    def frenos(self) -> list[str]:
+        """Lo que detiene la publicación también en modo automático."""
+        return ["alguien volvió a una versión anterior"] * self.recien_vuelto + [
+            f"{len(ids)} {clase}" for clase, ids in self.clases.items() if len(ids) > (FRENO_TABLAS if clase.startswith("cambios en ") else FRENOS.get(clase, 0))]
+
     def destino(self) -> str:
-        """Lo que lee el flujo de GitHub: no hacer nada, no publicar, esperar a una persona o publicar."""
-        return "nada" if not self.clases else "incompleta" if VACIAS in self.clases else "persona" if self.motivos() else "solo"
+        """Lo que lee el flujo de GitHub: no hacer nada, no publicar, publicar (`solo`), publicar si está en modo automático (`automatico`) o esperar a una persona."""
+        return "nada" if not self.clases else "incompleta" if VACIAS in self.clases else "solo" if not self.motivos() else "persona" if self.frenos() else "automatico"
 
     def markdown(self) -> str:
         if not self.clases:
             return "Nada cambió respecto de lo publicado.\n"
         motivos = self.motivos()
-        lineas = [f"**No se puede publicar:** {len(self.clases[VACIAS])} normas nuevas saldrían sin su texto. Falta traerlo de la fuente.", ""] if VACIAS in self.clases else ["**Necesita el visto bueno de una persona:** " + "; ".join(motivos) + "." if motivos else "**Puede salir sola:** solo suma y no pasa los topes.", ""]
+        lineas = [f"**No se puede publicar:** {len(self.clases[VACIAS])} normas nuevas saldrían sin su texto. Falta traerlo de la fuente.", ""] if VACIAS in self.clases else ["**Necesita el visto bueno de una persona:** " + "; ".join(motivos) + "." + ("" if self.frenos() else " En modo automático sale sola.") if motivos else "**Puede salir sola:** solo suma y no pasa los topes.", ""]
         for clase, ids in self.clases.items():
             lineas += [f"- {len(ids)} {clase}"] + [f"  - `{i}`" for i in ids[:MUESTRA]] + ([f"  - y {len(ids) - MUESTRA} más"] if len(ids) > MUESTRA else [])
         return "\n".join(lineas) + "\n"
