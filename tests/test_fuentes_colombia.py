@@ -335,3 +335,31 @@ def test_coma_tras_lo_tachado_y_asterisco_de_una_formula() -> None:
     assert arts["13"]["texto"] == "Conocerán los Jueces Laborales del Circuito, salvo disposición en contrario."
     assert "INCRNGO) * TRPJ" in arts["240"]["texto"]
     assert arts["499"]["texto"] == "Al régimen simplificado pertenecen los comerciantes."
+
+
+def test_numero_repetido_y_articulo_nuevo_sin_numero_propio() -> None:
+    """Ley 270 de 1996: se perdía el 209-BIS, y del 192 quedaba el inexequible y no el que rige."""
+    arts = _senado(
+        '<p><a class="bookmarkaj" name="192">ART&Iacute;CULO 192.</a> ART&Iacute;CULO INEXEQUIBLE.</p>'
+        '<p><a class="bookmarkaj" name="192-SIC">ART&Iacute;CULO 192.</a> &lt;SIC&gt; El Fondo para la Modernización será administrado por el Consejo.</p>'
+        '<p><a class="bookmarkaj" name="209-BIS">ART&Iacute;CULO NUEVO &lt;209-BIS&gt;. APLICACI&Oacute;N GRADUAL.</a> Los planes se harán en forma gradual.</p>'
+    )
+    assert arts["192"]["texto"].startswith("El Fondo") and not arts["192"]["titulo"]
+    assert arts["209-bis"]["texto"] == "Los planes se harán en forma gradual."
+
+
+def test_tachado_de_toda_la_norma_y_ultimo_dia_por_sentencia(tmp_path) -> None:
+    """Ley 361 de 1997 (C-458-15) y Ley 1801 de 2016, art. 47 (inexequible con efectos aplazados)."""
+    from iusgraph.regenerar import leer
+
+    cuerpo = (_art("1", "OBJETO. Las personas <S>con limitaci&oacute;n</S> &lt;en situaci&oacute;n de discapacidad&gt; tienen derechos.") + _art("2", "ALCANCE. Rige en todo el país.")
+              + _art("3", "REUNIONES. &lt;Artículo INEXEQUIBLE. Efectos diferidos hasta antes del 20 de junio de 2019&gt; Toda reunión se avisa.")
+              + _art("4", "VIGENCIA. La presente ley rige a partir de su promulgación. Sentencia C-458-15 de 22 de julio de 2015."))
+    (tmp_path / "ley_0001_1997.html").write_text(f"<html><body><!--Inicio documento-->{cuerpo}<!--Fin documento--></body></html>", encoding="cp1252")
+    cfg = {"paginas": "ley_0001_1997", "rige": date(1997, 2, 11), "cita": "La presente ley rige a partir de su promulgación",
+           "tachado": {"rige": date(2015, 7, 23), "cita": "Sentencia C-458-15 de 22 de julio de 2015", "nota": "C-458-15."},
+           "por_numero": {"3": {"hasta": date(2019, 6, 19), "cita": "hasta antes del 20 de junio de 2019"}}}
+    arts = {a["numero"]: a for a in leer(cfg, tmp_path)}
+    assert (arts["1"]["desde"], arts["1"]["nota_vigencia"], arts["1"]["requiere_cotejo"]) == (date(2015, 7, 23), "C-458-15.", False)
+    assert "en situación de discapacidad" in arts["1"]["texto"] and arts["2"]["desde"] == date(1997, 2, 11)
+    assert (arts["3"]["vigente_hasta"], arts["3"]["requiere_cotejo"]) == (date(2019, 6, 19), False)
