@@ -116,3 +116,55 @@ def test_norma_temporal_devuelve_el_texto_anterior():
     a.notas = ["Párrafo modificado por el Decreto de Urgencia N° 056-2020, publicado el 15 mayo 2020, el citado Decreto de Urgencia tiene vigencia hasta el 31 de diciembre de 2020"]
     _cerrar_version_temporal(a)
     assert [(v.texto, str(v.desde), v.estado) for v in a.versiones][1:] == [("Durante.", "2020-05-16", "SUSTITUIDO"), ("Antes.", "2021-01-01", "VIGENTE")]
+
+
+def test_una_reforma_que_espera_su_decreto_no_se_muestra_como_vigente():
+    """DL 1350: el DL 1687 dejó cinco artículos para cuando salga un decreto que no consta publicado."""
+    from datetime import date
+
+    from iusgraph.consolidacion import consolidar
+
+    nota = "publicado el 02 octubre 2024. La referida afectación entra en vigencia al día siguiente de publicado el Decreto Supremo a que se refiere la Segunda Disposición Complementaria Final"
+    texto = f"""Artículo 1.- Objeto
+
+La presente norma regula el ingreso y la salida del territorio.
+
+Artículo 36.- Regularización
+
+El extranjero regulariza su situación ante la autoridad. (*)
+
+(*) Artículo modificado por el Artículo 2 del Decreto Legislativo Nº 1687, {nota}, cuyo texto es el siguiente:
+
+"Artículo 36.- Regularización
+
+El extranjero regulariza su situación ante cualquiera de las dos autoridades."
+
+Artículo 53-A.- Potestad sancionadora (*)
+
+El Ministerio sanciona las infracciones de su competencia.
+
+(*) Artículo incorporado por el Artículo 3 del Decreto Legislativo Nº 1687, {nota}.
+"""
+    arts = {a.slug: a for a in consolidar(texto, date(2017, 3, 1), norma="pe/dl/1350")}
+    assert "53-a" not in arts
+    (v,) = arts["36"].versiones
+    assert "ante la autoridad" in v.texto and v.hasta is None and "no consta" in v.nota_vigencia
+
+
+def test_fechas_de_las_leyes_electorales():
+    from datetime import date
+
+    from iusgraph.consolidacion import _DONDE, _vigencia_declarada
+
+    def rige(ley, norma, articulo):
+        _DONDE.update(norma=norma, articulo=articulo)
+        try:
+            fecha, sustento = _vigencia_declarada(f"Artículo modificado por el Artículo 1 de la Ley Nº {ley}, publicada el 01 enero 2018") or (None, "")
+            return fecha, sustento.startswith("?")
+        finally:
+            _DONDE.update(norma="", articulo="")
+
+    assert rige("30682", "pe/ley/26859", "4") == (date(2018, 12, 29), False)
+    assert rige("30689", "pe/ley/28094", "42") == (date(2017, 12, 1), False)
+    assert rige("30998", "pe/ley/28094", "24") == (date(2020, 3, 11), False)
+    assert rige("31155", "pe/ley/26859", "2")[1]  # por comprobar
