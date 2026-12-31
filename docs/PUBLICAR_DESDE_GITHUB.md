@@ -20,7 +20,7 @@ Si se perdería un artículo o una tabla bajaría de filas, el flujo falla y no 
 ## Encenderlo
 
 1. En GitHub, *Settings → Environments*, crea `hf-visto-bueno` con una persona en *Required reviewers*, y `hf-automatico` sin ella. Limita los dos a la rama `main`. **Hazlo antes del paso 3:** si un entorno no existe, GitHub lo crea sin protección.
-2. En Hugging Face, *Settings → Trusted Publishers* del dataset, agrega GitHub Actions con el repositorio, la rama `main` y el flujo `publicar-corpus.yml`. Así no hay ninguna clave guardada ([documentación](https://huggingface.co/docs/hub/main/trusted-publishers)).
+2. En Hugging Face, *Settings → Trusted Publishers* del dataset, agrega GitHub Actions con el repositorio escrito igual que en GitHub, con sus mayúsculas (`dariodemh/IusGraph`), la rama `main` y el flujo `publicar-corpus.yml`. Así no hay ninguna clave guardada ([documentación](https://huggingface.co/docs/hub/main/trusted-publishers)).
 3. En GitHub, *Settings → Secrets and variables → Actions → Variables*, crea `PUBLICAR_HF` con `visto-bueno`. Cuando haya confianza, cámbiala a `solo`.
 
 Encendido, revisa cada día a las 08:00 UTC si hay algo por publicar. Para apagarlo, borra la variable.

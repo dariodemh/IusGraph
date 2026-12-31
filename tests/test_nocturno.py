@@ -203,3 +203,15 @@ def test_suma_dos_normas_chilenas_citadas_que_faltan(tmp_path, monkeypatch):
     assert validate_vault(v) == [] and "materia/civil" in (v / "normas/cl-dl-30-1974/norma.md").read_text(encoding="utf-8")
     assert "`cl/ley/20`" in inf.markdown()
     assert any("cl/ley/10" in a for a in inf.avisos)
+
+
+def test_una_ley_derogada_por_completo_no_deja_una_norma_vacia(tmp_path, monkeypatch):
+    from iusgraph.ingesta_externa import ingestar_norma_externa
+
+    monkeypatch.setattr("iusgraph.fuentes_vivo.obtener_norma_externa", lambda pais, **o: {
+        "titulo": "Ley de quiebras", "id_norma": "1", "norma_id_sugerido": "cl/ley/18175", "tipo": "Ley", "numero": "18175", "fecha_publicacion": "1982-10-28",
+        "version_a": "2005-11-29", "fuente": "BCN", "fuente_oficial": "https://www.leychile.cl/Navegar?idNorma=1", "derogada": True,
+        "articulos": [{"numero": "1", "texto": "Derogado.", "estado": "DEROGADO"}]})
+    with pytest.raises(RuntimeError, match="ningún artículo vigente"):
+        ingestar_norma_externa(tmp_path, pais="cl", id_norma="1", norma_id="cl/ley/18175", materias=["materia/financiero"], bcn_api_key="x")
+    assert not (tmp_path / "normas/cl-ley-18175").exists()
