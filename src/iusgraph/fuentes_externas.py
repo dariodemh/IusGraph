@@ -582,14 +582,17 @@ def _hecho_co(nota: str, tabla: dict | None = None) -> str:
 
 # doctrina y actos relacionados que el compilador lista al final de un artículo, sin pestaña
 _REFERENCIA_CO = re.compile(
-    r"(?:(?:Concepto|Directiva|Circular) [A-ZÁÉÍÓÚÑ]{3,}(?: [A-ZÁÉÍÓÚÑ]+)* \d+ de \d{4}|\d{4}:"
+    r"(?:(?:Concepto|Directiva|Circular|Resoluci[óo]n) [A-ZÁÉÍÓÚÑ]{3,}(?: [A-ZÁÉÍÓÚÑ]+)* (?:\d{4}[A-Z]{2})?\d+ de \d{4}(?: - .*)?|\d{4}:"
     r"|Resoluci[óo]n \d+ de \d{4}(?:,| -) [Pp]or (?:medio de )?la cual .*|- Consejo de Estado\b.*\bConcepto No\..*)")
+# la entidad que encabeza esa lista: solo se quita si debajo ya se quitó una referencia
+_ENTIDAD_CO = re.compile(r"Secretaría Distrital de [A-ZÁÉÍÓÚÑ]\w+")
 
 
 def _sin_referencias_finales(texto: str) -> str:
-    lineas = texto.split("\n")
+    lineas = texto.rstrip().split("\n")
     corte = len(lineas)
-    while corte and (not lineas[corte - 1] or _REFERENCIA_CO.fullmatch(lineas[corte - 1])):
+    while corte and (not lineas[corte - 1] or _REFERENCIA_CO.fullmatch(lineas[corte - 1].strip())
+                     or corte < len(lineas) and _ENTIDAD_CO.fullmatch(lineas[corte - 1].strip())):
         corte -= 1
     return "\n".join(lineas[:corte]).rstrip()
 

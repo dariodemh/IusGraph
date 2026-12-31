@@ -149,3 +149,20 @@ def test_en_tres_noches_se_empieza_por_toda_la_lista():
     normas = [{"id": str(i)} for i in range(10)]
     vistas = {n["id"] for d in range(3) for n in nocturno._en_turno(normas, d)[:4]}
     assert len(vistas) == 10 and len(nocturno._en_turno(normas, 7)) == 10
+
+
+def test_un_cambio_aplazado_no_se_adelanta(mundo, tmp_path, monkeypatch):
+    """Decreto 2555 de 2010: la página da por derogado un artículo que rige hasta el 31 de diciembre de 2027."""
+    _, nucleo, db, _ = mundo
+    cfg = {"paginas": "ley_9999_2011", "aplazado": {"desde": "2999-01-01", "articulos": ["4"]}}
+    fichas = {f"{k}.md": ({"id": f"co/ley/9999-2011/art/{k}@2011-10-12", "numero_articulo": k, "vigente_desde": "2011-10-12",
+                           "estado": "DEROGADO" if k in "45" else "VIGENTE"}, f"Artículo {k}.- Objeto\n\n{t}") for k, t in TEXTOS.items()}
+    (tmp_path / "colombia.yaml").write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(nocturno, "cargar", lambda ruta: {"co-ley-9999-2011": cfg})
+    monkeypatch.setattr(nocturno, "descargar", lambda *a: None)
+    monkeypatch.setattr(nocturno, "leer", lambda *a: [])
+    monkeypatch.setattr(nocturno, "fichas", lambda *a: fichas)
+    cambian = lambda: [c["articulo_id"] for c in ejecutar(db, nucleo, pausa=0, fuentes=tmp_path).cambios]  # noqa: E731
+    assert cambian() == ["co/ley/9999-2011/art/5"]
+    cfg["aplazado"]["desde"] = "2012-01-01"  # llegado el día, la página ya manda
+    assert "co/ley/9999-2011/art/4" in cambian()

@@ -182,6 +182,12 @@ def _comparar_receta(conn: sqlite3.Connection, vault: Path, nombre: str, cfg: di
         guardados[slug_numero(str(g["numero_articulo"]))] = g
     norma = {k: v for k, v in norma.items() if k not in _DERIVADOS}
     leidos = {slug_numero(fm["numero_articulo"]): (n, fm, cuerpo) for n, (fm, cuerpo) in fichas(cfg, norma, leer(cfg, copia)).items()}
+    # Artículos cuyo cambio está aplazado: la página ya muestra el texto futuro, y hasta ese día aquí rige el anterior
+    aplazado = cfg.get("aplazado") or {}
+    if aplazado and date.today() < date.fromisoformat(str(aplazado["desde"])):
+        for x in aplazado["articulos"]:
+            leidos.pop(slug_numero(str(x)), None)
+            guardados.pop(slug_numero(str(x)), None)
     distintos = []
     for s, (n, fm, cuerpo) in leidos.items():
         if not (g := guardados.get(s)):
