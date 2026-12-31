@@ -156,6 +156,19 @@ class ResolutorNormas:
                         return con_anio[0]
         return f"{jurisdiccion}/{prefijos[0]}/{variantes[0]}"
 
+    def refundida(self, norma_id: str | None, fecha: str | None) -> str | None:
+        """La norma del corpus que fija el texto refundido de la ley citada («ley N° 18.290» -> DFL 1 de 2009).
+
+        El refundido puede cambiar los números de los artículos, así que un texto anterior a él sigue citando a la ley antigua.
+        """
+        if not norma_id or norma_id in self.ids:
+            return norma_id
+        pais = obtener(norma_id.split("/", 1)[0])
+        nueva = pais.refundidas.get(norma_id) if pais else None
+        if nueva not in self.normas or not fecha or str(fecha) < str(self.normas[nueva].get("vigente_desde") or "9999"):
+            return norma_id
+        return nueva
+
     def por_alias(self, texto: str, jurisdiccion: str) -> str | None:
         """Nombre de uso corriente declarado en `alias:` de la ficha ("Estatuto del Consumidor")."""
         pais = obtener(jurisdiccion)

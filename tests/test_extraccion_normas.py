@@ -153,3 +153,26 @@ def test_subgrafo_ordena_filtra_vigentes_y_reporta_faltantes(tmp_path):
     assert "\n13.2" in r["articulos"][1]["texto"]  # sin sangrías heredadas del HTML
     todas = subgrafo_norma(db, "pe/ley/29733", incluir_historicas=True)
     assert todas["total_articulos"] == 4
+
+
+def test_ley_citada_por_su_numero_lleva_a_su_texto_refundido():
+    """Chile: «ley N° 18.290» es hoy el DFL 1 de 2009. Antes del refundido los artículos tenían otros números."""
+    from iusgraph.intra.extractor import _contenedor
+
+    r = ResolutorNormas([{"id": "cl/dfl/1-2009", "titulo": "DFL Nº 1 (2009) — Ley de Tránsito", "vigente_desde": "2009-10-29"}])
+    cita = lambda fecha: _contenedor(" de la ley N° 18.290, de Tránsito", "cl/ley/21088", "cl", {}, r, fecha)[0]  # noqa: E731
+    assert cita("2018-11-11") == "cl/dfl/1-2009" and cita("2005-01-01") == "cl/ley/18290"
+    assert _contenedor(" de la ley N° 18.575", "cl/ley/21088", "cl", {}, r, "2018-11-11")[0] == "cl/ley/18575"  # el refundido no está cargado
+
+
+def test_las_leyes_nuevas_se_encuentran_por_su_nombre():
+    from pathlib import Path
+
+    import yaml
+
+    fichas = [yaml.safe_load(p.read_text(encoding="utf-8").split("---\n")[1]) for p in (Path(__file__).parents[1] / "vault" / "normas").glob("*/norma.md")]
+    r = ResolutorNormas(fichas)
+    for pais, cita, norma in (("cl", "Código Procesal Penal", "cl/ley/19696"), ("cl", "Ley sobre Impuesto a las Ventas y Servicios", "cl/dl/825-1974"),
+                              ("cl", "Código Tributario", "cl/dl/830-1974"), ("pe", "Ley de Partidos Políticos", "pe/ley/28094"),
+                              ("pe", "Ley Universitaria", "pe/ley/30220"), ("co", "Código Nacional de Policía y Convivencia", "co/ley/1801-2016")):
+        assert (r.por_alias(cita, pais) or r.por_nombre(cita, pais)) == norma, cita

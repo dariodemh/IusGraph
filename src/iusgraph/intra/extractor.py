@@ -354,7 +354,7 @@ def _contenedor(
                 return None, "reglamento_no_ingestado", False, [base]
     externa = res.por_alias(resto, jurisdiccion) or res.por_cita(resto, jurisdiccion) or res.por_nombre(resto, jurisdiccion)
     if externa:
-        return externa, None, False, []
+        return res.refundida(externa, fecha), None, False, []
     gm = CONTENEDOR_GENERICO_RE.match(resto)
     sigla = re.match(r"^(?:la\s+|el\s+)?(?P<s>[A-ZÁÉÍÓÚÑ]{2,}(?:-[A-Z]+)?)\b", resto)
     clave = normalizar_termino(gm.group("nombre")) if gm else (normalizar_termino(sigla.group("s")) if sigla else None)

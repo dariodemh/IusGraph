@@ -63,6 +63,11 @@ citas:
       Resolución legislativa: rleg
       Resolución de superintendencia: rsup
 
+# Nombres con que otras normas las citan y que no son su título de hoy.
+alias:
+  ley de partidos politicos: pe/ley/28094
+  ley organica del sistema nacional de control: pe/ley/27785
+
 # Cómo se llama a estas normas en la práctica. Solo sirve para buscar.
 siglas:
   constitucion: pe/const/1993
