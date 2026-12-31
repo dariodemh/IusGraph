@@ -547,9 +547,18 @@ def quitar_ordinal_repetido(texto: str, numero: str) -> str:
     return texto[m.end():] if m and propio(m.group(1)) == propio(numero) else texto
 
 
+_ENCABEZADO_DEROGADO = (
+    r"Art(?:[íi]culo\s+|\.\s*)(?:\d+(?:[\s\-–—]+[A-Z]\b|\s+(?:bis|ter|qu[áa]ter|quinquies|sexies|septies|octies|nonies|decies)\b)?"
+    r"(?:\s*[.°º\-–—]+)*(?:\s*\(\d+[^)]{0,12}\))?\s*[.°º\-–—]+[\s.\-–—]*)?")
+
+
 def es_texto_derogado(texto: str) -> bool:
-    """El artículo entero es «Derogado.», «Suprimido.» o «Eliminado.», lo diga o no el atributo del XML. Puede conservar su encabezado («Artículo 145-L. Eliminado.»)."""
-    return bool(re.fullmatch(r"\s*(?:Art[íi]culo\s+(?:\d+(?:[\s\-–—]+[A-Z])?\s*[.°º\-–—]+\s*)?)?(?:Derogad|Suprimid|Eliminad)[oa][\s.\-–—]*", texto, re.IGNORECASE))
+    """El artículo entero es «Derogado.», «Suprimido.» o «Eliminado.», lo diga o no el atributo del XML.
+
+    Puede conservar su encabezado: «Artículo 145-L. Eliminado.», «Art. 31 (32). Derogado.», «ART. 366 quinquies. Derogado.»,
+    o solo el número antiguo si ya se quitó el resto: «(32). Derogado.».
+    """
+    return bool(re.fullmatch(rf"\s*(?:{_ENCABEZADO_DEROGADO}|\(\d+[^)]{{0,12}}\)[\s.°º\-–—]*)?(?:Derogad|Suprimid|Eliminad)[oa][\s.\-–—]*", texto, re.IGNORECASE))
 
 
 def parece_cortado(texto: str) -> bool:

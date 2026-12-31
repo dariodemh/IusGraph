@@ -122,3 +122,33 @@ def test_cada_norma_enlaza_a_su_fuente_y_sus_fechas_son_las_de_fuentes() -> None
             assert fm["id"] in SIN_ENLACE and fm.get("requiere_cotejo"), f"{fm['id']} no enlaza a su fuente oficial"
         if c := fuentes.get(md.parent.name):
             assert (str(fm["fecha_publicacion"]), str(fm["vigente_desde"])) == (str(c["publicada"]), str(c["rige"])), fm["id"]
+
+
+@pytest.mark.parametrize("texto", ["Art. 31 (32). Derogado.", "Art. 645. (802). Derogado.", "ART. 366 quinquies. Derogado.", "ART. 411 sexies.- Derogado.",
+                                   "Artículo 145-L. Eliminado.", "Artículo 5º.- Suprimido.", "Derogado.", "(32). Derogado."])
+def test_derogado_con_su_encabezado(texto: str) -> None:
+    """Códigos Penal y de Procedimiento Civil: salían vigentes con el texto «Derogado.»."""
+    from iusgraph.fuentes_vivo import es_texto_derogado
+
+    assert es_texto_derogado(texto)
+    assert not es_texto_derogado(texto + " Con todo, seguirá aplicándose a los contratos anteriores.")
+    assert not es_texto_derogado("Art. 7 (8). El reglamento quedará derogado.")
+
+
+def test_otra_ley_dentro_de_un_codigo(ley) -> None:
+    """Código de Comercio: el Libro IV muestra la Ley 18.175, con su propio artículo 1."""
+    def libro(n: str, *partes: str) -> str:
+        return f'<EstructuraFuncional tipoParte="Libro"><Texto>LIBRO {n} De las cosas</Texto><EstructurasFuncionales>{"".join(partes)}</EstructurasFuncionales></EstructuraFuncional>'
+
+    copia = ley(libro("I", _parte("1", "2014-01-09", "Artículo 1º.- Objeto. El Código rige las obligaciones.")),
+                libro("IV", _parte("1", "2014-01-09", "Artículo 1º.- Derogado.", derogado="derogado")), FINAL)
+    assert [a["slug"] for a in leer({**CFG, "sin_partes": ["libro-iv"]}, copia)][:1] == ["1"]
+    assert len(leer({**CFG, "sin_partes": ["libro-iv"]}, copia)) == 2 and len(leer(CFG, copia)) == 3
+    with pytest.raises(ValueError, match="ya no está en la fuente"):
+        leer({**CFG, "sin_partes": ["libro-i/titulo-x"]}, copia)
+
+
+def test_derogado_con_el_numero_antiguo(ley) -> None:
+    """Código de Procedimiento Civil, art. 31: el lector quita «Art. 31» antes de mirar si está derogado."""
+    arts = {a["numero"]: a for a in leer(CFG, ley(_parte("31", "2023-05-10", "Art. 31 (32). Derogado."), FINAL))}
+    assert arts["31"]["estado"] == "DEROGADO" and arts["31"]["desde"] == date(2023, 8, 11)
