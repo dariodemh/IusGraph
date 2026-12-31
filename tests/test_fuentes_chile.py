@@ -125,7 +125,7 @@ def test_cada_norma_enlaza_a_su_fuente_y_sus_fechas_son_las_de_fuentes() -> None
 
 
 @pytest.mark.parametrize("texto", ["Art. 31 (32). Derogado.", "Art. 645. (802). Derogado.", "ART. 366 quinquies. Derogado.", "ART. 411 sexies.- Derogado.",
-                                   "Artículo 145-L. Eliminado.", "Artículo 5º.- Suprimido.", "Derogado."])
+                                   "Artículo 145-L. Eliminado.", "Artículo 5º.- Suprimido.", "Derogado.", "(32). Derogado."])
 def test_derogado_con_su_encabezado(texto: str) -> None:
     """Códigos Penal y de Procedimiento Civil: salían vigentes con el texto «Derogado.»."""
     from iusgraph.fuentes_vivo import es_texto_derogado
@@ -146,3 +146,9 @@ def test_otra_ley_dentro_de_un_codigo(ley) -> None:
     assert len(leer({**CFG, "sin_partes": ["libro-iv"]}, copia)) == 2 and len(leer(CFG, copia)) == 3
     with pytest.raises(ValueError, match="ya no está en la fuente"):
         leer({**CFG, "sin_partes": ["libro-i/titulo-x"]}, copia)
+
+
+def test_derogado_con_el_numero_antiguo(ley) -> None:
+    """Código de Procedimiento Civil, art. 31: el lector quita «Art. 31» antes de mirar si está derogado."""
+    arts = {a["numero"]: a for a in leer(CFG, ley(_parte("31", "2023-05-10", "Art. 31 (32). Derogado."), FINAL))}
+    assert arts["31"]["estado"] == "DEROGADO" and arts["31"]["desde"] == date(2023, 8, 11)

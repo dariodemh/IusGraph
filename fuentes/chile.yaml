@@ -894,6 +894,7 @@ cl-ley-1552:
     '625': *ley1552_3
     '626': *ley1552_3
     '627': *ley1552_3
+    '645': {derogado: 1996-03-19, duda: 'LeyChile anota al margen que lo derogó la Ley 10.271, publicada el 2 de abril de 1952, pero su tabla de versiones lo muestra derogado solo desde el 19 de marzo de 1996; falta comprobar desde qué día.'}
     '667': &ley1552_4 {derogado: 1988-05-24, duda: 'LeyChile anota al margen que lo derogó la Ley 9.909, publicada el 28 de mayo de 1951, pero su tabla de versiones lo muestra derogado solo desde el 24 de mayo de 1988; falta comprobar desde qué día.'}
     '668': *ley1552_4
     '669': *ley1552_4
@@ -918,6 +919,7 @@ cl-ley-1552:
 # publicada: LeyChile no da fecha de publicación de este código; es la fecha de promulgación que anota.
 cl-codigo-comercio:
   id_bcn: 1974
+  sin_partes: [libro-iv]  # Ley 18.175, de quiebras
   publicada: 1865-11-23
   rige: 1867-01-01
   cita: El presente Código comenzará a regir desde el 1° de Enero de 1867

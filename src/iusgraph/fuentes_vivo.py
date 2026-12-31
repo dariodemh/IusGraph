@@ -555,9 +555,10 @@ _ENCABEZADO_DEROGADO = (
 def es_texto_derogado(texto: str) -> bool:
     """El artículo entero es «Derogado.», «Suprimido.» o «Eliminado.», lo diga o no el atributo del XML.
 
-    Puede conservar su encabezado: «Artículo 145-L. Eliminado.», «Art. 31 (32). Derogado.», «ART. 366 quinquies. Derogado.».
+    Puede conservar su encabezado: «Artículo 145-L. Eliminado.», «Art. 31 (32). Derogado.», «ART. 366 quinquies. Derogado.»,
+    o solo el número antiguo si ya se quitó el resto: «(32). Derogado.».
     """
-    return bool(re.fullmatch(rf"\s*(?:{_ENCABEZADO_DEROGADO})?(?:Derogad|Suprimid|Eliminad)[oa][\s.\-–—]*", texto, re.IGNORECASE))
+    return bool(re.fullmatch(rf"\s*(?:{_ENCABEZADO_DEROGADO}|\(\d+[^)]{{0,12}}\)[\s.°º\-–—]*)?(?:Derogad|Suprimid|Eliminad)[oa][\s.\-–—]*", texto, re.IGNORECASE))
 
 
 def parece_cortado(texto: str) -> bool:
