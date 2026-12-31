@@ -23,7 +23,7 @@ durante e el ella ellas ellos en entonces entre era eran eres es esa esas ese es
 fueron gracias ha haber habia hace hacen hacer hacia hacerme han hasta hay hola la las le les ley leyes lo los mas me mediante mi mientras mis misma mismo mucho muy nada
 necesita necesitan necesito ni no norma normas nos nosotros o otra otras otro otros para parte pero poco poder podria por porque posible pueda puede pueden puedo pues que
 quien quienes quiere quiero regula regulan respecto sabe saber se sea sean segun ser si sido siempre sin sino sobre solo son soy su sucede sus tal tambien tan tanto te
-tenemos tener tengo tenga tiene tienen toda todas todo todos tras tu tus un una unas uno unos usted va valido vez vigente vigentes voy y ya yo pasa articulo articulos
+tenemos tener tengo tenga tiene tienen toda todas todo todos tras tu tus un una unas uno unos usted va valido vez vigente vigentes voy y ya yo pasa toca tocan articulo articulos
 derecho legal legales juridico juridica obligatorio""".split())
 
 # Palabras comunes (separadas por |) -> cómo lo escriben las normas. Las frases se buscan juntas.
@@ -46,10 +46,10 @@ _GRUPOS: dict[str, tuple[str, ...]] = {
     "intereses|interes": ("tasa de interes", "interes convencional", "interes compensatorio", "interes moratorio"),
     "maximo|tope|limite": ("maxima", "limite", "limites"),
     "tarjeta": ("tarjetas de credito", "tarjeta de credito"),
-    "devolver|devolucion|reembolso": ("devolucion", "reembolso", "restitucion"),
+    "devolver|devolucion|reembolso": ("devolucion", "reembolso", "restitucion", "retracto", "desistimiento"),
     "reclamar|reclamo|reclamos": ("reclamo", "reclamacion", "queja", "libro de reclamaciones"),
     "queja|quejo|quejarme|quejar": ("queja", "reclamo", "reclamacion"),
-    "malogrado|fallado|defectuoso|defecto|roto": ("defecto", "defectos", "defectuoso", "idoneidad", "vicios ocultos", "vicio oculto", "reparacion o reposicion"),
+    "malogrado|fallado|defectuoso|defecto|roto": ("defecto", "defectos", "defectuoso", "idoneidad", "vicios ocultos", "vicio oculto", "reparacion o reposicion", "reparacion", "reposicion"),
     "vendieron|compre|comprar|compra": ("consumidor", "compraventa", "adquisicion"),
     "producto|productos": ("productos o servicios",),
     "cliente|clientes": ("consumidor", "consumidores", "usuario"),
@@ -66,11 +66,18 @@ _GRUPOS: dict[str, tuple[str, ...]] = {
     "caduca|caducar": ("caducidad",),
     "sueldo|salario": ("remuneracion", "salario"),
     "despedir|despido|despidieron|botar": ("despido", "extincion del contrato de trabajo"),
+    "sin motivo|sin causa|sin razon|sin justificacion": ("despido arbitrario", "causa justa", "sin justa causa", "injustificado"),
+    "horas extras|hora extra|horas extra": ("sobretiempo", "horas extraordinarias", "trabajo suplementario"),
+    "maternidad|embarazo|embarazada": ("maternidad", "prenatal", "pre natal", "postnatal", "post natal", "gestante", "embarazo"),
     "jefe": ("empleador",),
-    "alquiler|alquilar|alquilo": ("arrendamiento", "renta", "arrendatario"),
+    "alquiler|alquilar|alquilo": ("arrendamiento", "arrendatario", "renta del arrendamiento", "canon de arrendamiento", "pago de la renta"),
+    "subir|suben|subirme|aumentar|aumento": ("incremento", "aumento", "reajuste"),
+    "por internet|internet|online|en linea": ("a distancia", "comercio electronico", "fuera del establecimiento", "medios electronicos"),
+    "dura|duran|durar": ("duracion",),
+    "no pagar|no pago|no pague|no paga|sin pagar": ("falta de pago", "incumplimiento de pago", "no pagar"),
     "inquilino": ("arrendatario", "arrendamiento"),
     "casero": ("arrendador", "arrendamiento"),
-    "sacarme|desalojar|desalojo": ("desocupar", "desalojo", "restitucion del bien", "fin de arrendamiento"),
+    "sacarme|desalojar|desalojo": ("desocupar", "desalojo", "restitucion del bien", "fin de arrendamiento", "resolucion del arrendamiento", "resolucion por falta de pago"),
     "herencia|heredar|heredero|herederos": ("sucesion", "heredero", "herederos"),
     "desheredar": ("desheredacion", "desheredar"),
     "hijo|hijos": ("descendientes", "descendiente"),

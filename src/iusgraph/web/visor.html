@@ -830,20 +830,47 @@ function buscarTodo(q){
     fallos:orden(D.jur,textoJur).slice(0,5),
     arts:buscarArts(tokensArts(q),14)};
 }
+// La búsqueda en el texto de las leyes la hace el servidor del conector. Si no responde, quedan los títulos
+const TEXTO=new Map(),EN_CASA=/^(localhost|127\.|\[::1\])/.test(location.host);
+const servicios=()=>[...(EN_CASA||!SITIO.mcp_url?[RAIZ+'buscar']:[]),...(SITIO.mcp_url?[SITIO.mcp_url.replace(/\/mcp\/?$/,'')+'/buscar']:[])];
+// Lo escrito en inglés se pregunta con las palabras de la ley
+function preguntaEnLey(q){
+  let x=' '+nz(q).replace(/[^a-z0-9ñ]+/g,' ')+' ';const r=[];
+  GLOS.forEach(([en,es])=>{if(x.includes(' '+en)){r.push(es.replace(/\//g,' '));x=x.replace(new RegExp(' '+en+'[a-z]*','g'),' ')}});
+  return r.length?r.join(' ')+' '+(x.match(/\S*\d\S*/g)||[]).join(' '):q;
+}
+function buscarTexto(q){
+  q=q.trim();if(TEXTO.has(q))return TEXTO.get(q).p;
+  const e={r:null,listo:false},pide=async()=>{
+    for(const u of servicios()){
+      try{
+        const c=new AbortController(),tm=setTimeout(()=>c.abort(),8000);
+        const x=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pregunta:preguntaEnLey(q)}),signal:c.signal}).finally(()=>clearTimeout(tm));
+        if(x.ok){const d=await x.json();if(Array.isArray(d.articulos)){e.r=d.articulos.filter(a=>N.has(a.norma_id));break}}
+      }catch{}
+    }
+    e.listo=true;if(!e.r)setTimeout(()=>TEXTO.delete(q),15000);
+  };
+  if(TEXTO.size>200)TEXTO.clear();
+  TEXTO.set(q,e);return e.p=pide();
+}
 function showResultados(q){
-  const r=buscarTodo(q),el=$('#homeBody');
+  const r=buscarTodo(q),el=$('#homeBody'),enTexto=TEXTO.get(q.trim());
   if(!r){showHomeBody();return}
+  const hallados=r.exactos.length?[]:enTexto?.r||[],ya=new Set(hallados.map(a=>a.id)),buscando=!r.exactos.length&&!enTexto?.listo;
   if(!IDX)cargarIndice().then(()=>{if(S.mode==='inicio'&&ultimaQ===q)showResultados(q)});
   const g=(t,h)=>h?`<h2>${t}</h2>${h}`:'';
   const fila=a=>row('a',a.id,N.get(a.nid).jurisdiccion,a.t||AN(a.num),nm(a.nid)+' · '+an(a.num));
   const h=(r.falta?`<p>‹No encontramos ese número de artículo. Esto es lo que más se parece:¦We could not find that article number. These are the closest results:›</p>`:'')
     +g(r.exactos.length===1?'‹El artículo que buscas¦The article you want›':'‹Artículos con ese número¦Articles with that number›',r.exactos.map(fila).join(''))
+    +g('‹Artículos que tratan tu pregunta¦Articles about your question›',hallados.map(a=>row('a',a.id,N.get(a.norma_id).jurisdiccion,a.titulo||AN(a.numero),nm(a.norma_id)+' · '+an(a.numero))).join(''))
     +g('‹Explicado en la wiki¦Explained in the wiki›',r.wikis.map(w=>row('w',w.slug,'',sinPais(w.titulo),(w.subcapitulos||[]).slice(0,3).map(c=>c.titulo).join(' · '))).join(''))
     +g('‹Conflictos entre normas¦Conflicts between laws›',r.conflictos.map(x=>row('x',x.id,N.get(normOf(x.norma_a_id))?.jurisdiccion,x.titulo,'‹Antinomia¦Conflict› · '+est(x.estado))).join(''))
     +g('‹Normas¦Laws›',r.normas.map(n=>row('n',n.id,n.jurisdiccion,n.nombre_corto||n.titulo,n.nombre_corto?n.titulo:(NIVTXT[n.nivel]||''))).join(''))
     +g('‹Cómo lo han resuelto¦How it has been decided›',r.fallos.map(rowJur).join(''))
-    +g('‹Artículos¦Articles›',r.arts.map(fila).join(''));
-  el.innerHTML=`<div class="res">${h||(IDX?`<h2>‹Nada con¦Nothing for› «${esc(q)}»</h2><p style="max-width:60ch">‹Prueba con menos palabras o con el número de la norma. Si falta una norma, puedes proponerla desde Claude o ChatGPT con IusGraph conectado.¦Try fewer words, the number of the law, or the Spanish term. If a law is missing, you can propose it from Claude or ChatGPT with IusGraph connected.›</p>`:'<h2>‹Buscando…¦Searching…›</h2>')}</div>`;
+    +g(hallados.length?'‹Otros artículos con esas palabras en el título¦Other articles with those words in the title›':'‹Artículos¦Articles›',r.arts.filter(a=>!ya.has(a.id)).map(fila).join(''))
+    +(buscando?'<p role="status">‹Buscando en el texto de las leyes…¦Searching the text of the laws…›</p>':'');
+  el.innerHTML=`<div class="res">${h||(IDX&&enTexto?.listo&&!enTexto.r&&servicios().length?`<h2>‹Ahora solo podemos buscar en los títulos¦Right now we can only search titles›</h2><p style="max-width:60ch">‹Ningún título dice eso. Prueba con una o dos palabras, con el número de la norma o vuelve a intentarlo en un rato.¦No title says that. Try one or two Spanish words, the number of the law, or come back in a while.›</p>`:IDX?`<h2>‹Nada con¦Nothing for› «${esc(q)}»</h2><p style="max-width:60ch">‹Prueba con menos palabras o con el número de la norma. Si falta una norma, puedes proponerla desde Claude o ChatGPT con IusGraph conectado.¦Try fewer words, the number of the law, or the Spanish term. If a law is missing, you can propose it from Claude or ChatGPT with IusGraph connected.›</p>`:'<h2>‹Buscando…¦Searching…›</h2>')}</div>`;
 }
 function showHomeBody(){
   const T=temas(),max=T[0]?.normas.length||1;
@@ -863,11 +890,12 @@ function showHome(){
   const h=$('#home');
   h.innerHTML=`<div class="hq"><label for="hq">‹¿Qué dice la ley sobre¦What does the law say about›</label><input id="hq" autocomplete="off" spellcheck="false" placeholder="‹cláusulas abusivas?¦unfair terms?›"></div><div id="homeBody"></div>`;
   const i=$('#hq');i.value=ultimaQ;
-  let tm;
+  let tm,tx;
+  const texto=()=>{const q=ultimaQ;if(q.trim().length>2)buscarTexto(q).then(()=>{if(S.mode==='inicio'&&ultimaQ===q&&$('#hq'))showResultados(q)})};
   i.onfocus=()=>cargarIndice();
-  i.oninput=()=>{ultimaQ=i.value;clearTimeout(tm);tm=setTimeout(()=>{showResultados(ultimaQ);cargarIndice().then(()=>{if(S.mode==='inicio')showResultados(ultimaQ)})},90)};
-  i.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(tm);showResultados(ultimaQ=i.value);$('#homeBody .row')?.click()}else if(e.key==='Escape'){i.value=ultimaQ='';showHomeBody()}};
-  ultimaQ?showResultados(ultimaQ):showHomeBody();
+  i.oninput=()=>{ultimaQ=i.value;clearTimeout(tm);clearTimeout(tx);tx=setTimeout(texto,450);tm=setTimeout(()=>{showResultados(ultimaQ);cargarIndice().then(()=>{if(S.mode==='inicio')showResultados(ultimaQ)})},90)};
+  i.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(tm);clearTimeout(tx);const q=ultimaQ=i.value,lista=TEXTO.get(q.trim())?.listo||porNumero(q).length;showResultados(q);lista?$('#homeBody .row')?.click():texto()}else if(e.key==='Escape'){i.value=ultimaQ='';showHomeBody()}};
+  ultimaQ?(showResultados(ultimaQ),texto()):showHomeBody();
   if(matchMedia('(min-width:900px)').matches)i.focus({preventScroll:true});
 }
 function showTema(t){

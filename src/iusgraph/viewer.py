@@ -30,6 +30,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from . import buscar_web
 from .antinomias import candidatas
 from .jurisdicciones import todas as todas_jurisdicciones
 from .models import enlace_oficial, nivel_normativo
@@ -745,6 +746,18 @@ def serve_local_viewer(
             self.send_header("Access-Control-Allow-Origin", "*")
             self.end_headers()
             self.wfile.write(body)
+
+        def do_POST(self) -> None:  # noqa: N802
+            # Con la base en esta computadora, lo que se pregunta no sale de aquí
+            if self.path != "/buscar" or not use_local_db or db_path is None:
+                self._send(404, b"{}")
+                return
+            try:
+                pregunta = buscar_web.leer(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 5000)))
+            except ValueError:
+                self._send(400, b'{"error":"invalido"}')
+                return
+            self._send(200, json.dumps(buscar_web.buscar(db_path, pregunta), ensure_ascii=False).encode("utf-8"))
 
         def do_GET(self) -> None:  # noqa: N802
             parsed = urllib.parse.urlparse(self.path).path
