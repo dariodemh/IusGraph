@@ -25,7 +25,7 @@ jobs:
       - name: Validar integridad del vault
         run: iusgraph validate
       - name: Ejecutar pruebas
-        run: pytest
+        run: pytest -n auto --dist loadfile
       - name: Compilar dataset y SQLite
         run: iusgraph compile
       - name: "Privacidad: dist/ no contiene observaciones locales"

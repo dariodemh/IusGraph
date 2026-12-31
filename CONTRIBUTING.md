@@ -30,7 +30,7 @@ Cambia lo que haga falta en `vault/` (leyes, relaciones, sentencias, wiki) o en 
 
 ```bash
 iusgraph validate                  # forma, fechas y citas de vault/
-pytest                             # unos dos minutos
+pytest -n auto --dist loadfile       # menos de un minuto
 iusgraph compile                   # crea dist/iusgraph.db
 git commit -am "Qué cambia" && git push -u origin mi-aporte
 gh pr create                       # o el botón que muestra GitHub
