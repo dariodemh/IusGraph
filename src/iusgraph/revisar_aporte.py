@@ -81,7 +81,7 @@ class Informe:
 
     @property
     def recomendacion(self) -> str:
-        return ("corregir" if self.cuenta("falta") else "mirar" if self.cuenta("duda") else "aceptar" if self.cuenta("bien") else "repetido")
+        return ("corregir" if self.cuenta("falta") else "mirar" if self.cuenta("duda") else "aceptar" if self.cuenta("bien") else "repetido" if self.puntos else "aparte")
 
 
 def _cuerpo(texto: str) -> str:
@@ -345,6 +345,7 @@ _TITULOS = (("falta", "Falta corregir"), ("duda", "Lo tiene que mirar alguien"),
 _INICIO = {"corregir": "Gracias por el aporte. Antes de aceptarlo hay que corregir lo que sigue.",
            "mirar": "Gracias por el aporte. No encontré errores; quedan puntos que un programa no puede decidir.",
            "repetido": "Gracias por el aporte. Lo que trae ya está publicado, así que no hay nada que agregar.",
+           "aparte": "Gracias por el aporte. Trae cambios que esta revisión no lee, como fichas de normas o código, así que los tiene que mirar una persona.",
            "aceptar": "Gracias por el aporte. Todo lo que se puede comprobar de forma automática está bien."}
 
 
