@@ -143,3 +143,25 @@ def _enviado(tmp_path, r) -> str:
     hallados = [f.read_text(encoding="utf-8") for f in tmp_path.rglob("*.json") if r["revision_id"] in f.name]
     assert len(hallados) == 1, r
     return json.loads(hallados[0])["acciones"][0]["contenido"]
+
+
+def test_una_pagina_de_varios_paises_agrupa_y_reparte(tmp_path):
+    """Con varios países, las normas van bajo el nombre de su país y ninguno deja fuera a los demás."""
+    from iusgraph.wiki import construir_esqueleto
+
+    db = tmp_path / "x.db"
+    con = sqlite3.connect(db)
+    con.executescript("CREATE TABLE articulos(id, linaje_id, materias_json, payload_json); CREATE TABLE normas(id, payload_json); CREATE TABLE aristas(tipo, payload_json);"
+                      "CREATE TABLE antinomias(payload_json); CREATE TABLE jurisprudencia(id, materias_json, payload_json);")
+    for norma, cuantos in (("pe/ley/1", 9), ("co/ley/2-2000", 2), ("cl/ley/3", 2)):
+        con.execute("INSERT INTO normas VALUES (?, ?)", (norma, json.dumps({"id": norma, "titulo": f"Ley {norma}"})))
+        for k in range(1, cuantos + 1):
+            a = {"id": f"{norma}/art/{k}@2000-01-01", "norma_id": norma, "jurisdiccion": norma[:2], "numero_articulo": str(k), "vigente_desde": "2000-01-01", "estado": "VIGENTE"}
+            con.execute("INSERT INTO articulos VALUES (?, ?, ?, ?)", (a["id"], "", '["materia/x"]', json.dumps(a)))
+    con.commit()
+    con.close()
+    hecho = construir_esqueleto(db, materias=["materia/x"], jurisdicciones=["pe", "co", "cl"], max_articulos=6)
+    assert [sum(i.startswith(p) for i in hecho["articulos"]) for p in ("pe/", "co/", "cl/")] == [2, 2, 2]
+    assert re.findall(r"^### (.+)$", hecho["secciones"]["marco-normativo"], re.M) == ["Chile", "Colombia", "Perú"]
+    uno = construir_esqueleto(db, materias=["materia/x"], jurisdicciones=["pe"])["secciones"]["marco-normativo"]
+    assert uno.startswith("### Ley pe/ley/1")

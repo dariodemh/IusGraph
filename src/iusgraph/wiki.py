@@ -18,12 +18,13 @@ import re
 import sqlite3
 from collections.abc import Callable
 from datetime import date, datetime, timezone
+from itertools import zip_longest
 from pathlib import Path
 from typing import Any
 
 import yaml
 
-from .jurisdicciones import PatronConPais
+from .jurisdicciones import PatronConPais, codigo_de, nombres
 from .models import hash_contenido, is_active_at_date, normalizar_texto, separar_notas_editoriales
 
 SECCION_RE = re.compile(
@@ -386,6 +387,16 @@ def _fts_query(texto: str) -> str:
     return " OR ".join(f'"{t}"' for t in toks[:12])
 
 
+def _repartir_por_pais(articulos: list[dict[str, Any]], pedidos: set[str]) -> list[dict[str, Any]]:
+    """Lo pedido por su id va primero; el resto se turna entre países, para que el primero no llene la página."""
+    colas: dict[str, list[dict[str, Any]]] = {}
+    for a in articulos:
+        if a["id"] not in pedidos:
+            colas.setdefault(codigo_de(a["norma_id"]) or "", []).append(a)
+    turnos = [a for ronda in zip_longest(*colas.values()) for a in ronda if a is not None]
+    return [a for a in articulos if a["id"] in pedidos] + turnos
+
+
 def construir_esqueleto(
     db_path: Path,
     *,
@@ -421,20 +432,23 @@ def construir_esqueleto(
                 for a in _rows(cur, "SELECT payload_json FROM articulos WHERE id = ?", (aid,)):
                     if _ok(a):
                         candidatos.setdefault(a["id"], a)
-    articulos = list(candidatos.values())[:max_articulos]
+    articulos = _repartir_por_pais(list(candidatos.values()), set(articulos_ids or []))[:max_articulos]
     norma_ids = sorted({a["norma_id"] for a in articulos})
     normas = {n["id"]: n for nid in norma_ids for n in _rows(cur, "SELECT payload_json FROM normas WHERE id = ?", (nid,))}
     linajes = {a.get("linaje_id") or f"{a['norma_id']}/prov/{a['id'].split('/art/')[1].split('@')[0]}" for a in articulos}
 
-    # Marco normativo
+    # Marco normativo: una página de un país lista sus normas; una de varios las agrupa por país
     marco: list[str] = []
-    for nid in norma_ids:
-        n = normas.get(nid, {"titulo": nid})
-        marco.append(f"### {n.get('titulo', nid)} (`{nid}`)")
-        for a in sorted((x for x in articulos if x["norma_id"] == nid), key=lambda x: x["id"]):
-            etiqueta = f"Art. {a.get('numero_articulo')} — {a.get('titulo_articulo') or ''}".strip(" —")
-            marco.append(f"- {_wikilink(a, etiqueta)} · `{a['id']}` · vigente desde {a.get('vigente_desde')}")
-        marco.append("")
+    paises = sorted({(codigo_de(nid) or "") for nid in norma_ids}, key=lambda c: nombres([c]))
+    for pais in paises:
+        if len(paises) > 1:
+            marco += [f"### {nombres([pais])[0]}", ""]
+        for nid in (n for n in norma_ids if (codigo_de(n) or "") == pais):
+            marco.append(f"{'####' if len(paises) > 1 else '###'} {normas.get(nid, {}).get('titulo', nid)} (`{nid}`)")
+            for a in sorted((x for x in articulos if x["norma_id"] == nid), key=lambda x: x["id"]):
+                etiqueta = f"Art. {a.get('numero_articulo')} — {a.get('titulo_articulo') or ''}".strip(" —")
+                marco.append(f"- {_wikilink(a, etiqueta)} · `{a['id']}` · vigente desde {a.get('vigente_desde')}")
+            marco.append("")
 
     # Evolución: versiones por linaje + aristas que modifican/derogan/sistematizan
     eventos: list[tuple[str, str, str]] = []
