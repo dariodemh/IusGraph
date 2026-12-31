@@ -30,7 +30,7 @@ Change what you need in `vault/` (laws, relations, judgments, wiki) or in `src/`
 
 ```bash
 iusgraph validate                  # form, dates and quotes in vault/
-pytest                             # about two minutes
+pytest -n auto --dist loadfile       # under a minute
 iusgraph compile                   # creates dist/iusgraph.db
 git commit -am "What changes" && git push -u origin my-change
 gh pr create                       # or the button GitHub shows
