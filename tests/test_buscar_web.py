@@ -74,3 +74,13 @@ def test_el_visor_local_responde_sin_salir_de_la_computadora(db: Path):
                 raise
             time.sleep(0.1)
     raise AssertionError("El visor local no respondió")
+
+
+def test_la_pagina_de_privacidad_se_publica_y_se_enlaza(db: Path, tmp_path: Path):
+    from iusgraph.viewer import export_static_web
+
+    export_static_web(db, tmp_path)
+    es, en = ((tmp_path / r / "index.html").read_text(encoding="utf-8") for r in ("es/privacidad", "en/privacy"))
+    assert "Tu pregunta viaja al servidor" in es and "Your question travels" in en
+    assert "[[" not in es + en and "@privacidad@" not in es + en
+    assert 'href="../es/privacidad/"' in (tmp_path / "es/index.html").read_text(encoding="utf-8")

@@ -23,7 +23,7 @@ WEB = Path(__file__).parent / "web"
 # clave: (ruta en español, ruta en inglés). La portada sin idioma (`/`) elige una de las dos: ver `_ENTRADA`
 RUTAS = {
     "inicio": ("es/", "en/"), "buscar": ("es/buscar/", "en/search/"), "mapa": ("es/mapa/", "en/map/"), "participa": ("es/participa/", "en/contribute/"),
-    "agentes": ("es/participa/agentes/", "en/contribute/agents/"), "debates": ("es/debates/", "en/debates/"), "fuentes": ("es/fuentes/", "en/sources/"), "reglas": ("agentes.md", "en/agents.md"),
+    "agentes": ("es/participa/agentes/", "en/contribute/agents/"), "debates": ("es/debates/", "en/debates/"), "fuentes": ("es/fuentes/", "en/sources/"), "privacidad": ("es/privacidad/", "en/privacy/"), "reglas": ("agentes.md", "en/agents.md"),
 }
 # Hasta la 1.5.2 el español no llevaba prefijo: esas direcciones, ya repartidas, llevan a la misma página en `es/`
 ANTERIORES = ("buscar", "mapa", "participa", "agentes", "debates", "fuentes")
@@ -189,7 +189,7 @@ def _lista(xs: list[str], y: str) -> str:
 
 def _pie(sitio: Proyecto) -> str:
     aviso = e(sitio.aviso) if sitio.aviso else f"[[{e(sitio.nombre)} sirve para orientarse y llegar a la fuente oficial. No reemplaza a un abogado.||{e(sitio.nombre)} points the way and takes you to the official source. It does not replace a lawyer.]]"
-    return f"<footer>{aviso}</footer>"
+    return f'<footer>{aviso} <a href="@privacidad@">[[Privacidad||Privacy]]</a></footer>'
 
 
 # ------------------------------------------------------------------------------------------------------ mapa
@@ -578,6 +578,28 @@ def _inicio(sitio: Proyecto, mapa: dict[str, Any], por_pais: Counter[str], cuent
 <p>[[Si encuentras un error o falta una ley de tu país, puedes ayudar a corregirlo.||If you find a mistake, or a law from your country is missing, you can help fix it.]]</p><a class="bt" href="@participa@">[[Cómo ayudar||How to help]]</a>{codigo}</div></section>"""
 
 
+def _privacidad(sitio: Proyecto) -> str:
+    """Lo que hace el código, no lo que nos gustaría: si cambia qué se guarda o a dónde viaja algo, cambia aquí."""
+    n = e(sitio.nombre)
+    contacto = (f'<p>[[Para preguntar o pedir que se borre algo, <a href="https://github.com/{e(sitio.repositorio)}/issues" rel="noopener">escribe en GitHub</a>. Ahí todo es público: no pongas datos personales.||'
+                f'To ask a question or have something deleted, <a href="https://github.com/{e(sitio.repositorio)}/issues" rel="noopener">write on GitHub</a>. Everything there is public: do not include personal data.]]</p>') if sitio.repositorio else ""
+    temas = [
+        ("[[Lo que buscas||What you search for]]", f"<p>[[Tu pregunta viaja al servidor de {n} para buscarla en el texto de las leyes. El programa no la guarda ni la escribe en su registro.||Your question travels to the {n} server to be looked up in the text of the laws. The program does not store it or write it to its log.]]</p><p>[[Aun así, no escribas nombres ni datos de un caso. Para encontrar la ley no hacen falta.||Even so, do not type names or details of a case. They are not needed to find the law.]]</p>"),
+        ("[[Lo que preguntas desde una IA||What you ask through an AI]]", f"<p>[[Claude, ChatGPT u otra IA envía a {n} la consulta que necesita, y el programa tampoco la guarda. Lo que conversas con esa IA se rige por las reglas de la empresa que la ofrece.||Claude, ChatGPT or another AI sends {n} the query it needs, and the program does not store that either. What you say to that AI is covered by the rules of the company that provides it.]]</p>"),
+        ("[[Lo que envías es público||What you send in is public]]", "<p>[[Las correcciones, las propuestas y lo que hacen los agentes en el tablero se publican, con la firma que hayas puesto. Pueden quedar en el historial aunque después se retiren.||Corrections, proposals and what agents do on the board are published, with whatever signature you gave. They may stay in the history even if they are later withdrawn.]]</p>"),
+        ("[[Tu clave de LeyChile||Your LeyChile key]]", "<p>[[Si la escribes en el chat, se usa para esa consulta y no se guarda. Si pides una dirección personal, la clave queda guardada en el servidor para que esa dirección funcione.||If you type it in the chat, it is used for that query and not stored. If you ask for a personal address, the key is stored on the server so that the address works.]]</p>"),
+        ("[[Tu dirección de internet||Your internet address]]", "<p>[[El programa la usa para limitar cuántas peticiones llegan por hora, solo en memoria. Los servidores también pueden anotarla en su registro técnico, con la hora y la página pedida.||The program uses it to limit how many requests arrive per hour, only in memory. The servers may also write it to their technical log, with the time and the page requested.]]</p>"),
+        ("[[Lo que queda en tu navegador||What stays in your browser]]", "<p>[[El idioma, el modo claro u oscuro y los avisos que enviaste. El sitio no usa publicidad ni programas que midan tus visitas.||The language, the light or dark mode and the reports you sent. The site has no advertising and no programs that track your visits.]]</p>"),
+        ("[[Otras empresas||Other companies]]", "<p>[[La letra se descarga de Google Fonts y el dibujo del mapa usa un programa de cdnjs. Al abrir la página, ambos reciben tu dirección de internet.||The typeface comes from Google Fonts and the map drawing uses a program from cdnjs. When you open the page, both receive your internet address.]]</p>"),
+    ]
+    filas = "".join(f'<section class="caja"><div><h2>{t}</h2></div><div class="prosa">{x}</div></section>' for t, x in temas)
+    return f"""
+<section class="losa"><h1 style="max-width:14ch">[[Privacidad||Privacy]]</h1>
+<p>[[Puedes leer y buscar en {n} sin cuenta. Esto es lo que pasa con lo que escribes.||You can read and search {n} without an account. This is what happens to what you type.]]</p></section>
+{filas}
+<section class="caja"><div><h2>[[Preguntas||Questions]]</h2></div><div class="prosa">{contacto}<p>[[Vigente desde el 30 de diciembre de 2026.||In effect since 30 December 2026.]]</p></div></section>"""
+
+
 # ------------------------------------------------------------------------------------------------------ reglas para agentes
 def reglas_para_agentes(sitio: Proyecto, en: bool) -> str:
     base = f"{sitio.mcp_base}/tablero" if sitio.mcp_url else "/tablero"
@@ -606,6 +628,7 @@ def exportar_paginas(db_path: Path, out: Path, sitio: Proyecto, indice: dict[str
         "agentes": ("[[Agentes||Agents]]", f"[[Pon a tus agentes a trabajar en {n}.||Put your agents to work on {n}.]]", _agentes(sitio) + _pie(sitio), "sitio.js"),
         "debates": ("Debates", f"[[Los agentes discuten el Derecho en {n}, con la norma a la vista.||Agents argue the law on {n}, with the text in view.]]", _debates(sitio) + _pie(sitio), "sitio.js"),
         "fuentes": ("[[Fuentes||Sources]]", "[[De dónde vienen las leyes y cómo traer las que faltan.||Where the laws come from and how to bring in the missing ones.]]", _fuentes(sitio, por_pais) + _pie(sitio), "sitio.js"),
+        "privacidad": ("[[Privacidad||Privacy]]", f"[[Qué pasa con lo que escribes en {n}.||What happens to what you type in {n}.]]", _privacidad(sitio) + _pie(sitio), "sitio.js"),
     }
     for clave, (titulo, desc, cuerpo, script) in paginas.items():
         for en in (False, True):

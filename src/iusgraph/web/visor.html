@@ -229,6 +229,7 @@ body.home .ctl,body.home main{display:none}
 .hq input::placeholder{color:var(--sec);opacity:.55}
 .hq input:focus-visible{outline:0;background:var(--act)}
 .hq p{margin-top:16px;max-width:70ch;font:500 15.5px/1.5 var(--sans);color:var(--sec)}
+.hq p a{color:inherit}
 .hcols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-bottom:3px solid var(--ink)}
 .hcols>section{padding:26px clamp(18px,5vw,76px) 34px}
 .hcols>section+section{border-left:3px solid var(--ink);padding-left:34px}
@@ -888,8 +889,11 @@ function showHomeBody(){
 let DATOS_AL='',ultimaQ='';
 function showHome(){
   const h=$('#home');
-  h.innerHTML=`<div class="hq"><label for="hq">‹¿Qué dice la ley sobre¦What does the law say about›</label><input id="hq" autocomplete="off" spellcheck="false" placeholder="‹cláusulas abusivas?¦unfair terms?›"></div><div id="homeBody"></div>`;
+  h.innerHTML=`<div class="hq"><label for="hq">‹¿Qué dice la ley sobre¦What does the law say about›</label><input id="hq" autocomplete="off" spellcheck="false" placeholder="‹cláusulas abusivas?¦unfair terms?›"><p id="viaja" hidden></p></div><div id="homeBody"></div>`;
   const i=$('#hq');i.value=ultimaQ;
+  // Con la base en esta computadora la pregunta no sale de aquí; en los demás casos se dice a dónde va
+  const viaja=()=>{const p=$('#viaja'),u=document.querySelector('.masPag')?RAIZ:SITIO.web_url?SITIO.web_url.replace(/\/$/,'')+'/':'';if(p&&servicios().length){p.innerHTML=`‹Tu pregunta se envía al servidor de¦Your question is sent to the server of› ${esc(SITIO.nombre)} ‹para buscarla y no se guarda.¦to be looked up and is not stored.›${u?` <a href="${esc(u)}‹es/privacidad¦en/privacy›/">‹Privacidad¦Privacy›</a>`:''}`;p.hidden=false}};
+  EN_CASA&&!document.querySelector('.masPag')?fetch(RAIZ+'api/mode').then(r=>r.json()).then(m=>{if(m.mode!=='offline')viaja()}).catch(()=>{}):viaja();
   let tm,tx;
   const texto=()=>{const q=ultimaQ;if(q.trim().length>2)buscarTexto(q).then(()=>{if(S.mode==='inicio'&&ultimaQ===q&&$('#hq'))showResultados(q)})};
   i.onfocus=()=>cargarIndice();
