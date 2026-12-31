@@ -5,5 +5,5 @@
 
 
 <!-- En unos minutos llega un comentario automático que dice qué está bien, qué falta y cómo arreglarlo.
-     Si cambias código, corre antes `pytest` e `iusgraph validate`.
+     Antes de enviar puedes correr `python scripts/comprobar.py`: es la misma validación que corre GitHub.
      Las reglas están en docs/REGLAS_EDITORIALES.md. No incluyas datos de clientes ni de expedientes reservados. -->

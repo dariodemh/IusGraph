@@ -20,28 +20,35 @@ Conecta `https://mcp.iusgraph.dariomorales.com/mcp` y pide lo que quieras correg
 
 ```bash
 gh repo fork dariodemh/IusGraph --clone && cd IusGraph   # o el botón Fork de GitHub y git clone
-python -m venv .venv
-source .venv/bin/activate          # Git Bash en Windows: source .venv/Scripts/activate · PowerShell: .\.venv\Scripts\Activate.ps1
-pip install -e ".[dev,mcp,hf]"
 git checkout -b mi-aporte
 ```
 
 Cambia lo que haga falta en `vault/` (leyes, relaciones, sentencias, wiki) o en `src/`. Después comprueba y envía:
 
 ```bash
-iusgraph validate                  # forma, fechas y citas de vault/
-pytest -n auto --dist loadfile       # menos de un minuto
-iusgraph compile                   # crea dist/iusgraph.db
-git commit -am "Qué cambia" && git push -u origin mi-aporte
+python scripts/comprobar.py        # lo mismo que corre GitHub, en tu computadora (en macOS y Linux, python3)
+git add -A && git commit -m "Qué cambia" && git push -u origin mi-aporte
 gh pr create                       # o el botón que muestra GitHub
 ```
 
-En el pull request di de qué fuente oficial sale el cambio. En unos minutos llega un comentario automático que dice qué está bien, qué falta y cómo arreglarlo. Para verlo antes de enviar:
+Ese comando funciona en Windows, macOS y Linux con Python 3.11 o posterior. La primera vez instala lo necesario en `.venv`; después tarda alrededor de un minuto, según tu computadora. Si solo cambiaste leyes o wiki, agrega `--rapido` y termina en segundos. GitHub lo repite al recibir el pull request, porque un aporte no se acepta solo con que haya pasado en la computadora de quien lo envía.
+
+En el pull request di de qué fuente oficial sale el cambio. En unos minutos llega un comentario automático que dice qué está bien, qué falta y cómo arreglarlo. Para verlo antes de enviar, activa el entorno y compara con la base publicada:
 
 ```bash
+source .venv/bin/activate          # Git Bash en Windows: source .venv/Scripts/activate · PowerShell: .\.venv\Scripts\Activate.ps1
 python scripts/pull_from_hf.py --repo-id dariodemh/iusgraph --out-dir dist    # la base publicada, unos 150 MB
 python -m iusgraph.revisar_aporte --archivos . --db dist/iusgraph.db
 ```
+
+Con el entorno activado y esa base también puedes correr en tu computadora:
+
+| Para qué | Comando |
+| --- | --- |
+| Abrir el visor en tu navegador | `iusgraph ui --db dist/iusgraph.db` |
+| Buscar | `iusgraph search "secreto bancario"` |
+| Comparar una norma con su fuente oficial | `iusgraph nocturno --norma co/ley/1231-2008` (si algo cambió, lo escribe en `vault/`) |
+| Conectar tu IA a tu copia | `iusgraph mcp --db dist/iusgraph.db --proposals-dir proposals` |
 
 En GitHub solo está una parte de las leyes, la que se cuida a mano. El corpus completo está en [Hugging Face](https://huggingface.co/datasets/dariodemh/iusgraph). Si la ley que quieres corregir no aparece en `vault/`, usa el formulario del sitio o tu IA.
 
