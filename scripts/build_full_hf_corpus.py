@@ -30,31 +30,8 @@ from iusgraph.fuentes_externas import (  # noqa: E402
 )
 from iusgraph.regenerar import ARCHIVOS, cargar, copias_recientes, regenerar  # noqa: E402
 from iusgraph.models import normalizar_texto, separar_notas_editoriales  # noqa: E402
-from iusgraph.spij_ingest import ARTICULO_RE, slugify  # noqa: E402
 from iusgraph.validator import dice_derogado, validate_vault  # noqa: E402
 
-
-def segmentar_todos_articulos_spij(texto_limpio: str) -> list[dict[str, str]]:
-    """Segmenta todos los artículos de un texto SPIJ completo (incluso con índice inicial o DS aprobatorio + anexo)."""
-    matches = list(ARTICULO_RE.finditer(texto_limpio))
-    out: list[dict[str, str]] = []
-    for idx, m in enumerate(matches):
-        start = m.start()
-        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(texto_limpio)
-        body = texto_limpio[start:end].strip()
-        # Ignorar líneas de índice (tienen menos de 45 chars o solo encabezado sin cuerpo)
-        if "\n" not in body and len(body) < 80:
-            continue
-        numero = re.sub(r"\s+", " ", m.group(1).strip())
-        out.append(
-            {
-                "numero_articulo": numero,
-                "slug_articulo": slugify(numero),
-                "titulo_articulo": m.group(2).strip().rstrip(".-"),
-                "contenido": body,
-            }
-        )
-    return out
 
 SPIJ_SERVER = Path(r"C:\Users\D\Documents\GitHub\spijmcp\src\server.js")
 CACHE_DIR = ROOT / "corpus_full" / "_spij_cache"
@@ -645,16 +622,6 @@ FULL_EXT_NORMS: list[dict] = [
          materias=["materia/fintech/criptoactivos", "materia/fintech"],
          nota_vigencia="Resolución Única DIAN 000227 de 2025, Parte 1, Título 6, Capítulo 11 (arts. 1.6.11.1 a 1.6.11.11), adicionado por la Resolución DIAN 000240 del 24/12/2025 (Marco CARF de Criptoactivos OCDE, aplicable desde el año gravable 2026)."),
 ]
-
-
-def clean_official_text(txt: str) -> str:
-    txt = re.sub(r"\(\*\)\s*NOTA\s+SPIJ[^\n]*", "", txt, flags=re.IGNORECASE)
-    txt = re.sub(r"\[H\d+\]", "", txt)
-    txt = txt.replace("\u00a0", " ")
-    # Normaliza sangría inicial de SPIJ para que `segmentar_articulos` detecte todos los encabezados
-    txt = re.sub(r"(?m)^[ \t]+", "", txt)
-    txt = re.sub(r"\n{3,}", "\n\n", txt)
-    return txt.strip()
 
 
 _MARCA_RECORTE_RE = re.compile(r"\n?\[\.\.\. recortado: \d+ caracteres más; continúa con desde=(\d+)\]\s*$")

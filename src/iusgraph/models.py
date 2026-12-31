@@ -247,13 +247,6 @@ def hash_contenido(texto: str) -> str:
     return "sha256:" + hashlib.sha256(normalizar_texto(normativo).encode("utf-8")).hexdigest()
 
 
-def version_es_vigente(rec: dict[str, Any], fecha: str | date | None = None) -> bool:
-    """Una versión está vigente si no está en un estado terminal y su rango temporal cubre `fecha` (hoy por defecto)."""
-    if str(rec.get("estado") or "").upper() in ESTADOS_ARTICULO_NO_VIGENTE and fecha is None:
-        return False
-    return is_active_at_date(rec.get("vigente_desde"), rec.get("vigente_hasta"), fecha or date.today())
-
-
 @dataclass
 class VaultData:
     materias: list[dict[str, Any]] = field(default_factory=list)

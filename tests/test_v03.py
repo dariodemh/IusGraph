@@ -1,6 +1,5 @@
 """Tests de punta a punta de la v0.3: vigencia por linaje, HITL, wiki viva, relaciones del agente y privacidad."""
 
-import json
 import shutil
 import sqlite3
 from pathlib import Path

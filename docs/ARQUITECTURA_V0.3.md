@@ -15,7 +15,8 @@
 | Wiki viva opt-in (esqueleto, secciones protegidas, citas literales, alertas) | ✅ | `wiki.py` |
 | `tareas_para_agente` (auditar vigencia con SPIJ, clasificar, resolver, continuidad) | ✅ | `consultas.py` |
 | Jurisprudencia: `jur_citas` por linaje + `jur_continuidad` | ✅ (sin ingesta automática) | `compiler.py` |
-| Ingesta de sentencias (TC/TF/Indecopi), conectores del servidor, panel de articulado, elicitation | ⏳ Fase 2–3 | — |
+| Ingesta de sentencias | ✅ (después de la v0.3; ver [SUMAR_JURISPRUDENCIA.md](SUMAR_JURISPRUDENCIA.md)) | `conectores/jurisprudencia/` |
+| Conectores del servidor, panel de articulado, elicitation | ⏳ Fase 2–3 | — |
 
 ### Ajustes acordados con el usuario (2026-12-12)
 

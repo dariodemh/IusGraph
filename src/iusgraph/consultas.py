@@ -509,11 +509,6 @@ def tareas_para_agente(db_path: Path, norma_id: str | None = None, tipos: list[s
 
 
 # ----------------------------------------------------------------------------------------------------------------
-def _fts(texto: str) -> str:
-    toks = [t for t in re.findall(r"[\wáéíóúñü]+", texto.lower()) if len(t) > 3]
-    return " OR ".join(f'"{t}"' for t in toks[:12])
-
-
 def consultar_concepto(
     db_path: Path,
     pregunta: str,

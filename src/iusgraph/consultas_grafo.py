@@ -390,7 +390,6 @@ def _resolver_norma_id(cur: sqlite3.Cursor, norma_ref: str) -> tuple[str | None,
 def _buscar_versiones_articulo(cur: sqlite3.Cursor, norma_id: str, num_o_slug: str) -> list[dict[str, Any]]:
     """Busca versiones de un artículo por número exacto o por slug normalizado (acepta 'Art. 13', '13°', '2-a', 'dcf-1')."""
     import re as _re
-    from .consolidacion import slug_numero
 
     raw = str(num_o_slug).strip()
     limpio = _re.sub(r"^(?:art[íi]culo|art\.?)\s*", "", raw, flags=_re.IGNORECASE).strip().rstrip(".").replace("°", "").replace("º", "").strip()
