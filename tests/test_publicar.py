@@ -71,3 +71,45 @@ def test_un_articulo_no_cambia_de_identificador_sin_que_se_note():
     local = {"cl/ley/21521/prov/1", "cl/ley/21521/prov/primero"}
     assert linajes_perdidos(local, publicado, set()) == ["cl/ley/21521/prov/primero-transitorio"]
     assert linajes_perdidos(local, publicado, {"cl/ley/21521/prov/primero-transitorio"}) == []
+
+
+def test_las_relaciones_aceptadas_se_suman_y_salen_si_se_revierten(tmp_path):
+    import json
+
+    from iusgraph.parser import load_vault
+    from iusgraph.proposals import sumar_aceptadas
+
+    full, props = tmp_path / "full", tmp_path / "proposals"
+    _w(full / "aristas/a.md", "---\nentity_type: aristas_lote\naristas:\n- id: arista/agente/ya\n  origen_id: a\n---\n")
+
+    def propone(nombre, tipo="lote_aristas", ident="", **extra):
+        e = {"id": ident or f"arista/agente/{nombre}", "origen_id": "a", "destino_id": "b", "nivel_confianza": "verificado_humano"}
+        _w(props / f"prop-{nombre}.json", json.dumps({"proposal_id": f"prop-{nombre}", "tipo_propuesta": tipo, "estado": "pendiente",
+                                                     "entidad": e, "acciones": [{"ruta": "../../fuera.md", "alcance": "inter_norma", "entradas": [e]}], **extra}))
+
+    propone("uno")
+    propone("dos", tipo="arista")
+    propone("norma", tipo="norma")
+    propone("hecha", estado="aplicada")
+    propone("repite", ident="arista/agente/ya")
+    antes = (props / "prop-uno.json").read_bytes()
+    assert sumar_aceptadas(props, full) == (["prop-dos", "prop-uno"], ["prop-repite"])
+    assert (props / "prop-uno.json").read_bytes() == antes and not (tmp_path / "fuera.md").exists()
+    nuevas = {a["id"]: a for a in load_vault(full).aristas}
+    assert set(nuevas) == {"arista/agente/ya", "arista/agente/uno", "arista/agente/dos"} and nuevas["arista/agente/uno"]["nivel_confianza"] == "llm"
+
+    (props / "prop-uno.json").unlink()
+    assert sumar_aceptadas(props, full)[0] == ["prop-dos"]
+    assert {a["id"] for a in load_vault(full).aristas} == {"arista/agente/ya", "arista/agente/dos"}
+
+
+def test_las_fuentes_se_copian_sin_claves(tmp_path):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("copiar", Path(__file__).parents[1] / "scripts/copiar_fuentes_a_hf.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    for f in ("_fuentes/cl/1.html", "_fuentes/.env", "_spij_cache/token.txt", "_trabajo/x.md", "vault/n.md"):
+        _w(tmp_path / f, "x")
+    van, fuera = m.por_subir(tmp_path)
+    assert [f.name for f in van] == ["1.html"] and [f.name for f in fuera] == [".env", "token.txt"]

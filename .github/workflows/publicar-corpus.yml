@@ -1,0 +1,169 @@
+name: Publicar el corpus
+
+# Publica en Hugging Face sin la PC de nadie: baja de allí el corpus completo, le suma lo aceptado en `main`, lo valida
+# y lo compara con lo publicado. Ver docs/PUBLICAR_DESDE_GITHUB.md.
+#
+# Está APAGADO: sin la variable PUBLICAR_HF solo ensaya y muestra qué cambiaría.
+#   PUBLICAR_HF=visto-bueno   todo espera la aprobación de una persona (entorno `hf-visto-bueno`)
+#   PUBLICAR_HF=solo          lo chico que solo suma sale solo; lo demás espera la aprobación
+#
+# No hay clave de Hugging Face guardada: GitHub se identifica ante Hugging Face, que solo reconoce este flujo en `main`.
+on:
+  schedule:
+    - cron: "0 8 * * *"  # solo corre si PUBLICAR_HF existe; la web se rehace a las 09:00
+  workflow_dispatch:
+    inputs:
+      volver_a:
+        description: "Volver a una versión anterior: escribe `anterior` o una marca `antes-de-…`. Vacío: publicar"
+        default: ""
+  pull_request:
+    paths:
+      - .github/workflows/publicar-corpus.yml
+      - src/iusgraph/robot.py
+      - src/iusgraph/publicar.py
+      - src/iusgraph/volver.py
+      - src/iusgraph/proposals.py
+      - scripts/push_to_hf.py
+
+concurrency:
+  # Volver no espera detrás de una publicación por aprobar; si algo se publicó entretanto, Hugging Face rechaza la vuelta
+  group: publicar-corpus-${{ github.event_name == 'pull_request' && github.ref || inputs.volver_a && 'volver' || 'main' }}
+
+permissions:
+  contents: read
+
+env:
+  DATASET: dariodemh/iusgraph
+  GIT_LFS_SKIP_SMUDGE: "1"
+
+jobs:
+  ensayar:
+    if: ${{ !inputs.volver_a && (github.event_name != 'schedule' || vars.PUBLICAR_HF != '') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      destino: ${{ steps.comparar.outputs.destino }}
+      revision: ${{ steps.publicado.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e ".[hf]"
+      - id: publicado
+        name: Bajar lo publicado
+        run: |
+          git clone -q --depth 1 "https://huggingface.co/datasets/$DATASET" publicado
+          revision=$(git -C publicado rev-parse HEAD)
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          mkdir -p corpus_full && mv publicado/vault corpus_full/vault && rm -rf publicado
+          curl -fsSL --retry 3 -o publicada.db "https://huggingface.co/datasets/$DATASET/resolve/$revision/iusgraph.db"
+          echo "Publicado: $revision, $(find corpus_full/vault -type f | wc -l) archivos, base de $(du -m publicada.db | cut -f1) MB"
+      - name: Sumar lo aceptado, validar y compilar
+        run: iusgraph publish-hf --sin-subir
+      - id: comparar
+        name: Comparar con lo publicado
+        run: |
+          vuelto=$(python -c 'import os; from huggingface_hub import HfApi; from iusgraph.volver import recien_vuelto; print("--recien-vuelto" if recien_vuelto(HfApi(), os.environ["DATASET"]) else "")')
+          python -m iusgraph.robot --antes publicada.db --despues dist_full/iusgraph.db $vuelto | tee cambios.md
+          cat cambios.md >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - name: Comprobar que no se pierde nada
+        run: |
+          python - <<'PY'
+          import os, sys
+          from pathlib import Path
+          from huggingface_hub import hf_hub_download
+          from iusgraph.publicar import comparar_conteos, contar_filas, contar_filas_hf, linajes_de, linajes_perdidos
+          repo, d = os.environ["DATASET"], Path("dist_full/dataset")
+          menos = comparar_conteos(contar_filas(d), contar_filas_hf(repo))
+          fuera = linajes_perdidos(linajes_de(d / "articulos.parquet"), linajes_de(hf_hub_download(repo, "data/articulos.parquet", repo_type="dataset")), set())
+          print("Tablas con menos filas:", menos or "ninguna", "| artículos que se perderían:", fuera[:20] or "ninguno")
+          sys.exit(bool(menos or fuera))
+          PY
+      - name: Ensayar la vuelta a la versión anterior, sin cambiar nada
+        if: github.event_name == 'pull_request'
+        run: |
+          previa=$(python -c 'import os; from huggingface_hub import HfApi; print(HfApi().list_repo_commits(os.environ["DATASET"], repo_type="dataset")[5].commit_id)')
+          python -m iusgraph.volver --a "$previa"
+
+  publicar:
+    needs: ensayar
+    if: >-
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      && (needs.ensayar.outputs.destino == 'solo' || needs.ensayar.outputs.destino == 'persona')
+      && (vars.PUBLICAR_HF == 'visto-bueno' || vars.PUBLICAR_HF == 'solo')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: ${{ vars.PUBLICAR_HF == 'solo' && needs.ensayar.outputs.destino == 'solo' && 'hf-automatico' || 'hf-visto-bueno' }}
+    permissions:
+      contents: read
+      id-token: write   # para identificarse ante Hugging Face
+      actions: write    # para pedir la reconstrucción de la web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e ".[hf]" "huggingface-hub>=1.19"
+      - name: Bajar lo mismo que se ensayó
+        env:
+          REVISION: ${{ needs.ensayar.outputs.revision }}
+        run: |
+          git clone -q --depth 1 "https://huggingface.co/datasets/$DATASET" publicado
+          if [ "$(git -C publicado rev-parse HEAD)" != "$REVISION" ]; then
+            echo "::error::Alguien publicó después del ensayo. Vuelve a ejecutar este flujo."; exit 1
+          fi
+          mkdir -p corpus_full && mv publicado/vault corpus_full/vault && rm -rf publicado
+      - name: Marcar la versión actual y publicar
+        env:
+          HF_OIDC_RESOURCE: datasets/${{ env.DATASET }}
+          REVISION: ${{ needs.ensayar.outputs.revision }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -c 'import os; from huggingface_hub import HfApi; HfApi().create_tag(os.environ["DATASET"], tag="antes-de-" + os.environ["GITHUB_RUN_ID"], revision=os.environ["REVISION"], repo_type="dataset", exist_ok=True)'
+          iusgraph publish-hf
+
+  # El botón para deshacer: Actions → Publicar el corpus → Run workflow → volver_a. Sin PUBLICAR_HF solo muestra qué cambiaría.
+  ver-vuelta:
+    if: ${{ inputs.volver_a }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e ".[hf]"
+      - env:
+          VOLVER_A: ${{ inputs.volver_a }}
+        run: python -m iusgraph.volver --a "$VOLVER_A" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
+  volver:
+    needs: ver-vuelta
+    if: github.ref == 'refs/heads/main' && (vars.PUBLICAR_HF == 'visto-bueno' || vars.PUBLICAR_HF == 'solo')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: hf-visto-bueno
+    permissions:
+      contents: read
+      id-token: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e ".[hf]" "huggingface-hub>=1.19"
+      - env:
+          HF_OIDC_RESOURCE: datasets/${{ env.DATASET }}
+          VOLVER_A: ${{ inputs.volver_a }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m iusgraph.volver --a "$VOLVER_A" --aplicar --marca "antes-de-$GITHUB_RUN_ID"
+          gh workflow run deploy-web.yml --repo "$GITHUB_REPOSITORY"
