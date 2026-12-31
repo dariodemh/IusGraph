@@ -21,6 +21,7 @@ from pathlib import Path
 # Lo que puede cambiar una publicación sin que nadie la mire
 TOPES = {"relaciones nuevas": 200, "páginas wiki": 10}
 MUESTRA = 15
+VACIAS = "normas nuevas sin ningún artículo"  # en `main` está su ficha, pero su texto todavía no se trajo de la fuente
 # Tablas que cambian solo porque cambió otra, o que no son datos (índices de búsqueda, alertas calculadas)
 _DERIVADAS = re.compile(r"sqlite_|.*_fts|wiki_|jur_citas|jur_continuidad|definiciones|referencias_no_resueltas|estructura|meta$")
 
@@ -36,11 +37,15 @@ class Cambios:
         return [f"{len(ids)} {clase}" + (f" (el tope es {TOPES[clase]})" if clase in TOPES else "")
                 for clase, ids in self.clases.items() if len(ids) > TOPES.get(clase, 0)]
 
+    def destino(self) -> str:
+        """Lo que lee el flujo de GitHub: no hacer nada, no publicar, esperar a una persona o publicar."""
+        return "nada" if not self.clases else "incompleta" if VACIAS in self.clases else "persona" if self.motivos() else "solo"
+
     def markdown(self) -> str:
         if not self.clases:
             return "Nada cambió respecto de lo publicado.\n"
         motivos = self.motivos()
-        lineas = ["**Necesita el visto bueno de una persona:** " + "; ".join(motivos) + "." if motivos else "**Puede salir sola:** solo suma y no pasa los topes.", ""]
+        lineas = [f"**No se puede publicar:** {len(self.clases[VACIAS])} normas nuevas saldrían sin su texto. Falta traerlo de la fuente.", ""] if VACIAS in self.clases else ["**Necesita el visto bueno de una persona:** " + "; ".join(motivos) + "." if motivos else "**Puede salir sola:** solo suma y no pasa los topes.", ""]
         for clase, ids in self.clases.items():
             lineas += [f"- {len(ids)} {clase}"] + [f"  - `{i}`" for i in ids[:MUESTRA]] + ([f"  - y {len(ids) - MUESTRA} más"] if len(ids) > MUESTRA else [])
         return "\n".join(lineas) + "\n"
@@ -80,6 +85,7 @@ def comparar(antes: Path, despues: Path) -> Cambios:
             "relaciones cambiadas": distintas("aristas", otro),
             "páginas wiki": sorted(nuevas("wiki") + distintas("wiki", "n.contenido_md IS NOT v.contenido_md OR " + otro)),
             "páginas wiki retiradas": retiradas("wiki"),
+            VACIAS: ids("SELECT id FROM main.normas WHERE id NOT IN (SELECT id FROM a.normas) AND id NOT IN (SELECT norma_id FROM main.articulos WHERE norma_id IS NOT NULL)"),
             "normas nuevas": nuevas("normas"),
             "normas retiradas": retiradas("normas"),
             "normas cambiadas": distintas("normas", otro),
@@ -107,8 +113,7 @@ def main() -> None:
     a = p.parse_args()
     cambios = comparar(a.antes, a.despues)
     print(cambios.markdown())
-    # Lo que lee el flujo de GitHub para elegir entre publicar, esperar a una persona o no hacer nada
-    destino = "nada" if not cambios.clases else "persona" if cambios.motivos() else "solo"
+    destino = cambios.destino()
     if salida := os.environ.get("GITHUB_OUTPUT"):
         with open(salida, "a", encoding="utf-8") as f:
             f.write(f"destino={destino}\n")

@@ -75,7 +75,8 @@ jobs:
   publicar:
     needs: ensayar
     if: >-
-      github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.ensayar.outputs.destino != 'nada'
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      && (needs.ensayar.outputs.destino == 'solo' || needs.ensayar.outputs.destino == 'persona')
       && (vars.PUBLICAR_HF == 'visto-bueno' || vars.PUBLICAR_HF == 'solo')
     runs-on: ubuntu-latest
     timeout-minutes: 60

@@ -44,4 +44,4 @@ jobs:
 
       # No se publica en Hugging Face desde aquí: el corpus completo (corpus_full/) no está en git, y compilar solo el
       # núcleo reemplazaría miles de artículos por unas decenas. El mantenedor publica desde su PC con
-      # `iusgraph publish-hf` (sesión local de HF, sin secretos en el repositorio).
+      # `iusgraph publish-hf`, o desde GitHub con `publicar-corpus.yml` (docs/PUBLICAR_DESDE_GITHUB.md).

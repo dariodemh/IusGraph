@@ -35,3 +35,15 @@ def test_lo_que_toca_la_ley_o_quita_algo_espera_a_una_persona(tmp_path):
     antes = _base(tmp_path / "a.db")
     for i, cambio in enumerate(({"texto": "h2"}, {"estado": "DEROGADO"}, {"aristas": ()}, {"wiki": ()}, {"jur": ("j1", "j2")}, {"extra": {"titulo_articulo": "Otro"}})):
         assert comparar(antes, _base(tmp_path / f"n{i}.db", **cambio)).motivos(), cambio
+
+
+def test_no_se_publica_una_norma_nueva_sin_su_texto(tmp_path):
+    antes, despues = _base(tmp_path / "a.db"), _base(tmp_path / "b.db")
+    c = sqlite3.connect(despues)
+    c.execute("INSERT INTO normas (id, payload_json) VALUES ('pe/ley/2', '{}')")
+    c.commit()
+    assert comparar(antes, despues).destino() == "incompleta"
+    c.execute("INSERT INTO articulos (id, norma_id, payload_json) VALUES ('pe/ley/2/art/1@2020-01-01', 'pe/ley/2', '{}')")
+    c.commit()
+    c.close()
+    assert comparar(antes, despues).destino() == "persona"
