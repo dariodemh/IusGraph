@@ -31,13 +31,14 @@ import yaml
 from .conectores import conector
 from .conectores.base import NormaFuente
 from .consolidacion import slug_numero
-from .fuentes_vivo import BCN_ENV, _bcn_key, _sin_rotulo_final
-from .ingesta_externa import _dump_md, importar
+from .fuentes_vivo import BCN_ENV, _bcn_key, _sin_rotulo_final, buscar_norma_cl
+from .ingesta_externa import _dump_md, asegurar_materias, importar, ingestar_norma_externa
 from .models import enlace_oficial
 from .regenerar import ARCHIVOS, _lecturas, cargar, descargar, direccion, fichas, leer
 
 MAX_CAMBIOS = .4  # si difiere más que esto, lo que cambió es la página y no la ley: se avisa y no se escribe nada
 MAX_NUEVAS = 3  # normas nuevas por noche
+CHILENAS = 2  # normas de Chile por noche, entre las que más citan las que ya están
 FALLOS_SEGUIDOS = 2  # si una página deja de responder tantas veces seguidas, esa noche no se le pregunta más
 _MESES = {m: i for i, m in enumerate("enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(), 1)}
 _DERIVADOS = ("_source_file", "linaje_id", "hash_contenido", "contenido_md", "notas_fuente", "jurisprudencia")
@@ -256,11 +257,58 @@ def _pendientes(recetas: Path | None) -> list[dict[str, Any]]:
     return datos
 
 
+def _citadas_cl(conn: sqlite3.Connection, vault: Path, propuestas: set[str], tope: int = 12) -> list[tuple[str, list[str]]]:
+    """Las leyes y decretos leyes chilenos que más artículos citan y todavía no están, cada uno con la materia de quienes lo citan.
+
+    Otros decretos quedan fuera: repiten número cada año y se podría traer el equivocado."""
+    veces: Counter[str] = Counter()
+    materias: dict[str, Counter[str]] = {}
+    for nid, ficha in conn.execute(
+            "SELECT r.norma_destino_id, n.payload_json FROM (SELECT DISTINCT norma_destino_id, origen_id FROM referencias_no_resueltas WHERE motivo = 'norma_no_ingestada') r "
+            "JOIN normas n ON n.id = substr(r.origen_id, 1, instr(r.origen_id, '/art/') - 1) WHERE n.id LIKE 'cl/%'"):
+        if re.fullmatch(r"cl/(?:ley|dl)/\d+(?:-\d{4})?", nid or ""):
+            veces[nid] += 1
+            materias.setdefault(nid, Counter()).update((json.loads(ficha).get("materias") or [])[:1])
+    hay = {i for (i,) in conn.execute("SELECT id FROM normas")} | propuestas
+    faltan = [n for n, _ in sorted(veces.items(), key=lambda x: (-x[1], x[0])) if n not in hay and not (vault / "normas" / n.replace("/", "-") / "norma.md").exists()]
+    return [(n, [m for m, _ in materias[n].most_common(1)]) for n in faltan[:tope]]
+
+
+def _traer_chilenas(faltan: list[tuple[str, list[str]]], vault: Path, dia: int, pausa: float, inf: Informe, aviso: Callable[[str], None]) -> None:
+    """Trae `CHILENAS` de la lista. Cada noche empieza por otra, para que una que falla no tape a las demás. Son pocas consultas: la clave tiene un límite diario."""
+    traidas = 0
+    for nid, materias in _en_turno(faltan, dia)[:CHILENAS * 2]:
+        if traidas >= CHILENAS:
+            break
+        _, tipo, numero = nid.split("/")
+        numero, _, anio = numero.partition("-")
+        aviso(nid)
+        try:
+            r = buscar_norma_cl({"ley": "ley", "dl": "decreto ley"}[tipo], numero, anio or None)
+            # Solo la norma exacta: el buscador también devuelve las que la mencionan
+            x = next((x for x in r.get("resultados") or [] if x["norma_id_sugerido"] == f"cl/{tipo}/{numero}" and (not anio or str(x["fecha_publicacion"] or "").startswith(anio))), None)
+            if not x:
+                inf.avisos.append(f"`{nid}`: LeyChile no la encontró por su número.")
+                continue
+            materias = materias or ["materia/general"]
+            asegurar_materias(vault, materias)
+            d = ingestar_norma_externa(vault, pais="cl", id_norma=x["id_norma"], norma_id=nid, materias=materias, bcn_api_key=_bcn_key())
+            traidas += 1
+            inf.nuevas.append({"norma_id": d["norma_id"], "titulo": d["titulo"], "articulos": d["articulos_escritos"], "fuente": d["fuente_oficial"]})
+        except (RuntimeError, ValueError, OSError) as e:
+            inf.avisos.append(f"`{nid}`: no se pudo traer ({str(e)[:160]}).")
+            if _no_responde(e):
+                break
+        time.sleep(pausa)
+
+
 def ejecutar(db: Path, vault: Path, recetas: Path | None = None, pausa: float = 1.5, solo: str | None = None, aviso: Callable[[str], None] = lambda s: None,
-             fuentes: Path | None = None, copias: Path | None = None, minutos: float | None = None, dia: int | None = None) -> Informe:
+             fuentes: Path | None = None, copias: Path | None = None, minutos: float | None = None, dia: int | None = None,
+             propuestas: set[str] | None = None) -> Informe:
     """`fuentes` es la carpeta con un archivo por país (`colombia.yaml`); `copias`, dónde guardar las páginas que se bajan (una carpeta temporal si no se dice).
 
-    Con `minutos`, pasado ese tiempo no empieza otra norma y el informe dice cuántas faltaron; `dia` decide por cuál se empieza."""
+    Con `minutos`, pasado ese tiempo no empieza otra norma y el informe dice cuántas faltaron; `dia` decide por cuál se empieza.
+    Con `propuestas` (las normas que ya se propusieron, para no repetirlas) y la clave de LeyChile, suma normas chilenas citadas que faltan."""
     inf = Informe()
     limite = time.monotonic() + minutos * 60 if minutos is not None else None
     fallos: Counter[str] = Counter()
@@ -322,8 +370,10 @@ def ejecutar(db: Path, vault: Path, recetas: Path | None = None, pausa: float = 
         inf.avisos += [f"{sitio} no responde desde este servidor: {k} normas más quedaron sin comparar." for sitio, k in saltadas.items()]
         if sin_tiempo:
             inf.avisos.append(f"No alcanzó el tiempo para {sin_tiempo} normas. Las próximas noches empiezan por otras, así que les llegará su turno.")
+        chilenas = _citadas_cl(conn, vault, propuestas) if propuestas is not None and not solo and _bcn_key() else []
     finally:
         conn.close()
+    _traer_chilenas(chilenas, vault, date.today().toordinal() if dia is None else dia, pausa, inf, aviso)
     hay = {n["id"] for n in normas}
     traidas = 0
     for r in [] if solo else _pendientes(recetas):

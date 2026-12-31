@@ -1,6 +1,6 @@
 name: Extractor nocturno
 
-# Compara las normas publicadas con su fuente oficial, trae las de recetas.yaml y abre un pull request con lo que cambió.
+# Compara las normas publicadas con su fuente oficial, trae las de recetas.yaml y dos chilenas citadas que falten, y abre un pull request con lo que cambió.
 on:
   schedule:
     - cron: "23 7 * * *"   # 2:23 a. m. en Lima
@@ -29,10 +29,13 @@ jobs:
           curl -fL "https://huggingface.co/datasets/dariodemh/iusgraph/resolve/main/iusgraph.db" -o dist/iusgraph.db
       - name: Comparar con las fuentes
         env:
-          # Opcional: clave gratuita de LeyChile, para normas chilenas que no están en fuentes/chile.yaml.
+          # Opcional: clave gratuita de LeyChile. Sin ella se saltan las normas chilenas. Permite 500 consultas por día y aquí se usan menos de 100.
           IUSGRAPH_BCN_API_KEY: ${{ secrets.IUSGRAPH_BCN_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          iusgraph nocturno --minutos 50 --informe informe.md | tee salida.txt
+          # Lo que ya se propuso, aceptado o no, no se vuelve a proponer
+          gh pr list --state all --limit 500 --search "head:nocturno/" --json headRefName,body --jq '.[] | select(.headRefName | startswith("nocturno/")) | .body' > propuestas.txt
+          iusgraph nocturno --minutos 50 --propuestas propuestas.txt --informe informe.md | tee salida.txt
           sed -n '/^Se compararon/,$p' salida.txt >> "$GITHUB_STEP_SUMMARY"
         shell: bash
       - name: Validar lo que se trajo
