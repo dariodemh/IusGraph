@@ -48,6 +48,13 @@ def test_texto_identico_no_se_vuelve_a_publicar(base):
     assert di.recomendacion == "repetido" and "ya está publicado" in _todo(di)
 
 
+def test_lo_que_no_se_lee_no_se_da_por_publicado(base):
+    """Un aporte con fichas de normas nuevas y código recibía «Lo que trae ya está publicado»."""
+    di = revisar_archivos({"vault/normas/pe-ley-9/norma.md": "---\nid: pe/ley/9\n---\n", "src/x.py": "x = 1"}, base, hoy=date(2026, 12, 24))
+    assert di.recomendacion == "aparte"
+    assert "los tiene que mirar una persona" in comentario(di) and "ya está publicado" not in comentario(di)
+
+
 def test_mismas_palabras_con_otros_signos_se_miran(base):
     di = _rev(base, _art(id="pe/ley/1/art/5@2011-01-01", contenido_md=TEXTO.replace("notificación,", "notificación;")))
     assert di.recomendacion == "mirar" and "mismas palabras" in _todo(di)
