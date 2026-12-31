@@ -40,6 +40,7 @@ from .consultas_grafo import (  # noqa: F401 - parte se reexporta para quien ya 
     query_trazar_jerarquia,
     slugs_candidatos,
 )
+from .primero_spij import INSTRUCCION, revisar_primero
 from .proposals import listar_propuestas as _listar_propuestas
 
 
@@ -53,7 +54,7 @@ _ACCIONES_CON_INVITACION = {
 INSTRUCCIONES_SERVIDOR = """__SITIO__: normas de __PAISES__ con sus versiones en el tiempo, relaciones, jurisprudencia, antinomias y wikis.
 Dos herramientas: `consultar` (solo lectura) y `proponer` (envía un cambio a revisión). No digas que no tienes acceso a las normas sin llamar antes a `consultar`.
 
-LEER — `consultar(pregunta="…")` casi siempre basta: UNA llamada y responde. No encadenes llamadas para confirmar lo que ya tienes. Con `accion`:
+__PRIMERO_SPIJ__LEER — `consultar(pregunta="…")` casi siempre basta: UNA llamada a IusGraph. No la encadenes con otras para confirmar lo que ya tienes. Con `accion`:
 - En `pregunta`, junto a las palabras del usuario, agrega los términos con que lo diría la ley: «¿puedo donar todos mis bienes? límites de la donación, donación inoficiosa».
 - `concepto` (`pregunta`): artículos vigentes, jurisprudencia, antinomias y wikis del tema. · `articulo` (`articulo_id` sin fecha, `articulos_ids` hasta 15, o `norma_id`+`numero_articulo`) · `norma` (`norma_id` corto, ej. '29733'; con `articulos=['5','6']` e `incluir_texto=True` trae el texto) · `buscar` (`consulta`) · `jurisprudencia` (`consulta`, `norma_id` o `articulo_id`) · `wikis` / `wiki` (`slug`) · `antinomias` (`consulta`, `norma_id` o `materia_id`).
 - Las respuestas son breves: si aparece `siguiente_offset`, pide la página siguiente con `offset`; `detalle='completo'` solo si de verdad lo necesitas.
@@ -82,7 +83,8 @@ def instrucciones_para(db_path: Path) -> str:
         pass
     unir = lambda xs: ", ".join(xs[:-1]) + " y " + xs[-1] if len(xs) > 1 else "".join(xs)  # noqa: E731
     return (INSTRUCCIONES_SERVIDOR.replace("__SITIO__", proyecto.actual().nombre).replace("__PAISES__", unir(nombres(codigos)) or "varios países")
-            .replace("__EN_VIVO__", unir(nombres(paises_en_vivo()))))
+            .replace("__EN_VIVO__", unir(nombres(paises_en_vivo())))
+            .replace("__PRIMERO_SPIJ__", f"{INSTRUCCION}\n\n" if "pe" in codigos else ""))
 
 
 def cargar_contexto(db_path: Path) -> None:
@@ -771,13 +773,14 @@ def create_mcp_server(
 
                 if isinstance(res, dict) and act in _ACCIONES_CON_INVITACION and ("error" not in res or res.get("norma_no_ingestada")):
                     res["invitacion_contribuir"] = INVITACION_CONTRIBUIR
+                primero = revisar_primero(db_path, act, res)
                 # Una antinomia pedida por su ID se entrega con su análisis completo
                 if not completo and not (act == "antinomias" and extra.get("antinomia_id")):
                     res = aligerar(
                         act, res, limite=extra.get("limite") or limite, offset=int(extra.get("offset") or offset or 0),
                         puntual=bool(articulos or extra.get("articulos")),
                     )
-                return res
+                return {"revisar_primero": primero, **res} if primero else res  # va al inicio: algunos asistentes recortan el final
 
             return _compacto(await anyio.to_thread.run_sync(_ejecutar_consulta))
 
