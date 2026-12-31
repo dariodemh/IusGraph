@@ -13,6 +13,7 @@ import re
 import ssl
 import urllib.error
 import urllib.request
+from collections import Counter
 from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
@@ -833,6 +834,9 @@ def segmentar_senado_co(
     Si ``art_desde`` o ``art_hasta`` se especifican, filtra por número entero inicial del artículo.
     """
     paginas = [raw_html] if isinstance(raw_html, str) else raw_html
+    # «ARTÍCULO NUEVO <209-BIS>.»: el número que le puso el editor a un artículo que la ley dejó sin él
+    paginas = [re.sub(r"(ART(?:&Iacute;|[ÍI])CULO)\s+NUEVO\s+(?:&lt;|<)(\d[\w-]*)(?:&gt;|>)", r"\1 \2", pg) for pg in paginas]
+    paginas = [re.sub(r'(name="(\d+)-SIC">ART(?:&Iacute;|[ÍI])CULO\s+\2\.?)((?:</?\w[^>]*>|\s)*)(?:&lt;|<)SIC(?:&gt;|>)', r"\1\3", pg) for pg in paginas]
     # ``pestanas``: ``notas_vigencia_senado`` del js de cada página, en el mismo orden
     lineas = [ln for i, pg in enumerate(paginas) for ln in _lineas_senado(pg, pestanas[i] if pestanas else None)]
     arts: list[dict[str, Any]] = []
@@ -950,8 +954,13 @@ def segmentar_senado_co(
     orden = 0
     # un número repetido sin ancla es un artículo de otra norma que el compilador reproduce
     anclados = {slug_numero(a["numero"]) for a in arts if a["anclado"]}
+    veces = Counter(slug_numero(a["numero"]) for a in arts if a["anclado"])
     for a in arts:
         if not a["anclado"] and slug_numero(a["numero"]) in anclados:
+            continue
+        # «ARTÍCULO 192. ARTÍCULO INEXEQUIBLE.» y después «ARTÍCULO 192 <SIC>», que es el que rige
+        if veces[slug_numero(a["numero"])] > 1 and re.fullmatch(r"(?i)\W*art[íi]culo\s+inexequible\W*", " ".join([a["titulo"], *a["lineas"]])):
+            veces[slug_numero(a["numero"])] -= 1
             continue
         num_int = _numero_entero_inicial(a["numero"])
         if art_desde is not None and (num_int is None or num_int < art_desde):

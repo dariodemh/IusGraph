@@ -139,7 +139,7 @@ def leer(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
         raise ValueError(f"no hay copia guardada de {direccion(cfg)}")
     texto = _texto(paginas)
     propias = {slug_numero(n.strip()): r for lista, r in (cfg.get("por_numero") or {}).items() for n in str(lista).split(",")}
-    reglas = [cfg, *(cfg.get("articulos") or {}).values(), *(r for r in propias.values() if r.get("rige"))]
+    reglas = [cfg, *([cfg["tachado"]] if cfg.get("tachado") else []), *(cfg.get("articulos") or {}).values(), *(r for r in propias.values() if r.get("rige") or r.get("hasta"))]
     for r in reglas:
         if _solo_letras(r["cita"]) not in texto:
             raise ValueError(f"la frase de vigencia ya no está en la fuente: «{r['cita']}»")
@@ -178,6 +178,10 @@ def leer(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
             duda = "Texto modificado según las notas de la fuente; falta comprobar desde qué día rige."
         elif not fuera and propia and not a["fecha_confirmada"]:
             duda = a.get("nota_fecha") or f"Fecha de publicación de {a['introducida_por']}; falta comprobar desde qué día rige."
+        elif not fuera and a["sin_causa"] and (t := cfg.get("tachado")) and (not propia or propia < t["rige"]):
+            a["desde"] = t["rige"]  # el editor explica al pie, una sola vez, por qué tachó esas palabras en toda la norma
+            notas = [t["nota"]]
+            a["notas"] = [n for n in a["notas"] if "no dicen por qué norma o sentencia" not in n]
         elif not fuera and a["sin_causa"] and not propia:
             duda = "La fuente muestra tachada una parte del texto sin decir qué norma o sentencia la retiró."
         if a["reforma_futura"]:
@@ -200,6 +204,10 @@ def leer(cfg: dict[str, Any], carpeta: Path) -> list[dict[str, Any]]:
                 a["texto"] = a["texto"].replace(mal, bien)
             a["desde"], duda = regla.get("rige") or a["desde"], regla.get("duda") or duda
             notas = [*([f"«{regla['cita']}»."] if regla.get("rige") else notas), regla.get("nota")]
+            if "introducida_por" in regla:
+                a["introducida_por"] = regla["introducida_por"]
+            if regla.get("hasta"):
+                a["vigente_hasta"], duda = regla["hasta"], regla.get("duda")
         a["requiere_cotejo"] = bool(duda)
         a["nota_vigencia"] = " ".join(dict.fromkeys(x for x in [duda, *notas] if x)) or None
     if propias:
